@@ -1,0 +1,392 @@
+@import "../../variables";
+.sidebar-wrapper {
+    text-shadow: 0 0 #000000aa;
+    height: 100vh;
+    display: grid;
+    background: #fafafa;
+    grid-template-rows: 52px calc(100vh - 52px);
+  
+    .menu-icon {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      background: #f9f9f9;
+      border-radius: 50%;
+      height: 28px;
+      width: 28px;
+      display: flex;
+      margin-left: 10px;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 5px #0002;
+      color: #333333;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .2s;
+      
+      &:active {
+        transform: translateY(-50%) scale(.9);
+      }
+    }
+  
+    .join-meeting {
+      background: #41ba41;
+      padding: 5px 15px;
+      border-radius: 5px;
+      user-select: none;
+      cursor: pointer;
+  
+      &:active {
+        transform: scale(.95);
+      }
+    }
+  
+    .brand {
+      text-align: center;
+      background: $brand-bg;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bolder;
+      text-transform: uppercase;
+      overflow: hidden;
+      font-size: 32px;
+      position: relative;
+      letter-spacing: 2px;
+  
+      a {
+        color: #fff;
+        text-decoration: none;
+      }
+    }
+  
+    .such-empty {
+      padding: 15px;
+      color: #999;
+      text-align: center;
+    }
+  
+    .chat-group-container {
+      overflow: hidden;
+      background: $sidebar-bg;
+      padding: 2px 0;
+      display: grid;
+      grid-template-rows: 150px 150px calc(100vh - 300px);
+      grid-gap: 2px;
+  
+      .group-header,
+      .meeting-header,
+      .individual-header {
+        padding: 5px;
+        color: #fff;
+        font-weight: bold;
+        font-size: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba($color: $sidebar-section-bg, $alpha: .2);
+  
+        i {
+          color: #ccc;
+          align-self: flex-end;
+          cursor: pointer;
+        }
+      }
+  
+      .groups,
+      .meetings {
+        .each-group,
+        .each-meeting {
+          display: flex;
+          justify-content: space-between;
+          padding: 10px;
+          color: white;
+          text-decoration: none;
+          background: $new-primary-shade;
+          margin: 0 5px;
+          border-radius: 2px;
+          text-transform: capitalize;
+          align-items: center;
+          font-weight: bold;
+  
+          .actions {
+            display: flex;
+            align-items: center;
+  
+            i {
+              background: #fff;
+              padding: 4px;
+              color: #333333;
+              border-radius: 50%;
+              height: 25px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              width: 25px;
+              margin-left: 15px;
+              cursor: pointer;
+  
+              &:active {
+                transform: scale(.95);
+              }
+            }
+          }
+  
+          &:hover {
+            background: $new-primary-dark-shade;
+          }
+        }
+  
+        .each-meeting  {
+          .actions {
+            i.fa-eye {
+              background: #a1a1a1;
+            }
+    
+            i.fa-eye.active {
+              background: white;  
+            }
+          }
+        }
+      }
+  
+      .groups,
+      .meetings,
+      .individuals {
+        display: grid;
+        grid-template-rows: 30px 120px;
+        background: rgba($color: $sidebar-section-bg, $alpha: .2);
+        border-radius: 1px;
+        margin: 0 2px 0 3px;
+  
+        .group-list, .meeting-list, .individual-list {
+          padding-top: 5px;
+          overflow: hidden auto;
+        }
+      }
+  
+      .individuals {
+        margin-bottom: 3px;
+        text-align: left;
+        grid-template-rows: 30px calc(100% - 30px);
+  
+        .individual-list {
+          overflow: hidden auto;
+  
+          .each-individual {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 10px;
+            color: white;
+            text-decoration: none;
+            background: $new-primary-shade;
+            margin: 0 5px;
+            border-radius: 2px;
+            text-transform: capitalize;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffffff;
+  
+            &:hover {
+              background: $new-primary-dark-shade;
+              border-radius: 5px;
+              box-shadow: 0 0 5px #0002;
+  
+              .profile-name {
+  
+                span {
+                  color: #f1f1f1;
+                }
+              }
+            }
+  
+            &:active {
+              background: $new-primary-shade;
+              transform: scale(0.99);
+            }
+  
+            .profile-img {
+              min-height: 25px;
+              min-width: 25px;
+              max-height: 25px;
+              max-width: 25px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              background: white;
+              border-radius: 50%;
+              position: relative;
+  
+              i.fa-circle {
+                position: absolute;
+                right: 0;
+                bottom: 0;
+                color: palegreen;
+                font-size: 8px;
+                padding: 4px;
+                background: white;
+                border-radius: 44px;
+              }
+  
+              img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 50px;
+              }
+            }
+  
+            .profile-name {
+              display: flex;
+              margin-left: 20px;
+              flex-direction: column;
+              color: #ffffff;
+              text-decoration: none;
+              font-weight: bold;
+  
+              span {
+                color: #d1d1d1;
+                font-weight: 100;
+                text-decoration: none;
+              }
+            }
+  
+            &.active {
+              color: #fff;
+              border-radius: 5px;
+              background: $new-primary-shade;
+  
+              .profile-name {
+                color: #ffffff;
+  
+                span {
+                  color: #f1f1f1;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  
+    /* .sidebar-buttons .meetings, .sidebar-buttons .groups, .sidebar-buttons .chats, 
+    .sidebar-buttons .settings, , .sidebar-buttons .logout, .sidebar-buttons .verify-email, 
+    .sidebar-buttons .switch-user-device, .sidebar-buttons .stats, .sidebar-buttons .version {
+      overflow: hidden;
+      background: #f1f1f1;
+      
+      .fa {
+        font-size: large;
+        margin-right: 10px;
+      }
+  
+      .fa-comment-o {
+        right: 20px;
+        color: blue;
+        cursor: pointer;
+        margin-top: -10px;
+        position: absolute;
+        font-size: x-large;
+      }
+  
+      .badge-danger {
+        background-color: red;
+      }
+    
+      .badge-pill {
+        right: 0;
+        cursor: pointer;
+        margin-top: -15px;
+        margin-right: 20px;
+        position: absolute;
+      }
+  
+      .actions {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        margin-right: 10px;
+  
+        i {
+          background: $new-primary-dark-shade;
+          padding: 4px;
+          color: #fff;
+          border-radius: 50%;
+          height: 25px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 25px;
+          margin-left: 15px;
+          cursor: pointer;
+  
+          &:active {
+            transform: scale(.95);
+          }
+        }
+      }
+  
+      .list-container {
+        max-height: 300px;
+        overflow: hidden auto;
+      }
+  
+      .each-meeting {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px;
+        color: white;
+        text-decoration: none;
+        background: $new-primary-shade;
+        margin: 0 5px;
+        border-radius: 2px;
+        text-transform: capitalize;
+        font-weight: bold;
+        margin-left: 10px;
+        cursor: pointer;
+        flex-direction: column;
+  
+        .title-join {
+          display: flex;
+        }
+  
+        &:hover {
+          background: $new-primary-dark-shade;
+        }
+      }
+  
+      .meeting-button, .group-button, .chat-button, 
+      .settings-button, .logout-button, .stats-button, .verify-email-button, 
+      .switch-user-device-button, .version-button {
+        background: #fff;
+        height: 40px;
+        color: #444444;
+        margin-bottom: 2px;
+        padding-left: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: left;
+        user-select: none;
+        font-weight: bold;
+        cursor: pointer;
+  
+        border-left: 5px solid transparent;
+  
+        &:hover {
+          border-left: 5px solid $new-primary-shade;
+        }
+  
+        &:active {
+          background: rgba($color: $new-primary-shade, $alpha: 0.90) ;
+          color: white;
+        }
+      }
+  
+      // padding: 2px 0;
+      // display: grid;
+      // grid-template-rows: 150px 150px calc(100vh - 300px);
+      // grid-gap: 2px;
+    }*/
+  }

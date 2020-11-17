@@ -1,16 +1,18 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
+import config from './../config/config';
 
 export const environment = {
-  production: false
-};
+  production: false,
+  environment: 'local',
+  apiURL: '//localhost:3000',
+  eventSocketURL: '//localhost:9899',
+  rtcSocketURL: '//localhost:3100',
+  loggerSocketURL: 'https://logger.riverway.in',
+  conferenceServer:'https://mediat.riverway.in',
 
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/dist/zone-error';  // Included with Angular CLI.
+  translatorCharLimit: 5000,  // ==>  chars/user/session
+  translatorKey: '4c20bcbd5c5c4a95b11df924cd3ebb25',
+  translatorLangListURL: 'https://api.cognitive.microsofttranslator.com/languages?api-version=3.0&scope=translation',
+  translatorApiURL: 'https://api.cognitive.microsofttranslator.com/translate',
+  rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
+  version: config()
+};

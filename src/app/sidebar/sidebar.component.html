@@ -1,0 +1,224 @@
+<div class="sidebar-wrapper h-100">
+  <div class="brand">
+    <div class="menu-icon" (click)="appContext.sidebarActive = !appContext.sidebarActive">
+      <i class="fa fa-bars"></i>
+    </div>
+    <a routerLink="/">
+      <img src="../../assets/img/Riverway-Logo.png" alt="" style="width:100px; height:100px; padding: 10px">
+    </a>
+  </div>
+  <!-- <div class="chat-group-container">
+    <div class="meetings">
+      <div class="meeting-header">
+        Meetings
+        <i class="fa fa-caret-down" (click)="selectMeetingType()"></i>
+      </div>
+      <div class="meeting-list">
+        <a *ngFor="let meeting of appContext.meetingsList | keyvalue" class="each-meeting shadow-c mb-1">
+          <span>
+            {{meeting.value.meetingTopic}} <br /><span
+            style="font-size: 11px;">{{meeting.key}}</span>
+          </span>
+          <div class="actions">
+            <div class="join-meeting" *ngIf="meeting.value.initiated" (click)="joinMeeting(meeting.key)">
+              Join
+            </div>
+            <div class="share" (click)="meetingInvite(meeting.key)">
+              <i class="fa fa-share-alt"></i>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="groups">
+      <div class="group-header">
+        Groups
+        <i class="fa fa-plus-circle" (click)="logout()"></i>
+      </div>
+      <div class="group-list">
+        <a routerLink="/group" class="each-group shadow-c mb-1"
+          [class.active]="appContext.currentActivePath == 'group'">
+          <span *ngIf="appContext.eventData">
+            {{ appContext.eventData.eventName || 'Event'}} <br /><span
+              style="font-size: 11px;">{{appContext.eventData.eventUUID}}</span>
+          </span>
+          <div class="actions">
+            <div class="message" (click)="navigateToMsg($event, 'group')">
+              <i class="fa fa-comment"></i>
+            </div>
+            <div class="call" (click)="showCallingModal('audio')">
+              <i class="fa fa-phone"></i>
+            </div>
+            <div class="video" (click)="showCallingModal('video')">
+              <i class="fa fa-video-camera"></i>
+            </div>
+            <div class="createMeeting" (click)="invite()">
+              <i class="fa fa-share-alt"></i>
+            </div>
+          </div>
+        </a>
+        <a *ngFor="let event of appContext.eventList; index as i" routerLink="/group" class="each-group shadow-c mb-1"
+          [class.active]="appContext.currentActivePath == 'group'">
+          <span>
+            {{event.eventName}}<br /><span style="font-size: 11px;">{{event.eventUUID}}</span>
+          </span>
+          <div class="actions">
+            <div class="message" (click)="navigateToMsg($event, 'group')">
+              <i class="fa fa-envelope"></i>
+            </div>
+            <div class="call" (click)="showCallingModal('audio')">
+              <i class="fa fa-phone"></i>
+            </div>
+            <div class="video" (click)="showCallingModal('video')">
+              <i class="fa fa-video-camera"></i>
+            </div>
+            <div class="createMeeting" (click)="invite()">
+              <i class="fa fa-share-alt"></i>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="individuals">
+      <div class="individual-header">
+        Chats
+        <i class="fa fa-plus-circle"></i>
+      </div>
+      <div class="individual-list">
+        <a routerLink="/chat/{{i}}"
+          [class]="appContext.currentActivePath == 'ind' && appContext.currentActivePathIndex == i ? 'active each-individual': 'each-individual'"
+          *ngFor="let user of appContext.allUsers; index as i" title="{{user.userUUID}}">
+          <div class="profile-img">
+            <img src="https://source.unsplash.com/50x50/?animals,fruits,birds" alt="">
+            <i class="fa fa-circle"></i>
+          </div>
+          <div class="profile-name elipse text-capitalize" title="{{user.userUUID}}">
+            <span class="text-white font-weight-bold">{{ user.userName }} &nbsp;&nbsp;&nbsp; <span
+                style="font-size: 14px;">{{user.userUUID}}</span></span>
+            <span>4 hour ago</span>
+          </div>
+        </a>
+        <p class="such-empty" *ngIf="appContext.allUsers.length == 0">Wow, such empty. Send invites!</p>
+      </div>
+    </div>
+  </div> -->
+  <div class="sidebar-buttons">
+    <div class="meetings">
+      <div class="meeting-button" (click)="handleButtonClick('meeting')">
+        Meetings
+        <div class="actions">
+          <div class="call">
+            <i class="fa fa-list"></i>
+          </div>
+          <div class="call" (click)="scheduleMeeting($event);">
+            <i class="fa fa-calendar-check-o"></i>
+          </div>
+          <div class="create-meeting" (click)="createMeeting($event)">
+            <i class="fa fa-plus"></i>
+          </div>
+        </div>
+
+      </div>
+      <div class="meetings-list">
+        <div class="list-container">
+          <a *ngFor="let meeting of appContext.ongoingMeetingsList | keyvalue" class="each-meeting shadow-c mb-1">
+            <div class="title-join">
+              <span style="font-size: 16px; font-weight: normal;">
+                {{meeting.value.meetingTopic}} <br />
+                <div style="color: #eee; font-weight: normal; font-size: 12px;">Hosted By:
+                  {{appContext.allUsersObj[meeting.value.createdby] &&
+                  appContext.allUsersObj[meeting.value.createdby].userName}}
+                </div>
+                <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'" (click)="joinMeeting(meeting.key)">
+                  Join
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.started == 'true'" (click)="joinMeeting(meeting.key)">
+                  Start
+                </div>
+                <div class="share" (click)="meetingInvite($event, meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </div>
+            <div style="color: #eee; font-weight: normal; font-size: 12px;">Started Time:
+              {{meeting.value.meetingCreatedTS}}
+              <span *ngIf="appContext[meeting.value.meetingUUID]"
+                (click)="this.appContext.sidebarActive = false; appContext['globalChatType'] = 'group-meeting'; appContext.globalChatTrigger.next('show')">
+                <i class="fa fa-comment-o" style="color: white; font-size: large; margin-top: 0px;"></i>
+                <span class="badge badge-pill badge-danger"
+                  style="margin-top: -5px; font-size: smaller;">{{ appContext[meeting.value.meetingUUID] }}</span>
+              </span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="groups">
+      <div class="group-button" (click)="handleButtonClick('group')">
+        Groups
+        <span *ngIf="appContext.groupChats">
+          <i class="fa fa-comment-o"></i>
+          <span class="badge badge-pill badge-danger">{{appContext.groupChats}}</span>
+        </span>
+      </div>
+    </div>
+    <div class="chats">
+      <div class="chat-button" (click)="handleButtonClick('chat')">
+        Chats
+        <span *ngIf="appContext.individualChats">
+          <i class="fa fa-comment-o"></i>
+          <span class="badge badge-pill badge-danger">{{appContext.individualChats}}</span>
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="appContext.isMobile && appContext.areUsersSpeaking" style="border-top: 1px solid grey;">
+      <div class="settings">
+        <div class="settings-button" (click)="handleButtonClick('settings')">
+          <i class="fa fa-cog"></i>
+          Settings
+        </div>
+      </div>
+      <div class="verify-email"
+        *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && !appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail">
+        <div class="verify-email-button" (click)="appContext.headerComponent.showRegister = true">
+          <i class="fa fa-envelope-o"></i>
+          Verify Email
+        </div>
+      </div>
+      <button mat-menu-item (click)="appContext.headerComponent.showqr()"
+        title="Continue the meeting on different device."
+        *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail">
+        <img src="assets/img/qr_code-24px.svg" alt="">
+        <span>Scan QR</span>
+      </button>
+      <div class="switch-user-device">
+        <div class="switch-user-device-button" (click)="appContext.headerComponent.showLogin = true">
+          <i class="fa fa-mobile" style="font-size: 2em;"></i>
+          Switch User/Device
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stats-button" (click)="appContext.headerComponent.showLogsDialog()">
+          <i class="fa fa-area-chart"></i>
+          Stats for nerds
+        </div>
+      </div>
+      <div class="version">
+        <div class="version-button">
+          <i class="fa fa-code-fork" style="font-weight: bold;"></i>
+          Version - {{appContext['version']}}
+        </div>
+      </div>
+      <div class="logout">
+        <div class="logout-button" (click)="logout()">
+          <i class="fa fa-power-off"></i>
+          Logout
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 {
-  "appId": "io.ionic.starter",
-  "appName": "photo-gallery",
+  "appId": "io.ionic.riverway",
+  "appName": "riverway-app",
   "bundledWebRuntime": false,
   "npmClient": "npm",
   "webDir": "www",

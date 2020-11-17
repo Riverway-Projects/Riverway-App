@@ -1,0 +1,190 @@
+<div class="list-dialog-container">
+  <div class="list-dialog">
+    <div>
+      <h1>{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h1>
+    </div>
+
+    <div *ngIf="key == 'meeting'" class="meeting">
+      <mat-tab-group>
+        <mat-tab label="All">
+          <div class="list-container">
+            <a *ngFor="let meeting of meetingList.all | keyvalue" class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.value.meetingTopic}} <br /><span style="font-size: 11px;">
+                  <div class="font-weight-normal">Hosted By: {{appContext.allUsersObj[meeting.value.createdby] && appContext.allUsersObj[meeting.value.createdby].userName}}
+                  </div>
+                  <div *ngIf="meeting.value.type == 'scheduled'" class="font-weight-normal">Scheduled For: Date - {{meeting.value.scheduleMeetDate}}, Time - {{meeting.value.scheduleMeetStart}}</div>
+                  <div class="font-weight-normal">{{meeting.value.meetingCreatedTS}}</div>
+                </span>
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'"
+                  (click)="callback('join-meeting', meeting.key)">
+                  Join
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.restart == 'true' && meeting.value.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting.key)">
+                  Restart
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'false' && (!meeting.value.restart || meeting.value.restart && meeting.value.restart == 'false' ) && meeting.value.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting.key)">
+                  Start now
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div *ngIf="!meetingList.all">No Meetings</div>
+        </mat-tab>
+        <mat-tab label="Hosted">
+          <div class="list-container"><a *ngFor="let meeting of meetingList.hosted | keyvalue"
+              class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.value.meetingTopic}} <br />
+                <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'"
+                  (click)="callback('join-meeting', meeting.key)">
+                  Join
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.restart == 'true' && meeting.value.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting.key)">
+                  Restart
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a></div>
+            <div *ngIf="!meetingList.hosted">No Hosted Meetings</div>
+        </mat-tab>
+        <mat-tab label="Ongoing">
+          <div class="list-container"><a *ngFor="let meeting of meetingList.ongoing | keyvalue"
+              class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.value.meetingTopic}} <br />
+                <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'"
+                  (click)="callback('join-meeting', meeting.key)">
+                  Join
+                </div>
+                
+                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a></div>
+          <div *ngIf="!meetingList.ongoing">No Ongoing Meetings</div>
+        </mat-tab>
+        <mat-tab label="Accepted">
+          <div class="list-container"> <a *ngFor="let meeting of meetingList.joined | keyvalue"
+              class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.value.meetingTopic}} <br />
+                <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'"
+                  (click)="callback('join-meeting', meeting.key)">
+                  Join
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a></div>
+          <div *ngIf="!meetingList.joined">No Joined Meetings</div>
+        </mat-tab>
+        <mat-tab label="Scheduled">
+          <div class="list-container"> <a *ngFor="let meeting of meetingList.scheduled | keyvalue"
+              class="each-meeting shadow-c mb-1">
+              <span>
+                  {{meeting.value.meetingTopic}} <br /><span style="font-size: 11px;">
+                    <div class="font-weight-normal">Hosted By: {{appContext.allUsersObj[meeting.value.createdby] && appContext.allUsersObj[meeting.value.createdby].userName}}
+                    </div>
+                    <div class="font-weight-normal">Scheduled For: Date - {{meeting.value.scheduleMeetDate}}, Time - {{meeting.value.scheduleMeetStart}}</div>
+                  </span>
+                </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'" (click)="joinMeeting(meeting.key)">
+                  Join
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'false' && (!meeting.value.restart || meeting.value.restart && meeting.value.restart == 'false' ) && meeting.value.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting.key)">
+                  Start now
+                </div>
+                <div class="join-meeting" *ngIf="meeting.value.initiated == 'false' && meeting.value.restart == 'true' && meeting.value.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting.key)">
+                  Restart
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a></div>
+          <div *ngIf="!meetingList.scheduled">No Scheduled Meetings</div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+    <div *ngIf="key == 'group'" class="list-item">
+      <div class="list-container">
+        <a *ngFor="let event of list; index as i" class="each-group shadow-c mb-1">
+          <span title="{{event.eventUUID}}">
+            {{event.eventName}}<br />
+            <!-- <span style="font-size: 11px;"></span> -->
+          </span>
+          <div class="actions">
+            <div class="message" (click)="callback('navigateToMsg', $event, 'chat')">
+              <i class="fa fa-comment"></i>
+              <span class="badge badge-pill badge-danger" *ngIf="appContext[event.eventUUID]">{{appContext[event.eventUUID]}}</span>
+            </div>
+            <div class="call" (click)="callback('navigateToMsg', $event, 'group')">
+              <i class="fa fa-phone"></i>
+            </div>
+            <div class="video" (click)="callback('navigateToMsg', $event, 'group')">
+              <i class="fa fa-video-camera"></i>
+            </div>
+            <div class="createMeeting" (click)="callback('navigateToMsg', $event, 'group')">
+              <i class="fa fa-share-alt"></i>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div *ngIf="key == 'chat'">
+      <div class="list-container">
+        <a routerLink="/chat/{{i}}" title="{{user.key}}" class="each-individual" *ngFor="let user of list | keyvalue"
+          title="{{user.key}}">
+          <div class="profile-img">
+            <img src="https://source.unsplash.com/50x50/?animals,fruits,birds" alt=""> 
+            <i class="fa fa-circle"></i>
+          </div>
+          <div class="profile-name elipse text-capitalize" title="{{user.key}}">
+            <span class="text-white font-weight-bold">{{ user.value.userName }} &nbsp;&nbsp;&nbsp; 
+              <!-- <span style="font-size: 14px;">{{user.userUUID}}</span> -->
+            </span>
+            <!-- <span>4 hour ago</span> -->
+          </div>
+        </a>
+      </div>
+    </div>
+    <div *ngIf="key == 'settings'">
+      <h1 class="text-center">Work-in Progress</h1>
+    </div>
+  </div>
+</div>
+<!-- <div class="button-controllers" *ngIf="list-dialog">
+  <div class="actions mt-4 d-flex">
+    <div class="save">
+      <button (click)="list-dialog();" mat-button color="accent">list-dialog</button>
+    </div>
+    <div class="cancel ml-2">
+      <button (click)="close();" mat-button color="error">Cancel</button>
+    </div>
+  </div>
+</div> -->

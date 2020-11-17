@@ -1,0 +1,94 @@
+<div #whiteBoard class="whiteBoard-window" [hidden]="!showWhiteBoard" cdkDrag cdkDragBoundary=".mat-typography">
+    <div style="position: absolute; margin-top: 15px; margin-left: 28%;">
+        <mat-slider color="warn" class="chat-opacity" [(ngModel)]="whiteboardTransparency" (change)="setOpacity()" thumbLabel
+            [displayWith]="formatLabel" tickInterval="10" step="10" min="0" max="100"></mat-slider>
+    </div>
+    <div class="whiteBoard-title text-center" style="background-color: rgb(57, 198, 38)" cdkDragHandle>
+        <!-- #ff9933 -->
+        <span>{{dialogHandler['meetingTopic']}} whiteBoard</span>
+        <span class="fa fa-snowflake-o" style="font-size: 20px; position: absolute; right: 75px; margin-top: 5px;" (click)="showOptions()"></span>
+        <span class="pull-right fa fa-times fa-2x" (click)="showWhiteBoard = false"></span>
+        <!-- <span class="pi pi-window-maximize" (click)="fullScreenMode()"></span>
+        <span class="pi pi-window-minimize d-none" (click)="fullScreenMode()"></span> -->
+    </div>
+    <div class="whiteBoard-body canvas-container">
+        <!-- 
+        [drawButtonText]="'Draw'" 
+        [clearButtonText]="'Clear'"
+        [undoButtonText]="'Undo'"
+        [redoButtonText]="'Redo'"
+        [saveDataButtonText]="'Save'"
+    
+        [colorPickerEnabled]="'true'"
+        [showShapeSelector]="'true'"
+        [drawingEnabled]="'true'"
+        
+        [scaleFactor]= "'2'"
+        [startingColor]="'#000'"
+    
+        (onBatchUpdate)="sendBatchUpdate($event)"
+        (onClear)="onCanvasClear()"
+        (onUndo)="onCanvasUndo($event)"
+        (onRedo)="onCanvasRedo($event)"
+    
+    
+        batchUpdateTimeoutDuration?: number;
+        imageUrl?: string;
+        aspectRatio?: number;
+        strokeColor?: string;
+        lineWidth?: number;
+        drawButtonEnabled?: boolean;
+        drawButtonClass?: string;
+        drawButtonText?: string;
+        clearButtonEnabled?: boolean;
+        clearButtonClass?: string;
+        clearButtonText?: string;
+        undoButtonEnabled?: boolean;
+        undoButtonClass?: string;
+        undoButtonText?: string;
+        redoButtonEnabled?: boolean;
+        redoButtonClass?: string;
+        redoButtonText?: string;
+        saveDataButtonEnabled?: boolean;
+        saveDataButtonClass?: string;
+        saveDataButtonText?: string;
+        colorPickerEnabled?: boolean;
+        shouldDownloadDrawing?: boolean;
+        startingColor?: string;
+        scaleFactor?: number;
+        drawingEnabled?: boolean;
+        showStrokeColorPicker?: boolean;
+        showFillColorPicker?: boolean;
+        downloadedFileName?: string;
+        lineJoin?: string;
+        lineCap?: string;
+        shapeSelectorEnabled?: boolean;
+        showShapeSelector?: boolean;
+        fillColor?: string;
+        -->
+        <canvas-whiteboard #canvasWhiteboard
+                            [drawButtonClass]="'fa fa-pencil'"
+                            [clearButtonClass]="'fa fa-trash'"
+                            [undoButtonClass]="'fa fa-undo'"
+                            [redoButtonClass]="'fa fa-repeat'"
+                            [saveDataButtonClass]="'fa fa-download'"
+                            
+                            [lineWidth]= "'4'"
+                            [strokeColor]= '"red"'
+                            [fillColor]= '"lightgreen"'
+                            [startingColor]="'#00000000'"
+                            [downloadedFileName]="'whiteboard_sketch'"
+    
+                            [lineCap]="true"
+                            [lineJoin]="true"
+                            [saveDataButtonEnabled]="true"
+                            [drawButtonEnabled]= "true"
+                            [drawingEnabled]="'true'"
+                            [clearButtonEnabled]= "true"
+                            [undoButtonEnabled]="true"
+                            [redoButtonEnabled]="true"
+                            [colorPickerEnabled]="true"
+                            [shouldDownloadDrawing]="true">
+        </canvas-whiteboard>
+    </div>
+</div>

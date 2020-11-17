@@ -1,7 +1,8 @@
 {
-  "name": "photo-gallery",
+  "name": "riverway-app",
   "integrations": {
     "capacitor": {}
   },
-  "type": "angular"
+  "type": "angular",
+  "id": "f4b1897e"
 }
