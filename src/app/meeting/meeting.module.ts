@@ -1,18 +1,19 @@
 import { IonicModule } from '@ionic/angular';
+import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Tab1Page } from './tab1.page';
+import { MeetingPage } from './meeting.page';
 
-import { Tab1PageRoutingModule } from './tab1-routing.module';
+import { MeetingPageRoutingModule } from './meeting-routing.module';
 
 @NgModule({
   imports: [
     IonicModule,
     CommonModule,
     FormsModule,
-    Tab1PageRoutingModule
+    MeetingPageRoutingModule
   ],
-  declarations: [Tab1Page]
+  declarations: [MeetingPage]
 })
-export class Tab1PageModule {}
+export class MeetingPageModule {}

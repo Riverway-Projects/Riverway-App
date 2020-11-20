@@ -3,7 +3,10 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { RtcService } from '../service/rtc.service';
 import { Observable, Subject } from 'rxjs';
+import { off } from 'process';
+
 export class PeerConnection {
+  private connection: RTCPeerConnection
   apiService: ApiService;
   appContext: ContextService;
   rtc: RtcService;
@@ -11,132 +14,154 @@ export class PeerConnection {
   disconnectObservable: any;
   retryObservable: any;
   trackObservable: any;
-  ata = {};
+  iceObservable: any;
+  offerObserver: any;
+  data = {};
   retryInterval;
-  toUserUUID;
-  offer: boolean; // should create offer
-  peerid: any; //
+  userUUID;
+  offer: any; // should create offer
+  answer: any; // should create offer
+  peerID: any; //
+  audioSender: any; //
+  videoSender: any; //
 
-  constructor(private inject: Injector) {
+  constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
+    this.connection = new RTCPeerConnection(this.appContext.servers);
+    this.connect()
+    this.userUUID = userUUID;
 
+    this.createObservers();
   }
 
-  createObservers(userUUID) {
+  createObservers() {
     this.trackObservable = new Subject();
     this.connectObservable = new Subject();
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
+    this.iceObservable = new Subject();
+    this.offerObserver = new Subject();
   }
 
-  async connect(toUserUUID, stream, offer, peerid) {
-    this.peerid = peerid;
-    this.toUserUUID = toUserUUID;
-    this.createObservers(toUserUUID);
-    let peer = this.createMeetingPeer(toUserUUID, stream);
-    peer.onnegotiationneeded = async (event) => {
-      if (peer.connectionState !== 'new') {
-        const offer = await peer.createOffer();
-        await peer.setLocalDescription(offer);
-        this.rtc.sendMeetingSDP(this.peerid, offer);
-      }
+  async connect() {
+
+    this.connection.onnegotiationneeded = async (event) => {
+      this.offer = await this.connection.createOffer();
+      console.log("++ Offer created")
+      if (this.connection.signalingState != "stable") return;
+      await this.connection.setLocalDescription(this.offer);
+      console.log("++ local desc set")
+      // this.rtc.sendMeetingSDP(this.peerID, this.connection.localDescription);
+      this.offerObserver.next(this.offer)
     }
 
-    peer.onsignalingstatechange = function (event) {
-      console.log("$$$$$$$$$ onsignalingstatechange", peer.iceConnectionState)
-    }
-    peer.onicegatheringstatechange = function (event) {
-      console.log("$$$$$$$$$ onicegatheringstatechange", event)
-    }
-    peer.oniceconnectionstatechange = function (event) {
-      console.log("$$$$$$$$$ oniceconnectionstatechange", peer.iceConnectionState)
-    }
-    peer.onicecandidateerror = function (event) {
-      console.log("$$$$$$$/$$ onicecandidateerror", event)
+    this.connection.onsignalingstatechange = (event) => {
+      // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
     }
 
-    peer.onconnectionstatechange = (event) => {
+    this.connection.onicegatheringstatechange = (event) => {
+      // console.log("$$$$$$$$$ onicegatheringstatechange", event)
+    }
 
-      switch (peer.connectionState) {
+    this.connection.oniceconnectionstatechange = (event) => {
+      // console.log("$$$$$$$$$ oniceconnectionstatechange", this.connection.iceConnectionState)
+    }
+    this.connection.onicecandidateerror = (event) => {
+      // console.log("$$$$$$$/$$ onicecandidateerror", event)
+    }
+
+    this.connection.onconnectionstatechange = (event) => {
+      switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
-          if (this.retryInterval) {
-            clearTimeout(this.retryInterval);
-            delete this.retryInterval;
-          }
           break;
         case "disconnected":
         case "failed":
         case "closed":
+          this.disconnectObservable.next("disconnected");
           this.retryObservable.next("retry");
-          if (this.retryInterval) {
-            clearTimeout(this.retryInterval);
-            delete this.retryInterval;
-          }
-          this.retryInterval = setTimeout(() => {
-            // dummy peer
-            if (peer.connectionState !== 'connected') {
-              this.disconnectObservable.next("disconnected");
-            } else {
-              this.connectObservable.next("connected");
-            }
-          }, 60000);
           break;
       }
     }
 
-    peer.onicecandidate = function (event) {
-      if (event.candidate) {
-        this.rtc.sendMeetingICE(this.peerid, event, this.toUserUUID);
+    this.connection.onicecandidate = (event: any) => {
+        if (event.candidate) {
+        // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
+        this.iceObservable.next(event)
       }
-    }.bind(this);
+    }
 
-    peer.ontrack = (event: any) => {
-      console.log("$$$$$ ontrack", event);
+    this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
-      //this.handleOntrack(event, meetingData, this.appContext.participants[meetingData.to]);
-
     };
 
-    if (this.offer) {
-      const offer = await peer.createOffer();
-      if (peer.signalingState != "stable") return;
-      await peer.setLocalDescription(offer);
-      this.rtc.sendMeetingSDP(this.peerid, offer);
-    }
-  }
-
-  addIceCandidate(ice_candidate) {
-    // var ice_candidate = data.ice_candidate;
-    //
-    // if (ice_candidate.candidate) {
-    //   peer
-    //     .addIceCandidate(new RTCIceCandidate(ice_candidate))
-    //     .then((e) => { })
-    //     .catch((e) => { });
+    // if (this.offer) {
+    //   const offer = await this.connection.createOffer();
+    //   if (this.connection.signalingState != "stable") return;
+    //   await this.connection.setLocalDescription(offer);
+    //   this.rtc.sendMeetingSDP(this.peerID, offer);
     // }
   }
 
-  createMeetingPeer(userUUID, stream) {
-    let peer: any = new RTCPeerConnection(this.appContext.servers);
-    peer.userUUID = userUUID;
+  async createOffer() {
+    return new Promise(async (resolve, reject) => {
+      this.offer = await this.connection.createOffer();
+      await this.connection.setLocalDescription(this.offer);
+      if (this.offer) {
+        console.log("+++ offer created", this.offer)
+        resolve(this.offer)
+      } else {
+        reject(null)
+      }
+    })
+    // 
+  }
 
+  async createAnswer(description) { // remote desc
+    var desc = new RTCSessionDescription(description);
+    await this.connection.setRemoteDescription(desc);
+    if (description.type == "offer") {
+      return new Promise(async (resolve, reject) => {
+        this.answer = await this.connection.createAnswer();
+        await this.connection.setLocalDescription(this.answer);
+        if (this.answer) {
+          console.log("+++ answer created", this.answer)
+          resolve(this.answer)
+        } else {
+          reject(null)
+        }
+      })
+
+      // this.rtc.sendMeetingSDP(this.connection_id, answer, data.type);
+    }
+  }
+
+  addTracks(stream) {
     if (stream) {
       stream
         .getTracks()
         .forEach((track) => {
-          let sender = peer.addTrack(track, stream)
+          let sender = this.connection.addTrack(track, stream)
           if (track.kind == 'audio') {
-            peer.audioSender = sender;
+            this.audioSender = sender;
           } else if (track.kind == 'video') {
-            peer.videoSender = sender;
+            this.videoSender = sender;
           }
         }
         );
-      console.log("returning peer..", peer);
-      return peer;
+    }
+  }
+
+  async setRemoteDescription(description) {
+    var desc = new RTCSessionDescription(description);
+    await this.connection.setRemoteDescription(desc);
+  }
+
+  async addIceCandidate(ice_candidate) {
+    if (ice_candidate.candidate) {
+      await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate.candidate))
     }
   }
 }
