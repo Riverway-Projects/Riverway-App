@@ -79,32 +79,20 @@ export class AppComponent implements OnInit {
       .pipe(filter((event: Event) => event instanceof RoutesRecognized || event instanceof NavigationEnd))
       .subscribe((event: Event) => {
         if (!!event && event instanceof RoutesRecognized) {
-          const params = event.state.root.firstChild.queryParams;
-          /*if (!this.visited) {
-            // normal group join - one time url. localhost/?otu=23242
-            if (params.otu) {
-              this.check(params.otu, params);
-            } else if (params.otum) {
-              this.checkMeeting(params.otum);
-              return;
-            } else {
-              // alert('sd')
-              this.check(null, params);
-            }
+          const params: any = event.state.root.firstChild.queryParams;
+          if (!params.userID || !params.meetingID) {
+            alert("Add userID in url query")
           }
-          this.visited = true;*/
-        }
 
-        if (event instanceof NavigationEnd) {
-          this.appContext.sidebar = false;
-          this.appContext.changeRouteTrigger.next(event.url)
+          this.initSocketConnections(params.userID, params.meetingID);
+
         }
       });
 
 
-    this.api.authenticate().subscribe((data: any) => {
-      this.appContext.token = data.token;
-    });
+    // this.api.authenticate().subscribe((data: any) => {
+    //   this.appContext.token = data.token;
+    // });
 
     this.appContext.isOnline = navigator.onLine;
 
@@ -121,6 +109,8 @@ export class AppComponent implements OnInit {
       this.appContext.isOnline = false;
       this.appContext.showSnackBar("error", "You are offline", 2000)
     });
+
+    // this.initSocketConnections();
   }
 
 
@@ -130,144 +120,144 @@ export class AppComponent implements OnInit {
   }
 
 
-  check(otu?, params?) {
-    this.appContext.showLoader = true;
-    this.api.check(otu).subscribe((data: any) => {
-      // 2000 when there's no event present, so create one
-      if (
-        data["status"] == 2000 &&
-        this.appContext.eventCreatorDetail !== null
-      ) {
-        this.appContext.showLoader = false;
-        this.router.navigate(["/create"], { queryParams: { email: params ? params.email : undefined } });
-        return;
-      }
+  // check(otu?, params?) {
+  //   this.appContext.showLoader = true;
+  //   this.api.check(otu).subscribe((data: any) => {
+  //     // 2000 when there's no event present, so create one
+  //     if (
+  //       data["status"] == 2000 &&
+  //       this.appContext.eventCreatorDetail !== null
+  //     ) {
+  //       this.appContext.showLoader = false;
+  //       this.router.navigate(["/create"], { queryParams: { email: params ? params.email : undefined } });
+  //       return;
+  //     }
 
-      // when there's event present, get event details and navigate to main page
-      if (data["status"] == 2001) {
-        this.api.getEvent().subscribe(data => {
-          if (data['status'] === 200 && data["data"]["eventData"] && data["data"]["userData"]) {
-            this.appContext.showLoader = false;
-            this.appContext.eventData = data["data"]["eventData"];
-            this.appContext.currentUser = data["data"]["userData"];
-            this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
-            this.appContext.socketToken = data["data"]["token"];
-            this.initSocketConnections();
-            this.getMeetings('');
-            // this.groupchat.getGroupChatHistory();
-            if (this.router.url !== '/')
-              this.router.navigate(["/"]);
+  //     // when there's event present, get event details and navigate to main page
+  //     if (data["status"] == 2001) {
+  //       this.api.getEvent().subscribe(data => {
+  //         if (data['status'] === 200 && data["data"]["eventData"] && data["data"]["userData"]) {
+  //           this.appContext.showLoader = false;
+  //           this.appContext.eventData = data["data"]["eventData"];
+  //           this.appContext.currentUser = data["data"]["userData"];
+  //           this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
+  //           this.appContext.socketToken = data["data"]["token"];
+  //           this.initSocketConnections();
+  //           this.getMeetings('');
+  //           // this.groupchat.getGroupChatHistory();
+  //           if (this.router.url !== '/')
+  //             this.router.navigate(["/"]);
 
-            this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
-          } else {
-            alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
-            // <a href='mailTo:support.riverway.in'>support.riverway.in</a>
-            this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: data });
-          }
-        },
-          error => {
-            alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
-            this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: error });
-          });
-        return;
-      }
+  //           this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
+  //         } else {
+  //           alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
+  //           // <a href='mailTo:support.riverway.in'>support.riverway.in</a>
+  //           this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: data });
+  //         }
+  //       },
+  //         error => {
+  //           alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
+  //           this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: error });
+  //         });
+  //       return;
+  //     }
 
-      // join after opening sharable link case.
-      if (data["status"] == 2002) {
-        this.appContext.showLoader = false;
-        this.appContext.eventCreatorDetail = data["otuOwn"];
-        this.appContext.eventData = data["data"]["eventData"];
+  //     // join after opening sharable link case.
+  //     if (data["status"] == 2002) {
+  //       this.appContext.showLoader = false;
+  //       this.appContext.eventCreatorDetail = data["otuOwn"];
+  //       this.appContext.eventData = data["data"]["eventData"];
 
-        // show join page
-        this.router.navigate([`/join`], { queryParams: { otu } });
-        return;
-      }
+  //       // show join page
+  //       this.router.navigate([`/join`], { queryParams: { otu } });
+  //       return;
+  //     }
 
-      // already joined and opens join link or refreshes page
-      if (data["status"] == 202) {
-        this.appContext.showLoader = false;
-        this.appContext.eventCreatorDetail = data["otuOwn"];
-        this.appContext.eventData = data["data"]["eventData"];
-        this.appContext.currentUser = data["data"]["userData"];
-        this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
+  //     // already joined and opens join link or refreshes page
+  //     if (data["status"] == 202) {
+  //       this.appContext.showLoader = false;
+  //       this.appContext.eventCreatorDetail = data["otuOwn"];
+  //       this.appContext.eventData = data["data"]["eventData"];
+  //       this.appContext.currentUser = data["data"]["userData"];
+  //       this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
 
-        this.getMeetings('');
-        if (data['data']['userData']['userUUID'] == data['otuOwn']['userUUID']) {
-          this.initSocketConnections();
-          // this.groupchat.getGroupChatHistory();
-          // if (this.router.url !== '/')
-          //   this.router.navigate([`/`]);
-        } else {
-          // show join page
-          this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(data => {
-            this.api.getEvent().subscribe(data => {
-              this.appContext.showLoader = false;
-              this.appContext.eventData = data["data"]["eventData"];
-              this.appContext.currentUser = data["data"]["userData"];
-              this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
-              this.appContext.socketToken = data["data"]["token"];
-              this.initSocketConnections();
-              // this.groupchat.getGroupChatHistory();
-              this.appContext.showSnackBar('success', `Joined ${data['data']['eventData']['eventName']} as ${data['data']['userData']['userName']}`, 2000);
-              // if (this.router.url !== '/')
-              //   this.router.navigate(["/"]);
-              this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
-            });
-          })
-        }
-        return;
-      }
+  //       this.getMeetings('');
+  //       if (data['data']['userData']['userUUID'] == data['otuOwn']['userUUID']) {
+  //         this.initSocketConnections();
+  //         // this.groupchat.getGroupChatHistory();
+  //         // if (this.router.url !== '/')
+  //         //   this.router.navigate([`/`]);
+  //       } else {
+  //         // show join page
+  //         this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(data => {
+  //           this.api.getEvent().subscribe(data => {
+  //             this.appContext.showLoader = false;
+  //             this.appContext.eventData = data["data"]["eventData"];
+  //             this.appContext.currentUser = data["data"]["userData"];
+  //             this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
+  //             this.appContext.socketToken = data["data"]["token"];
+  //             this.initSocketConnections();
+  //             // this.groupchat.getGroupChatHistory();
+  //             this.appContext.showSnackBar('success', `Joined ${data['data']['eventData']['eventName']} as ${data['data']['userData']['userName']}`, 2000);
+  //             // if (this.router.url !== '/')
+  //             //   this.router.navigate(["/"]);
+  //             this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
+  //           });
+  //         })
+  //       }
+  //       return;
+  //     }
 
-      // already created event but logout, show list of event or create
-      if (data["status"] == 201) {
-        this.appContext.showLoader = false;
-        this.appContext.eventList = data["eventList"].reverse();
+  //     // already created event but logout, show list of event or create
+  //     if (data["status"] == 201) {
+  //       this.appContext.showLoader = false;
+  //       this.appContext.eventList = data["eventList"].reverse();
 
-        // show join page
-        this.router.navigate([`/create`], { queryParams: { email: params ? params.email : undefined } });
-        return;
-      }
+  //       // show join page
+  //       this.router.navigate([`/create`], { queryParams: { email: params ? params.email : undefined } });
+  //       return;
+  //     }
 
-    });
-  }
+  //   });
+  // }
 
 
-  checkMeeting(otum?) {
-    this.appContext.showLoader = true;
-    this.api.check().subscribe((data: any) => {
-      // new user
-      if (data.status == 2000) {
-        this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
-          this.appContext.showLoader = false;
-          this.appContext.eventData = data["data"]["eventData"];
-          this.appContext.meetingData = data["data"]["meetingData"];
-          this.appContext.meetingHost = data["data"]["otuOwn"];
-          this.router.navigate([`/joinconference`], { queryParams: { otum } });
-        });
-      }
+  // checkMeeting(otum?) {
+  //   this.appContext.showLoader = true;
+  //   this.api.check().subscribe((data: any) => {
+  //     // new user
+  //     if (data.status == 2000) {
+  //       this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
+  //         this.appContext.showLoader = false;
+  //         this.appContext.eventData = data["data"]["eventData"];
+  //         this.appContext.meetingData = data["data"]["meetingData"];
+  //         this.appContext.meetingHost = data["data"]["otuOwn"];
+  //         this.router.navigate([`/joinconference`], { queryParams: { otum } });
+  //       });
+  //     }
 
-      // if already session exists.
-      if (data.status == 2001) {
-        this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
-          this.appContext.eventData = data["data"]["eventData"];
-          this.appContext.meetingData = data["data"]["meetingData"];
-          this.appContext.meetingHost = data["data"]["otuOwn"];
-          this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-            this.api.getEvent().subscribe(data => {
-              this.appContext.showLoader = false;
-              this.appContext.eventData = data["data"]["eventData"];
-              this.appContext.socketToken = data["data"]["token"];
-              // this.initSocketConnections();
-              if (this.router.url !== '/')
-                this.router.navigate(["/"]);
+  //     // if already session exists.
+  //     if (data.status == 2001) {
+  //       this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
+  //         this.appContext.eventData = data["data"]["eventData"];
+  //         this.appContext.meetingData = data["data"]["meetingData"];
+  //         this.appContext.meetingHost = data["data"]["otuOwn"];
+  //         this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
+  //           this.api.getEvent().subscribe(data => {
+  //             this.appContext.showLoader = false;
+  //             this.appContext.eventData = data["data"]["eventData"];
+  //             this.appContext.socketToken = data["data"]["token"];
+  //             // this.initSocketConnections();
+  //             if (this.router.url !== '/')
+  //               this.router.navigate(["/"]);
 
-              this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'checkMeeting', data: data });
-            });
-          })
-        });
-      }
-    })
-  }
+  //             this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'checkMeeting', data: data });
+  //           });
+  //         })
+  //       });
+  //     }
+  //   })
+  // }
 
   getUsersTrigger(meetingUUID?) {
     this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
@@ -308,14 +298,14 @@ export class AppComponent implements OnInit {
   }
 
   
-  initSocketConnections() {
+  initSocketConnections(userID?, meetingID?) {
     if (!this.rtc.connected) {
-      this.rtc.init(this.appContext.socketToken);
+      this.rtc.init(userID, meetingID);
     }
-    if (!this.event.connected)
-      this.event.init(this.appContext.socketToken);
-    if (!this.logger.connected)
-      this.logger.loggerinit(this.appContext.token, this.appContext)
+    // if (!this.event.connected)
+    //   this.event.init(this.appContext.socketToken);
+    // if (!this.logger.connected)
+    //   this.logger.loggerinit(this.appContext.token, this.appContext)
   }
 
   globalTriggers() {

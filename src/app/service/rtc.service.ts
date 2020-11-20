@@ -9,18 +9,27 @@ export class RtcService {
   private url;
   private socket: io;
   connected = false;
-  waitForConnectionTrigger;
+  waitForConnectionTrigger = new Subject();
   gotSocketIDTrigger;
 
   constructor() {
   }
 
-  init(token) {
+  init(userID, meetingID) {
     let utility = new Utility();
     this.url = utility.getRTCSocketURL("rtc");
 
+    let query:any = {}
+    if (meetingID) {
+      query.meetingID = meetingID;
+    }
+
+    if (userID) {
+      query.userID = userID;
+    }
+
     this.socket = io(this.url, {
-      query: { token },
+      query
     });
 
     this.socket.newChatMessageObserver = {};
@@ -669,6 +678,18 @@ export class RtcService {
   joinToMeetingListener() {
     return Observable.create((observer) => {
       this.socket.on("joinToMeetingServ", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  ping() {
+    this.socket.emit('ping2', {})
+  }
+
+  pongListener() {
+    return Observable.create((observer) => {
+      this.socket.on("pong2", (data) => {
         observer.next(data);
       });
     });

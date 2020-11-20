@@ -53,7 +53,7 @@ export class PeerConnection {
       if (this.connection.signalingState != "stable") return;
       await this.connection.setLocalDescription(this.offer);
       console.log("++ local desc set")
-      // this.rtc.sendMeetingSDP(this.peerID, this.connection.localDescription);
+      this.rtc.sendMeetingSDP(this.peerID, this.offer);
       this.offerObserver.next(this.offer)
     }
 
@@ -87,7 +87,7 @@ export class PeerConnection {
     }
 
     this.connection.onicecandidate = (event: any) => {
-        if (event.candidate) {
+      if (event.candidate) {
         // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
         this.iceObservable.next(event)
       }
@@ -161,7 +161,7 @@ export class PeerConnection {
 
   async addIceCandidate(ice_candidate) {
     if (ice_candidate.candidate) {
-      await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate.candidate))
+      await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
     }
   }
 }
