@@ -5,7 +5,7 @@ import { Utility } from "src/assets/util";
 
 import * as Bowser from "bowser";
 import * as io from "socket.io-client";
-import * as DetectWebRTC from 'detectrtc';
+// import * as DetectWebRTC from 'detectrtc';
 
 import { environment } from "../../../environments/environment";
 
@@ -111,7 +111,7 @@ export class LoggerService {
       logMessage: message1,
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
-      webRTC: DetectWebRTC,
+      // webRTC: DetectWebRTC,
       app: "Conference App",
       log: "conferenceapp",
       logType: "error",
@@ -133,7 +133,7 @@ export class LoggerService {
       logMessage: message1,
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
-      webRTC: DetectWebRTC,
+      // webRTC: DetectWebRTC,
       log: "conferenceapp",
       logType: "warning",
       logCode: errorcode,
@@ -155,7 +155,7 @@ export class LoggerService {
       logMessage: message1,
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
-      webRTC: DetectWebRTC,
+      // webRTC: DetectWebRTC,
       log: "conferenceapp",
       logType: "info",
       app: "Conference App",
@@ -177,7 +177,7 @@ export class LoggerService {
       logMessage: message1,
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
-      webRTC: DetectWebRTC,
+      // webRTC: DetectWebRTC,
       log: "conferenceapp",
       logType: "debug",
       app: "Conference App",
@@ -199,7 +199,7 @@ export class LoggerService {
       logMessage: message1,
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
-      webRTC: DetectWebRTC,
+      // webRTC: DetectWebRTC,
       log: "conferenceapp",
       app: "Conference App",
       Appversion: "1.1",

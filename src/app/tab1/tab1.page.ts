@@ -1,5 +1,5 @@
 import { Component, OnDestroy, PLATFORM_ID, Inject, ViewChild, ElementRef } from '@angular/core';
-import {isPlatformBrowser} from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-tab1',
@@ -7,16 +7,16 @@ import {isPlatformBrowser} from '@angular/common';
   styleUrls: ['tab1.page.scss']
 })
 export class Tab1Page implements OnDestroy {
-  @ViewChild('video', {static: true}) video: ElementRef<HTMLVideoElement>;
+  @ViewChild('video', { static: true }) video: ElementRef<HTMLVideoElement>;
 
-  constructor(@Inject(PLATFORM_ID) private _platform: Object) {}
+  constructor(@Inject(PLATFORM_ID) private _platform: Object) { }
 
-  onStart(){
-    if(isPlatformBrowser(this._platform) && 'mediaDevices' in navigator) {
-      navigator.mediaDevices.getUserMedia({video: true}).then((ms: MediaStream) => {
+  onStart() {
+    if (isPlatformBrowser(this._platform) && 'mediaDevices' in navigator) {
+      navigator.mediaDevices.getUserMedia({ video: true }).then((ms: MediaStream) => {
         const _video = this.video.nativeElement;
         _video.srcObject = ms;
-        _video.play(); 
+        _video.play();
       });
     }
   }
