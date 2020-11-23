@@ -4,7 +4,8 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { RtcService } from '../service/rtc.service';
 import { PeerConnection } from '../facade/peerconnection';
-
+import { Router, ActivatedRoute, ParamMap } from '@angular/router';
+import {LocalmediaService} from '../service/localmedia.service';
 @Component({
   selector: 'app-meeting',
   templateUrl: 'meeting.page.html',
@@ -20,58 +21,82 @@ export class MeetingPage {
   appContext: ContextService;
   rtc: RtcService;
   pc: any;
+  route:any;
+  media:any;
 
   constructor(public inject: Injector) {
-    this.apiService = inject.get(ApiService); 
+    this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
-    this.pc = new PeerConnection("User:12345", this.inject)
-    console.log("++ pc", this.pc);
+    this.route = inject.get(ActivatedRoute);
+    this.media = inject.get(LocalmediaService);
 
-    this.pc.iceObservable.subscribe(iceCandidate => {
-      this.rtc.sendMeetingICE(null, iceCandidate, null, null);
-    })
+//    console.log("++ pc", this.pc);
 
-    this.pc.trackObservable.subscribe(track => {
-      console.log("+++ got track user1", track);
-      this.user2VideoEl.nativeElement.srcObject = track.streams[0]
-      this.user2VideoEl.nativeElement.autoplay = true;
-      this.user2VideoEl.nativeElement.playsInline = true;
-      this.user2VideoEl.nativeElement.muted = true;
-    })
+    // this.pc.iceObservable.subscribe(iceCandidate => {
+    //   this.rtc.sendMeetingICE(null, iceCandidate, null, null);
+    // })
+
+    // this.pc.trackObservable.subscribe(track => {
+    //   console.log("+++ got track user1", track);
+    //
+    // })
+
 
   }
 
   ngOnInit() {
-    this.rtc.waitForConnection().subscribe(() => {
+    this.startMeetingNew();
+  //  this.rtc.init()
 
-      this.rtc.meetingICECandidateListener().subscribe((data) => {
-        var ice_candidate = data.ice_candidate;
-        if (ice_candidate.candidate) {
-          this.pc.addIceCandidate(ice_candidate)
-        }
-      })
-  
-      this.rtc.meetingSDPListener().subscribe(async (data) => {
-        var remote_description = data.session_description;
-        
-        if (remote_description.type == "offer") {
-          await this.pc.createAnswer(remote_description);
-          this.rtc.sendMeetingSDP(null, this.pc.answer);
-        } else {
-          this.pc.setRemoteDescription(remote_description);
-        }
-      })
-    })
+    // this.rtc.waitForConnection().subscribe(() => {
+    //   console.log("rtc connected ..");
+    //   this.pc = new PeerConnection("User:12345", this.inject)
+    //
+    // })
   }
-  
-  test() {
 
-    navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(async (stream: MediaStream) => {
-      this.pc.addTracks(stream)
-      this.user1VideoEl.nativeElement.srcObject = stream
-      this.user1VideoEl.muted = true;
+startMeetingNew() {
+  this.media.getMedia().subscribe(stream => {
+  this.apiService.createUser("testuser").subscribe(data => {
+    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
+      this.apiService.meetingCheck().subscribe(checkdata => {
+        let user = checkdata['user'];
+        let meetings = checkdata['usermeetings']
+        let otmu = data['otum'];
+        this.rtc.init(data['token']);
+        this.rtc.waitForConnection().subscribe((data) => {
+
+          this.rtc.initMeeting({ meetingData: meeting });
+          this.rtc.addMeetingPeerListener().subscribe((data) => {
+            //initiate peer connection to the new user.
+            let pc = new PeerConnection(user['userUUID'],this.inject);
+            pc.addTracks(stream);
+            pc.connect();
+            pc.trackObservable().subscribe((track) => {
+              console.log("Track Received..");
+              this.user2VideoEl.nativeElement.srcObject = track.streams[0]
+              this.user2VideoEl.nativeElement.autoplay = true;
+              this.user2VideoEl.nativeElement.playsInline = true;
+              this.user2VideoEl.nativeElement.muted = true;
+
+            });
+          });
+        });
+      });
     });
-  }
+
+  });
+  });
+}
+
+  // test() {
+  //
+  //   navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(async (stream: MediaStream) => {
+  //     this.pc.addTracks(stream)
+  //     this.user1VideoEl.nativeElement.srcObject = stream
+  //     this.user1VideoEl.muted = true;
+  //   });
+  // }
 
 }

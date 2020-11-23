@@ -30,10 +30,9 @@ export class PeerConnection {
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
     this.connection = new RTCPeerConnection(this.appContext.servers);
-    this.connect()
-    this.userUUID = userUUID;
-
     this.createObservers();
+    
+    this.userUUID = userUUID;
   }
 
   createObservers() {
@@ -41,8 +40,7 @@ export class PeerConnection {
     this.connectObservable = new Subject();
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
-    this.iceObservable = new Subject();
-    this.offerObserver = new Subject();
+
   }
 
   async connect() {
@@ -89,7 +87,8 @@ export class PeerConnection {
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
         // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
-        this.iceObservable.next(event)
+        //this.iceObservable.next(event)
+        this.rtc.sendMeetingICE(null, event.candidate, null, null);
       }
     }
 
@@ -103,6 +102,24 @@ export class PeerConnection {
     //   await this.connection.setLocalDescription(offer);
     //   this.rtc.sendMeetingSDP(this.peerID, offer);
     // }
+
+    this.rtc.meetingICECandidateListener().subscribe((data) => {
+      var ice_candidate = data.ice_candidate;
+      if (ice_candidate.candidate) {
+        this.addIceCandidate(ice_candidate)
+      }
+    })
+
+    this.rtc.meetingSDPListener().subscribe(async (data) => {
+      var remote_description = data.session_description;
+
+      if (remote_description.type == "offer") {
+        await this.createAnswer(remote_description);
+        this.rtc.sendMeetingSDP(null, this.answer);
+      } else {
+        this.setRemoteDescription(remote_description);
+      }
+    })
   }
 
   async createOffer() {
@@ -116,7 +133,7 @@ export class PeerConnection {
         reject(null)
       }
     })
-    // 
+    //
   }
 
   async createAnswer(description) { // remote desc

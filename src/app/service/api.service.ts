@@ -27,6 +27,16 @@ export class ApiService {
     );
   }
 
+  meetingCheck(otum?: string) {
+    return this._http.post(
+      `${this.util.getMeetingUrl('meetingcheck')}`,
+      { otum: otum },
+      {
+        withCredentials: true
+      }
+    );
+  }
+
   authenticate() {
     return this._http.post(
       `${this.util.getAuthUrl('authenticate')}`,

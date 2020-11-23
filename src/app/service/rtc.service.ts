@@ -15,22 +15,15 @@ export class RtcService {
   constructor() {
   }
 
-  init(userID, meetingID) {
-    let utility = new Utility();
-    this.url = utility.getRTCSocketURL("rtc");
+  init(token) {
+  let utility = new Utility();
+  this.url = utility.getRTCSocketURL("rtc");
 
-    let query:any = {}
-    if (meetingID) {
-      query.meetingID = meetingID;
-    }
+  this.socket = io(this.url, {
+    query: { token },
+  });
 
-    if (userID) {
-      query.userID = userID;
-    }
 
-    this.socket = io(this.url, {
-      query
-    });
 
     this.socket.newChatMessageObserver = {};
     this.socket.callRequestObserver = {};

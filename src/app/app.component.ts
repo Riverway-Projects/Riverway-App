@@ -33,7 +33,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
-  
+
   constructor(
     private platform: Platform,
     private splashScreen: SplashScreen,
@@ -80,9 +80,9 @@ export class AppComponent implements OnInit {
       .subscribe((event: Event) => {
         if (!!event && event instanceof RoutesRecognized) {
           const params: any = event.state.root.firstChild.queryParams;
-          if (!params.userID || !params.meetingID) {
-            alert("Add userID in url query")
-          }
+          // if (!params.userID || !params.meetingID) {
+          //   alert("Add userID in url query")
+          // }
 
           this.initSocketConnections(params.userID, params.meetingID);
 
@@ -297,10 +297,10 @@ export class AppComponent implements OnInit {
       });
   }
 
-  
+
   initSocketConnections(userID?, meetingID?) {
     if (!this.rtc.connected) {
-      this.rtc.init(userID, meetingID);
+//      this.rtc.init(userID, meetingID);
     }
     // if (!this.event.connected)
     //   this.event.init(this.appContext.socketToken);
@@ -311,14 +311,14 @@ export class AppComponent implements OnInit {
   globalTriggers() {
     this.appContext.joinEventTrigger.subscribe((data) => {
       if (data == "") return;
-      this.check(null, {});
+//      this.check(null, {});
     });
 
     this.appContext.checkTrigger.subscribe((data) => {
       if (data == '') return;
 
       if (data.trim() == 'check') {
-        this.check(null, null)
+    //    this.check(null, null)
       }
     })
 
