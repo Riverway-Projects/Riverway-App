@@ -17,8 +17,8 @@ export class RtcService {
 
   init(token) {
   let utility = new Utility();
-  this.url = utility.getRTCSocketURL("rtc");
-
+  this.url = utility.getRTCSocketURL("");
+  
   this.socket = io(this.url, {
     query: { token },
   });

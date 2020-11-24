@@ -6,6 +6,7 @@ import { RtcService } from '../service/rtc.service';
 import { PeerConnection } from '../facade/peerconnection';
 import { Router, ActivatedRoute, ParamMap } from '@angular/router';
 import {LocalmediaService} from '../service/localmedia.service';
+import {Meeting} from '../facade/meeting';
 @Component({
   selector: 'app-meeting',
   templateUrl: 'meeting.page.html',
@@ -57,17 +58,17 @@ export class MeetingPage {
   }
 
 startMeetingNew() {
+  let m = new Meeting(this.inject);
   this.media.getMedia().subscribe(stream => {
   this.apiService.createUser("testuser").subscribe(data => {
-    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
+      this.apiService.createMeeting("mymeeting").subscribe(meeting => {
       this.apiService.meetingCheck().subscribe(checkdata => {
         let user = checkdata['user'];
-        let meetings = checkdata['usermeetings']
-        let otmu = data['otum'];
-        this.rtc.init(data['token']);
+        let cmeeting = checkdata['usermeetings'][0];
+        let otmu = checkdata['otum'];
+        this.rtc.init(checkdata['token']);
         this.rtc.waitForConnection().subscribe((data) => {
-
-          this.rtc.initMeeting({ meetingData: meeting });
+          m.initMeeting(user,cmeeting);
           this.rtc.addMeetingPeerListener().subscribe((data) => {
             //initiate peer connection to the new user.
             let pc = new PeerConnection(user['userUUID'],this.inject);
