@@ -15,45 +15,21 @@ export class RtcService {
   constructor() {
   }
 
-  init(token) {
-  let utility = new Utility();
-  this.url = utility.getRTCSocketURL("");
-  
-  this.socket = io(this.url, {
-    query: { token },
-  });
+  init(token, meetingUUID) {
+    let utility = new Utility();
+    this.url = utility.getRTCSocketURL("rtc");
 
+    this.socket = io(this.url, {
+      query: { token, meetingUUID },
+    });
 
-
-    this.socket.newChatMessageObserver = {};
-    this.socket.callRequestObserver = {};
-    this.socket.callRequestObserverCM = {};
-    this.socket.callAcceptObserver = {};
-    this.socket.addPeerObserver = {};
-    this.socket.userNotWillingNowToAttendCallObserver = {};
-    this.socket.sessionDescriptionObserver = {};
-    this.socket.acknowledgementObserver = {};
-    this.socket.hangupObserver = {};
-    this.socket.removePeerObserver = {};
-    this.socket.removePeerListenGroup = {};
-    this.socket.userBusyObserver = {};
-    this.socket.Observer = {};
-    this.socket.callholdObserver = {};
-    this.socket.callunholdObserver = {};
-    this.socket.triggerholdObserver = {};
-    this.socket.groupSessionDescriptionListen = {};
-    this.socket.groupAddPeerListen = {};
-    this.socket.listenOnlineStatus = {};
+    this.socket.iceCandidateObservers = {};
+    this.socket.sdpObservers = {};
 
     this.socket.on("connect", () => {
       console.log("RTC Socket Connected");
       this.connected = true;
-      this.getUpdatedUsersList();
       this.waitForConnectionTrigger.next("connected");
-    });
-
-    this.socket.on("socketid_user", (data) => {
-      // this.gotSocketIDTrigger.next(data);
     });
 
     this.socket.on("disconnect", (msg) => {
@@ -73,15 +49,31 @@ export class RtcService {
       console.log("RTC Socket Reconnect FAILED !!!!!");
     });
 
-    this.socket.on("version", (data) => {
-      if (sessionStorage.getItem('version')) {
-        return;
-      }
+  }
 
-      if (environment.version !== data.version) {
-        location.reload(true);
-        sessionStorage.setItem('version', 'true')
-      }
+  meetingICECandidateListener(userUUID) {
+    return Observable.create((observer) => {
+      this.socket.iceCandidateObservers[userUUID] = observer;
+      console.log("[RTC_SERVICE] meetingIceCandidate listener added ", userUUID)
+      this.socket.on("meetingIceCandidate", (data) => {
+        if(data.userUUID && this.socket.iceCandidateObservers[userUUID]) {
+          console.log("[RTC_SERVICE] got meetingIceCandidate", userUUID)
+          this.socket.iceCandidateObservers[userUUID].next(data);
+        }
+      });
+    });
+  }
+
+  meetingSDPListener(userUUID) {
+    return Observable.create((observer) => {
+      this.socket.sdpObservers[userUUID] = observer;
+      console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
+      this.socket.on("meetingSDP", (data) => {
+        if(data.userUUID && this.socket.sdpObservers[userUUID]) {
+          console.log("[RTC_SERVICE] got meetingSDPListener", userUUID)
+          this.socket.sdpObservers[userUUID].next(data);
+        }
+      });
     });
   }
 
@@ -99,253 +91,7 @@ export class RtcService {
     });
   };
 
-  getSocketID() {
-    return Observable.create((observer) => {
-      this.gotSocketIDTrigger = observer;
-    });
-  }
-
-  checkOnGoingCall(eventUUID) {
-    // this.socket.emit("checkongoingcall", { eventUUID: eventUUID });
-  }
-
-  onGoingCallListen() {
-    return Observable.create((observer) => {
-      this.socket.on("callongoing", (data) => {
-        observer.next(data);
-      });
-    });
-  }
-
-  // startPollingOnlineStatus(eventUUID) {
-  //   setInterval(() => {
-  //     this.socket.emit("active_status", { room: eventUUID })
-  //   }, 5000)
-  // }
-
-  chatSendMessage(receiver, message, chatType, timestamp) {
-    // User send message
-    var chatObj = {
-      to_name: receiver,
-      msg: message,
-      MsgType: chatType,
-      ack_timestamp: timestamp,
-    };
-    this.socket.emit("send_message", chatObj);
-  }
-
-  listenForUsersList = () => {
-    return Observable.create((observer) => {
-      this.socket.on("users_list", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
-  getUpdatedUsersList() {
-    this.socket.emit("get_users_list");
-  }
-
-  newMessageListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("new_message", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
-  senderMessageListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("sendermsg", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
-  listenForUsernames() {
-    return Observable.create((observer) => {
-      this.socket.on("usernames", (data) => {
-        observer.next(data);
-      });
-    });
-  }
-
-  makeCall(userId: string, callMode: string, callType: string) {
-    this.socket.emit("makeCall", {
-      to: userId,
-      callMode: callMode,
-      callType: callType,
-    });
-  }
-
-  callRequestListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("callrequest", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  callAccept(callData) {
-    this.socket.emit("callAccept", {
-      callStatus: callData.callStatus,
-      nick: callData.nick,
-      callType: "single",
-      callMode: callData.callMode,
-      call: callData["call"],
-    });
-  }
-
-  stopRingingSenderListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("stopRingingSender", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  addPeerListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("addPeer", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  relayICECandidate(peerId, event, data) {
-    this.socket.emit("relayICECandidate", {
-      peer_id: peerId,
-      ice_candidate: {
-        sdpMLineIndex: event.candidate.sdpMLineIndex,
-        candidate: event.candidate.candidate,
-      },
-      data,
-    });
-  }
-
-  relaySessionDescription(peerId, localDescription) {
-    this.socket.emit("relaySessionDescription", {
-      peer_id: peerId,
-      session_description: localDescription,
-    });
-  }
-
-  sessionDescriptionListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("sessionDescription", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  disconnectCallSingle(personToDisconnect, callmode) {
-    this.socket.emit("part", { name: personToDisconnect, PartType: callmode });
-  }
-
-  removePeerListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("removePeer", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  listenForICECandidate = () => {
-    return Observable.create((observer) => {
-      this.socket.on("iceCandidate", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  hangupListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("hangup", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  userNotWillingNowToAttendCall = () => {
-    return Observable.create((observer) => {
-      this.socket.on("userNotWillingNowToAttendCall", (message) => {
-        observer.next(message);
-      });
-    });
-  };
-
-  // GROUP
-  groupCallAccept(callData) {
-    this.socket.emit("callAccept", {
-      callStatus: "accept",
-      roomName: callData.roomname,
-      callerId: callData.callerId,
-      type: "audio",
-      callType: "Group",
-    });
-  }
-
-  groupCallListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("groupcallrequest", (callRequestData) => {
-        observer.next(callRequestData);
-      });
-    });
-  };
-
-  groupAddPeerListen = () => {
-    return Observable.create((observer) => {
-      this.socket.on("groupaddPeer", (callRequestData) => {
-        observer.next(callRequestData);
-      });
-    });
-  };
-
-  disconnectMediaGroup(roomName, callmode) {
-    this.socket.emit("part", { channel: roomName, PartType: callmode });
-  }
-
-  listenInitiatorLeaveGroup = () => {
-    return Observable.create((observer) => {
-      this.socket.on("leave", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
-  listenShowAllGroup = () => {
-    return Observable.create((observer) => {
-      this.socket.on("show_all", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
-  // callongoing
-  // listenOnGoingGroupCall = () => {
-  //   return Observable.create(observer => {
-  //     this.socket.on("show_all", data => {
-  //       observer.next(data);
-  //     });
-  //   });
-  // };
-
-  joinGroup(callData) {
-    this.socket.emit("call_join", {
-      channel: callData.channel,
-    });
-  }
-
-  listenOnlineStatus = () => {
-    return Observable.create((observer) => {
-      this.socket.on("online_status", (data) => {
-        observer.next(data);
-      });
-    });
-  };
-
   // CONFERENCE RELATED CODE
-
   //initiating Join meeting request
   makeJoinRequest(eventUUID, userObj?) {
     this.socket.emit("makeJoinRequest", {
@@ -414,22 +160,6 @@ export class RtcService {
   meetingRestartListener() {
     return Observable.create((observer) => {
       this.socket.on("meetingRestarted", (message) => {
-        observer.next(message);
-      });
-    });
-  }
-
-  meetingICECandidateListener() {
-    return Observable.create((observer) => {
-      this.socket.on("meetingIceCandidate", (message) => {
-        observer.next(message);
-      });
-    });
-  }
-
-  meetingSDPListener() {
-    return Observable.create((observer) => {
-      this.socket.on("meetingSDP", (message) => {
         observer.next(message);
       });
     });

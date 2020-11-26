@@ -4,7 +4,7 @@ import { Router } from "@angular/router";
 import * as Bowser from "bowser";
 import { Observable } from "rxjs";
 import { BehaviorSubject } from "rxjs";
-import * as DetectWebRTC from 'detectrtc';
+// import * as DetectWebRTC from 'detectrtc';
 import { NzMessageService } from 'ng-zorro-antd/message';
 
 import { RtcService } from "./rtc.service";
@@ -190,7 +190,7 @@ export class ContextService {
   // selectedSpeakerType= "Active";
   headerComponent;
 
-  isScreenSharingSupported = DetectWebRTC.isScreenCapturingSupported;
+  // isScreenSharingSupported = DetectWebRTC.isScreenCapturingSupported;
 
   userAVDevices = {};
 

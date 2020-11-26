@@ -11,7 +11,7 @@ import { Meeting } from './facade/meeting';
 // import { ShowongoingDialogComponent } from './showongoing-dialog/showongoing-dialog.component';
 
 import * as moment from 'moment';
-import * as DetectWebRTC from 'detectrtc';
+// import * as DetectWebRTC from 'detectrtc';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
@@ -70,24 +70,24 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
 
-    if (!DetectWebRTC.isRtpDataChannelsSupported && !(navigator.userAgent.toLowerCase().indexOf('firefox') > -1)) {
-      alert('This browser is not supported. Please use Chrome or Firefox.');
-      return;
-    }
+    // if (!DetectWebRTC.isRtpDataChannelsSupported && !(navigator.userAgent.toLowerCase().indexOf('firefox') > -1)) {
+    //   alert('This browser is not supported. Please use Chrome or Firefox.');
+    //   return;
+    // }
 
-    this.router.events
-      .pipe(filter((event: Event) => event instanceof RoutesRecognized || event instanceof NavigationEnd))
-      .subscribe((event: Event) => {
-        if (!!event && event instanceof RoutesRecognized) {
-          const params: any = event.state.root.firstChild.queryParams;
-          // if (!params.userID || !params.meetingID) {
-          //   alert("Add userID in url query")
-          // }
+    // this.router.events
+    //   .pipe(filter((event: Event) => event instanceof RoutesRecognized || event instanceof NavigationEnd))
+    //   .subscribe((event: Event) => {
+    //     if (!!event && event instanceof RoutesRecognized) {
+    //       const params: any = event.state.root.firstChild.queryParams;
+    //       // if (!params.userID || !params.meetingID) {
+    //       //   alert("Add userID in url query")
+    //       // }
 
-          this.initSocketConnections(params.userID, params.meetingID);
+    //       this.initSocketConnections(params.userID, params.meetingID);
 
-        }
-      });
+    //     }
+    //   });
 
 
     // this.api.authenticate().subscribe((data: any) => {
