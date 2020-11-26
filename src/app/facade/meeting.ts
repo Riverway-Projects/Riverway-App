@@ -136,7 +136,7 @@ export class Meeting {
     this.meeting.createdby = selfUser['userUUID'];
     this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, initiated: true })
       .subscribe(data => {
-
+      console.log("Meeting inititated .. true..")
       })
 
     let userObj = Object.assign({}, selfUser, { cardRef: null })
@@ -156,11 +156,12 @@ export class Meeting {
       participants: Object.keys(this.meeting.participants).length === 0 ? "[]" : JSON.stringify(Object.keys(this.meeting.participants))
     });
     this.rtc.sendStatus(object);
+    console.log("Sent status to rtc server..",object);
 
     //  }, 700)
     this.meeting.participants[selfUser['userUUID']] = this.selfUser;
     //  this.selfUser.connect();
-    await this.peermanager.connect(selfUser['userUUID'], this.meeting.meetingUUID, this.selfUser.localStream);
+  //  await this.peermanager.connect(selfUser['userUUID'], this.meeting.meetingUUID, this.selfUser.localStream);
 
   }
 
@@ -180,19 +181,10 @@ export class Meeting {
   joinMeeting(stream, selfUser, meetingData) {
     console.log("join meeting", selfUser, meetingData);
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    if (stream != undefined) {
-      this.selfUser.setStream(stream);
-      setTimeout(() => {
-        this.joinMeetingObs.next("join");
-      }, 500)
-    } else {
-      self.getStreamObs().subscribe(stream => {
-        console.log("got stream from camera")
-        this.joinMeetingObs.next("join");
-      });
-      self.getStream("video");
-    }
-    return this.joinMeetingObs;
+     this.rtc.makeJoinRequest(meetingData['meetingUUID']);
+     this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
+     });  
+  //  return this.joinMeetingObs;
   }
 
   approveRequest(userUUID, status) {
