@@ -16,7 +16,9 @@ import {Meeting} from '../facade/meeting';
 export class MeetingPage {
 
   @ViewChild("user1") user1VideoEl;
-  @ViewChild("user2") user2VideoEl;
+  videos:any;
+  localVideoUI:any;
+  videoElements = [];
 
   apiService: ApiService;
   appContext: ContextService;
@@ -32,29 +34,14 @@ export class MeetingPage {
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
 
-//    console.log("++ pc", this.pc);
-
-    // this.pc.iceObservable.subscribe(iceCandidate => {
-    //   this.rtc.sendMeetingICE(null, iceCandidate, null, null);
-    // })
-
-    // this.pc.trackObservable.subscribe(track => {
-    //   console.log("+++ got track user1", track);
-    //
-    // })
-
-
   }
 
   ngOnInit() {
-    this.startMeetingNew();
-  //  this.rtc.init()
 
-    // this.rtc.waitForConnection().subscribe(() => {
-    //   console.log("rtc connected ..");
-    //   this.pc = new PeerConnection("User:12345", this.inject)
-    //
-    // })
+    this.videos = document.createElement('div');
+    this.videos.className = 'grid';
+    document.body.appendChild(this.videos);
+    this.startMeetingNew();
   }
 
 startMeetingNew() {
@@ -69,17 +56,14 @@ startMeetingNew() {
         this.rtc.init(checkdata['token']);
         this.rtc.waitForConnection().subscribe((data) => {
           m.initMeeting(user,cmeeting);
-          this.rtc.addMeetingPeerListener().subscribe((data) => {
+          this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
             //initiate peer connection to the new user.
             let pc = new PeerConnection(user['userUUID'],this.inject);
             pc.addTracks(stream);
             pc.connect();
             pc.trackObservable().subscribe((track) => {
               console.log("Track Received..");
-              this.user2VideoEl.nativeElement.srcObject = track.streams[0]
-              this.user2VideoEl.nativeElement.autoplay = true;
-              this.user2VideoEl.nativeElement.playsInline = true;
-              this.user2VideoEl.nativeElement.muted = true;
+              this.showVideo(addpeerdata.id,track);
 
             });
           });
@@ -89,6 +73,52 @@ startMeetingNew() {
 
   });
   });
+}
+
+joinMeeting(otum) {
+let m = new Meeting(this.inject);
+  this.media.getMedia().subscribe(stream => {
+  this.apiService.createUser("testuser").subscribe(data => {
+  //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
+      this.apiService.meetingCheck(otum).subscribe(checkdata => {
+        let user = checkdata['user'];
+        let cmeeting = checkdata['ongoing'];
+      //  let otmu = checkdata['otum'];
+        this.rtc.init(checkdata['token']);
+        this.rtc.waitForConnection().subscribe((data) => {
+          m.joinMeeting(stream,user,cmeeting);
+          this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
+            //initiate peer connection to the new user.
+            let pc = new PeerConnection(user['userUUID'],this.inject);
+            pc.addTracks(stream);
+            pc.connect();
+            pc.trackObservable().subscribe((track) => {
+              console.log("Track Received..");
+              this.showVideo(addpeerdata['id'],track);
+
+            });
+          });
+        });
+      });
+    });
+
+  });
+}
+
+showVideo(userId,remoteStream) {
+   console.log("showing video..",userId,remoteStream,this.videoElements);
+   if(this.videoElements[userId] == undefined) {
+     let remoteVideo = document.createElement('video');
+      remoteVideo.autoplay = true;
+      remoteVideo.width=240;
+      this.videoElements[userId] = remoteVideo;
+      let div = document.createElement('div');
+      div.innerHTML = userId;
+      this.videos.appendChild(div);
+      this.videos.appendChild(remoteVideo);
+      remoteVideo.srcObject = remoteStream;
+   }
+   console.log("after video added ",this.videoElements);
 }
 
   // test() {

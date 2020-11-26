@@ -181,19 +181,10 @@ export class Meeting {
   joinMeeting(stream, selfUser, meetingData) {
     console.log("join meeting", selfUser, meetingData);
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    if (stream != undefined) {
-      this.selfUser.setStream(stream);
-      setTimeout(() => {
-        this.joinMeetingObs.next("join");
-      }, 500)
-    } else {
-      self.getStreamObs().subscribe(stream => {
-        console.log("got stream from camera")
-        this.joinMeetingObs.next("join");
-      });
-      self.getStream("video");
-    }
-    return this.joinMeetingObs;
+     this.rtc.makeJoinRequest(meetingData['meetingUUID']);
+     this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
+     });  
+  //  return this.joinMeetingObs;
   }
 
   approveRequest(userUUID, status) {
