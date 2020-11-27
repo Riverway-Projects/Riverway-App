@@ -17,9 +17,10 @@ import { Meeting } from '../facade/meeting';
 export class MeetingPage {
 
   @ViewChild("user1") user1VideoEl;
+
   videos: any;
   localVideoUI: any;
-  videoElements = [];
+  videoElements = {};
 
   apiService: ApiService;
   appContext: ContextService;
@@ -28,6 +29,8 @@ export class MeetingPage {
   route: any;
   media: any;
   otum = ''
+  meetingUUID = ''
+  showJoin = false;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -44,7 +47,7 @@ export class MeetingPage {
 
     this.route.queryParams.subscribe(params => {
       if(params.otum) {
-        this.joinMeeting(params.otum);
+        this.joinMeeting(params.otum, params.meetingUUID);
       } else {
         this.startMeetingNew();
       }
@@ -54,23 +57,28 @@ export class MeetingPage {
   async startMeetingNew() {
     let m = new Meeting(this.inject);
     let stream = await this.media.getMedia();
+    this.user1VideoEl.nativeElement.muted = true;
+    this.user1VideoEl.nativeElement.srcObject = stream;
 
-    this.apiService.createUser("testuser").subscribe(data => {
+    this.apiService.createUser("testuser").subscribe((data: any) => {
+      let userUUID = data.userObject.userObj.userUUID
       this.apiService.createMeeting("mymeeting").subscribe((meeting: any) => {
-        this.otum = `${location.href}?otum=${meeting.otum}`
         this.apiService.meetingCheck().subscribe(checkdata => {
           let user = checkdata['user'];
           let cmeeting = checkdata['usermeetings'][0];
           let otmu = checkdata['otum'];
+          this.meetingUUID = meeting.meetingData.meetingUUID
+          this.otum = `${location.href}?otum=${meeting.otum}&meetingUUID=${this.meetingUUID}`
           this.rtc.init(checkdata['token'], meeting.meetingData.meetingUUID);
           this.rtc.waitForConnection().subscribe((data) => {
             m.initMeeting(user, cmeeting);
-            this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
+            this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
               //initiate peer connection to the new user.
-              let pc = new PeerConnection(user['userUUID'], this.inject);
+              let pc = new PeerConnection(userUUID, this.inject);
               pc.addTracks(stream);
-              pc.connect();
-              pc.trackObservable().subscribe((track) => {
+              pc.connect(true);
+              console.log("+++ PERR", pc)
+              pc.trackObservable.subscribe((track) => {
                 console.log("Track Received..");
                 this.showVideo(addpeerdata.id, track);
               });
@@ -81,47 +89,62 @@ export class MeetingPage {
     });
   }
 
-  async joinMeeting(otum) {
+  async joinMeeting(otum, meetingUUID) {
     let m = new Meeting(this.inject);
     let stream = await this.media.getMedia()
-    this.apiService.createUser("testuser").subscribe(data => {
+    this.user1VideoEl.nativeElement.muted = true;
+    this.user1VideoEl.nativeElement.srcObject = stream;
+    this.showJoin = true;
+
+    this.apiService.createUser("testuser").subscribe((userObj: any) => {
+      let userUUID = userObj.userObject.userObj.userUUID
         //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
-        this.apiService.meetingCheck(otum).subscribe(checkdata => {
-          let user = checkdata['user'];
-          let cmeeting = checkdata['ongoing'];
-          //  let otmu = checkdata['otum'];
-          console.log("+++s", checkdata)
-          return;
-          this.rtc.init(checkdata['token'], 2);
+        // this.apiService.meetingCheck(otum).subscribe(checkdata => {
+          // let user = checkdata['user'];
+          // let cmeeting = checkdata['ongoing'];
+          // //  let otmu = checkdata['otum'];
+          // console.log("+++s", checkdata)
+          this.rtc.init(userObj.userObject.userObj.token, meetingUUID);
           this.rtc.waitForConnection().subscribe((data) => {
-            m.joinMeeting(stream, user, cmeeting);
-            this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
+            // m.joinMeeting(stream, user, cmeeting);
+            this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
               //initiate peer connection to the new user.
-              let pc = new PeerConnection(user['userUUID'], this.inject);
+              let pc = new PeerConnection(userUUID, this.inject);
               pc.addTracks(stream);
-              pc.connect();
-              pc.trackObservable().subscribe((track) => {
-                console.log("Track Received..");
-                this.showVideo(addpeerdata['id'], track);
+              pc.connect(false);
+              console.log("+++ PERR", pc)
+              pc.trackObservable.subscribe((track) => {
+                console.log("Track Received..", track);
+                this.showVideo(addpeerdata['userUUID'], track);
               });
             });
           });
-        });
+        // });
       });
   }
+  
+  startTheMeeting() {
+    this.rtc.startTheMeeting('')
+  }
 
-  showVideo(userId, remoteStream) {
-    console.log("showing video..", userId, remoteStream, this.videoElements);
-    if (this.videoElements[userId] == undefined) {
+  joinToMeeting() {
+    this.rtc.joinToMeeting('')
+  }
+
+  showVideo(userUUID, remoteStream) {
+    console.log("showing video..", userUUID, remoteStream, this.videoElements);
+    if (this.videoElements[userUUID] == undefined) {
       let remoteVideo = document.createElement('video');
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
-      this.videoElements[userId] = remoteVideo;
+      remoteVideo.muted = true
       let div = document.createElement('div');
-      div.innerHTML = userId;
-      this.videos.appendChild(div);
-      this.videos.appendChild(remoteVideo);
-      remoteVideo.srcObject = remoteStream;
+      div.innerHTML = userUUID;
+      // this.videos.appendChild(div);
+      remoteVideo.srcObject = remoteStream.streams[0];
+      remoteVideo.play()
+      document.querySelector("#videos").appendChild(remoteVideo);
+      this.videoElements[userUUID] = remoteVideo;
     }
     console.log("after video added ", this.videoElements);
   }

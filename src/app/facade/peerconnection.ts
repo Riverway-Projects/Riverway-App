@@ -40,10 +40,9 @@ export class PeerConnection {
     this.connectObservable = new Subject();
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
-
   }
 
-  async connect() {
+  async connect(makeSuperior) {
 
     this.connection.onnegotiationneeded = async (event) => {
       this.offer = await this.connection.createOffer();
@@ -52,7 +51,7 @@ export class PeerConnection {
       await this.connection.setLocalDescription(this.offer);
       console.log("++ local desc set")
       this.rtc.sendMeetingSDP(this.peerID, this.offer);
-      this.offerObserver.next(this.offer)
+      // this.offerObserver.next(this.offer)
     }
 
     this.connection.onsignalingstatechange = (event) => {
@@ -86,6 +85,7 @@ export class PeerConnection {
 
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
+        console.log("+++++++++ GEN ICE", event.candidate)
         // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
         //this.iceObservable.next(event)
         this.rtc.sendMeetingICE(null, event.candidate, null, null);
@@ -96,28 +96,36 @@ export class PeerConnection {
       this.trackObservable.next(event);
     };
 
-    // if (this.offer) {
+    // if (makeSuperior) {
     //   const offer = await this.connection.createOffer();
     //   if (this.connection.signalingState != "stable") return;
     //   await this.connection.setLocalDescription(offer);
     //   this.rtc.sendMeetingSDP(this.peerID, offer);
     // }
 
-    this.rtc.meetingICECandidateListener().subscribe((data) => {
+    this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
       var ice_candidate = data.ice_candidate;
+      console.log("+++++++++++ CIDE", ice_candidate)
       if (ice_candidate.candidate) {
         this.addIceCandidate(ice_candidate)
       }
     })
 
-    this.rtc.meetingSDPListener().subscribe(async (data) => {
+    this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data) => {
       var remote_description = data.session_description;
 
+      if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
+        if (!makeSuperior) return;
+        await Promise.all([
+          this.connection.setLocalDescription({type: "rollback"}),
+          this.setRemoteDescription(remote_description)
+        ]);
+      } else {
+        this.setRemoteDescription(remote_description);
+      }
       if (remote_description.type == "offer") {
         await this.createAnswer(remote_description);
         this.rtc.sendMeetingSDP(null, this.answer);
-      } else {
-        this.setRemoteDescription(remote_description);
       }
     })
   }
