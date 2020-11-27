@@ -29,7 +29,6 @@ export class MeetingPage {
   route: any;
   media: any;
   otum = ''
-  meetingUUID = ''
   showJoin = false;
 
   constructor(public inject: Injector) {
@@ -47,7 +46,7 @@ export class MeetingPage {
 
     this.route.queryParams.subscribe(params => {
       if(params.otum) {
-        this.joinMeeting(params.otum, params.meetingUUID);
+        this.joinMeeting(params.otum);
       } else {
         this.startMeetingNew();
       }
@@ -67,9 +66,8 @@ export class MeetingPage {
           let user = checkdata['user'];
           let cmeeting = checkdata['usermeetings'][0];
           let otmu = checkdata['otum'];
-          this.meetingUUID = meeting.meetingData.meetingUUID
-          this.otum = `${location.href}?otum=${meeting.otum}&meetingUUID=${this.meetingUUID}`
-          this.rtc.init(checkdata['token'], meeting.meetingData.meetingUUID);
+          this.otum = `${location.href}?otum=${meeting.otum}`
+          this.rtc.init(meeting['meetingToken']);
           this.rtc.waitForConnection().subscribe((data) => {
             m.initMeeting(user, cmeeting);
             this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
@@ -89,7 +87,7 @@ export class MeetingPage {
     });
   }
 
-  async joinMeeting(otum, meetingUUID) {
+  async joinMeeting(otum) {
     let m = new Meeting(this.inject);
     let stream = await this.media.getMedia()
     this.user1VideoEl.nativeElement.muted = true;
@@ -99,12 +97,11 @@ export class MeetingPage {
     this.apiService.createUser("testuser").subscribe((userObj: any) => {
       let userUUID = userObj.userObject.userObj.userUUID
         //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
-        // this.apiService.meetingCheck(otum).subscribe(checkdata => {
-          // let user = checkdata['user'];
-          // let cmeeting = checkdata['ongoing'];
-          // //  let otmu = checkdata['otum'];
-          // console.log("+++s", checkdata)
-          this.rtc.init(userObj.userObject.userObj.token, meetingUUID);
+        this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
+          let user = checkdata['user'];
+          let cmeeting = checkdata['ongoing'];
+           let otmu = checkdata['otum'];
+          this.rtc.init(checkdata.meetingToken);
           this.rtc.waitForConnection().subscribe((data) => {
             // m.joinMeeting(stream, user, cmeeting);
             this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
@@ -119,7 +116,7 @@ export class MeetingPage {
               });
             });
           });
-        // });
+        });
       });
   }
   
