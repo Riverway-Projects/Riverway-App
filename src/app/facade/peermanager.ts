@@ -18,7 +18,7 @@ export class Peermanager {
 
   }
 
-  connect(toUserUUID, meetingUUID) {
+  connect(toUserUUID, meetingUUID,localStream?) {
     if (this.connectObservables[toUserUUID] == undefined) {
       this.connectObservables[toUserUUID] = new Subject();
       this.disconnectObservables[toUserUUID] = new Subject();

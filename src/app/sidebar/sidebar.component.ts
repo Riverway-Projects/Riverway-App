@@ -139,7 +139,7 @@ export class SidebarComponent implements OnInit {
         all: this.appContext.meetingsList,
         hosted: this.appContext.hostedMeetingsList,
         ongoing: this.appContext.ongoingMeetingsList,
-        scheduled: this.appContext.scheduledMeetingsList, 
+        scheduled: this.appContext.scheduledMeetingsList,
         joined: this.appContext.joinedMeetingsList,
       }
       dialogConfig.data = data;
@@ -170,7 +170,7 @@ export class SidebarComponent implements OnInit {
       this.appContext.globalChatTrigger.next("show");
     }
 
-    if (type == 'settings') { 
+    if (type == 'settings') {
       data = {
         ...data,
         title: 'Settings',
