@@ -305,13 +305,13 @@ export class Meeting {
 
 
   addMeetingPeerListener() {
-    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
-      console.log("Added meeting peer listener.....", meetingData);
-      let p = this.addParticipant(meetingData, this.localStream);
-      console.log("particcipants ==", this.meeting.participants);
-      this.meetingPeerObs.next(meetingData);
-    }));
-    return this.meetingPeerObs;
+    // this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
+    //   console.log("Added meeting peer listener.....", meetingData);
+    //   let p = this.addParticipant(meetingData, this.localStream);
+    //   console.log("particcipants ==", this.meeting.participants);
+    //   this.meetingPeerObs.next(meetingData);
+    // }));
+    // return this.meetingPeerObs;
   }
 
   removePeer() {

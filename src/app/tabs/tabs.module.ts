@@ -6,6 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { TabsPageRoutingModule } from './tabs-routing.module';
 
 import { TabsPage } from './tabs.page';
+// import { HeaderComponent } from "../header/header.component";
+// import { SidebarComponent } from "../sidebar/sidebar.component";
 
 @NgModule({
   imports: [
@@ -14,6 +16,10 @@ import { TabsPage } from './tabs.page';
     FormsModule,
     TabsPageRoutingModule
   ],
-  declarations: [TabsPage]
+  declarations: [
+    TabsPage,
+    // HeaderComponent,
+    // SidebarComponent
+  ]
 })
 export class TabsPageModule {}
