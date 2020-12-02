@@ -18,7 +18,6 @@ import { ContextService } from "./service/context.service";
 import { environment } from '../environments/environment';
 
 // material imports
-import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
 import { MatCardModule } from '@angular/material/card';
@@ -26,7 +25,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogModule, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatMomentDateModule } from "@angular/material-moment-adapter";
@@ -50,6 +49,8 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
+import { CreateeventComponent } from "./create-event/createevent.component";
+
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -61,7 +62,10 @@ class MyErrorHandler implements ErrorHandler {
 }
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [
+    AppComponent,
+    CreateeventComponent
+  ],
   entryComponents: [],
   imports: [
     FormsModule,
@@ -82,6 +86,7 @@ class MyErrorHandler implements ErrorHandler {
     MatSidenavModule,
     MatIconModule,
     MatDialogModule,
+    // MatDialogRef,
     MatMenuModule,
     MatSlideToggleModule,
     MatDatepickerModule,
@@ -109,6 +114,7 @@ class MyErrorHandler implements ErrorHandler {
 
     StatusBar,
     SplashScreen,
+    { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

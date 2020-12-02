@@ -24,3 +24,1132 @@
 @import "~@ionic/angular/css/text-alignment.css";
 @import "~@ionic/angular/css/text-transformation.css";
 @import "~@ionic/angular/css/flex-utils.css";
+
+// Custom Theming for Angular Material
+// For more information: https://material.angular.io/guide/theming
+@import "~@angular/material/theming";
+@import "variables";
+
+@include mat-core();
+$standalone-primary: mat-palette($custom-primary-color, 0);
+$standalone-accent: mat-palette($custom-accent-color, 0);
+$standalone-warn: mat-palette($error-color, 0);
+
+// Create the theme object (a Sass map containing all of the palettes).
+$standalone-theme: mat-light-theme(
+  $standalone-primary,
+  $standalone-accent,
+  $standalone-warn
+);
+
+@import url('https://fonts.googleapis.com/css2?family=Jost&display=swap');
+
+$custom-typography: mat-typography-config(
+  $font-family: 'Jost, sans-serif',
+  );
+//   $headline: mat-typography-level(32px, 48px, 700),
+//   $body-1: mat-typography-level(16px, 24px, 500)
+
+@include angular-material-typography($custom-typography);
+@include angular-material-theme($standalone-theme);
+
+@import "../node_modules/bootstrap/dist/css/bootstrap.css";
+@import "../node_modules/primeicons/primeicons.css";
+@import "../node_modules/primeng/resources/themes/nova/theme.css";
+@import "../node_modules/primeng/resources/primeng.min.css";
+@import "../node_modules/material-design-icons/iconfont/material-icons.css";
+@import "../node_modules/ng-zorro-antd/ng-zorro-antd.min.css";
+@import "src/theme/variables.scss";
+
+// Imports functions, variables, and mixins that are needed by other Bootstrap files
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
+// Import Bootstrap Reboot
+@import "~bootstrap/scss/reboot";
+@import "~bootstrap/scss/utilities";
+@import "~bootstrap/scss/grid"; // add the grid
+
+// @import "reset";
+
+// @import "./node_modules/font-awesome/scss/font-awesome";
+@import "~@ctrl/ngx-emoji-mart/picker";
+@import "~ng-zorro-antd/ng-zorro-antd";
+
+/* You can add global styles to this file, and also import other style files */
+*,
+::after,
+::before {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body,
+html {
+  background: $body-background;
+  // font-family: 'Source Sans Pro', 'Montserrat', 'Open Sans', sans-serif;
+}
+
+body
+  .ui-accordion
+  .ui-accordion-header:not(.ui-state-disabled).ui-state-active
+  a {
+  background: white;
+  border: 1px solid white;
+  color: #444444;
+}
+
+body
+  .ui-accordion
+  .ui-accordion-header:not(.ui-state-disabled).ui-state-active:hover
+  a {
+  border: 1px solid white;
+  background-color: white;
+  color: #444444;
+}
+
+body
+  .ui-accordion
+  .ui-accordion-header:not(.ui-state-disabled).ui-state-active
+  a
+  .ui-accordion-toggle-icon {
+  color: #444444;
+}
+
+body
+  .ui-accordion
+  .ui-accordion-header:not(.ui-state-disabled).ui-state-active:hover
+  a
+  .ui-accordion-toggle-icon {
+  color: #444;
+  border: none;
+}
+
+body .ui-accordion .ui-accordion-header a:focus {
+  outline: none;
+  box-shadow: none;
+  border: none;
+}
+
+body .ui-accordion .ui-accordion-header a {
+  background: white;
+  border: none;
+  padding: 10px;
+}
+
+body
+  .ui-accordion
+  .ui-accordion-header:not(.ui-state-active):not(.ui-state-disabled):hover
+  a {
+  background: white;
+  border: none;
+}
+
+body .ui-accordion .ui-accordion-content {
+  border: none;
+}
+
+body .ui-toast .ui-toast-message.ui-toast-message-success {
+  background: $primary-color;
+  color: white;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+// body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.group-call-container:not(.diffentdesign) {
+  height: 100%;
+  width: 100%;
+  display: grid;
+
+  &.single-layout {
+    grid-template-columns: repeat(1, 1fr);
+  }
+
+  &.two-layout {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  &.three-layout {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &.four-layout {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  overflow: hidden auto;
+  padding: 2px;
+  position: relative;
+  align-content: flex-start;
+
+  .ongoing-controls {
+    position: absolute;
+    background: white;
+    padding: 10px 15px;
+    box-shadow: 0 0 5px #0001;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: 10px;
+    width: 50%;
+    margin: 0 auto;
+    bottom: 15px;
+    margin-bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+
+    i {
+      cursor: pointer;
+      font-size: 16px;
+      color: #444444;
+      z-index: 1;
+      border-radius: 8px;
+      transition: 0.2s;
+      padding: 10px 15px;
+
+      &:hover {
+        background: #444444;
+        color: #fff;
+      }
+    }
+
+    .call {
+      .fa-phone {
+        border-radius: 50%;
+        background: red;
+        height: 40px;
+        width: 40px;
+        color: white;
+        transform: rotate(133deg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .namebar_group {
+    z-index: 2;
+    width: 200px;
+    height: 14px;
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 0 5px #0001;
+    background: white;
+    color: #444;
+    font-weight: bold;
+    text-transform: capitalize;
+  }
+
+  .controls_group {
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    /* width: 161px; */
+    background: white;
+    z-index: 2;
+    /* padding: 15px 50px; */
+    display: flex;
+    justify-content: space-evenly;
+    height: 40px;
+    width: 100px;
+    align-items: center;
+
+    i {
+      cursor: pointer;
+    }
+  }
+
+  .parent_video_group {
+    flex: 1;
+    height: 200px;
+    min-width: 250px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 3px solid #fff;
+    margin: 10px;
+    position: relative;
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      top: 0;
+      left: 0;
+      position: absolute;
+    }
+  }
+}
+
+.no-active-speakers {
+  display: flex;
+  height: inherit;
+  font-size: x-large;
+  align-items: center;
+  justify-content: center;
+}
+
+.group-call-container.diffentdesign {
+  position: relative;
+  overflow-x: auto;
+  white-space: nowrap;
+  height: 100%;
+  width: 100%;
+
+  div.video-active-container {
+    height: 100%;
+    width: 100%;
+    padding: 10px;
+  }
+
+  .others {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+    display: flex;
+    width: 100%;
+    overflow: scroll;
+  }
+
+  video {
+    height: 150px;
+    width: 150px;
+    object-fit: cover;
+    margin: 10px;
+    border-radius: 100px;
+    border: 4px solid #fff;
+    float: left;
+  }
+
+  video.video-active {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 5px;
+    margin: 0;
+    border: 4px solid #fff;
+  }
+}
+
+.elipse {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shadow-c {
+  box-shadow: 0 0 5px #0003;
+}
+
+.bg-blue {
+  background: #1e91d6;
+}
+
+body .ui-sidebar .ui-sidebar-close {
+  position: absolute !important;
+  right: 10px;
+  top: 10px;
+}
+
+.cdk-overlay-container .call-actions {
+  padding: 10px 30px;
+
+  .message,
+  .call,
+  .video {
+    font-size: 16px;
+    padding: 5px 15px;
+    margin-bottom: 10px;
+    background: #f1f1f1;
+    cursor: pointer;
+    border-radius: 5px;
+
+    i {
+      margin-right: 10px;
+    }
+  }
+}
+
+.ui-calendar.ui-calendar-timeonly {
+}
+
+.canvas_whiteboard,
+.incomplete_shapes_canvas_whiteboard {
+  top: 0px !important;
+  cursor: crosshair;
+}
+
+.canvas_whiteboard {
+  position: inherit !important;
+  background-color: white;
+}
+
+.canvas_whiteboard_button {
+  padding: 5px !important;
+  background-color: #30c5ff;
+}
+
+.canvas_whiteboard_button .fa {
+  color: white;
+}
+
+.canvas-whiteboard-colorpicker-input {
+  border-radius: 4px;
+  background-color: #30c5ff;
+}
+
+.canvas_whiteboard_buttons {
+  display: none;
+}
+
+.canvas_wrapper_div {
+  border: none !important;
+}
+
+.selected-color-type-wrapper {
+  color: #fff !important;
+  font-size: 12px !important;
+}
+
+.canvas-whiteboard-shape-preview-canvas {
+  height: 30px;
+  margin: 0 5px;
+  border-radius: 4px;
+  background-color: skyblue;
+}
+
+.canvas-whiteboard-colorpicker-input {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.ui-scrollpanel-wrapper {
+  z-index: 0 !important;
+}
+
+.custom .ui-scrollpanel-wrapper {
+  border-right: 9px solid #f4f4f4;
+}
+
+.custom .ui-scrollpanel-bar {
+  background-color: #1976d2;
+  opacity: 1;
+  transition: background-color 0.3s;
+}
+
+.custom .ui-scrollpanel-bar:hover {
+  background-color: #135ba1;
+}
+
+.ui-dialog-wrapper {
+  z-index: 4 !important;
+}
+
+.popover {
+  max-width: none !important;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+}
+
+.popover-body {
+  padding: 0.5rem 0 0 0.75rem;
+}
+
+// .mat-menu-item {
+//   padding: 0 !important;
+// }
+
+.mat-radio-button ~ .mat-radio-button {
+  margin-left: 16px;
+}
+
+.cdk-overlay-container {
+  z-index: 2000;
+}
+
+.mat-menu-content:not(:empty) {
+  padding: 0 !important;
+}
+
+.mat-menu-content button {
+  border-bottom: 1px solid #ccc;
+}
+
+/*.mat-slider-horizontal .mat-slider-ticks-container,
+.mat-accent .mat-slider-thumb,
+.mat-slider:not(.mat-slider-disabled).cdk-focused .mat-slider-thumb-label {
+  background-color: #fa2a2d !important;
+}*/
+
+p-selectbutton.participants-switch {
+  .ui-button {
+    font-size: 12px;
+
+    .ui-button-text {
+      padding: 0.4em;
+    }
+  }
+}
+
+.mat-typography h3 {
+  margin: 0;
+}
+
+.ui-toast-message-warn {
+  width: 23em;
+  transform: translate(-30px) !important;
+}
+
+p-selectButton.active-speakers-switch {
+  .ui-button {
+    font-size: 12px;
+
+    .ui-button-text {
+      padding: 0.4em;
+    }
+
+    &.ui-state-active {
+      background-color: #34fd2d;
+      border-color: white;
+
+      &.ui-button-text:hover {
+        background-color: #34fd2d;
+        border-color: white;
+      }
+    }
+
+    &.ui-state-active:not(.ui-state-disabled):hover {
+      background-color: #34fd2d;
+      border-color: white;
+    }
+  }
+}
+
+p-dialog.meeting-dialog .ui-dialog-content {
+  height: 481px;
+}
+
+p-dialog.meeting-dialog .ui-dialog,
+p-dialog.rename-meeting-dialog .ui-dialog {
+  width: 430px;
+  border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
+  border-radius: 0;
+  box-shadow: none;
+  border-radius: 6px;
+  overflow: hidden;
+
+  .ui-dialog-titlebar {
+    background: $primary-color-2;
+    border-radius: 0;
+    width: 100%;
+    color: white;
+    border: none;
+    text-transform: capitalize;
+  }
+
+  .carousel-indicators li {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    width: 40px !important;
+    height: 25px !important;
+  }
+}
+
+p-dialog.meeting-dialog .ui-dialog-titlebar {
+  cursor: move;
+}
+
+.mat-form-field-appearance-fill .mat-form-field-flex {
+  padding: 0.5em 0.5em 0 0.5em !important;
+}
+
+.padding-bottom-0 {
+  width: 60% !important;
+  padding-bottom: 0 !important;
+}
+
+.mat-form-field-appearance-fill .mat-form-field-infix {
+  padding: 0;
+}
+
+.mat-form-field-appearance-fill .mat-form-field-flex {
+  padding: 0 !important;
+}
+
+.mat-form-field-underline {
+  bottom: 0;
+}
+
+.list-dialog-dialog {
+  .mat-dialog-container {
+    padding: 10px !important;
+
+    .mat-tab-header-pagination {
+      height: 32px;
+      align-self: center;
+      box-shadow: none;
+    }
+  }
+}
+
+.ui-dialog-resizable .ui-dialog-content {
+  overflow: hidden;
+}
+
+.invites-dialog {
+  width: 280px;
+  height: 200px;
+}
+
+.volume-dialog {
+  width: 300px !important;
+  height: 85px;
+}
+
+.volume-meter-dialog .ui-dialog .ui-dialog-titlebar {
+  padding: 5px;
+  text-align: left;
+
+  .ui-dialog-titlebar-icons {
+    font-size: x-large;
+  }
+
+  a:not(.mat-button):not(.mat-raised-button):not(.mat-fab):not(.mat-mini-fab):not([mat-list-item]) {
+    color: white !important;
+  }
+}
+
+.invites-dialog {
+  .ui-dialog-titlebar-icons {
+    font-size: x-large;
+  }
+
+  a:not(.mat-button):not(.mat-raised-button):not(.mat-fab):not(.mat-mini-fab):not([mat-list-item]) {
+    color: white !important;
+  }
+}
+
+.hand-cursor {
+  cursor: pointer !important;
+}
+
+.list-of-events {
+  .mat-card-header-text {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.list-of-events-mobile {
+  .mat-card-header-text {
+    margin-left: 0;
+  }
+}
+
+body .ui-dialog .ui-dialog-content {
+  padding: 0;
+}
+
+body .ui-button.ui-button-icon-only {
+  width: 3.357em;
+}
+
+body .ui-dialog .ui-dialog-titlebar {
+  padding: 5px 10px;
+}
+
+.meeting-dialog .ui-dialog-titlebar-icons {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+
+  a:focus {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .pi-window-maximize,
+  .pi-window-minimize {
+    font-size: x-large;
+    border-radius: 15px;
+    color: white;
+  }
+}
+
+p-dialog.screenshare-dialog .ui-dialog-content {
+  height: 480px;
+}
+
+.screenshare-modal .ui-modal {
+  width: 50vw;
+
+  .ui-modal-body {
+    padding: 2px;
+    height: 100% !important;
+    // screenshare header 40px and 20px speaking list footer
+    max-height: calc(100% - 60px) !important;
+
+    .controls {
+      position: absolute;
+      left: 50%;
+      bottom: 25px;
+      transform: translate(-50%, 0);
+      padding: 10px 5px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: center;
+      background: white;
+      width: 50%;
+
+      .material-icons {
+        font-size: 28px;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+
+      .notification-bell {
+        margin-left: 10px;
+      }
+    }
+  }
+
+  .ui-modal-footer {
+    padding: 0 10px;
+    height: 20px;
+  }
+
+  .ui-controlbar {
+    display: none;
+  }
+
+  .ui-titlebar {
+    justify-content: space-between;
+
+    .controls {
+      display: flex;
+      user-select: none;
+
+      i {
+        font-size: 22px;
+        padding-top: 2px;
+        cursor: pointer;
+      }
+
+      .material-icons {
+        font-size: 28px;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .ui-modal-header {
+    background: $primary-color-2;
+  }
+}
+
+.screenshare-modal .ui-modal-overlay,
+.screenshare-modal .ui-modal {
+  z-index: 10000;
+}
+
+.lds-ripple {
+  display: inline-block;
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.lds-ripple div {
+  position: absolute;
+  border: 4px solid $primary-color-2;
+  opacity: 1;
+  border-radius: 50%;
+  animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.lds-ripple div:nth-child(2) {
+  animation-delay: -0.5s;
+}
+
+@keyframes lds-ripple {
+  0% {
+    top: 36px;
+    left: 36px;
+    width: 0;
+    height: 0;
+    opacity: 1;
+  }
+
+  100% {
+    top: 0px;
+    left: 0px;
+    width: 72px;
+    height: 72px;
+    opacity: 0;
+  }
+}
+
+.carousel,
+.carousel-inner,
+.carousel-item.active,
+.meeting-slider,
+app-participant {
+  height: inherit;
+}
+
+.fadeInUp {
+  animation-name: fadeinup;
+  animation-duration: 300ms;
+  animation-fill-mode: forwards;
+  animation-timing-function: ease-in-out;
+}
+
+.snack-bar-success,
+.snack-bar-error {
+  margin-top: 75px !important;
+  z-index: 10005;
+
+  &.success {
+    background: #41ba41;
+  }
+
+  &.error {
+    background: #fa2a2d;
+  }
+
+  span {
+    display: block;
+    text-align: center;
+    width: 100%;
+    font-weight: 400;
+    font-size: 15px;
+    color: white;
+  }
+}
+
+.snack-bar-success {
+  background: #20354f;
+}
+
+.snack-bar-error {
+  background: #fa2a2d;
+}
+
+@keyframes fadeinup {
+  0% {
+    transform: translateY(50px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.breath {
+  color: $primary-color-2;
+  animation-name: breath;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
+}
+
+.ant-message-custom-content {
+  display: flex;
+  align-items: center;
+}
+
+@keyframes breath {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.pulse {
+  animation-name: pulse;
+  animation-duration: 0.5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.9);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+button.custom-button {
+  border: none;
+  padding: 10px 25px;
+  border-radius: 50px;
+  color: white;
+  transition: 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  font-family: "Jost";
+  font-weight: bolder;
+  font-size: 20px;
+
+  &.small {
+    padding: 8px 24px;
+  }
+
+  &.big {
+    padding: 15px 20px;
+  }
+
+  &:hover {
+    box-shadow: 0 5px 2px #0001;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &.primary-2 {
+    background: $primary-color;
+  }
+
+  &.primary {
+    background: $primary-color-2;
+  }
+
+  &.secondary {
+    background: #ff7500;
+  }
+
+  &.green {
+    background: #47cc47;
+  }
+
+  &.error {
+    background: #fa2a2d;
+  }
+
+  &.orange {
+    background: #ff7500;
+  }
+}
+
+button.custom-button-small {
+  border: none;
+  padding: 7px 15px;
+  border-radius: 30px;
+  color: white;
+  transition: 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  font-family: "Jost";
+
+  &.small {
+    padding: 8px 24px;
+  }
+
+  &:hover {
+    box-shadow: 0 5px 2px #0001;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &.primary-2 {
+    background: $primary-color;
+  }
+
+  &.primary {
+    background: $primary-color-2;
+  }
+
+  &.secondary {
+    background: #ff7500;
+  }
+
+  &.green {
+    background: #47cc47;
+  }
+
+  &.error {
+    background: #fa2a2d;
+  }
+}
+
+button.custom-button-tiny {
+  border: none;
+  padding: 5px 10px;
+  border-radius: 30px;
+  color: white;
+  transition: 0.3s;
+  display: inline-block;
+  font-family: "Jost";
+  font-size: 16px;
+
+  &.small {
+    padding: 8px 24px;
+  }
+
+  &:hover {
+    box-shadow: 0 5px 2px #0001;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &.primary-2 {
+    background: $primary-color;
+  }
+
+  &.primary {
+    background: $primary-color-2;
+  }
+
+  &.secondary {
+    background: #ff7500;
+  }
+
+  &.white {
+    background: #ffffff;
+    color: #333333;
+  }
+
+  &.green {
+    background: #47cc47;
+  }
+
+  &.error {
+    background: #fa2a2d;
+  }
+}
+
+.primary-color {
+  background: $primary-color-2;
+}
+
+.sidebar-holder {
+  z-index: 1050;
+}
+
+@media screen and (max-width: 800px) {
+  .screenshare-modal .ui-modal {
+    width: 100vw !important;
+  }
+
+  .main-container-col {
+    padding: 0 !important;
+  }
+
+  .meeting-dialog > div > .ui-dialog > .ui-dialog-titlebar {
+    display: none !important;
+  }
+
+  .meeting-dialog .ui-dialog.ui-dialog-maximized {
+    height: calc(100% - 50px);
+    position: absolute;
+    top: 50px !important;
+  }
+
+  p-dialog.meeting-dialog .ui-dialog-mask {
+    z-index: 1000 !important;
+  }
+
+  button.custom-button {
+    font-size: 20px;
+    padding: 10px 25px;
+  }
+
+  button.custom-button.big {
+    padding: 15px 20px;
+  }
+  body .ui-button.ui-button-icon-only {
+    width: 2.357em;
+  }
+}
+
+@media (max-width: 640px) {
+  body .ui-buttonset:not(.ui-splitbutton) .ui-button {
+    border-radius: 0;
+  }
+}
+
+.custom-tooltip {
+  position: absolute;
+  top: 15px;
+  background: #ffbf00;
+  z-index: 1000;
+  width: 150px;
+  border-radius: 5px;
+  right: 128%;
+  font-weight: 200;
+  color: #444;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px;
+
+  &::after {
+    display: block;
+    position: absolute;
+    content: "";
+    width: 15px;
+    height: 15px;
+    z-index: -1;
+    background: #ffbf00;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+@media screen and (max-width: 550px) {
+  p-dialog .ui-dialog {
+    width: 370px;
+  }
+
+  body .ui-dialog .ui-dialog-content {
+    width: 100%;
+  }
+}

@@ -1,0 +1,49 @@
+$fa-font-path: "../node_modules/font-awesome/fonts";
+$primary-color: #30c5ff;
+$primary-color-2: #0077b6;
+$secondary-color: #3cd3ad;
+
+// custom material colors
+$custom-primary-color: (
+  0: #0077b6,
+  contrast: ()
+);
+
+$custom-accent-color: (
+  0: #41ba41,
+  contrast: ()
+);
+
+$error-color: (
+  0: #fa2a2d,
+  contrast: ()
+);
+
+// body
+$body-background: #fff;
+
+
+// primary and secondary colors
+$new-primary: #0077b6;
+$new-primary-shade: #0077b6;
+$new-primary-dark-shade: #0077b6;
+
+// sidebar variables
+$sidebar-width: 300px;
+$sidebar-margin: 0;
+$sidebar-bg: #0077b6;
+$brand-bg: #0077b6;
+$sidebar-section-bg: #ffffff;
+
+
+// main container right side
+$main-container-bg: #fff;
+
+// header
+$header-bg: #0077b6;
+$header-height: 52px;
+
+// chat 
+$chat-input-bg: #f1f1f1;
+$chat-bg: #fff;
+$chat-input-height: 60px;

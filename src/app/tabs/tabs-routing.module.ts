@@ -4,37 +4,48 @@ import { TabsPage } from './tabs.page';
 
 const routes: Routes = [
   {
-    path: 'tabs',
+    path: '',
     component: TabsPage,
     children: [
       {
-        path: 'meeting',
+        path: 'meetings',
         loadChildren: () => import('../meeting/meeting.module').then(m => m.MeetingPageModule)
       },
       {
-        path: 'tab2',
+        path: 'chats',
         loadChildren: () => import('../tab2/tab2.module').then(m => m.Tab2PageModule)
       },
       {
-        path: 'tab3',
+        path: 'teams',
         loadChildren: () => import('../tab3/tab3.module').then(m => m.Tab3PageModule)
       },
       {
+        path: 'tracker',
+        loadChildren: () => import('../tracker/tracker.module').then( m => m.TrackerPageModule)
+      },
+      {
         path: '',
-        redirectTo: '/tabs/meeting',
+        redirectTo: '/meetings',
         pathMatch: 'full'
       }
     ]
   },
   {
     path: '',
-    redirectTo: '/tabs/meeting',
+    redirectTo: '/meetings',
     pathMatch: 'full'
   }
 ];
 
 @NgModule({
-  imports: [RouterModule.forChild(routes)],
+  imports: [
+    // MatDialogRef,
+    // MatDialogModule,
+    RouterModule.forChild(routes)
+  ],
+  // providers: [
+  //   { provide: MAT_DIALOG_DATA, useValue: [] },
+  // ],
   exports: [RouterModule]
 })
 export class TabsPageRoutingModule {}

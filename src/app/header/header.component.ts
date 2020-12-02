@@ -2,7 +2,7 @@ import { Router } from "@angular/router";
 import { Component, OnInit, ElementRef, ViewChild } from "@angular/core";
 
 import QRCode from 'qrcode';
-import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+// import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
@@ -47,7 +47,7 @@ export class HeaderComponent implements OnInit {
 
   constructor(
     public appContext: ContextService,
-    private dialog: MatDialog,
+    // private dialog: MatDialog,
     private route: Router,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
     private api: ApiService

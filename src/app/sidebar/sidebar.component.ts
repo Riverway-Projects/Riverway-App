@@ -217,7 +217,7 @@ export class SidebarComponent implements OnInit {
 
   logout() {
     this.api.leaveEvent().subscribe(e => {
-    //  this.appContext.logoutUser()
+      this.appContext.logoutUser();
       this.router.navigate(['/create'])
     })
   }
