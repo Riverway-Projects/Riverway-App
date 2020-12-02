@@ -70,7 +70,7 @@ export class MeetingPage {
           this.rtc.init(meeting['meetingToken']);
           this.rtc.waitForConnection().subscribe((data) => {
             m.initMeeting(user, cmeeting);
-            this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
+            this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
               //initiate peer connection to the new user.
               let pc = new PeerConnection(userUUID, this.inject);
               pc.addTracks(stream);
@@ -104,7 +104,7 @@ export class MeetingPage {
           this.rtc.init(checkdata.meetingToken);
           this.rtc.waitForConnection().subscribe((data) => {
             // m.joinMeeting(stream, user, cmeeting);
-            this.rtc.addMeetingPeerListener(userUUID).subscribe((addpeerdata) => {
+            this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
               //initiate peer connection to the new user.
               let pc = new PeerConnection(userUUID, this.inject);
               pc.addTracks(stream);
@@ -119,7 +119,7 @@ export class MeetingPage {
         });
       });
   }
-  
+
   startTheMeeting() {
     this.rtc.startTheMeeting('')
   }

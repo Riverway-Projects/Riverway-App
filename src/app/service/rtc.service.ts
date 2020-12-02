@@ -78,15 +78,25 @@ export class RtcService {
     });
   }
 
-  addMeetingPeerListener = (userUUID) => {
+  // addMeetingPeerListener = (userUUID) => {
+  //   return Observable.create((observer) => {
+  //     this.socket.addMeetingPeerObservers[userUUID] = observer;
+  //     console.log("[RTC_SERVICE] addMeetingPeerListener listener added ", userUUID)
+  //     this.socket.on("addMeetingPeer", (data) => {
+  //       if(data.userUUID && this.socket.addMeetingPeerObservers[data.userUUID]) {
+  //         console.log("[RTC_SERVICE] got addMeetingPeerListener", data.userUUID)
+  //         this.socket.addMeetingPeerObservers[data.userUUID].next(data);
+  //       }
+  //     });
+  //   });
+  // };
+
+  addMeetingPeerListener = () => {
     return Observable.create((observer) => {
-      this.socket.addMeetingPeerObservers[userUUID] = observer;
-      console.log("[RTC_SERVICE] addMeetingPeerListener listener added ", userUUID)
+
       this.socket.on("addMeetingPeer", (data) => {
-        if(data.userUUID && this.socket.addMeetingPeerObservers[data.userUUID]) {
-          console.log("[RTC_SERVICE] got addMeetingPeerListener", data.userUUID)
-          this.socket.addMeetingPeerObservers[data.userUUID].next(data);
-        }
+        console.log("Meeting peer received");
+         observer.next(data);
       });
     });
   };
