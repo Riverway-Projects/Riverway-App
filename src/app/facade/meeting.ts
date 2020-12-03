@@ -157,9 +157,12 @@ export class Meeting {
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
      this.rtc.joinToMeeting(meetingData['meetingUUID']);
      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
+       //fetch userDetails of all users in the meeting getMeetingUserDetails  listdata
+       //foreach joinedData call this.addParticipnat(userUUID);
+       this.joinMeetingObs.next(this.participants);
      });
-  //  return this.joinMeetingObs;
-     return of(meetingData);
+    return this.joinMeetingObs;
+  //   return of(meetingData);
   }
 
   approveRequest(userUUID, status) {

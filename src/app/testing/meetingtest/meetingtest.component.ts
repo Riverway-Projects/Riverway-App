@@ -107,14 +107,16 @@ export class MeetingtestComponent implements OnInit {
           this.rtc.init(checkdata.meetingToken);
           this.rtc.waitForConnection().subscribe((data) => {
             // m.joinMeeting(stream, user, cmeeting);
-            meetingf.joinMeeting(stream, user, cmeeting) ;
-            meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
+            meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Particpipant[]) => {
+          //  meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
               //initiate peer connection to the new user.
               console.log("Received participant",participant)
-              participant.onTrack().subscribe((rstream) => {
-                this.showVideo(participant.getUUID(), rstream);
-              });
-            });
+              //for each participant subscribe to onTrack();
+              // participant.onTrack().subscribe((rstream) => {
+              //   this.showVideo(participant.getUUID(), rstream);
+              // });
+          //  });
+          });
           });
         });
       });
