@@ -90,11 +90,11 @@ export class AppComponent implements OnInit {
 
     this.api.meetingCheck().subscribe((data: any) => {
       if (data.status == 'success') {
-        if (!data.user) {
-          // User data exists
+        if (!data['user']['userUUID']) {
+          this.router.navigate(["create"]);
         } else {
-          // User data doesn't exists redirect to create user page
-          // this.router.navigate(["/create"]);
+          this.appContext.currentUser = data['user'];
+          this.router.navigate(["/"]);
         }
       }
     });
@@ -327,7 +327,7 @@ export class AppComponent implements OnInit {
 
   initSocketConnections(userID?, meetingID?) {
     if (!this.rtc.connected) {
-//      this.rtc.init(userID, meetingID);
+      //      this.rtc.init(userID, meetingID);
     }
     // if (!this.event.connected)
     //   this.event.init(this.appContext.socketToken);
@@ -338,14 +338,14 @@ export class AppComponent implements OnInit {
   globalTriggers() {
     this.appContext.joinEventTrigger.subscribe((data) => {
       if (data == "") return;
-//      this.check(null, {});
+      //      this.check(null, {});
     });
 
     this.appContext.checkTrigger.subscribe((data) => {
       if (data == '') return;
 
       if (data.trim() == 'check') {
-    //    this.check(null, null)
+        //    this.check(null, null)
       }
     })
 
