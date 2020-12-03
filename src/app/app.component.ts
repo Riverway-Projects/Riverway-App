@@ -30,6 +30,8 @@ import { EventService } from './service/event.service';
 
 export class AppComponent implements OnInit {
   @ViewChild('meetingDialogsContainer', { read: ViewContainerRef }) meetingDialogsContainer;
+  @ViewChild('screenShareContainer', { read: ViewContainerRef }) screenShareContainer;
+
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
@@ -114,6 +116,28 @@ export class AppComponent implements OnInit {
     });
 
     // this.initSocketConnections();
+  }
+
+
+  ngAfterViewInit() {
+    this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
+    this.appContext.screenShareContainer = this.screenShareContainer;
+    if (window.innerWidth < 800) {
+      this.appContext.isMobile = true;
+      this.appContext.sidebarActive = false;
+    }
+    window.addEventListener('resize', (event) => {
+      if (window.innerWidth < 800) {
+        this.appContext.isMobile = true;
+        this.appContext.sidebarActive = false;
+      } else {
+        this.appContext.isMobile = false;
+      }
+    })
+    if (!sessionStorage.getItem('refresh')) {
+      location.reload(true);
+      sessionStorage.setItem('refresh', 'true')
+    }
   }
 
 
