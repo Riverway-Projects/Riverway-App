@@ -43,12 +43,21 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
-// import { ModalModule } from 'ng-modal-lib';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+
+//PrimeNG imports
+import { DialogModule } from "primeng/dialog";
+import { ScrollPanelModule } from 'primeng/scrollpanel';
+import { SelectButtonModule } from 'primeng/selectbutton';
+// import { ToastModule } from 'primeng/toast';
+import { CalendarModule } from 'primeng/calendar';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
+import { HeaderComponent } from './header/header.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
 @Injectable()
@@ -64,6 +73,9 @@ class MyErrorHandler implements ErrorHandler {
 @NgModule({
   declarations: [
     AppComponent,
+    HeaderComponent,
+    SidebarComponent,
+    RootPageComponent,
     CreateeventComponent
   ],
   entryComponents: [],
@@ -103,6 +115,12 @@ class MyErrorHandler implements ErrorHandler {
     NzIconModule,
     NzModalModule,
     NzInputModule,
+
+    // ToastModule,
+    DialogModule,
+    CalendarModule,
+    ScrollPanelModule,
+    SelectButtonModule,
 
     ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
