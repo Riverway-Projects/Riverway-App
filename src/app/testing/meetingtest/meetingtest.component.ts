@@ -1,4 +1,4 @@
-import { Component, OnInit,ViewContainerRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewContainerRef, ViewChild } from '@angular/core';
 import { Meeting } from '../../facade/meeting';
 import { Injector, } from '@angular/core';
 import { ApiService } from '../../service/api.service';
@@ -45,12 +45,13 @@ export class MeetingtestComponent implements OnInit {
     document.body.appendChild(this.videos);
 
     this.route.queryParams.subscribe(params => {
-      if(params.otum) {
+      if (params.otum) {
         this.joinMeeting(params.otum);
       } else {
         this.startMeeting();
       }
-  });
+    });
+
   }
 
   async startMeeting() {
@@ -69,15 +70,16 @@ export class MeetingtestComponent implements OnInit {
           this.otum = `${location.href}?otum=${meeting.otum}`
           this.rtc.init(meeting['meetingToken']);
           console.log(checkdata);
-          console.log("this user ..",user);
+          console.log("this user ..", user);
           this.rtc.waitForConnection().subscribe((data) => {
+            this.appContext.rtcServerConnected = true;
             console.log("Rtc Connected ..");
             meetingf.startMeetingObj(cmeeting, stream, user);
-      //      meetingf.initMeeting(user, cmeeting);
-            meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
+            // meetingf.initMeeting(user, cmeeting);
+            meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
               //initiate peer connection to the new user.
               // This is A.  Trigger for B and Trigger for C.
-              console.log("participant ..",participant);
+              console.log("participant ..", participant);
               participant.onTrack().subscribe((rstream) => {
                 this.showVideo(participant.getUUID(), rstream);
               });
@@ -97,37 +99,30 @@ export class MeetingtestComponent implements OnInit {
 
     this.apiService.createUser("testuser").subscribe((userObj: any) => {
       let userUUID = userObj.userObject.userObj.userUUID
-        //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
-        this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
-          let user = checkdata['user'];
-          let userid = user['userUUID'];
-          let cmeeting = checkdata['ongoing'];
-           let otmu = checkdata['otum'];
-           console.log("this user ..",user);
-          this.rtc.init(checkdata.meetingToken);
-          this.rtc.waitForConnection().subscribe((data) => {
-            // m.joinMeeting(stream, user, cmeeting);
-            meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
-          //  meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
-              //initiate peer connection to the new user.
-              console.log("Received participant",participants)
-              //for each participant subscribe to onTrack();
-              // participant.onTrack().subscribe((rstream) => {
-              //   this.showVideo(participant.getUUID(), rstream);
-              // });
-          //  });
-          });
+      //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
+      this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
+        let user = checkdata['user'];
+        let userid = user['userUUID'];
+        let cmeeting = checkdata['ongoing'];
+        let otmu = checkdata['otum'];
+        console.log("this user ..", user);
+        this.rtc.init(checkdata.meetingToken);
+        this.rtc.waitForConnection().subscribe((data) => {
+          this.appContext.rtcServerConnected = true;
+          // m.joinMeeting(stream, user, cmeeting);
+          meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
+            //  meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
+            //initiate peer connection to the new user.
+            console.log("Received participant", participants)
+            //for each participant subscribe to onTrack();
+            // participant.onTrack().subscribe((rstream) => {
+            //   this.showVideo(participant.getUUID(), rstream);
+            // });
+            //  });
           });
         });
       });
-  }
-
-  startTheMeeting() {
-  //  this.rtc.startTheMeeting('')
-  }
-
-  joinToMeeting() {
-    //this.rtc.joinToMeeting('')
+    });
   }
 
   showVideo(userUUID, remoteStream) {

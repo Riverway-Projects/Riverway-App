@@ -14,6 +14,7 @@ import { LoggerService } from "./../service/logger/logger.service";
   providedIn: "root",
 })
 export class ContextService {
+  rtcServerConnected = false;
   joinNotify = new Audio();
   servers = {
     iceServers: [

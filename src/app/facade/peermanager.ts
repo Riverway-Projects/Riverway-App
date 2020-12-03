@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { Backendpeer } from './backendpeer';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { Injector } from '@angular/core';
+import { PeerConnection } from "./peerconnection";
+
 @Injectable({
   providedIn: 'root'
 })
@@ -15,10 +17,9 @@ export class Peermanager {
 
   constructor() {
     this.newUser = new BehaviorSubject(null);
-
   }
 
-  connect(toUserUUID, meetingUUID,localStream?) {
+  connect(toUserUUID, meetingUUID, localStream?) {
     if (this.connectObservables[toUserUUID] == undefined) {
       this.connectObservables[toUserUUID] = new Subject();
       this.disconnectObservables[toUserUUID] = new Subject();

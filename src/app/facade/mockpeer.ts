@@ -17,12 +17,11 @@ export class MockPeer extends Peermanager {
 
   constructor(inject:any) {
     super();
-
   }
 
   connect(toUserUUID, meetingUUID,localStream) {
-  super.connect(toUserUUID,meetingUUID,localStream);
-  this.localStream = localStream;
+    super.connect(toUserUUID,meetingUUID,localStream);
+    this.localStream = localStream;
   }
 
 

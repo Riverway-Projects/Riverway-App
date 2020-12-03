@@ -1,9 +1,12 @@
 <div>
+  <div style="background: black; color: #eee; text-align: center;">
+    <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
+  </div>
   <button (click)="startTheMeeting()" class="button">
     start meeting
   </button>
-  <div>
-    <button (click)="joinToMeeting()" *ngIf="showJoin" class="button">
+  <div *ngIf="showJoin">
+    <button (click)="joinToMeeting()" class="button">
       join meeting
     </button>
   </div>

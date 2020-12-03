@@ -45,12 +45,16 @@ export class MeetingPage {
     document.body.appendChild(this.videos);
 
     this.route.queryParams.subscribe(params => {
-      if(params.otum) {
-        this.joinMeeting(params.otum);
-      } else {
-        this.startMeetingNew();
-      }
-  });
+        if(params.otum) {
+          this.joinMeeting(params.otum);
+        } else {
+          this.startMeetingNew();
+        }
+    });
+
+    this.rtc.waitForConnection().subscribe((data) => {
+      this.appContext.rtcServerConnected = true;
+    })
   }
 
   async startMeetingNew() {
