@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
 import * as moment from 'moment';
@@ -32,7 +32,7 @@ export class ScheduleConferenceComponent implements OnInit {
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
     private api: ApiService,
-    private dialogRef: MatDialogRef<ScheduleConferenceComponent>,
+    // private dialogRef: MatDialogRef<ScheduleConferenceComponent>,
   ) {
     this.username = data.username;
     this.showSchedule = data.openShare ? false : true;
@@ -46,7 +46,7 @@ export class ScheduleConferenceComponent implements OnInit {
   }
 
   close() {
-    this.dialogRef.close();
+    // this.dialogRef.close();
     this.link = '';
   }
 

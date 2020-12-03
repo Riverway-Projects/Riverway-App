@@ -339,6 +339,12 @@ export class ContextService {
     }
   }
 
+  logoutUser() {
+    if(this.currentActiveMeeting)
+      this.currentActiveMeeting.disconnectUser();
+    location.reload();
+  }
+  
   addTracksToPeer(peer, stream) {
     let senders = [];
     stream.getTracks().forEach(track => {

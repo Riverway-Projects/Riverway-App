@@ -24,6 +24,8 @@ export class Participant {
   audioMuteObs: any;
   videoMuteObs: any;
   newUserObs: any;
+  userUUID:any;
+
 
 
   constructor(userDetails, inject: Injector, peermanager: Peermanager) {
@@ -48,23 +50,20 @@ export class Participant {
       connectionActive: false
     };
     this.peermanager = peermanager;
+
+    this.userUUID = this.participant['userUUID'];
   }
 
 
-  connect(meetingId, meetingData, stream) {
+  connect(userUUID,meetingUUID,localStream) {
 
-    this.peermanager.addUser(meetingData.to);
-    this.peermanager.backendpeerConnectObs.subscribe((data) => {
-      //   this.peermanager.update();
-      // this.onTrack(meetingData);
-    })
-    this.peermanager.backendpeerConnected();
+  this.peermanager.connect(userUUID,meetingUUID,localStream);
   }
 
-  onTrack(meetingData) {
-    this.peermanager.trackObservable(meetingData.to).subscribe((stream: any) => {
+  onTrack() {
+    this.peermanager.onTrack().subscribe((stream: any) => {
       console.log("Track Received in participant ....", this.participant);
-      this.trackObservable.next({ stream: stream, participant: this.participant });
+      this.trackObservable.next(stream); // remit to component or all subscribes.
     })
     return this.trackObservable;
   }
@@ -90,41 +89,23 @@ export class Participant {
     this.audioMuteObs.next(this.participant);
   }
 
-  onDisConnect(meetingData) {
-    // let userObj = this.appContext.allUsersObj[meetingData.to];
-    // this.peerconnection.disconnectObservables[meetingData.to].subscribe((event: any) => {
-    //   this.disconnectObservables[meetingData.to].next(event);
-    //
-    // })
+  onDisConnect() {
     return this.disconnectObservable;
   }
-  // newUser(meetingData) {
-  //   this.peermanager.newUser().subscribe((userId: any) => {
-  //     console.log("New User Received in participant ....",this.participant);
-  //     this.trackObservable.next({to:userId});
-  //   })
-  //    return this.newUserObs;
-  // }
 
-  onRetry(meetingData) {
+
+  onRetry() {
     return this.retryObservable;
   }
 
-  createMeetingPeer(userUUID, stream) {
 
-  }
-
-  getJSON() {
-    return this.participant;
-  }
 
   getUUID() {
-    return this.participant["userUUID"];
+    return this.userUUID;
   }
 
   addMethods() {
 
   }
-
 
 }

@@ -1,10 +1,10 @@
 import { Component, OnInit } from "@angular/core";
 import { Router, ActivatedRoute } from '@angular/router';
 
-import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
 import { EventService } from "../service/event.service";
+import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
 
 @Component({
@@ -13,15 +13,16 @@ import { LoggerService } from "../service/logger/logger.service";
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
-  joinExisting = false;
+  
+  otp: string;
+  joinExisting:Boolean = false;
   createLoginFlow = 0;
-  emailAddress = '';
-  otp;
-  showScanner = false;
-  scannerEnabled = true;
-  textFound = ''
-  conferenceCode;
-  otumUserName = '';
+  emailAddress:string = '';
+  showScanner:Boolean = false;
+  scannerEnabled:Boolean = true;
+  textFound:string = '';
+  conferenceCode:string;
+  otumUserName:string = '';
 
   constructor(
     public appContext: ContextService,
@@ -64,7 +65,7 @@ export class CreateeventComponent implements OnInit {
 
   create() {
 
-    if (this.appContext.newEvent.username.trim().length == 0 || this.appContext.newEvent.roomname.trim().length == 0) {
+    if (this.appContext.newEvent.username.trim().length == 0) {//  || this.appContext.newEvent.roomname.trim().length == 0
       this.appContext.newEvent.username = "";
       this.appContext.newEvent.roomname = "";
       return;
@@ -72,8 +73,9 @@ export class CreateeventComponent implements OnInit {
 
     this.appContext.showLoader = true;
     // fake timeout
-    setTimeout(() => {
+    // setTimeout(() => {
       this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
+        // if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
         this.appContext.showLoader = false;
         this.appContext.currentUser = data.data.userData;
         this.appContext.eventData = data.data.eventData;
@@ -87,7 +89,7 @@ export class CreateeventComponent implements OnInit {
         this.appContext.sendLogs('info', 1000, 'Created event', { component: 'createevent', method: 'create', data: {} });
 
       });
-    }, 1000);
+    // }, 1000);
   }
 
   joinEvent(eventUUID) {
