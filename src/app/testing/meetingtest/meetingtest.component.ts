@@ -69,12 +69,15 @@ export class MeetingtestComponent implements OnInit {
           this.otum = `${location.href}?otum=${meeting.otum}`
           this.rtc.init(meeting['meetingToken']);
           console.log(checkdata);
+          console.log("this user ..",user);
           this.rtc.waitForConnection().subscribe((data) => {
             console.log("Rtc Connected ..");
-            meetingf.initMeeting(user, cmeeting);
+            meetingf.startMeetingObj(cmeeting, stream, user);
+      //      meetingf.initMeeting(user, cmeeting);
             meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
               //initiate peer connection to the new user.
-
+              // This is A.  Trigger for B and Trigger for C.
+              console.log("participant ..",participant);
               participant.onTrack().subscribe((rstream) => {
                 this.showVideo(participant.getUUID(), rstream);
               });
@@ -100,12 +103,14 @@ export class MeetingtestComponent implements OnInit {
           let userid = user['userUUID'];
           let cmeeting = checkdata['ongoing'];
            let otmu = checkdata['otum'];
+           console.log("this user ..",user);
           this.rtc.init(checkdata.meetingToken);
           this.rtc.waitForConnection().subscribe((data) => {
             // m.joinMeeting(stream, user, cmeeting);
+            meetingf.joinMeeting(stream, user, cmeeting) ;
             meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
               //initiate peer connection to the new user.
-
+              console.log("Received participant",participant)
               participant.onTrack().subscribe((rstream) => {
                 this.showVideo(participant.getUUID(), rstream);
               });

@@ -63,7 +63,7 @@ export class Participant {
   onTrack() {
     this.peermanager.onTrack().subscribe((stream: any) => {
       console.log("Track Received in participant ....", this.participant);
-      this.trackObservable.next(stream);
+      this.trackObservable.next(stream); // remit to component or all subscribes.
     })
     return this.trackObservable;
   }

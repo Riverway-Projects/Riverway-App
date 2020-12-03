@@ -71,6 +71,8 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
 
     this.peermanager = new MockPeer(inject);
+  //  this.peermanager = new PeerConnection(inject);
+  //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = Array();
 
@@ -80,7 +82,7 @@ export class Meeting {
   startMeeting(meetingTopic, stream, selfUser) {
 
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    self.getStream("video").subscribe(stream => {
+  //  self.getStream("video").subscribe(stream => {
       this.apiService.createMeeting(meetingTopic).subscribe(data => {
         let meetingData = data['meetingData'];
         this.appContext.sendLogs('info', 1000, 'Created Meeting', { component: 'meeting-dialog', method: 'createMeeting', data: meetingData });
@@ -89,16 +91,16 @@ export class Meeting {
         this.rtc.initMeeting({ meetingData, meetingUUID: meetingData.meetingUUID });
         this.newMeetingObs.next(data);
       });
-    });
+  //  });
 
     return this.newMeetingObs;
   }
 
-  startMeetingObj(meetingObj, stream, selfUser) {
+  startMeetingObj(meetingObj, stream, selfUserDetails) {
 
-    let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    this.rtc.initMeeting({ meetingObj, meetingUUID: meetingObj.meetingUUID });
-    return of(meetingObj);
+    this.selfUser = new SelfUser(selfUserDetails, this.inject, this.peermanager);
+    this.rtc.startTheMeeting({ meetingUUID: meetingObj.meetingUUID });
+  //  return of(meetingObj);
   }
 
   getSelfUser() {
@@ -153,7 +155,7 @@ export class Meeting {
   joinMeeting(stream, selfUser, meetingData) {
     console.log("join meeting", selfUser, meetingData);
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-     this.rtc.makeJoinRequest(meetingData['meetingUUID']);
+     this.rtc.joinToMeeting(meetingData['meetingUUID']);
      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
      });
   //  return this.joinMeetingObs;
@@ -182,12 +184,12 @@ export class Meeting {
 
   addParticipant(meetingData, localStream) {
     let p = this.meeting.participants[meetingData.to];
-    if (p != undefined) {
-      p.reset();
-    //  p.connect(this.meeting.meetingUUID, meetingData, this.selfUser.localStream);
-    return;
-    }
-    else {
+    // if (p != undefined) {
+    //   p.reset();
+    // //  p.connect(this.meeting.meetingUUID, meetingData, this.selfUser.localStream);
+    // return;
+    // }
+    // else {
       console.log("fetch user Details..")
       this.apiService.getUser(meetingData.to).subscribe((udata) => {
       let userDetails = { userUUID: meetingData.to };
@@ -196,7 +198,8 @@ export class Meeting {
       p.connect(this.meeting.meetingUUID, meetingData, this.selfUser.localStream);
       console.log("before connect .. ", this.selfUser.localStream);
     });
-    }
+    // }
+    return p;
 
   }
 
