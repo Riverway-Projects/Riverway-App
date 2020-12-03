@@ -13,16 +13,16 @@ import { LoggerService } from "../service/logger/logger.service";
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
-  
+
   otp: string;
-  joinExisting:Boolean = false;
+  joinExisting: Boolean = false;
   createLoginFlow = 0;
-  emailAddress:string = '';
-  showScanner:Boolean = false;
-  scannerEnabled:Boolean = true;
-  textFound:string = '';
-  conferenceCode:string;
-  otumUserName:string = '';
+  emailAddress: string = '';
+  showScanner: Boolean = false;
+  scannerEnabled: Boolean = true;
+  textFound: string = '';
+  conferenceCode: string;
+  otumUserName: string = '';
 
   constructor(
     public appContext: ContextService,
@@ -74,7 +74,17 @@ export class CreateeventComponent implements OnInit {
     this.appContext.showLoader = true;
     // fake timeout
     // setTimeout(() => {
-      this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
+      this.appContext.showLoader = true;
+
+    this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
+      console.log(data);
+      if (data['status'] == "success") {
+        this.appContext.showLoader = false;
+        this.appContext.currentUser = data.userObject.userObj;
+        this.router.navigate(["/"]);
+      }
+    });
+    /*  this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
         // if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
         this.appContext.showLoader = false;
         this.appContext.currentUser = data.data.userData;
@@ -88,7 +98,7 @@ export class CreateeventComponent implements OnInit {
         this.router.navigate(["/"]);
         this.appContext.sendLogs('info', 1000, 'Created event', { component: 'createevent', method: 'create', data: {} });
 
-      });
+      });*/
     // }, 1000);
   }
 

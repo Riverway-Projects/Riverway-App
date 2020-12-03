@@ -54,10 +54,7 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute
   ) {
     // this.meetingf = new Meeting(injector);
-    // this.showuser=false;
-    // this.showjoinuser=false;
-    // this.showotumlink= false;
-    // this.showhostlink=false;
+    this.appContext.sidebarActive = false;
     this.initializeApp();
   }
 
