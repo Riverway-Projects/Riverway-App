@@ -14,7 +14,7 @@ import * as moment from 'moment';
 // import * as DetectWebRTC from 'detectrtc';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
-import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
+// import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
 
 import { ApiService } from './service/api.service';
 import { RtcService } from './service/rtc.service';
@@ -45,7 +45,7 @@ export class AppComponent implements OnInit {
     private logger: LoggerService,
     private rtc: RtcService,
 
-    private dialog: MatDialog,
+    // private dialog: MatDialog,
     private notification: NzNotificationService,
     // private showOnGoingDialogRef?: MatDialogRef<ShowongoingDialogComponent>,
 
@@ -89,10 +89,16 @@ export class AppComponent implements OnInit {
     //     }
     //   });
 
-
-    // this.api.authenticate().subscribe((data: any) => {
-    //   this.appContext.token = data.token;
-    // });
+    this.api.meetingCheck().subscribe((data: any) => {
+      if (data.status == 'success') {
+        if (!data.user) {
+          // User data exists
+        } else {
+          // User data doesn't exists redirect to create user page
+          // this.router.navigate(["/create"]);
+        }
+      }
+    });
 
     this.appContext.isOnline = navigator.onLine;
 
@@ -420,16 +426,16 @@ export class AppComponent implements OnInit {
   }
 
   showOnGoingMeetingsDialog() {
-    const dialogConfig = new MatDialogConfig();
-
-    dialogConfig.height = "400px";
-    dialogConfig.width = "450px";
-    dialogConfig.autoFocus = false;
-
-    let data: any = {};
-    data.callback = this.handleDialogClicks.bind(this);
-
-    dialogConfig.data = data
+    /* const dialogConfig = new MatDialogConfig();
+  
+      dialogConfig.height = "400px";
+      dialogConfig.width = "450px";
+      dialogConfig.autoFocus = false;
+  
+      let data: any = {};
+      data.callback = this.handleDialogClicks.bind(this);
+  
+      dialogConfig.data = data; */
 
     // this.showOnGoingDialogRef = this.dialog.open(ShowongoingDialogComponent, dialogConfig);
 
