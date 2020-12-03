@@ -159,7 +159,7 @@ export class Meeting {
      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
        //fetch userDetails of all users in the meeting getMeetingUserDetails  listdata
        //foreach joinedData call this.addParticipnat(userUUID);
-       this.joinMeetingObs.next(this.participants);
+       this.joinMeetingObs.next(this.meeting.participants);
      });
     return this.joinMeetingObs;
   //   return of(meetingData);
