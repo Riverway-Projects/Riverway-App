@@ -16,26 +16,26 @@ import { uniq } from 'lodash';
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
 
-  otp:number;
+  otp: number;
   subs = [];
-  promptEvent:any;
-  otmuInput:string = "";
-  emailAddress:string = "";
-  meetingDialogFactory:any;
-  registerErrorMessage:string = '';
-  registerError:Boolean = false;
+  promptEvent: any;
+  otmuInput: string = "";
+  emailAddress: string = "";
+  meetingDialogFactory: any;
+  registerErrorMessage: string = '';
+  registerError: Boolean = false;
 
-  registerFlow:number = 0;
-  ongoingMeetings:number = 0
-  previousMeetings:number = 0
-  
-  isVisible:Boolean = false;
-  isOkLoading:Boolean = false;
-  showRegister:Boolean = false;
-  showLoggedIn:Boolean = false;
-  scannerEnabled:Boolean = true;
-  isConfirmLoading:Boolean = true;
-  showInstallBanner:Boolean = false;
+  registerFlow: number = 0;
+  ongoingMeetings: number = 0
+  previousMeetings: number = 0
+
+  isVisible: Boolean = false;
+  isOkLoading: Boolean = false;
+  showRegister: Boolean = false;
+  showLoggedIn: Boolean = false;
+  scannerEnabled: Boolean = true;
+  isConfirmLoading: Boolean = false;
+  showInstallBanner: Boolean = false;
 
   constructor(
     private rtc: RtcService,
@@ -43,7 +43,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // private messageService: MessageService,
     private resolver: ComponentFactoryResolver,
     public appContext?: ContextService,
-    
+
   ) {
     Object.keys(this.appContext.meetingsList).map(meetingUUID => {
       if (this.appContext.meetingsList[meetingUUID].restart == 'true' && this.appContext.meetingsList[meetingUUID].createdby === appContext.currentUser.userUUID) {
@@ -161,8 +161,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         // this.showLoggedIn = true;
         this.appContext.verifyEmailTrigger.next("close");
         // if (this.appContext.currentActiveMeeting) {
-          // this.appContext.addLogsToUI(`Session: disconnectUser`)
-          // this.appContext.currentActiveMeeting.disconnectUser();
+        // this.appContext.addLogsToUI(`Session: disconnectUser`)
+        // this.appContext.currentActiveMeeting.disconnectUser();
         // }
 
         // this.api.leaveEvent().subscribe(e => {
@@ -174,7 +174,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
   }
- 
+
   createMeetingDialog(type, meetingUUID?) {
 
     if (type == 'create') {
@@ -245,7 +245,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         }
       }
     }) */
-  
+
   }
 
   scheduleMeeting() {
@@ -279,6 +279,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   otmuJoin() {
     if (this.otmuInput.trim().length > 0) {
+      this.isConfirmLoading = true;
+
       this.api.getMeetingUUIDByOTMU("otum:" + this.otmuInput).subscribe((data: any) => {
         this.appContext.eventData = data["data"]["eventData"];
         this.appContext.meetingData = data["data"]["meetingData"];
@@ -289,10 +291,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.appContext.socketToken = data.token;
 
           this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-            this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
-              .subscribe(e => {
-                location.reload();
-              })
+            if (joinedData['status'] == "success") {
+              this.isConfirmLoading = false;
+
+              this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
+                .subscribe(e => {
+                  location.reload();
+                })
+            }
           })
         });
       });
