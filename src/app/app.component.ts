@@ -94,7 +94,7 @@ export class AppComponent implements OnInit {
           this.router.navigate(["create"]);
         } else {
           this.appContext.currentUser = data['user'];
-          this.router.navigate(["/"]);
+          // this.router.navigate(["/"]);
         }
       }
     });

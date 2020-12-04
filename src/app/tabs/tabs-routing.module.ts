@@ -27,13 +27,13 @@ const routes: Routes = [
         path: '',
         redirectTo: '/meetings',
         pathMatch: 'full'
+      },
+      {
+        path: '**',
+        redirectTo: '/meetings',
+        pathMatch: 'full'
       }
     ]
-  },
-  {
-    path: '',
-    redirectTo: '/meetings',
-    pathMatch: 'full'
   }
 ];
 
