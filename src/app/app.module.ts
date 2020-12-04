@@ -61,6 +61,13 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { CalendarModule } from 'primeng/calendar';
 
 
+// ngx-bootstrap imports
+import { PopoverModule } from 'ngx-bootstrap/popover';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
+// import { PerfectScrollbarModule, PERFECT_SCROLLBAR_CONFIG, PerfectScrollbarConfigInterface } from "ngx-perfect-scrollbar";
+
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
@@ -144,6 +151,10 @@ class MyErrorHandler implements ErrorHandler {
     NzIconModule,
     NzModalModule,
     NzInputModule,
+
+    PopoverModule,
+    CarouselModule,
+    BsDropdownModule,
 
     PickerModule,
     ZXingScannerModule,

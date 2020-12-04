@@ -67,6 +67,8 @@ export class ChatComponent implements OnInit {
   moment = moment;
   today = new Date();
 
+  isMyMsg;
+  
   headerOptions = {
     headers: new HttpHeaders({
       'Content-type': 'application/json',
