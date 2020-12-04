@@ -69,6 +69,8 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
+import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+
 import { ChatComponent } from './chat/chat.component';
 import { GlobalChatComponent } from './global-chat/global-chat.component';
 import { WhiteboardComponent } from './whiteboard/whiteboard.component';
@@ -95,6 +97,8 @@ class MyErrorHandler implements ErrorHandler {
     RootPageComponent,
     CreateeventComponent,
 
+    MeetingtestComponent,
+    
     ChatComponent,
     GlobalChatComponent,
     WhiteboardComponent,

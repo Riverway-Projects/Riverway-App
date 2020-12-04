@@ -10,10 +10,8 @@ const routes: Routes = [
     loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
   },
   { path: "create", component: CreateeventComponent },
-  {
-    path: 'testing',
-    component: MeetingtestComponent
-  }
+  { path: 'testing', component: MeetingtestComponent },
+  { path: '**', loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule) },
 ];
 @NgModule({
   imports: [
