@@ -93,7 +93,7 @@
 
       <mat-card-content *ngIf="createLoginFlow === 3">
         <div class="room-form row px-3">
-          <div class="otp col-12">
+          <!-- <div class="otp col-12">
             <div style="width: 350px; background: #f1f1f1;">
               <zxing-scanner #scanner [enable]="scannerEnabled" (scanSuccess)="scanSuccessHandler($event)"></zxing-scanner>
               <b>{{textFound}}</b>
@@ -110,7 +110,7 @@
             <div *ngIf="scanner.hasPermission === null">
                 <p style="color: red;">Camera Not Found/ Is being accessed by different application.</p>
               </div>
-          </div>
+          </div> -->
           <div class="pl-3 mt-2">
             <a (click)="createLoginFlow = 0">Back</a>
           </div>
