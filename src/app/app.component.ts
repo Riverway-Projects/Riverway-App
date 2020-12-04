@@ -7,7 +7,7 @@ import { Platform } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
-import { Meeting } from './facade/meeting';
+import { Meeting } from './controller/meeting';
 // import { ShowongoingDialogComponent } from './showongoing-dialog/showongoing-dialog.component';
 
 import * as moment from 'moment';
@@ -448,14 +448,14 @@ export class AppComponent implements OnInit {
 
   showOnGoingMeetingsDialog() {
     /* const dialogConfig = new MatDialogConfig();
-  
+
       dialogConfig.height = "400px";
       dialogConfig.width = "450px";
       dialogConfig.autoFocus = false;
-  
+
       let data: any = {};
       data.callback = this.handleDialogClicks.bind(this);
-  
+
       dialogConfig.data = data; */
 
     // this.showOnGoingDialogRef = this.dialog.open(ShowongoingDialogComponent, dialogConfig);

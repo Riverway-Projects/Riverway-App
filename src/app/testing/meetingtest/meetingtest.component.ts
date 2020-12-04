@@ -1,12 +1,12 @@
 import { Component, OnInit,ViewContainerRef, ViewChild } from '@angular/core';
-import { Meeting } from '../../facade/meeting';
+import { Meeting } from '../../controller/meeting';
 import { Injector, } from '@angular/core';
 import { ApiService } from '../../service/api.service';
 import { ContextService } from "../../service/context.service";
 import { RtcService } from '../../service/rtc.service';
 import { ActivatedRoute } from '@angular/router';
 import { LocalmediaService } from '../../service/localmedia.service';
-import { Participant } from '../../facade/participant';
+import { Participant } from '../../controller/participant';
 
 @Component({
   selector: 'app-meetingtest',
