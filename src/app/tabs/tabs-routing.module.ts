@@ -21,15 +21,10 @@ const routes: Routes = [
       },
       {
         path: 'tracker',
-        loadChildren: () => import('../tracker/tracker.module').then( m => m.TrackerPageModule)
+        loadChildren: () => import('../tracker/tracker.module').then(m => m.TrackerPageModule)
       },
       {
         path: '',
-        redirectTo: '/meetings',
-        pathMatch: 'full'
-      },
-      {
-        path: '**',
         redirectTo: '/meetings',
         pathMatch: 'full'
       }
@@ -48,4 +43,4 @@ const routes: Routes = [
   // ],
   exports: [RouterModule]
 })
-export class TabsPageRoutingModule {}
+export class TabsPageRoutingModule { }

@@ -11,7 +11,7 @@ const routes: Routes = [
   },
   { path: "create", component: CreateeventComponent },
   { path: 'testing', component: MeetingtestComponent },
-  { path: '**', loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule) },
+  { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
   imports: [
