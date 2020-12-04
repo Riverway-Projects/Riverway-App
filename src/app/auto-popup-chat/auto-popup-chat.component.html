@@ -40,7 +40,7 @@
 
             <div class="ui-sm-10 ui-md-10 ui-lg-10 chat-user-select">
                 <mat-radio-group aria-label="Select User" [(ngModel)]="chatHandler.chatUserselected">
-                    <mat-radio-button value="everyone" (click)="chatHandler.changeUser(everyone)"
+                    <mat-radio-button value="everyone" (click)="chatHandler.changeUser()"
                         [hidden]="!chatHandler.showAllBtn">
                         ALL
                         <span class="badge badge-pill badge-danger all-count" *ngIf="everyoneChatCount">

@@ -17,6 +17,9 @@ export class AutoPopupChatComponent implements OnInit {
   showChatControls: Boolean = false;
   moment = moment;
 
+  isMyMsg;
+  everyoneChatCount;
+
   @ViewChild('chatWriting') chatWriting: ElementRef;
   @ViewChild('autoPopupBody') autoPopupBody: ElementRef;
 
