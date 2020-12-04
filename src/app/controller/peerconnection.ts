@@ -93,6 +93,7 @@ export class PeerConnection {
     }
 
     this.connection.ontrack = (event: any) => {
+      alert()
       this.trackObservable.next(event);
     };
 

@@ -3,10 +3,8 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { Injector } from '@angular/core';
-import { PeerConnection } from "./peerconnection";
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { Peermanager } from './peermanager';
-
 
 
 export class Participant {
@@ -24,12 +22,9 @@ export class Participant {
   audioMuteObs: any;
   videoMuteObs: any;
   newUserObs: any;
-  userUUID:any;
-
-
+  userUUID: any;
 
   constructor(userDetails, inject: Injector, peermanager: Peermanager) {
-
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -49,20 +44,21 @@ export class Participant {
       pinned: false,
       connectionActive: false
     };
-    this.peermanager = peermanager;
 
+    console.log("+++ PM ", peermanager)
+
+    this.peermanager = peermanager;
     this.userUUID = this.participant['userUUID'];
   }
 
 
-  connect(userUUID,meetingUUID,localStream) {
-
-  this.peermanager.connect(userUUID,meetingUUID,localStream);
+  connect(userUUID, meetingUUID, localStream) {
+    this.peermanager.connect(userUUID, meetingUUID, localStream);
   }
-
+  
   onTrack() {
     this.peermanager.onTrack().subscribe((stream: any) => {
-      console.log("Track Received in participant ....", this.participant);
+      console.log("Track Received in participant ....", stream, this.participant);
       this.trackObservable.next(stream); // remit to component or all subscribes.
     })
     return this.trackObservable;
