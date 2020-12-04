@@ -3,10 +3,10 @@ import { Injector, } from '@angular/core';
 import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { RtcService } from '../service/rtc.service';
-import { PeerConnection } from '../facade/peerconnection';
+import { PeerConnection } from '../controller/peerconnection';
 import { ActivatedRoute } from '@angular/router';
 import { LocalmediaService } from '../service/localmedia.service';
-import { Meeting } from '../facade/meeting';
+import { Meeting } from '../controller/meeting';
 
 @Component({
   selector: 'app-meeting',

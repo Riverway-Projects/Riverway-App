@@ -15,7 +15,13 @@ import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
 
+// import 'webrtc-adapter';
+// import * as Hammer from 'hammerjs';
+import { PickerModule } from '@ctrl/ngx-emoji-mart';
 import { environment } from '../environments/environment';
+import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
+// import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
+
 
 // material imports
 import { MatButtonModule } from "@angular/material/button";
@@ -25,7 +31,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDialogModule, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatMomentDateModule } from "@angular/material-moment-adapter";
@@ -43,13 +49,42 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
-// import { ModalModule } from 'ng-modal-lib';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+
+import { ZXingScannerModule } from '@zxing/ngx-scanner';
+
+//PrimeNG imports
+import { DialogModule } from "primeng/dialog";
+import { ScrollPanelModule } from 'primeng/scrollpanel';
+import { SelectButtonModule } from 'primeng/selectbutton';
+// import { ToastModule } from 'primeng/toast';
+import { CalendarModule } from 'primeng/calendar';
+
+
+// ngx-bootstrap imports
+import { PopoverModule } from 'ngx-bootstrap/popover';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
+// import { PerfectScrollbarModule, PERFECT_SCROLLBAR_CONFIG, PerfectScrollbarConfigInterface } from "ngx-perfect-scrollbar";
+
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
+import { HeaderComponent } from './header/header.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
+
+import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+
+import { ChatComponent } from './chat/chat.component';
+import { GlobalChatComponent } from './global-chat/global-chat.component';
+import { WhiteboardComponent } from './whiteboard/whiteboard.component';
+import { ScreenshareComponent } from './screenshare/screenshare.component';
+import { ListDialogComponent } from './list-dialog/list-dialog.component';
+import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
+import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -64,7 +99,20 @@ class MyErrorHandler implements ErrorHandler {
 @NgModule({
   declarations: [
     AppComponent,
-    CreateeventComponent
+    HeaderComponent,
+    SidebarComponent,
+    RootPageComponent,
+    CreateeventComponent,
+
+    MeetingtestComponent,
+    
+    ChatComponent,
+    GlobalChatComponent,
+    WhiteboardComponent,
+    ListDialogComponent,
+    ScreenshareComponent,
+    AutoPopupChatComponent,
+    ScheduleConferenceComponent
   ],
   entryComponents: [],
   imports: [
@@ -104,6 +152,20 @@ class MyErrorHandler implements ErrorHandler {
     NzModalModule,
     NzInputModule,
 
+    PopoverModule,
+    CarouselModule,
+    BsDropdownModule,
+
+    PickerModule,
+    ZXingScannerModule,
+    CanvasWhiteboardModule,
+
+    // ToastModule,
+    DialogModule,
+    CalendarModule,
+    ScrollPanelModule,
+    SelectButtonModule,
+
     ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [
@@ -115,6 +177,7 @@ class MyErrorHandler implements ErrorHandler {
     StatusBar,
     SplashScreen,
     { provide: MAT_DIALOG_DATA, useValue: [] },
+    { provide: MatDialogRef, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent]

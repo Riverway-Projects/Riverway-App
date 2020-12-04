@@ -19,7 +19,7 @@ export class GlobalChatComponent implements OnInit {
   @ViewChild('chatBody') chatBody: ElementRef;
   @ViewChild('userRadioBtn') userRadioBtn: ElementRef;
 
-  constructor(private http: HttpClient, private api: ApiService, private appContext: ContextService) { }
+  constructor(private http: HttpClient, private api: ApiService, public appContext: ContextService) { }
 
   meetingHandler: any;
   dialogHandler: any;
@@ -66,6 +66,8 @@ export class GlobalChatComponent implements OnInit {
   isCollapsed: Boolean = false;
   environment = environment;
   moment = moment;
+
+  isMyMsg;
 
   headerOptions = {
     headers: new HttpHeaders({

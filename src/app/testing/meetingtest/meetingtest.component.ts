@@ -6,7 +6,7 @@ import { ContextService } from "../../service/context.service";
 import { RtcService } from '../../service/rtc.service';
 import { ActivatedRoute } from '@angular/router';
 import { LocalmediaService } from '../../service/localmedia.service';
-import { Participant } from '../../facade/participant';
+import { Participant } from '../../controller/participant';
 
 @Component({
   selector: 'app-meetingtest',

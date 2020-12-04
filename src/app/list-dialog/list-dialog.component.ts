@@ -1,5 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
-// import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
 import { ContextService } from "./../service/context.service";
 
 @Component({
@@ -13,11 +13,12 @@ export class ListDialogComponent implements OnInit {
   public key;
   public title;
   public callback;
-  public meetingList:any = {};
+  public meetingList: any = {};
 
-  constructor( public data: any, //@Inject(MAT_DIALOG_DATA)
-  // public dialogRef: MatDialogRef<ListDialogComponent>,
-  public appContext: ContextService) {
+  constructor(@Inject(MAT_DIALOG_DATA) public data: any,
+    public dialogRef: MatDialogRef<ListDialogComponent>,
+    public appContext: ContextService) {
+
     this.title = data.title;
     this.key = data.key;
     this.list = data.list || [];
@@ -32,4 +33,8 @@ export class ListDialogComponent implements OnInit {
   ngOnInit(): void {
   }
 
+  joinMeeting(meetingUUID) {
+    this.appContext.createJoinMeetingDialog.next({meetingUUID});
+    this.appContext.sidebarActive = false;
+  }
 }

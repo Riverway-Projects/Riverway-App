@@ -158,8 +158,9 @@
     </div>
     <div *ngIf="key == 'chat'">
       <div class="list-container">
-        <a routerLink="/chat/{{i}}" title="{{user.key}}" class="each-individual" *ngFor="let user of list | keyvalue"
+        <a title="{{user.key}}" class="each-individual" *ngFor="let user of list | keyvalue"
           title="{{user.key}}">
+          <!-- routerLink="/chat/{{i}}"  -->
           <div class="profile-img">
             <img src="https://source.unsplash.com/50x50/?animals,fruits,birds" alt=""> 
             <i class="fa fa-circle"></i>
