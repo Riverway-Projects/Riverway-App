@@ -33,4 +33,8 @@ export class ListDialogComponent implements OnInit {
   ngOnInit(): void {
   }
 
+  joinMeeting(meetingUUID) {
+    this.appContext.createJoinMeetingDialog.next({meetingUUID});
+    this.appContext.sidebarActive = false;
+  }
 }
