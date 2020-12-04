@@ -19,6 +19,7 @@ export class AutoPopupChatComponent implements OnInit {
 
   isMyMsg;
   everyoneChatCount;
+  emojiCategoryExclude;
 
   @ViewChild('chatWriting') chatWriting: ElementRef;
   @ViewChild('autoPopupBody') autoPopupBody: ElementRef;
