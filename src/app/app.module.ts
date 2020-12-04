@@ -15,7 +15,13 @@ import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
 
+// import 'webrtc-adapter';
+// import * as Hammer from 'hammerjs';
+import { PickerModule } from '@ctrl/ngx-emoji-mart';
 import { environment } from '../environments/environment';
+import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
+// import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
+
 
 // material imports
 import { MatButtonModule } from "@angular/material/button";
@@ -53,6 +59,7 @@ import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
 // import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
+
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -134,7 +141,9 @@ class MyErrorHandler implements ErrorHandler {
     NzModalModule,
     NzInputModule,
 
+    PickerModule,
     ZXingScannerModule,
+    CanvasWhiteboardModule,
 
     // ToastModule,
     DialogModule,
