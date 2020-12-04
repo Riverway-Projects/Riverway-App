@@ -153,7 +153,7 @@
           </div>
       </div>
     </div>
-    <div *ngIf="loginFlow == 3">
+    <!-- <div *ngIf="loginFlow == 3">
       <div style="width: 350px; background: #f1f1f1;">
         <zxing-scanner #scanner [enable]="scannerEnabled" (scanSuccess)="scanSuccessHandler($event)"></zxing-scanner>
         <b>{{textFound}}</b>
@@ -170,7 +170,7 @@
       <div *ngIf="scanner.hasPermission === null">
         <p style="color: red;">Camera Not Found/ Is being accessed by different application.</p>
       </div>
-    </div>
+    </div> -->
   </div>
   <ng-template #loginFooter>
     <button nz-button nzType="default" (click)="closeLogin()">Cancel</button>
