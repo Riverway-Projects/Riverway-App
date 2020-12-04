@@ -16,22 +16,26 @@ import { uniq } from 'lodash';
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
 
-  meetingDialogFactory;
+  otp:number;
   subs = [];
-  ongoingMeetings = 0
-  previousMeetings = 0
-  promptEvent;
-  showInstallBanner = false;
-  isVisible = false;
-  isOkLoading = false;
-  otmuInput = "";
-  emailAddress = "";
-  showRegister = false;
-  registerFlow = 0;
-  otp;
-  scannerEnabled = true;
-  inputSock = '';
-  showLoggedIn = false;
+  promptEvent:any;
+  otmuInput:string = "";
+  emailAddress:string = "";
+  meetingDialogFactory:any;
+  registerErrorMessage:string = '';
+  registerError:Boolean = false;
+
+  registerFlow:number = 0;
+  ongoingMeetings:number = 0
+  previousMeetings:number = 0
+  
+  isVisible:Boolean = false;
+  isOkLoading:Boolean = false;
+  showRegister:Boolean = false;
+  showLoggedIn:Boolean = false;
+  scannerEnabled:Boolean = true;
+  isConfirmLoading:Boolean = true;
+  showInstallBanner:Boolean = false;
 
   constructor(
     private rtc: RtcService,
@@ -170,8 +174,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
   }
-
-  createMeetingDialog(type, meetingUUID) {
+ 
+  createMeetingDialog(type, meetingUUID?) {
 
     if (type == 'create') {
       let meetingDialogReference = this.appContext.meetingDialogsContainer.createComponent(this.meetingDialogFactory);
@@ -181,7 +185,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    this.api.getMeetingDetails(meetingUUID).subscribe((meetingData: any) => {
+    /* this.api.getMeetingDetails(meetingUUID).subscribe((meetingData: any) => {
       if (meetingData.status == 'success' && meetingData.meetingData && meetingData.meetingData.initiated === 'false' && type !== 'restart') {
         this.appContext.getMeetingsTrigger.next('get');
 
@@ -240,9 +244,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
         }
       }
-
-
-    })
+    }) */
+  
   }
 
   scheduleMeeting() {
@@ -299,5 +302,50 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otmuJoinCancel(): void {
     this.isVisible = false;
     this.otmuInput = "";
+  }
+
+  registerCancel() {
+    this.emailAddress = '';
+    this.otp = null;
+    this.showRegister = false;
+    setTimeout(() => {
+      this.registerFlow = 0;
+    }, 100);
+  }
+
+  register() {
+    this.isConfirmLoading = true;
+    this.registerError = false;
+    this.api.sendMail(this.emailAddress).subscribe((e: any) => {
+      if (e.status == 200) {
+        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+        this.isConfirmLoading = false;
+        this.registerFlow = 1;
+      }
+    })
+  }
+
+  registerOTPVerify() {
+    this.isConfirmLoading = true;
+    this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
+      if (e.status) {
+        this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
+        this.api.updateUserDetails({ ...this.appContext.allUsersObj[this.appContext.currentUser.userUUID], verifiedemail: this.emailAddress })
+          .subscribe(e => {
+            this.isConfirmLoading = false;
+            this.appContext.allUsersObj[this.appContext.currentUser.userUUID].verifiedemail = this.emailAddress;
+            this.appContext.showSnackBar('info', 'Email Updated', 2000);
+            this.registerFlow = 0;
+            this.otp = null;
+            this.emailAddress = '';
+            this.showRegister = false;
+          })
+      } else {
+        this.isConfirmLoading = false;
+        this.registerError = true;
+        this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
+        this.appContext.showSnackBar('error', "Error", 2000);
+      }
+    })
   }
 }
