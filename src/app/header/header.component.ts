@@ -19,10 +19,9 @@ export class HeaderComponent implements OnInit {
 
   // showMsg = false;
   // showVideo = false;
-  // promptEvent: any;
   // showAudio = false;
-  // showProfile = true;
-  // status = "Calling . . .";
+  promptEvent: any;
+
   showMeetingControls = false;
   emailAddress = "";
   showRegister = false;
@@ -32,7 +31,7 @@ export class HeaderComponent implements OnInit {
   loginOtp = "";
   textFound = "";
   registerFlow = 0;
-  // scannerEnabled = true;
+  scannerEnabled = true;
   otp;
   verifyTitle = 'Verify Your Email';
   showLogs = false;
@@ -40,7 +39,7 @@ export class HeaderComponent implements OnInit {
   createURL = `${location.protocol}//${location.host}/create`
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
-  
+
   isConfirmLoading = false;
   registerErrorMessage = '';
   registerError = false;
@@ -78,7 +77,15 @@ export class HeaderComponent implements OnInit {
     }
   }
 
+  installPwa(): void {
+    this.promptEvent.prompt();
+  }
+
   ngOnInit() {
+    window.addEventListener('beforeinstallprompt', event => {
+      this.promptEvent = event;
+    });
+
     /*this.appContext.changeRouteTrigger.subscribe((url) => {
       if (url == "") return;
       let routeData = this.appContext.parseURL(url);

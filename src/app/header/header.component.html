@@ -15,7 +15,7 @@
       appContext.currentActiveMeeting.meetingTopic}}</h1>
   </div>
   <div class="call-actions">
-    <div class="message" (click)="navigateToMsg()" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+    <!-- <div class="message" (click)="navigateToMsg()" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
       *ngIf="showMsg">
       <i class="fa fa-envelope"></i>
     </div>
@@ -26,7 +26,7 @@
     <div class="video" (click)="showCallingModal('video')" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
       *ngIf="showVideo">
       <i class="fa fa-video-camera"></i>
-    </div>
+    </div> -->
     <div class="screenshare" (click)="appContext.currentActiveMeeting.toggleScreenSharing()" *ngIf="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isScreenSharing === 2 && appContext.isMobile">
       <i class="fa fa-desktop"></i>
     </div>

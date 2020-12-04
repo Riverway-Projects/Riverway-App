@@ -45,6 +45,8 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
+import { ZXingScannerModule } from '@zxing/ngx-scanner';
+
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
 import { ScrollPanelModule } from 'primeng/scrollpanel';
@@ -59,6 +61,14 @@ import { HeaderComponent } from './header/header.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
+
+import { ChatComponent } from './chat/chat.component';
+import { GlobalChatComponent } from './global-chat/global-chat.component';
+import { WhiteboardComponent } from './whiteboard/whiteboard.component';
+import { ScreenshareComponent } from './screenshare/screenshare.component';
+import { ListDialogComponent } from './list-dialog/list-dialog.component';
+import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
+import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -76,7 +86,15 @@ class MyErrorHandler implements ErrorHandler {
     HeaderComponent,
     SidebarComponent,
     RootPageComponent,
-    CreateeventComponent
+    CreateeventComponent,
+
+    ChatComponent,
+    GlobalChatComponent,
+    WhiteboardComponent,
+    ListDialogComponent,
+    ScreenshareComponent,
+    AutoPopupChatComponent,
+    ScheduleConferenceComponent
   ],
   entryComponents: [],
   imports: [
@@ -115,6 +133,8 @@ class MyErrorHandler implements ErrorHandler {
     NzIconModule,
     NzModalModule,
     NzInputModule,
+
+    ZXingScannerModule,
 
     // ToastModule,
     DialogModule,

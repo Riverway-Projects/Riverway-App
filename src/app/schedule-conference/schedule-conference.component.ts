@@ -11,28 +11,28 @@ import * as moment from 'moment';
 })
 export class ScheduleConferenceComponent implements OnInit {
 
-  private username = '';
-  private dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
-  private timeStartValue = moment().format("HH:mm")
-  private timeEndValue = moment().add(1, 'hours').format("HH:mm")
-  showSchedule = true;
-  private date;
-  private topic = '';
-  private link;
-  private meetingName;
-  private meetingHost;
-  private meetingUUID;
-  private copyMeetingUUID;
-  private startTime;
-  private endTime;
-  public showError = false;
-  public showErrorMsg = '';
-  
+  username:string = '';
+  dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
+  timeStartValue:string = moment().format("HH:mm")
+  timeEndValue:string = moment().add(1, 'hours').format("HH:mm")
+  showSchedule:Boolean = true;
+  date;
+  topic:string = '';
+  link:string;
+  meetingName:string;
+  meetingHost:string;
+  meetingUUID:string;
+  copyMeetingUUID:string;
+  startTime:string;
+  endTime:string;
+  showError:Boolean = false;
+  showErrorMsg:string = '';
+
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
     private api: ApiService,
-    // private dialogRef: MatDialogRef<ScheduleConferenceComponent>,
+    // dialogRef: MatDialogRef<ScheduleConferenceComponent>,
   ) {
     this.username = data.username;
     this.showSchedule = data.openShare ? false : true;
@@ -52,12 +52,12 @@ export class ScheduleConferenceComponent implements OnInit {
 
   shareLink(kind, isScheduled = false) {
     console.log("****share kind", kind);
-    
+
     let meetingLink = this.link.replace(/\/app\?/, "/joinconference?")
       .replace(/staging3/g, "falcon")
       .replace(/otu=/g, "otum=");
     console.log("****meetingLink", meetingLink);
-    
+
 
     let meetingTopic = this.meetingName.split('');
     let conferenceTopic = meetingTopic[0].toUpperCase() + meetingTopic.slice(1).join("");
@@ -67,7 +67,7 @@ export class ScheduleConferenceComponent implements OnInit {
 
     if (this.appContext.scheduledMeetingsList[this.copyMeetingUUID] && this.appContext.scheduledMeetingsList[this.copyMeetingUUID].type == 'scheduled' || isScheduled) {
       let meetingObj = this.appContext.scheduledMeetingsList[this.copyMeetingUUID] ? this.appContext.scheduledMeetingsList[this.copyMeetingUUID] : {};
-      shareLinkTemplate = `*${host}* is inviting you to join *${conferenceTopic}*.\n\n Scheduled For: *Date - ${meetingObj.scheduleMeetDate ? meetingObj.scheduleMeetDate: this.date}, Time - ${meetingObj.scheduleMeetStart ? meetingObj.scheduleMeetStart: this.startTime}* \n\nJoin through web browser: ${meetingLink}\n\nJoin through QuickMeet iOS App: ${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n Join using Meeting Code: *${meetingLink.split(":")[2]}*`;
+      shareLinkTemplate = `*${host}* is inviting you to join *${conferenceTopic}*.\n\n Scheduled For: *Date - ${meetingObj.scheduleMeetDate ? meetingObj.scheduleMeetDate : this.date}, Time - ${meetingObj.scheduleMeetStart ? meetingObj.scheduleMeetStart : this.startTime}* \n\nJoin through web browser: ${meetingLink}\n\nJoin through QuickMeet iOS App: ${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n Join using Meeting Code: *${meetingLink.split(":")[2]}*`;
     } else {
       shareLinkTemplate = `*${host}* is inviting you to join *${conferenceTopic}*.\n\n Join through web browser: ${meetingLink}\n\n\n Join through QuickMeet iOS App: ${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n\n Join using Meeting Code: *${meetingLink.split(":")[2]}*`;
     }
@@ -109,13 +109,13 @@ export class ScheduleConferenceComponent implements OnInit {
     let endTime;
     this.showError = false;
 
-    if(this.topic.trim().length == 0) {
+    if (this.topic.trim().length == 0) {
       this.showError = true;
       this.showErrorMsg = 'Please enter topic';
       return;
     }
 
-    if(!this.date) {
+    if (!this.date) {
       this.showError = true;
       this.showErrorMsg = 'Please select date';
       return;
@@ -141,7 +141,7 @@ export class ScheduleConferenceComponent implements OnInit {
         this.meetingHost = this.appContext.allUsersObj[meetingData.createdby].userName;
         this.startTime = startTime;
         this.endTime = endTime;
-        
+
         this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
           .subscribe(scheduleMeetingData => {
             this.showSchedule = false;
