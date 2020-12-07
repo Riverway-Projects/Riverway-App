@@ -71,7 +71,7 @@ export class Meeting {
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
 
-    this.peermanager = new MockPeer(inject);
+    this.peermanager = new MockPeer();
     //  this.peermanager = new PeerConnection(inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
@@ -98,6 +98,7 @@ export class Meeting {
   startMeetingObj(meetingObj, stream, selfUserDetails) {
     this.selfUser = new SelfUser(selfUserDetails, this.inject, this.peermanager);
     this.rtc.startTheMeeting({ meetingUUID: meetingObj.meetingUUID });
+  //  initMeeting(selfUser,meetin)
   }
 
   getSelfUser() {
@@ -195,8 +196,8 @@ export class Meeting {
           participantObj = new Participant(userDetails, this.inject, this.peermanager);
           this.meeting.participants[meetingData.to] = participantObj;
 
-          console.log("before connect .. ", this.selfUser.localStream);
-          participantObj.connect(this.meeting.meetingUUID, meetingData, this.selfUser.localStream);
+          console.log("before connect .. ", localStream);
+          participantObj.connect(this.meeting.meetingUUID, meetingData, localStream);
 
           res(participantObj);
         } else {
@@ -259,7 +260,7 @@ export class Meeting {
       console.log("Added meeting peer listener.....", meetingData);
       let p = await this.addParticipant(meetingData, this.localStream);
       console.log("particcipants ==", this.meeting.participants);
-      this.meetingPeerObs.next(p); 
+      this.meetingPeerObs.next(p);
     }));
 
     return this.meetingPeerObs;

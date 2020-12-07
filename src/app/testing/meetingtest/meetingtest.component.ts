@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewContainerRef, ViewChild } from '@angular/core';
-import { Meeting } from '../../facade/meeting';
+import { Meeting } from '../../controller/meeting';
 import { Injector, } from '@angular/core';
 import { ApiService } from '../../service/api.service';
 import { ContextService } from "../../service/context.service";
@@ -75,7 +75,7 @@ export class MeetingtestComponent implements OnInit {
             this.appContext.rtcServerConnected = true;
             console.log("Rtc Connected ..");
             meetingf.startMeetingObj(cmeeting, stream, user);
-            // meetingf.initMeeting(user, cmeeting);
+            meetingf.initMeeting(user, cmeeting);
             meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
               //initiate peer connection to the new user.
               // This is A.  Trigger for B and Trigger for C.

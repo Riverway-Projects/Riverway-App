@@ -8,14 +8,14 @@ import {of} from 'rxjs';
 })
 export class MockPeer extends Peermanager {
 
-  connectObservables = {};
-  disconnectObservables = {};
-  retryObservables = {};
-  trackObservables = [];
+  connectObservable;
+  disconnectObservable;
+  retryObservable;
+  trackObservable;
   newUser;
   localStream:any;
 
-  constructor(inject:any) {
+  constructor() {
     super();
   }
 
@@ -26,17 +26,20 @@ export class MockPeer extends Peermanager {
 
 
 
-  trackObservable(userId) {
-    return this.trackObservables[userId];
+  gettrackObservable(userId) {
+    return this.trackObservable;
   }
 
   onTrack() {
-    return of(this.localStream);
+    console.log("Returning localStream from mock peer ...")
+  //  return of(this.localStream);
+  navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(async (stream: MediaStream) => {
+       this.trackObservable(stream);
+  })
+  return this.trackObservable;
+
   }
 
-  newUserObs(userId) {
-    return this.trackObservables[userId];
-  }
 
   reset() {
 

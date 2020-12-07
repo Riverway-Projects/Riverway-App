@@ -16,7 +16,7 @@ export class Peermanager {
   newUser;
 
   constructor() {
-    this.newUser = new BehaviorSubject(null);
+    
   }
 
   connect(toUserUUID, meetingUUID, localStream?) {

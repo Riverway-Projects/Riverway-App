@@ -1,20 +1,20 @@
-import { Component, ViewContainerRef, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import {  ViewContainerRef, ViewChild } from '@angular/core';
 import { Injector, } from '@angular/core';
-import { ApiService } from '../service/api.service';
-import { ContextService } from "../service/context.service";
-import { RtcService } from '../service/rtc.service';
-import { PeerConnection } from '../facade/peerconnection';
+import { ApiService } from '../../service/api.service';
+import { ContextService } from "../../service/context.service";
+import { RtcService } from '../../service/rtc.service';
+import { PeerConnection } from '../../controller/peerconnection';
 import { ActivatedRoute } from '@angular/router';
-import { LocalmediaService } from '../service/localmedia.service';
-import { Meeting } from '../facade/meeting';
+import { LocalmediaService } from '../../service/localmedia.service';
+import { Meeting } from '../../controller/meeting';
 
 @Component({
-  selector: 'app-meeting',
-  templateUrl: 'meeting.page.html',
-  styleUrls: ['meeting.page.scss']
+  selector: 'app-peertest',
+  templateUrl: './peertest.component.html',
+  styleUrls: ['./peertest.component.scss'],
 })
-
-export class MeetingPage {
+export class PeertestComponent implements OnInit {
 
   @ViewChild("user1") user1VideoEl;
 
@@ -149,4 +149,5 @@ export class MeetingPage {
     }
     console.log("after video added ", this.videoElements);
   }
+
 }
