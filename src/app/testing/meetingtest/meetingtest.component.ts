@@ -81,7 +81,7 @@ export class MeetingtestComponent implements OnInit {
               // This is A.  Trigger for B and Trigger for C.
               console.log("participant ..", participant);
               participant.onTrack().subscribe((rstream) => {
-                this.showVideo(participant.getUUID(), rstream);
+                this.showVideo(participant.getUUID(), rstream); 
               });
             });
           });
@@ -135,10 +135,14 @@ export class MeetingtestComponent implements OnInit {
       let div = document.createElement('div');
       div.innerHTML = userUUID;
       // this.videos.appendChild(div);
-      remoteVideo.srcObject = remoteStream.streams[0];
+      // remoteVideo.srcObject = remoteStream.streams[0];
+      remoteVideo.srcObject = remoteStream;
       remoteVideo.play()
+      console.log("+++ element", remoteVideo, remoteStream)
       document.querySelector("#videos").appendChild(remoteVideo);
       this.videoElements[userUUID] = remoteVideo;
+    } else {
+      this.videoElements[userUUID].srcObject = remoteStream;
     }
     console.log("after video added ", this.videoElements);
   }

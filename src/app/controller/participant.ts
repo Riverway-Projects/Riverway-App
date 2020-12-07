@@ -1,4 +1,5 @@
 
+import { LocalmediaService } from '../service/localmedia.service';
 import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
@@ -23,11 +24,13 @@ export class Participant {
   videoMuteObs: any;
   newUserObs: any;
   userUUID: any;
+  media: any;
 
   constructor(userDetails, inject: Injector, peermanager: Peermanager) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
+    this.media = inject.get(LocalmediaService);
     this.trackObservable = new BehaviorSubject(null);
     this.newUserObs = new BehaviorSubject(null);
     this.disconnectObservable = new Subject();
@@ -57,7 +60,8 @@ export class Participant {
   }
   
   onTrack() {
-    this.peermanager.onTrack().subscribe((stream: any) => {
+    this.peermanager.onTrack().subscribe(async (streams: any) => {
+      let stream = await this.media.getMedia();
       console.log("Track Received in participant ....", stream, this.participant);
       this.trackObservable.next(stream); // remit to component or all subscribes.
     })
