@@ -15,7 +15,7 @@ mypeerconnections = [];
 
   connect(toUserUUID, meetingUUID, localStream?) {
    super.connect(toUserUUID,meetingUUID,localStream);
-   this.mypeerconnections[toUserUUID] = new MockPeer();
+  // this.mypeerconnections[toUserUUID] = new PeerConnection(toUserUUID,inject)
    this.mypeerconnections[toUserUUID].connect(toUserUUID,meetingUUID,localStream);
   }
 

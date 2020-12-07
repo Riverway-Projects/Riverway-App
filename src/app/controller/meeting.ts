@@ -155,7 +155,7 @@ export class Meeting {
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
     this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
       //fetch userDetails of all users in the meeting getMeetingUserDetails  listdata
-      //foreach joinedData call this.addParticipnat(userUUID);
+      //foreach listData call this.addParticipnat(userUUID);
       this.rtc.joinToMeeting(meetingData['meetingUUID']);
       this.joinMeetingObs.next(this.meeting.participants);
     });
@@ -197,7 +197,7 @@ export class Meeting {
           this.meeting.participants[meetingData.to] = participantObj;
 
           console.log("before connect .. ", localStream);
-          participantObj.connect(this.meeting.meetingUUID, meetingData, localStream);
+          participantObj.connect(userDetails['userUUID'], this.meeting.meetingUUID, localStream);
 
           res(participantObj);
         } else {

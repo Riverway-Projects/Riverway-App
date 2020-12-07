@@ -58,12 +58,12 @@ export class Participant {
   connect(userUUID, meetingUUID, localStream) {
     this.peermanager.connect(userUUID, meetingUUID, localStream);
   }
-  
+
   onTrack() {
-    this.peermanager.onTrack().subscribe(async (streams: any) => {
-      let stream = await this.media.getMedia();
-      console.log("Track Received in participant ....", stream, this.participant);
-      this.trackObservable.next(stream); // remit to component or all subscribes.
+    this.peermanager.onTrack(this.userUUID).subscribe(async (streams: any) => {
+    //  let stream = await this.media.getMedia();
+      console.log("Track Received in participant ....", streams, this.participant);
+      this.trackObservable.next(streams); // remit to component or all subscribes.
     })
     return this.trackObservable;
   }
