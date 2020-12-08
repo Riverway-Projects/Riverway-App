@@ -71,7 +71,7 @@ export class Meeting {
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
 
-    this.peermanager = new MockPeer();
+    this.peermanager = new MockPeer(inject);
     //  this.peermanager = new PeerConnection(inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
