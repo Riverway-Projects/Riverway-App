@@ -188,7 +188,7 @@ export class Meeting {
       console.log("fetching user Details..", meetingData.joinee)
       this.apiService.getUser(meetingData.joinee).subscribe((userObj: any) => {
 
-        if (userObj.status === 'success') {
+        if (userObj.status === 'success' && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
           let userDetails = { userUUID: meetingData.joinee, userName: userObj.userDetails.userName };
           participantObj = new Participant(userDetails, this.inject, this.peermanager);
