@@ -1,0 +1,20 @@
+<div>
+  <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
+  <!-- <button (click)="startTheMeeting()" class="button">
+    start meeting
+  </button> -->
+  <div>
+    <!-- <button (click)="joinToMeeting()" *ngIf="showJoin" class="button">
+      join meeting
+    </button> -->
+  </div>
+
+  <div id="videos">
+    <div style="border: 1px solid black; width: 200px;">
+      <video width="200" #user1 muted playsinline autoplay></video>
+      user1
+    </div>
+  </div>
+
+  <span style="background: white; color: black;">{{otum}}</span>
+  </div>

@@ -9,9 +9,8 @@ import { LocalmediaService } from '../../service/localmedia.service';
 import { Meeting } from '../../controller/meeting';
 
 @Component({
-  selector: 'app-meeting',
-  templateUrl: 'meeting.page.html',
-  styleUrls: ['meeting.page.scss']
+  selector: 'app-peertest',
+  templateUrl: 'peertest.html'
 })
 
 export class MeetingPage {

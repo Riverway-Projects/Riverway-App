@@ -15,7 +15,7 @@ export class MockPeer extends Peermanager {
   newUser;
   localStream:any;
 
-  constructor(inject:any) {
+  constructor(inject: Injector) {
     super();
   }
 
