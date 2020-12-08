@@ -1111,6 +1111,15 @@ button.custom-button-tiny {
   }
 }
 
+.video-el {
+  border: 1px solid black; width: 200px;
+  margin: 10px;
+  display: inline-block;
+  video {
+    width: 200px;
+  }
+}
+
 @media (max-width: 640px) {
   body .ui-buttonset:not(.ui-splitbutton) .ui-button {
     border-radius: 0;

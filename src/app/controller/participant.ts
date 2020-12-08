@@ -61,7 +61,7 @@ export class Participant {
 
   onTrack() {
     this.peermanager.onTrack(this.userUUID).subscribe(async (streams: any) => {
-    //  let stream = await this.media.getMedia();
+      //  let stream = await this.media.getMedia();
       console.log("Track Received in participant ....", streams, this.participant);
       this.trackObservable.next(streams); // remit to component or all subscribes.
     })
@@ -97,8 +97,6 @@ export class Participant {
   onRetry() {
     return this.retryObservable;
   }
-
-
 
   getUUID() {
     return this.userUUID;
