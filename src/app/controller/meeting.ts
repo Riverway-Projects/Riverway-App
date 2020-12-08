@@ -61,6 +61,8 @@ export class Meeting {
   addMeetingPeerObs = new Subject();
   selfUser: any;
   meeting: any;
+  otum:any;
+  otumObs = new Subject();
 
 
   constructor(private inject: Injector) {
@@ -136,8 +138,29 @@ export class Meeting {
 
     //  }, 700)
     this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-    //  this.selfUser.connect();
-    //  await this.peermanager.connect(selfUser['userUUID'], this.meeting.meetingUUID, this.selfUser.localStream);
+
+
+
+  }
+
+  getOtum() {
+  if(this.otum != undefined) return of(this.otum);
+  // need to move this code getOtum.Did a quick patch UI Requirements ..
+  this.apiService.getMeetingOTMU({meetingUUID:this.meeting.meetingUUID}).subscribe((data) => {
+        console.log("getotum 2 ..",data);
+        this.otumObs.next(data);
+        this.otum = data['otum'];
+  });
+  return this.otumObs;
+  // if undefined fetch again.
+  // this.apiService.getMeetingOTMU({meetingUUID:this.meeting.meetingUUID}).pipe(
+  //   tap(
+  //     data => {
+  //       console.log("getotum ..",data);
+  //       this.otum = data['otum'];
+  //     }
+  //   ));
+
 
   }
 
