@@ -51,9 +51,8 @@ export class RtctestComponent implements OnInit {
       console.log(this.otum);
 
     });
-    meetingc.addMeetingPeerListener().subscribe((participant: Participant) => {
-      console.log("participant ..received", participant.participant);
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(participant.participant);
+    this.rtc.addMeetingPeerListener().subscribe((data) => {    
+      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
     });
 
 
@@ -65,9 +64,8 @@ export class RtctestComponent implements OnInit {
     let meetingc = <Meeting>data['meeting'];
     let participants = data['participants'];
     //console.log("meetingc ....",meetingc);
-    meetingc.addMeetingPeerListener().subscribe((participant: Participant) => {
-      console.log("participant ..received", participant.participant);
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(participant.participant);
+    this.rtc.addMeetingPeerListener().subscribe((data) => {
+      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
     });
 
   }
