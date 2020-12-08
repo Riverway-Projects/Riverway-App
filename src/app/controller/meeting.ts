@@ -77,7 +77,7 @@ export class Meeting {
     //  this.peermanager = new PeerConnection(inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
-    this.meeting.participants = Array();
+    this.meeting.participants = {};
   }
 
   startMeeting(meetingTopic, stream, selfUser) {
@@ -100,7 +100,7 @@ export class Meeting {
   startMeetingObj(meetingObj, stream, selfUserDetails) {
     this.selfUser = new SelfUser(selfUserDetails, this.inject, this.peermanager);
     this.rtc.startTheMeeting({ meetingUUID: meetingObj.meetingUUID });
-  //  initMeeting(selfUser,meetin)
+    //  initMeeting(selfUser,meetin)
   }
 
   getSelfUser() {
@@ -177,8 +177,6 @@ export class Meeting {
     console.log("join meeting", selfUser, meetingData);
     let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
     this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
-      //fetch userDetails of all users in the meeting getMeetingUserDetails  listdata
-      //foreach listData call this.addParticipnat(userUUID);
       this.rtc.joinToMeeting(meetingData['meetingUUID']);
       this.joinMeetingObs.next(this.meeting.participants);
     });
@@ -210,14 +208,14 @@ export class Meeting {
     return new Promise((res, rej) => {
       let participantObj: Participant;
 
-      console.log("fetching user Details..", meetingData.to)
-      this.apiService.getUser(meetingData.to).subscribe((userObj: any) => {
+      console.log("fetching user Details..", meetingData.joinee)
+      this.apiService.getUser(meetingData.joinee).subscribe((userObj: any) => {
 
         if (userObj.status === 'success') {
           console.log("fetched user Details..", userObj)
-          let userDetails = { userUUID: meetingData.to, userName: userObj.userDetails.userName };
+          let userDetails = { userUUID: meetingData.joinee, userName: userObj.userDetails.userName };
           participantObj = new Participant(userDetails, this.inject, this.peermanager);
-          this.meeting.participants[meetingData.to] = participantObj;
+          this.meeting.participants[meetingData.joinee] = participantObj;
 
           console.log("before connect .. ", localStream);
           participantObj.connect(userDetails['userUUID'], this.meeting.meetingUUID, localStream);
@@ -282,7 +280,7 @@ export class Meeting {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
       console.log("Added meeting peer listener.....", meetingData);
       let p = await this.addParticipant(meetingData, this.localStream);
-      console.log("particcipants ==", this.meeting.participants);
+      console.log("particcipants ==", p, this.meeting.participants);
       this.meetingPeerObs.next(p);
     }));
 

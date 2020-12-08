@@ -93,7 +93,6 @@ export class RtcService {
 
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
-
       this.socket.on("addMeetingPeer", (data) => {
         console.log("Meeting peer received");
          observer.next(data);

@@ -29,6 +29,7 @@ export class MeetingtestComponent implements OnInit {
   media: any;
   otum = ''
   showJoin = false;
+  selfUserUUID = ''
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -52,6 +53,16 @@ export class MeetingtestComponent implements OnInit {
       }
     });
 
+    this.rtc.waitForConnection().subscribe((data) => {
+
+      if (data === 'connected') {
+        this.appContext.rtcServerConnected = true;
+        console.log("Rtc Connected ..");
+      } else {
+        console.log("Rtc disconnected ..");
+        this.appContext.rtcServerConnected = false;
+      }
+    })
   }
 
   async startMeeting() {
@@ -60,34 +71,27 @@ export class MeetingtestComponent implements OnInit {
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
-    this.apiService.createUser("testuser").subscribe((data: any) => {
-      let userUUID = data.userObject.userObj.userUUID
+    if (this.appContext.currentUser) {
+      let userUUID = this.appContext.currentUser.userUUID
+      this.selfUserUUID = userUUID
       this.apiService.createMeeting("mymeeting").subscribe((meeting: any) => {
         this.apiService.meetingCheck().subscribe(checkdata => {
           let user = checkdata['user'];
           let cmeeting = checkdata['usermeetings'][0];
-          let otmu = checkdata['otum'];
           this.otum = `${location.href}?otum=${meeting.otum}`
           this.rtc.init(meeting['meetingToken']);
           console.log(checkdata);
           console.log("this user ..", user);
-          this.rtc.waitForConnection().subscribe((data) => {
-            this.appContext.rtcServerConnected = true;
-            console.log("Rtc Connected ..");
-            meetingf.startMeetingObj(cmeeting, stream, user);
-            meetingf.initMeeting(user, cmeeting);
-            meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
-              //initiate peer connection to the new user.
-              // This is A.  Trigger for B and Trigger for C.
-              console.log("participant ..", participant);
-              participant.onTrack().subscribe((rstream) => {
-                this.showVideo(participant.getUUID(), rstream); 
-              });
+          meetingf.startMeetingObj(cmeeting, stream, user);
+          meetingf.initMeeting(user, cmeeting);
+          meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
+            participant.onTrack().subscribe((rstream) => {
+              this.showVideo(participant.getUUID(), rstream);
             });
           });
         });
       });
-    });
+    }
   }
 
   async joinMeeting(otum) {
@@ -97,49 +101,44 @@ export class MeetingtestComponent implements OnInit {
     this.user1VideoEl.nativeElement.srcObject = stream;
     this.showJoin = true;
 
-    this.apiService.createUser("testuser").subscribe((userObj: any) => {
-      let userUUID = userObj.userObject.userObj.userUUID
-      //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
+    if (this.appContext.currentUser) {
+      let userUUID = this.appContext.currentUser.userUUID
+      this.selfUserUUID = userUUID
       this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
         let user = checkdata['user'];
-        let userid = user['userUUID'];
         let cmeeting = checkdata['ongoing'];
-        let otmu = checkdata['otum'];
         console.log("this user ..", user);
         this.rtc.init(checkdata.meetingToken);
-        this.rtc.waitForConnection().subscribe((data) => {
-          this.appContext.rtcServerConnected = true;
-          // m.joinMeeting(stream, user, cmeeting);
-          meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
-            //  meetingf.addMeetingPeerListener().subscribe((participant:Participant) => {
-            //initiate peer connection to the new user.
+
+        meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
+          meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
             console.log("Received participant", participants)
-            //for each participant subscribe to onTrack();
-            // participant.onTrack().subscribe((rstream) => {
-            //   this.showVideo(participant.getUUID(), rstream);
-            // });
-            //  });
+            participant.onTrack().subscribe((rstream) => {
+              this.showVideo(participant.getUUID(), rstream);
+            });
           });
         });
       });
-    });
+    }
   }
 
   showVideo(userUUID, remoteStream) {
     console.log("showing video..", userUUID, remoteStream, this.videoElements);
     if (this.videoElements[userUUID] == undefined) {
       let remoteVideo = document.createElement('video');
+      let parentEl = document.createElement('div');
+      parentEl.innerText = userUUID
+      parentEl.className = 'video-el';
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
       remoteVideo.muted = true
       let div = document.createElement('div');
       div.innerHTML = userUUID;
-      // this.videos.appendChild(div);
-      // remoteVideo.srcObject = remoteStream.streams[0];
       remoteVideo.srcObject = remoteStream;
       remoteVideo.play()
       console.log("+++ element", remoteVideo, remoteStream)
-      document.querySelector("#videos").appendChild(remoteVideo);
+      parentEl.appendChild(remoteVideo);
+      document.querySelector("#videos").appendChild(parentEl);
       this.videoElements[userUUID] = remoteVideo;
     } else {
       this.videoElements[userUUID].srcObject = remoteStream;
