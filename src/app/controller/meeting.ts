@@ -199,7 +199,8 @@ export class Meeting {
 
           res(participantObj);
         } else {
-          rej(new Error("User not found."))
+          console.log("User not found: ", meetingData, userObj)
+          rej("User not found.")
         }
       });
     })
