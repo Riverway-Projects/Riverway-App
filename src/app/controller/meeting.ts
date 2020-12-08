@@ -211,7 +211,7 @@ export class Meeting {
       console.log("fetching user Details..", meetingData.joinee)
       this.apiService.getUser(meetingData.joinee).subscribe((userObj: any) => {
 
-        if (userObj.status === 'success') {
+        if (userObj.status === 'success' && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
           let userDetails = { userUUID: meetingData.joinee, userName: userObj.userDetails.userName };
           participantObj = new Participant(userDetails, this.inject, this.peermanager);
@@ -222,7 +222,8 @@ export class Meeting {
 
           res(participantObj);
         } else {
-          rej(new Error("User not found."))
+          console.log("User not found: ", meetingData, userObj)
+          rej("User not found.")
         }
       });
     })

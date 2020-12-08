@@ -44,7 +44,7 @@ export class MeetingtestComponent implements OnInit {
     this.videos = document.createElement('div');
     this.videos.className = 'grid';
     document.body.appendChild(this.videos);
-
+    
     this.route.queryParams.subscribe(params => {
       if (params.otum) {
         this.joinMeeting(params.otum);
