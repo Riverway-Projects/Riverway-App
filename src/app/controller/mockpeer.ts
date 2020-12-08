@@ -8,7 +8,14 @@ import {of} from 'rxjs';
 })
 export class MockPeer extends Peermanager {
 
-  constructor() {
+  connectObservables = {};
+  disconnectObservables = {};
+  retryObservables = {};
+  trackObservables = [];
+  newUser;
+  localStream:any;
+
+  constructor(inject: Injector) {
     super();
   }
 
