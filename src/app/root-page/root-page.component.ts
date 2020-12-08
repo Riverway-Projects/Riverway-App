@@ -5,7 +5,7 @@ import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
 
 // import { MessageService } from 'primeng/api';
-// import { MeetingDialogComponent } from './../meeting-dialog/meeting-dialog.component';
+import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
 import { uniq } from 'lodash';
 
 @Component({
@@ -15,6 +15,7 @@ import { uniq } from 'lodash';
   // providers: [MessageService]
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
+  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
 
   otp: number;
   subs = [];
@@ -84,7 +85,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }, 2000);
 
-    // this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
+    this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
+    
     this.appContext.createJoinMeetingDialog.subscribe((data: any) => {
       if (!data.meetingUUID)
         return;
@@ -178,7 +180,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   createMeetingDialog(type, meetingUUID?) {
 
     if (type == 'create') {
-      let meetingDialogReference = this.appContext.meetingDialogsContainer.createComponent(this.meetingDialogFactory);
+      let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
       let meetingDialogReferenceInstance = meetingDialogReference.instance;
       meetingDialogReferenceInstance.showCreateMeetingTopic = true;
       this.appContext.meetingDialogsArray.push(meetingDialogReference);
