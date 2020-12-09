@@ -12,7 +12,8 @@ import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 import * as moment from 'moment';
-
+import { ErrorService } from './../service/error.service';
+import { resolveAny } from 'dns';
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -29,9 +30,7 @@ class MeetingState {
   requestor;
   awaitConfirmation = false;
   isConfirmUnmute = false;
-
   participantsSpeakings = [];
-
 };
 
 export class Meeting {
@@ -39,6 +38,7 @@ export class Meeting {
   //  meeting:MeetingState;
   apiService: ApiService;
   appContext: ContextService;
+  error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
   waitInterval;
@@ -70,6 +70,7 @@ export class Meeting {
     this.rtc = inject.get(RtcService);
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
+    this.error = inject.get(ErrorService);
 
     this.peermanager = new MockPeer(inject);
     //  this.peermanager = new PeerConnection(inject);
@@ -78,67 +79,49 @@ export class Meeting {
     this.meeting.participants = {};
   }
 
-  startMeeting(meetingTopic, stream, selfUser) {
-
-    let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    //  self.getStream("video").subscribe(stream => {
-    this.apiService.createMeeting(meetingTopic).subscribe(data => {
-      let meetingData = data['meetingData'];
-      this.appContext.sendLogs('info', 1000, 'Created Meeting', { component: 'meeting-dialog', method: 'createMeeting', data: meetingData });
-      this.meeting.meetingCreatedTS = moment(parseInt(meetingData.meetingCreatedTS)).format('MMM D YYYY, h:mm A')
-      //      this.initMeeting(selfUser,localStream,meetingData);
-      this.rtc.initMeeting({ meetingData, meetingUUID: meetingData.meetingUUID });
-      this.newMeetingObs.next(data);
-    });
-    //  });
-
-    return this.newMeetingObs;
-  }
-
-  startMeetingObj(meetingObj, stream, selfUserDetails) {
-    this.selfUser = new SelfUser(selfUserDetails, this.inject, this.peermanager);
-    this.rtc.startTheMeeting({ meetingUUID: meetingObj.meetingUUID });
-    //  initMeeting(selfUser,meetin)
+  createMeeting(meetingTopic, selfUser) {
+    return new Promise((resolve, reject) => {
+      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+        if (data.meetingData && data.meetingData['meetingUUID']) {
+          this.meeting.meetingUUID = data.meetingData['meetingUUID']
+          this.meeting.meetingTopic = data.meetingData['meetingName'];
+          this.meeting.createdby = this.selfUser['userUUID'];
+          this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+          this.meeting.token = data.meetingToken;
+          this.rtc.init(this.meeting.token).then((resp: any) => {
+            if (resp.status) {
+              resolve(data);
+            }
+          }).catch(error => {
+            this.error.showErrorPopup("RTC Not Connected", error.message)
+          })
+        } else {
+          reject("Couldn't create meeting.")
+        }
+      });
+    })
   }
 
   getSelfUser() {
     return this.selfUser;
   }
 
-  async initMeeting(selfUser, meetingData) {
-    console.log("initmeeting ..", meetingData, selfUser);
-    this.meeting.meetingUUID = meetingData['meetingUUID']
-    this.meeting.meetingTopic = meetingData['meetingName'];
-    this.meeting.createdby = selfUser['userUUID'];
-    this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, initiated: true })
-      .subscribe(data => {
-        console.log("Meeting inititated .. true..")
-      })
-
-    let userObj = Object.assign({}, selfUser, { cardRef: null })
-    let object = Object.assign({}, { user: JSON.stringify(userObj) }, {
-      display: this.meeting.display,
-      userUUID: selfUser.userUUID,
-      awaitConfirmation: this.meeting.awaitConfirmation,
-      meetingTopic: this.meeting.meetingTopic,
-      meetingUUID: this.meeting.meetingUUID,
-      initiated: this.meeting.initiated,
-      meetingCreatedTS: this.meeting.meetingCreatedTS,
-      requestsList: this.meeting.requestsList,
-      isMaximised: this.meeting.isMaximised,
-      retryJoinBtn: this.meeting.retryJoinBtn,
-      timestamp: Date.now(),
-      timeSent: new Date().toLocaleString(),
-      participants: Object.keys(this.meeting.participants).length === 0 ? "[]" : JSON.stringify(Object.keys(this.meeting.participants))
-    });
-    this.rtc.sendStatus(object);
-    console.log("Sent status to rtc server..", object);
-
-    //  }, 700)
-    this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-    //  this.selfUser.connect();
-    //  await this.peermanager.connect(selfUser['userUUID'], this.meeting.meetingUUID, this.selfUser.localStream);
-
+  async initMeeting() {
+    console.log("initmeeting ..");
+    return new Promise((resolve, reject) => {
+      this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, initiated: true })
+        .subscribe((data: any) => {
+          if (data.status == 'success') {
+            this.rtc.startTheMeeting({ meetingUUID: this.meeting.meetingUUID }, function (startedData) {
+              console.log("[RTC] Meeting inititated.. true..")
+              resolve(true)
+            })
+          } else {
+            reject("Couldn't initiate the meeting")
+          }
+        })
+    })
   }
 
   restartMeeting(stream, selfUser, meetingId) {
@@ -150,15 +133,26 @@ export class Meeting {
   }
 
 
-  joinMeeting(stream, selfUser, meetingData) {
+  joinMeeting(meetingToken, selfUser, meetingData) {
     console.log("join meeting", selfUser, meetingData);
-    let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(joinedData => {
-      this.rtc.joinToMeeting(meetingData['meetingUUID']);
-      this.joinMeetingObs.next(this.meeting.participants);
-    });
-    return this.joinMeetingObs;
-    //   return of(meetingData);
+    return new Promise((res, rej) => {
+      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
+        if (joinedData.status == 'success') {
+          this.rtc.init(meetingToken).then((resp: any) => {
+            if (resp.status) {
+              res(this.meeting.participants)
+              console.log("joined meeting", selfUser, meetingData);
+              this.rtc.joinToMeeting(meetingData['meetingUUID']);
+            }
+          }).catch(error => {
+            this.error.showErrorPopup("RTC Not Connected", error.message)
+          })
+        } else {
+          rej("Couldn't join meeting.")
+        }
+      });
+    })
   }
 
   approveRequest(userUUID, status) {
