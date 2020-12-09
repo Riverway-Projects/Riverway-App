@@ -145,9 +145,9 @@ export class MeetingDialogComponent implements OnInit {
     this.display = false;
   }
 
-  dialogClosed() {
+  // dialogClosed() {
     // code here
-  }
+  // }
 
   approveRequest(userUUID, status) { 
     // code here
