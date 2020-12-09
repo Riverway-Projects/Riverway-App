@@ -46,11 +46,11 @@ export class RtctestComponent implements OnInit {
     let test = new TestSetup(this.inject);
     let meetingc = <Meeting> await test.startMeetingSetup();
     console.log("meetingc ....",meetingc);
-    meetingc.getOtum().subscribe((data) => {
-      this.otum = `${location.href}?otum=${data.otum}`;
-      console.log(this.otum);
+    // meetingc.getOtum().subscribe((data) => {
+    //   this.otum = `${location.href}?otum=${data.otum}`;
+    //   console.log(this.otum);
 
-    });
+    // });
     this.rtc.addMeetingPeerListener().subscribe((data) => {    
       document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
     });

@@ -51,8 +51,8 @@ export class TestSetup {
           this.rtc.waitForConnection().subscribe((data) => {
             this.appContext.rtcServerConnected = true;
             console.log("Rtc Connected ..");
-            meetingf.startMeetingObj(cmeeting, stream, user);
-            meetingf.initMeeting(user, cmeeting);
+            // meetingf.startMeetingObj(cmeeting, stream, user);
+            // meetingf.initMeeting(user, cmeeting);
             res(meetingf);
           });
         });
@@ -79,16 +79,16 @@ export class TestSetup {
         this.rtc.waitForConnection().subscribe((data) => {
           this.appContext.rtcServerConnected = true;
           // m.joinMeeting(stream, user, cmeeting);
-          meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
+          // meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
 
-            console.log("Received participants", participants);
-            res({"meeting":meetingf,"participants":participants});
-            //for each participant subscribe to onTrack();
-            // participant.onTrack().subscribe((rstream) => {
-            //   this.showVideo(participant.getUUID(), rstream);
-            // });
-            //  });
-          });
+          //   console.log("Received participants", participants);
+          //   res({"meeting":meetingf,"participants":participants});
+          //   //for each participant subscribe to onTrack();
+          //   // participant.onTrack().subscribe((rstream) => {
+          //   //   this.showVideo(participant.getUUID(), rstream);
+          //   // });
+          //   //  });
+          // });
         });
       });
     });
