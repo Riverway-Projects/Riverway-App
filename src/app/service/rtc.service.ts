@@ -27,12 +27,6 @@ export class RtcService {
     this.socket.sdpObservers = {};
     this.socket.addMeetingPeerObservers = {};
 
-    this.socket.on("connect", () => {
-      console.log("RTC Socket Connected");
-      this.connected = true;
-      this.waitForConnectionTrigger.next("connected");
-    });
-
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg);
       this.waitForConnectionTrigger.next("disconnected");
@@ -50,6 +44,20 @@ export class RtcService {
       console.log("RTC Socket Reconnect FAILED !!!!!");
     });
 
+    return new Promise((resolve, reject) => {
+      this.socket.on("connect", () => {
+        console.log("RTC Socket Connected");
+        this.connected = true;
+        this.waitForConnectionTrigger.next("connected");
+        resolve({ status: true, message: 'connected' })
+      });
+
+      this.socket.on("error", (data) => {
+        reject({ status: false, message: data })
+        console.log("RTC Socket error connection .... ", data);
+      });
+    })
+
   }
 
   meetingICECandidateListener(userUUID) {
@@ -57,7 +65,7 @@ export class RtcService {
       this.socket.iceCandidateObservers[userUUID] = observer;
       console.log("[RTC_SERVICE] meetingIceCandidate listener added ", userUUID)
       this.socket.on("meetingIceCandidate", (data) => {
-        if(data.userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
+        if (data.userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
           console.log("[RTC_SERVICE] got meetingIceCandidate", data.userUUID)
           this.socket.iceCandidateObservers[data.userUUID].next(data);
         }
@@ -70,7 +78,7 @@ export class RtcService {
       this.socket.sdpObservers[userUUID] = observer;
       console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
       this.socket.on("meetingSDP", (data) => {
-        if(data.userUUID && this.socket.sdpObservers[data.userUUID]) {
+        if (data.userUUID && this.socket.sdpObservers[data.userUUID]) {
           console.log("[RTC_SERVICE] got meetingSDPListener", data.userUUID)
           this.socket.sdpObservers[data.userUUID].next(data);
         }
@@ -95,15 +103,15 @@ export class RtcService {
     return Observable.create((observer) => {
       this.socket.on("addMeetingPeer", (data) => {
         console.log("Meeting peer received");
-         observer.next(data);
+        observer.next(data);
       });
     });
   };
 
-  startTheMeeting = (meetingUUID) => {
+  startTheMeeting = (meetingUUID, cb) => {
     this.socket.emit("startTheMeeting", {
       meetingUUID
-    });
+    }, cb);
   }
 
   joinToMeeting = (meetingUUID) => {

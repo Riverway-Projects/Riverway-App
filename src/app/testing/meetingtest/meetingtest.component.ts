@@ -44,7 +44,7 @@ export class MeetingtestComponent implements OnInit {
     this.videos = document.createElement('div');
     this.videos.className = 'grid';
     document.body.appendChild(this.videos);
-    
+
     this.route.queryParams.subscribe(params => {
       if (params.otum) {
         this.joinMeeting(params.otum);
@@ -74,23 +74,19 @@ export class MeetingtestComponent implements OnInit {
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
       this.selfUserUUID = userUUID
-      this.apiService.createMeeting("mymeeting").subscribe((meeting: any) => {
-        this.apiService.meetingCheck().subscribe(checkdata => {
-          let user = checkdata['user'];
-          let cmeeting = checkdata['usermeetings'][0];
-          this.otum = `${location.href}?otum=${meeting.otum}`
-          this.rtc.init(meeting['meetingToken']);
-          console.log(checkdata);
-          console.log("this user ..", user);
-          meetingf.startMeetingObj(cmeeting, stream, user);
-          meetingf.initMeeting(user, cmeeting);
-          meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
-            participant.onTrack().subscribe((rstream) => {
-              this.showVideo(participant.getUUID(), rstream);
-            });
+
+      let meetingData: any = await meetingObj.createMeeting('mymeeting', this.appContext.currentUser)
+      let isInitiated: any = await meetingObj.initMeeting();
+      console.log("[Meeting]: Created", meetingData)
+      this.otum = `${location.href}?otum=${meetingData.otum}`
+
+      if (isInitiated) {
+        meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+          participant.onTrack().subscribe((rstream) => {
+            this.showVideo(participant.getUUID(), rstream);
           });
         });
-      });
+      }
     }
   }
 
@@ -104,20 +100,18 @@ export class MeetingtestComponent implements OnInit {
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
       this.selfUserUUID = userUUID
-      this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
+      this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
         let user = checkdata['user'];
         let cmeeting = checkdata['ongoing'];
-        console.log("this user ..", user);
-        this.rtc.init(checkdata.meetingToken);
 
-        meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
-          meetingf.addMeetingPeerListener().subscribe((participant: Participant) => {
-            console.log("Received participant", participants)
+        let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
+        if(isJoinedMeeting) {
+          meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
             participant.onTrack().subscribe((rstream) => {
               this.showVideo(participant.getUUID(), rstream);
             });
           });
-        });
+        }
       });
     }
   }
