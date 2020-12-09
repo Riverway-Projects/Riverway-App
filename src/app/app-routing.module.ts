@@ -3,7 +3,8 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 import { CreateeventComponent } from "./create-event/createevent.component";
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
-import {PeertestComponent} from './testing/peertest/peertest.component'
+import {PeertestComponent} from './testing/peertest/peertest.component';
+import {RtctestComponent} from './testing/rtctest/rtctest.component';
 
 const routes: Routes = [
   {
@@ -13,6 +14,7 @@ const routes: Routes = [
   { path: "create", component: CreateeventComponent },
   { path: 'testing', component: MeetingtestComponent },
   { path: 'peer', component: PeertestComponent },
+  { path: 'rtctest', component: RtctestComponent },
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
