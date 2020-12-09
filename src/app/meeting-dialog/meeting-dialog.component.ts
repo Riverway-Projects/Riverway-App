@@ -6,7 +6,7 @@ import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRe
 
 import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
-// import { RtcService } from "../service/rtc.service";
+import { RtcService } from "../service/rtc.service";
 // import { EventService } from "./../service/event.service";
 
 import { Meeting } from '../controller/meeting';
@@ -95,7 +95,7 @@ export class MeetingDialogComponent implements OnInit {
     public appContext: ContextService,
     private api: ApiService,
     // private event: EventService,
-    // private rtc: RtcService,
+    private rtc: RtcService,
     public inject: Injector
   ) {
     this.localMedia = inject.get(LocalmediaService);
@@ -116,6 +116,14 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade.startMeeting(this.meetingTopic, this.myLocalStream, this.appContext['currentUser']).subscribe((meetingData) => {
       this.meetingFacade.initMeeting(this.appContext['currentUser'], meetingData);
+
+      // this.meetingFacade.addMeetingPeerListener().subscribe((participant:Participant) => {
+        //initiate peer connection to the new user.
+        // This is A.  Trigger for B and Trigger for C.
+      //   console.log("participant ..",participant);
+      //   participant.onTrack().subscribe((rstream) => { })
+      // })
+
       // createParticipantUI Compoenent Dyanamically.
       // participatnUI[selfuserId] = participantUI;
       //show the track for self user.
@@ -127,6 +135,54 @@ export class MeetingDialogComponent implements OnInit {
     this.subscribers = [];
     // delete this.appContext.meetingDialogs[this.meetingUUID];
     // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
+  }
+
+  toggleScreenSharing() {
+    // code Here
+  }
+
+  closeDialog() {
+    this.display = false;
+  }
+
+  dialogClosed() {
+    // code here
+  }
+
+  approveRequest(userUUID, status) { 
+    // code here
+  }
+
+  retryJoinMeeting() {
+    // code here
+  }
+
+  joinMeeting(flag: string) {
+    // code here
+  }
+
+  cancelJoinMeetingReq(flag: Boolean) {
+    // code here
+  }
+
+  confirmUnmute(flag: string) {
+    // code here
+  }
+
+  micMute() {
+    // code here
+  }
+
+  goFullscreen() {
+    // code here
+  }
+
+  sharescreen_showJoinRequest() {
+    // code here
+  }
+
+  renameMeetingTitle() {
+    // code here
   }
 
   renameMeetingTitleBox() {
