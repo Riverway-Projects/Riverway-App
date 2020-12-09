@@ -17,16 +17,16 @@
       </div>
 
       <div class="actions fadeInUp" style="margin-bottom: 10px;">
-        <button class="custom-button big green" (click)="createMeetingDialog('create')">
+        <button class="custom-button small green" (click)="createMeetingDialog('create')">
           Start Meeting
         </button>
-        <button class="custom-button big orange" (click)="scheduleMeeting()">
+        <button class="custom-button small orange" (click)="scheduleMeeting()">
           Schedule Meeting
         </button>
       </div>
 
       <div class="actions" style="display:flex; justify-content: center;">
-        <button class="custom-button big primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
+        <button class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
           Join Meeting
         </button>
       </div>
@@ -132,6 +132,7 @@
       </nz-modal>
     </div>
 
+    <ng-template #meetingContainer></ng-template>
     <!-- <ng-template #chatContainer></ng-template> -->
     <!-- <ng-template #autoPopupChatContainer></ng-template> -->
 

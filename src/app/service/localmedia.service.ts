@@ -9,9 +9,24 @@ export class LocalmediaService {
   mediaAvailable = new Subject();
   constructor(private errService: ErrorService) { }
 
-  getMedia() {
+  getMedia(audioType, videoType: string) {
     return new Promise((res, rej) => {
-      navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(async (stream: MediaStream) => {
+      let audio_constraint = {
+        sampleRate: 11025,
+        sampleSize: 16,
+        channelCount: 1,
+        volume: 1.0,
+        echoCancellation: true,
+        autoGainControl: true,
+        noiseSuppression: true,
+      };
+
+      var constraints = {
+        audio: audioType ? audio_constraint : false,
+        video: videoType == 'withVideo' ? { width: 480, height: 360 } : false
+      };
+
+      navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         this.mediaAvailable.next(stream);
         res(stream)
       })

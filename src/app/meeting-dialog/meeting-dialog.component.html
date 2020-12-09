@@ -1,0 +1,301 @@
+<p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
+  [focusOnShow]="false" #meetingDialog>
+  <p-header class="meeting-dialog-header">
+    <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left" (click)="renameMeetingTitleBox()">
+        &nbsp; {{meetingTopic}}
+      </div>
+      <!-- <p-selectButton *ngIf="meetingComponentReference && appContext && appContext.areUsersSpeaking" class="active-speakers-switch" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="toggleActiveSpeakingUser()">
+        <ng-template let-item>
+            <img src="assets/img/{{item.icon}}" width="30px" />
+        </ng-template>
+      </p-selectButton> -->
+
+      <div class="dialog-controls">
+
+        <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
+          <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
+          <i class="fa fa-desktop" style="font-size: large;"></i>
+        </div>
+
+        <div class="close-dialog" (click)="dialogClosed()">
+          <i class="fa fa-times"></i>
+        </div>
+
+        <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequest()">
+          <i class="fa fa-bell inline-grid"></i>
+          <span>{{requestsListLength}}</span>
+        </div>
+
+      </div>
+    </div>
+  </p-header>
+  <!-- [maximizable]="true" -->
+  <ng-template #meetingContainer></ng-template>
+  <div class="share-links showRequests p-3" *ngIf="showRequests">
+    <div class="content">
+      <h1>Join requests</h1>
+      <div class="list-of-requests">
+
+        <div *ngIf="requestsListLength == 0">
+          <div class="text-center">No requests</div>
+        </div>
+        <div *ngIf="requestsListLength > 0">
+          <div *ngFor="let item of requestsList | keyvalue" class="request">
+            <div class="username pl-2">
+              {{item.value}}
+            </div>
+            <div class="actions">
+              <div class="save">
+                <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
+                  [nzSize]="size">Accept</button>
+              </div>
+              <div class="cancel ml-2">
+                <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
+                  [nzSize]="size">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <mat-card-actions>
+        <div class="actions pl-2 mt-4 d-flex">
+          <div class="cancel">
+            <button mat-raised-button class="text-white font-weight-bold" (click)="showRequests = false"
+              color="warn">Cancel</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
+
+  </div>
+
+  <div class="share-links p-3" *ngIf="awaitConfirmation">
+    <div class="content">
+      <div class="invite-text text-center">
+        <h1>{{awaitConfirmationMsg.main}}</h1>
+        <div class="lds-ripple text-center">
+          <div></div>
+          <div></div>
+        </div>
+        <p>{{awaitConfirmationMsg.sub}}</p>
+      </div>
+      <mat-card-actions>
+        <div class="actions pl-2 p-3 d-flex">
+          <div class="try-again" *ngIf="retryJoinBtn">
+            <button mat-button color="accent" (click)="retryJoinMeeting()">Retry</button>
+          </div>
+          <div class="cancel">
+            <button mat-button color="error" (click)="cancelJoinMeetingReq(true)">Cancel</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
+  </div>
+
+  <div class="share-links p-3" *ngIf="notStarted">
+    <div class="content">
+      <div class="invite-text text-center">
+        <h1>Meeting not started</h1>
+        <div class="lds-ripple text-center">
+          <div></div>
+          <div></div>
+        </div>
+        <p>Host has not initiated the meeting yet.</p>
+      </div>
+      <mat-card-actions>
+        <div class="actions pl-2 d-flex">
+          <div class="cancel">
+            <!-- <button mat-button color="error">Reject</button> -->
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
+  </div>
+
+  <div class="share-links" *ngIf="showCreateMeetingTopic">
+    <div class="content">
+      <div class="invite-text">
+        <h1>Create Meeting</h1>
+      </div>
+      <mat-form-field class="meetingTopic w-100 px-5">
+        <mat-label>Enter Meeting Topic</mat-label>
+        <input [disabled]="isDisabledCreateMeetBtn" style="height: 25px;" matInput placeholder="Enter Meeting Topic"
+          #meetingTopicInput [(ngModel)]="meetingTopic" id="meetingTopic" maxlength="25">
+      </mat-form-field>
+      <mat-card-actions class="w-100">
+        <div class="text-center">
+          <mat-checkbox [disabled]="isDisabledCreateMeetBtn" [(ngModel)]="muteAudio" color="warn">
+            <i *ngIf="!muteAudio" class="fa fa-microphone"></i> <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
+            &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
+        </div>
+        <div class="actions mt-3" style="flex-direction: column;">
+          <div class="create grid-two-col" style="flex-wrap: wrap;justify-content: center;">
+            <button [disabled]="isDisabledCreateMeetBtn" class="text-white custom-button-small primary d-flex"
+              (click)="startMeeting('withVideo')">
+              <mat-icon>videocam</mat-icon> &nbsp; Start With Video
+            </button>
+            <button [disabled]="isDisabledCreateMeetBtn" class="text-white primary custom-button-small d-flex"
+              (click)="startMeeting('withoutVideo')">
+              <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
+            </button>
+          </div>
+          <div class="text-center">
+            <button class="text-white  mt-2 error custom-button-small" style="width: 150px;"
+              (click)="display = false">Cancel</button>
+          </div>
+        </div>
+        <div *ngIf="isDisabledCreateMeetBtn" class="text-center">Please Wait...</div>
+      </mat-card-actions>
+    </div>
+  </div>
+  <div class="share-links" *ngIf="showJoinMeetingBox">
+    <div class="content">
+      <mat-card-content class="w-100 px-3 text-center join-meeting" *ngIf="appContext.allUsersObj[createdby]">
+        <div class="meeting-topic">{{meetingTopic}}</div>
+        <div class="host-name"><i class="fa fa-user"></i> {{appContext.allUsersObj[createdby].userName}}</div>
+        <div class="created-on">
+          <mat-icon>access_time</mat-icon> {{meetingCreatedTS}}
+        </div>
+      </mat-card-content>
+      <mat-card-actions class="w-100">
+        <div class="text-center">
+          <mat-checkbox [disabled]="isDisabledJoinMeetBtn" [(ngModel)]="muteAudio" color="warn">
+            <i *ngIf="!muteAudio" class="fa fa-microphone"></i> <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
+            &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
+        </div>
+        <div class="actions mt-3 d-flex" style="flex-direction: column;">
+          <div class="create grid-two-col">
+            <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+              (click)="joinMeeting('withvideo')">
+              <mat-icon>videocam</mat-icon> &nbsp; Join With Video
+            </button>
+            <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+              (click)="joinMeeting('withoutvideo')">
+              <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
+            </button>
+          </div>
+          <div class="text-center">
+            <button class="text-white mt-2 error custom-button-small" style="width: 150px;"
+              (click)="display = false">Cancel</button>
+          </div>
+        </div>
+        <div *ngIf="isDisabledJoinMeetBtn" class="text-center">Please Wait...</div>
+      </mat-card-actions>
+    </div>
+  </div>
+  <div class="share-links p-3" *ngIf="isConfirmUnmute">
+    <div class="content">
+      <div class="invite-text px-3 text-center">
+        <h1>Host wants to unmute your {{typeOfUnmute}}</h1>
+      </div>
+      <mat-card-actions>
+        <div class="actions pl-2 mt-3 d-flex" style="flex-direction: column;">
+          <div class="create grid-two-col">
+            <button mat-raised-button class="text-white font-weight-bold mr-1 mb-1" color="accent"
+              (click)="confirmUnmute('allow')">Allow</button>
+            <button mat-raised-button class="text-white font-weight-bold mb-1" color="warn"
+              (click)="confirmUnmute('deny')">Deny</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
+  </div>
+</p-dialog>
+<ng-template #chatContainer></ng-template>
+<ng-template #whiteBoardContainer></ng-template>
+<app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
+  <ng-container class="app-modal-header">
+    <div class="title elipse" style="width: 50%;">
+      {{screenSharedBy.userName}} sharing
+    </div>
+    <div class="controls">
+
+      <i class="fa" *ngIf="currentUserRef" (click)="micMute()"
+        [ngClass]="{'fa-microphone': currentUserRef.micActive, 'fa-microphone-slash': !currentUserRef.micActive}"></i>
+      <mat-icon (click)="goFullscreen()">{{isFullScreen ? 'fullscreen_exit': 'fullscreen'}}</mat-icon>
+      <div class="notification-bell breath" style="position: relative; color:white; width: 10px; "
+        *ngIf="requestsListLength > 0" (click)="sharescreen_showJoinRequest()">
+        <i class="fa fa-bell"></i>
+        <span class="bell-count">{{requestsListLength}}
+        </span>
+      </div>
+      <mat-icon (click)="modalRoot.hide(); showToolTipScreenShare = showToolTipScreenShare == 0 ? 1: 2;">close
+      </mat-icon>
+    </div>
+  </ng-container>
+  <ng-container class="app-modal-body">
+    <div class="share-links showRequests p-3" *ngIf="sharescreen_showJoinRequests">
+      <div class="content">
+        <h1>Join requests</h1>
+        <div class="list-of-requests">
+
+          <div *ngIf="requestsListLength == 0">
+            <div class="text-center">No requests</div>
+          </div>
+          <div *ngIf="requestsListLength > 0">
+            <div *ngFor="let item of requestsList | keyvalue" class="request">
+              <div class="username pl-2">
+                {{item.value}}
+              </div>
+              <div class="actions">
+                <div class="save">
+                  <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
+                    [nzSize]="size">Accept</button>
+                </div>
+                <div class="cancel ml-2">
+                  <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
+                    [nzSize]="size">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <mat-card-actions>
+          <div class="actions pl-2 mt-4 d-flex">
+            <div class="cancel">
+              <button mat-raised-button class="text-white font-weight-bold"
+                (click)="sharescreen_showJoinRequests = false" color="warn">Cancel</button>
+            </div>
+          </div>
+        </mat-card-actions>
+      </div>
+
+    </div>
+    <!-- <pinch-zoom style="height: 100%;"> -->
+    <video #screenShareEl autoplay class="screenshare-video"
+      style="width: 100%; height: 100%; transform-origin: 0px 0px;"></video>
+    <!-- </pinch-zoom> -->
+  </ng-container>
+  <ng-container class="app-modal-footer">
+    <div class="speakers" *ngIf="isScreenSharing == 1">{{participantsSpeakings.length > 0 ? 'Speaking: ' +
+      participantsSpeakings.toString(): 'No one
+      speaking.'}}</div>
+  </ng-container>
+</app-modal>
+<p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [closable]="true"
+  [dismissableMask]="true" [modal]="true">
+  <p-header>
+    Rename Title
+  </p-header>
+  <br>
+  <div class="ui-g">
+    <div class="ui-sm-8 ui-md-8 ui-lg-8">
+      <input class="form-control" [(ngModel)]="meetingTopic" maxlength="20" placeholder="Rename Title"
+        (keydown.enter)="renameMeetingTitle()" />
+    </div>
+    <div class="ui-sm-2 ui-md-2 ui-lg-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameMeetingTitle()">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div>
+    <div class="ui-sm-2 ui-md-2 ui-lg-2 text-center">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameMeetingTitle = false">
+        <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
+    </div>
+  </div>
+</p-dialog>

@@ -61,6 +61,8 @@ export class Meeting {
   addMeetingPeerObs = new Subject();
   selfUser: any;
   meeting: any;
+  otum:any;
+  otumObs = new Subject();
 
 
   constructor(private inject: Injector) {

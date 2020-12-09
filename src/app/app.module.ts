@@ -51,6 +51,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
+import { ModalModule } from 'ng-modal-lib';
 import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
 //PrimeNG imports
@@ -84,6 +85,7 @@ import { WhiteboardComponent } from './whiteboard/whiteboard.component';
 import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
 import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
+import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
 import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 
 @Injectable()
@@ -112,6 +114,7 @@ class MyErrorHandler implements ErrorHandler {
     ListDialogComponent,
     ScreenshareComponent,
     AutoPopupChatComponent,
+    MeetingDialogComponent,
     ScheduleConferenceComponent
   ],
   entryComponents: [],
@@ -151,6 +154,7 @@ class MyErrorHandler implements ErrorHandler {
     NzIconModule,
     NzModalModule,
     NzInputModule,
+    ModalModule,
 
     PopoverModule,
     CarouselModule,

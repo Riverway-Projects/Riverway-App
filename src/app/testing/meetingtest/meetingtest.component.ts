@@ -66,8 +66,8 @@ export class MeetingtestComponent implements OnInit {
   }
 
   async startMeeting() {
-    let meetingObj = new Meeting(this.inject);
-    let stream = await this.media.getMedia();
+    let meetingf = new Meeting(this.inject);
+    let stream = await this.media.getMedia(true, 'withVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -91,8 +91,8 @@ export class MeetingtestComponent implements OnInit {
   }
 
   async joinMeeting(otum) {
-    let meetingObj = new Meeting(this.inject);
-    let stream = await this.media.getMedia()
+    let meetingf = new Meeting(this.inject);
+    let stream = await this.media.getMedia(true, 'withVideo')
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
     this.showJoin = true;
