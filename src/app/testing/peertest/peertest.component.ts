@@ -73,7 +73,7 @@ export class PeertestComponent implements OnInit {
           this.otum = `${location.href}?otum=${meeting.otum}`
           this.rtc.init(meeting['meetingToken']);
           this.rtc.waitForConnection().subscribe((data) => {
-            m.initMeeting(user, cmeeting);
+            m.initMeeting();
             this.rtc.addMeetingPeerListener().subscribe((addpeerdata) => {
               //initiate peer connection to the new user.
               let pc = new PeerConnection(userUUID, this.inject);
@@ -125,11 +125,11 @@ export class PeertestComponent implements OnInit {
   }
 
   startTheMeeting() {
-    this.rtc.startTheMeeting('')
+    // this.rtc.startTheMeeting('')
   }
 
   joinToMeeting() {
-    this.rtc.joinToMeeting('')
+    // this.rtc.joinToMeeting('')
   }
 
   showVideo(userUUID, remoteStream) {
