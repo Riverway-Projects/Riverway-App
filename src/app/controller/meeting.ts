@@ -13,7 +13,6 @@ import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
-import { resolveAny } from 'dns';
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
