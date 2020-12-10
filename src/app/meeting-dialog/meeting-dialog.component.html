@@ -19,11 +19,11 @@
           <i class="fa fa-desktop" style="font-size: large;"></i>
         </div>
 
-        <div class="close-dialog" (click)="dialogClosed()">
+        <div class="close-dialog" (click)="display = false;">
           <i class="fa fa-times"></i>
         </div>
 
-        <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequest()">
+        <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{requestsListLength}}</span>
         </div>
@@ -33,6 +33,7 @@
   </p-header>
   <!-- [maximizable]="true" -->
   <ng-template #meetingContainer></ng-template>
+  
   <div class="share-links showRequests p-3" *ngIf="showRequests">
     <div class="content">
       <h1>Join requests</h1>
@@ -49,11 +50,11 @@
             <div class="actions">
               <div class="save">
                 <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
-                  [nzSize]="size">Accept</button>
+                  nzSize="large">Accept</button>
               </div>
               <div class="cancel ml-2">
                 <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
-                  [nzSize]="size">Reject</button>
+                  nzSize="large">Reject</button>
               </div>
             </div>
           </div>
@@ -151,11 +152,13 @@
       </mat-card-actions>
     </div>
   </div>
+
   <div class="share-links" *ngIf="showJoinMeetingBox">
     <div class="content">
-      <mat-card-content class="w-100 px-3 text-center join-meeting" *ngIf="appContext.allUsersObj[createdby]">
+      <mat-card-content class="w-100 px-3 text-center join-meeting">
+        <!-- *ngIf="appContext.allUsersObj[createdby]" -->
         <div class="meeting-topic">{{meetingTopic}}</div>
-        <div class="host-name"><i class="fa fa-user"></i> {{appContext.allUsersObj[createdby].userName}}</div>
+        <div class="host-name"><i class="fa fa-user"></i> <!-- {{appContext.allUsersObj[createdby].userName}} --></div>
         <div class="created-on">
           <mat-icon>access_time</mat-icon> {{meetingCreatedTS}}
         </div>
@@ -186,6 +189,7 @@
       </mat-card-actions>
     </div>
   </div>
+
   <div class="share-links p-3" *ngIf="isConfirmUnmute">
     <div class="content">
       <div class="invite-text px-3 text-center">
@@ -204,8 +208,10 @@
     </div>
   </div>
 </p-dialog>
+
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
+
 <app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
   <ng-container class="app-modal-header">
     <div class="title elipse" style="width: 50%;">
@@ -226,6 +232,7 @@
       </mat-icon>
     </div>
   </ng-container>
+
   <ng-container class="app-modal-body">
     <div class="share-links showRequests p-3" *ngIf="sharescreen_showJoinRequests">
       <div class="content">
@@ -243,11 +250,11 @@
               <div class="actions">
                 <div class="save">
                   <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
-                    [nzSize]="size">Accept</button>
+                    nzSize="large">Accept</button>
                 </div>
                 <div class="cancel ml-2">
                   <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
-                    [nzSize]="size">Reject</button>
+                    nzSize="large">Reject</button>
                 </div>
               </div>
             </div>
@@ -270,17 +277,17 @@
       style="width: 100%; height: 100%; transform-origin: 0px 0px;"></video>
     <!-- </pinch-zoom> -->
   </ng-container>
+
   <ng-container class="app-modal-footer">
     <div class="speakers" *ngIf="isScreenSharing == 1">{{participantsSpeakings.length > 0 ? 'Speaking: ' +
       participantsSpeakings.toString(): 'No one
       speaking.'}}</div>
   </ng-container>
 </app-modal>
+
 <p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [closable]="true"
   [dismissableMask]="true" [modal]="true">
-  <p-header>
-    Rename Title
-  </p-header>
+  <p-header>Rename Title</p-header>
   <br>
   <div class="ui-g">
     <div class="ui-sm-8 ui-md-8 ui-lg-8">

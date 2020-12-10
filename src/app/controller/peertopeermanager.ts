@@ -24,11 +24,23 @@ mypeerconnections = [];
     return this.mypeerconnections[userId].trackObservable;
   }
 
-  newUserObs(userId) {
-    return this.trackObservables[userId];
+  connectObservable(userId)  {
+    return this.mypeerconnections[userId].connectObservable;
+  }
+  disconnectObservable(userId) {
+   return this.mypeerconnections[userId].disconnectedObservable;
+  }
+  retryObservable(userId) {
+      return this.mypeerconnections[userId].retryObservable;
   }
 
-  reset() {
-
+  reset(userId) {
+//this.mypeerconnections[userId].reset();
   }
+
+  disconnect(userId) {
+  //this.mypeerconnections[userId].disconnect();
+  }
+
+
 }

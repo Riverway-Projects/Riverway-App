@@ -80,7 +80,7 @@ export class TestSetup {
           this.appContext.rtcServerConnected = true;
           // m.joinMeeting(stream, user, cmeeting);
           // meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
-
+          //
           //   console.log("Received participants", participants);
           //   res({"meeting":meetingf,"participants":participants});
           //   //for each participant subscribe to onTrack();

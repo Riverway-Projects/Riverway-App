@@ -212,6 +212,14 @@ export class Meeting {
   }
 
 
+  getOtum() {
+    if(this.otum != undefined) return of(this.otum);
+    this.apiService.getMeetingOTMU({meetingUUID:this.meeting.meetingUUID}).subscribe((data) => {
+          this.otumObs.next(data);
+          this.otum = data['otum'];
+    });
+    return this.otumObs;
+}
 
 
   joinReqListener() {

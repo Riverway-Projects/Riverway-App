@@ -32,8 +32,8 @@
       </div>
       <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
-          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
-            class="each-meeting shadow-c mb-1">
+          <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)" -->
+            <a class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">
                 {{meeting.meetingName}}
@@ -42,7 +42,8 @@
                 <div class="created-by">Hosted By:
                   {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
                 </div>
-                <div class="created-on">Started Time: {{meeting.meetingCreatedTS}}</div>
+                <div class="created-on">Started Time: {{meeting['meetingCreatedTS'] }}</div>
+                <!-- moment(meeting['meetingCreatedTS']).format("DD MMM YYYY, hh:mm A") -->
               </span>
             </span>
             <div class="actions-card">

@@ -9,49 +9,39 @@ import { PeerConnection } from "./peerconnection";
 })
 export class Peermanager {
 
-  connectObservables = {};
-  disconnectObservables = {};
-  retryObservables = {};
-  trackObservables = [];
-  newUser;
+
 
   constructor() {
-    
+
   }
 
-  connect(toUserUUID, meetingUUID, localStream?) {
-    if (this.connectObservables[toUserUUID] == undefined) {
-      this.connectObservables[toUserUUID] = new Subject();
-      this.disconnectObservables[toUserUUID] = new Subject();
-      this.retryObservables[toUserUUID] = new Subject();
-      this.trackObservables[toUserUUID] = new BehaviorSubject(null);
-      //  this.newUser[toUserUUID] = new BehaviorSubject(null);
-      console.log("adduser ....", toUserUUID, this.trackObservables);
-    }
+  connect(toUserUUID, meetingUUID, localStream) {
   }
 
-  addUser(toUserUUID, meetingUUID) {
-    if (this.connectObservables[toUserUUID] == undefined) {
-      this.connectObservables[toUserUUID] = new Subject();
-      this.disconnectObservables[toUserUUID] = new Subject();
-      this.retryObservables[toUserUUID] = new Subject();
-      this.trackObservables[toUserUUID] = new Subject();
+  connectObservable(userId)  {
 
-      console.log("adduser ....", toUserUUID, this.trackObservables);
-    }
+  }
+  disconnectObservable(userId) {
+
+  }
+  retryObservable(userId) {
+
   }
 
   trackObservable(userId) {
-    return this.trackObservables[userId];
+  //  return this.trackObservables[userId];
   }
 
-  newUserObs(userId) {
-    return this.trackObservables[userId];
+  // newUserObs(userId) {
+  //   return this.trackObservables[userId];
+  // }
+
+  reset(userId) {
+
   }
 
-  reset() {
+  disconnect(userId) {
 
   }
-
 
 }

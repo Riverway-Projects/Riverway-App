@@ -78,6 +78,10 @@ import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
+import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
+import { ParticipantCardComponent } from './participant-card/participant-card.component';
+import { ParticipantsListComponent } from './participants-list/participants-list.component';
 
 import { ChatComponent } from './chat/chat.component';
 import { GlobalChatComponent } from './global-chat/global-chat.component';
@@ -85,7 +89,6 @@ import { WhiteboardComponent } from './whiteboard/whiteboard.component';
 import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
 import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
-import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
 import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 
 @Injectable()
@@ -107,14 +110,17 @@ class MyErrorHandler implements ErrorHandler {
     CreateeventComponent,
 
     MeetingtestComponent,
-    
+    MeetingDialogComponent,
+    MeetingControlsComponent,
+    ParticipantCardComponent,
+    ParticipantsListComponent,
+
     ChatComponent,
     GlobalChatComponent,
     WhiteboardComponent,
     ListDialogComponent,
     ScreenshareComponent,
     AutoPopupChatComponent,
-    MeetingDialogComponent,
     ScheduleConferenceComponent
   ],
   entryComponents: [],

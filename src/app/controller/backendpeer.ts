@@ -25,6 +25,12 @@ export class Backendpeer extends Peermanager {
   datachannel:any;
   trackTrigger = [];
   inprocess:any;
+  connectObservables = {};
+  disconnectObservables = {};
+  retryObservables = {};
+  trackObservables = [];
+  newUser;
+
 
   constructor(inject: Injector)  {
     super();
@@ -41,6 +47,18 @@ export class Backendpeer extends Peermanager {
     if(this.connected == true) this.backendpeerConnectObs.next("connected");
   }
 
+  addUser(toUserUUID) {
+    if (this.connectObservables[toUserUUID] == undefined) {
+      this.connectObservables[toUserUUID] = new Subject();
+      this.disconnectObservables[toUserUUID] = new Subject();
+      this.retryObservables[toUserUUID] = new Subject();
+      this.trackObservables[toUserUUID] = new Subject();
+
+      console.log("adduser ....", toUserUUID, this.trackObservables);
+    }
+  //  this.trackTrigger[anotheruser] = false;
+  }
+
   get() {
     console.log('get meeting tracks backendpeer..')
     this.connectionClient.getMeetingTracks(this.userUUID,this.meetingUUID);
@@ -48,7 +66,15 @@ export class Backendpeer extends Peermanager {
 
 
   async connect(userUUID,meetingUUID,localStream?) {
-    super.connect(userUUID,meetingUUID);
+  //  super.connect(userUUID,meetingUUID);
+  if (this.connectObservables[userUUID] == undefined) {
+    this.connectObservables[userUUID] = new Subject();
+    this.disconnectObservables[userUUID] = new Subject();
+    this.retryObservables[userUUID] = new Subject();
+    this.trackObservables[userUUID] = new BehaviorSubject(null);
+    //  this.newUser[toUserUUID] = new BehaviorSubject(null);
+    console.log("adduser ....", userUUID, this.trackObservables);
+  }
 
     this.userUUID=userUUID;
     this.meetingUUID=meetingUUID;
@@ -67,10 +93,7 @@ export class Backendpeer extends Peermanager {
     this.backendpeerConnectObs.next("connected");
   }
 
-  addUser(anotheruser) {
-    super.addUser(anotheruser,this.meetingUUID);
-    this.trackTrigger[anotheruser] = false;
-  }
+
 
 
   async beforeAnswer(peerConnection) {
