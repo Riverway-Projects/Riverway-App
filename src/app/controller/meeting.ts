@@ -13,6 +13,8 @@ import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
+import { resolve } from 'dns';
+import { rejects } from 'assert';
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -60,7 +62,7 @@ export class Meeting {
   addMeetingPeerObs = new Subject();
   selfUser: any;
   meeting: any;
-  otum:any;
+  otum: any;
   otumObs = new Subject();
 
 
@@ -90,13 +92,7 @@ export class Meeting {
           this.meeting.createdby = this.selfUser['userUUID'];
           this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
           this.meeting.token = data.meetingToken;
-          this.rtc.init(this.meeting.token).then((resp: any) => {
-            if (resp.status) {
-              resolve(data);
-            }
-          }).catch(error => {
-            this.error.showErrorPopup("RTC Not Connected", error.message)
-          })
+          resolve(data);
         } else {
           reject("Couldn't create meeting.")
         }
@@ -140,15 +136,9 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
         if (joinedData.status == 'success') {
-          this.rtc.init(meetingToken).then((resp: any) => {
-            if (resp.status) {
-              res(this.meeting.participants)
-              console.log("joined meeting", selfUser, meetingData);
-              this.rtc.joinToMeeting(meetingData['meetingUUID']);
-            }
-          }).catch(error => {
-            this.error.showErrorPopup("RTC Not Connected", error.message)
-          })
+          res(this.meeting.participants)
+          console.log("joined meeting", selfUser, meetingData);
+          this.rtc.joinToMeeting(meetingData['meetingUUID']);
         } else {
           rej("Couldn't join meeting.")
         }

@@ -16,6 +16,8 @@ export class RtcService {
   }
 
   init(token) {
+    console.log(token);
+    
     let utility = new Utility();
     this.url = utility.getRTCSocketURL("rtc");
 
@@ -106,6 +108,12 @@ export class RtcService {
         observer.next(data);
       });
     });
+  };
+
+  verifyMeetingToken = (meetingToken, cb) => {
+    this.socket.emit("verifyMeetingToken", {
+      meetingToken
+    }, cb);
   };
 
   startTheMeeting = (meetingUUID, cb) => {
@@ -452,4 +460,5 @@ export class RtcService {
       });
     });
   }
+  
 }
