@@ -76,17 +76,21 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID
 
       let meetingData: any = await meetingObj.createMeeting('mymeeting', this.appContext.currentUser)
-      let isInitiated: any = await meetingObj.initMeeting();
-      console.log("[Meeting]: Created", meetingData)
-      this.otum = `${location.href}?otum=${meetingData.otum}`
 
-      if (isInitiated) {
-        meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-          participant.onTrack().subscribe((rstream) => {
-            this.showVideo(participant.getUUID(), rstream);
+      this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
+        console.log("meetingToken", meetingData['meetingToken']);
+        let isInitiated: any = await meetingObj.initMeeting();
+        console.log("[Meeting]: Created", meetingData)
+        this.otum = `${location.href}?otum=${meetingData.otum}`
+
+        if (isInitiated) {
+          meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+            participant.onTrack().subscribe((rstream) => {
+              this.showVideo(participant.getUUID(), rstream);
+            });
           });
-        });
-      }
+        }
+      })
     }
   }
 
@@ -101,18 +105,21 @@ export class MeetingtestComponent implements OnInit {
       let userUUID = this.appContext.currentUser.userUUID
       this.selfUserUUID = userUUID
       this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
+
         let user = checkdata['user'];
         let cmeeting = checkdata['ongoing'];
 
-        let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
-        if(isJoinedMeeting) {
-          meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-            participant.onTrack().subscribe((rstream) => {
-              this.showVideo(participant.getUUID(), rstream);
+        this.rtc.verifyMeetingToken(checkdata['meetingToken'], async cb => {
+          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
+          if (isJoinedMeeting) {
+            meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+              participant.onTrack().subscribe((rstream) => {
+                this.showVideo(participant.getUUID(), rstream);
+              });
             });
-          });
-        }
-      });
+          }
+        });
+      })
     }
   }
 

@@ -69,6 +69,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
 
+
     // if (!DetectWebRTC.isRtpDataChannelsSupported && !(navigator.userAgent.toLowerCase().indexOf('firefox') > -1)) {
     //   alert('This browser is not supported. Please use Chrome or Firefox.');
     //   return;
@@ -89,11 +90,14 @@ export class AppComponent implements OnInit {
     //   });
 
     this.api.meetingCheck().subscribe((data: any) => {
+      
       if (data.status == 'success') {
         if (!data['user']['userUUID']) {
           this.router.navigate(["create"]);
         } else {
           this.appContext.currentUser = data['user'];
+          this.rtc.init(data['usrToken']);
+
           // this.router.navigate(["/"]);
         }
       }
