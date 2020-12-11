@@ -2,7 +2,6 @@ import { Injectable } from "@angular/core";
 import * as io from "socket.io-client";
 import { Observable, Subject } from "rxjs";
 import { Utility } from "src/assets/util";
-import { environment } from './../../environments/environment';
 
 @Injectable()
 export class RtcService {
@@ -17,7 +16,7 @@ export class RtcService {
 
   init(token) {
     console.log(token);
-    
+
     let utility = new Utility();
     this.url = utility.getRTCSocketURL("rtc");
 
@@ -67,7 +66,7 @@ export class RtcService {
       this.socket.iceCandidateObservers[userUUID] = observer;
       console.log("[RTC_SERVICE] meetingIceCandidate listener added ", userUUID)
       this.socket.on("meetingIceCandidate", (data) => {
-        if (data.userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
+        if (data.userUUID === userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
           console.log("[RTC_SERVICE] got meetingIceCandidate", data.userUUID)
           this.socket.iceCandidateObservers[data.userUUID].next(data);
         }
@@ -80,26 +79,12 @@ export class RtcService {
       this.socket.sdpObservers[userUUID] = observer;
       console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
       this.socket.on("meetingSDP", (data) => {
-        if (data.userUUID && this.socket.sdpObservers[data.userUUID]) {
-          console.log("[RTC_SERVICE] got meetingSDPListener", data.userUUID)
+        if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
           this.socket.sdpObservers[data.userUUID].next(data);
         }
       });
     });
   }
-
-  // addMeetingPeerListener = (userUUID) => {
-  //   return Observable.create((observer) => {
-  //     this.socket.addMeetingPeerObservers[userUUID] = observer;
-  //     console.log("[RTC_SERVICE] addMeetingPeerListener listener added ", userUUID)
-  //     this.socket.on("addMeetingPeer", (data) => {
-  //       if(data.userUUID && this.socket.addMeetingPeerObservers[data.userUUID]) {
-  //         console.log("[RTC_SERVICE] got addMeetingPeerListener", data.userUUID)
-  //         this.socket.addMeetingPeerObservers[data.userUUID].next(data);
-  //       }
-  //     });
-  //   });
-  // };
 
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
@@ -208,24 +193,20 @@ export class RtcService {
     });
   }
 
-  sendMeetingICE(peerId, event, data, type = 'media') {
+  sendMeetingICE(userUUID, event, data, type = 'media') {
     this.socket.emit("sendMeetingICE", {
-      peer_id: peerId,
+      userUUID: userUUID,
       ice_candidate: {
         sdpMLineIndex: event.sdpMLineIndex,
         candidate: event.candidate,
       },
-      data,
-      type
     });
   }
 
-  sendMeetingSDP(peerId, localDescription, type = 'media', peerConnectionShouldNegotiate = false) {
+  sendMeetingSDP(userUUID, localDescription, type = 'media', peerConnectionShouldNegotiate = false) {
     this.socket.emit("sendMeetingSDP", {
-      peer_id: peerId,
+      userUUID: userUUID,
       session_description: localDescription,
-      type,
-      peerConnectionShouldNegotiate
     });
   }
 
@@ -460,5 +441,5 @@ export class RtcService {
       });
     });
   }
-  
+
 }

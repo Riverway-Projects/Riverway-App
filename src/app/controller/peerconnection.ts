@@ -44,15 +44,15 @@ export class PeerConnection {
 
   async connect(makeSuperior) {
 
-    this.connection.onnegotiationneeded = async (event) => {
-      this.offer = await this.connection.createOffer();
-      console.log("++ Offer created")
-      if (this.connection.signalingState != "stable") return;
-      await this.connection.setLocalDescription(this.offer);
-      console.log("++ local desc set")
-      this.rtc.sendMeetingSDP(this.peerID, this.offer);
-      // this.offerObserver.next(this.offer)
-    }
+    // this.connection.onnegotiationneeded = async (event) => {
+    //   this.offer = await this.connection.createOffer();
+    //   console.log("++ Offer created")
+    //   if (this.connection.signalingState != "stable") return;
+    //   await this.connection.setLocalDescription(this.offer);
+    //   console.log("++ local desc set")
+    //   this.rtc.sendMeetingSDP(this.userUUID, this.offer);
+    //   // this.offerObserver.next(this.offer)
+    // }
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
@@ -85,24 +85,24 @@ export class PeerConnection {
 
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
-        console.log("+++++++++ GEN ICE", event.candidate)
+        // console.log("+++++++++ GEN ICE", event.candidate)
         // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
         //this.iceObservable.next(event)
-        this.rtc.sendMeetingICE(null, event.candidate, null, null);
+        this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       }
     }
 
     this.connection.ontrack = (event: any) => {
-      alert()
       this.trackObservable.next(event);
     };
 
-    // if (makeSuperior) {
-    //   const offer = await this.connection.createOffer();
-    //   if (this.connection.signalingState != "stable") return;
-    //   await this.connection.setLocalDescription(offer);
-    //   this.rtc.sendMeetingSDP(this.peerID, offer);
-    // }
+    if (makeSuperior) {
+      const offer = await this.connection.createOffer();
+      if (this.connection.signalingState != "stable") return;
+      await this.connection.setLocalDescription(offer);
+      console.log("+++ SENDSDP offer")
+      this.rtc.sendMeetingSDP(this.userUUID, offer);
+    }
 
     this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
       var ice_candidate = data.ice_candidate;
@@ -112,7 +112,7 @@ export class PeerConnection {
       }
     })
 
-    this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data) => {
+    this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
       var remote_description = data.session_description;
 
       if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
@@ -126,7 +126,7 @@ export class PeerConnection {
       }
       if (remote_description.type == "offer") {
         await this.createAnswer(remote_description);
-        this.rtc.sendMeetingSDP(null, this.answer);
+        this.rtc.sendMeetingSDP(this.userUUID, this.answer);
       }
     })
   }
