@@ -91,3 +91,6 @@
         {{participant.currentVolume}}%
     </p-dialog>
 </div> -->
+
+<video #participantVideo autoplay class="participant-video"
+        [hidden]="participant && !participant['videoActive']"></video>

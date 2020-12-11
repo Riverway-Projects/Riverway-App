@@ -19,6 +19,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
 
   moment = moment;
+  Number = Number;
 
   otp: number;
   subs = [];
@@ -33,7 +34,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ongoingMeetings: number = 0
   previousMeetings: number = 0
 
-  isVisible: Boolean = false;
+  showJoinOtumMeet: Boolean = false;
   isOkLoading: Boolean = false;
   showRegister: Boolean = false;
   showLoggedIn: Boolean = false;
@@ -89,7 +90,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }, 2000);
 
     this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
-    
+
     this.appContext.createJoinMeetingDialog.subscribe((data: any) => {
       if (!data.meetingUUID)
         return;
@@ -182,14 +183,18 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   createMeetingDialog(type, meetingUUID?) {
 
-    if (type == 'create') {
-      let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
-      let meetingDialogReferenceInstance = meetingDialogReference.instance;
-      meetingDialogReferenceInstance.showCreateMeetingTopic = true;
-      this.appContext.meetingDialogsArray.push(meetingDialogReference);
-      return;
-    }
+    // this.rtc.waitForConnection().subscribe((data) => {
+      // this.appContext.rtcServerConnected = true;
 
+      if (type == 'create') {
+        let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+        let meetingDialogReferenceInstance = meetingDialogReference.instance;
+        meetingDialogReferenceInstance.showCreateMeetingTopic = true;
+        this.appContext.meetingDialogsArray.push(meetingDialogReference);
+        return;
+      }
+
+    // });
     /* this.api.getMeetingDetails(meetingUUID).subscribe((meetingData: any) => {
       if (meetingData.status == 'success' && meetingData.meetingData && meetingData.meetingData.initiated === 'false' && type !== 'restart') {
         this.appContext.getMeetingsTrigger.next('get');
@@ -279,39 +284,34 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showJoinOTMUModal(): void {
-    this.isVisible = true;
+    this.showJoinOtumMeet = true;
   }
 
   otmuJoin() {
     if (this.otmuInput.trim().length > 0) {
       this.isConfirmLoading = true;
 
-      this.api.getMeetingUUIDByOTMU("otum:" + this.otmuInput).subscribe((data: any) => {
-        this.appContext.eventData = data["data"]["eventData"];
-        this.appContext.meetingData = data["data"]["meetingData"];
-        this.appContext.meetingHost = data["data"]["otuOwn"];
-        this.api.joinEvent(this.appContext.eventData.eventUUID).subscribe((data: any) => {
-          this.appContext.currentUser = data.userData;
-          this.appContext.eventData = data.eventData;
-          this.appContext.socketToken = data.token;
+      this.api.meetingCheck(this.otmuInput.trim()).subscribe((data: any) => {
+        this.isConfirmLoading = false;
+        this.showJoinOtumMeet = false;
+        this.otmuInput = '';
 
-          this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-            if (joinedData['status'] == "success") {
-              this.isConfirmLoading = false;
+        if (data.status == 'success') {
+          let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+          let meetingDialogReferenceInstance = meetingDialogReference.instance;
+          meetingDialogReferenceInstance.showJoinMeetingBox = true;
 
-              this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
-                .subscribe(e => {
-                  location.reload();
-                })
-            }
-          })
-        });
+          Object.assign(meetingDialogReferenceInstance, data['ongoing']);
+          Object.assign(meetingDialogReferenceInstance, data['otuOwn']);
+          this.appContext.meetingDialogsArray.push(meetingDialogReference);
+        }
       });
+
     }
   }
 
   otmuJoinCancel(): void {
-    this.isVisible = false;
+    this.showJoinOtumMeet = false;
     this.otmuInput = "";
   }
 

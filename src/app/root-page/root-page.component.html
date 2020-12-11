@@ -30,6 +30,7 @@
           Join Meeting
         </button>
       </div>
+
       <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
           <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)" -->
@@ -42,8 +43,7 @@
                 <div class="created-by">Hosted By:
                   {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
                 </div>
-                <div class="created-on">Started Time: {{meeting['meetingCreatedTS'] }}</div>
-                <!-- moment(meeting['meetingCreatedTS']).format("DD MMM YYYY, hh:mm A") -->
+                <div class="created-on">Started Time: {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
               </span>
             </span>
             <div class="actions-card">
@@ -59,6 +59,7 @@
           </a>
         </div>
       </div>
+
       <div class="list-container mb-2">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
           <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
@@ -85,6 +86,7 @@
           </a>
         </ng-container>
       </div>
+
       <button class="custom-button-tiny primary"
         *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openListofMeetings()">
         More
@@ -104,14 +106,15 @@
         <div (click)="showInstallBanner = false" class="close"><i class="fa fa-times"></i></div>
       </div>
 
-      <nz-modal [(nzVisible)]="isVisible" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
+      <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
         [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
-        <input nz-input placeholder="Enter Meeting Code" nzSize="large" [(ngModel)]="otmuInput" />
+        <input nz-input placeholder="Enter Meeting Code" nzSize="large" [(ngModel)]="otmuInput" (keyup.enter)="otmuJoin()" />
         <ng-template #modalFooter>
           <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
           <button nz-button nzType="primary" (click)="otmuJoin()" [nzLoading]="isConfirmLoading">Join Meeting</button>
         </ng-template>
       </nz-modal>
+
       <nz-modal [(nzVisible)]="showRegister" nzTitle="Register to QuickMeet" [nzFooter]="modalRegister"
         [nzOkLoading]="isOkLoading" (nzOnCancel)="registerCancel()">
         <div *ngIf="registerFlow == 0">
@@ -131,6 +134,7 @@
           </div>
         </ng-template>
       </nz-modal>
+
     </div>
 
     <ng-template #meetingContainer></ng-template>
