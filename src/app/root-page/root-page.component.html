@@ -41,7 +41,7 @@
               </div>
               <span style="font-size: 11px;">
                 <div class="created-by">Hosted By:
-                  {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
+                  {{meeting.createdName}}
                 </div>
                 <div class="created-on">Started Time: {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
               </span>
@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <div class="list-container mb-2">
+      <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
           <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
             class="each-meeting shadow-c mb-1">
@@ -71,7 +71,7 @@
                 <div class="created-by">Hosted By:
                   {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
                 </div>
-                <div class="created-on">Started Time: {{meeting.meetingCreatedTS}}</div>
+                <div class="created-on">Started Time: {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
               </span>
             </span>
             <div class="actions-card">
