@@ -12,7 +12,7 @@
         </ng-template>
       </p-selectButton> -->
 
-      <div class="dialog-controls">
+      <div class="dialog-controls d-flex">
 
         <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
           <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
@@ -33,7 +33,7 @@
   </p-header>
   <!-- [maximizable]="true" -->
   <ng-template #meetingContainer></ng-template>
-  
+
   <div class="share-links showRequests p-3" *ngIf="showRequests">
     <div class="content">
       <h1>Join requests</h1>
@@ -156,11 +156,12 @@
   <div class="share-links" *ngIf="showJoinMeetingBox">
     <div class="content">
       <mat-card-content class="w-100 px-3 text-center join-meeting">
-        <!-- *ngIf="appContext.allUsersObj[createdby]" -->
-        <div class="meeting-topic">{{meetingTopic}}</div>
-        <div class="host-name"><i class="fa fa-user"></i> <!-- {{appContext.allUsersObj[createdby].userName}} --></div>
+        <div class="meeting-topic">{{meetingName}}</div>
+        <div class="host-name"><i class="fa fa-user"></i> 
+          {{userName}}
+        </div>
         <div class="created-on">
-          <mat-icon>access_time</mat-icon> {{meetingCreatedTS}}
+          <mat-icon>access_time</mat-icon> {{moment(Number(meetingCreatedTS)).format("DD MMM YYYY, hh:mm A")}}
         </div>
       </mat-card-content>
       <mat-card-actions class="w-100">

@@ -1,16 +1,19 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector } from "@angular/core";
 
-// import { MeetingComponent } from "./../meeting/meeting.component";
+import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 // import { ChatComponent } from '../chat/chat.component';
 // import { WhiteboardComponent } from '../whiteboard/whiteboard.component';
 
 import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
-// import { EventService } from "./../service/event.service";
 
 import { Meeting } from '../controller/meeting';
+import { Participant } from '../controller/participant';
+
 import { LocalmediaService } from '../service/localmedia.service';
+import { BehaviorSubject } from 'rxjs';
+import * as moment from 'moment';
 
 @Component({
   selector: "app-meeting-dialog",
@@ -25,6 +28,11 @@ export class MeetingDialogComponent implements OnInit {
   @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
   @ViewChild('modalRoot') screenShareRef: any;
   @ViewChild('screenShareEl') screenShareElement: ElementRef;
+  @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
+  
+  moment = moment;
+  Number = Number;
+  listenForView = new BehaviorSubject("");
 
   meetingFacade: any;
   localMedia: any;
@@ -33,6 +41,8 @@ export class MeetingDialogComponent implements OnInit {
   meetingTopic = '';
   muteAudio: Boolean = false;
 
+  sliders: any = ['a'];
+
   display = true; // whether the dialog is open
   showShare = false; // show share screen
   awaitConfirmation = false;
@@ -40,24 +50,25 @@ export class MeetingDialogComponent implements OnInit {
     main: 'Awaiting Confirmation',
     sub: 'Please wait while the host approves your request.'
   };
-  notStarted = false;
   requestor = {};
-  join = false;
-  showCreateMeetingTopic = false;
   meetingUUID;
-  initiated: false;
-  restart: false;
-  isBeingRestarted: false;
-  isDisabledCreateMeetBtn = false;
-  isDisabledJoinMeetBtn = false;
   meetingData: any = {}
   meetingCreatedTS;
-  showRequests = false;
-  sharescreen_showJoinRequests = false;
   requestsList = {};
   requestsListLength = 0;
   waitInterval;
   meetingDetailsInteval = null;
+  
+  join = false;
+  restart = false;
+  initiated = false;
+  notStarted = false;
+  showRequests = false;
+  isBeingRestarted = false;
+  isDisabledJoinMeetBtn = false;
+  showCreateMeetingTopic = false;
+  isDisabledCreateMeetBtn = false;
+  sharescreen_showJoinRequests = false;
 
   meetingComponentReference;
   chatComponentReference;
@@ -67,12 +78,12 @@ export class MeetingDialogComponent implements OnInit {
   chatComponentFactory;
   whiteBoardComponentFactory;
 
-  isMaximised = false;
   maxMinWindow: any;
-  showJoinMeetingBox = false;
   participants = {};
-  retryJoinBtn = false;
   subscribers = [];
+  isMaximised = false;
+  retryJoinBtn = false;
+  showJoinMeetingBox = false;
 
   isConfirmUnmute = false;
   typeOfUnmute = 'Video'
@@ -107,27 +118,55 @@ export class MeetingDialogComponent implements OnInit {
 
   ngOnInit() { }
 
-  startMeeting(videoKind: string) {
+  async startMeeting(videoKind: string) {
+
     this.meetingFacade = new Meeting(this.inject);
 
     this.myLocalStream = this.localMedia.getMedia(!this.muteAudio, videoKind);
 
     // this.api.createMeeting(this.meetingTopic).subscribe((meeting: any) => { });
 
-    this.meetingFacade.startMeeting(this.meetingTopic, this.myLocalStream, this.appContext['currentUser']).subscribe((meetingData) => {
-      this.meetingFacade.initMeeting(this.appContext['currentUser'], meetingData);
+    let meetingData: any = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    let isInitiated: any = await this.meetingFacade.initMeeting();
 
-      // this.meetingFacade.addMeetingPeerListener().subscribe((participant:Participant) => {
-        //initiate peer connection to the new user.
-        // This is A.  Trigger for B and Trigger for C.
-      //   console.log("participant ..",participant);
-      //   participant.onTrack().subscribe((rstream) => { })
-      // })
+    if (isInitiated) {
+      let selfUserData = this.meetingFacade.getSelfUser();
 
-      // createParticipantUI Compoenent Dyanamically.
-      // participatnUI[selfuserId] = participantUI;
-      //show the track for self user.
-    });
+      let compFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
+      let participantSliderRef = this.participantsContainer.createComponent(compFactory).instance;
+      participantSliderRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
+      // participantSliderRef.onTracks
+
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
+        let participantUI = this.addParticipant(participantProperties);
+        // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
+        // participantUI = participant;
+      });
+    }
+
+    // this.meetingFacade.addMeetingPeerListener().subscribe((participant:Participant) => {
+    //initiate peer connection to the new user.
+    // This is A.  Trigger for B and Trigger for C.
+    //   console.log("participant ..",participant);
+    //   participant.onTrack().subscribe((rstream) => { })
+    // })
+
+    // createParticipantUI Compoenent Dyanamically.
+    // participatnUI[selfuserId] = participantUI;
+    //show the track for self user.
+    // });
+  }
+
+  ngAfterViewInit() {
+    this.listenForView.next("viewready");
+  }
+
+  addParticipant(participantProperties) {
+    let compFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
+    let participantSliderRef = this.participantsContainer.createComponent(compFactory).instance;
+    participantSliderRef.participantProp = JSON.parse(JSON.stringify(participantProperties));
+    participantSliderRef.initOntrack();
+    return participantSliderRef;
   }
 
   closeEvent() {
@@ -146,10 +185,10 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   // dialogClosed() {
-    // code here
+  // code here
   // }
 
-  approveRequest(userUUID, status) { 
+  approveRequest(userUUID, status) {
     // code here
   }
 
