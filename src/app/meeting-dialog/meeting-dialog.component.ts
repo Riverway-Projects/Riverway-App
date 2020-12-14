@@ -13,7 +13,9 @@ import { Participant } from '../controller/participant';
 
 import { LocalmediaService } from '../service/localmedia.service';
 import { BehaviorSubject } from 'rxjs';
+
 import * as moment from 'moment';
+import * as $ from "jquery";
 
 @Component({
   selector: "app-meeting-dialog",
@@ -29,7 +31,7 @@ export class MeetingDialogComponent implements OnInit {
   @ViewChild('modalRoot') screenShareRef: any;
   @ViewChild('screenShareEl') screenShareElement: ElementRef;
   @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
-  
+
   moment = moment;
   Number = Number;
   listenForView = new BehaviorSubject("");
@@ -38,14 +40,14 @@ export class MeetingDialogComponent implements OnInit {
   localMedia: any;
   myLocalStream: MediaStream;
 
-  meetingTopic = '';
+  meetingTopic: string = '';
   muteAudio: Boolean = false;
 
   sliders: any = ['a'];
 
-  display = true; // whether the dialog is open
-  showShare = false; // show share screen
-  awaitConfirmation = false;
+  display: Boolean = true; // whether the dialog is open
+  showShare: Boolean = false; // show share screen
+  awaitConfirmation: Boolean = false;
   awaitConfirmationMsg = {
     main: 'Awaiting Confirmation',
     sub: 'Please wait while the host approves your request.'
@@ -58,34 +60,35 @@ export class MeetingDialogComponent implements OnInit {
   requestsListLength = 0;
   waitInterval;
   meetingDetailsInteval = null;
-  
-  join = false;
-  restart = false;
-  initiated = false;
-  notStarted = false;
-  showRequests = false;
-  isBeingRestarted = false;
-  isDisabledJoinMeetBtn = false;
-  showCreateMeetingTopic = false;
-  isDisabledCreateMeetBtn = false;
-  sharescreen_showJoinRequests = false;
 
-  meetingComponentReference;
-  chatComponentReference;
-  whiteBoardComponentReference;
+  join: Boolean = false;
+  restart: Boolean = false;
+  initiated: Boolean = false;
+  notStarted: Boolean = false;
+  showRequests: Boolean = false;
+  isBeingRestarted: Boolean = false;
+  isDisabledJoinMeetBtn: Boolean = false;
+  showCreateMeetingTopic: Boolean = false;
+  isDisabledCreateMeetBtn: Boolean = false;
+  sharescreen_showJoinRequests: Boolean = false;
 
-  meetingComponentFactory;
-  chatComponentFactory;
-  whiteBoardComponentFactory;
+  meetingComponentReference: any;
+  chatComponentReference: any;
+  participantComponentFactory: any;
+  whiteBoardComponentReference: any;
+
+  meetingComponentFactory: any;
+  chatComponentFactory: any;
+  whiteBoardComponentFactory: any;
 
   maxMinWindow: any;
   participants = {};
   subscribers = [];
-  isMaximised = false;
-  retryJoinBtn = false;
-  showJoinMeetingBox = false;
+  isMaximised: Boolean = false;
+  retryJoinBtn: Boolean = false;
+  showJoinMeetingBox: Boolean = false;
 
-  isConfirmUnmute = false;
+  isConfirmUnmute: Boolean = false;
   typeOfUnmute = 'Video'
 
   // 0 not sharing, 1 sharing, 2 sharing disabled
@@ -97,12 +100,12 @@ export class MeetingDialogComponent implements OnInit {
 
   screenSharedBy: any = {};
   participantsSpeakings = [];
-  isFullScreen = false;
-  showRenameMeetingTitle = false;
-  showToolTipScreenShare = 0;
+  isFullScreen: Boolean = false;
+  showRenameMeetingTitle: Boolean = false;
+  showToolTipScreenShare: number = 0;
 
   constructor(
-    private resolver: ComponentFactoryResolver,
+    public resolver: ComponentFactoryResolver,
     public appContext: ContextService,
     private api: ApiService,
     // private event: EventService,
@@ -110,7 +113,8 @@ export class MeetingDialogComponent implements OnInit {
     public inject: Injector
   ) {
     this.localMedia = inject.get(LocalmediaService);
-    // this.dialogHTML = htmlRef.nativeElement;
+    this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
+
     // this.meetingComponentFactory = this.resolver.resolveComponentFactory(MeetingComponent);
     // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
@@ -129,44 +133,40 @@ export class MeetingDialogComponent implements OnInit {
     let meetingData: any = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
-    if (isInitiated) {
+    if (isInitiated && this.myLocalStream['__zone_symbol__value']['active']) {
       let selfUserData = this.meetingFacade.getSelfUser();
 
-      let compFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
-      let participantSliderRef = this.participantsContainer.createComponent(compFactory).instance;
+      let participantSliderRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
       participantSliderRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
-      // participantSliderRef.onTracks
+
+      participantSliderRef.listenForView.subscribe(e => {
+        participantSliderRef.waitForView().subscribe(e => {
+          participantSliderRef.participantVideo.nativeElement.muted = true;
+          participantSliderRef.participantVideo.nativeElement.srcObject = this.myLocalStream['__zone_symbol__value'];
+
+          this.showJoinMeetingBox = false;
+          this.showCreateMeetingTopic = false;
+          
+          $(participantSliderRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
+          $('.p-dialog-content').append(`<br>${location.origin}/testing?otum=${meetingData.otum}`);
+        });
+      });
 
       this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);
         // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
         // participantUI = participant;
       });
+    } else {
+      alert('Local media streams Not available.');
     }
-
-    // this.meetingFacade.addMeetingPeerListener().subscribe((participant:Participant) => {
-    //initiate peer connection to the new user.
-    // This is A.  Trigger for B and Trigger for C.
-    //   console.log("participant ..",participant);
-    //   participant.onTrack().subscribe((rstream) => { })
-    // })
-
-    // createParticipantUI Compoenent Dyanamically.
-    // participatnUI[selfuserId] = participantUI;
-    //show the track for self user.
-    // });
   }
 
-  ngAfterViewInit() {
-    this.listenForView.next("viewready");
-  }
+  addParticipant(participantProperties: any) {
+    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    // participantRef.participantProp = JSON.parse(JSON.stringify(participantProperties));
 
-  addParticipant(participantProperties) {
-    let compFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
-    let participantSliderRef = this.participantsContainer.createComponent(compFactory).instance;
-    participantSliderRef.participantProp = JSON.parse(JSON.stringify(participantProperties));
-    participantSliderRef.initOntrack();
-    return participantSliderRef;
+    participantRef.initOntrack(participantRef, participantProperties);
   }
 
   closeEvent() {

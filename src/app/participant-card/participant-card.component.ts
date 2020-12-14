@@ -1,22 +1,45 @@
-import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
+import { Observable, BehaviorSubject, Subject } from 'rxjs';
+import * as $ from "jquery";
 
 @Component({
   selector: 'app-participant-card',
   templateUrl: './participant-card.component.html',
   styleUrls: ['./participant-card.component.scss'],
 })
-export class ParticipantCardComponent implements OnInit {
-  @ViewChild("participantVideo", { read: ViewContainerRef }) participantVideo;
+export class ParticipantCardComponent implements AfterViewInit {
+  @ViewChild("participantVideo") participantVideo;
 
-  participantProp:any;
+  listenForView = new BehaviorSubject(HTMLElement);
+  viewObserver;
+
+  participantProp: any;
 
   constructor() { }
 
-  ngOnInit() {}
+  ngAfterViewInit() {
+    this.listenForView.next(this.participantVideo.nativeElement);
+    setTimeout(() => {this.viewObserver.next(this)},1000);
+    // this.viewObserver.next(this);
+  }
 
-  initOntrack() {
-    this.participantProp.onTrack().subscribe((rstream) => {
-      this.participantVideo.srcObject = rstream;
+  waitForView() {
+    return Observable.create((observer) => {
+      this.viewObserver = observer;
     });
   }
+
+  initOntrack(participantRef, participantObject) {
+    participantRef.listenForView.subscribe(e => {
+      participantRef.waitForView().subscribe(e => {
+        
+        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(participantObject.participant['userUUID']);
+        participantObject.onTrack().subscribe((rstream) => {
+          participantRef.participantVideo.nativeElement.muted = true;
+          participantRef.participantVideo.nativeElement.srcObject = rstream;
+        });
+      });
+    });
+  }
+
 }
