@@ -11,22 +11,24 @@ import * as moment from 'moment';
 })
 export class ScheduleConferenceComponent implements OnInit {
 
-  username:string = '';
+  username: string = '';
   dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
-  timeStartValue:string = moment().format("HH:mm")
-  timeEndValue:string = moment().add(1, 'hours').format("HH:mm")
-  showSchedule:Boolean = true;
+  timeStartValue: string = moment().format("HH:mm")
+  timeEndValue: string = moment().add(1, 'hours').format("HH:mm")
+  showSchedule: Boolean = true;
   date;
-  topic:string = '';
-  link:string;
-  meetingName:string;
-  meetingHost:string;
-  meetingUUID:string;
-  copyMeetingUUID:string;
-  startTime:string;
-  endTime:string;
-  showError:Boolean = false;
-  showErrorMsg:string = '';
+  minDate = new Date();
+
+  topic: string = '';
+  link: string;
+  meetingName: string;
+  meetingHost: string;
+  meetingUUID: string;
+  copyMeetingUUID: string;
+  startTime: string;
+  endTime: string;
+  showError: Boolean = false;
+  showErrorMsg: string = '';
 
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,

@@ -14,7 +14,7 @@
     <div>
       <mat-form-field class="w-100">
         <mat-label>Choose a start date</mat-label>
-        <input matInput [matDatepicker]="picker" (dateInput)="OnDateChange($event.value)">
+        <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)">
         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>
       </mat-form-field>
