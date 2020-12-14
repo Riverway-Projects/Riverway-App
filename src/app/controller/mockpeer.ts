@@ -34,7 +34,18 @@ export class MockPeer extends Peermanager {
     return this.trackObservables[userId];
   }
 
-  reset() {
+  onDisConnect(userId) {
   }
+
+  onConnect(userId) {
+
+  }
+
+  onRetry(userId) {
+  }
+
+
+
+
 
 }

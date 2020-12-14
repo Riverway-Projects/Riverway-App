@@ -69,14 +69,11 @@ export class Participant {
   }
 
   onConnect(meetingData) {
-    // let userObj = this.appContext.allUsersObj[meetingData.to];
-    // this.peerconnection.connectObservables[meetingData.to].subscribe((event: any) => {
-    //   let userObj = this.appContext.allUsersObj[meetingData.to];
-    //   userObj.connectionActive = true;
-    //   userObj.connectionRetrying = false;
-    //   userObj.retryTime = null;
-    //   this.connectObservables[meetingData.to].next(event);
-    // })
+    this.peermanager.onConnect(this.userUUID).subscribe(async (data: any) => {
+      //  let stream = await this.media.getMedia();
+      console.log("connected participant ....", data, this.participant);
+      this.connectObservable.next(data); // remit to component or all subscribes.
+    })
     return this.connectObservable;
   }
 
@@ -90,11 +87,21 @@ export class Participant {
   }
 
   onDisConnect() {
+    this.peermanager.onDisConnect(this.userUUID).subscribe(async (data: any) => {
+      //  let stream = await this.media.getMedia();
+      console.log("Disconnected participant ....", data, this.participant);
+      this.disconnectObservable.next(data); // remit to component or all subscribes.
+    })
     return this.disconnectObservable;
   }
 
 
   onRetry() {
+    this.peermanager.onRetry(this.userUUID).subscribe(async (data: any) => {
+      //  let stream = await this.media.getMedia();
+      console.log("Retry Participant ....", data, this.participant);
+      this.retryObservable.next(data); // remit to component or all subscribes.
+    })
     return this.retryObservable;
   }
 

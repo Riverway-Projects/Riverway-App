@@ -9,8 +9,6 @@ import { PeerConnection } from "./peerconnection";
 })
 export class Peermanager {
 
-
-
   constructor() {
 
   }
@@ -18,19 +16,32 @@ export class Peermanager {
   connect(toUserUUID, meetingUUID, localStream) {
   }
 
-  connectObservable(userId)  {
+  // connectObservable(userId)  {
+  //
+  // }
+  // disconnectObservable(userId) {
+  //
+  // }
+  // retryObservable(userId) {
+  //
+  // }
+  //
+  // trackObservable(userId) {
+  // //  return this.trackObservables[userId];
+  // }
 
-  }
-  disconnectObservable(userId) {
+onDisConnect(userId) {
+}
 
-  }
-  retryObservable(userId) {
+onConnect(userId) {
 
-  }
+}
 
-  trackObservable(userId) {
-  //  return this.trackObservables[userId];
-  }
+onRetry(userId) {
+}
+
+onTrack(userId) {
+}
 
   // newUserObs(userId) {
   //   return this.trackObservables[userId];
