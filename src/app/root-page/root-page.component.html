@@ -34,7 +34,7 @@
       <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
           <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)" -->
-            <a class="each-meeting shadow-c mb-1">
+            <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">
                 {{meeting.meetingName}}
@@ -62,7 +62,7 @@
 
       <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
-          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
+          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']"
             class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">

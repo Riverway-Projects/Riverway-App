@@ -31,7 +31,8 @@
       </div>
     </div>
   </p-header>
-  <!-- [maximizable]="true" -->
+  
+  <ng-template #participantsContainer></ng-template>
   <ng-template #meetingContainer></ng-template>
 
   <div class="share-links showRequests p-3" *ngIf="showRequests">
@@ -173,11 +174,11 @@
         <div class="actions mt-3 d-flex" style="flex-direction: column;">
           <div class="create grid-two-col">
             <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
-              (click)="joinMeeting('withvideo')">
+              (click)="startMeeting('withVideo')">
               <mat-icon>videocam</mat-icon> &nbsp; Join With Video
             </button>
             <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
-              (click)="joinMeeting('withoutvideo')">
+              (click)="startMeeting('withoutVideo')">
               <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
             </button>
           </div>
