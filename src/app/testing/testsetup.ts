@@ -39,6 +39,7 @@ export class TestSetup {
         this.appContext.rtcServerConnected = true;
       let meetingObj = new Meeting(this.inject);
       let stream = await this.media.getMedia(true, 'withVideo');
+      console.log("meeting check");
        this.apiService.meetingCheck().subscribe(async (data: any) => {
 
   //    if (this.appContext.currentUser) {

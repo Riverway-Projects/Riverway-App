@@ -21,9 +21,11 @@ export class MockPeer extends Peermanager {
 
   }
 
-  connect(toUserUUID, meetingUUID, localStream) {
+  connect(addPeerData, meetingUUID, localStream) {
   //  super.connect(toUserUUID, meetingUUID, localStream);
     //  this.localStream = localStream;
+    let toUserUUID = addPeerData['joinee'];
+    console.log(" To user id ..",toUserUUID);
     if (this.connectObservables[toUserUUID] == undefined) {
       this.connectObservables[toUserUUID] = new Subject();
       this.disconnectObservables[toUserUUID] = new Subject();

@@ -76,6 +76,7 @@ export class MeetingtestComponent implements OnInit {
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
     let meetingObj =  await test.startMeetingSetup();
+    console.log("started meeting",meetingObj);
     meetingObj.getOtum().subscribe((otum)=> {
       console.log("received otum in meetintest..",otum);
        this.otum = `${location.href}?otum=${otum}`;
