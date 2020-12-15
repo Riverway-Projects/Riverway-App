@@ -11,4 +11,7 @@ export class InviteComponent implements OnInit {
 
   ngOnInit() {}
 
+  shareLink(kind: string) {
+    console.log(kind);
+  }
 }
