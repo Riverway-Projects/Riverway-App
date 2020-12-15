@@ -34,64 +34,76 @@ export class TestSetup {
 
 
   async startMeetingSetup() {
-    return new Promise(async (res, rej) => {
-    let meetingf = new Meeting(this.inject);
-    let stream = await this.media.getMedia();
-    this.apiService.createUser("testuser").subscribe((data: any) => {
-      let userUUID = data.userObject.userObj.userUUID
-      this.apiService.createMeeting("mymeeting").subscribe((meeting: any) => {
-        this.apiService.meetingCheck().subscribe(checkdata => {
-          let user = checkdata['user'];
-          let cmeeting = checkdata['usermeetings'][0];
-          let otmu = checkdata['otum'];
-          this.otum = `${location.href}?otum=${meeting.otum}`
-          this.rtc.init(meeting['meetingToken']);
-          console.log(checkdata);
-          console.log("this user ..", user);
-          this.rtc.waitForConnection().subscribe((data) => {
-            this.appContext.rtcServerConnected = true;
-            console.log("Rtc Connected ..");
-            // meetingf.startMeetingObj(cmeeting, stream, user);
-            // meetingf.initMeeting(user, cmeeting);
-            res(meetingf);
+    return new Promise<Meeting>(async (res, rej) => {
+      this.rtc.waitForConnection().subscribe(async (data) => {
+        this.appContext.rtcServerConnected = true;
+      let meetingObj = new Meeting(this.inject);
+      let stream = await this.media.getMedia(true, 'withVideo');
+       this.apiService.meetingCheck().subscribe(async (data: any) => {
+
+  //    if (this.appContext.currentUser) {
+        let userUUID = data['user']['userUUID'];
+        console.log("meetingcheck data",data,userUUID);
+
+        let meetingData: any = await meetingObj.createMeeting('mymeeting', this.appContext.currentUser)
+
+        this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
+          console.log("meetingToken", meetingData['meetingToken']);
+          let isInitiated: any = await meetingObj.initMeeting();
+          console.log("[Meeting]: Created", meetingData)
+          this.otum = `${location.href}?otum=${meetingData.otum}`
+
+            if(isInitiated == true) {
+               res(meetingObj);
+            }
+            else {
+               rej("Unable to initiate meeting");
+            }
           });
         });
-      });
+    //  }
+      // else {
+      //   console.log("user not avaialble");
+      //   rej("user not available");
+      // }
+    });
+    });
+  }
+
+
+// not used
+  createUser() {
+    return new Promise(async (res, rej) => {
+    this.apiService.createUser("testuser").subscribe((data: any) => {
+      res(data.userObject.userObj);
     });
   });
   }
 
   async joinMeetingSetup(otum) {
-    return new Promise( async (res, rej) =>  {
-    let meetingf = new Meeting(this.inject);
-    let stream = await this.media.getMedia()
-
-    this.apiService.createUser("testuser").subscribe((userObj: any) => {
-      let userUUID = userObj.userObject.userObj.userUUID
-      //    this.apiService.createMeeting("mymeeting").subscribe(meeting => {
-      this.apiService.meetingCheck(otum).subscribe((checkdata: any) => {
-        let user = checkdata['user'];
-        let userid = user['userUUID'];
-        let cmeeting = checkdata['ongoing'];
-        let otmu = checkdata['otum'];
-        console.log("this user ..", user);
-        this.rtc.init(checkdata.meetingToken);
-        this.rtc.waitForConnection().subscribe((data) => {
-          this.appContext.rtcServerConnected = true;
-          // m.joinMeeting(stream, user, cmeeting);
-          // meetingf.joinMeeting(stream, user, cmeeting).subscribe((participants: Participant[]) => {
-          //
-          //   console.log("Received participants", participants);
-          //   res({"meeting":meetingf,"participants":participants});
-          //   //for each participant subscribe to onTrack();
-          //   // participant.onTrack().subscribe((rstream) => {
-          //   //   this.showVideo(participant.getUUID(), rstream);
-          //   // });
-          //   //  });
-          // });
+    return new Promise<Meeting>( async (res, rej) =>  {
+      let meetingObj = new Meeting(this.inject);
+      let stream = await this.media.getMedia(true, 'withVideo')
+    //  if (this.appContext.currentUser) {
+        let userUUID = this.appContext.currentUser.userUUID
+      //  this.selfUserUUID = userUUID
+        this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
+          let user = checkdata['user'];
+          let cmeeting = checkdata['ongoing'];
+           console.log("meeting onging ..",cmeeting);
+          this.rtc.verifyMeetingToken(checkdata['meetingToken'], async cb => {
+            console.log("verified..")
+            let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
+            if (isJoinedMeeting) {
+              res(meetingObj);
+            }
+            else {
+              rej(meetingObj);
+            }
         });
       });
-    });
+  //  }
   });
-  }
+
+   }
 }

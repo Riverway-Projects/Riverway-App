@@ -74,8 +74,8 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
 
-  //  this.appContext.peermanager = new MockPeer(inject);
-     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    this.appContext.peermanager = new MockPeer(inject);
+  //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = {};
@@ -212,9 +212,12 @@ export class Meeting {
 
 
   getOtum() {
+    console.log("getotum",this.otum);
     if(this.otum != undefined) return of(this.otum);
+     console.log("fetching otum..for:",this.meeting.meetingUUID)
     this.apiService.getMeetingOTMU({meetingUUID:this.meeting.meetingUUID}).subscribe((data) => {
-          this.otumObs.next(data);
+      console.log("Received otum ..",data);
+          this.otumObs.next(data['otum']);
           this.otum = data['otum'];
     });
     return this.otumObs;
