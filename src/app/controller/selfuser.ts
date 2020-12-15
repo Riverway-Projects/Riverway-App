@@ -24,10 +24,10 @@ export class SelfUser extends Participant {
   rtcService: any;
 
   constructor(selfUser, inject: Injector, peermanager: Peermanager) {
-    super(selfUser, inject, peermanager);
+    super(selfUser, inject);
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
-    this.rtcService = inject.get(ContextService);
+  //  this.rtcService = inject.get(RtcService);
     //  this.peermanager = inject.get(PeermanagerService);
     this.logger = inject.get(LoggerService);
   }
@@ -37,65 +37,11 @@ export class SelfUser extends Participant {
   }
 
 
-
-  setStream(stream) {
-    console.log("setstream called");
-    this.localStream = stream;
-  }
-
-  joinMeeting(type) {
-    if (type == 'withvideo') {
-      this.videoActive = true;
-    } else if (type == 'withoutvideo') {
-      this.videoActive = false;
-    }
-  }
-
-  async connect(meetingId, meetingData, stream) {
-    await this.peermanager.connect(meetingData.to, meetingId, stream);
+  onTrack() {
+  return of(this.appContext.localStream)
   }
 
 
-  reset() {
-    this.peermanager.reset(this.participant['userUUID']);
-  }
 
-  getStreamObs() {
-    return this.gotStream;
-  }
 
-  getStream(type) {
-    console.log("getstream called", this.localStream)
-    if (this.localStream != undefined) {
-      console.log("Stream set already .. returning stream ", this.localStream);
-      //this.gotStream.next(this.localStream);
-      return of(this.localStream);
-    }
-
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      let audio_constraint = {
-        sampleRate: 11025,
-        sampleSize: 16,
-        channelCount: 1,
-        volume: 1.0,
-        echoCancellation: true,
-        autoGainControl: true,
-        noiseSuppression: true,
-      };
-
-      let constraints: any = {
-        audio: audio_constraint,
-        video: type === 'withoutvideo' ? false : { width: 480, height: 360, frameRate: { max: 24 } }
-      };
-
-      navigator.mediaDevices
-        .getUserMedia(constraints)
-        .then((stream) => {
-          this.localStream = stream;
-          console.log("Got Local Media Stream ..");
-          this.gotStream.next(stream);
-        });
-    }
-    return this.gotStream;
-  }
 }

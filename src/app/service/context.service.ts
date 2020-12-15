@@ -16,6 +16,7 @@ import { LoggerService } from "./../service/logger/logger.service";
 export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
+  peermanager:any;
   servers = {
     iceServers: [
       {
@@ -345,7 +346,7 @@ export class ContextService {
       this.currentActiveMeeting.disconnectUser();
     location.reload();
   }
-  
+
   addTracksToPeer(peer, stream) {
     let senders = [];
     stream.getTracks().forEach(track => {

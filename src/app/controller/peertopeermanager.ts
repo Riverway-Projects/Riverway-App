@@ -3,35 +3,40 @@ import {Injector} from '@angular/core';
 import {Observable,BehaviorSubject,Subject} from 'rxjs';
 import {Peermanager} from './peermanager';
 import {MockPeer} from './mockpeer';
+import {PeerConnection} from './peerconnection';
+import {ContextService} from '../service/context.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class PeertoPeer extends Peermanager {
-mypeerconnections = [];
-  constructor()  {
+export class PeertoPeerManager extends Peermanager {
+peers = [];
+appContext:any;
+  constructor(private inject: Injector)  {
     super();
+    this.appContext = inject.get(ContextService);
   }
 
-  connect(toUserUUID, meetingUUID, localStream?) {
-   super.connect(toUserUUID,meetingUUID,localStream);
-  // this.mypeerconnections[toUserUUID] = new PeerConnection(toUserUUID,inject)
-   this.mypeerconnections[toUserUUID].connect(toUserUUID,meetingUUID,localStream);
+  connect(addPeerData,meetingUUID?) {
+    this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
+    this.peers[addPeerData.joinee].addTracks(this.appContext.localStream);
+    this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
+
   }
 
 
   trackObservable(userId) {
-    return this.mypeerconnections[userId].trackObservable;
+    return this.peers[userId].trackObservable;
   }
 
   connectObservable(userId)  {
-    return this.mypeerconnections[userId].connectObservable;
+    return this.peers[userId].connectObservable;
   }
   disconnectObservable(userId) {
-   return this.mypeerconnections[userId].disconnectedObservable;
+   return this.peers[userId].disconnectedObservable;
   }
   retryObservable(userId) {
-      return this.mypeerconnections[userId].retryObservable;
+      return this.peers[userId].retryObservable;
   }
 
   reset(userId) {

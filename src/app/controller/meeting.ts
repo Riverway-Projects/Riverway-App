@@ -11,6 +11,7 @@ import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
+import {PeertoPeerManager} from './peertopeermanager';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
 class MeetingState {
@@ -73,8 +74,8 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
 
-    this.peermanager = new MockPeer(inject);
-    //  this.peermanager = new PeerConnection(inject);
+  //  this.appContext.peermanager = new MockPeer(inject);
+     this.appContext.peermanager = new PeertoPeerManager(this.inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = {};
@@ -174,11 +175,11 @@ export class Meeting {
         if (userObj.status === 'success' && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
           let userDetails = { userUUID: meetingData.joinee, userName: userObj.userDetails.userName };
-          participantObj = new Participant(userDetails, this.inject, this.peermanager);
+          participantObj = new Participant(userDetails, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           console.log("before connect .. ", localStream);
-          participantObj.connect(userDetails['userUUID'], this.meeting.meetingUUID, localStream);
+          participantObj.connect(meetingData,this.meeting.meetingUUID);
 
           res(participantObj);
         } else {

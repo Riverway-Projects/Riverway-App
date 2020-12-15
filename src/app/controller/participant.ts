@@ -26,7 +26,7 @@ export class Participant {
   userUUID: any;
   media: any;
 
-  constructor(userDetails, inject: Injector, peermanager: Peermanager) {
+  constructor(userDetails, inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -48,15 +48,17 @@ export class Participant {
       connectionActive: false
     };
 
-    console.log("+++ PM ", peermanager)
+  //
 
-    this.peermanager = peermanager;
+    this.peermanager = this.appContext.peermanager;
+      console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
   }
 
 
-  connect(userUUID, meetingUUID, localStream) {
-    this.peermanager.connect(userUUID, meetingUUID, localStream);
+  connect(addPeerData,meetingUUID) {
+    this.peermanager.connect(addPeerData, meetingUUID);
+
   }
 
   onTrack() {
