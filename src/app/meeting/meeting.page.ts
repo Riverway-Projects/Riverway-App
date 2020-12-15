@@ -42,7 +42,4 @@ export class MeetingPage {
   ngOnInit() {
   }
 
-  shareLink(kind: string) {
-    console.log(kind);
-  }
 }
