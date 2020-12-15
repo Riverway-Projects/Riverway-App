@@ -45,7 +45,8 @@ export class TestSetup {
         let userUUID = data['user']['userUUID'];
         console.log("meetingcheck data",data,userUUID);
 
-        let meetingData: any = await meetingObj.createMeeting('mymeeting', this.appContext.currentUser)
+        let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
+        console.log("meeting created..",meetingData);
 
         this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
           console.log("meetingToken", meetingData['meetingToken']);
@@ -85,12 +86,13 @@ export class TestSetup {
       let meetingObj = new Meeting(this.inject);
       let stream = await this.media.getMedia(true, 'withVideo')
     //  if (this.appContext.currentUser) {
-        let userUUID = this.appContext.currentUser.userUUID
+      //  let userUUID = this.appContext.currentUser.userUUID
       //  this.selfUserUUID = userUUID
         this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
           let user = checkdata['user'];
+          let userUUID = user['userUUID'];
           let cmeeting = checkdata['ongoing'];
-           console.log("meeting onging ..",cmeeting);
+           console.log("this user, meeting onging ..",user,cmeeting);
           this.rtc.verifyMeetingToken(checkdata['meetingToken'], async cb => {
             console.log("verified..")
             let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)

@@ -9,24 +9,34 @@ import { of } from 'rxjs';
 export class MockPeer extends Peermanager {
 
 
-  connectObservables:any
-  disconnectObservables:any;
-  retryObservables:any;
-  trackObservables:any;
+  connectObservables = [];
+  disconnectObservables= [];
+  retryObservables= [];
+  trackObservables= [];
   newUser;
   localStream: any;
 
   constructor(inject: Injector) {
     super();
+
   }
 
   connect(toUserUUID, meetingUUID, localStream) {
-    super.connect(toUserUUID, meetingUUID, localStream);
+  //  super.connect(toUserUUID, meetingUUID, localStream);
     //  this.localStream = localStream;
+    if (this.connectObservables[toUserUUID] == undefined) {
+      this.connectObservables[toUserUUID] = new Subject();
+      this.disconnectObservables[toUserUUID] = new Subject();
+      this.retryObservables[toUserUUID] = new Subject();
+      this.trackObservables[toUserUUID] = new Subject();
+      //  this.newUser[toUserUUID] = new BehaviorSubject(null);
+      console.log("adduser ....", toUserUUID, this.trackObservables);
+    }
+
   }
 
   onTrack(userId) {
-    console.log("Returning localStream from mock peer ...")
+    console.log("Returning localStream from mock peer ...",this.trackObservables[userId],userId)
     //  return of(this.localStream);
     navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then(async (stream: MediaStream) => {
       this.trackObservables[userId].next(stream);
