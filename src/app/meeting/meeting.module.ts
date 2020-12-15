@@ -3,7 +3,7 @@ import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MeetingPage } from './meeting.page';
+// import { MeetingPage } from './meeting.page';
 
 import { MeetingPageRoutingModule } from './meeting-routing.module';
 
@@ -14,6 +14,6 @@ import { MeetingPageRoutingModule } from './meeting-routing.module';
     FormsModule,
     MeetingPageRoutingModule
   ],
-  declarations: [MeetingPage]
+  // declarations: [InviteComponent]
 })
 export class MeetingPageModule {}

@@ -1,0 +1,82 @@
+<div class="social-icons invite-icons" style="position: absolute;">
+  <!-- *ngIf="meetingHandler && Object.keys(participantObject).length == 1"> -->
+  <h2>Invite people to join this meeting.</h2>
+  <div class="icons">
+    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
+      <img src="assets/img/whatsapp.svg">
+      WhatsApp
+    </span>
+    <span class="twitter-social" (click)="shareLink('twitter')">
+      <img src="assets/img/twitter.svg">
+      Twitter
+    </span>
+    <span class="twitter-social" (click)="shareLink('sms')">
+      <img src="assets/img/sms.png">
+      SMS
+    </span>
+    <span class="document-social" (click)="shareLink('copy')">
+      <img src="assets/img/document.svg">
+      Copy
+    </span>
+    <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
+    <span class="gmail-social" (click)="shareLink('gmail')">
+      <img src="assets/img/gmail.svg">
+      Mail
+    </span>
+    <span class="gmail-social" (click)="shareLink('iOS')">
+      <img src="assets/img/iOS.png">
+      iOS
+    </span>
+  </div>
+</div>
+
+<mat-menu #copyOptions="matMenu" yPosition="above">
+  <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
+  <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
+</mat-menu>
+
+<mat-menu #micOptions="matMenu" yPosition="above">
+  <button mat-menu-item disabled>Choose microphone:</button>
+  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+    <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)"
+      *ngFor="let item of meetingHandler.appContext.userAVDevices.audioinput"
+      mat-menu-item>{{item.label.substr(0, 20)}}</button>
+  </div>
+  <!-- <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+    <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.audiooutput" mat-menu-item>Output: {{item.label.substr(0, 20)}}</button>
+  </div> -->
+</mat-menu>
+
+<mat-menu #shareMenuOptions="matMenu" yPosition="above">
+  <button mat-menu-item (click)="drawIo()">Draw.io</button>
+  <button mat-menu-item
+    *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0"
+    (click)="shareScreen('start')">Share Screen</button>
+  <button mat-menu-item
+    *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1"
+    (click)="shareScreen('stop')">Stop Screen Share</button>
+  <button mat-menu-item
+    *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2"
+    disabled> Screen Share</button>
+  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0"
+    [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
+  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1"
+    (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
+  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share
+    Whiteboard</button>
+</mat-menu>
+
+<mat-menu #videoOptions="matMenu" yPosition="above">
+  <!-- <button mat-menu-item (click)="flipCamera()">
+    <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
+  <button mat-menu-item (click)="flipCamera()">
+    <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button> -->
+
+  <button mat-menu-item disabled>Choose camera:</button>
+  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+    <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)"
+      *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img
+        src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />
+      {{item.label.substr(0, 20)}}</button>
+  </div>
+</mat-menu>
