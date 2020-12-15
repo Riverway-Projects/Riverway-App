@@ -219,9 +219,9 @@ export class HeaderComponent implements OnInit {
     // if(this.appContext.currentActiveMeeting)
     //   this.appContext.currentActiveMeeting.disconnectUser();
 
-    this.api.leaveEvent().subscribe(e => {
-      location.reload();
-    })
+    // this.api.leaveEvent().subscribe(e => {
+    //   location.reload();
+    // })
   }
 
   closeLogs() {
