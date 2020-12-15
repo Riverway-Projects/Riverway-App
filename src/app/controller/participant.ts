@@ -114,5 +114,8 @@ export class Participant {
   addMethods() {
 
   }
+  getJSON() {
+    return this.participant;
+  }
 
 }

@@ -89,6 +89,9 @@ export class MeetingtestComponent implements OnInit {
         this.showVideo(participant.getUUID(), rstream);
       });
     });
+    meetingObj.stateChange.subscribe((data)=> {
+      console.log("Stage Change Triggered ..",data);
+    })
   }
 
   async joinMeeting(otum) {

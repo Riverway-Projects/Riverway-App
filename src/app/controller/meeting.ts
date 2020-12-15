@@ -63,6 +63,7 @@ export class Meeting {
   meeting: any;
   otum: any;
   otumObs = new Subject();
+  stateChange = new Subject();
 
 
   constructor(private inject: Injector) {
@@ -92,6 +93,8 @@ export class Meeting {
           this.meeting.createdby = this.selfUser['userUUID'];
           this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
           this.meeting.token = data.meetingToken;
+          this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+          this.stateChange.next(this.getJSON());
           resolve(data);
         } else {
           reject("Couldn't create meeting.")
@@ -111,7 +114,7 @@ export class Meeting {
         .subscribe((data: any) => {
           if (data.status == 'success') {
             this.rtc.startTheMeeting({ meetingUUID: this.meeting.meetingUUID }, function (startedData) {
-              console.log("[RTC] Meeting inititated.. true..")
+              console.log("[RTC] Meeting inititated.. true..");
               resolve(true)
             })
           } else {
@@ -136,6 +139,8 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
         if (joinedData.status == 'success') {
+          this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+          this.stateChange.next(this.getJSON());
           res(this.meeting.participants)
           console.log("joined meeting", selfUser, meetingData);
           this.rtc.joinToMeeting(meetingData['meetingUUID']);
@@ -255,6 +260,7 @@ export class Meeting {
       console.log("Added meeting peer listener.....", meetingData);
       let p = await this.addParticipant(meetingData, this.localStream);
       console.log("particcipants ==", p, this.meeting.participants);
+      this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(p);
     }));
 
@@ -275,10 +281,14 @@ export class Meeting {
 
   getJSON() {
     let pdata = [];
-    this.meeting.participants.forEach(p => {
+  //  console.log("participants array length::",this.meeting.participants.length);
+  //  this.meeting.participants.forEach(p => {
+    for (var key in this.meeting.participants) {
+      let p = this.meeting.participants[key];
       pdata[p.getUUID()] = p.getJSON();
-    });
-    return pdata;
+      console.log("get json data for participant",p.getUUID(),pdata[p.getUUID()]);
+    }
+    return {meeting:this.meeting,participants:pdata};
   }
 
   mute(type, userUUID) {
