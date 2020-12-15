@@ -14,7 +14,7 @@
     <div>
       <mat-form-field class="w-100">
         <mat-label>Choose a start date</mat-label>
-        <input matInput [matDatepicker]="picker" (dateInput)="OnDateChange($event.value)">
+        <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)">
         <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>
       </mat-form-field>
@@ -27,6 +27,7 @@
       </div>
     </div>
   </div>
+
   <div class="share-links" *ngIf="!showSchedule">
     <div class="invite-text">
       <h1>Share invites</h1>
@@ -56,6 +57,7 @@
       </div>
     </div>
   </div>
+
   <div class="button-controllers" *ngIf="showSchedule">
     <div *ngIf="showError" style="color: #fa2a2d">
       {{showErrorMsg}}

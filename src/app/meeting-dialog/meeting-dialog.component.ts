@@ -130,7 +130,7 @@ export class MeetingDialogComponent implements OnInit {
 
     // this.api.createMeeting(this.meetingTopic).subscribe((meeting: any) => { });
 
-    let meetingData: any = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
     if (isInitiated && this.myLocalStream['__zone_symbol__value']['active']) {
@@ -148,7 +148,7 @@ export class MeetingDialogComponent implements OnInit {
           this.showCreateMeetingTopic = false;
           
           $(participantSliderRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
-          $('.p-dialog-content').append(`<br>${location.origin}/testing?otum=${meetingData.otum}`);
+          $('.p-dialog-content').append(`<br>${location.origin}/testing?otum=${this.meetingData.otum}`);
         });
       });
 
