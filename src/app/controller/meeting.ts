@@ -74,6 +74,7 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
 
+    if(this.appContext.peermanager == undefined)
     this.appContext.peermanager = new MockPeer(inject);
   //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
     //  this.peermanager = new Backendpeer(inject);

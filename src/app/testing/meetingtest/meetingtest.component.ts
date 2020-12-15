@@ -40,11 +40,12 @@ export class MeetingtestComponent implements OnInit {
     this.rtc = inject.get(RtcService);
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
-    this.appContext.peermanager = new MockPeer(inject);
+
   }
 
   ngOnInit() {
     console.log("Meeting Test ......")
+    this.appContext.peermanager = new MockPeer(this.inject);// Force override .. take control in testing script
     this.videos = document.createElement('div');
     this.videos.className = 'grid';
     document.body.appendChild(this.videos);
@@ -70,12 +71,14 @@ export class MeetingtestComponent implements OnInit {
   }
 
   async startMeeting() {
+
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
     let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
     let meetingObj =  await test.startMeetingSetup();
+
     console.log("started meeting",meetingObj);
     meetingObj.getOtum().subscribe((otum)=> {
       console.log("received otum in meetintest..",otum);
