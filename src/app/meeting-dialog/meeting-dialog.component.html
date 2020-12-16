@@ -35,8 +35,8 @@
   <ng-template #participantsContainer>
   </ng-template>
   <!-- <ng-template #meetingContainer></ng-template> -->
-  <div *ngIf="meetingData">
-    <app-invite [otum]="meetingData['otum']" [meetingName]="meetingData.ongoing.meetingName"></app-invite>
+  <div *ngIf="meetingName">
+    <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName"></app-invite>
   </div>
 
   <div class="share-links showRequests p-3" *ngIf="showRequests">
