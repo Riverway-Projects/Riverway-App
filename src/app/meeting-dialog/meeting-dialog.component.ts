@@ -185,7 +185,7 @@ export class MeetingDialogComponent implements OnInit {
 
       this.createSelfCard(selfUserData[this['userUUID']]);
 
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
+      meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);
         // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
         // participantUI = participant;
