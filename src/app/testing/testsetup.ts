@@ -49,7 +49,7 @@ export class TestSetup {
         let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
         console.log("meeting created..",meetingData);
 
-        this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
+      //  this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
           console.log("meetingToken", meetingData['meetingToken']);
           let isInitiated: any = await meetingObj.initMeeting();
           console.log("[Meeting]: Created", meetingData)
@@ -61,7 +61,7 @@ export class TestSetup {
             else {
                rej("Unable to initiate meeting");
             }
-          });
+      //    });
         });
     //  }
       // else {
@@ -94,16 +94,16 @@ export class TestSetup {
           let userUUID = user['userUUID'];
           let cmeeting = checkdata['ongoing'];
            console.log("this user, meeting onging ..",user,cmeeting);
-          this.rtc.verifyMeetingToken(checkdata['meetingToken'], async cb => {
-            console.log("verified..")
-            let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
+
+          //  console.log("verified..")
+            let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting)
             if (isJoinedMeeting) {
               res(meetingObj);
             }
             else {
               rej(meetingObj);
             }
-        });
+
       });
   //  }
   });

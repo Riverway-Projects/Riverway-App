@@ -92,10 +92,14 @@ export class Meeting {
           this.meeting.meetingTopic = data.meetingData['meetingName'];
           this.meeting.createdby = this.selfUser['userUUID'];
           this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
-          this.meeting.token = data.meetingToken;
-          this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-          this.stateChange.next(this.getJSON());
-          resolve(data);
+          this.meeting.token = data['meetingToken'];
+          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
+            console.log("meeting token verified ..")            
+            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+            this.stateChange.next(this.getJSON());
+            resolve(data);
+          });
+         // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
         }
@@ -137,6 +141,9 @@ export class Meeting {
     console.log("join meeting", selfUser, meetingData);
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      console.log("verifying token ..")
+      this.rtc.verifyMeetingToken(meetingToken, async cb => {
+        console.log("verifying token complete .. now joining..")
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
         if (joinedData.status == 'success') {
           this.meeting.participants[selfUser['userUUID']] = this.selfUser;
@@ -148,8 +155,11 @@ export class Meeting {
           rej("Couldn't join meeting.")
         }
       });
+    });
     })
   }
+
+
 
   approveRequest(userUUID, status) {
     let confirm = {
