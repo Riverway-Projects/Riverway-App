@@ -90,15 +90,26 @@ export class AppComponent implements OnInit {
     //   });
 
     this.api.meetingCheck().subscribe((data: any) => {
-      
+
       if (data.status == 'success') {
         if (!data['user']['userUUID']) {
-          this.router.navigate(["create"]);
+
+          this.route.queryParams.subscribe((params) => {
+            console.log('==============queryParams ===========', params);
+            if (params['otum']) {
+              this.router.navigate(["create"], { queryParams: { otum: params['otum']} });
+            } else {
+              this.router.navigate(["create"]);
+            }
+          })
         } else {
+          this.appContext.recentMeetings = data['usermeetings']
           this.appContext.currentUser = data['user'];
           this.rtc.init(data['usrToken']);
 
-          // this.router.navigate(["/"]);
+          this.appContext['userToken'] = data['usrToken'];
+
+          // this.rtc.init(this.appContext['userToken']);
         }
       }
     });

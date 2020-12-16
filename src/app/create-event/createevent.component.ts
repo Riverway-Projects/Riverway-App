@@ -16,7 +16,7 @@ export class CreateeventComponent implements OnInit {
 
   otp: string;
   joinExisting: Boolean = false;
-  createLoginFlow = 0;
+  createLoginFlow: number = 0;
   emailAddress: string = '';
   showScanner: Boolean = false;
   scannerEnabled: Boolean = true;
@@ -60,6 +60,11 @@ export class CreateeventComponent implements OnInit {
           }
         })
       }
+
+      if (params['otum']) {
+        this.createLoginFlow = 4;
+        this.conferenceCode = params['otum'];
+      }
     });
   }
 
@@ -74,7 +79,7 @@ export class CreateeventComponent implements OnInit {
     this.appContext.showLoader = true;
     // fake timeout
     // setTimeout(() => {
-      this.appContext.showLoader = true;
+    this.appContext.showLoader = true;
 
     this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
       console.log(data);
@@ -138,20 +143,9 @@ export class CreateeventComponent implements OnInit {
 
   joinOTUM() {
     if (this.conferenceCode.trim().length > 0 && this.otumUserName.trim().length > 0) {
-      this.api.getMeetingUUIDByOTMU("otum:" + this.conferenceCode).subscribe((data: any) => {
-        this.appContext.eventData = data["data"]["eventData"];
-        this.appContext.meetingData = data["data"]["meetingData"];
-        this.appContext.meetingHost = data["data"]["otuOwn"];
-
-        this.api.createUser(this.otumUserName).subscribe((userData: any) => {
-          this.api.joinEvent(this.appContext.eventData.eventUUID).subscribe((data: any) => {
-            this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-              this.api.updateUserDetails({ ...userData.userObject.userObj, meetings: JSON.stringify([this.appContext.meetingData.meetingUUID]) })
-                .subscribe(e => {
-                  location.reload();
-                })
-            })
-          });
+      this.api.createUser(this.otumUserName).subscribe((userData: any) => {
+        this.api.meetingCheck(this.conferenceCode.trim()).subscribe((data: any) => {
+          this.router.navigate(["/"]);
         });
       });
     }

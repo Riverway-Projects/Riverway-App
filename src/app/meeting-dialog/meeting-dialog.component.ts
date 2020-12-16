@@ -27,7 +27,7 @@ export class MeetingDialogComponent implements OnInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
   @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
-  @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
+  // @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
   @ViewChild('modalRoot') screenShareRef: any;
   @ViewChild('screenShareEl') screenShareElement: ElementRef;
   @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
@@ -40,7 +40,7 @@ export class MeetingDialogComponent implements OnInit {
   localMedia: any;
   myLocalStream: MediaStream;
 
-  meetingTopic: string = '';
+  meetingName: string = '';
   muteAudio: Boolean = false;
 
   sliders: any = ['a'];
@@ -126,31 +126,17 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = this.localMedia.getMedia(!this.muteAudio, videoKind);
+    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
     // this.api.createMeeting(this.meetingTopic).subscribe((meeting: any) => { });
 
-    this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
-    if (isInitiated && this.myLocalStream['__zone_symbol__value']['active']) {
+    if (isInitiated && this.myLocalStream['active']) {
       let selfUserData = this.meetingFacade.getSelfUser();
 
-      let participantSliderRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-      participantSliderRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
-
-      participantSliderRef.listenForView.subscribe(e => {
-        participantSliderRef.waitForView().subscribe(e => {
-          participantSliderRef.participantVideo.nativeElement.muted = true;
-          participantSliderRef.participantVideo.nativeElement.srcObject = this.myLocalStream['__zone_symbol__value'];
-
-          this.showJoinMeetingBox = false;
-          this.showCreateMeetingTopic = false;
-          
-          $(participantSliderRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
-          $('.p-dialog-content').append(`<br>${location.origin}/testing?otum=${this.meetingData.otum}`);
-        });
-      });
+      this.createSelfCard(selfUserData);
 
       this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);
@@ -161,6 +147,26 @@ export class MeetingDialogComponent implements OnInit {
       alert('Local media streams Not available.');
     }
   }
+
+
+  createSelfCard(selfUserData: any) {
+    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
+
+    participantRef.listenForView.subscribe(e => {
+      participantRef.waitForView().subscribe(e => {
+        participantRef.participantVideo.nativeElement.muted = true;
+        participantRef.participantVideo.nativeElement.srcObject = this.myLocalStream;
+
+        this.showJoinMeetingBox = false;
+        this.showCreateMeetingTopic = false;
+
+        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
+        $('.p-dialog-content').append(`<br><div style="align-self: flex-end;">${location.origin}/testing?otum=${this.meetingData.otum}</div>`);
+      });
+    });
+  }
+
 
   addParticipant(participantProperties: any) {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
