@@ -43,6 +43,12 @@ export class ApiService {
       }
     );
   }
+  getMeetingToken(meetingUUID) {
+    return this._http.post(`${this.util.getMeetingUrl('getMeetingToken')}`, {meetingUUID: meetingUUID }, {
+        withCredentials: true
+      }
+    );
+  }
 
   createEvent(list) {
     let obj: any = this.appContext.newEvent;

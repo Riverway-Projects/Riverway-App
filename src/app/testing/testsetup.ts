@@ -33,7 +33,7 @@ export class TestSetup {
   }
 
 
-  async startMeetingSetup() {
+  async startMeetingSetup(meetingTopic?) {
     return new Promise<Meeting>(async (res, rej) => {
       this.rtc.waitForConnection().subscribe(async (data) => {
         this.appContext.rtcServerConnected = true;
@@ -46,14 +46,23 @@ export class TestSetup {
         let userUUID = data['user']['userUUID'];
         console.log("meetingcheck data",data,userUUID);
 
-        let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
+    //    let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
+        if(meetingTopic == undefined) {
+        let cmeeting = data['usermeetings'][0];
+        console.log("starting meeting ..",cmeeting);
+        let meetingData: any = await meetingObj.startMeeting(cmeeting, data['user'])
         console.log("meeting created..",meetingData);
+      } else {
+        let meetingData: any = await meetingObj.createMeeting(meetingTopic, data['user'])
+        console.log("meetingToken", meetingData['meetingToken']);
+        console.log("[Meeting]: Created", meetingData)
+        this.otum = `${location.href}?otum=${meetingData.otum}`
+      }
 
       //  this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
-          console.log("meetingToken", meetingData['meetingToken']);
+
           let isInitiated: any = await meetingObj.initMeeting();
-          console.log("[Meeting]: Created", meetingData)
-          this.otum = `${location.href}?otum=${meetingData.otum}`
+
 
             if(isInitiated == true) {
                res(meetingObj);

@@ -31,6 +31,7 @@ class MeetingState {
   awaitConfirmation = false;
   isConfirmUnmute = false;
   participantsSpeakings = [];
+  token;
 };
 
 export class Meeting {
@@ -91,10 +92,9 @@ export class Meeting {
           this.meeting.meetingUUID = data.meetingData['meetingUUID']
           this.meeting.meetingTopic = data.meetingData['meetingName'];
           this.meeting.createdby = this.selfUser['userUUID'];
-          this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
           this.meeting.token = data['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log("meeting token verified ..")            
+            console.log("meeting token verified ..")
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             resolve(data);
@@ -109,6 +109,32 @@ export class Meeting {
 
   getSelfUser() {
     return this.selfUser;
+  }
+
+  startMeeting(meetingData, selfUser) {
+    return new Promise((resolve, reject) => {
+      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+    //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+        if (meetingData && meetingData['meetingUUID']) {
+          this.meeting.meetingUUID = meetingData['meetingUUID']
+          this.meeting.meetingTopic = meetingData['meetingName'];
+          this.meeting.createdby = this.selfUser['userUUID'];
+          this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+          this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
+          this.meeting.token = tdata['meetingToken'];
+          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
+            console.log("meeting token verified for..")
+            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+            this.stateChange.next(this.getJSON());
+            resolve(this.meeting);
+          });
+        });
+         // need to add error case for gettoken and verify token ..
+        } else {
+          reject("Couldn't create meeting.")
+        }
+  //    });
+    })
   }
 
   async initMeeting() {
@@ -315,9 +341,6 @@ export class Meeting {
   getParticipant(user) {
     return this.meeting.participants[user];
   }
-
-
-
 
   mutedAVListner() {
     this.rtc.mutedAVListner().subscribe((data) => {
