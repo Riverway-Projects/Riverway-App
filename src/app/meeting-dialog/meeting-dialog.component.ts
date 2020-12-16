@@ -181,6 +181,10 @@ export class MeetingDialogComponent implements OnInit {
 
     let selfUserData: any = await meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
 
+    this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+      this.meetingData.otum = data['otum'];
+    });
+
     if (selfUserData && this.myLocalStream['active']) {
 
       this.createSelfCard(selfUserData[this['userUUID']]);

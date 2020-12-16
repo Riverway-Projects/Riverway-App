@@ -16,10 +16,9 @@ export class InviteComponent implements OnInit {
   ngOnInit() {}
 
   shareLink(kind: string) {
-    console.log(kind);
-    let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
+    let meetingLink = document.location.origin + "/testing?otum=" + this.otum;
     let meetingTopic = this.meetingName;
-    let conferenceTopic = _.capitalize(meetingTopic);
+    // let conferenceTopic = _.capitalize(meetingTopic);
     // let hostName = this.appContext.allUsersObj[this.createdby].userName.split('');
     let hostName = "James Bond";
     // let host = hostName[0].toUpperCase() + hostName.slice(1).join("");
