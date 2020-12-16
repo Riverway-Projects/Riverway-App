@@ -128,8 +128,6 @@ export class MeetingDialogComponent implements OnInit {
 
     this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
-    // this.api.createMeeting(this.meetingTopic).subscribe((meeting: any) => { });
-
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
@@ -175,6 +173,27 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.initOntrack(participantRef, participantProperties);
   }
 
+
+  async joinMeeting(videoKind: string) {
+    let meetingFacade = new Meeting(this.inject);
+
+    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+
+    let selfUserData: any = await meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
+
+    if (selfUserData && this.myLocalStream['active']) {
+
+      this.createSelfCard(selfUserData[this['userUUID']]);
+
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
+        let participantUI = this.addParticipant(participantProperties);
+        // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
+        // participantUI = participant;
+      });
+    }
+  }
+
+
   closeEvent() {
     this.subscribers.map(sub => sub.unsubscribe())
     this.subscribers = [];
@@ -199,10 +218,6 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   retryJoinMeeting() {
-    // code here
-  }
-
-  joinMeeting(flag: string) {
     // code here
   }
 

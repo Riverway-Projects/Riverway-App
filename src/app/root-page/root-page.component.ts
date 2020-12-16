@@ -17,7 +17,8 @@ import * as moment from 'moment';
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
-
+  @ViewChild("inputConferenceCode") inputConferenceCode;
+  
   moment = moment;
   Number = Number;
 
@@ -69,7 +70,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
     });
-
+    /*
     window.setInterval(() => {
       if (this.appContext.currentActiveMeeting) {
         Object.keys(this.appContext.currentActiveMeeting.participants).map(userUUID => {
@@ -88,7 +89,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         })
       }
     }, 2000);
-
+    */
     this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
 
     this.appContext.createJoinMeetingDialog.subscribe((data: any) => {
@@ -279,12 +280,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.createMeetingDialog('restart', meetingUUID);
   }
 
-  meetingInvite(meetingUUID) {
-    this.appContext.meetingInviteTrigger.next(meetingUUID)
+  meetingInvite(kind) {
+    // this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID, eventUUID: this.appContext.eventData.eventUUID }).subscribe((otu: any) => {
+    //   this.shareLink(kind, otu)
+    // });
+  }
+
+  shareLink(kind: string, otum: number) {
+   // code
   }
 
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
+    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); },300);
   }
 
   otmuJoin() {
@@ -303,6 +311,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
           Object.assign(meetingDialogReferenceInstance, data['ongoing']);
           Object.assign(meetingDialogReferenceInstance, data['otuOwn']);
+          Object.assign(meetingDialogReferenceInstance.meetingData, data);
           this.appContext.meetingDialogsArray.push(meetingDialogReference);
         }
       });
