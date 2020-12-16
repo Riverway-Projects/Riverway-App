@@ -27,7 +27,7 @@ export class MeetingDialogComponent implements OnInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
   @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
-  @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
+  // @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
   @ViewChild('modalRoot') screenShareRef: any;
   @ViewChild('screenShareEl') screenShareElement: ElementRef;
   @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
@@ -40,7 +40,7 @@ export class MeetingDialogComponent implements OnInit {
   localMedia: any;
   myLocalStream: MediaStream;
 
-  meetingTopic: string = '';
+  meetingName: string = '';
   muteAudio: Boolean = false;
 
   sliders: any = ['a'];
@@ -130,7 +130,7 @@ export class MeetingDialogComponent implements OnInit {
 
     // this.api.createMeeting(this.meetingTopic).subscribe((meeting: any) => { });
 
-    this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
     if (isInitiated && this.myLocalStream['active']) {

@@ -548,6 +548,8 @@ p-selectButton.active-speakers-switch {
 
 p-dialog.meeting-dialog .p-dialog-content {
   height: 481px;
+  display: flex;
+  flex-wrap: wrap;
 }
 
 p-dialog.meeting-dialog .p-dialog,

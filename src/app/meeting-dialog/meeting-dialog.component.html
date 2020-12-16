@@ -4,7 +4,7 @@
     <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
     <div class="dialog-header d-flex">
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
-        &nbsp; {{meetingTopic}}
+        &nbsp; {{meetingName}}
       </div>
       <!-- <p-selectButton *ngIf="meetingComponentReference && appContext && appContext.areUsersSpeaking" class="active-speakers-switch" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="toggleActiveSpeakingUser()">
         <ng-template let-item>
@@ -126,7 +126,7 @@
       <mat-form-field class="meetingTopic w-100 px-5">
         <mat-label>Enter Meeting Topic</mat-label>
         <input [disabled]="isDisabledCreateMeetBtn" style="height: 25px;" matInput placeholder="Enter Meeting Topic"
-          #meetingTopicInput [(ngModel)]="meetingTopic" id="meetingTopic" maxlength="25">
+          #meetingTopicInput [(ngModel)]="meetingName" id="meetingTopic" maxlength="25">
       </mat-form-field>
       <mat-card-actions class="w-100">
         <div class="text-center">
