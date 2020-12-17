@@ -52,10 +52,13 @@ export class MeetingDialogComponent implements OnInit {
     main: 'Awaiting Confirmation',
     sub: 'Please wait while the host approves your request.'
   };
-  requestor = {};
-  meetingUUID;
+
+  meetingUUID: string;
   meetingData: any = {}
   meetingCreatedTS;
+  userName: string;
+
+  requestor = {};
   requestsList = {};
   requestsListLength = 0;
   waitInterval;
