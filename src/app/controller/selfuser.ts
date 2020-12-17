@@ -4,7 +4,7 @@ import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { Injector } from '@angular/core';
 import { PeerConnection } from "./peerconnection";
-import { Observable, BehaviorSubject, Subject, of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { Peermanager } from './peermanager';
 
 
@@ -27,21 +27,12 @@ export class SelfUser extends Participant {
     super(selfUser, inject);
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
-  //  this.rtcService = inject.get(RtcService);
+    //  this.rtcService = inject.get(RtcService);
     //  this.peermanager = inject.get(PeermanagerService);
     this.logger = inject.get(LoggerService);
   }
 
-  init() {
-
-  }
-
-
   onTrack() {
-  return of(this.appContext.localStream)
+    return of(this.appContext.localStream)
   }
-
-
-
-
 }
