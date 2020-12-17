@@ -56,7 +56,13 @@ export class PeertestComponent implements OnInit {
     });
 
     this.rtc.waitForConnection().subscribe((data) => {
-      this.appContext.rtcServerConnected = true;
+      if (data === 'connected') {
+        this.appContext.rtcServerConnected = true;
+        console.log("Rtc Connected ..");
+      } else {
+        console.log("Rtc disconnected ..");
+        this.appContext.rtcServerConnected = false;
+      }
     })
   }
 
@@ -159,7 +165,6 @@ export class PeertestComponent implements OnInit {
       parentEl.className = 'video-el';
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
-      remoteVideo.muted = true
       console.log("+++ element", remoteVideo, remoteStream)
       remoteVideo.srcObject = remoteStream.streams[0];
       remoteVideo.play()
