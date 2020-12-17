@@ -41,7 +41,7 @@ export class JoinMeetingComponent {
         this.appContext.socketToken = data.token;
 
         this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-          this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
+          this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(_.uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
             .subscribe(e => {
               location.reload();
             })
