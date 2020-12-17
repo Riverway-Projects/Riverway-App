@@ -311,7 +311,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
           Object.assign(meetingDialogReferenceInstance, data['ongoing']);
           Object.assign(meetingDialogReferenceInstance, data['otuOwn']);
-          Object.assign(meetingDialogReferenceInstance, data['ongoing']['meetingName']);
           Object.assign(meetingDialogReferenceInstance.meetingData, data);
           this.appContext.meetingDialogsArray.push(meetingDialogReference);
         }
