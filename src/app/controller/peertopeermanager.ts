@@ -25,26 +25,20 @@ appContext:any;
   }
 
 
-  trackObservable(userId) {
+
+  onTrack(userId) {
     return this.peers[userId].trackObservable;
   }
-
-  connectObservable(userId)  {
-    return this.peers[userId].connectObservable;
-  }
-  disconnectObservable(userId) {
-   return this.peers[userId].disconnectedObservable;
-  }
-  retryObservable(userId) {
-      return this.peers[userId].retryObservable;
+  onDisConnect(userId) {
+    return this.peers[userId].disconnectedObservable;
   }
 
-  reset(userId) {
-//this.mypeerconnections[userId].reset();
+  onConnect(userId) {
+return this.peers[userId].connectObservable;
   }
 
-  disconnect(userId) {
-  //this.mypeerconnections[userId].disconnect();
+  onRetry(userId) {
+    return this.peers[userId].retryObservable;
   }
 
 

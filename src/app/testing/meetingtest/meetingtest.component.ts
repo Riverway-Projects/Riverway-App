@@ -45,7 +45,7 @@ export class MeetingtestComponent implements OnInit {
 
   ngOnInit() {
     console.log("Meeting Test ......")
-    this.appContext.peermanager = new MockPeer(this.inject);// Force override .. take control in testing script
+    this.appContext.peermanager = new PeertoPeerManager(this.inject);// Force override .. take control in testing script
     this.videos = document.createElement('div');
     this.videos.className = 'grid';
     document.body.appendChild(this.videos);
@@ -185,7 +185,7 @@ export class MeetingtestComponent implements OnInit {
       document.querySelector("#videos").appendChild(parentEl);
       this.videoElements[userUUID] = remoteVideo;
     } else {
-      this.videoElements[userUUID].srcObject = remoteStream;
+      this.videoElements[userUUID] = remoteStream;
     }
     console.log("after video added ", this.videoElements);
   }
