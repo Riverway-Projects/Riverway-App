@@ -14,8 +14,9 @@ import { Participant } from '../controller/participant';
 import { LocalmediaService } from '../service/localmedia.service';
 import { BehaviorSubject } from 'rxjs';
 
-import * as moment from 'moment';
+import * as _ from 'lodash';
 import * as $ from "jquery";
+import * as moment from 'moment';
 
 @Component({
   selector: "app-meeting-dialog",
@@ -43,6 +44,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingName: string = '';
   muteAudio: Boolean = false;
 
+  selfUserData: any;
   sliders: any = ['a'];
 
   display: Boolean = true; // whether the dialog is open
@@ -102,7 +104,7 @@ export class MeetingDialogComponent implements OnInit {
   currentUserRef;
 
   screenSharedBy: any = {};
-  participantsSpeakings = [];
+  participantObject = [];
   isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
   showToolTipScreenShare: number = 0;
@@ -135,12 +137,13 @@ export class MeetingDialogComponent implements OnInit {
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
     if (isInitiated && this.myLocalStream['active']) {
-      let selfUserData = this.meetingFacade.getSelfUser();
+      this.selfUserData = this.meetingFacade.getSelfUser();
 
-      this.createSelfCard(selfUserData);
+      this.createSelfCard(this.selfUserData);
 
       this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);
+        this.participantObject.push(participantProperties);
         // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
         // participantUI = participant;
       });
@@ -178,22 +181,32 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async joinMeeting(videoKind: string) {
-    let meetingFacade = new Meeting(this.inject);
+    this.meetingFacade = new Meeting(this.inject);
 
     this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
-    let selfUserData: any = await meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
+    this.selfUserData = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
+
+    this['myData'] = await this.meetingFacade.getSelfUser();
 
     this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
       this.meetingData.otum = data['otum'];
     });
 
-    if (selfUserData && this.myLocalStream['active']) {
+    if (this.selfUserData && this.myLocalStream['active']) {
 
-      this.createSelfCard(selfUserData[this['userUUID']]);
+      this.createSelfCard(this.selfUserData[this['myData']['userUUID']]);
 
-      meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);
+
+        let participantExists = _.some(this.participantObject, function (item, index) {
+          return (item == participantProperties.participant['userUUID']);
+        });
+
+        if (!participantExists) {
+          this.participantObject.push(participantProperties.participant['userUUID'] = participantProperties.participant['userUUID']);
+        }
         // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
         // participantUI = participant;
       });
