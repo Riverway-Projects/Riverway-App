@@ -94,14 +94,21 @@ export class AppComponent implements OnInit {
       if (data.status == 'success') {
         if (!data['user']['userUUID']) {
 
-          this.route.queryParams.subscribe((params) => {
+          if (window.location.href.split('?').length == 2 && window.location.href.split('?')[1].includes('otum')) {
+            let otum = window.location.href.split('?')[1].split('=')[1];
+            this.router.navigate(["create"], { queryParams: { otum: otum } });
+          } else {
+            this.router.navigate(["create"]);
+          }
+
+          /* this.route.queryParams.subscribe((params) => {
             console.log('==============queryParams ===========', params);
             if (params['otum']) {
-              this.router.navigate(["create"], { queryParams: { otum: params['otum']} });
+              this.router.navigate(["create"], { queryParams: { otum: params['otum'] } });
             } else {
               this.router.navigate(["create"]);
-            }
-          })
+            } 
+          })*/
         } else {
           this.appContext.recentMeetings = data['usermeetings']
           this.appContext.currentUser = data['user'];
