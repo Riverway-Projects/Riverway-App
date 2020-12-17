@@ -105,6 +105,7 @@ export class MeetingDialogComponent implements OnInit {
 
   screenSharedBy: any = {};
   participantObject = [];
+  participantsSpeakings = [];
   isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
   showToolTipScreenShare: number = 0;

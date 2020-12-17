@@ -2,7 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from "../service/api.service";
 
 import * as $ from "jquery";
-import { _ } from 'lodash';
+import * as _ from "lodash";
 
 @Component({
   selector: 'app-invite',

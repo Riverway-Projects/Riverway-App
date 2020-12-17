@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 
 import { ContextService } from '../service/context.service';
 import { ApiService } from "./../service/api.service";
-import { uniq } from 'lodash';
+import * as _ from "lodash";
 
 @Component({
   selector: 'app-join-meeting',
@@ -41,7 +41,7 @@ export class JoinMeetingComponent {
         this.appContext.socketToken = data.token;
 
         this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-          this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
+          this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(_.uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
             .subscribe(e => {
               location.reload();
             })
