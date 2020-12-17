@@ -11,7 +11,7 @@ import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
-import {PeertoPeerManager} from './peertopeermanager';
+import { PeertoPeerManager } from './peertopeermanager';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
 class MeetingState {
@@ -76,9 +76,9 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
 
-    if(this.appContext.peermanager == undefined)
-    this.appContext.peermanager = new MockPeer(inject);
-  //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    if (this.appContext.peermanager == undefined)
+      this.appContext.peermanager = new MockPeer(inject);
+    //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = {};
@@ -99,7 +99,7 @@ export class Meeting {
             this.stateChange.next(this.getJSON());
             resolve(data);
           });
-         // need to error case for verify token ..
+          // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
         }
@@ -114,13 +114,13 @@ export class Meeting {
   startMeeting(meetingData, selfUser) {
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-    //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
-        if (meetingData && meetingData['meetingUUID']) {
-          this.meeting.meetingUUID = meetingData['meetingUUID']
-          this.meeting.meetingTopic = meetingData['meetingName'];
-          this.meeting.createdby = this.selfUser['userUUID'];
-          this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
-          this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
+      //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+      if (meetingData && meetingData['meetingUUID']) {
+        this.meeting.meetingUUID = meetingData['meetingUUID']
+        this.meeting.meetingTopic = meetingData['meetingName'];
+        this.meeting.createdby = this.selfUser['userUUID'];
+        this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+        this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log("meeting token verified for..")
@@ -129,11 +129,11 @@ export class Meeting {
             resolve(this.meeting);
           });
         });
-         // need to add error case for gettoken and verify token ..
-        } else {
-          reject("Couldn't create meeting.")
-        }
-  //    });
+        // need to add error case for gettoken and verify token ..
+      } else {
+        reject("Couldn't create meeting.")
+      }
+      //    });
     })
   }
 
@@ -170,18 +170,18 @@ export class Meeting {
       console.log("verifying token ..")
       this.rtc.verifyMeetingToken(meetingToken, async cb => {
         console.log("verifying token complete .. now joining..")
-      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
-        if (joinedData.status == 'success') {
-          this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-          this.stateChange.next(this.getJSON());
-          res(this.meeting.participants)
-          console.log("joined meeting", selfUser, meetingData);
-          this.rtc.joinToMeeting(meetingData['meetingUUID']);
-        } else {
-          rej("Couldn't join meeting.")
-        }
+        this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
+          if (joinedData.status == 'success') {
+            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+            this.stateChange.next(this.getJSON());
+            res(this.meeting.participants)
+            console.log("joined meeting", selfUser, meetingData);
+            this.rtc.joinToMeeting(meetingData['meetingUUID']);
+          } else {
+            rej("Couldn't join meeting.")
+          }
+        });
       });
-    });
     })
   }
 
@@ -221,7 +221,7 @@ export class Meeting {
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           console.log("before connect .. ", localStream);
-          participantObj.connect(meetingData,this.meeting.meetingUUID);
+          participantObj.connect(meetingData, this.meeting.meetingUUID);
 
           res(participantObj);
         } else {
@@ -254,16 +254,16 @@ export class Meeting {
 
 
   getOtum() {
-    console.log("getotum",this.otum);
-    if(this.otum != undefined) return of(this.otum);
-     console.log("fetching otum..for:",this.meeting.meetingUUID)
-    this.apiService.getMeetingOTMU({meetingUUID:this.meeting.meetingUUID}).subscribe((data) => {
-      console.log("Received otum ..",data);
-          this.otumObs.next(data['otum']);
-          this.otum = data['otum'];
+    console.log("getotum", this.otum);
+    if (this.otum != undefined) return of(this.otum);
+    console.log("fetching otum..for:", this.meeting.meetingUUID)
+    this.apiService.getMeetingOTMU({ meetingUUID: this.meeting.meetingUUID }).subscribe((data) => {
+      console.log("Received otum ..", data);
+      this.otumObs.next(data['otum']);
+      this.otum = data['otum'];
     });
     return this.otumObs;
-}
+  }
 
 
   joinReqListener() {
@@ -317,14 +317,14 @@ export class Meeting {
 
   getJSON() {
     let pdata = [];
-  //  console.log("participants array length::",this.meeting.participants.length);
-  //  this.meeting.participants.forEach(p => {
+    //  console.log("participants array length::",this.meeting.participants.length);
+    //  this.meeting.participants.forEach(p => {
     for (var key in this.meeting.participants) {
       let p = this.meeting.participants[key];
       pdata[p.getUUID()] = p.getJSON();
-      console.log("get json data for participant",p.getUUID(),pdata[p.getUUID()]);
+      console.log("get json data for participant", p.getUUID(), pdata[p.getUUID()]);
     }
-    return {meeting:this.meeting,participants:pdata};
+    return { meeting: this.meeting, participants: pdata };
   }
 
   mute(type, userUUID) {

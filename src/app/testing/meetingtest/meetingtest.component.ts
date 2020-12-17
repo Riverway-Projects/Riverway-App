@@ -59,7 +59,6 @@ export class MeetingtestComponent implements OnInit {
     });
 
     this.rtc.waitForConnection().subscribe((data) => {
-
       if (data === 'connected') {
         this.appContext.rtcServerConnected = true;
         console.log("Rtc Connected ..");

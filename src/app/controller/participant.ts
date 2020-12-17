@@ -58,7 +58,6 @@ export class Participant {
 
   connect(addPeerData,meetingUUID) {
     this.peermanager.connect(addPeerData, meetingUUID);
-
   }
 
   onTrack() {
