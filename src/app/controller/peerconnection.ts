@@ -182,12 +182,21 @@ export class PeerConnection {
 
   async setRemoteDescription(description) {
     var desc = new RTCSessionDescription(description);
-    await this.connection.setRemoteDescription(desc);
+    try {
+      await this.connection.setRemoteDescription(desc);
+    } catch(e) {
+      console.log("++Error ", e.message)
+    }
   }
 
   async addIceCandidate(ice_candidate) {
     if (ice_candidate.candidate) {
-      await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
+      
+      try {
+        await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
+      } catch(e) {
+        console.log("++Error ", e.message)
+      }
     }
   }
 }
