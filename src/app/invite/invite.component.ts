@@ -1,4 +1,6 @@
-import { Component, OnInit, Input  } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { ApiService } from "../service/api.service";
+
 import * as $ from "jquery";
 import { _ } from 'lodash';
 
@@ -10,19 +12,26 @@ import { _ } from 'lodash';
 export class InviteComponent implements OnInit {
   @Input('otum') otum: string;
   @Input('meetingName') meetingName: string;
+  @Input('meetingCreator') meetingCreator: string;
+  hostName: string;
 
-  constructor() { }
+  constructor(private api: ApiService) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    if (this.meetingCreator) {
+      this.api.getUser(this.meetingCreator).subscribe((data) => {
+        this.hostName = data['userDetails']['userName'];
+      });
+    }
+  }
 
   shareLink(kind: string) {
-    let meetingLink = document.location.origin + "/testing?otum=" + this.otum;
+    let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
     let meetingTopic = this.meetingName;
     // let conferenceTopic = _.capitalize(meetingTopic);
     // let hostName = this.appContext.allUsersObj[this.createdby].userName.split('');
-    let hostName = "James Bond";
     // let host = hostName[0].toUpperCase() + hostName.slice(1).join("");
-    let shareLinkTemplate = `*${hostName}* is inviting you to join *${meetingTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: ${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+    let shareLinkTemplate = `*${this.hostName}* is inviting you to join *${meetingTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
 
     if (kind == "copy" || kind == "iOS") {
       var $temp = $("<textarea></textarea>");
