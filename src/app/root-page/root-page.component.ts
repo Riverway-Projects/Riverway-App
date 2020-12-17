@@ -6,7 +6,7 @@ import { ApiService } from "./../service/api.service";
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
-import { uniq } from 'lodash';
+import * as _ from "lodash";
 import * as moment from 'moment';
 
 @Component({

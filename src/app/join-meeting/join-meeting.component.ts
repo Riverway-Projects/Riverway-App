@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 
 import { ContextService } from '../service/context.service';
 import { ApiService } from "./../service/api.service";
-import { uniq } from 'lodash';
+import * as _ from "lodash";
 
 @Component({
   selector: 'app-join-meeting',
