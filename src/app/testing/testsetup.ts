@@ -58,12 +58,12 @@ export class TestSetup {
           console.log("meetingcheck data", data, userUUID);
 
           //    let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
-          if (meetingTopic == undefined) {
+          if (meetingTopic !== undefined) {
             let cmeeting = data['usermeetings'][0];
             console.log("starting meeting ..", cmeeting);
             let meetingData: any = await meetingObj.startMeeting(cmeeting, data['user'])
             console.log("meeting created..", meetingData);
-          } else {
+          } else { 
             let meetingData: any = await meetingObj.createMeeting(meetingTopic, data['user'])
             console.log("meetingToken", meetingData['meetingToken']);
             console.log("[Meeting]: Created", meetingData)
