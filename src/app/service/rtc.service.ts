@@ -10,6 +10,7 @@ export class RtcService {
   connected = false;
   waitForConnectionTrigger = new Subject();
   gotSocketIDTrigger;
+  firstTimeConnect = false;
 
   constructor() {
   }
@@ -45,19 +46,21 @@ export class RtcService {
       console.log("RTC Socket Reconnect FAILED !!!!!");
     });
 
-    return new Promise((resolve, reject) => {
-      this.socket.on("connect", () => {
-        console.log("RTC Socket Connected");
-        this.connected = true;
-        this.waitForConnectionTrigger.next("connected");
-        resolve({ status: true, message: 'connected' })
-      });
+    this.socket.on("connect", () => {
+      console.log("RTC Socket Connected");
+      this.connected = true;
 
-      this.socket.on("error", (data) => {
-        reject({ status: false, message: data })
-        console.log("RTC Socket error connection .... ", data);
-      });
-    })
+      if(this.firstTimeConnect) {
+        this.waitForConnectionTrigger.next("reconnected");
+      } else {
+        this.firstTimeConnect = true
+        this.waitForConnectionTrigger.next("connected");
+      }
+    });
+
+    this.socket.on("error", (data) => {
+      console.log("RTC Socket error connection .... ", data);
+    });
 
   }
 
@@ -116,6 +119,12 @@ export class RtcService {
   waitForConnection() {
     return Observable.create((observer) => {
       this.waitForConnectionTrigger = observer;
+
+      if(this.connected) {
+        observer.next("connected")
+      } else {
+        observer.next("disconnected")
+      }
     });
   }
 

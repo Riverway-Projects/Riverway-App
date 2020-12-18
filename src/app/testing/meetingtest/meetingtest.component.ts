@@ -7,9 +7,9 @@ import { RtcService } from '../../service/rtc.service';
 import { ActivatedRoute } from '@angular/router';
 import { LocalmediaService } from '../../service/localmedia.service';
 import { Participant } from '../../controller/participant';
-import {TestSetup} from '../testsetup';
-import {PeertoPeerManager} from '../../controller/peertopeermanager';
-import {MockPeer} from '../../controller/mockpeer'
+import { TestSetup } from '../testsetup';
+import { PeertoPeerManager } from '../../controller/peertopeermanager';
+import { MockPeer } from '../../controller/mockpeer'
 
 @Component({
   selector: 'app-meetingtest',
@@ -59,7 +59,6 @@ export class MeetingtestComponent implements OnInit {
     });
 
     this.rtc.waitForConnection().subscribe((data) => {
-
       if (data === 'connected') {
         this.appContext.rtcServerConnected = true;
         console.log("Rtc Connected ..");
@@ -77,21 +76,28 @@ export class MeetingtestComponent implements OnInit {
     let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
-    let meetingObj =  await test.startMeetingSetup();
 
-    console.log("started meeting",meetingObj);
-    meetingObj.getOtum().subscribe((otum)=> {
-      console.log("received otum in meetintest..",otum);
-       this.otum = `${location.href}?otum=${otum}`;
-    });
-    meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-      participant.onTrack().subscribe((rstream) => {
-        this.showVideo(participant.getUUID(), rstream);
+    if (this.appContext.currentUser) {
+      let userUUID = this.appContext.currentUser.userUUID
+      this.selfUserUUID = userUUID
+
+      let meetingObj = await test.startMeetingSetup();
+
+      console.log("started meeting", meetingObj);
+      meetingObj.getOtum().subscribe((otum) => {
+        console.log("received otum in meetintest..", otum);
+        this.otum = `${location.href}?otum=${otum}`;
       });
-    });
-    meetingObj.stateChange.subscribe((data)=> {
-      console.log("Stage Change Triggered ..",data);
-    })
+      meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        participant.onTrack().subscribe((rstream) => {
+          console.log("+++= sttte", rstream)
+          this.showVideo(participant.getUUID(), rstream);
+        });
+      });
+      meetingObj.stateChange.subscribe((data) => {
+        console.log("Stage Change Triggered ..", data);
+      })
+    }
   }
 
   async joinMeeting(otum) {
@@ -100,69 +106,18 @@ export class MeetingtestComponent implements OnInit {
     let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
-    let meetingObj =  await test.joinMeetingSetup(otum);
-    meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-      participant.onTrack().subscribe((rstream) => {
-        this.showVideo(participant.getUUID(), rstream);
-      });
-    });
-  }
-
-  async startMeeting_candeletethis() {
-    let meetingObj = new Meeting(this.inject);
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
-    this.user1VideoEl.nativeElement.muted = true;
-    this.user1VideoEl.nativeElement.srcObject = stream;
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
       this.selfUserUUID = userUUID
 
-      let meetingData: any = await meetingObj.createMeeting('mymeeting', this.appContext.currentUser)
-
-      this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
-        console.log("meetingToken", meetingData['meetingToken']);
-        let isInitiated: any = await meetingObj.initMeeting();
-        console.log("[Meeting]: Created", meetingData)
-        this.otum = `${location.href}?otum=${meetingData.otum}`
-
-        if (isInitiated) {
-          meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-            participant.onTrack().subscribe((rstream) => {
-              this.showVideo(participant.getUUID(), rstream);
-            });
-          });
-        }
-      })
-    }
-  }
-
-  async joinMeeting_candeletethis(otum) {
-    let meetingObj = new Meeting(this.inject);
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo')
-    this.user1VideoEl.nativeElement.muted = true;
-    this.user1VideoEl.nativeElement.srcObject = stream;
-    this.showJoin = true;
-    console.log("current user...",this.appContext.currentUser);
-    if (this.appContext.currentUser) {
-      let userUUID = this.appContext.currentUser.userUUID
-      this.selfUserUUID = userUUID
-      this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
-
-        let user = checkdata['user'];
-        let cmeeting = checkdata['ongoing'];
-
-        this.rtc.verifyMeetingToken(checkdata['meetingToken'], async cb => {
-          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata.meetingToken, user, cmeeting)
-          if (isJoinedMeeting) {
-            meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-              participant.onTrack().subscribe((rstream) => {
-                this.showVideo(participant.getUUID(), rstream);
-              });
-            });
-          }
+      let meetingObj = await test.joinMeetingSetup(otum);
+      meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        participant.onTrack().subscribe((rstream) => {
+          console.log("+++= sttte", rstream)
+          this.showVideo(participant.getUUID(), rstream);
         });
-      })
+      });
     }
   }
 
@@ -175,17 +130,13 @@ export class MeetingtestComponent implements OnInit {
       parentEl.className = 'video-el';
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
-      remoteVideo.muted = true
-      let div = document.createElement('div');
-      div.innerHTML = userUUID;
-      remoteVideo.srcObject = remoteStream;
-      remoteVideo.play()
       console.log("+++ element", remoteVideo, remoteStream)
+      remoteVideo.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
       parentEl.appendChild(remoteVideo);
       document.querySelector("#videos").appendChild(parentEl);
       this.videoElements[userUUID] = remoteVideo;
     } else {
-      this.videoElements[userUUID] = remoteStream;
+      this.videoElements[userUUID].srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;;
     }
     console.log("after video added ", this.videoElements);
   }
