@@ -79,6 +79,7 @@ import { CreateeventComponent } from "./create-event/createevent.component";
 
 import { MeetingPage } from "./meeting/meeting.page";
 import { InviteComponent } from './invite/invite.component';
+import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
 import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
@@ -113,6 +114,7 @@ class MyErrorHandler implements ErrorHandler {
 
     MeetingPage,
     InviteComponent,
+    JoinMeetingComponent,
     MeetingtestComponent,
     MeetingDialogComponent,
     MeetingControlsComponent,
