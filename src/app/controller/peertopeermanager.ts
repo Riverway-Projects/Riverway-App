@@ -16,14 +16,12 @@ appContext:any;
     super();
     this.appContext = inject.get(ContextService);
   }
-
-  connect(addPeerData,meetingUUID?) {
+ 
+  connect(addPeerData, meetingUUID?) {
     this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
     this.peers[addPeerData.joinee].addTracks(this.appContext.localStream);
     this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
-
   }
-
 
   trackObservable(userId) {
     return this.peers[userId].trackObservable;
@@ -32,11 +30,13 @@ appContext:any;
   connectObservable(userId)  {
     return this.peers[userId].connectObservable;
   }
+
   disconnectObservable(userId) {
-   return this.peers[userId].disconnectedObservable;
+    return this.peers[userId].disconnectedObservable;
   }
+
   retryObservable(userId) {
-      return this.peers[userId].retryObservable;
+    return this.peers[userId].retryObservable;
   }
 
   reset(userId) {

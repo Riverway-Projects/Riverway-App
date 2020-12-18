@@ -38,7 +38,7 @@ export class SelfUser extends Participant {
 
 
   onTrack() {
-  return of(this.appContext.localStream)
+    return of(this.appContext.localStream)
   }
 
 

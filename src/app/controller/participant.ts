@@ -31,7 +31,7 @@ export class Participant {
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
     this.media = inject.get(LocalmediaService);
-    this.trackObservable = new BehaviorSubject(null);
+    this.trackObservable = new Subject();
     this.newUserObs = new BehaviorSubject(null);
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
@@ -61,21 +61,24 @@ export class Participant {
   }
 
   onTrack() {
-    this.peermanager.onTrack(this.userUUID).subscribe(async (streams: any) => {
-      //  let stream = await this.media.getMedia();
-      console.log("Track Received in participant ....", streams, this.participant);
-      this.trackObservable.next(streams); // remit to component or all subscribes.
-    })
-    return this.trackObservable;
+    console.log("Track Received in participant .... manager", this.peermanager);
+    //   this.peermanager.onTrack(this.userUUID).subscribe(async (streams: any) => {
+    //   //  let stream = await this.media.getMedia();
+    //   console.log("Track Received in participant ....", streams, this.participant);
+    //   this.trackObservable.next(streams); // remit to component or all subscribes.
+    // })
+    // return this.trackObservable;
+    return this.peermanager.trackObservable(this.userUUID)
   }
 
   onConnect(meetingData) {
-    this.peermanager.onConnect(this.userUUID).subscribe(async (data: any) => {
-      //  let stream = await this.media.getMedia();
-      console.log("connected participant ....", data, this.participant);
-      this.connectObservable.next(data); // remit to component or all subscribes.
-    })
-    return this.connectObservable;
+    // this.peermanager.onConnect(this.userUUID).subscribe(async (data: any) => {
+    //   //  let stream = await this.media.getMedia();
+    //   console.log("connected participant ....", data, this.participant);
+    //   this.connectObservable.next(data); // remit to component or all subscribes.
+    // })
+    // return this.connectObservable;
+    return this.peermanager.connectObservable(this.userUUID)
   }
 
   mute() {
@@ -88,22 +91,25 @@ export class Participant {
   }
 
   onDisConnect() {
-    this.peermanager.onDisConnect(this.userUUID).subscribe(async (data: any) => {
-      //  let stream = await this.media.getMedia();
-      console.log("Disconnected participant ....", data, this.participant);
-      this.disconnectObservable.next(data); // remit to component or all subscribes.
-    })
-    return this.disconnectObservable;
+    // this.peermanager.onDisConnect(this.userUUID).subscribe(async (data: any) => {
+    //   //  let stream = await this.media.getMedia();
+    //   console.log("Disconnected participant ....", data, this.participant);
+    //   this.disconnectObservable.next(data); // remit to component or all subscribes.
+    // })
+    // return this.disconnectObservable;
+    return this.peermanager.disconnectObservable(this.userUUID)
   }
 
 
   onRetry() {
-    this.peermanager.onRetry(this.userUUID).subscribe(async (data: any) => {
-      //  let stream = await this.media.getMedia();
-      console.log("Retry Participant ....", data, this.participant);
-      this.retryObservable.next(data); // remit to component or all subscribes.
-    })
-    return this.retryObservable;
+    // this.peermanager.onRetry(this.userUUID).subscribe(async (data: any) => {
+    //   //  let stream = await this.media.getMedia();
+    //   console.log("Retry Participant ....", data, this.participant);
+    //   this.retryObservable.next(data); // remit to component or all subscribes.
+    // })
+    // return this.retryObservable;
+    return this.peermanager.retryObservable(this.userUUID)
+
   }
 
   getUUID() {
