@@ -68,7 +68,7 @@ export class Participant {
     //   this.trackObservable.next(streams); // remit to component or all subscribes.
     // })
     // return this.trackObservable;
-    return this.peermanager.trackObservable(this.userUUID)
+    return this.peermanager.onTrack(this.userUUID)
   }
 
   onConnect(meetingData) {

@@ -104,28 +104,42 @@ export class TestSetup {
 
   async joinMeetingSetup(otum) {
     return new Promise<Meeting>(async (res, rej) => {
-      let meetingObj = new Meeting(this.inject);
-      let stream = await this.media.getMedia(true, 'withVideo')
-      //  if (this.appContext.currentUser) {
-      //  let userUUID = this.appContext.currentUser.userUUID
-      //  this.selfUserUUID = userUUID
-      this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
-        let user = checkdata['user'];
-        let userUUID = user['userUUID'];
-        let cmeeting = checkdata['ongoing'];
-        console.log("this user, meeting onging ..", user, cmeeting);
+      this.rtc.waitForConnection().subscribe(async (connectData) => {
+        console.log("+++++ called", connectData)
 
-        //  console.log("verified..")
-        let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting)
-        if (isJoinedMeeting) {
-          res(meetingObj);
-        }
-        else {
-          rej(meetingObj);
+        if (connectData == 'connected' || connectData == 'reconnected') {
+          this.appContext.rtcServerConnected = true;
+        } else {
+          this.appContext.rtcServerConnected = false;
         }
 
+        if (connectData == 'reconnected' || connectData == 'disconnected') {
+          return;
+        }
+        
+        let meetingObj = new Meeting(this.inject);
+        let stream = await this.media.getMedia(true, 'withVideo')
+        //  if (this.appContext.currentUser) {
+        //  let userUUID = this.appContext.currentUser.userUUID
+        //  this.selfUserUUID = userUUID
+        this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
+          let user = checkdata['user'];
+          let userUUID = user['userUUID'];
+          let cmeeting = checkdata['ongoing'];
+          console.log("this user, meeting onging ..", user, cmeeting);
+
+          //  console.log("verified..")
+          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting)
+          if (isJoinedMeeting) {
+            res(meetingObj);
+          }
+          else {
+            rej(meetingObj);
+          }
+
+        });
+        //  }
       });
-      //  }
     });
 
   }
