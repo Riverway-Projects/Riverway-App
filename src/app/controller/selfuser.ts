@@ -9,17 +9,8 @@ import { Peermanager } from './peermanager';
 
 
 export class SelfUser extends Participant {
-  localStream: any;
-  localVideo: any;
-  drawingStream: null; //self user only
-  shareScreenStream: null;
-  screenSharePeers: any[]; // List of connections to other peers. mapped to userUUID of other.
-  drawingBoardPeers: any[];
-  awaitConfirmation: boolean;
   isHost;
   videoActive: boolean;
-  audioMute = false;
-  videoMute = false;
   gotStream = new Subject();
   rtcService: any;
 
@@ -27,12 +18,22 @@ export class SelfUser extends Participant {
     super(selfUser, inject);
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
-    //  this.rtcService = inject.get(RtcService);
-    //  this.peermanager = inject.get(PeermanagerService);
     this.logger = inject.get(LoggerService);
   }
 
   onTrack() {
     return of(this.appContext.localStream)
+  }
+
+  toggleAV(type) {
+    if (type == 'video') {
+      this.participant.videoActive = !this.participant.videoActive
+      this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.videoActive
+      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'video', data: { state: this.participant.videoActive } }, function () { })
+    } else {
+      this.participant.micActive = !this.participant.micActive
+      this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.micActive
+      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'audio', data: { state: this.participant.micActive } }, function () { })
+    }
   }
 }
