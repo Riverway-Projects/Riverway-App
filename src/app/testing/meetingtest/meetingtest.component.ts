@@ -33,6 +33,7 @@ export class MeetingtestComponent implements OnInit {
   otum = ''
   showJoin = false;
   selfUserUUID = ''
+  meetingObj: any;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -79,22 +80,33 @@ export class MeetingtestComponent implements OnInit {
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
-      this.selfUserUUID = userUUID
+      this.selfUserUUID = userUUID.replace(":", "");
 
-      let meetingObj = await test.startMeetingSetup();
+      this.meetingObj = await test.startMeetingSetup();
 
-      console.log("started meeting", meetingObj);
-      meetingObj.getOtum().subscribe((otum) => {
+      console.log("started meeting", this.meetingObj);
+      this.meetingObj.getOtum().subscribe((otum) => {
         console.log("received otum in meetintest..", otum);
         this.otum = `${location.href}?otum=${otum}`;
       });
-      meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         participant.onTrack().subscribe((rstream) => {
           console.log("+++= sttte", rstream)
-          this.showVideo(participant.getUUID(), rstream);
+          this.showVideo(participant, rstream);
         });
+        participant.userStateChangeObsListener().subscribe((data: any) => {
+          console.log("++ got in test", data)
+
+          if(data.changes && data.changes.type == 'AVToggle') {
+            if(data.changes.sub_type == 'audio') {
+              document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.changes.data.state ? 'Audio Active': 'Audio inActive'
+            } else {
+              document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.changes.data.state ? 'Video Active': 'Video inActive'
+            }
+          }
+        })
       });
-      meetingObj.stateChange.subscribe((data) => {
+      this.meetingObj.stateChange.subscribe((data) => {
         console.log("Stage Change Triggered ..", data);
       })
     }
@@ -109,23 +121,47 @@ export class MeetingtestComponent implements OnInit {
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
-      this.selfUserUUID = userUUID
+      this.selfUserUUID = userUUID.replace(":", "");
 
-      let meetingObj = await test.joinMeetingSetup(otum);
-      meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+      this.meetingObj = await test.joinMeetingSetup(otum);
+      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         participant.onTrack().subscribe((rstream) => {
           console.log("+++= sttte", rstream)
-          this.showVideo(participant.getUUID(), rstream);
+          this.showVideo(participant, rstream);
         });
+
+        participant.userStateChangeObsListener().subscribe((data: any) => {
+          console.log("++ got in test", data)
+
+          if(data.changes && data.changes.type == 'AVToggle') {
+            if(data.changes.sub_type == 'audio') {
+              document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.changes.data.state ? 'Audio Active': 'Audio inActive'
+            } else {
+              document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.changes.data.state ? 'Video Active': 'Video inActive'
+            }
+          }
+        })
       });
     }
   }
 
-  showVideo(userUUID, remoteStream) {
-    console.log("showing video..", userUUID, remoteStream, this.videoElements);
+  showVideo(participant, remoteStream) {
+    let userUUID = participant.getUUID();
+
+    console.log("showing video..", participant, remoteStream, this.videoElements);
     if (this.videoElements[userUUID] == undefined) {
       let remoteVideo = document.createElement('video');
       let parentEl = document.createElement('div');
+      parentEl.id = "user-" + userUUID.replace(":", "");
+
+      let spanVideo = document.createElement('span');
+      spanVideo.id = 'video-state'
+      let spanAudio = document.createElement('span');
+      spanAudio.id = 'audio-state'
+
+      spanAudio.innerText = participant.participant.micActive ? 'Audio Active': 'Audio Inactive'
+      spanVideo.innerText = participant.participant.videoActive ? 'Video Active': 'Video Inactive'
+
       parentEl.innerText = userUUID
       parentEl.className = 'video-el';
       remoteVideo.autoplay = true;
@@ -133,12 +169,18 @@ export class MeetingtestComponent implements OnInit {
       console.log("+++ element", remoteVideo, remoteStream)
       remoteVideo.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
       parentEl.appendChild(remoteVideo);
+      parentEl.appendChild(spanAudio);
+      parentEl.appendChild(spanVideo);
       document.querySelector("#videos").appendChild(parentEl);
       this.videoElements[userUUID] = remoteVideo;
     } else {
       this.videoElements[userUUID].srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;;
     }
     console.log("after video added ", this.videoElements);
+  }
+
+  toggleAV(type) {
+    this.meetingObj.selfUser.toggleAV(type)
   }
 
 }

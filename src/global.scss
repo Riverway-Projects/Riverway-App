@@ -1096,6 +1096,12 @@ button.custom-button-tiny {
   z-index: 1050;
 }
 
+#audio-state, #video-state {
+  display: block;
+  background: #eee;
+  color: black;
+}
+
 @media screen and (max-width: 800px) {
   .screenshare-modal .ui-modal {
     width: 100vw !important;

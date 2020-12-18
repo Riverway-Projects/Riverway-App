@@ -66,9 +66,7 @@ export class Meeting {
   otumObs = new Subject();
   stateChange = new Subject();
 
-
   constructor(private inject: Injector) {
-
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
@@ -185,8 +183,6 @@ export class Meeting {
     })
   }
 
-
-
   approveRequest(userUUID, status) {
     let confirm = {
       userUUID: userUUID,
@@ -232,14 +228,11 @@ export class Meeting {
     })
   }
 
-
-
   onConnect(meetingData) {
     let userObj = this.appContext.allUsersObj[meetingData.to];
     this.meeting.participants[meetingData.to].onConnect(meetingData).subscribe((event: any) => {
       this.rtc.sendOnCall({ meetingUUID: this.meeting.meetingUUID });
       if (userObj && !userObj.connectionActive) {
-
       }
     })
     return this.meeting.participants[meetingData.to].connectObservable;
@@ -311,6 +304,7 @@ export class Meeting {
       console.log("approval status received ... ", data);
     }));
   }
+
   meetingNotAvailableListner() { }
   hostNotAvailableListner() { }
   newMeetingMessageListner() { }
@@ -327,27 +321,8 @@ export class Meeting {
     return { meeting: this.meeting, participants: pdata };
   }
 
-  mute(type, userUUID) {
-    this.rtc.mutedAV({ type: type, who: userUUID, status: false, meetingUUID: this.meeting.meetingUUID, host: true, isSelf: false });
-    this.meeting.muted = false
-    console.log("muted::" + userUUID);
-  }
-
-  unmute(type, userUUID) {
-    //this.rtc.mutedAV({ type: type, who: this.selfUser.getUUID(), status:false, meetingUUID: this.meeting.meetingUUID, host: false, isSelf: true });
-    console.log("unmuted::" + userUUID);
-  }
-
   getParticipant(user) {
     return this.meeting.participants[user];
-  }
-
-  mutedAVListner() {
-    this.rtc.mutedAVListner().subscribe((data) => {
-      console.log("REcevied muted Listener .. ", data);
-      let p = this.meeting.participants[data['who']]
-      p.mute();
-    });
   }
 
 }
