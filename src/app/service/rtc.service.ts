@@ -28,6 +28,7 @@ export class RtcService {
     this.socket.iceCandidateObservers = {};
     this.socket.sdpObservers = {};
     this.socket.addMeetingPeerObservers = {};
+    this.socket.userStateChangeObs = {};
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg);
@@ -103,6 +104,22 @@ export class RtcService {
       meetingToken
     }, cb);
   };
+
+  userStateChangeObsListener(userUUID) {
+    return Observable.create((observer) => {
+      this.socket.userStateChangeObs[userUUID] = observer;
+      console.log("[RTC_SERVICE] userStateChangeObsListener listener added ", userUUID)
+      this.socket.on("userStateChange", (data) => {
+        if (userUUID === data.userUUID && this.socket.userStateChangeObs[data.userUUID]) {
+          this.socket.userStateChangeObs[data.userUUID].next(data);
+        }
+      });
+    });
+  }
+
+  userStateChange(data, cb) {
+    this.socket.emit("userStateChange", data, cb);
+  }
 
   startTheMeeting = (meetingUUID, cb) => {
     this.socket.emit("startTheMeeting", {
