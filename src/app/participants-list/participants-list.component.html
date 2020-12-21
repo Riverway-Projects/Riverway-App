@@ -1,7 +1,7 @@
 <!-- <div class="participants-window" [hidden]="!showParticipantsWindow">
   <div class="participants-title text-center" style="background-color: #e42e2e;">
     <p-selectButton class="participants-switch" [options]="participantsType" [(ngModel)]="selectedParticipantType"
-      *ngIf="currentUser.isHost">
+      *ngIf="selfUserData.isHost">
     </p-selectButton>
     <span class="text-center">
       Participants
@@ -16,12 +16,12 @@
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
               <span class="participant-name"> {{participant.value.userName}}</span>
-              <span *ngIf="participant.value.userUUID == currentUser.userUUID"> (Me)</span>
+              <span *ngIf="participant.value.userUUID == selfUserData.userUUID"> (Me)</span>
               <span *ngIf="participant.value.isHost"> (Host)</span>
             </span>
           </div>
           <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
-            <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != currentUser.userUUID"
+            <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
               (click)="privateChat(participant.value.userUUID)"></i>
             <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i>
@@ -34,7 +34,7 @@
               [ngClass]="{'d-none': participant.value.videoActive}">/</i>
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
               [ngClass]="{'margin-left-10': !participant.value.videoActive}"
-              *ngIf="currentUser.isHost && currentUser.userUUID != participant.value.userUUID"></i>
+              *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
           </div>
         </div>
         <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
@@ -55,15 +55,15 @@
         </ng-template>
       </div>
       <div class="participant-host-crtl">
-        <button class="btn btn-primary" #muteAll (click)="hostMuteAll()" *ngIf="currentUser.isHost">Mute
+        <button class="btn btn-primary" #muteAll (click)="hostMuteAll()" *ngIf="selfUserData.isHost">Mute
           All</button>
         <button class="btn btn-success d-none" #unMuteAll (click)="hostUnMuteAll()"
-          *ngIf="currentUser.isHost">Unmute
+          *ngIf="selfUserData.isHost">Unmute
           All</button>
         <button class="btn btn-primary pull-right" (click)="showInvite = true">Invite</button>
       </div>
     </div>
-    <div *ngIf="currentUser.isHost && selectedParticipantType=='Inactive'">
+    <div *ngIf="selfUserData.isHost && selectedParticipantType=='Inactive'">
       <div *ngFor="let participant of meetingHandler.appContext.allUsersObj | keyvalue">
         <div class="participant-data ui-g"
           *ngIf="participant.value.attendedMeetings.includes(meetingHandler.meetingUUID) && !participantObject[participant.value.userUUID]">
@@ -75,7 +75,7 @@
             </span>
           </div>
           <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
-            <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != currentUser.userUUID"
+            <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
               (click)="globalChat(participant.value)" style="font-size: x-large; margin-top: 3px;"></i>
             <div class="save">
               <button nz-button nzType="primary" (click)="ringUser(participant.value)"
