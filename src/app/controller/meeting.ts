@@ -85,6 +85,7 @@ export class Meeting {
   createMeeting(meetingTopic, selfUser) {
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.selfUser.setasHost();
       this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
         if (data.meetingData && data.meetingData['meetingUUID']) {
           this.meeting.meetingUUID = data.meetingData['meetingUUID']

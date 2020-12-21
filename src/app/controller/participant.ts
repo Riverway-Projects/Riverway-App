@@ -54,14 +54,7 @@ export class Participant {
     return this.peermanager.connectObservable(this.userUUID)
   }
 
-  mute() {
-    this.participant['mute'] = true;
-    // this.audioMuteObs.next(this.participant);
-  }
-  unmute() {
-    this.participant['mute'] = false;
-    // this.audioMuteObs.next(this.participant);
-  }
+  
 
   onDisConnect() {
     return this.peermanager.disconnectObservable(this.userUUID)
@@ -80,24 +73,17 @@ export class Participant {
     return this.participant;
   }
 
-  userStateChangeObsListener() {
+  userStateChangeObsListener():Subject<any> {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
       console.log("userStateChangeObsListener .....", userStateData);
-      this.userStateChangeObs.next(userStateData);
+      this.participant = {...this.participant,...userStateData}
+      this.userStateChangeObs.next(this.participant);
     })
 
     return this.userStateChangeObs;
   }
 
-  toggleAV(type) {
-    if (type == 'video') {
-      this.participant.videoActive = !this.participant.videoActive
-      this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.videoActive
-      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'video', data: { state: this.participant.videoActive } }, function () { })
-    } else {
-      this.participant.micActive = !this.participant.micActive
-      this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.micActive
-      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'audio', data: { state: this.participant.micActive } }, function () { })
-    }
-  }
+
+
+
 }
