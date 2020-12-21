@@ -28,30 +28,25 @@
       *ngIf="Object.keys(participantObject).length">{{Object.keys(participantObject).length}}</span>
     <i class="fa fa-users inline-grid"><span>Participants</span></i>
   </div>
-</div>
+</div> -->
 
 
-
-<mat-menu #copyOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
-  <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
-</mat-menu>
 
 <mat-menu #micOptions="matMenu" yPosition="above">
-  <button mat-menu-item disabled>Choose microphone:</button>
-  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+  <!-- <button mat-menu-item disabled>Choose microphone:</button>
+   <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
     <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of meetingHandler.appContext.userAVDevices.audioinput" mat-menu-item>{{item.label.substr(0, 20)}}</button>
-  </div>
+  </div> -->
 </mat-menu>
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="drawIo()">Draw.io</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
+  <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button>
+  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
 </mat-menu>
 
 <mat-menu #videoOptions="matMenu" yPosition="above">
@@ -60,41 +55,43 @@
   <button mat-menu-item (click)="flipCamera()">
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
 
-    <button mat-menu-item disabled>Choose camera:</button>
-    <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+  <!-- <button mat-menu-item disabled>Choose camera:</button>
+  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
       <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> {{item.label.substr(0, 20)}}</button>
-    </div>
+    </div> -->
 </mat-menu>
 
-<div class="control-panel ui-g">
-  <div class="ui-sm-2 ui-md-2 ui-lg-2 flex" style="min-width: 18%;">
-    <i class="fa fa-microphone align" (click)="meetingHandler.micMute()">
-      <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span>
-      <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span>
-      <span class="slash-mic" [ngClass]="{'d-none': currentUser.micActive}">/</span>
+<div class="control-panel row m-0">
+  <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 19%;">
+    <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
+      <span>Audio</span>
+      <!-- <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span> -->
+      <!-- <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span> -->
+      <!-- <span class="slash-mic" [ngClass]="{'d-none': currentUser.micActive}">/</span> -->
     </i>
-    <i class="fa fa-angle-up" style="padding: 0 5px;" [matMenuTriggerFor]="micOptions"></i>
+    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: -15px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
 
-  <div class="ui-sm-2 ui-md-2 ui-lg-2">
+  <div class="col-sm-2 col-md-2 col-lg-2 d-flex">
     <i class="fa fa-user-plus inline-grid" (click)="showInvite = true"><span>Invite</span></i>
   </div>
-  <div class="ui-sm-3 ui-md-3 ui-lg-3 text-center" style="min-width: 22%;">
+  <div class="col-sm-3 col-md-3 col-lg-3 text-center d-flex" style="min-width: 22%;">
     <i class="fa fa-sign-out inline-grid" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
   </div>
 
-  <div class="ui-sm-2 ui-md-2 ui-lg-2 flex" style="min-width: 22%;">
-    <i class="fa fa-video-camera align" (click)="meetingHandler.videoMute()">
-      <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span>
-      <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span>
-      <span class="slash-video" [ngClass]="{'d-none': currentUser.videoActive}">/</span>
+  <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 18%;">
+    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video')">
+      <span>Video</span>
+      <!-- <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span> -->
+      <!-- <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span> -->
+      <!-- <span class="slash-video" [ngClass]="{'d-none': currentUser.videoActive}">/</span> -->
     </i>
-    <i class="fa fa-angle-up" [matMenuTriggerFor]="videoOptions"></i>
+    <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: -15px;" [matMenuTriggerFor]="videoOptions"></i>
   </div>
 
-  <div class="ui-sm-2 ui-md-2 ui-lg-2" (click)="showParticipantsWindow = true">
-    <span class="badge badge-pill badge-danger"
-      *ngIf="Object.keys(participantObject).length">{{Object.keys(participantObject).length}}</span>
+  <div class="col-sm-2 col-md-2 col-lg-2 d-flex" (click)="showParticipantsWindow = true">
+    <!-- <span class="badge badge-pill badge-danger"
+      *ngIf="Object.keys(participantObject).length">{{Object.keys(participantObject).length}}</span> -->
     <i class="fa fa-users inline-grid"><span>Participants</span></i>
   </div>
-</div> -->
+</div>

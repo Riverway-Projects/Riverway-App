@@ -32,14 +32,25 @@
     </div>
   </p-header>
 
-  <ng-template #participantsContainer>
-  </ng-template>
-  <!-- <ng-template #meetingContainer></ng-template> -->
-  <div *ngIf="meetingName">
-    <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName" [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
+  <div class="sharing-container">
+    <ng-template #participantsContainer></ng-template>
+    <!-- <ng-template #meetingContainer></ng-template> -->
+    <!-- <div *ngIf="meetingData && meetingData['otuOwn'] && meetingData['otuOwn']['userUUID'] && !participantObject.length">
+    <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName"
+      [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
+  </div> -->
+
+    <!-- <div *ngIf="meetingFacade">
+    <app-participants-list [participantObject]="participantObject" [meetingFacade]="meetingFacade" [selfUserData]="selfUserData">
+    </app-participants-list>
+  </div> -->
   </div>
 
-  <div class="share-links showRequests p-3" *ngIf="showRequests">
+  <div class="control-panel">
+    <app-meeting-controls [selfUserData]="selfUserData"></app-meeting-controls>
+  </div>
+
+  <!-- <div class="share-links showRequests p-3" *ngIf="showRequests">
     <div class="content">
       <h1>Join requests</h1>
       <div class="list-of-requests">
@@ -114,12 +125,12 @@
       <mat-card-actions>
         <div class="actions pl-2 d-flex">
           <div class="cancel">
-            <!-- <button mat-button color="error">Reject</button> -->
+            <button mat-button color="error">Reject</button>
           </div>
         </div>
       </mat-card-actions>
     </div>
-  </div>
+  </div> -->
 
   <div class="share-links" *ngIf="showCreateMeetingTopic">
     <div class="content">
@@ -196,7 +207,7 @@
     </div>
   </div>
 
-  <div class="share-links p-3" *ngIf="isConfirmUnmute">
+  <!-- <div class="share-links p-3" *ngIf="isConfirmUnmute">
     <div class="content">
       <div class="invite-text px-3 text-center">
         <h1>Host wants to unmute your {{typeOfUnmute}}</h1>
@@ -212,13 +223,13 @@
         </div>
       </mat-card-actions>
     </div>
-  </div>
+  </div> -->
 </p-dialog>
 
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
-<app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
+<!-- <app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
   <ng-container class="app-modal-header">
     <div class="title elipse" style="width: 50%;">
       {{screenSharedBy.userName}} sharing
@@ -278,10 +289,10 @@
       </div>
 
     </div>
-    <!-- <pinch-zoom style="height: 100%;"> -->
+    <pinch-zoom style="height: 100%;">
     <video #screenShareEl autoplay class="screenshare-video"
       style="width: 100%; height: 100%; transform-origin: 0px 0px;"></video>
-    <!-- </pinch-zoom> -->
+    </pinch-zoom>
   </ng-container>
 
   <ng-container class="app-modal-footer">
@@ -289,7 +300,7 @@
       participantsSpeakings.toString(): 'No one
       speaking.'}}</div>
   </ng-container>
-</app-modal>
+</app-modal> -->
 
 <p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [closable]="true"
   [dismissableMask]="true" [modal]="true">
