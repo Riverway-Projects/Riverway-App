@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { SelfUser } from "../controller/selfuser";
 
 @Component({
   selector: 'app-meeting-controls',
@@ -6,12 +7,23 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./meeting-controls.component.scss'],
 })
 export class MeetingControlsComponent implements OnInit {
-  @Input('selfUserData') selfUserData: any;
+  @Input('selfUserData') selfUserData: SelfUser;
+  @Output() voted = new EventEmitter<boolean>();
   showParticipantsWindow:Boolean = false;
+  currentUser:any;
 
   constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    console.log(this.selfUserData);
+    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]].participant;
+
+    // this.selfUserData.userStateChangeObsListener().subscribe((data) => {
+    //   console.log(data);
+    // });
+  }
+
+  showInvite() {}
 
   flipCamera() {
     // Code here

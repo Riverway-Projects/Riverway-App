@@ -40,13 +40,14 @@
       [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
   </div> -->
 
-    <!-- <div *ngIf="meetingFacade">
-    <app-participants-list [participantObject]="participantObject" [meetingFacade]="meetingFacade" [selfUserData]="selfUserData">
-    </app-participants-list>
-  </div> -->
+    <div class="participants-window" *ngIf="meetingFacade">
+      <!-- <app-participants-list [participantObject]="participantObject" [meetingFacade]="meetingFacade"
+        [selfUserData]="selfUserData">
+      </app-participants-list> -->
+    </div>
   </div>
 
-  <div class="control-panel">
+  <div *ngIf="selfUserData" class="control-panel">
     <app-meeting-controls [selfUserData]="selfUserData"></app-meeting-controls>
   </div>
 
