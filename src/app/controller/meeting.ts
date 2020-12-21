@@ -85,6 +85,7 @@ export class Meeting {
   createMeeting(meetingTopic, selfUser) {
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.selfUser.setasHost();
       this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
         if (data.meetingData && data.meetingData['meetingUUID']) {
           this.meeting.meetingUUID = data.meetingData['meetingUUID']
@@ -112,6 +113,7 @@ export class Meeting {
   startMeeting(meetingData, selfUser) {
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.selfUser.setasHost();
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
       if (meetingData && meetingData['meetingUUID']) {
         this.meeting.meetingUUID = meetingData['meetingUUID']
@@ -121,7 +123,6 @@ export class Meeting {
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log("meeting token verified for..")
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             resolve(this.meeting);
