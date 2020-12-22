@@ -64,10 +64,9 @@
 <div class="control-panel row m-0">
   <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 19%;">
     <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
-      <span>Audio</span>
-      <!-- <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span> -->
-      <!-- <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span> -->
-      <!-- <span class="slash-mic" [ngClass]="{'d-none': currentUser.micActive}">/</span> -->
+      <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span>
+      <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span>
+      <span class="slash-mic" [ngClass]="{'d-none': currentUser.micActive}">/</span>
     </i>
     <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
@@ -81,11 +80,10 @@
   </div>
 
   <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 18%;">
-    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video')">
-      <span>Video</span>
-      <!-- <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span> -->
-      <!-- <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span> -->
-      <!-- <span class="slash-video" [ngClass]="{'d-none': currentUser.videoActive}">/</span> -->
+    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
+      <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span>
+      <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span>
+      <span class="slash-video" [ngClass]="{'d-none': currentUser.videoActive}">/</span>
     </i>
     <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i>
   </div>

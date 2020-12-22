@@ -135,7 +135,7 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream =this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
@@ -187,11 +187,11 @@ export class MeetingDialogComponent implements OnInit {
   async joinMeeting(videoKind: string) {
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
-    this.selfUserData = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
+    this['myData'] = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
 
-    this['myData'] = await this.meetingFacade.getSelfUser();
+    this.selfUserData = await this.meetingFacade.getSelfUser();
 
     this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
       this.meetingData.otum = data['otum'];
@@ -199,7 +199,7 @@ export class MeetingDialogComponent implements OnInit {
 
     if (this.selfUserData && this.myLocalStream['active']) {
 
-      this.createSelfCard(this.selfUserData[this['myData']['userUUID']]);
+      this.createSelfCard(this.selfUserData);
 
       this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
         let participantUI = this.addParticipant(participantProperties);

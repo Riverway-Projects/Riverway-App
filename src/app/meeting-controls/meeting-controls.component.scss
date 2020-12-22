@@ -88,13 +88,18 @@
   transform: rotate(-90deg);
 }
 
+.fa-video-camera > span {
+  min-width: max-content;
+}
+
 @media (min-width: 576px) {
   .sharing-container {
     height: calc(100% - 55px);
   }
   .fa > span.slash-mic {
     font-size: 40px;
-    margin-left: 12px;
+    margin-top: -5px;
+    margin-left: 14px;
   }
   .fa > span.slash-video {
     font-size: 40px;
