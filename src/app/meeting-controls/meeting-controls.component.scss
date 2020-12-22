@@ -63,6 +63,12 @@
   display: grid;
 }
 
+.screen-share-span {
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+}
+
 .fa {
   // display: grid;
   color: white;
@@ -74,6 +80,12 @@
 .fa > span {
   font-size: 12px;
   font-weight: bold;
+}
+
+.fa-sign-out {
+  font-size: 27px;
+  margin-top: 3px;
+  transform: rotate(-90deg);
 }
 
 @media (min-width: 576px) {
