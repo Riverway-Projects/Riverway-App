@@ -59,8 +59,12 @@
   display: inline-grid;
 }
 
-.fa {
+.grid {
   display: grid;
+}
+
+.fa {
+  // display: grid;
   color: white;
   cursor: pointer;
   font-size: x-large;
