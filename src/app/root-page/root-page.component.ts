@@ -296,7 +296,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   otmuJoin() {
-    if (this.otmuInput.trim().length > 0) {
+    if (this.otmuInput.trim().length == 10) {
       this.isConfirmLoading = true;
 
       this.api.meetingCheck(this.otmuInput.trim()).subscribe((data: any) => {
