@@ -20,7 +20,11 @@ export class PeertoPeerManager extends Peermanager {
   connect(addPeerData, meetingUUID?) {
     this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
     this.peers[addPeerData.joinee].addTracks(this.appContext.localStream);
-    this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
+    this.peers[addPeerData.joinee].connect(addPeerData);
+  }
+
+  addAnswer(addPeerData) {
+    this.peers[addPeerData.joinee].addAnswer(addPeerData);
   }
 
   onTrack(userId) {

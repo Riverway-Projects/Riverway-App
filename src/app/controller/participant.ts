@@ -45,6 +45,10 @@ export class Participant {
     this.peermanager.connect(addPeerData, meetingUUID);
   }
 
+  addAnswer(addPeerData) {
+    this.peermanager.addAnswer(addPeerData); 
+  }
+
   onTrack() {
     console.log("Track Received in participant .... manager", this.peermanager);
     return this.peermanager.onTrack(this.userUUID)

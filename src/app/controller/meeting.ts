@@ -60,6 +60,7 @@ export class Meeting {
   joinMeetingObs = new Subject();
   restartMeetingObs = new Subject();
   addMeetingPeerObs = new Subject();
+  newUserJoinedObs = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
@@ -93,7 +94,7 @@ export class Meeting {
           this.meeting.createdby = this.selfUser['userUUID'];
           this.meeting.token = data['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log("meeting token verified ..")
+            console.log("verifying token complete .. now joining..", cb)
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             resolve(data);
@@ -123,6 +124,7 @@ export class Meeting {
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
+            console.log('verifying token complete .. now joining..', cb);
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             resolve(this.meeting);
@@ -168,14 +170,29 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
       console.log("verifying token ..")
       this.rtc.verifyMeetingToken(meetingToken, async cb => {
-        console.log("verifying token complete .. now joining..")
+        console.log("verifying token complete .. now joining..", cb)
+
         this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe((joinedData: any) => {
           if (joinedData.status == 'success') {
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             res(this.meeting.participants)
             console.log("joined meeting", selfUser, meetingData);
-            this.rtc.joinToMeeting(meetingData['meetingUUID']);
+            this.apiService.getAllUsersForMeeting(meetingData['meetingUUID']).subscribe((meetingDetails: any) => {
+              if (meetingDetails.status === 'success') {
+                console.log("++++ meeting deatils", meetingDetails)
+                let usersList = meetingDetails.usersdata;
+                usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
+                  console.log("++++ user deatils", userObj)
+                  var userUUID = userObj.userUUID
+                  meetingData.joinee = userUUID;
+                  meetingData.makeSuperior = true;
+                  let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+                  console.log("add participant.", p)
+                  this.meetingPeerObs.next(p);
+                })
+              }
+            })
           } else {
             rej("Couldn't join meeting.")
           }
@@ -287,7 +304,13 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
+
       console.log("Added meeting peer listener.....", meetingData);
+      if (this.meeting.participants[meetingData.joinee] && meetingData.sdp && meetingData.sdp.type == 'answer') {
+        this.meeting.participants[meetingData.joinee].addAnswer(meetingData)
+        return;
+      }
+
       let p = await this.addParticipant(meetingData, this.localStream);
       console.log("particcipants ==", p, this.meeting.participants);
       this.stateChange.next(this.getJSON());
@@ -309,6 +332,14 @@ export class Meeting {
   meetingNotAvailableListner() { }
   hostNotAvailableListner() { }
   newMeetingMessageListner() { }
+
+  newUserJoinedListener() {
+    this.rtc.userAdded().subscribe(async (userData) => {
+      console.log("userAdded.. ", userData);
+      this.newUserJoinedObs.next(userData);
+    })
+    return this.newUserJoinedObs;
+  }
 
   getJSON() {
     let pdata = [];

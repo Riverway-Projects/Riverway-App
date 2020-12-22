@@ -147,7 +147,7 @@ export class RtcService {
 
   userAdded = () => {
     return Observable.create(observer => {
-      this.socket.on("UserAdded", message => {
+      this.socket.on("userAdded", message => {
         observer.next(message);
       });
     });
@@ -229,11 +229,8 @@ export class RtcService {
     });
   }
 
-  sendMeetingSDP(userUUID, localDescription, type = 'media', peerConnectionShouldNegotiate = false) {
-    this.socket.emit("sendMeetingSDP", {
-      userUUID: userUUID,
-      session_description: localDescription,
-    });
+  sendMeetingSDP(data) {
+    this.socket.emit("sendMeetingSDP", data);
   }
 
   leaveMeeting(data) {
