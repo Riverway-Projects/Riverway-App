@@ -10,6 +10,7 @@ import { Participant } from '../../controller/participant';
 import { TestSetup } from '../testsetup';
 import { PeertoPeerManager } from '../../controller/peertopeermanager';
 import { MockPeer } from '../../controller/mockpeer'
+import _ from 'lodash'
 
 @Component({
   selector: 'app-meetingtest',
@@ -89,7 +90,13 @@ export class MeetingtestComponent implements OnInit {
         console.log("received otum in meetintest..", otum);
         this.otum = `${location.href}?otum=${otum}`;
       });
+
+      this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
+        console.log("++ got new user", userData)
+      });
+
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        console.log("++++ add meeting peer", participant)
         participant.onTrack().subscribe((rstream) => {
           console.log("+++= sttte", rstream)
           this.showVideo(participant, rstream);
@@ -106,6 +113,7 @@ export class MeetingtestComponent implements OnInit {
           }
         })
       });
+
       this.meetingObj.stateChange.subscribe((data) => {
         console.log("Stage Change Triggered ..", data);
       })
@@ -124,7 +132,14 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.joinMeetingSetup(otum);
+
+      this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
+        console.log("++ got new user", userData)
+      });
+
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+
+        console.log("++++ add meeting peer", participant)
         participant.onTrack().subscribe((rstream) => {
           console.log("+++= sttte", rstream)
           this.showVideo(participant, rstream);
