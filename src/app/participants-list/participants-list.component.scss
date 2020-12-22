@@ -1,0 +1,53 @@
+
+
+/* .icon-enabled {
+    color: green !important;
+}
+
+.icon-status {
+    color: red !important;
+} */
+
+.participants-switch {
+    float: left;
+    margin-top: -4px;
+}
+
+.participant-list-mic-slash, .participant-list-video-slash {
+    color: red;
+    cursor: pointer;
+    margin-top: -2px;
+    font-weight: bold;
+    font-size: x-large;
+    margin-left: -20px;
+    user-select: none;
+}
+
+.volume-leveling {
+    margin-top: 0px;
+    height: 30px !important;
+    padding: 0px !important;
+}
+
+.volume-close-icon {
+    float: right;
+    font-size: large;
+    margin-top: -10px;
+    margin-left: -13px;
+    position: absolute;
+    color: inherit !important;
+}
+
+.participants-title {
+    height: 40px;
+    padding: 10px;
+    color: white;
+    font-weight: bold;
+    border-radius: 10px 10px 0px 0px;
+}
+
+.participant-body {
+    width: 100%;
+    height: calc(100% - 85px);
+    overflow-y: auto;
+}

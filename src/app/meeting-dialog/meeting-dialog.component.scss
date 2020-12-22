@@ -1,4 +1,3 @@
-
 .share-links {
   height: 100%;
   width: 100%;
@@ -105,6 +104,25 @@
   }
 }
 
+.sharing-container {
+  width: 100%;
+  display: flex;
+  flex-flow: wrap;
+  // align-items: center;
+  overflow: hidden auto;
+  height: calc(100% - 55px);
+}
+
+.control-panel {
+  bottom: 0;
+  width: 100%;
+  height: 55px;
+  user-select: none;
+  position: absolute;
+  text-align: center;
+  background-color: #535353;
+}
+
 .dialog-header {
   .dialog-controls {
     div {
@@ -177,7 +195,6 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-
 }
 
 .grid-two-col {

@@ -54,14 +54,6 @@ export class Participant {
     return this.peermanager.connectObservable(this.userUUID)
   }
 
-  mute() {
-    this.participant['mute'] = true;
-    // this.audioMuteObs.next(this.participant);
-  }
-  unmute() {
-    this.participant['mute'] = false;
-    // this.audioMuteObs.next(this.participant);
-  }
 
   onDisConnect() {
     return this.peermanager.disconnectObservable(this.userUUID)
@@ -83,6 +75,8 @@ export class Participant {
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
       console.log("userStateChangeObsListener .....", userStateData);
+      this.participant = {...this.participant,...userStateData['changes']};
+      console.log("participant state update after changes..",this.participant);
       this.userStateChangeObs.next(userStateData);
     })
 

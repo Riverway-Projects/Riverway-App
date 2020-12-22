@@ -10,6 +10,7 @@ import { RtcService } from "../service/rtc.service";
 
 import { Meeting } from '../controller/meeting';
 import { Participant } from '../controller/participant';
+import { PeertoPeerManager } from '../controller/peertopeermanager';
 
 import { LocalmediaService } from '../service/localmedia.service';
 import { BehaviorSubject } from 'rxjs';
@@ -126,13 +127,15 @@ export class MeetingDialogComponent implements OnInit {
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.appContext.peermanager = new PeertoPeerManager(this.inject);
+  }
 
   async startMeeting(videoKind: string) {
 
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+    this.myLocalStream =this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
