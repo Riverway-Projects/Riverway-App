@@ -135,7 +135,7 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+    this.myLocalStream =this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
 
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();

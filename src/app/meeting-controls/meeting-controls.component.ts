@@ -18,9 +18,9 @@ export class MeetingControlsComponent implements OnInit {
     console.log(this.selfUserData);
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]].participant;
 
-    // this.selfUserData.userStateChangeObsListener().subscribe((data) => {
-    //   console.log(data);
-    // });
+    this.selfUserData.userStateChangeObsListener().subscribe((data) => {
+      console.log(data);
+    });
   }
 
   showInvite() {}
