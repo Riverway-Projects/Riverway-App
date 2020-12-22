@@ -8,14 +8,16 @@ import { SelfUser } from "../controller/selfuser";
 })
 export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
+  @Input('meetingFacade') meetingFacade: SelfUser;
   @Output() voted = new EventEmitter<boolean>();
+
   showParticipantsWindow:Boolean = false;
   currentUser:any;
+  Object = Object;
 
   constructor() { }
 
   ngOnInit() {
-    console.log(this.selfUserData);
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {

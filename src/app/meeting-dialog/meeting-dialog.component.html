@@ -48,7 +48,7 @@
   </div>
 
   <div *ngIf="selfUserData" class="control-panel">
-    <app-meeting-controls [selfUserData]="selfUserData"></app-meeting-controls>
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"></app-meeting-controls>
   </div>
 
   <!-- <div class="share-links showRequests p-3" *ngIf="showRequests">
