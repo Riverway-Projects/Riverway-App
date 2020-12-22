@@ -46,4 +46,14 @@ export class SelfUser extends Participant {
   userStateChangeObsListener() {
     return super.userStateChangeObsListener();
   }
+
+  sendApproveRequest() {
+
+  }
+
+  approvalStatusListener() {
+    this.rtc.approvalStatusListener().subscribe((data) => {
+      console.log("approval status received ... ", data);
+    });
+  }
 }

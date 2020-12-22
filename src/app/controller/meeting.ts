@@ -277,20 +277,7 @@ export class Meeting {
   }
 
 
-  joinReqListener() {
-    this.subscribers.push(this.rtc.joinReqListener().subscribe((data) => {
-      console.log("Join REq Listener ...", data);
-      if (data['requestQueue'].length == 0) {
-        return;
-        //  this.joinReqObservable.next([]);
-      }
-      let user = data['requestQueue'][0].split("_#_")[0];
-      console.log("...........user ..", user);
-      this.joinReqObservable.next(user);
-    }))
 
-    return this.joinReqObservable;
-  }
 
   meetingJoiningStatus() {
     this.subscribers.push(this.rtc.meetingJoiningStatusListener().subscribe((data) => {
@@ -355,6 +342,10 @@ export class Meeting {
 
   getParticipant(user) {
     return this.meeting.participants[user];
+  }
+
+  getParticipants() {
+    return this.meeting.participants;
   }
 
 }
