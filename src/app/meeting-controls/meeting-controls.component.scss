@@ -63,6 +63,15 @@
   display: grid;
 }
 
+.badge-pill {
+  margin-left: 20px;
+  position: absolute;
+}
+
+.badge-danger {
+  background-color: red;
+}
+
 .screen-share-span {
   color: white;
   font-size: 11px;
@@ -103,6 +112,7 @@
   }
   .fa > span.slash-video {
     font-size: 40px;
+    margin-top: -2px;
   }
 }
 
