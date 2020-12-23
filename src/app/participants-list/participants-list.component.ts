@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ContextService } from "../service/context.service";
 
 @Component({
   selector: 'app-participants-list',
@@ -10,7 +11,7 @@ export class ParticipantsListComponent implements OnInit {
   @Input('meetingFacade') meetingFacade: any;
 
   participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
-  showParticipantsWindow: Boolean = true;
+  showParticipantsWindow: Boolean = false;
   selectedParticipantType = "Active";
 
   showRenameBox;
@@ -19,27 +20,35 @@ export class ParticipantsListComponent implements OnInit {
   currentUser: any;
   Object = Object;
 
-  constructor() { }
+  constructor(public appContext: ContextService) { }
 
   ngOnInit() {
     this.meetingFacade.stateChange.subscribe((data) => {
       console.log("Stage Change Triggered ..", data);
     })
+
+    this.appContext.showParticipantWindow.subscribe((data: any) => {
+      if (data) {
+        if (data == this.meetingFacade['meetingData']['meetingUUID']) {
+          this.showParticipantsWindow = true;
+        }
+      }
+    })
   }
 
-  privateChat(uuid: string) {}
-  
-  makeParticipantHost(uuid: string) {}
+  privateChat(uuid: string) { }
 
-  hostMute(type, uuid) {}
-  
-  hostMuteAll() {}
+  makeParticipantHost(uuid: string) { }
 
-  hostUnMuteAll() {}
+  hostMute(type, uuid) { }
 
-  setVolume() {}
+  hostMuteAll() { }
 
-  globalChat() {}
+  hostUnMuteAll() { }
 
-  ringUser(){}
+  setVolume() { }
+
+  globalChat() { }
+
+  ringUser() { }
 }

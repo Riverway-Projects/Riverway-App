@@ -87,6 +87,7 @@ export class ContextService {
   scheduleMeetingTrigger = new BehaviorSubject("");
   globalChatTrigger = new BehaviorSubject("");
   sidebarEvents = new BehaviorSubject("");
+  showParticipantWindow = new BehaviorSubject("");
   createJoinMeetingDialog = new BehaviorSubject({});
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");

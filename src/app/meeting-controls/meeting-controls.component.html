@@ -88,7 +88,7 @@
     <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i>
   </div>
 
-  <div class="col-sm-2 col-md-2 col-lg-2" style="align-self: center;" (click)="showParticipantsWindow = true">
+  <div class="col-sm-2 col-md-2 col-lg-2" style="align-self: center;" (click)="showParticipantListWindow()">
     <span class="badge badge-pill badge-danger"
       *ngIf="Object.keys(meetingFacade['meeting']['participants']).length">{{Object.keys(meetingFacade['meeting']['participants']).length}}</span>
     <i class="fa fa-users grid"><span style="margin-top: 5px;">Participants</span></i>

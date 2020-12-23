@@ -49,6 +49,7 @@ export class Meeting {
   localVideo;
   screenSharedBy: any = {};
   meetingUsersList;
+  meetingData: any;
 
   joinReqObservable = new Subject();
   meetingJoiningObs = new Subject();
@@ -111,6 +112,7 @@ export class Meeting {
   }
 
   startMeeting(meetingData, selfUser) {
+    this.meetingData = meetingData;
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
       this.selfUser.setasHost();
@@ -163,6 +165,7 @@ export class Meeting {
 
 
   joinMeeting(meetingToken, selfUser, meetingData) {
+    this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
