@@ -10,7 +10,7 @@ import { ContextService } from "../service/context.service";
 export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
   @Input('meetingFacade') meetingFacade: SelfUser;
-  // @Output() showInviteDialog = new EventEmitter<boolean>();
+  @Output() showInviteDialog = new EventEmitter<boolean>();
 
   currentUser: any;
   Object = Object;
@@ -26,7 +26,7 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   showInvite() {
-    // this.showInviteDialog.emit(value);
+    this.showInviteDialog.emit();
   }
 
   showParticipantListWindow() {

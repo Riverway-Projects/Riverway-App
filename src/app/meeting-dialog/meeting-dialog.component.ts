@@ -87,7 +87,7 @@ export class MeetingDialogComponent implements OnInit {
   chatComponentFactory: any;
   whiteBoardComponentFactory: any;
 
-  maxMinWindow: any;
+  showInvite: Boolean = false;
   participants = {};
   subscribers = [];
   isMaximised: Boolean = false;
@@ -273,6 +273,54 @@ export class MeetingDialogComponent implements OnInit {
     // if (this.appContext.currentUser.userUUID === this.createdby) {
     //   this.showRenameMeetingTitle = true;
     // }
+  }
+
+
+  shareLink(kind: string) {
+    let meetingLink = document.location.origin + "/joinconference?otum=" + this.meetingData.otum;
+    let meetingTopic = this.meetingName;
+    let conferenceTopic = _.capitalize(meetingTopic);
+    // let shareLinkTemplate = `*${this.meetingData['otuOwn']['userName']}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
+    let shareLinkTemplate = `*Riverway Admin* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
+
+    if (kind == "copy" || kind == "iOS") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(shareLinkTemplate).select();
+      document.execCommand("copy");
+      $temp.remove();
+
+      // this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+    } else if (kind == "whatsapp") {
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
+    } else if (kind == "twitter") {
+      window.open(
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+          shareLinkTemplate
+        )}`
+      );
+    } else if (kind == "gmail") {
+      window.location.href = `mailto:?subject=&body=${encodeURIComponent(
+        shareLinkTemplate
+      )}`;
+    }
+    else if (kind == "sms") {
+      window.location.href = `sms:?=&body=${encodeURIComponent(
+        shareLinkTemplate
+      )}`;
+    } else if (kind == "link") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(meetingLink).select();
+      document.execCommand("copy");
+      $temp.remove();
+    } else if (kind == "code") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(this.meetingData.otum).select();
+      document.execCommand("copy");
+      $temp.remove();
+    }
   }
 
 }
