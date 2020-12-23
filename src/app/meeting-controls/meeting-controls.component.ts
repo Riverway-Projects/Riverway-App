@@ -25,7 +25,7 @@ export class MeetingControlsComponent implements OnInit {
     });
   }
 
-  showInvite(value: boolean) {
+  showInvite() {
     // this.showInviteDialog.emit(value);
   }
 
