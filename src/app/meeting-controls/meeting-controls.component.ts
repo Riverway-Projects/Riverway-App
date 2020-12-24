@@ -25,10 +25,6 @@ export class MeetingControlsComponent implements OnInit {
     });
   }
 
-  showInvite() {
-    this.showInviteDialog.emit();
-  }
-
   showParticipantListWindow() {
     this.appContext.showParticipantWindow.next(this.meetingFacade['meetingData']['meetingUUID']);
   }

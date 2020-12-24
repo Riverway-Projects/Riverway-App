@@ -21,8 +21,8 @@
             </span>
           </div>
           <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
-            <i class="fa fa-comments-o" *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
-              (click)="privateChat(participant.value.participant.userUUID)"></i>
+            <!-- <i class="fa fa-comments-o" *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
+              (click)="privateChat(participant.value.participant.userUUID)"></i> -->
             <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i> -->
             <i class="fa fa-microphone" (click)="hostMute('microphone', participant.value.participant.userUUID)"></i>
@@ -63,7 +63,7 @@
           All</button>
         <button class="btn btn-success d-none" #unMuteAll (click)="hostUnMuteAll()" *ngIf="selfUserData.isHost">Unmute
           All</button>
-        <button class="btn btn-primary pull-right" (click)="showInvite = true">Invite</button>
+        <button class="btn btn-primary pull-right" (click)="showInviteDialog.emit()">Invite</button>
       </div>
     </div>
 
