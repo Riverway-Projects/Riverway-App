@@ -19,7 +19,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.listenForView.next(this.participantVideo.nativeElement);
-    setTimeout(() => {this.viewObserver.next(this)},1000);
+    setTimeout(() => { this.viewObserver.next(this) }, 1000);
     // this.viewObserver.next(this);
   }
 
@@ -33,7 +33,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     participantRef.listenForView.subscribe(e => {
       participantRef.waitForView().subscribe(e => {
         
-        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(participantObject.participant['userUUID']);
+        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(participantObject.participant['userName']);
         participantObject.onTrack().subscribe((rstream) => {
           participantRef.participantVideo.nativeElement.muted = true;
           participantRef.participantVideo.nativeElement.srcObject = rstream;
