@@ -280,8 +280,7 @@ export class MeetingDialogComponent implements OnInit {
     let meetingLink = document.location.origin + "/joinconference?otum=" + this.meetingData.otum;
     let meetingTopic = this.meetingName;
     let conferenceTopic = _.capitalize(meetingTopic);
-    // let shareLinkTemplate = `*${this.meetingData['otuOwn']['userName']}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
-    let shareLinkTemplate = `*Riverway Admin* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
+    let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
 
     if (kind == "copy" || kind == "iOS") {
       var $temp = $("<textarea></textarea>");
