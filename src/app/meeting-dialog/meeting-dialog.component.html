@@ -41,7 +41,7 @@
   </div> -->
 
     <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-      <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant">
+      <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" (showInviteDialog)="showInvite = true;">
       </app-participants-list>
     </div>
   </div>
