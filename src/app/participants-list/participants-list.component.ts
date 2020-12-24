@@ -9,6 +9,7 @@ import { ContextService } from "../service/context.service";
 export class ParticipantsListComponent implements OnInit {
   @Input('selfUserData') selfUserData: any;
   @Input('meetingFacade') meetingFacade: any;
+  @Output() showInviteDialog = new EventEmitter<boolean>();
 
   participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
   showParticipantsWindow: Boolean = false;
