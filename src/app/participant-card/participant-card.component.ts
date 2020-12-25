@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import * as $ from "jquery";
+import {ContextService} from '../service/context.service';
 
 @Component({
   selector: 'app-participant-card',
@@ -12,15 +13,36 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   listenForView = new BehaviorSubject(HTMLElement);
   viewObserver;
-
+  participantFacade: any;
   participantProp: any;
 
-  constructor() { }
+  constructor(private appContext: ContextService) {
+
+}
+
+ngOnInit() {
+
+}
 
   ngAfterViewInit() {
-    this.listenForView.next(this.participantVideo.nativeElement);
-    setTimeout(() => { this.viewObserver.next(this) }, 1000);
+    console.log("card ngviewinit..",this.participantFacade,this.participantVideo);
+      this.participantFacade.onTrack().subscribe((rstream) => {
+        this.participantVideo.nativeElement.muted = true;
+        this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+        console.log(" video set in view...",this.participantFacade);
+      });
+    // this.listenForView.next(this.participantVideo.nativeElement);
+    // setTimeout(() => { this.viewObserver.next(this) }, 1000);
     // this.viewObserver.next(this);
+
+    // let pVideo = this.participantVideo;
+
+    // init() {
+    // this.participantObj.onTrack().subscribe((rstream) => {
+    //   this.participantVideo.nativeElement.muted = true;
+    //   this.participantVideo.nativeElement.srcObject = rstream;
+    // });
+  // }
   }
 
   waitForView() {
@@ -30,16 +52,18 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   initOntrack(participantRef, participantObject) {
-    participantRef.listenForView.subscribe(e => {
-      participantRef.waitForView().subscribe(e => {
-        
-        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(participantObject.participant['userName']);
-        participantObject.onTrack().subscribe((rstream) => {
-          participantRef.participantVideo.nativeElement.muted = true;
-          participantRef.participantVideo.nativeElement.srcObject = rstream;
-        });
+    setTimeout(() => {
+      // participantRef.listenForView.subscribe(e => {
+      //   participantRef.waitForView().subscribe(e => {
+
+      $(participantRef.participantVideo.nativeElement).wrap('<div style="width:160px; border: 1px solid black;"></div>').before(participantObject.participant['userName']);
+      participantObject.onTrack().subscribe((rstream) => {
+        participantRef.participantVideo.nativeElement.muted = true;
+        participantRef.participantVideo.nativeElement.srcObject = rstream;
       });
-    });
+    }, 0)
+    //   });
+    // });
   }
 
 }
