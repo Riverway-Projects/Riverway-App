@@ -18,7 +18,7 @@ import * as moment from 'moment';
 export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   @ViewChild("inputConferenceCode") inputConferenceCode;
-  
+
   moment = moment;
   Number = Number;
 
@@ -125,7 +125,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
-    this.subs.push(this.rtc.waitForConnection().subscribe((data) => {
+    this.subs.push(this.rtc.waitForConnectionTrigger.subscribe((data) => {
+      console.log("wait for connection ..",data);
       if (data === 'connected') {
         this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
         this.rtcListeners();
@@ -135,7 +136,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
 
       if (data === 'disconnected') {
-        this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
+       this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
       }
     }))
   }

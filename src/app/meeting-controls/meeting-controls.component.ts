@@ -1,5 +1,6 @@
 import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
 import { SelfUser } from "../controller/selfuser";
+import { Meeting} from '../controller/meeting';
 import { ContextService } from "../service/context.service";
 
 @Component({
@@ -9,7 +10,7 @@ import { ContextService } from "../service/context.service";
 })
 export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
-  @Input('meetingFacade') meetingFacade: SelfUser;
+  @Input('meetingFacade') meetingFacade: Meeting;
   @Output() showInviteDialog = new EventEmitter<boolean>();
 
   currentUser: any;
@@ -19,6 +20,7 @@ export class MeetingControlsComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
+    console.log(this.meetingFacade,this.selfUserData);
 
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {
       console.log(data);
@@ -26,7 +28,7 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   showParticipantListWindow() {
-    this.appContext.showParticipantWindow.next(this.meetingFacade['meetingData']['meetingUUID']);
+    this.appContext.showParticipantWindow.next("show");
   }
 
   flipCamera() {

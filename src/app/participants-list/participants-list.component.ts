@@ -24,16 +24,19 @@ export class ParticipantsListComponent implements OnInit {
   constructor(public appContext: ContextService) { }
 
   ngOnInit() {
+    
     this.meetingFacade.stateChange.subscribe((data) => {
       console.log("Stage Change Triggered ..", data);
     })
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {
-      if (data) {
-        if (data == this.meetingFacade['meetingData']['meetingUUID']) {
-          this.showParticipantsWindow = true;
-        }
-      }
+      if(data === "show")
+      this.showParticipantsWindow = true;
+      // if (data) {
+      //   if (data == this.meetingFacade['meetingData']['meetingUUID']) {
+      //
+      //   }
+      // }
     })
   }
 

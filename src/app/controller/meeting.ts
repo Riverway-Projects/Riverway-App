@@ -169,6 +169,8 @@ export class Meeting {
   joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);
+    this.meeting.meetingUUID = meetingData['meetingUUID']
+    this.meeting.meetingTopic = meetingData['meetingName'];
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
       console.log("verifying token ..")
@@ -228,12 +230,12 @@ export class Meeting {
     return new Promise((res, rej) => {
       let participantObj: Participant;
 
-      console.log("fetching user Details..", meetingData.joinee)
-      this.apiService.getUser(meetingData.joinee).subscribe((userObj: any) => {
+      console.log("fetching user Details..", this.meeting,meetingData.joinee)
+      this.apiService.getUserMeetingState(meetingData.joinee,this.meeting.meetingUUID).subscribe((userObj: any) => {
 
-        if (userObj.status === 'success' && meetingData.joinee) {
+        if (userObj.user !=undefined && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
-          let userDetails = { userUUID: meetingData.joinee, userName: userObj.userDetails.userName };
+          let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           participantObj = new Participant(userDetails, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
@@ -350,5 +352,10 @@ export class Meeting {
   getParticipants() {
     return this.meeting.participants;
   }
+
+  getMeetingUUID() {
+    return this.meeting.meetingUUID;
+  }
+
 
 }

@@ -31,17 +31,20 @@ export class SelfUser extends Participant {
     if (type == 'video') {
       this.participant.videoActive = !this.participant.videoActive
       this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.videoActive
-      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'video', data: { state: this.participant.videoActive } }, function () { })
-      //update Api Server - pending;
-        this.userStateChangeObs.next(this.participant);  // reemit to other components.
     } else {
       this.participant.micActive = !this.participant.micActive
       this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.micActive
-      this.rtc.userStateChange({ type: 'AVToggle', sub_type: 'audio', data: { state: this.participant.micActive } }, function () { })
-      //update Api Server - pending;
-      this.userStateChangeObs.next(this.participant);
     }
+    this.despatchOutgoing();
   }
+
+despatchOutgoing() {
+  this.rtc.userStateChange({ data: this.participant.state }, function () { })
+  //update Api Server - pending;
+  this.userStateChangeObs.next(this.participant);
+}
+
+
 
   userStateChangeObsListener() {
     return super.userStateChangeObsListener();

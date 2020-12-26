@@ -147,7 +147,11 @@ export class MeetingDialogComponent implements OnInit {
 
           this.addParticipant(participantFacade);
           console.log("added participant card ..",participantFacade);
+          participantFacade.userStateChangeObsListener().subscribe((data) => {
+            console.log(" user state change data",data);
+          });
       });
+
     }
   }
 

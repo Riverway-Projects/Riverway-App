@@ -26,19 +26,11 @@ export class Participant {
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
 
-    this.participant = {
-      ...userDetails,
-      isHost: false,
-      micActive: true,
-      videoActive: true,
-      isSelf: false,
-      pinned: false,
-      connectionActive: false
-    };
-
+    this.participant = userDetails;
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
+    console.log("partcipant constructor ..",this.participant);
   }
 
   connect(addPeerData, meetingUUID) {
@@ -46,7 +38,7 @@ export class Participant {
   }
 
   addAnswer(addPeerData) {
-    this.peermanager.addAnswer(addPeerData); 
+    this.peermanager.addAnswer(addPeerData);
   }
 
   onTrack() {
@@ -78,12 +70,16 @@ export class Participant {
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      console.log("userStateChangeObsListener .....", userStateData);
-      this.participant = {...this.participant,...userStateData['changes']};
-      console.log("participant state update after changes..",this.participant);
-      this.userStateChangeObs.next(userStateData);
+      this.despatchIncoming(userStateData);
     })
 
     return this.userStateChangeObs;
+  }
+
+  despatchIncoming(userStateData) {
+    console.log("despatchIncoming .....", userStateData,this.participant);
+    this.participant.state = {...this.participant.state,...userStateData['changes']};
+    console.log("despatchIncoming post merge.....", this.participant);
+    this.userStateChangeObs.next(this.participant);
   }
 }

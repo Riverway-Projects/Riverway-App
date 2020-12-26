@@ -98,6 +98,12 @@ export class ApiService {
     })
   }
 
+getUserMeetingState(userUUID,meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('getUserMeetingState')}`, { userUUID,meetingUUID }, {
+    withCredentials: true
+  })
+}
+
   generateOneTimeURL() {
     return this._http.get(`${this.util.getApiUrl('generateotu')}`, {
       withCredentials: true
