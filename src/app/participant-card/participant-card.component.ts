@@ -31,9 +31,12 @@ ngOnInit() {
         this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
         console.log(" video set in view...",this.participantFacade);
       });
+      this.participantFacade.userStateChangeObsListener().subscribe((data) => {
+        console.log("received data in participant card ..",data);
+      });
 
   }
 
-  
+
 
 }

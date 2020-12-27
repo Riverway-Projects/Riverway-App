@@ -31,7 +31,8 @@ export class RtcService {
     this.socket.userStateChangeObs = {};
 
     this.socket.on("disconnect", (msg) => {
-      console.log("RTC Socket disconnect called", msg);
+      console.log("RTC Socket disconnect called", msg,this.firstTimeConnect);
+      if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
     });
 
@@ -119,6 +120,10 @@ export class RtcService {
 
   userStateChange(data, cb) {
     this.socket.emit("userStateChange", data, cb);
+  }
+
+  sendStateChangeToUser(data,cb) {
+    this.socket.emit("sendtouser", data, cb);
   }
 
   startTheMeeting = (meetingUUID, cb) => {

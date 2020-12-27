@@ -21,6 +21,7 @@ export class Host {
   logger: LoggerService;
   joinReqObservable = new Subject();
   meeting: Meeting;
+  requests = [];
 
     constructor(private inject: Injector,meeting: Meeting) {
       this.apiService = inject.get(ApiService);
@@ -39,22 +40,20 @@ export class Host {
 
     }
 
-    approveRequest(userUUID) {
+// work in progress
+    approveRequest(userUUID,status) {
       let p = this.meeting.getParticipant(userUUID);
-    //  p.updateState({approval:"approved"})
+     let state = {"approval":status}; //status approeed or rejected string
+  //    this.rtc.sendStateChangeToUser({userUUID:userUUID, data: state }, function () { })
+      this.apiService.updateUserMeetingStateByOther(this.meeting.getMeetingUUID(),userUUID,{userData:{state:state}}).subscribe((data)=>{
 
-
+      });
     }
-    joinReqListener() {
+
+// work in progress
+    joinReqListener() { // filter approval requests..
       this.rtc.joinReqListener().subscribe((data) => {
-        console.log("Join REq Listener ...", data);
-        if (data['requestQueue'].length == 0) {
-          return;
-          //  this.joinReqObservable.next([]);
-        }
-        let user = data['requestQueue'][0].split("_#_")[0];
-        console.log("...........user ..", user);
-        this.joinReqObservable.next(user); // components will subscribe to this.
+
       })
 
       return this.joinReqObservable;

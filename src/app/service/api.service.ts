@@ -104,6 +104,18 @@ getUserMeetingState(userUUID,meetingUUID) {
   })
 }
 
+updateUserMeetingState(meetingUUID,userData) { // self user update for meeting state
+  return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, {meetingUUID,userData }, {
+    withCredentials: true
+  })
+}
+
+updateUserMeetingStateByOther(meetingUUID,userUUID,userData) {  // used for host updating others state.
+  return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, {meetingUUID,userUUID,userData }, {
+    withCredentials: true
+  })
+}
+
   generateOneTimeURL() {
     return this._http.get(`${this.util.getApiUrl('generateotu')}`, {
       withCredentials: true

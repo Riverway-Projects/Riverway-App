@@ -86,14 +86,14 @@ export class Meeting {
 
   createMeeting(meetingTopic, selfUser) {
     return new Promise((resolve, reject) => {
-      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-      this.selfUser.setasHost();
       this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
         if (data.meetingData && data.meetingData['meetingUUID']) {
           this.meeting.meetingUUID = data.meetingData['meetingUUID']
           this.meeting.meetingTopic = data.meetingData['meetingName'];
-          this.meeting.createdby = this.selfUser['userUUID'];
+          this.meeting.createdby = data.meetingData['createdby'];
           this.meeting.token = data['meetingToken'];
+          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+          this.selfUser.setasHost();
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log("verifying token complete .. now joining..", cb)
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
@@ -160,7 +160,7 @@ export class Meeting {
   restartMeeting(stream, selfUser, meetingId) {
     console.log("Restart Meeting ...")
     this.rtc.sendmeetingRestart(meetingId);
-    let self = this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
     this.meeting.participants[selfUser['userUUID']] = this.selfUser;
     return of(meetingId);
   }
@@ -172,7 +172,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     return new Promise((res, rej) => {
-      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
       console.log("verifying token ..")
       this.rtc.verifyMeetingToken(meetingToken, async cb => {
         console.log("verifying token complete .. now joining..", cb)
@@ -236,7 +236,7 @@ export class Meeting {
         if (userObj.user !=undefined && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
           let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
-          participantObj = new Participant(userDetails, this.inject);
+          participantObj = new Participant(userDetails,this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           console.log("before connect .. ", localStream);

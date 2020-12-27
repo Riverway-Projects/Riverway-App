@@ -18,8 +18,9 @@ export class Participant {
   userUUID: any;
   media: any;
   userStateChangeObs = new Subject();
+meetingUUID:any;
 
-  constructor(userDetails, inject: Injector) {
+  constructor(userDetails,meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -27,10 +28,12 @@ export class Participant {
     this.media = inject.get(LocalmediaService);
 
     this.participant = userDetails;
+    this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
-    console.log("partcipant constructor ..",this.participant);
+    console.log("partcipant constructor ..",this.participant,meetingUUID);
+    if(this.participant.state==undefined) this.participant.state = {};
   }
 
   connect(addPeerData, meetingUUID) {
@@ -68,18 +71,19 @@ export class Participant {
     return this.participant;
   }
 
+  
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      this.despatchIncoming(userStateData);
+      if(userStateData['changes']['data'] !=undefined)
+      this.dispatchIncoming(userStateData);
     })
 
     return this.userStateChangeObs;
   }
 
-  despatchIncoming(userStateData) {
+  dispatchIncoming(userStateData) {
+    this.participant.state = {...this.participant.state,...userStateData['changes']['data']};
     console.log("despatchIncoming .....", userStateData,this.participant);
-    this.participant.state = {...this.participant.state,...userStateData['changes']};
-    console.log("despatchIncoming post merge.....", this.participant);
     this.userStateChangeObs.next(this.participant);
   }
 }
