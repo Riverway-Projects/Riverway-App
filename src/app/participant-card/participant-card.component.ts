@@ -26,9 +26,10 @@ ngOnInit() {
 
   ngAfterViewInit() {
     console.log("card ngviewinit..",this.participantFacade,this.participantVideo);
-      this.participantFacade.onTrack().subscribe((rstream) => {
+      this.participantFacade.onTrack().subscribe((remoteStream) => {
+        console.log("Received stream in participant card UI")
         this.participantVideo.nativeElement.muted = true;
-        this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+        this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
         console.log(" video set in view...",this.participantFacade);
       });
       this.participantFacade.userStateChangeObsListener().subscribe((data) => {
