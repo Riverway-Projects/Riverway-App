@@ -44,10 +44,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   scannerEnabled: Boolean = true;
   isConfirmLoading: Boolean = false;
   showInstallBanner: Boolean = false;
-  showconfirm: Boolean = true;
+  showconfirm: Boolean = false;
   showCreateMeetingTopic: Boolean = false;
   showjoinoptions: Boolean = false;
   meetingName;
+  meetingUUID;
   checkdata;
   constructor(
     private rtc: RtcService,
@@ -144,13 +145,26 @@ console.log("show meeting dialog..")
          this.checkdata = data;
 
         if (data.status == 'success') {
-        this.showjoinoptions = true;
+          this.meetingUUID = data['ongoing']['meetingUUID'];
+          this.meetingName = data['ongoing']['meetingName']
+        this.showconfirm = true;
+        //this.showjoinoptions = true;
         console.log(data);
-        this.meetingName = data['ongoing']['meetingName']
+
         }
       });
 
     }
+  }
+
+  joinReqApproved($event) {
+    this.showconfirm = false;
+    this.showjoinoptions = true;
+  }
+
+  joinReqRejected($event) {
+    this.showjoinoptions = false;
+    this.showconfirm = false;
   }
 
   async createMeetingDialogOtum(event) {
@@ -187,7 +201,7 @@ console.log("show meeting dialog..")
   }
 
   openListofMeetings(){
-    
+
   }
 
   register() {

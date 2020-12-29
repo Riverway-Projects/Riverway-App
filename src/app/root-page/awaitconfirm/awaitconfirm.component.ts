@@ -24,11 +24,15 @@ awaitConfirmationMsg = {
   constructor(private api:ApiService,private rtc:RtcService) { }
 
   ngOnInit() {}
-  sendApprovalRequest() {
+  ngAfterViewInit() {
+    this.checkApprovalorsendApprovalRequest();
+  }
+  checkApprovalorsendApprovalRequest() {
     this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
       // if block send request and await. elseif already awaiting means await
       if(this.debug) console.log("check if approved response..",data)
       if(data['status']['approval'] == undefined) { // undefined means approval req never sent already
+      console.log("Approval reqest not yet sent.. sending now..")
       this.api.approvalRequest(this.meetingUUID).subscribe((adata)=>{
       //this.rtc.app({ data: this.participant.state }, function () { })
       });
@@ -39,11 +43,10 @@ awaitConfirmationMsg = {
       this.approvalStatusListener();
       return;
       }
-// already approved or rejected
      this.emitStatus(data);
-
-
     });
+
+    this.approved.next("approved"); //bypass approval for testing.
   }
 
  emitStatus(data) {

@@ -3,9 +3,13 @@ import config from './../config/config';
 export const environment = {
   production: false,
   environment: 'local',
-  apiURL: 'https://api.riverway.in',
-  eventSocketURL: 'https://socket.riverway.in',
-  rtcSocketURL: 'https://rtc.riverway.in',
+  apiURL: '//localhost:3000',
+  eventSocketURL: '//localhost:9899',
+  rtcSocketURL: '//localhost:3100',
+
+  // apiURL: 'https://api.riverway.in',
+  // eventSocketURL: 'https://socket.riverway.in',
+  // rtcSocketURL: 'https://rtc.riverway.in',
   loggerSocketURL: 'https://logger.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
 
