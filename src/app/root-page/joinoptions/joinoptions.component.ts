@@ -11,7 +11,9 @@ export class JoinoptionsComponent implements OnInit {
   @Input() checkdata: any;
   userName;
   meetingName;
-
+  isDisabledCreateMeetBtn: Boolean = false;
+display: Boolean = true;
+isDisabledJoinMeetBtn: Boolean = false;
   constructor() { }
 
   ngOnInit() {}

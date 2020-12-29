@@ -182,6 +182,14 @@ console.log("show meeting dialog..")
     }, 100);
   }
 
+  scheduleMeeting() {
+
+  }
+
+  openListofMeetings(){
+    
+  }
+
   register() {
     this.isConfirmLoading = true;
     this.registerError = false;

@@ -12,7 +12,9 @@ export class CreatemeetingComponent implements OnInit {
 @Output() userInput = new EventEmitter<any>();
 muteAudio: Boolean = false;
 meetingName: any;
-
+  isDisabledCreateMeetBtn: Boolean = false;
+  isDisabledJoinMeetBtn: Boolean = false;
+  display: Boolean = true;
   constructor() { }
 
   ngOnInit() {}

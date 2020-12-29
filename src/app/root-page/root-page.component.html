@@ -31,9 +31,9 @@
         </button>
       </div>
 
-      <div class="list-container">
+      <!-- <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
-          <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)" -->
+          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
             <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">
@@ -58,9 +58,9 @@
             </div>
           </a>
         </div>
-      </div>
+      </div> -->
 
-      <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
+      <!-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
           <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']"
             class="each-meeting shadow-c mb-1">
@@ -85,12 +85,12 @@
             </div>
           </a>
         </ng-container>
-      </div>
+      </div> -->
 
-      <button class="custom-button-tiny primary"
+      <!-- <button class="custom-button-tiny primary"
         *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openListofMeetings()">
         More
-      </button>
+      </button> -->
 
       <div class="pwa-container mt-2" *ngIf="promptEvent">
         <button class="text-white custom-button font-weight-normal green small" (click)="installPwa()">Install
@@ -148,6 +148,6 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
-<app-awaitconfirm *ngIf="showconfirm" [meetingUUID]="meetingUUID"> </app-awaitconfirm>
+<app-awaitconfirm *ngIf="showconfirm"> </app-awaitconfirm>
 <app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
 <app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>

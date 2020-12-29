@@ -12,7 +12,10 @@ export class AwaitconfirmComponent implements OnInit {
 @Input() meetingUUID:any;
 @Output() approved = new EventEmitter<string>();
 @Output() rejected = new EventEmitter<string>();
+isDisabledCreateMeetBtn: Boolean = false;
+display: Boolean = true;
 debug:Boolean = true;
+retryJoinBtn:Boolean = true;
 awaitConfirmationMsg = {
   main: 'Awaiting Confirmation',
   sub: 'Please wait while the host approves your request.'
@@ -55,7 +58,10 @@ awaitConfirmationMsg = {
   }
   //destroy myself .. no more needed
 }
+retryJoinMeeting(){}
+cancelJoinMeetingReq(value) {
 
+}
 
   approvalStatusListener() {
   if(this.debug)  console.log("awaiting for approval")

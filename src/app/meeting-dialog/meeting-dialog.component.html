@@ -14,19 +14,19 @@
 
       <div class="dialog-controls d-flex">
 
-        <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
+        <!-- <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
           <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
           <i class="fa fa-desktop" style="font-size: large;"></i>
-        </div>
+        </div> -->
 
         <div class="close-dialog" (click)="display = false;">
           <i class="fa fa-times"></i>
         </div>
 
-        <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
+        <!-- <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{requestsListLength}}</span>
-        </div>
+        </div> -->
 
       </div>
     </div>
@@ -281,7 +281,7 @@
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
 </mat-menu>
 
-<div class="share-links p-3" *ngIf="awaitConfirmation">
+<!-- <div class="share-links p-3" *ngIf="awaitConfirmation">
   <div class="content">
     <div class="invite-text text-center">
       <h1>{{awaitConfirmationMsg.main}}</h1>
@@ -302,4 +302,4 @@
       </div>
     </mat-card-actions>
   </div>
-</div>
+</div> -->
