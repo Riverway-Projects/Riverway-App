@@ -315,11 +315,6 @@ export class Meeting {
   removePeer() {
   }
 
-  approvalStatusListener() {
-    this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
-      console.log("approval status received ... ", data);
-    }));
-  }
 
   meetingNotAvailableListner() { }
   hostNotAvailableListner() { }
@@ -356,6 +351,7 @@ export class Meeting {
   getMeetingUUID() {
     return this.meeting.meetingUUID;
   }
+
 
 
 }

@@ -34,6 +34,20 @@ export class ApiService {
     );
   }
 
+approvalRequest(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('approvalRequest')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
+checkIfApproved(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('checkIfApproved')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
   authenticate() {
     return this._http.post(
       `${this.util.getAuthUrl('authenticate')}`,

@@ -1,0 +1,22 @@
+<div class="share-links p-3" *ngIf="awaitConfirmation">
+  <div class="content">
+    <div class="invite-text text-center">
+      <h1>{{awaitConfirmationMsg.main}}</h1>
+      <div class="lds-ripple text-center">
+        <div></div>
+        <div></div>
+      </div>
+      <p>{{awaitConfirmationMsg.sub}}</p>
+    </div>
+    <mat-card-actions>
+      <div class="actions pl-2 p-3 d-flex">
+        <div class="try-again" *ngIf="retryJoinBtn">
+          <button mat-button color="accent" (click)="retryJoinMeeting()">Retry</button>
+        </div>
+        <div class="cancel">
+          <button mat-button color="error" (click)="cancelJoinMeetingReq(true)">Cancel</button>
+        </div>
+      </div>
+    </mat-card-actions>
+  </div>
+</div>

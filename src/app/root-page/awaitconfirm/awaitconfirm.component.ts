@@ -1,0 +1,70 @@
+import { Component, OnInit } from '@angular/core';
+import {Input,Output,EventEmitter} from '@angular/core';
+import { ApiService } from "../../service/api.service";
+import { RtcService } from "../../service/rtc.service";
+
+@Component({
+  selector: 'app-awaitconfirm',
+  templateUrl: './awaitconfirm.component.html',
+  styleUrls: ['./awaitconfirm.component.scss'],
+})
+export class AwaitconfirmComponent implements OnInit {
+@Input() meetingUUID:any;
+@Output() approved = new EventEmitter<string>();
+@Output() rejected = new EventEmitter<string>();
+debug:Boolean = true;
+awaitConfirmationMsg = {
+  main: 'Awaiting Confirmation',
+  sub: 'Please wait while the host approves your request.'
+};
+
+  constructor(private api:ApiService,private rtc:RtcService) { }
+
+  ngOnInit() {}
+  sendApprovalRequest() {
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
+      // if block send request and await. elseif already awaiting means await
+      if(this.debug) console.log("check if approved response..",data)
+      if(data['status']['approval'] == undefined) { // undefined means approval req never sent already
+      this.api.approvalRequest(this.meetingUUID).subscribe((adata)=>{
+      //this.rtc.app({ data: this.participant.state }, function () { })
+      });
+      this.approvalStatusListener();
+      return;
+      }
+      else if(data['status']['approval'] == "awaiting"){
+      this.approvalStatusListener();
+      return;
+      }
+// already approved or rejected
+     this.emitStatus(data);
+
+
+    });
+  }
+
+ emitStatus(data) {
+  if(data['status']['approval'] == "approved") {
+  if(this.debug) console.log("emit approved")
+  this.approved.next("approved");
+
+  }
+  if(data['status']['approval'] == "rejected") {
+  if(this.debug)  console.log("emit rejected")
+  this.rejected.next("rejected");
+  }
+  //destroy myself .. no more needed
+}
+
+
+  approvalStatusListener() {
+  if(this.debug)  console.log("awaiting for approval")
+    this.rtc.approvalStatusListener().subscribe((data) => {
+      if(this.debug) console.log("data received from rtc..",data)
+       this.emitStatus(data);
+    });
+
+  }
+
+
+}

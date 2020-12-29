@@ -17,7 +17,7 @@
       </div>
 
       <div class="actions fadeInUp" style="margin-bottom: 10px;">
-        <button class="custom-button small green" (click)="createMeetingDialog('create')">
+        <button class="custom-button small green" (click)="showMeetingDialog()">
           Start Meeting
         </button>
         <button class="custom-button small orange" (click)="scheduleMeeting()">
@@ -147,3 +147,7 @@
   <h2>Only one session allowed.</h2>
   <p>You logged in from a different device. Please close this window.</p>
 </div>
+
+<app-awaitconfirm *ngIf="showconfirm" [meetingUUID]="meetingUUID"> </app-awaitconfirm>
+<app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
+<app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>

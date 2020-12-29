@@ -52,19 +52,14 @@ export class MeetingDialogComponent implements OnInit {
   display: Boolean = true; // whether the dialog is open
   showShare: Boolean = false; // show share screen
   awaitConfirmation: Boolean = false;
-  awaitConfirmationMsg = {
-    main: 'Awaiting Confirmation',
-    sub: 'Please wait while the host approves your request.'
-  };
+
 
   meetingUUID: string;
   meetingData: any = {}
   meetingCreatedTS;
   userName: string;
 
-  requestor = {};
-  requestsList = {};
-  requestsListLength = 0;
+
   waitInterval;
   meetingDetailsInteval = null;
 
@@ -94,7 +89,6 @@ export class MeetingDialogComponent implements OnInit {
   isMaximised: Boolean = false;
   retryJoinBtn: Boolean = false;
   showJoinMeetingBox: Boolean = false;
-
   isConfirmUnmute: Boolean = false;
   typeOfUnmute = 'Video'
 
@@ -111,6 +105,8 @@ export class MeetingDialogComponent implements OnInit {
   isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
   showToolTipScreenShare: number = 0;
+  videoKind;
+  meetingTopic;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -132,11 +128,22 @@ export class MeetingDialogComponent implements OnInit {
      this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
-  async startMeeting(videoKind: string) {
+    ngAfterViewInit() {
+      this.meetingFacade = new Meeting(this.inject);
+    //  console.log(this.meetingData['ongoing']['meetingUUID']);
+      console.log("meeting Topci in meeting dialog",this.meetingTopic,this.muteAudio,this.videoKind);
+      console.log("meeting data..",this.meetingData);
+      if(this.meetingTopic != undefined) {
+        this.startMeeting()
+      }
+      if(this.meetingData != undefined) {
+        this.joinMeeting()
+      }
+  }
 
-    this.meetingFacade = new Meeting(this.inject);
-    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
-    this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
+  async startMeeting() {
+//    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind); // done at root page
+    this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
     if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
@@ -153,6 +160,33 @@ export class MeetingDialogComponent implements OnInit {
       });
 
     }
+  }
+
+  sendApprovalRequest() {
+
+this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
+//this.rtc.app({ data: this.participant.state }, function () { })
+});
+  }
+
+//work in progress
+  approvalStatusListener() {
+    this.rtc.approvalStatusListener().subscribe((data) => {
+
+    });
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
+      if(data['status']['approval'] == "approved") {
+      this.showJoinMeetingBox = true;
+      }
+    });
+  }
+
+  checkIfApproved() {
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
+      if(data['approval'] == "approved") {
+
+      }
+    });
   }
 
 // not used .. can use addParticipant(selfluser)
@@ -175,9 +209,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  async joinMeeting(videoKind: string) {
-    this.meetingFacade = new Meeting(this.inject);
-    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
+  async joinMeeting() {
+
+  //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {

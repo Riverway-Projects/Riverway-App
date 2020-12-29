@@ -9,6 +9,7 @@ export class RtcService {
   private socket: io;
   connected = false;
   waitForConnectionTrigger = new Subject();
+  public test = new Subject();
   gotSocketIDTrigger;
   firstTimeConnect = false;
 
@@ -32,7 +33,7 @@ export class RtcService {
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg,this.firstTimeConnect);
-      if(this.connected == true)
+      //if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
     });
 
@@ -149,6 +150,7 @@ export class RtcService {
       }
     });
   }
+
 
   userAdded = () => {
     return Observable.create(observer => {
