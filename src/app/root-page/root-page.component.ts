@@ -1,5 +1,5 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
-
+import { ActivationEnd,ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
@@ -50,14 +50,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   meetingName;
   meetingUUID;
   checkdata;
+  showjoinmeeting: Boolean = false;;
+  otum;
   constructor(
     private rtc: RtcService,
     private api: ApiService,
     // private messageService: MessageService,
     private resolver: ComponentFactoryResolver,
     private localMedia:LocalmediaService,
+    private router: Router,
     public appContext?: ContextService
-
   ) {
 
   }
@@ -75,6 +77,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    console.log("root page ... check data",this.appContext.meetingCheckData);
+    this.router.events.subscribe((event: Event) => {
+      console.log(event);
+      if (!!event && event instanceof ActivationEnd) {
+           const params = event.snapshot.queryParams;
+           if(params.otum!=undefined) {
+             this.otum = params.otum;
+           this.otmuJoin();
+         }
+         }
+       });
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
     let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -134,14 +147,27 @@ console.log("show meeting dialog..")
     setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); },300);
   }
 
+  otumInput() {
+    this.otum = this.otmuInput.trim();
+    this.otmuJoin();
+  }
+  otmuTriggerJoin($event) {
+    this.otmuJoin();
+  }
+
   otmuJoin() {
-    if (this.otmuInput.trim().length == 10) {
+    console.log("otum join",this.otum);
+    if (this.otum.length == 10) {
       this.isConfirmLoading = true;
 
-      this.api.meetingCheck(this.otmuInput.trim()).subscribe((data: any) => {
-        this.isConfirmLoading = false;
-        this.showJoinOtumMeet = false;
-        this.otmuInput = '';
+      this.api.meetingCheck(this.otum).subscribe((data: any) => {
+        console.log("check data at rootpage",data)
+        this.showjoinmeeting = false;
+         if(data['user']['userUUID'] == undefined) {
+           console.log('redirecting join meeting..')
+           this.showjoinmeeting = true;
+           return;
+         }
          this.checkdata = data;
 
         if (data.status == 'success') {
@@ -158,8 +184,10 @@ console.log("show meeting dialog..")
   }
 
   joinReqApproved($event) {
+    console.log("approved");
     this.showconfirm = false;
     this.showjoinoptions = true;
+    this.showJoinOtumMeet = true;
   }
 
   joinReqRejected($event) {

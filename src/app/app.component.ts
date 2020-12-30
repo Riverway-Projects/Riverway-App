@@ -67,22 +67,24 @@ export class AppComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-    this.route.queryParams.subscribe((params) => {
-      console.log('==============queryParams ===========', params);
-      console.log(params,params.otum);
-      let otum = params.otum;
-    this.api.meetingCheck().subscribe((data: any) => {
-      console.log("meetingcheck ...",data)
+ngOnInit() {
+  this.router.events.subscribe((event: Event) => {
+    if (!!event && event instanceof RoutesRecognized) {
+         const params = event.state.root.firstChild.queryParams;
+         console.log("Inside routes recognized ... ",params);
+         let otum = params.otum;
+      this.api.meetingCheck().subscribe((data: any) => {
+      console.log("meetingcheck ...",data);
+      this.appContext.meetingCheckData = data;
       if (data.status != 'success') return;
       if (!data['user']['userUUID']) {
       if(params.otum) {
             console.log("Navigating to create ...with params otum",otum);
-            this.router.navigate(["create"], { queryParams: { otum: otum } });
+        //    this.router.navigate(["create"], { queryParams: { otum: otum } });
+        // this case moved to root component ... design issue .. to be corrected.
           } else {
             this.router.navigate(["create"]);
           }
-
         } else {
           console.log("use exist case..");
           this.appContext.recentMeetings = data['usermeetings'];
@@ -92,6 +94,7 @@ export class AppComponent implements OnInit {
           this.appContext.meetingCheckData = data;
       }
     });
+  }
   });
 
     this.appContext.isOnline = navigator.onLine;
@@ -115,6 +118,7 @@ export class AppComponent implements OnInit {
 
 
   ngAfterViewInit() {
+
     this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
     this.appContext.screenShareContainer = this.screenShareContainer;
     if (window.innerWidth < 800) {
