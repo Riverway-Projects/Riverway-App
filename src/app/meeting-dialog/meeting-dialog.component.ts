@@ -137,7 +137,7 @@ export class MeetingDialogComponent implements OnInit {
       if(this.meetingTopic != undefined) {
         this.startMeeting()
       }
-      if(this.meetingData['ongoing'] != undefined) {
+      else if(this.meetingData['ongoing'] != undefined) {
         this.joinMeeting()
       }
   }
