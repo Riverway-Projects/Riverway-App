@@ -229,8 +229,17 @@ export class RtcService {
     });
   }
 
-  sendMeetingSDP(data) {
-    this.socket.emit("sendMeetingSDP", data);
+  sendMeetingSDP(userUUID, sdp) {
+    this.socket.emit("sendMeetingSDP", {
+      userUUID: userUUID,
+      session_description: sdp,
+    });
+  }
+  
+  requestForOffer(userUUID) {
+    this.socket.emit("requestForOffer", {
+      userUUID: userUUID
+    });
   }
 
   leaveMeeting(data) {

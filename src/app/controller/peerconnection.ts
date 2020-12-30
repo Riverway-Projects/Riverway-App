@@ -31,7 +31,7 @@ export class PeerConnection {
     this.rtc = inject.get(RtcService);
     this.connection = new RTCPeerConnection(this.appContext.servers);
     this.createObservers();
-
+    
     this.userUUID = userUUID;
   }
 
@@ -42,7 +42,7 @@ export class PeerConnection {
     this.retryObservable = new Subject();
   }
 
-  async connect(addPeerData) {
+  async connect(makeSuperior) {
 
     // this.connection.onnegotiationneeded = async (event) => {
     //   this.offer = await this.connection.createOffer();
@@ -53,8 +53,6 @@ export class PeerConnection {
     //   this.rtc.sendMeetingSDP(this.userUUID, this.offer);
     //   // this.offerObserver.next(this.offer)
     // }
-
-    console.log("+++--- peer connection: ",  addPeerData, addPeerData.joinee, this.connection)
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
@@ -87,6 +85,9 @@ export class PeerConnection {
 
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
+        // console.log("+++++++++ GEN ICE", event.candidate)
+        // this.rtc.sendMeetingICE(this.peerID, event, this.userUUID);
+        //this.iceObservable.next(event)
         this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       }
     }
@@ -95,29 +96,12 @@ export class PeerConnection {
       this.trackObservable.next(event);
     };
 
-    if (addPeerData.makeSuperior) {
+    if (makeSuperior) {
       const offer = await this.connection.createOffer();
       if (this.connection.signalingState != "stable") return;
       await this.connection.setLocalDescription(offer);
       console.log("+++ SENDSDP offer")
-      this.rtc.sendMeetingSDP({ sdp: offer, userUUID: addPeerData.joinee });
-    } else {
-      var remote_description = addPeerData.sdp;
-
-      if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
-        if (!addPeerData.makeSuperior) return;
-        await Promise.all([
-          this.connection.setLocalDescription({ type: "rollback" }),
-          this.setRemoteDescription(remote_description)
-        ]);
-      } else {
-        this.setRemoteDescription(remote_description);
-      }
-      
-      if (remote_description.type == "offer") {
-        const answer = await this.createAnswer(remote_description);
-        this.rtc.sendMeetingSDP({ sdp: answer, userUUID: addPeerData.joinee })
-      }
+      this.rtc.sendMeetingSDP(this.userUUID, offer);
     }
 
     this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
@@ -125,6 +109,25 @@ export class PeerConnection {
       console.log("+++++++++++ CIDE", ice_candidate)
       if (ice_candidate.candidate) {
         this.addIceCandidate(ice_candidate)
+      }
+    })
+
+    this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
+      var remote_description = data.session_description;
+
+      if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
+        if (!makeSuperior) return;
+        await Promise.all([
+          this.connection.setLocalDescription({type: "rollback"}),
+          this.setRemoteDescription(remote_description)
+        ]);
+      } else {
+        this.setRemoteDescription(remote_description);
+      }
+
+      if (remote_description.type == "offer") {
+        await this.createAnswer(remote_description);
+        this.rtc.sendMeetingSDP(this.userUUID, this.answer);
       }
     })
   }
@@ -157,6 +160,7 @@ export class PeerConnection {
           reject(null)
         }
       })
+      // this.rtc.sendMeetingSDP(this.connection_id, answer, data.type);
     }
   }
 
@@ -176,25 +180,21 @@ export class PeerConnection {
     }
   }
 
-  addAnswer(addPeerData) {
-    this.setRemoteDescription(addPeerData.sdp);
-  }
-
   async setRemoteDescription(description) {
     var desc = new RTCSessionDescription(description);
     try {
       await this.connection.setRemoteDescription(desc);
-    } catch (e) {
+    } catch(e) {
       console.log("++Error ", e.message)
     }
   }
 
   async addIceCandidate(ice_candidate) {
     if (ice_candidate.candidate) {
-
+      
       try {
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
-      } catch (e) {
+      } catch(e) {
         console.log("++Error ", e.message)
       }
     }

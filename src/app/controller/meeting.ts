@@ -186,8 +186,9 @@ export class Meeting {
                   console.log("++++ user deatils", userObj)
                   var userUUID = userObj.userUUID
                   meetingData.joinee = userUUID;
-                  meetingData.makeSuperior = true;
                   let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+                  console.log("+ requesting offer : ", userUUID)
+                  this.rtc.requestForOffer(userUUID);
                   console.log("add participant.", p)
                   this.meetingPeerObs.next(p);
                 })
@@ -306,10 +307,10 @@ export class Meeting {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
 
       console.log("Added meeting peer listener.....", meetingData);
-      if (this.meeting.participants[meetingData.joinee] && meetingData.sdp && meetingData.sdp.type == 'answer') {
-        this.meeting.participants[meetingData.joinee].addAnswer(meetingData)
-        return;
-      }
+      // if (this.meeting.participants[meetingData.joinee] && meetingData.sdp && meetingData.sdp.type == 'answer') {
+      //   this.meeting.participants[meetingData.joinee].addAnswer(meetingData)
+      //   return;
+      // }
 
       let p = await this.addParticipant(meetingData, this.localStream);
       console.log("particcipants ==", p, this.meeting.participants);
