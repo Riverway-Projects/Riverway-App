@@ -107,6 +107,7 @@ export class MeetingDialogComponent implements OnInit {
   showToolTipScreenShare: number = 0;
   videoKind;
   meetingTopic;
+  hostFacade;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -136,7 +137,7 @@ export class MeetingDialogComponent implements OnInit {
       if(this.meetingTopic != undefined) {
         this.startMeeting()
       }
-      if(this.meetingData != undefined) {
+      if(this.meetingData['ongoing'] != undefined) {
         this.joinMeeting()
       }
   }
@@ -144,6 +145,8 @@ export class MeetingDialogComponent implements OnInit {
   async startMeeting() {
 //    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind); // done at root page
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    this.hostFacade = this.meetingFacade.getHost();
+    console.log( "host ..set..",this.hostFacade);
     let isInitiated: any = await this.meetingFacade.initMeeting();
     if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
@@ -196,6 +199,7 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
     participantRef.participantFacade = selfUserData;
     this.participantCards[selfUserData.getUUID()] = participantRef;
   }
+
 
 
   addParticipant(participantFacade) {

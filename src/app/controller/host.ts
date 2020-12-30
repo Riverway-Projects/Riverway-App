@@ -23,6 +23,7 @@ export class Host {
   meeting: Meeting;
   requests = [];
 
+
     constructor(private inject: Injector,meeting: Meeting) {
       this.apiService = inject.get(ApiService);
       this.appContext = inject.get(ContextService);
@@ -48,6 +49,16 @@ export class Host {
       this.apiService.updateUserMeetingStateByOther(this.meeting.getMeetingUUID(),userUUID,{userData:{state:state}}).subscribe((data)=>{
 
       });
+    }
+
+    getRequests() {
+      console.log("getting approval requests ",this.meeting.getMeetingUUID(),this.appContext.currentUser);
+      return new Promise((resolve, reject) => {
+      this.apiService.getApprovalRequests(this.meeting.getMeetingUUID()).subscribe((data) =>{
+           console.log("approval requests ...",data);
+           resolve(data);
+         });
+      })
     }
 
 // work in progress

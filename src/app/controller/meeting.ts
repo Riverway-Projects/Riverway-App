@@ -14,6 +14,7 @@ import { MockPeer } from './mockpeer';
 import { PeertoPeerManager } from './peertopeermanager';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
+import {Host} from './host'
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -25,8 +26,7 @@ class MeetingState {
   isWhiteBoardSharing: boolean;
   screenSharedBy: string;
   requestsList: any[];
-  host;
-  started;
+    started;
   requestor;
   awaitConfirmation = false;
   isConfirmUnmute = false;
@@ -50,7 +50,7 @@ export class Meeting {
   screenSharedBy: any = {};
   meetingUsersList;
   meetingData: any;
-
+  host;
   joinReqObservable = new Subject();
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
@@ -94,6 +94,7 @@ export class Meeting {
           this.meeting.token = data['meetingToken'];
           this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
           this.selfUser.setasHost();
+          this.host = new Host(this.inject,this);
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log("verifying token complete .. now joining..", cb)
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
@@ -110,6 +111,10 @@ export class Meeting {
 
   getSelfUser() {
     return this.selfUser;
+  }
+
+  getHost() {
+    return this.host;
   }
 
   startMeeting(meetingData, selfUser) {

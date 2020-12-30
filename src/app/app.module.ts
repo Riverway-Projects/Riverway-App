@@ -96,6 +96,7 @@ import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conf
 import {CreatemeetingComponent} from "./root-page/createmeeting/createmeeting.component";
 import {AwaitconfirmComponent} from "./root-page/awaitconfirm/awaitconfirm.component";
 import {JoinoptionsComponent} from "./root-page/joinoptions/joinoptions.component";
+import {HostApprovalComponent} from "./meeting-dialog/host-approval/host-approval.component";
 
 
 
@@ -135,7 +136,8 @@ class MyErrorHandler implements ErrorHandler {
     ScheduleConferenceComponent,
     AwaitconfirmComponent,
     CreatemeetingComponent,
-    JoinoptionsComponent
+    JoinoptionsComponent,
+    HostApprovalComponent
   ],
   entryComponents: [],
   imports: [

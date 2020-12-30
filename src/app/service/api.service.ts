@@ -48,6 +48,13 @@ checkIfApproved(meetingUUID) {
   );
 }
 
+getApprovalRequests(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('getApprovalRequests')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
   authenticate() {
     return this._http.post(
       `${this.util.getAuthUrl('authenticate')}`,

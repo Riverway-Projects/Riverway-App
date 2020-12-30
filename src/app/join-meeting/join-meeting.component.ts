@@ -13,19 +13,24 @@ import * as _ from "lodash";
 
 export class JoinMeetingComponent {
 
-  username: string = '';
+  username: string;
   meetingData: any;
+  otum:any;
 
   constructor(
-    public appContext: ContextService, 
+    public appContext: ContextService,
     private api: ApiService,
     private router: Router,
     private activatedRoute: ActivatedRoute) {
-      this.activatedRoute.queryParams.subscribe(params => {
-        if (params.data) { 
-          this.meetingData = params.data;
-        }
-      });
+      // this.activatedRoute.queryParams.subscribe(params => {
+      //   if (params.data) {
+      //     this.otum = params.otum;
+      //   }
+      // });
+   }
+
+   ngAfterViewInit() {
+     console.log("joinmeeting view init",this.appContext,this.appContext.currentUser);
    }
 
   joinConference() {

@@ -17,6 +17,7 @@ export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
   peermanager:any;
+  meetingCheckData:any;
   servers = {
     iceServers: [
       {

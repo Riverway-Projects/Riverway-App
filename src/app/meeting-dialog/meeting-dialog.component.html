@@ -50,46 +50,6 @@
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" (showInviteDialog)="showInvite = true;"></app-meeting-controls>
   </div>
 
-  <!-- <div class="share-links showRequests p-3" *ngIf="showRequests">
-    <div class="content">
-      <h1>Join requests</h1>
-      <div class="list-of-requests">
-
-        <div *ngIf="requestsListLength == 0">
-          <div class="text-center">No requests</div>
-        </div>
-        <div *ngIf="requestsListLength > 0">
-          <div *ngFor="let item of requestsList | keyvalue" class="request">
-            <div class="username pl-2">
-              {{item.value}}
-            </div>
-            <div class="actions">
-              <div class="save">
-                <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
-                  nzSize="large">Accept</button>
-              </div>
-              <div class="cancel ml-2">
-                <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
-                  nzSize="large">Reject</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <mat-card-actions>
-        <div class="actions pl-2 mt-4 d-flex">
-          <div class="cancel">
-            <button mat-raised-button class="text-white font-weight-bold" (click)="showRequests = false"
-              color="warn">Cancel</button>
-          </div>
-        </div>
-      </mat-card-actions>
-    </div>
-
-  </div>
-
-
 
   <div class="share-links p-3" *ngIf="notStarted">
     <div class="content">
@@ -280,7 +240,7 @@
   <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
 </mat-menu>
-
+<app-host-approval *ngIf="hostFacade!=undefined"></app-host-approval> 
 <!-- <div class="share-links p-3" *ngIf="awaitConfirmation">
   <div class="content">
     <div class="invite-text text-center">
