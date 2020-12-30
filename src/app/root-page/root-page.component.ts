@@ -59,6 +59,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private resolver: ComponentFactoryResolver,
     private localMedia:LocalmediaService,
     private router: Router,
+    private route:ActivatedRoute,
     public appContext?: ContextService
   ) {
 
@@ -78,16 +79,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     console.log("root page ... check data",this.appContext.meetingCheckData);
-    this.router.events.subscribe((event: Event) => {
-      console.log(event);
-      if (!!event && event instanceof ActivationEnd) {
-           const params = event.snapshot.queryParams;
-           if(params.otum!=undefined) {
-             this.otum = params.otum;
-           this.otmuJoin();
-         }
-         }
-       });
+    this.route.queryParams.subscribe(params => {
+    console.log("params root page..",params);
+    if(params.otum!=undefined) {
+      this.otum = params.otum;
+    this.otmuJoin();
+  }
+  });
+  
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
     let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -110,9 +109,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
     });
 
-
-
-  }
+console.log("Have to join this meeting....",this.appContext.meetingCheckData['usermeetings'][0]);
+}
 
   ngOnDestroy() {
     this.subs.map(sub => sub.complete());
@@ -150,6 +148,7 @@ console.log("show meeting dialog..")
   otumInput() {
     this.otum = this.otmuInput.trim();
     this.otmuJoin();
+    this.showJoinOtumMeet = false;
   }
   otmuTriggerJoin($event) {
     this.otmuJoin();
@@ -168,6 +167,7 @@ console.log("show meeting dialog..")
            this.showjoinmeeting = true;
            return;
          }
+         this.appContext.currentUser = data['user'];
          this.checkdata = data;
 
         if (data.status == 'success') {
@@ -187,7 +187,7 @@ console.log("show meeting dialog..")
     console.log("approved");
     this.showconfirm = false;
     this.showjoinoptions = true;
-    this.showJoinOtumMeet = true;
+    this.showJoinOtumMeet = false;
   }
 
   joinReqRejected($event) {

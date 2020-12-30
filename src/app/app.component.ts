@@ -35,6 +35,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
+  checkDataAvailable:Boolean = false;
 
   constructor(
     private platform: Platform,
@@ -76,7 +77,11 @@ ngOnInit() {
       this.api.meetingCheck().subscribe((data: any) => {
       console.log("meetingcheck ...",data);
       this.appContext.meetingCheckData = data;
-      if (data.status != 'success') return;
+      this.checkDataAvailable = true;
+      if (data.status != 'success') {
+        // show error..
+        return;
+      }
       if (!data['user']['userUUID']) {
       if(params.otum) {
             console.log("Navigating to create ...with params otum",otum);
