@@ -8,7 +8,9 @@ import {Input,Output,EventEmitter} from '@angular/core';
 export class HostApprovalComponent implements OnInit {
 @Input() host:any
 @Input() meeting:any;
-
+requestsListLength=0;
+requestsList= [];
+showRequests = false;
   constructor() { }
 
   ngOnInit() {
@@ -18,6 +20,10 @@ export class HostApprovalComponent implements OnInit {
   async ngAfterViewInit() {
     let requests = await this.host.getRequests();
     console.log("request in host component....",requests);
+  }
+
+  approveRequest(key,value) {
+
   }
 
 }
