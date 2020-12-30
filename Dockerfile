@@ -1,5 +1,5 @@
 FROM nginx:alpine
 COPY build/nginx.conf /etc/nginx/nginx.conf
-WORKDIR /usr/share/nginx/html
-RUN rm index.html
+RUN  mkdir -p /var/www/html/quickmeet
+WORKDIR /var/www/html/quickmeet
 COPY www/ .
