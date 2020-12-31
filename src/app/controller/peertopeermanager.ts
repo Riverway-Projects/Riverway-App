@@ -51,5 +51,9 @@ export class PeertoPeerManager extends Peermanager {
     return this.peers[userId].retryObservable;
   }
 
+  reset(userId) {
+    this.peers[userId].reset();
+  }
+
 
 }

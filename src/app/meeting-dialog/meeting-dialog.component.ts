@@ -108,6 +108,7 @@ export class MeetingDialogComponent implements OnInit {
   videoKind;
   meetingTopic;
   hostFacade;
+  meetingDetails;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -138,7 +139,10 @@ export class MeetingDialogComponent implements OnInit {
         this.startMeeting()
       }
       else if(this.meetingData['ongoing'] != undefined) {
-        this.joinMeeting()
+        this.joinMeetingCheckData(); //otum case..
+      } else {
+        console.log("joining with meeting details",this.meetingDetails)
+        this.joinWithMeetingDetails(); // host refresh case ..
       }
   }
 
@@ -154,7 +158,6 @@ export class MeetingDialogComponent implements OnInit {
       this.showCreateMeetingTopic = false;
       this.addParticipant(this.selfUserData);
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-
           this.addParticipant(participantFacade);
           console.log("added participant card ..",participantFacade);
           participantFacade.userStateChangeObsListener().subscribe((data) => {
@@ -212,11 +215,15 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
       this.participantCards[participantFacade.getUUID()] = participantRef;
   }
 
+  joinMeetingCheckData() {
+    this.joinMeeting(this.meetingData['meetingToken'],this.meetingData['ongoing']);
+  }
 
-  async joinMeeting() {
+
+  async joinMeeting(token,meetingDetails) {
 
   //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(token, this.appContext.currentUser, meetingDetails);
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
           this.addParticipant(participantFacade);
@@ -233,6 +240,15 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
 
     }
   }
+  }
+
+  joinWithMeetingDetails() {
+    console.log(this.meetingDetails)
+this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
+    this.joinMeeting(tokendata['meetingToken'],this.meetingDetails);
+});
+
+//meetingDetails set by root page ..
   }
 
 

@@ -71,7 +71,7 @@ meetingUUID:any;
     return this.participant;
   }
 
-  
+
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
       if(userStateData['changes']['data'] !=undefined)
@@ -85,5 +85,8 @@ meetingUUID:any;
     this.participant.state = {...this.participant.state,...userStateData['changes']['data']};
     console.log("despatchIncoming .....", userStateData,this.participant);
     this.userStateChangeObs.next(this.participant);
+  }
+  reset() {
+    this.peermanager.reset(this.userUUID);
   }
 }

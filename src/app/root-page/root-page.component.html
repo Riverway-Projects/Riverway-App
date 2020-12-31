@@ -151,4 +151,5 @@
 <app-awaitconfirm *ngIf="showconfirm" [meetingUUID]="meetingUUID" (approved)="joinReqApproved($event)" (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
 <app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
 <app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>
+<app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
 <app-join-meeting *ngIf="showjoinmeeting" [checkdata]="checkdata" (usercreated)="otmuTriggerJoin($event)"></app-join-meeting>

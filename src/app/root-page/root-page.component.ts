@@ -52,6 +52,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   checkdata;
   showjoinmeeting: Boolean = false;;
   otum;
+  hostrefreshmeeting;
+  showjoinoptionsrefresh:Boolean = false;
   constructor(
     private rtc: RtcService,
     private api: ApiService,
@@ -78,24 +80,32 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
+
     console.log("root page ... check data",this.appContext.meetingCheckData);
-    this.route.queryParams.subscribe(params => {
-    console.log("params root page..",params);
-    if(params.otum!=undefined) {
-      this.otum = params.otum;
-    this.otmuJoin();
-  }
-  });
-  
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
     let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
       console.log("wait for connection 1 ..",data);
       if (data === 'connected') {
         waitsubscribe.unsubscribe();
-        // if (this.appContext.meetingData) {
-        //   this.joinMeeting(this.appContext.meetingData.meetingUUID);
-        // }
+        this.route.queryParams.subscribe(params => {
+        console.log("params root page..",params);
+        if(params.otum!=undefined) {
+          this.otum = params.otum;
+         this.otmuJoin();
+      }
+      if(params.otum == undefined && params.otum != undefined) { // dont execute
+      let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
+      console.log("check for...possibility of host refresh case..",currentMeeting,this.appContext.meetingCheckData['user']);
+      let user = this.appContext.meetingCheckData['user'];
+      console.log(currentMeeting['initiated'],currentMeeting['createdby'].trim(),user['userUUID'].trim())
+      if(currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+        this.hostrefreshmeeting = currentMeeting;
+        this.showjoinoptionsrefresh = true;
+        console.log("show join options refresh true",this.hostrefreshmeeting);
+      }
+      }
+      });
       }
     })
     console.log(this.rtc.waitForConnectionTrigger);
@@ -109,7 +119,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
     });
 
-console.log("Have to join this meeting....",this.appContext.meetingCheckData['usermeetings'][0]);
+
+
 }
 
   ngOnDestroy() {
@@ -132,13 +143,10 @@ console.log("Have to join this meeting....",this.appContext.meetingCheckData['us
   }
 
 
-
   showMeetingDialog() {
 this.showCreateMeetingTopic = true;
 console.log("show meeting dialog..")
  }
-
-
 
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
@@ -207,6 +215,23 @@ console.log("show meeting dialog..")
   //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
     //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
     Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
+    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+  }
+
+  async createMeetingDialogRefresh(event) {
+    console.log("event....fron join options",event);
+      this.showjoinoptionsrefresh = false;
+      this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReferenceInstance = meetingDialogReference.instance;
+    meetingDialogReferenceInstance.videoKind = event.videoKind;
+    meetingDialogReferenceInstance.muteAudio = event.muteAudio;
+    meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
+  //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
+    //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
+    Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
+    console.log("host refresh case ..",this.hostrefreshmeeting);
+    Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
   }
 
