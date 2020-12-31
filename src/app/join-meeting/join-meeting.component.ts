@@ -18,7 +18,7 @@ export class JoinMeetingComponent {
   meetingData: any;
   otum:any;
   @Input() checkdata:any;
-  @Output() usercreated = new EventEmitter<Boolean>();
+  @Output() usercreated = new EventEmitter();
 
   constructor(
     public appContext: ContextService,
@@ -43,7 +43,7 @@ export class JoinMeetingComponent {
     }
 
     this.api.createUser(this.username).subscribe(userData => {
-      this.usercreated.next(true); 
+      this.usercreated.next(userData['userObject']['userObj']);
     });
   }
 }

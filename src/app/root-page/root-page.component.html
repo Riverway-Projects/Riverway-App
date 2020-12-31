@@ -152,4 +152,4 @@
 <app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
 <app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>
 <app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
-<app-join-meeting *ngIf="showjoinmeeting" [checkdata]="checkdata" (usercreated)="otmuTriggerJoin($event)"></app-join-meeting>
+<app-join-meeting *ngIf="showjoinmeeting" [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting>

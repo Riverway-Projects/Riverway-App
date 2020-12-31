@@ -232,6 +232,7 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
         this.showJoinMeetingBox = false;
     this.selfUserData = await this.meetingFacade.getSelfUser();
     this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+
       this.meetingData.otum = data['otum'];
     });
     if (this.selfUserData) {
@@ -243,7 +244,8 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
   }
 
   joinWithMeetingDetails() {
-    console.log(this.meetingDetails)
+    console.log(this.meetingDetails);
+    this.meetingUUID = this.meetingDetails['meetingUUID'];
 this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
     this.joinMeeting(tokendata['meetingToken'],this.meetingDetails);
 });

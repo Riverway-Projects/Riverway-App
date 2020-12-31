@@ -1,10 +1,10 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
-import { ActivationEnd,ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
+import { ActivationEnd, ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
-import {CreatemeetingComponent} from './createmeeting/createmeeting.component';
-import {LocalmediaService} from '../service/localmedia.service'
+import { CreatemeetingComponent } from './createmeeting/createmeeting.component';
+import { LocalmediaService } from '../service/localmedia.service'
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
@@ -53,15 +53,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showjoinmeeting: Boolean = false;;
   otum;
   hostrefreshmeeting;
-  showjoinoptionsrefresh:Boolean = false;
+  showjoinoptionsrefresh: Boolean = false;
   constructor(
     private rtc: RtcService,
     private api: ApiService,
     // private messageService: MessageService,
     private resolver: ComponentFactoryResolver,
-    private localMedia:LocalmediaService,
+    private localMedia: LocalmediaService,
     private router: Router,
-    private route:ActivatedRoute,
+    private route: ActivatedRoute,
     public appContext?: ContextService
   ) {
 
@@ -81,76 +81,105 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
 
-    console.log("root page ... check data",this.appContext.meetingCheckData);
+    console.log("root page ... check data", this.appContext.meetingCheckData);
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
+
+    //no user case otum case
+    if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
+      console.log('redirecting join meeting..create user')
+      this.showjoinmeeting = true;
+      return;
+    }
     let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("wait for connection 1 ..",data);
+      console.log("wait for connection 1 ..", data);
       if (data === 'connected') {
         waitsubscribe.unsubscribe();
         this.route.queryParams.subscribe(params => {
-        console.log("params root page..",params);
-        if(params.otum!=undefined) {
-          this.otum = params.otum;
-         this.otmuJoin();
-      }
-      if(params.otum == undefined && params.otum != undefined) { // dont execute
-      let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-      console.log("check for...possibility of host refresh case..",currentMeeting,this.appContext.meetingCheckData['user']);
-      let user = this.appContext.meetingCheckData['user'];
-      console.log(currentMeeting['initiated'],currentMeeting['createdby'].trim(),user['userUUID'].trim())
-      if(currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-        this.hostrefreshmeeting = currentMeeting;
-        this.showjoinoptionsrefresh = true;
-        console.log("show join options refresh true",this.hostrefreshmeeting);
-      }
-      }
-      });
+          console.log("params root page..", params);
+          // existing user otum case
+          if (params.otum != undefined) {
+            this.otum = params.otum;
+            this.otmuJoin();
+          }
+          if (params.otum == undefined) { // dont execute
+            let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
+            console.log("check for...possibility of host refresh case..", currentMeeting, this.appContext.meetingCheckData['user']);
+            let user = this.appContext.meetingCheckData['user'];
+            console.log(currentMeeting['initiated'], currentMeeting['createdby'].trim(), user['userUUID'].trim())
+            if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+              this.hostrefreshmeeting = currentMeeting;
+              this.showjoinoptionsrefresh = true;
+              console.log("show join options refresh true", this.hostrefreshmeeting);
+            }
+          }
+        });
       }
     })
-    console.log(this.rtc.waitForConnectionTrigger);
+
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
       console.log("waitFor connection Trigger 2.")
-          if (data === 'disconnected') {
-           this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
-          }
-          if (data === 'connected') {
-           this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
-          }
+      if (data === 'disconnected') {
+        this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
+      }
+      if (data === 'connected') {
+        this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
+      }
     });
 
 
 
-}
+  }
 
   ngOnDestroy() {
     this.subs.map(sub => sub.complete());
     this.subs = []
   }
 
+  userCreated(event) {
+    //usercreation done. connect to rtc and join with otum;
+    this.showjoinmeeting = false;
+    console.log(event);
+    this.rtc.init(event['token']);
+    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
+      if (data === 'connected') {
+        waitsubscribe.unsubscribe();
+        this.route.queryParams.subscribe(params => {
+          console.log("params root page..", params);
+          // existing user otum case
+          if (params.otum != undefined) {
+            this.otum = params.otum;
+            this.otmuJoin();
+          }
+        });
+      }
+    });
+
+  }
+
   async meetingTopicInput(event) {
-    console.log("event ...",event,event.videoKind);
+    console.log("event ...", event, event.videoKind);
     this.showCreateMeetingTopic = false;
-  //  this.createMeetingDialog(event)
-  this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
-  let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
-  let meetingDialogReferenceInstance = meetingDialogReference.instance;
-  meetingDialogReferenceInstance.videoKind = event.videoKind;
-  meetingDialogReferenceInstance.muteAudio = event.muteAudio;
-  meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
-  this.appContext.meetingDialogsArray.push(meetingDialogReference);
-  return;
+    //  this.createMeetingDialog(event)
+    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReferenceInstance = meetingDialogReference.instance;
+    meetingDialogReferenceInstance.videoKind = event.videoKind;
+    meetingDialogReferenceInstance.muteAudio = event.muteAudio;
+    meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
+    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+    return;
   }
 
 
   showMeetingDialog() {
-this.showCreateMeetingTopic = true;
-console.log("show meeting dialog..")
- }
+    this.showCreateMeetingTopic = true;
+    console.log("show meeting dialog..")
+  }
 
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
-    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); },300);
+    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
   }
 
   otumInput() {
@@ -158,32 +187,30 @@ console.log("show meeting dialog..")
     this.otmuJoin();
     this.showJoinOtumMeet = false;
   }
-  otmuTriggerJoin($event) {
-    this.otmuJoin();
-  }
+
 
   otmuJoin() {
-    console.log("otum join",this.otum);
+    console.log("otum join", this.otum);
     if (this.otum.length == 10) {
       this.isConfirmLoading = true;
 
       this.api.meetingCheck(this.otum).subscribe((data: any) => {
-        console.log("check data at rootpage",data)
+        console.log("check data at rootpage", data)
         this.showjoinmeeting = false;
-         if(data['user']['userUUID'] == undefined) {
-           console.log('redirecting join meeting..')
-           this.showjoinmeeting = true;
-           return;
-         }
-         this.appContext.currentUser = data['user'];
-         this.checkdata = data;
+        if (data['user']['userUUID'] == undefined) {
+          console.log('redirecting join meeting..')
+          this.showjoinmeeting = true;
+          return;
+        }
+        this.appContext.currentUser = data['user'];
+        this.checkdata = data;
 
         if (data.status == 'success') {
           this.meetingUUID = data['ongoing']['meetingUUID'];
           this.meetingName = data['ongoing']['meetingName']
-        this.showconfirm = true;
-        //this.showjoinoptions = true;
-        console.log(data);
+          this.showconfirm = true;
+          //this.showjoinoptions = true;
+          console.log(data);
 
         }
       });
@@ -204,33 +231,33 @@ console.log("show meeting dialog..")
   }
 
   async createMeetingDialogOtum(event) {
-    console.log("event....fron join options",event);
-      this.showjoinoptions = false;
-      this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    console.log("event....fron join options", event);
+    this.showjoinoptions = false;
+    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
     meetingDialogReferenceInstance.muteAudio = event.muteAudio;
 
-  //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
+    //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
     //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
     Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
   }
 
   async createMeetingDialogRefresh(event) {
-    console.log("event....fron join options",event);
-      this.showjoinoptionsrefresh = false;
-      this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    console.log("event....fron join options", event);
+    this.showjoinoptionsrefresh = false;
+    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
     meetingDialogReferenceInstance.muteAudio = event.muteAudio;
     meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
-  //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
+    //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
     //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
     Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
-    console.log("host refresh case ..",this.hostrefreshmeeting);
+    console.log("host refresh case ..", this.hostrefreshmeeting);
     Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
   }
@@ -253,7 +280,7 @@ console.log("show meeting dialog..")
 
   }
 
-  openListofMeetings(){
+  openListofMeetings() {
 
   }
 
