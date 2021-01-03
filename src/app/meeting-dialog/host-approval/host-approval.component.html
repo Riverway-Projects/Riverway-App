@@ -3,21 +3,21 @@
     <h1>Join requests</h1>
     <div class="list-of-requests">
 
-      <div *ngIf="requestsListLength == 0">
+      <div *ngIf="requestsListLength==0">
         <div class="text-center">No requests</div>
       </div>
       <div *ngIf="requestsListLength > 0">
-        <div *ngFor="let item of requestsList | keyvalue" class="request">
+        <div *ngFor="let item of requestsList " class="request">
           <div class="username pl-2">
-            {{item.value}}
+            {{item.userName}}
           </div>
           <div class="actions">
             <div class="save">
-              <button nz-button nzType="primary" (click)="approveRequest(item.key, 'accepted')"
+              <button nz-button nzType="primary" (click)="approveRequest(item.userUUID, 'accepted')"
                 nzSize="large">Accept</button>
             </div>
             <div class="cancel ml-2">
-              <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.key, 'rejected')"
+              <button nz-button nzType="primary" nzDanger (click)="approveRequest(item.userUUID, 'rejected')"
                 nzSize="large">Reject</button>
             </div>
           </div>

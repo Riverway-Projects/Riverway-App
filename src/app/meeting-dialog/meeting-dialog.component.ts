@@ -133,22 +133,38 @@ export class MeetingDialogComponent implements OnInit {
     ngAfterViewInit() {
       this.meetingFacade = new Meeting(this.inject);
     //  console.log(this.meetingData['ongoing']['meetingUUID']);
-      console.log("meeting Topci in meeting dialog",this.meetingTopic,this.muteAudio,this.videoKind);
-      console.log("meeting data..",this.meetingData);
+      console.log("AV options:",this.muteAudio,this.videoKind);
+
       if(this.meetingTopic != undefined) {
-        this.startMeeting()
+        console.log("meeting Topic=",this.meetingTopic);
+        this.createMeeting()
       }
       else if(this.meetingData['ongoing'] != undefined) {
+        console.log("Joining with meeting data..",this.meetingData);
         this.joinMeetingCheckData(); //otum case..
       } else {
-        console.log("joining with meeting details",this.meetingDetails)
-        this.joinWithMeetingDetails(); // host refresh case ..
+        console.log("Join with details..",this.meetingDetails)
+        this.hostJoinaMeeting();
       }
   }
 
+  async createMeeting() {
+      this.meetingDetails = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+
+      this.startMeeting();
+  }
+
+  async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
+      this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
+      this.startMeeting();
+  }
+
   async startMeeting() {
-//    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind); // done at root page
-    this.meetingData = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+//    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
+this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
+  this.meetingData.otum = data['otum'];
+  console.log("meetingData...",this.meetingData.otum)
+});
     this.hostFacade = this.meetingFacade.getHost();
     console.log( "host ..set..",this.hostFacade);
     let isInitiated: any = await this.meetingFacade.initMeeting();
@@ -224,6 +240,7 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
 
   //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     let isJoinedMeeting = await this.meetingFacade.joinMeeting(token, this.appContext.currentUser, meetingDetails);
+    this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
           this.addParticipant(participantFacade);
@@ -249,6 +266,7 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
 this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
     this.joinMeeting(tokendata['meetingToken'],this.meetingDetails);
 });
+
 
 //meetingDetails set by root page ..
   }

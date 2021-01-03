@@ -148,7 +148,7 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
-<app-awaitconfirm *ngIf="showconfirm" [meetingUUID]="meetingUUID" (approved)="joinReqApproved($event)" (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
+<app-awaitconfirm *ngIf="showconfirm" [meetingDetails]="meetingDetails" (approved)="joinReqApproved($event)" (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
 <app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
 <app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>
 <app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>

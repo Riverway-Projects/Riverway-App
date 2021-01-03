@@ -240,7 +240,7 @@
   <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
 </mat-menu>
-<app-host-approval *ngIf="hostFacade!=undefined"></app-host-approval> 
+<app-host-approval *ngIf="hostFacade" [host]="hostFacade" [meeting]="meetingFacade" ></app-host-approval> 
 <!-- <div class="share-links p-3" *ngIf="awaitConfirmation">
   <div class="content">
     <div class="invite-text text-center">

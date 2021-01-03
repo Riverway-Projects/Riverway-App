@@ -3,39 +3,39 @@
     <!-- <p-selectButton class="participants-switch" [options]="participantsType" [(ngModel)]="selectedParticipantType"
       *ngIf="selfUserData.isHost">
     </p-selectButton> -->
-    <span class="text-center">
+    <!-- <span class="text-center">
       Participants
-      ({{ Object.keys(meetingFacade.meeting.participants).length }})</span>
+      ({{ Object.keys(participantObjs).length }})</span> -->
     <span class="pull-right fa fa-times" (click)="showParticipantsWindow = false"></span>
   </div>
   <div class="participant-body">
-    <div *ngIf="meetingFacade && selectedParticipantType == 'Active'">
-      <div *ngFor="let participant of meetingFacade['meeting']['participants'] | keyvalue">
+    <div *ngIf="meetingFacade">
+      <div *ngFor="let participant of participantObjs | keyvalue">
         <div class="participant-data ui-g">
           <div class="ui-sm-7 ui-md-7 ui-lg-7" style="padding: 0; width: 210px;">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
-              <span class="participant-name"> {{participant.value['participant']['userName']}}</span>
-              <span *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"> (Me)</span>
-              <span *ngIf="participant.value.participant.isHost"> (Host)</span>
+              <span class="participant-name"> {{participant.value.userName}}</span>
+              <span *ngIf="participant.value.userUUID == selfUserData.userUUID"> (Me)</span>
+              <span *ngIf="participant.value.state.isHost"> (Host)</span>
             </span>
           </div>
           <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
-            <!-- <i class="fa fa-comments-o" *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
-              (click)="privateChat(participant.value.participant.userUUID)"></i> -->
+            <!-- <i class="fa fa-comments-o" *ngIf="participant.userUUID != selfUserData.userUUID"
+              (click)="privateChat(participant.userUUID)"></i> -->
             <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i> -->
-            <i class="fa fa-microphone" (click)="hostMute('microphone', participant.value.participant.userUUID)"></i>
+            <i class="fa fa-microphone" (click)="hostMute('audio', participant.userUUID)"></i>
             <i class="participant-list-mic-slash"
-              (click)="hostMute('microphone', participant.value.participant.userUUID)"
-              [ngClass]="{'d-none': participant.value.participant.micActive}">/</i>
-            <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !participant.value.participant.micActive}"
-              (click)="hostMute('video', participant.value.participant.userUUID)"></i>
-            <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.participant.userUUID)"
-              [ngClass]="{'d-none': participant.value.participant.videoActive}">/</i>
+              (click)="hostMute('audio', participant.value.userUUID)"
+              [ngClass]="{'d-none': participant.micActive}">/</i>
+            <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !participant.value.state.micActive}"
+              (click)="hostMute('video', participant.value.userUUID)"></i>
+            <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.userUUID)"
+              [ngClass]="{'d-none': participant.value.state.videoActive}">/</i>
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
-              [ngClass]="{'margin-left-10': !participant.value.participant.videoActive}"
-              *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.participant.userUUID"></i>
+              [ngClass]="{'margin-left-10': !participant.value.state.videoActive}"
+              *ngIf="selfUserData.state.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
           </div>
         </div>
 

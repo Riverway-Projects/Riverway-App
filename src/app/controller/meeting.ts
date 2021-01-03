@@ -120,15 +120,16 @@ export class Meeting {
   startMeeting(meetingData, selfUser) {
     this.meetingData = meetingData;
     return new Promise((resolve, reject) => {
-      this.selfUser = new SelfUser(selfUser, this.inject, this.peermanager);
-      this.selfUser.setasHost();      
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+      this.selfUser.setasHost();
       this.host = new Host(this.inject,this);
+      console.log("host ..",this.host);
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
       if (meetingData && meetingData['meetingUUID']) {
         this.meeting.meetingUUID = meetingData['meetingUUID']
         this.meeting.meetingTopic = meetingData['meetingName'];
-        this.meeting.createdby = this.selfUser['userUUID'];
-        this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+        this.meeting.createdby = meetingData['createdby'];
+        this.meeting.participants[selfUser['userUUID']] = this.selfUser;
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe((tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
@@ -359,6 +360,13 @@ export class Meeting {
     return this.meeting.meetingUUID;
   }
 
-
+  toogleAV(type,userUUID) {
+    if(userUUID==this.selfUser.getUUID()) {
+      this.selfUser.toggleAV(type);
+    }
+    if(this.host) {
+      this.host.toggleAV(type,userUUID);
+    }
+  }
 
 }

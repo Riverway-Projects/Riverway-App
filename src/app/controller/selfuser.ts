@@ -26,7 +26,7 @@ approvalStatusObs = new Subject();
   }
 
   setasHost() {
-    this.participant['isHost'] = true;
+    this.participant['state']['isHost'] = true;
   }
 
   toggleAV(type) {

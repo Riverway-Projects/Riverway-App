@@ -8,22 +8,26 @@ import {Input,Output,EventEmitter} from '@angular/core';
 export class HostApprovalComponent implements OnInit {
 @Input() host:any
 @Input() meeting:any;
+@Input() showRequests:Boolean;
 requestsListLength=0;
 requestsList= [];
-showRequests = false;
+
   constructor() { }
 
   ngOnInit() {
 
-    console.log(" Host enabled ..")
+    console.log(" Host enabled ..",this.host)
   }
   async ngAfterViewInit() {
     let requests = await this.host.getRequests();
-    console.log("request in host component....",requests);
+    this.requestsList = requests['data'];
+    console.log("request in host component....",this.requestsList);
+    console.log("request length",this.requestsList.length);
+    this.requestsListLength = this.requestsList.length;
   }
 
   approveRequest(key,value) {
-
+   this.host.approveRequest(key,value);
   }
 
 }

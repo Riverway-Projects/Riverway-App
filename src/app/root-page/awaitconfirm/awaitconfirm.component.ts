@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import {Input,Output,EventEmitter} from '@angular/core';
 import { ApiService } from "../../service/api.service";
 import { RtcService } from "../../service/rtc.service";
+import {ContextService} from "../../service/context.service"
 
 @Component({
   selector: 'app-awaitconfirm',
@@ -9,29 +10,36 @@ import { RtcService } from "../../service/rtc.service";
   styleUrls: ['./awaitconfirm.component.scss'],
 })
 export class AwaitconfirmComponent implements OnInit {
-@Input() meetingUUID:any;
+@Input() meetingDetails:any;
 @Output() approved = new EventEmitter<string>();
 @Output() rejected = new EventEmitter<string>();
 isDisabledCreateMeetBtn: Boolean = false;
 display: Boolean = true;
 debug:Boolean = true;
 retryJoinBtn:Boolean = true;
+meetingUUID:any;
 awaitConfirmationMsg = {
   main: 'Awaiting Confirmation',
   sub: 'Please wait while the host approves your request.'
 };
 
-  constructor(private api:ApiService,private rtc:RtcService) { }
+  constructor(private api:ApiService,private rtc:RtcService,private app:ContextService) { }
 
   ngOnInit() {}
   ngAfterViewInit() {
+    this.meetingUUID = this.meetingDetails['meetingUUID'];    
+    if(this.app.currentUser['userUUID'] == this.meetingDetails['meetingUUID']) {
+    console.log("sending approved .. for host..")
+    this.approved.next("approved");
+    }
     this.checkApprovalorsendApprovalRequest();
   }
   checkApprovalorsendApprovalRequest() {
+
     this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
       // if block send request and await. elseif already awaiting means await
       if(this.debug) console.log("check if approved response..",data)
-      if(data['status']['approval'] == undefined) { // undefined means approval req never sent already
+      if(data['data']['approval'] == undefined) { // undefined means approval req never sent already
       console.log("Approval reqest not yet sent.. sending now..")
       this.api.approvalRequest(this.meetingUUID).subscribe((adata)=>{
       //this.rtc.app({ data: this.participant.state }, function () { })
@@ -39,7 +47,7 @@ awaitConfirmationMsg = {
       this.approvalStatusListener();
       return;
       }
-      else if(data['status']['approval'] == "awaiting"){
+      else if(data['data']['approval'] == "awaiting"){
       this.approvalStatusListener();
       return;
       }

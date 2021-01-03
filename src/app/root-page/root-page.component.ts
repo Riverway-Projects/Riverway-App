@@ -49,6 +49,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showjoinoptions: Boolean = false;
   meetingName;
   meetingUUID;
+  meetingDetails;
   checkdata;
   showjoinmeeting: Boolean = false;;
   otum;
@@ -91,26 +92,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showjoinmeeting = true;
       return;
     }
-    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("wait for connection 1 ..", data);
+    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {      
       if (data === 'connected') {
         waitsubscribe.unsubscribe();
         this.route.queryParams.subscribe(params => {
-          console.log("params root page..", params);
-          // existing user otum case
           if (params.otum != undefined) {
             this.otum = params.otum;
             this.otmuJoin();
           }
-          if (params.otum == undefined) { // dont execute
+          if (params.otum == undefined) {
             let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-            console.log("check for...possibility of host refresh case..", currentMeeting, this.appContext.meetingCheckData['user']);
             let user = this.appContext.meetingCheckData['user'];
-            console.log(currentMeeting['initiated'], currentMeeting['createdby'].trim(), user['userUUID'].trim())
             if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
               this.hostrefreshmeeting = currentMeeting;
               this.showjoinoptionsrefresh = true;
-              console.log("show join options refresh true", this.hostrefreshmeeting);
             }
           }
         });
@@ -207,7 +202,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
         if (data.status == 'success') {
           this.meetingUUID = data['ongoing']['meetingUUID'];
-          this.meetingName = data['ongoing']['meetingName']
+          this.meetingName = data['ongoing']['meetingName'];
+          this.meetingDetails = data['ongoing'];
           this.showconfirm = true;
           //this.showjoinoptions = true;
           console.log(data);

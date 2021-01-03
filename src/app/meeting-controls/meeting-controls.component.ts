@@ -23,7 +23,8 @@ export class MeetingControlsComponent implements OnInit {
     console.log(this.meetingFacade,this.selfUserData);
 
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {
-      console.log(data);
+      this.currentUser = data;
+      console.log("received in meeting controls",data);
     });
   }
 

@@ -34,14 +34,11 @@ export class Host {
       this.meeting = meeting;
     }
 
-    toggleAudio(userUUID) {
-
-    }
-    toggleVideo(userUUID) {
-
+    toggleAV(type,userUUID) {
+      let participant = this.meeting.getParticipant(userUUID);
     }
 
-// work in progress
+
     approveRequest(userUUID,status) {
       let p = this.meeting.getParticipant(userUUID);
      let state = {"approval":status}; //status approeed or rejected string
@@ -49,6 +46,7 @@ export class Host {
       this.apiService.updateUserMeetingStateByOther(this.meeting.getMeetingUUID(),userUUID,{userData:{state:state}}).subscribe((data)=>{
 
       });
+      console.log("approve Request by host.. ",userUUID,state);
     }
 
     getRequests() {

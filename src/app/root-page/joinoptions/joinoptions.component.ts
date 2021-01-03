@@ -17,12 +17,13 @@ isDisabledJoinMeetBtn: Boolean = false;
   constructor() { }
 
   ngOnInit() {}
-  ngAfterViewInit() {
+  ngAfterViewInit() {    
+    if(this.checkdata && this.checkdata['ongoing']) {
     this.meetingName = this.checkdata['ongoing']['meetingName'];
     this.userName = this.checkdata['otuOwn']['userName'];
   }
+  }
   joinMeeting(kind) {
-    console.log("joinoptions component.. start meeting click",kind)
     this.userInput.next({muteAudio:this.muteAudio,videoKind:kind})
   }
 }
