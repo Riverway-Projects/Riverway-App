@@ -41,6 +41,15 @@ approvalRequest(meetingUUID) {
   );
 }
 
+approveRequest(meetingUUID,userUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('approveRequest')}`, { meetingUUID: meetingUUID,userUUID:userUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
+
+
 checkIfApproved(meetingUUID) {
   return this._http.post(`${this.util.getMeetingUrl('checkIfApproved')}`, { meetingUUID: meetingUUID }, {
       withCredentials: true

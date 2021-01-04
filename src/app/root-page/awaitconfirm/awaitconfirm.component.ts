@@ -27,10 +27,9 @@ awaitConfirmationMsg = {
 
   ngOnInit() {}
   ngAfterViewInit() {
-    this.meetingUUID = this.meetingDetails['meetingUUID'];    
-    if(this.app.currentUser['userUUID'] == this.meetingDetails['meetingUUID']) {
-    console.log("sending approved .. for host..")
-    this.approved.next("approved");
+    this.meetingUUID = this.meetingDetails['meetingUUID'];
+    if(this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+    this.approved.next("approved"); // host case
     }
     this.checkApprovalorsendApprovalRequest();
   }
@@ -58,12 +57,12 @@ awaitConfirmationMsg = {
   }
 
  emitStatus(data) {
-  if(data['status']['approval'] == "approved") {
+  if(data['data']['approval'] == "approved") {
   if(this.debug) console.log("emit approved")
   this.approved.next("approved");
 
   }
-  if(data['status']['approval'] == "rejected") {
+  if(data['data']['approval'] == "rejected") {
   if(this.debug)  console.log("emit rejected")
   this.rejected.next("rejected");
   }

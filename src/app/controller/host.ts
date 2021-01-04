@@ -42,10 +42,10 @@ export class Host {
     approveRequest(userUUID,status) {
       let p = this.meeting.getParticipant(userUUID);
      let state = {"approval":status}; //status approeed or rejected string
-  //    this.rtc.sendStateChangeToUser({userUUID:userUUID, data: state }, function () { })
-      this.apiService.updateUserMeetingStateByOther(this.meeting.getMeetingUUID(),userUUID,{userData:{state:state}}).subscribe((data)=>{
+     this.apiService.approveRequest(this.meeting.getMeetingUUID(),userUUID).subscribe((data)=> {
 
-      });
+     });
+
       console.log("approve Request by host.. ",userUUID,state);
     }
 

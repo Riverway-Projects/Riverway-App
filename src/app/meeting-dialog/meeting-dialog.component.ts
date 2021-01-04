@@ -109,6 +109,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingTopic;
   hostFacade;
   meetingDetails;
+  otum;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -149,7 +150,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   async createMeeting() {
-      this.meetingDetails = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+      let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+      this.meetingDetails = data['meetingData'];
+      console.log("created meeting ..",this.meetingDetails); 
       this.startMeeting();
   }
 
@@ -161,8 +164,8 @@ export class MeetingDialogComponent implements OnInit {
   async startMeeting() {
 //    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
 this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
-  this.meetingData.otum = data['otum'];
-  console.log("meetingData...",this.meetingData.otum)
+  this.otum = data['otum'];
+  console.log("meetingData...",this.otum)
 });
     this.hostFacade = this.meetingFacade.getHost();
     console.log( "host ..set..",this.hostFacade);
@@ -330,7 +333,7 @@ this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendat
 
 
   shareLink(kind: string) {
-    let meetingLink = document.location.origin + "/joinconference?otum=" + this.meetingData.otum;
+    let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
     let meetingTopic = this.meetingName;
     let conferenceTopic = _.capitalize(meetingTopic);
     let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
