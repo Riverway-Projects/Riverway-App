@@ -150,7 +150,6 @@ export class MeetingDialogComponent implements OnInit {
 
   async createMeeting() {
       this.meetingDetails = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
-
       this.startMeeting();
   }
 

@@ -9,16 +9,16 @@ import { Peermanager } from './peermanager';
 import { RtcService } from '../service/rtc.service';
 export class Participant {
 
-  protected participant: any = {};
+ participant: any = {};
   apiService: ApiService;
   appContext: ContextService;
   logger: LoggerService;
   peermanager: any;
   rtc: RtcService;
-  protected userUUID: any;
+   userUUID: any;
   media: any;
   userStateChangeObs = new Subject();
-  protected meetingUUID:any;
+   meetingUUID:any;
 
   constructor(userDetails,meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
