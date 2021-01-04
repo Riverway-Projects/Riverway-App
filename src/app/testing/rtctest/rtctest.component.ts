@@ -23,13 +23,15 @@ export class RtctestComponent implements OnInit {
   route: any;
   media: any;
   otum:any;
+  meetingc: any;
+
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
-  }
+  } 
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
@@ -39,35 +41,52 @@ export class RtctestComponent implements OnInit {
         this.startMeeting();
       }
     });
-
   }
 
   async startMeeting() {
     let test = new TestSetup(this.inject);
-    let meetingc = <Meeting> await test.startMeetingSetup();
-    console.log("meetingc ....",meetingc);
-    // meetingc.getOtum().subscribe((data) => {
-    //   this.otum = `${location.href}?otum=${data.otum}`;
-    //   console.log(this.otum);
-
-    // });
-    this.rtc.addMeetingPeerListener().subscribe((data) => {    
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
+    this.meetingc = <Meeting> await test.startMeetingSetup();
+    console.log("meetingc ....",this.meetingc);
+    this.meetingc.getOtum().subscribe((otum) => {
+      this.otum = `${location.href}?otum=${otum}`;
+      console.log("=sadf", this.otum);
     });
-
-
+    this.rtc.addMeetingPeerListener().subscribe((data) => {    
+      this.appContext.addToUIRTCTest('addMeetingPeer', data)
+    });
+    this.rtc.approveRequestListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('approveRequest', data)
+    })
+    this.rtc.hostNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('hostNotAvailable', data)
+    })
+    this.rtc.meetingNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('meetingNotAvailable', data)
+    })
   }
 
   async joinMeeting(otum) {
     let test = new TestSetup(this.inject);
-    let data = await test.joinMeetingSetup(otum);
-    let meetingc = <Meeting>data['meeting'];
+    this.meetingc = await test.joinMeetingSetup(otum);
+    let meetingcs = <Meeting>data['meeting'];
     let participants = data['participants'];
     //console.log("meetingc ....",meetingc);
     this.rtc.addMeetingPeerListener().subscribe((data) => {
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
+      this.appContext.addToUIRTCTest('addMeetingPeer', data)
     });
+    this.rtc.approveRequestListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('approveRequest', data)
+    })
+    this.rtc.hostNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('hostNotAvailable', data)
+    })
+    this.rtc.meetingNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('meetingNotAvailable', data)
+    })
+  }
 
+  makeJoinRequest() {
+    this.meetingc.makeJoinRequest();
   }
 
 }

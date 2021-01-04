@@ -155,11 +155,8 @@ export class RtcService {
 
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
-  makeJoinRequest(eventUUID, userObj?) {
-    this.socket.emit("makeJoinRequest", {
-      to: eventUUID,
-      userObj
-    });
+  makeJoinRequest() {
+    this.socket.emit("makeJoinRequest");
   }
 
   checkIfApproved(eventUUID) {
@@ -176,9 +173,9 @@ export class RtcService {
     });
   }
 
-  joinReqListener() {
+  approveRequestListener() {
     return Observable.create((observer) => {
-      this.socket.on("joinReqListener", (data) => {
+      this.socket.on("approveRequest", (data) => {
         observer.next(data);
       });
     });
@@ -369,6 +366,14 @@ export class RtcService {
   hostNotAvailableListner() {
     return Observable.create((observer) => {
       this.socket.on("hostNotAvailable", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  userNotAvailableListner() {
+    return Observable.create((observer) => {
+      this.socket.on("userNotAvailable", (data) => {
         observer.next(data);
       });
     });

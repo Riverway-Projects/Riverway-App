@@ -3,9 +3,13 @@
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
 
-
+  <strong>self user: {{ appContext.currentUser ? appContext.currentUser.userUUID: ''}}</strong>
+  <div id="buttons">
+    <button (click)="makeJoinRequest()">makeJoinRequest</button>
+  </div>
 
   <span style="background: white; color: black;">{{otum}}</span>
   <p> Messages from RTC Server .. </p>
-  <div id="test" > <div>
+  <div id="rtcMessages">
+  <div>
   </div>

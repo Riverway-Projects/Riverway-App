@@ -398,4 +398,21 @@ export class ContextService {
 
     }
   }
+
+  addToUIRTCTest(event, data) {
+    let div = document.createElement('div');
+    div.className = 'message';
+
+    let span = document.createElement('span');
+    span.className = 'eventName';
+    span.innerText = event;
+    div.appendChild(span);
+
+    let p = document.createElement('p');
+    p.className = 'body';
+    p.innerText = JSON.stringify(data);
+    div.appendChild(p);
+
+    document.getElementById("rtcMessages").appendChild(div);
+  }
 }

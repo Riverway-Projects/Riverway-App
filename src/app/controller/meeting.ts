@@ -50,7 +50,7 @@ export class Meeting {
   screenSharedBy: any = {};
   meetingUsersList;
 
-  joinReqObservable = new Subject();
+  approveRequestObs = new Subject();
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
   endMeetingObs = new Subject();
@@ -278,19 +278,23 @@ export class Meeting {
   }
 
 
-  joinReqListener() {
-    this.subscribers.push(this.rtc.joinReqListener().subscribe((data) => {
+  approveRequestListener() {
+    this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
       console.log("Join REq Listener ...", data);
       if (data['requestQueue'].length == 0) {
         return;
-        //  this.joinReqObservable.next([]);
+        //  this.approveRequestObs.next([]);
       }
       let user = data['requestQueue'][0].split("_#_")[0];
       console.log("...........user ..", user);
-      this.joinReqObservable.next(user);
+      this.approveRequestObs.next(user);
     }))
 
-    return this.joinReqObservable;
+    return this.approveRequestObs;
+  }
+
+  makeJoinRequest() {
+    this.rtc.makeJoinRequest();
   }
 
   meetingJoiningStatus() {
