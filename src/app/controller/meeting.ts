@@ -51,6 +51,7 @@ export class Meeting {
   meetingUsersList;
   meetingData: any;
   host;
+  approveRequestObs = new Subject();
   joinReqObservable = new Subject();
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
