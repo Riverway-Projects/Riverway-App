@@ -3,9 +3,24 @@
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
 
-
+  <strong>self user: {{ appContext.currentUser ? appContext.currentUser.userUUID: ''}}</strong>
+  <div id="buttons">
+    <button (click)="makeJoinRequest()">makeJoinRequest</button>
+    <br>
+    <button (click)="message('msg')" class="audio-control">msg</button>
+    <br>
+    <button (click)="leaveMeeting()" class="audio-control">leave</button>
+    <br>
+    <button (click)="endMeeting()" class="audio-control">end</button>
+    <br>
+    <button (click)="screenShare()" class="audio-control">screenshare</button>
+    <br>
+    <br>
+    <button (click)="personalChat()" class="audio-control">personalChat</button>
+  </div>
 
   <span style="background: white; color: black;">{{otum}}</span>
   <p> Messages from RTC Server .. </p>
-  <div id="test" > <div>
+  <div id="rtcMessages">
+  <div>
   </div>

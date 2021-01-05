@@ -162,11 +162,8 @@ export class RtcService {
 
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
-  makeJoinRequest(eventUUID, userObj?) {
-    this.socket.emit("makeJoinRequest", {
-      to: eventUUID,
-      userObj
-    });
+  makeJoinRequest() {
+    this.socket.emit("makeJoinRequest");
   }
 
   checkIfApproved(eventUUID) {
@@ -183,9 +180,9 @@ export class RtcService {
     });
   }
 
-  joinReqListener() {
+  approveRequestListener() {
     return Observable.create((observer) => {
-      this.socket.on("joinReqListener", (data) => {
+      this.socket.on("approveRequest", (data) => {
         observer.next(data);
       });
     });
@@ -249,17 +246,17 @@ export class RtcService {
     });
   }
 
-  leaveMeeting(data) {
-    this.socket.emit("partUserFromMeeting", {
-      meetingUUID: data.meetingUUID,
-    });
-  }
+  // leaveMeeting(data) {
+  //   this.socket.emit("partUserFromMeeting", {
+  //     meetingUUID: data.meetingUUID,
+  //   });
+  // }
 
-  endMeeting(data) {
-    this.socket.emit("endMeeting", {
-      meetingUUID: data.meetingUUID
-    });
-  }
+  // endMeeting(data) {
+  //   this.socket.emit("endMeeting", {
+  //     meetingUUID: data.meetingUUID
+  //   });
+  // }
 
   meetingRemovePeerListener() {
     return Observable.create((observer) => {
@@ -277,13 +274,13 @@ export class RtcService {
     });
   }
 
-  endMeetingListener() {
-    return Observable.create((observer) => {
-      this.socket.on("endMeeting", (data) => {
-        observer.next(data);
-      });
-    });
-  }
+  // endMeetingListener() {
+  //   return Observable.create((observer) => {
+  //     this.socket.on("endMeeting", (data) => {
+  //       observer.next(data);
+  //     });
+  //   });
+  // }
 
   meetingSelfLeaveListener() {
     return Observable.create((observer) => {
@@ -376,6 +373,14 @@ export class RtcService {
   hostNotAvailableListner() {
     return Observable.create((observer) => {
       this.socket.on("hostNotAvailable", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  userNotAvailableListner() {
+    return Observable.create((observer) => {
+      this.socket.on("userNotAvailable", (data) => {
         observer.next(data);
       });
     });
@@ -481,4 +486,67 @@ export class RtcService {
     });
   }
 
+  newMessage(data) {
+    console.log("listening to sendNewMessage", data);
+    this.socket.emit("newMessage", data);
+  }
+
+  newMessageListener() {
+    return Observable.create((observer) => {
+      this.socket.on("newMessage", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  leaveMeeting(data) {
+    console.log("listening to Leave Meeting", data);
+    this.socket.emit("leaveMeeting", data)
+  }
+
+  leaveMeetingListener() {
+    return Observable.create((observer) => {
+      this.socket.on("leaveMeeting", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+  endMeeting(data) {
+    console.log("listening to End Meeting", data);
+    this.socket.emit("endMeeting", data)
+  }
+
+  endMeetingListener() {
+    return Observable.create((observer) => {
+      this.socket.on("endMeeting", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  screenShare(data) {
+    console.log("screen share initated");
+    this.socket.emit("screenShare", data)
+  }
+
+  screenShareListener() {
+    return Observable.create((observer) => {
+      this.socket.on("screenShare", (data) => {
+        observer.next(data)
+      })
+    })
+  }
+
+  personalChat(data) {
+    console.log("personal chat");
+    this.socket.emit("personalChat", data)
+  }
+
+  personalChatListener() {
+    return Observable.create((observer) => {
+      this.socket.on("personalChat", (data) => {
+        observer.next(data)
+      })
+    })
+  }
 }

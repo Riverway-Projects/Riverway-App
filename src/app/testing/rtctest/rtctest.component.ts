@@ -8,7 +8,7 @@ import { RtcService } from '../../service/rtc.service';
 import { ActivatedRoute } from '@angular/router';
 import { LocalmediaService } from '../../service/localmedia.service';
 import { Participant } from '../../controller/participant';
-import {TestSetup} from '../testsetup'
+import { TestSetup } from '../testsetup'
 
 @Component({
   selector: 'app-rtctest',
@@ -22,7 +22,9 @@ export class RtctestComponent implements OnInit {
   pc: any;
   route: any;
   media: any;
-  otum:any;
+  otum: any;
+  meetingc: any;
+
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
@@ -39,35 +41,112 @@ export class RtctestComponent implements OnInit {
         this.startMeeting();
       }
     });
-
   }
 
   async startMeeting() {
     let test = new TestSetup(this.inject);
-    let meetingc = <Meeting> await test.startMeetingSetup();
-    console.log("meetingc ....",meetingc);
-    // meetingc.getOtum().subscribe((data) => {
-    //   this.otum = `${location.href}?otum=${data.otum}`;
-    //   console.log(this.otum);
-
-    // });
-    this.rtc.addMeetingPeerListener().subscribe((data) => {    
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
+    this.meetingc = <Meeting>await test.startMeetingSetup();
+    console.log("meetingc ....", this.meetingc);
+    this.meetingc.getOtum().subscribe((otum) => {
+      this.otum = `${location.href}?otum=${otum}`;
+      console.log("=sadf", this.otum);
     });
-
-
+    this.rtc.addMeetingPeerListener().subscribe((data) => {
+      this.appContext.addToUIRTCTest('addMeetingPeer', data)
+    });
+    this.rtc.approveRequestListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('approveRequest', data)
+    })
+    this.rtc.hostNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('hostNotAvailable', data)
+    })
+    this.rtc.meetingNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('meetingNotAvailable', data)
+    });
+    this.rtc.newMessageListener().subscribe((data) => {
+      console.log("received new msg", data);
+      this.appContext.addToUIRTCTest('newMessage', data)
+    })
+    this.rtc.leaveMeetingListener().subscribe((data) => {
+      console.log("leave meeting triggered", data);
+      this.appContext.addToUIRTCTest('leaveMeeting', data)
+    })
+    this.rtc.endMeetingListener().subscribe((data) => {
+      console.log("end meeting triggered", data);
+      this.appContext.addToUIRTCTest('endMeeting', data)
+    })
+    this.rtc.screenShareListener().subscribe((data) => {
+      console.log("screen share triggered", data);
+      this.appContext.addToUIRTCTest('screenShare', data)
+    })
+    this.rtc.personalChatListener().subscribe((data) => {
+      console.log("personal chat", data);
+      this.appContext.addToUIRTCTest('personalChat', data)
+    })
   }
 
   async joinMeeting(otum) {
     let test = new TestSetup(this.inject);
-    let data = await test.joinMeetingSetup(otum);
-    let meetingc = <Meeting>data['meeting'];
-    let participants = data['participants'];
+    this.meetingc = await test.joinMeetingSetup(otum);
+    let meetingcs = <Meeting>this.meetingc['meeting'];
+    let participants = this.meetingc['participants'];
     //console.log("meetingc ....",meetingc);
-    this.rtc.addMeetingPeerListener().subscribe((data) => {
-      document.getElementById("test").innerHTML = document.getElementById("test").innerHTML + '<br> ADD PEER <br>' + JSON.stringify(data);
-    });
 
+    this.rtc.addMeetingPeerListener().subscribe((data) => {
+      this.appContext.addToUIRTCTest('addMeetingPeer', data)
+    });
+    this.rtc.approveRequestListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('approveRequest', data)
+    })
+    this.rtc.hostNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('hostNotAvailable', data)
+    })
+    this.rtc.meetingNotAvailableListner().subscribe(data => {
+      this.appContext.addToUIRTCTest('meetingNotAvailable', data)
+    })
+    this.rtc.newMessageListener().subscribe((data) => {
+      console.log("received new msg", data);
+      this.appContext.addToUIRTCTest('newMessage', data)
+    })
+    this.rtc.leaveMeetingListener().subscribe((data) => {
+      console.log("leave meeting triggered", data);
+      this.appContext.addToUIRTCTest('leaveMeeeting', data)
+    })
+    this.rtc.endMeetingListener().subscribe((data) => {
+      console.log("end meeting triggered", data);
+      this.appContext.addToUIRTCTest('endMeeting', data)
+    })
+    this.rtc.screenShareListener().subscribe((data) => {
+      console.log("screen share triggered", data);
+      this.appContext.addToUIRTCTest('screenShare', data)
+    })
+    this.rtc.personalChatListener().subscribe((data) => {
+      console.log("personal chat", data);
+      this.appContext.addToUIRTCTest('personalChat', data)
+    })
   }
 
+  makeJoinRequest() {
+    this.meetingc.makeJoinRequest();
+  }
+
+  message(msg) {
+    this.rtc.newMessage(msg)
+  }
+
+  leaveMeeting(data) {
+    this.rtc.leaveMeeting(data)
+  }
+
+  endMeeting(data) {
+    this.rtc.endMeeting(data)
+  }
+
+  screenShare(data) {
+    this.rtc.screenShare(data)
+  }
+
+  personalChat(msg) {
+    this.rtc.personalChat(msg)
+  }
 }

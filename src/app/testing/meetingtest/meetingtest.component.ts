@@ -197,5 +197,4 @@ export class MeetingtestComponent implements OnInit {
   toggleAV(type) {
     this.meetingObj.selfUser.toggleAV(type)
   }
-
 }

@@ -1109,6 +1109,24 @@ button.custom-button-tiny {
   color: black;
 }
 
+#rtcMessages {
+  height: 800px;
+  background: #fff;
+  border: 1px solid #000;
+  width: 800px;
+
+  .message {
+    padding: 10px;
+    background: #eee;
+    margin-bottom: 5px;
+
+    .eventName {
+      font-weight: bold;
+      font-size: 16px;
+    }
+  }
+}
+
 @media screen and (max-width: 800px) {
   .screenshare-modal .ui-modal {
     width: 100vw !important;

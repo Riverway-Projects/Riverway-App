@@ -290,7 +290,24 @@ export class Meeting {
   }
 
 
+  approveRequestListener() {
+    this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
+      console.log("Join REq Listener ...", data);
+      if (data['requestQueue'].length == 0) {
+        return;
+        //  this.approveRequestObs.next([]);
+      }
+      let user = data['requestQueue'][0].split("_#_")[0];
+      console.log("...........user ..", user);
+      this.approveRequestObs.next(user);
+    }))
 
+    return this.approveRequestObs;
+  }
+
+  makeJoinRequest() {
+    this.rtc.makeJoinRequest();
+  }
 
   meetingJoiningStatus() {
     this.subscribers.push(this.rtc.meetingJoiningStatusListener().subscribe((data) => {
