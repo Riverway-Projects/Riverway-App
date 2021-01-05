@@ -31,7 +31,7 @@ export class PeerConnection {
     this.rtc = inject.get(RtcService);
     this.connection = new RTCPeerConnection(this.appContext.servers);
     this.createObservers();
-    
+
     this.userUUID = userUUID;
   }
 
@@ -191,11 +191,33 @@ export class PeerConnection {
 
   async addIceCandidate(ice_candidate) {
     if (ice_candidate.candidate) {
-      
+
       try {
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
       } catch(e) {
         console.log("++Error ", e.message)
+      }
+    }
+  }
+
+  reset() {
+    if (this.connection) {
+      this.connection.ontrack = null;
+      this.connection.oniceconnectionstatechange = null;
+      this.connection.onsignalingstatechange = null;
+      this.connection.onicegatheringstatechange = null;
+      this.connection.onnegotiationneeded = null;
+      this.connection.onconnectionstatechange = null;
+      this.connection.onicecandidate = null;
+      this.connection.close();
+
+      if (this.videoSender) {
+      //  video.srcObject.getTracks().forEach(t => t.stop());
+        this.videoSender.stop();
+      }
+      if (this.audioSender) {
+      //  video.srcObject.getTracks().forEach(t => t.stop());
+        this.audioSender.stop();
       }
     }
   }

@@ -65,7 +65,9 @@ export class CreateeventComponent implements OnInit {
         this.createLoginFlow = 4;
         this.conferenceCode = params['otum'];
       }
+      console.log("createevent..params",this.createLoginFlow);
     });
+      console.log("creat ng after view init ..",this);
   }
 
   create() {

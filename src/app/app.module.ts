@@ -93,6 +93,12 @@ import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
 import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
 import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
+import {CreatemeetingComponent} from "./root-page/createmeeting/createmeeting.component";
+import {AwaitconfirmComponent} from "./root-page/awaitconfirm/awaitconfirm.component";
+import {JoinoptionsComponent} from "./root-page/joinoptions/joinoptions.component";
+import {HostApprovalComponent} from "./meeting-dialog/host-approval/host-approval.component";
+
+
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -127,7 +133,11 @@ class MyErrorHandler implements ErrorHandler {
     ListDialogComponent,
     ScreenshareComponent,
     AutoPopupChatComponent,
-    ScheduleConferenceComponent
+    ScheduleConferenceComponent,
+    AwaitconfirmComponent,
+    CreatemeetingComponent,
+    JoinoptionsComponent,
+    HostApprovalComponent
   ],
   entryComponents: [],
   imports: [

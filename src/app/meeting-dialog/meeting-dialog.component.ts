@@ -9,6 +9,7 @@ import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
 
 import { Meeting } from '../controller/meeting';
+import { SelfUser } from '../controller/selfuser';
 import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
@@ -45,25 +46,20 @@ export class MeetingDialogComponent implements OnInit {
   meetingName: string = '';
   muteAudio: Boolean = false;
 
-  selfUserData: any;
+  selfUserData: SelfUser;
   sliders: any = ['a'];
 
   display: Boolean = true; // whether the dialog is open
   showShare: Boolean = false; // show share screen
   awaitConfirmation: Boolean = false;
-  awaitConfirmationMsg = {
-    main: 'Awaiting Confirmation',
-    sub: 'Please wait while the host approves your request.'
-  };
+
 
   meetingUUID: string;
   meetingData: any = {}
   meetingCreatedTS;
   userName: string;
 
-  requestor = {};
-  requestsList = {};
-  requestsListLength = 0;
+
   waitInterval;
   meetingDetailsInteval = null;
 
@@ -87,13 +83,12 @@ export class MeetingDialogComponent implements OnInit {
   chatComponentFactory: any;
   whiteBoardComponentFactory: any;
 
-  maxMinWindow: any;
+  showInvite: Boolean = false;
   participants = {};
   subscribers = [];
   isMaximised: Boolean = false;
   retryJoinBtn: Boolean = false;
   showJoinMeetingBox: Boolean = false;
-
   isConfirmUnmute: Boolean = false;
   typeOfUnmute = 'Video'
 
@@ -105,11 +100,16 @@ export class MeetingDialogComponent implements OnInit {
   currentUserRef;
 
   screenSharedBy: any = {};
-  participantObject = [];
+  participantCards = [];
   participantsSpeakings = [];
   isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
   showToolTipScreenShare: number = 0;
+  videoKind;
+  meetingTopic;
+  hostFacade;
+  meetingDetails;
+  otum;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -128,93 +128,149 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.appContext.peermanager = new PeertoPeerManager(this.inject);
+     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
-  async startMeeting(videoKind: string) {
+    ngAfterViewInit() {
+      this.meetingFacade = new Meeting(this.inject);
+    //  console.log(this.meetingData['ongoing']['meetingUUID']);
+      console.log("AV options:",this.muteAudio,this.videoKind);
 
-    this.meetingFacade = new Meeting(this.inject);
+      if(this.meetingTopic != undefined) {
+        console.log("meeting Topic=",this.meetingTopic);
+        this.createMeeting()
+      }
+      else if(this.meetingData['ongoing'] != undefined) {
+        console.log("Joining with meeting data..",this.meetingData);
+        this.joinMeetingCheckData(); //otum case..
+      } else {
+        console.log("Join with details..",this.meetingDetails)
+        this.hostJoinaMeeting();
+      }
+  }
 
-    this.myLocalStream =this.appContext.localStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
+  async createMeeting() {
+      let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+      this.meetingDetails = data['meetingData'];
+      console.log("created meeting ..",this.meetingDetails); 
+      this.startMeeting();
+  }
 
-    this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
+  async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
+      this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
+      this.startMeeting();
+  }
+
+  async startMeeting() {
+//    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
+this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
+  this.otum = data['otum'];
+  console.log("meetingData...",this.otum)
+});
+    this.hostFacade = this.meetingFacade.getHost();
+    console.log( "host ..set..",this.hostFacade);
     let isInitiated: any = await this.meetingFacade.initMeeting();
-
-    if (isInitiated && this.myLocalStream['active']) {
+    if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
-
-      this.createSelfCard(this.selfUserData);
-
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
-        let participantUI = this.addParticipant(participantProperties);
-        this.participantObject.push(participantProperties);
-        // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
-        // participantUI = participant;
+      this.showJoinMeetingBox = false;
+      this.showCreateMeetingTopic = false;
+      this.addParticipant(this.selfUserData);
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+          this.addParticipant(participantFacade);
+          console.log("added participant card ..",participantFacade);
+          participantFacade.userStateChangeObsListener().subscribe((data) => {
+            console.log(" user state change data",data);
+          });
       });
-    } else {
-      alert('Local media streams Not available.');
+
     }
   }
 
+  sendApprovalRequest() {
 
+this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
+//this.rtc.app({ data: this.participant.state }, function () { })
+});
+  }
+
+//work in progress
+  approvalStatusListener() {
+    this.rtc.approvalStatusListener().subscribe((data) => {
+
+    });
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
+      if(data['status']['approval'] == "approved") {
+      this.showJoinMeetingBox = true;
+      }
+    });
+  }
+
+  checkIfApproved() {
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
+      if(data['approval'] == "approved") {
+
+      }
+    });
+  }
+
+// not used .. can use addParticipant(selfluser)
   createSelfCard(selfUserData: any) {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
+  //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
+    participantRef.participantFacade = selfUserData;
+    this.participantCards[selfUserData.getUUID()] = participantRef;
+  }
 
-    participantRef.listenForView.subscribe(e => {
-      participantRef.waitForView().subscribe(e => {
-        participantRef.participantVideo.nativeElement.muted = true;
-        participantRef.participantVideo.nativeElement.srcObject = this.myLocalStream;
 
-        this.showJoinMeetingBox = false;
-        this.showCreateMeetingTopic = false;
 
-        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
-        $('.p-dialog-content').append(`<br><div style="align-self: flex-end;">${location.origin}/testing?otum=${this.meetingData.otum}</div>`);
+  addParticipant(participantFacade) {
+  if(this.participantCards[participantFacade.getUUID()] != undefined) {
+    console.log("Participant Already Exists ...");
+    return;
+  }
+      let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+      participantRef.participantFacade = participantFacade;
+      this.participantCards[participantFacade.getUUID()] = participantRef;
+  }
+
+  joinMeetingCheckData() {
+    this.joinMeeting(this.meetingData['meetingToken'],this.meetingData['ongoing']);
+  }
+
+
+  async joinMeeting(token,meetingDetails) {
+
+  //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(token, this.appContext.currentUser, meetingDetails);
+    this.hostFacade = this.meetingFacade.getHost();
+    if (isJoinedMeeting) {
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+          this.addParticipant(participantFacade);
+          console.log("added participant card ..",participantFacade);
       });
-    });
-  }
-
-
-  addParticipant(participantProperties: any) {
-    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    // participantRef.participantProp = JSON.parse(JSON.stringify(participantProperties));
-
-    participantRef.initOntrack(participantRef, participantProperties);
-  }
-
-
-  async joinMeeting(videoKind: string) {
-    this.meetingFacade = new Meeting(this.inject);
-
-    this.myLocalStream = await this.localMedia.getMedia(!this.muteAudio, videoKind);
-
-    this.selfUserData = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
-
-    this['myData'] = await this.meetingFacade.getSelfUser();
-
+        this.showJoinMeetingBox = false;
+    this.selfUserData = await this.meetingFacade.getSelfUser();
     this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+
       this.meetingData.otum = data['otum'];
     });
+    if (this.selfUserData) {
+      this.addParticipant(this.selfUserData);
+      console.log("added selfuser card..")
 
-    if (this.selfUserData && this.myLocalStream['active']) {
-
-      this.createSelfCard(this.selfUserData[this['myData']['userUUID']]);
-
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantProperties: Participant) => {
-        let participantUI = this.addParticipant(participantProperties);
-
-        let participantExists = _.some(this.participantObject, function (item, index) {
-          return (item == participantProperties.participant['userUUID']);
-        });
-
-        if (!participantExists) {
-          this.participantObject.push(participantProperties.participant['userUUID'] = participantProperties.participant['userUUID']);
-        }
-        // this.appContext[meetingUUID]['allParticipants'][participantProperties['userUUID']] = participantProperties;
-        // participantUI = participant;
-      });
     }
+  }
+  }
+
+  joinWithMeetingDetails() {
+    console.log(this.meetingDetails);
+    this.meetingUUID = this.meetingDetails['meetingUUID'];
+this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
+    this.joinMeeting(tokendata['meetingToken'],this.meetingDetails);
+});
+
+
+//meetingDetails set by root page ..
   }
 
 
@@ -273,6 +329,53 @@ export class MeetingDialogComponent implements OnInit {
     // if (this.appContext.currentUser.userUUID === this.createdby) {
     //   this.showRenameMeetingTitle = true;
     // }
+  }
+
+
+  shareLink(kind: string) {
+    let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
+    let meetingTopic = this.meetingName;
+    let conferenceTopic = _.capitalize(meetingTopic);
+    let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
+
+    if (kind == "copy" || kind == "iOS") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(shareLinkTemplate).select();
+      document.execCommand("copy");
+      $temp.remove();
+
+      // this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+    } else if (kind == "whatsapp") {
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
+    } else if (kind == "twitter") {
+      window.open(
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+          shareLinkTemplate
+        )}`
+      );
+    } else if (kind == "gmail") {
+      window.location.href = `mailto:?subject=&body=${encodeURIComponent(
+        shareLinkTemplate
+      )}`;
+    }
+    else if (kind == "sms") {
+      window.location.href = `sms:?=&body=${encodeURIComponent(
+        shareLinkTemplate
+      )}`;
+    } else if (kind == "link") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(meetingLink).select();
+      document.execCommand("copy");
+      $temp.remove();
+    } else if (kind == "code") {
+      var $temp = $("<textarea></textarea>");
+      $("body").append($temp);
+      $temp.val(this.meetingData.otum).select();
+      document.execCommand("copy");
+      $temp.remove();
+    }
   }
 
 }

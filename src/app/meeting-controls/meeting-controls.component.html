@@ -8,7 +8,7 @@
     <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
   <div>
-    <i class="fa fa-user-plus inline-grid" (click)="showInvite = true"><span>Invite</span></i>
+    <i class="fa fa-user-plus inline-grid" (click)="showInviteDialog.emit()"><span>Invite</span></i>
   </div>
   <div>
     <i class="fa fa-sign-out inline-grid" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
@@ -62,37 +62,35 @@
 </mat-menu>
 
 <div class="control-panel row m-0">
-  <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 19%;">
-    <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
-      <span>Audio</span>
-      <!-- <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span> -->
-      <!-- <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span> -->
-      <!-- <span class="slash-mic" [ngClass]="{'d-none': currentUser.micActive}">/</span> -->
+  <div class="col-2 flex" style="min-width: 16%;">
+    <i class="fa fa-microphone align" (click)="toggleAV('audio')">
+      <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
+      <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
+      <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
-    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i>
+    <!-- <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i> -->
   </div>
 
-  <div class="col-sm-2 col-md-2 col-lg-2 d-flex" style="justify-content: center;">
-    <i class="fa fa-user-plus grid" (click)="showInvite()"><span>Invite</span></i>
+  <div class="col-2 d-flex" style="justify-content: center;">
+    <i class="fa fa-user-plus grid" (click)="showInviteDialog.emit()"><span>Invite</span></i>
   </div>
-  <div class="col-sm-3 col-md-3 col-lg-3 text-center grid" style="min-width: 22%;">
-    <i class="fa fa-sign-out" style="transform: rotate(-90deg);" [matMenuTriggerFor]="shareMenuOptions"></i>
-    <span style="font-size: 11px; font-weight: bold; color: white;">Share Screen</span>
+  <div class="col-3 text-center grid" style="min-width: 22%;">
+    <i class="fa fa-sign-out" [matMenuTriggerFor]="shareMenuOptions"></i>
+    <span class="screen-share-span">Share Screen</span>
   </div>
 
-  <div class="col-sm-2 col-md-2 col-lg-2 flex" style="min-width: 18%;">
-    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video')">
-      <span>Video</span>
-      <!-- <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span> -->
-      <!-- <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span> -->
-      <!-- <span class="slash-video" [ngClass]="{'d-none': currentUser.videoActive}">/</span> -->
+  <div class="col-2 flex" style="min-width: 18%;">
+    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
+      <span [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</span>
+      <span [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</span>
+      <span class="slash-video" [ngClass]="{'d-none': currentUser.state.videoActive}">/</span>
     </i>
-    <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i>
+    <!-- <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i> -->
   </div>
 
-  <div class="col-sm-2 col-md-2 col-lg-2" style="align-self: center;" (click)="showParticipantsWindow = true">
-    <!-- <span class="badge badge-pill badge-danger"
-      *ngIf="Object.keys(participantObject).length">{{Object.keys(participantObject).length}}</span> -->
-    <i class="fa fa-users grid"><span>Participants</span></i>
+  <div class="col-2" style="align-self: center;" (click)="showParticipantListWindow()">
+    <span class="badge badge-pill badge-danger"
+      *ngIf="Object.keys(meetingFacade['meeting']['participants']).length">{{Object.keys(meetingFacade['meeting']['participants']).length}}</span>
+    <i class="fa fa-users grid"><span style="margin-top: 5px;">Participants</span></i>
   </div>
 </div>

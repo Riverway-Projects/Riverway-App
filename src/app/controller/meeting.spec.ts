@@ -47,22 +47,22 @@ fdescribe('Meeting', async () => {
       apiService.createEvent(0).subscribe(userevent => {
         rtcService.init(userevent['data']['userData']['token']);
 
-      meeting.startMeeting("mymeeting",stream,userevent['data']['userData']).subscribe(async(data) => {
-          meeting.initMeeting(userevent['data']['userData'],data['meetingData']);
-
-          let mockpeer = new Backendpeer(injector);
-          mockpeer.addUser(userevent['data']['userData']['userUUID']);
-          await mockpeer.connect("User:123",data['meetingData']['meetingUUID'],stream);
-
-          // assume addSharePeerListener is received in socket ..
-          let meetingData = {to:"User:123"};
-          meeting.addParticipant(meetingData,stream);
-          meeting.onTrack(meetingData).subscribe((data)=>{
-            console.log("Track received meeting spec....",data);
-            console.log("to check testcase pass ....");
-          })
-
-        });
+      // meeting.startMeeting("mymeeting",stream,userevent['data']['userData']).subscribe(async(data) => {
+      //     meeting.initMeeting(userevent['data']['userData'],data['meetingData']);
+      //
+      //     let mockpeer = new Backendpeer(injector);
+      //     mockpeer.addUser(userevent['data']['userData']['userUUID']);
+      //     await mockpeer.connect("User:123",data['meetingData']['meetingUUID'],stream);
+      //
+      //     // assume addSharePeerListener is received in socket ..
+      //     let meetingData = {to:"User:123"};
+      //     meeting.addParticipant(meetingData,stream);
+      //     meeting.onTrack(meetingData).subscribe((data)=>{
+      //       console.log("Track received meeting spec....",data);
+      //       console.log("to check testcase pass ....");
+      //     })
+      //
+      //   });
       });
 
     });

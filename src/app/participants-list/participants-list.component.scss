@@ -1,5 +1,3 @@
-
-
 /* .icon-enabled {
     color: green !important;
 }
@@ -9,45 +7,122 @@
 } */
 
 .participants-switch {
-    float: left;
-    margin-top: -4px;
+  float: left;
+  margin-top: -4px;
 }
 
-.participant-list-mic-slash, .participant-list-video-slash {
-    color: red;
-    cursor: pointer;
-    margin-top: -2px;
-    font-weight: bold;
-    font-size: x-large;
-    margin-left: -20px;
-    user-select: none;
+.default-img {
+  float: left;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0.5px solid #ccc;
+}
+
+@keyframes slideinAnimation {
+  from {
+    -webkit-transform: translateX(0);
+  }
+  to {
+    -webkit-transform: translateX(0);
+  }
+}
+
+.participants-window {
+  right: 0;
+  top: 1%;
+  z-index: 3;
+  width: 370px;
+  position: absolute;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  height: calc(100% - 70px);
+  background-color: white;
+
+  animation-name: slideinAnimation;
+  animation-duration: 1s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease;
+}
+
+.participant-data {
+  padding: 10px;
+  display: flex;
+  border-bottom: 1px solid #ccc;
+}
+
+.participant-list-controls .fa {
+  padding: 0 7px;
+  display: block;
+  cursor: pointer;
+  font-size: large;
+  color: #007bff;
+}
+
+// .participant-name {
+//     width: 110px;
+// }
+
+.participant-info {
+  font-size: 14px;
+}
+
+.participant-list-mic-slash,
+.participant-list-video-slash {
+  color: red;
+  cursor: pointer;
+  margin-top: -12px;
+  font-weight: bold;
+  font-size: x-large;
+  margin-left: -18px;
+  user-select: none;
+}
+
+.margin-left-10 {
+  margin-left: 10px;
+}
+
+.fa-times {
+  cursor: pointer;
+}
+
+.participant-host-crtl {
+  bottom: 0;
+  width: 100%;
+  padding: 5px 10px;
+  position: absolute;
+}
+
+.participant-host-crtl button {
+  padding: 3px;
+  font-size: small;
 }
 
 .volume-leveling {
-    margin-top: 0px;
-    height: 30px !important;
-    padding: 0px !important;
+  margin-top: 0px;
+  height: 30px !important;
+  padding: 0px !important;
 }
 
 .volume-close-icon {
-    float: right;
-    font-size: large;
-    margin-top: -10px;
-    margin-left: -13px;
-    position: absolute;
-    color: inherit !important;
+  float: right;
+  font-size: large;
+  margin-top: -10px;
+  margin-left: -13px;
+  position: absolute;
+  color: inherit !important;
 }
 
 .participants-title {
-    height: 40px;
-    padding: 10px;
-    color: white;
-    font-weight: bold;
-    border-radius: 10px 10px 0px 0px;
+  height: 40px;
+  padding: 10px;
+  color: white;
+  font-weight: bold;
+  border-radius: 10px 10px 0px 0px;
 }
 
 .participant-body {
-    width: 100%;
-    height: calc(100% - 85px);
-    overflow-y: auto;
+  width: 100%;
+  height: calc(100% - 85px);
+  overflow-y: auto;
 }

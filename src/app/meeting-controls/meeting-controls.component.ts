@@ -1,5 +1,7 @@
 import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
 import { SelfUser } from "../controller/selfuser";
+import { Meeting} from '../controller/meeting';
+import { ContextService } from "../service/context.service";
 
 @Component({
   selector: 'app-meeting-controls',
@@ -8,22 +10,31 @@ import { SelfUser } from "../controller/selfuser";
 })
 export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
-  @Output() voted = new EventEmitter<boolean>();
-  showParticipantsWindow:Boolean = false;
-  currentUser:any;
+  @Input('meetingFacade') meetingFacade: Meeting;
+  @Output() showInviteDialog = new EventEmitter<boolean>();
 
-  constructor() { }
+  currentUser: any;
+  Object = Object;
+
+  constructor(public appContext: ContextService) { }
 
   ngOnInit() {
-    console.log(this.selfUserData);
-    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]].participant;
+    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
+    console.log(this.meetingFacade,this.selfUserData);
 
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {
-      console.log(data);
+      this.currentUser = data;
+      console.log("received in meeting controls",data);
     });
   }
 
-  showInvite() {}
+  toggleAV(type) {
+    this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
+  }
+
+  showParticipantListWindow() {
+    this.appContext.showParticipantWindow.next("show");
+  }
 
   flipCamera() {
     // Code here

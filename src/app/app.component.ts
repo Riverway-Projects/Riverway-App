@@ -35,6 +35,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
+  checkDataAvailable:Boolean = false;
 
   constructor(
     private platform: Platform,
@@ -67,59 +68,39 @@ export class AppComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-
-
-    // if (!DetectWebRTC.isRtpDataChannelsSupported && !(navigator.userAgent.toLowerCase().indexOf('firefox') > -1)) {
-    //   alert('This browser is not supported. Please use Chrome or Firefox.');
-    //   return;
-    // }
-
-    // this.router.events
-    //   .pipe(filter((event: Event) => event instanceof RoutesRecognized || event instanceof NavigationEnd))
-    //   .subscribe((event: Event) => {
-    //     if (!!event && event instanceof RoutesRecognized) {
-    //       const params: any = event.state.root.firstChild.queryParams;
-    //       // if (!params.userID || !params.meetingID) {
-    //       //   alert("Add userID in url query")
-    //       // }
-
-    //       this.initSocketConnections(params.userID, params.meetingID);
-
-    //     }
-    //   });
-
-    this.api.meetingCheck().subscribe((data: any) => {
-
-      if (data.status == 'success') {
-        if (!data['user']['userUUID']) {
-
-          if (window.location.href.split('?').length == 2 && window.location.href.split('?')[1].includes('otum')) {
-            let otum = window.location.href.split('?')[1].split('=')[1];
-            this.router.navigate(["create"], { queryParams: { otum: otum } });
+ngOnInit() {
+  this.router.events.subscribe((event: Event) => {
+    if (!!event && event instanceof RoutesRecognized) {
+         const params = event.state.root.firstChild.queryParams;
+         console.log("Inside routes recognized ... ",params);
+         let otum = params.otum;
+      this.api.meetingCheck().subscribe((data: any) => {
+      console.log("meetingcheck ...",data);
+      this.appContext.meetingCheckData = data;
+      this.checkDataAvailable = true;
+      if (data.status != 'success') {
+        // show error..
+        return;
+      }
+      if (!data['user']['userUUID']) {
+      if(params.otum) {
+            console.log("Navigating to create ...with params otum",otum);
+        //    this.router.navigate(["create"], { queryParams: { otum: otum } });
+        // this case moved to root component ... design issue .. to be corrected.
           } else {
             this.router.navigate(["create"]);
           }
-
-          /* this.route.queryParams.subscribe((params) => {
-            console.log('==============queryParams ===========', params);
-            if (params['otum']) {
-              this.router.navigate(["create"], { queryParams: { otum: params['otum'] } });
-            } else {
-              this.router.navigate(["create"]);
-            } 
-          })*/
         } else {
-          this.appContext.recentMeetings = data['usermeetings']
+          console.log("use exist case..");
+          this.appContext.recentMeetings = data['usermeetings'];
           this.appContext.currentUser = data['user'];
           this.rtc.init(data['usrToken']);
-
-          this.appContext['userToken'] = data['usrToken'];
-
-          // this.rtc.init(this.appContext['userToken']);
-        }
+          this.appContext.userToken = data['usrToken'];
+          this.appContext.meetingCheckData = data;
       }
     });
+  }
+  });
 
     this.appContext.isOnline = navigator.onLine;
 
@@ -142,6 +123,7 @@ export class AppComponent implements OnInit {
 
 
   ngAfterViewInit() {
+
     this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
     this.appContext.screenShareContainer = this.screenShareContainer;
     if (window.innerWidth < 800) {

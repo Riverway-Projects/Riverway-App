@@ -17,6 +17,7 @@ export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
   peermanager:any;
+  meetingCheckData:any;
   servers = {
     iceServers: [
       {
@@ -87,6 +88,7 @@ export class ContextService {
   scheduleMeetingTrigger = new BehaviorSubject("");
   globalChatTrigger = new BehaviorSubject("");
   sidebarEvents = new BehaviorSubject("");
+  showParticipantWindow = new BehaviorSubject("");
   createJoinMeetingDialog = new BehaviorSubject({});
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");

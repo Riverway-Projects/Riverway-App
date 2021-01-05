@@ -3,6 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 
 import { ContextService } from '../service/context.service';
 import { ApiService } from "./../service/api.service";
+import {Input,Output,EventEmitter} from '@angular/core';
 import * as _ from "lodash";
 
 @Component({
@@ -13,19 +14,26 @@ import * as _ from "lodash";
 
 export class JoinMeetingComponent {
 
-  username: string = '';
+  username: string;
   meetingData: any;
+  otum:any;
+  @Input() checkdata:any;
+  @Output() usercreated = new EventEmitter();
 
   constructor(
-    public appContext: ContextService, 
+    public appContext: ContextService,
     private api: ApiService,
     private router: Router,
     private activatedRoute: ActivatedRoute) {
-      this.activatedRoute.queryParams.subscribe(params => {
-        if (params.data) { 
-          this.meetingData = params.data;
-        }
-      });
+      // this.activatedRoute.queryParams.subscribe(params => {
+      //   if (params.data) {
+      //     this.otum = params.otum;
+      //   }
+      // });
+   }
+
+   ngAfterViewInit() {
+     console.log("joinmeeting view init",this.appContext,this.appContext.currentUser);
    }
 
   joinConference() {
@@ -35,18 +43,7 @@ export class JoinMeetingComponent {
     }
 
     this.api.createUser(this.username).subscribe(userData => {
-      this.api.joinEvent(this.appContext.eventData.eventUUID).subscribe((data: any) => {
-        this.appContext.currentUser = data.userData;
-        this.appContext.eventData = data.eventData;
-        this.appContext.socketToken = data.token;
-
-        this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-          this.api.updateUserDetails({ ...this.appContext.currentUser, meetings: JSON.stringify(_.uniq(this.appContext.currentUser.meetings ? [...JSON.parse(this.appContext.currentUser.meetings), this.appContext.meetingData.meetingUUID] : [this.appContext.meetingData.meetingUUID])) })
-            .subscribe(e => {
-              location.reload();
-            })
-        })
-      });
+      this.usercreated.next(userData['userObject']['userObj']);
     });
   }
 }

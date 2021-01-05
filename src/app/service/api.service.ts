@@ -34,6 +34,36 @@ export class ApiService {
     );
   }
 
+approvalRequest(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('approvalRequest')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
+approveRequest(meetingUUID,userUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('approveRequest')}`, { meetingUUID: meetingUUID,userUUID:userUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
+
+
+checkIfApproved(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('checkIfApproved')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
+getApprovalRequests(meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('getApprovalRequests')}`, { meetingUUID: meetingUUID }, {
+      withCredentials: true
+    }
+  );
+}
+
   authenticate() {
     return this._http.post(
       `${this.util.getAuthUrl('authenticate')}`,
@@ -97,6 +127,24 @@ export class ApiService {
       withCredentials: true
     })
   }
+
+getUserMeetingState(userUUID,meetingUUID) {
+  return this._http.post(`${this.util.getMeetingUrl('getUserMeetingState')}`, { userUUID,meetingUUID }, {
+    withCredentials: true
+  })
+}
+
+updateUserMeetingState(meetingUUID,userData) { // self user update for meeting state
+  return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, {meetingUUID,userData }, {
+    withCredentials: true
+  })
+}
+
+updateUserMeetingStateByOther(meetingUUID,userUUID,userData) {  // used for host updating others state.
+  return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, {meetingUUID,userUUID,userData }, {
+    withCredentials: true
+  })
+}
 
   generateOneTimeURL() {
     return this._http.get(`${this.util.getApiUrl('generateotu')}`, {

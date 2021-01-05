@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import * as $ from "jquery";
+import {ContextService} from '../service/context.service';
 
 @Component({
   selector: 'app-participant-card',
@@ -12,34 +13,31 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   listenForView = new BehaviorSubject(HTMLElement);
   viewObserver;
-
+  participantFacade: any;
   participantProp: any;
 
-  constructor() { }
+  constructor(private appContext: ContextService) {
+
+}
+
+ngOnInit() {
+
+}
 
   ngAfterViewInit() {
-    this.listenForView.next(this.participantVideo.nativeElement);
-    setTimeout(() => {this.viewObserver.next(this)},1000);
-    // this.viewObserver.next(this);
-  }
-
-  waitForView() {
-    return Observable.create((observer) => {
-      this.viewObserver = observer;
-    });
-  }
-
-  initOntrack(participantRef, participantObject) {
-    participantRef.listenForView.subscribe(e => {
-      participantRef.waitForView().subscribe(e => {
-        
-        $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(participantObject.participant['userUUID']);
-        participantObject.onTrack().subscribe((rstream) => {
-          participantRef.participantVideo.nativeElement.muted = true;
-          participantRef.participantVideo.nativeElement.srcObject = rstream;
-        });
+    console.log("card ngviewinit..",this.participantFacade,this.participantVideo);
+      this.participantFacade.onTrack().subscribe((remoteStream) => {
+        console.log("Received stream in participant card UI")
+      //  this.participantVideo.nativeElement.muted = true;
+        this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+        console.log(" video set in view...",this.participantFacade);
       });
-    });
+      this.participantFacade.userStateChangeObsListener().subscribe((data) => {
+        console.log("received data in participant card ..",data);
+      });
+
   }
+
+
 
 }

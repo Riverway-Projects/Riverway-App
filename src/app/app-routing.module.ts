@@ -6,15 +6,18 @@ import { MeetingtestComponent } from './testing/meetingtest/meetingtest.componen
 import { PeertestComponent } from './testing/peertest/peertest.component';
 import { RtctestComponent } from './testing/rtctest/rtctest.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
+import {AppComponent} from './app.component';
+import {RootPageComponent} from './root-page/root-page.component';
 
 const routes: Routes = [
-  {
-    path: '',
-    loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
-  },
+  // {
+  //   path: '',
+  //   loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
+  // },
   { path: "create", component: CreateeventComponent },
+  { path: "", component: RootPageComponent },
   { path: 'testing', component: MeetingtestComponent },
-  { path: 'joinconference', component: JoinMeetingComponent },
+  { path: 'joinconference', component: RootPageComponent },
   { path: 'peer', component: PeertestComponent },
   { path: 'rtctest', component: RtctestComponent },
   { path: '**', redirectTo: '', pathMatch: 'full' }

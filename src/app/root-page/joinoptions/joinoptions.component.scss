@@ -1,0 +1,277 @@
+.share-links {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  right: 0;
+  background: white;
+
+  .content {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    .invite-text h1 {
+      font-size: 28px !important;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: space-around;
+      width: 200px;
+      align-items: center;
+
+      img {
+        width: 30px;
+        cursor: pointer;
+      }
+    }
+
+    .join-meeting {
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: "Jost";
+    }
+
+    .meeting-topic {
+      font-size: 26px;
+      font-weight: bolder;
+      text-transform: capitalize;
+      margin-bottom: 10px;
+    }
+
+    .host-name {
+      font-size: 14px;
+      margin-bottom: 5px;
+      padding-left: 6px;
+
+      i {
+        font-size: 15px;
+        margin-right: 4px;
+      }
+    }
+
+    .created-on {
+      display: flex;
+      align-items: center;
+      mat-icon {
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
+  &.showRequests {
+    height: calc(100% - 55px);
+
+    .content {
+      justify-content: flex-start;
+
+      .list-of-requests {
+        width: 100%;
+        height: 310px;
+        overflow: hidden auto;
+
+        .request {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: #f1f1f1;
+          border-radius: 5px;
+          padding: 10px;
+          margin-bottom: 5px;
+
+          .username {
+            font-size: 18px;
+            font-weight: normal;
+          }
+
+          .actions {
+            display: flex;
+          }
+        }
+      }
+    }
+  }
+}
+
+.sharing-container {
+  width: 100%;
+  display: flex;
+  flex-flow: wrap;
+  // align-items: center;
+  overflow: hidden auto;
+  height: calc(100% - 55px);
+}
+
+.control-panel {
+  bottom: 0;
+  width: 100%;
+  height: 55px;
+  user-select: none;
+  position: absolute;
+  text-align: center;
+  background-color: #535353;
+}
+
+.dialog-header {
+  .dialog-controls {
+    div {
+      margin: 0 5px;
+      transition: 0.2s;
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+
+    top: 9px;
+    right: 40px;
+    position: absolute;
+
+    i {
+      font-size: 23px;
+      position: relative;
+      color: #ffffff;
+    }
+
+    .active-speakers-switch {
+      top: -5px;
+      position: absolute;
+    }
+
+    .screen-toggle {
+      .fa-desktop {
+        font-size: 16px;
+        padding-top: 3px;
+      }
+    }
+
+    .notification-bell {
+      span {
+        position: absolute;
+        top: 42%;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-5%);
+        right: 0;
+        padding: 1px;
+        border-radius: 50%;
+        display: -ms-flexbox;
+        display: flex;
+        -ms-flex-pack: center;
+        justify-content: center;
+        -ms-flex-align: center;
+        align-items: center;
+        font-size: 10px;
+        background: #fa2a2d;
+        color: white;
+        right: -8px;
+      }
+    }
+  }
+}
+
+.dialog-header span {
+  padding: 10px;
+  cursor: pointer;
+  color: white;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  // background: #fa2a2d;
+  display: flex;
+  place-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/////////////  START INVITE DIALOG CSS   /////////
+.social-icons img {
+  cursor: pointer;
+  margin: 0 12px;
+  height: 30px;
+  width: 30px;
+}
+
+.social-icons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.invite-icons:not(.dialog) {
+  bottom: 120px;
+  position: absolute;
+  background: #fff;
+  width: 90%;
+  left: 50%;
+  border-radius: 30px;
+  padding: 10px;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.invite-icons.dialog {
+  flex-direction: column;
+  margin: 15px 0;
+}
+
+.invite-icons h2 {
+  font-size: 18px !important;
+  text-align: center;
+  margin-bottom: 15px;
+  text-transform: capitalize;
+}
+
+.invite-icons .icons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.invite-icons .icons span {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+
+/////////////  END INVITE DIALOG CSS   /////////
+
+.grid-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  grid-gap: 5px;
+  padding: 0 20px;
+}
+
+.bell-count {
+  background: red;
+  height: 15px;
+  width: 15px;
+  display: inline-block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 100px;
+  color: white;
+  font-size: 10px;
+  position: absolute;
+  top: 0;
+}

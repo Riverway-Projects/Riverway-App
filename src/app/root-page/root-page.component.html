@@ -17,7 +17,7 @@
       </div>
 
       <div class="actions fadeInUp" style="margin-bottom: 10px;">
-        <button class="custom-button small green" (click)="createMeetingDialog('create')">
+        <button class="custom-button small green" (click)="showMeetingDialog()">
           Start Meeting
         </button>
         <button class="custom-button small orange" (click)="scheduleMeeting()">
@@ -31,9 +31,9 @@
         </button>
       </div>
 
-      <div class="list-container">
+      <!-- <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
-          <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)" -->
+          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
             <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">
@@ -58,9 +58,9 @@
             </div>
           </a>
         </div>
-      </div>
+      </div> -->
 
-      <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
+      <!-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
           <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']"
             class="each-meeting shadow-c mb-1">
@@ -85,12 +85,12 @@
             </div>
           </a>
         </ng-container>
-      </div>
+      </div> -->
 
-      <button class="custom-button-tiny primary"
+      <!-- <button class="custom-button-tiny primary"
         *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openListofMeetings()">
         More
-      </button>
+      </button> -->
 
       <div class="pwa-container mt-2" *ngIf="promptEvent">
         <button class="text-white custom-button font-weight-normal green small" (click)="installPwa()">Install
@@ -108,10 +108,10 @@
 
       <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
         [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
-        <input #inputConferenceCode nz-input placeholder="Enter Meeting Code" nzSize="large" [(ngModel)]="otmuInput" (keyup.enter)="otmuJoin()" />
+        <input #inputConferenceCode nz-input placeholder="Enter Meeting Code" nzSize="large" [(ngModel)]="otmuInput" (keyup.enter)="otumInput()" />
         <ng-template #modalFooter>
           <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
-          <button nz-button nzType="primary" (click)="otmuJoin()" [nzLoading]="isConfirmLoading">Join Meeting</button>
+          <button nz-button nzType="primary" (click)="otumInput()" [nzLoading]="isConfirmLoading">Join Meeting</button>
         </ng-template>
       </nz-modal>
 
@@ -147,3 +147,9 @@
   <h2>Only one session allowed.</h2>
   <p>You logged in from a different device. Please close this window.</p>
 </div>
+
+<app-awaitconfirm *ngIf="showconfirm" [meetingDetails]="meetingDetails" (approved)="joinReqApproved($event)" (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
+<app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
+<app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>
+<app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
+<app-join-meeting *ngIf="showjoinmeeting" [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting>
