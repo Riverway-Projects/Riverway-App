@@ -66,8 +66,8 @@ export class Host {
       //
       // })
 
-      return this.joinReqObservable;
-    }
+    //   return this.joinReqObservable;
+    // }
 
 
   }
