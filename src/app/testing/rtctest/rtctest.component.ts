@@ -46,7 +46,7 @@ export class RtctestComponent implements OnInit {
   async startMeeting() {
     let test = new TestSetup(this.inject);
     this.meetingc = <Meeting>await test.startMeetingSetup();
-    console.log("meetingc ....", this.meetingc);
+    console.log("meetingc ....", this.meetingc.meeting);
     this.meetingc.getOtum().subscribe((otum) => {
       this.otum = `${location.href}?otum=${otum}`;
       console.log("=sadf", this.otum);
@@ -82,6 +82,10 @@ export class RtctestComponent implements OnInit {
     this.rtc.personalChatListener().subscribe((data) => {
       console.log("personal chat", data);
       this.appContext.addToUIRTCTest('personalChat', data)
+    })
+    this.rtc.userAdded().subscribe((data) => {
+      console.log("userAdded", data);
+      this.appContext.addToUIRTCTest('userAdded', data)
     })
   }
 
@@ -124,6 +128,10 @@ export class RtctestComponent implements OnInit {
       console.log("personal chat", data);
       this.appContext.addToUIRTCTest('personalChat', data)
     })
+    this.rtc.userAdded().subscribe((data) => {
+      console.log("userAdded", data);
+      this.appContext.addToUIRTCTest('userAdded', data)
+    })
   }
 
   makeJoinRequest() {
@@ -148,5 +156,9 @@ export class RtctestComponent implements OnInit {
 
   personalChat(msg) {
     this.rtc.personalChat(msg)
+  }
+
+  disconnect() {
+    this.rtc.disconnect();
   }
 }

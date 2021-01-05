@@ -549,4 +549,8 @@ export class RtcService {
       })
     })
   }
+
+  disconnect() {
+    this.socket.disconnect();
+  }
 }
