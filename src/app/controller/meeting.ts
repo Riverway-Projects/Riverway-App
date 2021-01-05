@@ -245,7 +245,8 @@ export class Meeting {
 
         if (userObj.user !=undefined && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
-          let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
+        //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
+          let userDetails = userObj['user'];
           participantObj = new Participant(userDetails,this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
