@@ -204,6 +204,7 @@ export class Meeting {
                   this.rtc.requestForOffer(userUUID);
                   console.log("add participant.", p)
                   this.meetingPeerObs.next(p);
+                  this.stateChange.next(this.getJSON());
                 })
               }
             })
@@ -239,7 +240,7 @@ export class Meeting {
     return new Promise((res, rej) => {
       let participantObj: Participant;
 
-      console.log("fetching user Details..", this.meeting,meetingData.joinee)
+
       this.apiService.getUserMeetingState(meetingData.joinee,this.meeting.meetingUUID).subscribe((userObj: any) => {
 
         if (userObj.user !=undefined && meetingData.joinee) {
@@ -248,7 +249,7 @@ export class Meeting {
           participantObj = new Participant(userDetails,this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
-          console.log("before connect .. ", localStream);
+          this.participantStateChange(participantObj);
           participantObj.connect(meetingData, this.meeting.meetingUUID);
 
           res(participantObj);
@@ -259,6 +260,16 @@ export class Meeting {
       });
     })
   }
+
+  // meeting state change shall emit changes in participant too. subscribe to all participants.
+  // to make UI subscriptions easier, and avoid repeat code in UI.
+    participantStateChange(participantObj) {
+      participantObj.userStateChangeObs.subscribe((data) =>{
+        console.log("received user state change ... reemitting as meeting data changed");
+        this.stateChange.next(this.getJSON());
+
+      })
+    }
 
   onConnect(meetingData) {
     let userObj = this.appContext.allUsersObj[meetingData.to];
@@ -378,7 +389,7 @@ export class Meeting {
     return this.meeting.meetingUUID;
   }
 
-  toogleAV(type,userUUID) {
+  toggleAV(type,userUUID) {
     if(userUUID==this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }

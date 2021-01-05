@@ -70,4 +70,10 @@ this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscr
       this.approvalStatusObs.next(this.participant);
     });
   }
+
+  setAV(audioKind,videoKind) {
+    this.participant.state.audioKind = audioKind;
+    this.participant.state.videoKind = videoKind;
+    this.dispatchOutgoing();
+  }
 }
