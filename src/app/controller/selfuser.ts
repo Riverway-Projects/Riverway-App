@@ -76,4 +76,8 @@ this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscr
     this.participant.state.videoKind = videoKind;
     this.dispatchOutgoing();
   }
+
+  isSelf() {
+    return true;
+  }
 }

@@ -116,4 +116,7 @@ dispatchOutgoing() {
   this.userStateChangeObs.next(this.participant);
 }
 
+isSelf() {
+  return false;
+}
 }
