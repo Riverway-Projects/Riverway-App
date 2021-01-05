@@ -26,10 +26,11 @@ approvalStatusObs = new Subject();
   }
 
   setasHost() {
-    this.participant['state']['isHost'] = true;
+    this.participant['isHost'] = true;
   }
 
   toggleAV(type) {
+    console.log("toggle Av self user..")
     if (type == 'video') {
       this.participant.state.videoActive = !this.participant.state.videoActive
       this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
@@ -43,7 +44,7 @@ console.log("to do toggle  ..",this.participant.state)
   }
 
 dispatchOutgoing() {
-  this.rtc.userStateChange({ userUUID:this.userUUID,data: this.participant.state }, function () { })
+  this.rtc.userStateChange({ data: this.participant.state }, function () { })
   console.log(this.meetingUUID,this.participant);
   this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
 

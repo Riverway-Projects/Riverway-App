@@ -17,7 +17,7 @@
             <span class="participant-info">
               <span class="participant-name"> {{participant.value.userName}}</span>
               <span *ngIf="participant.value.userUUID == selfUserData.userUUID"> (Me)</span>
-              <span *ngIf="participant.value.state.isHost"> (Host)</span>
+              <span *ngIf="participant.value.isHost"> (Host)</span>
             </span>
           </div>
           <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
@@ -35,7 +35,7 @@
               [ngClass]="{'d-none': participant.value.state.videoActive}">/</i>
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
               [ngClass]="{'margin-left-10': !participant.value.state.videoActive}"
-              *ngIf="selfUserData.state.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
+              *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
           </div>
         </div>
 

@@ -100,7 +100,7 @@ export class Participant {
   }
 
 toggleAV(type) {
-  console.log("toggle AV", this.userUUID,type);
+  console.log("toggle AV participant", this.userUUID,type);
   if (type == 'video') {
     this.participant.state.videoActive = !this.participant.state.videoActive
   } else {
