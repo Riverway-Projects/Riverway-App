@@ -89,6 +89,7 @@ export class Participant {
   }
 
   takeAction() {
+    console.log("Received state change ... checking videoActive or ..micActive to be changed");
     this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive;
     this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive;
   }
@@ -99,15 +100,17 @@ export class Participant {
   }
 
 toggleAV(type) {
+  console.log("toggle AV", this.userUUID,type);
   if (type == 'video') {
     this.participant.state.videoActive = !this.participant.state.videoActive
   } else {
     this.participant.state.micActive = !this.participant.state.micActive
   }
+  this.dispatchOutgoing();
 }
 
 dispatchOutgoing() {
-  this.rtc.userStateChange({ data: this.participant.state }, function () { })
+  this.rtc.userStateChange({ userUUID:this.userUUID,data: this.participant.state }, function () { })
   console.log(this.meetingUUID,this.participant);
   this.apiService.updateUserMeetingStateByOther(this.meetingUUID,this.participant['userUUID'],this.participant).subscribe((data)=>{
     // By other means host. only host can call this function.

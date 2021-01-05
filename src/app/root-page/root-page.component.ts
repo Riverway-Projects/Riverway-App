@@ -104,8 +104,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
             let user = this.appContext.meetingCheckData['user'];
             if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-          //    this.hostrefreshmeeting = currentMeeting;
-            //  this.showjoinoptionsrefresh = true;
+              this.hostrefreshmeeting = currentMeeting;
+              this.showjoinoptionsrefresh = true;
             }
           }
         });

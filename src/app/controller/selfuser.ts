@@ -34,14 +34,16 @@ approvalStatusObs = new Subject();
       this.participant.state.videoActive = !this.participant.state.videoActive
       this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
     } else {
+console.log("to do toggle  ..",this.participant.state)
       this.participant.state.micActive = !this.participant.state.micActive
       this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive
+      console.log("toggle done ..",this.participant.state)
     }
     this.dispatchOutgoing();
   }
 
 dispatchOutgoing() {
-  this.rtc.userStateChange({ data: this.participant.state }, function () { })
+  this.rtc.userStateChange({ userUUID:this.userUUID,data: this.participant.state }, function () { })
   console.log(this.meetingUUID,this.participant);
   this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
 

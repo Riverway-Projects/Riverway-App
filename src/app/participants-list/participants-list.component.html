@@ -31,7 +31,7 @@
               [ngClass]="{'d-none': participant.value.state.micActive}">/</i>
             <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !participant.value.state.micActive}"
               (click)="hostMute('video', participant.value.userUUID)"></i>
-            <i class="participant-list-video-slash" (click)="hostMute('video', participant.userUUID)"
+            <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.userUUID)"
               [ngClass]="{'d-none': participant.value.state.videoActive}">/</i>
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
               [ngClass]="{'margin-left-10': !participant.value.state.videoActive}"

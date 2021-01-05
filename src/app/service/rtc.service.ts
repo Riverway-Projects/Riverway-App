@@ -112,6 +112,7 @@ export class RtcService {
       this.socket.userStateChangeObs[userUUID] = observer;
       console.log("[RTC_SERVICE] userStateChangeObsListener listener added ", userUUID)
       this.socket.on("userStateChange", (data) => {
+        console.log("received data in RTC service..",data);
         if (userUUID === data.userUUID && this.socket.userStateChangeObs[data.userUUID]) {
           this.socket.userStateChangeObs[data.userUUID].next(data);
         }
@@ -239,7 +240,7 @@ export class RtcService {
       session_description: sdp,
     });
   }
-  
+
   requestForOffer(userUUID) {
     this.socket.emit("requestForOffer", {
       userUUID: userUUID

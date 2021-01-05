@@ -394,7 +394,7 @@ export class Meeting {
     if(userUUID==this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }
-    if(this.host) {
+    else if(this.host) {
       this.host.toggleAV(type,userUUID);
     }
   }
