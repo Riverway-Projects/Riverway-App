@@ -1,5 +1,5 @@
 <!-- <div class="participant-card" [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive">
-    
+
     <i class="fa fa-refresh" [ngClass]="{'rotate': participant.connectionRetrying}" style="z-index: 1;"
         *ngIf="participant && !participant.connectionActive" (click)="participant.retryJoining()"></i>
 
@@ -92,5 +92,5 @@
     </p-dialog>
 </div> -->
 
-<video #participantVideo autoplay class="participant-video" style="width: 200px; padding: 5px;"></video>
+<video #participantVideo muted autoplay class="participant-video" style="width: 200px; padding: 5px;"></video>
 <!-- [hidden]="participant && !participant['videoActive']" -->
