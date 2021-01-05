@@ -28,6 +28,10 @@ export class MeetingControlsComponent implements OnInit {
     });
   }
 
+  toggleAV(type) {
+    this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
+  }
+
   showParticipantListWindow() {
     this.appContext.showParticipantWindow.next("show");
   }

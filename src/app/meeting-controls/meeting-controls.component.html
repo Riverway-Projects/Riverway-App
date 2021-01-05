@@ -63,7 +63,7 @@
 
 <div class="control-panel row m-0">
   <div class="col-2 flex" style="min-width: 16%;">
-    <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
+    <i class="fa fa-microphone align" (click)="toggleAV('audio')">
       <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
       <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
       <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>

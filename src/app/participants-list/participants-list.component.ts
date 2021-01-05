@@ -25,7 +25,7 @@ export class ParticipantsListComponent implements OnInit {
   participantObjs:any;
 
   constructor(public appContext: ContextService) { }
-  ngOnInit();
+
 
  ngOnInit() {
 
@@ -53,7 +53,7 @@ export class ParticipantsListComponent implements OnInit {
   makeParticipantHost(uuid: string) { }
 
   hostMute(type, uuid) {
-    this.meetingFacade.mute(type,uuid);
+    this.meetingFacade.toggleAV(type,uuid);
    }
 
   hostMuteAll() { }

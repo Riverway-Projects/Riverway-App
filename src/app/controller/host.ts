@@ -36,6 +36,7 @@ export class Host {
 
     toggleAV(type,userUUID) {
       let participant = this.meeting.getParticipant(userUUID);
+      participant.toggleAV(type);
     }
 
 
