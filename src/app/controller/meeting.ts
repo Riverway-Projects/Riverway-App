@@ -378,7 +378,7 @@ export class Meeting {
     return this.meeting.meetingUUID;
   }
 
-  toogleAV(type,userUUID) {
+  toggleAV(type,userUUID) {
     if(userUUID==this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }

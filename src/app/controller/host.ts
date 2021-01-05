@@ -61,13 +61,13 @@ export class Host {
     }
 
 // work in progress
-    joinReqListener() { // filter approval requests..
-      this.rtc.joinReqListener().subscribe((data) => {
+    // joinReqListener() { // filter approval requests..
+    //   this.rtc.joinReqListener().subscribe((data) => {
 
-      })
+    //   })
 
-      return this.joinReqObservable;
-    }
+    //   return this.joinReqObservable;
+    // }
 
 
   }
