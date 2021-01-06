@@ -21,7 +21,6 @@ export class ScreenSharer {
   error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
-  joinReqObservable = new Subject();
   meeting: Meeting;
   peers = [];
 
@@ -36,17 +35,18 @@ export class ScreenSharer {
     }
 
     connect(stream) {
+      console.log(this.meeting.getParticipants());
       this.meeting.getParticipants().map(participant => {
       let userUUID = participant.getUUID();
       let addPeerData = {joinee:userUUID} //
       this.peers[userUUID] = new PeerConnection(userUUID, this.inject);
-      this.peers[userUUID].addTracks(this.appContext.localStream);
-      this.peers[userUUID].connect(addPeerData);
+      this.peers[userUUID].addTracks(stream);
+      this.peers[userUUID].connect(true);
     });
     }
 
     disconnect() {
-      
+
     }
 
 

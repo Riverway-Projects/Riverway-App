@@ -46,6 +46,7 @@ export class Host {
      this.apiService.approveRequest(this.meeting.getMeetingUUID(),userUUID).subscribe((data)=> {
 
      });
+     this.meeting.makeJoinRequest();
 
       console.log("approve Request by host.. ",userUUID,state);
     }
@@ -60,12 +61,16 @@ export class Host {
       })
     }
 
-// work in progress
-    joinReqListener() { // filter approval requests..
-      // this.rtc.joinReqListener().subscribe((data) => {
-      //
-      // })
 
-    //   return this.joinReqObservable;
+    joinReqListener() {
+      this.rtc.approveRequestListener().subscribe(adata => {
+        console.log("received approve req..",adata);
+        this.apiService.getApprovalRequests(this.meeting.getMeetingUUID()).subscribe((data) =>{
+             console.log("approval requests ...",data);
+             this.joinReqObservable.next(data);
+           });
+
+      })
+      return this.joinReqObservable;
     }
   }
