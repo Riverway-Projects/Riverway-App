@@ -26,4 +26,12 @@ export class CreatemeetingComponent implements OnInit {
     this.userInput.next({ meetingTopic: this.meetingName, audioKind: this.muteAudio, videoKind: kind })
   }
 
+  closeEvent() {
+    // delete this.appContext.meetingDialogs[this.meetingUUID];
+    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
+  }
+
+  renameMeetingTitleBox() {
+    // Code here
+  }
 }
