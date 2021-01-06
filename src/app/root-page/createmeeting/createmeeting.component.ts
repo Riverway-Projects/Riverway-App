@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {Input,Output,EventEmitter} from '@angular/core';
+import { Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-createmeeting',
@@ -7,20 +7,23 @@ import {Input,Output,EventEmitter} from '@angular/core';
   styleUrls: ['./createmeeting.component.scss'],
 })
 
-
 export class CreatemeetingComponent implements OnInit {
-@Output() userInput = new EventEmitter<any>();
-muteAudio: Boolean = false;
-meetingName: any;
-  isDisabledCreateMeetBtn: Boolean = false;
-  isDisabledJoinMeetBtn: Boolean = false;
+  @Output() userInput = new EventEmitter<any>();
+
+  meetingName: any;
   display: Boolean = true;
+  muteAudio: Boolean = false;
+  isDisabledJoinMeetBtn: Boolean = false;
+  isDisabledCreateMeetBtn: Boolean = false;
+
   constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() { }
+
   startMeeting(kind) {
-    console.log("createmeeting component.. start meeting click",kind)
-    this.userInput.next({meetingTopic:this.meetingName,muteAudio:this.muteAudio,videoKind:kind})
+    console.log("createmeeting component.. start meeting click", kind)
+
+    this.userInput.next({ meetingTopic: this.meetingName, audioKind: this.muteAudio, videoKind: kind })
   }
 
 }
