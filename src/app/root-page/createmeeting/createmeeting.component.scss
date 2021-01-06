@@ -1,16 +1,16 @@
-.share-links {
-  height: 100%;
-  width: 100%;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
-  right: 0;
-  background: white;
+// .share-links {
+//   height: 100%;
+//   width: 100%;
+//   position: absolute;
+//   left: 0;
+//   top: 0;
+//   bottom: 0;
+//   z-index: 1;
+//   right: 0;
+//   background: white;
 
   .content {
-    height: 100%;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -70,7 +70,7 @@
     }
   }
 
-  &.showRequests {
+  .showRequests {
     height: calc(100% - 55px);
 
     .content {
@@ -102,7 +102,7 @@
       }
     }
   }
-}
+// }
 
 .sharing-container {
   width: 100%;
