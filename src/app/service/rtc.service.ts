@@ -163,8 +163,8 @@ export class RtcService {
 
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
-  makeJoinRequest() {
-    this.socket.emit("makeJoinRequest");
+  makeJoinRequest(meetingUUID) {
+    this.socket.emit("makeJoinRequest",{meetingUUID:meetingUUID});
   }
 
   checkIfApproved(eventUUID) {

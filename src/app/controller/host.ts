@@ -46,7 +46,7 @@ export class Host {
      this.apiService.approveRequest(this.meeting.getMeetingUUID(),userUUID).subscribe((data)=> {
 
      });
-     this.meeting.makeJoinRequest();
+     this.rtc.confirmJoinMeeting({userUUID:userUUID,meetingUUID:this.meeting.getMeetingUUID()});
 
       console.log("approve Request by host.. ",userUUID,state);
     }

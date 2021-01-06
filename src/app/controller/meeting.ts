@@ -319,7 +319,7 @@ export class Meeting {
   }
 
   makeJoinRequest() {
-    this.rtc.makeJoinRequest();
+    this.rtc.makeJoinRequest(this.meeting.meetingUUID);
   }
 
   meetingJoiningStatus() {

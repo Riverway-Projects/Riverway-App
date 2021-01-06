@@ -40,6 +40,7 @@ awaitConfirmationMsg = {
       if(this.debug) console.log("check if approved response..",data)
       if(data['data']['approval'] == undefined) { // undefined means approval req never sent already
       console.log("Approval reqest not yet sent.. sending now..")
+      this.rtc.makeJoinRequest(this.meetingUUID);
       this.api.approvalRequest(this.meetingUUID).subscribe((adata)=>{
       //this.rtc.app({ data: this.participant.state }, function () { })
       });
@@ -52,8 +53,8 @@ awaitConfirmationMsg = {
       }
      this.emitStatus(data);
     });
-    console.log("Trigger approved for testing..")
-    this.approved.next("approved"); //bypass approval for testing.
+    // console.log("Trigger approved for testing..")
+    // this.approved.next("approved"); //bypass approval for testing.
   }
 
  emitStatus(data) {
@@ -77,7 +78,13 @@ cancelJoinMeetingReq(value) {
   if(this.debug)  console.log("awaiting for approval")
     this.rtc.approvalStatusListener().subscribe((data) => {
       if(this.debug) console.log("data received from rtc..",data)
-       this.emitStatus(data);
+       //this.emitStatus(data);
+       if(data['approval'] == "approved") {
+         this.approved.next("approved");
+       }
+       if(data['rejected'] == "rejected") {
+         this.rejected.next("rejected");
+       }
     });
 
   }

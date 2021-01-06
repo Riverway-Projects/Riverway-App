@@ -69,6 +69,7 @@ this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscr
 //work in progress
   approvalStatusListener() {
     this.rtc.approvalStatusListener().subscribe((data) => {
+      console.log("Approval Status received ..",data);
       this.participant.state.approval = data['approval'];
       this.approvalStatusObs.next(this.participant);
     });
