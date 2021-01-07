@@ -4,6 +4,8 @@
   </div>
 
   <strong>self user: {{ appContext.currentUser ? appContext.currentUser.userUUID: ''}}</strong>
+  <br>
+  <strong>meeting: {{ meetingc && meetingc.meeting ? meetingc.meeting.meetingUUID: ''}}</strong>
   <div id="buttons">
     <button (click)="makeJoinRequest()">makeJoinRequest</button>
     <br>
@@ -17,6 +19,8 @@
     <br>
     <br>
     <button (click)="personalChat('')" class="audio-control">personalChat</button>
+    <br>
+    <button (click)="disconnect('')" class="audio-control">disconnect</button>
   </div>
 
   <span style="background: white; color: black;">{{otum}}</span>
