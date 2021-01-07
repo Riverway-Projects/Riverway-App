@@ -152,12 +152,12 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
 
         console.log("++++ add meeting peer", participant)
-        participant.onTrack().subscribe((rstream) => {
+        participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
           console.log("+++= sttte", rstream)
           this.showVideo(participant, rstream);
-        });
+        }));
 
-        participant.userStateChangeObsListener().subscribe((data: any) => {
+        participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
           console.log("++ got in test", data)
 
           if(data.changes && data.changes.type == 'AVToggle') {
@@ -167,9 +167,9 @@ export class MeetingtestComponent implements OnInit {
               document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.changes.data.state ? 'Video Active': 'Video inActive'
             }
           }
-        })
+        }));
 
-        participant.onDisConnect().subscribe((data: any) => {
+        participant.subscribers.push(participant.onDisConnect().subscribe((data: any) => {
           // data.type: disconnect, leave, p2pDisconnect, p2pFailed, p2pClosed
           // disconnect: socket.io generated when connection is broken/refreshed/network issue
           // leave: when uuser leaves explicitly
@@ -177,7 +177,8 @@ export class MeetingtestComponent implements OnInit {
           
           this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           console.log("+++ disconnected", data, participant)
-        })
+          participant.subscribers.map(sub => sub.unsubscribe())
+        }));
 
       });
     }
