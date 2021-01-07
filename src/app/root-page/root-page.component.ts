@@ -181,6 +181,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showCreateMeetingTopic = false;
   }
 
+  hideJoinMeeting() {
+    this.showjoinoptions = false;
+  }
+
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
     setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
@@ -201,7 +205,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.api.meetingCheck(this.otum).subscribe((data: any) => {
         console.log("check data at rootpage", data)
         this.showjoinmeeting = false;
-        
+        this.isConfirmLoading = false;
+        this.inputConferenceCode.nativeElement.value = "";
+
         if (data['user']['userUUID'] == undefined) {
           console.log('redirecting join meeting..')
           this.showjoinmeeting = true;
