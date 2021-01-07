@@ -9,18 +9,19 @@ import { Peermanager } from './peermanager';
 import { RtcService } from '../service/rtc.service';
 export class Participant {
 
- participant: any = {};
+  participant: any = {};
   apiService: ApiService;
   appContext: ContextService;
   logger: LoggerService;
   peermanager: any;
   rtc: RtcService;
-   userUUID: any;
+  userUUID: any;
   media: any;
   userStateChangeObs = new Subject();
-   meetingUUID:any;
+  meetingUUID: any;
+  subscribers = [];
 
-  constructor(userDetails,meetingUUID, inject: Injector) {
+  constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -29,11 +30,11 @@ export class Participant {
 
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
-    this.peermanager = this.appContext.peermanager;
+    this.peermanager = this.appContext.peermanager; 
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
-    console.log("partcipant constructor ..",this.participant,meetingUUID);
-    if(this.participant.state==undefined) this.participant.state = {};
+    console.log("partcipant constructor ..", this.participant, meetingUUID);
+    if (this.participant.state == undefined) this.participant.state = {};
   }
 
   connect(addPeerData, meetingUUID) {
@@ -55,9 +56,8 @@ export class Participant {
 
 
   onDisConnect() {
-    return this.peermanager.disconnectObservable(this.userUUID)
+    return this.peermanager.disconnectObservable(this.userUUID) 
   }
-
 
   onRetry() {
     return this.peermanager.retryObservable(this.userUUID)
@@ -74,16 +74,16 @@ export class Participant {
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      if(userStateData['changes']['data'] !=undefined)
-      this.dispatchIncoming(userStateData);
+      if (userStateData['changes']['data'] != undefined)
+        this.dispatchIncoming(userStateData);
     })
 
     return this.userStateChangeObs;
   }
 
   dispatchIncoming(userStateData) {
-    this.participant.state = {...this.participant.state,...userStateData['changes']['data']};
-    console.log("despatchIncoming .....", userStateData,this.participant);
+    this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+    console.log("despatchIncoming .....", userStateData, this.participant);
     this.userStateChangeObs.next(this.participant);
     this.takeAction(); // host mute received by participant.
   }
@@ -98,22 +98,22 @@ export class Participant {
     this.peermanager.reset(this.userUUID);
   }
 
-toggleAV(type) {
-  if (type == 'video') {
-    this.participant.state.videoActive = !this.participant.state.videoActive
-  } else {
-    this.participant.state.micActive = !this.participant.state.micActive
+  toggleAV(type) {
+    if (type == 'video') {
+      this.participant.state.videoActive = !this.participant.state.videoActive
+    } else {
+      this.participant.state.micActive = !this.participant.state.micActive
+    }
   }
-}
 
-dispatchOutgoing() {
-  this.rtc.userStateChange({ data: this.participant.state }, function () { })
-  console.log(this.meetingUUID,this.participant);
-  this.apiService.updateUserMeetingStateByOther(this.meetingUUID,this.participant['userUUID'],this.participant).subscribe((data)=>{
-    // By other means host. only host can call this function.
+  dispatchOutgoing() {
+    this.rtc.userStateChange({ data: this.participant.state }, function () { })
+    console.log(this.meetingUUID, this.participant);
+    this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
+      // By other means host. only host can call this function.
 
-  });
-  this.userStateChangeObs.next(this.participant);
-}
+    });
+    this.userStateChangeObs.next(this.participant);
+  }
 
 }

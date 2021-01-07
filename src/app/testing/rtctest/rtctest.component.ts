@@ -67,7 +67,7 @@ export class RtctestComponent implements OnInit {
       console.log("received new msg", data);
       this.appContext.addToUIRTCTest('newMessage', data)
     })
-    this.rtc.leaveMeetingListener().subscribe((data) => {
+    this.rtc.leaveMeetingListener('test').subscribe((data) => {
       console.log("leave meeting triggered", data);
       this.appContext.addToUIRTCTest('leaveMeeting', data)
     })
@@ -112,7 +112,7 @@ export class RtctestComponent implements OnInit {
       console.log("received new msg", data);
       this.appContext.addToUIRTCTest('newMessage', data)
     })
-    this.rtc.leaveMeetingListener().subscribe((data) => {
+    this.rtc.leaveMeetingListener('test').subscribe((data) => {
       console.log("leave meeting triggered", data);
       this.appContext.addToUIRTCTest('leaveMeeeting', data)
     })
