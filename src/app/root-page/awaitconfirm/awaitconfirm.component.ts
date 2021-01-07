@@ -54,7 +54,7 @@ awaitConfirmationMsg = {
      this.emitStatus(data);
     });
     // console.log("Trigger approved for testing..")
-     this.approved.next("approved"); //bypass approval for testing.
+     //this.approved.next("approved"); //bypass approval for testing.
   }
 
  emitStatus(data) {
@@ -67,7 +67,7 @@ awaitConfirmationMsg = {
   if(this.debug)  console.log("emit rejected")
   this.rejected.next("rejected");
   }
-  //destroy myself .. no more needed
+
 }
 retryJoinMeeting(){}
 cancelJoinMeetingReq(value) {

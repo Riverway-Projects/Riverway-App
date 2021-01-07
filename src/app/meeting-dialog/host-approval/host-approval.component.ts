@@ -21,19 +21,21 @@ requestsList= [];
   async ngAfterViewInit() {
     let requests = await this.host.getRequests();
     this.requestsList = requests['data'];
-    console.log("request in host component....",this.requestsList);
-    console.log("request length",this.requestsList.length);
     this.requestsListLength = this.requestsList.length;
+    console.log("request in host component....",this.requestsList,this.requestsList.length);
     this.host.joinReqListener().subscribe((data)=> {
       this.requestsList = data['data'];
-      console.log("request in host component....",this.requestsList);
-      console.log("request length",this.requestsList.length);
+      console.log("request in host component....",this.requestsList,this.requestsList.length);
       this.requestsListLength = this.requestsList.length;
     })
   }
 
-  approveRequest(key,value) {
-   this.host.approveRequest(key,value);
+  async approveRequest(key,value) {
+  let requests = await this.host.approveRequest(key,value);
+  // approve request sends approve request, also returns fresh list of pending approvals.
+   this.requestsList = requests['data'];
+   this.requestsListLength = this.requestsList.length;
+   console.log("request in host component....",this.requestsList,this.requestsList.length);
   }
 
 }

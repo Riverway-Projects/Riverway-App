@@ -173,14 +173,17 @@ export class RtcService {
     });
   }
 
+//user listening
   approvalStatusListener() {
     return Observable.create((observer) => {
       this.socket.on("approvalStatus", (data) => {
+        console.log("received approval Status")
         observer.next(data);
       });
     });
   }
 
+//host listening
   approveRequestListener() {
     return Observable.create((observer) => {
       this.socket.on("approveRequest", (data) => {
@@ -190,7 +193,8 @@ export class RtcService {
   }
 
   confirmJoinMeeting(data) {
-    this.socket.emit("confirmJoinMeeting", data);
+    data.approval = "approved";
+    this.socket.emit("approvalStatus", data);
   }
 
   initMeeting(data) {
