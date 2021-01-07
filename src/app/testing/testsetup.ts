@@ -56,10 +56,11 @@ export class TestSetup {
           //    if (this.appContext.currentUser) {
           let userUUID = data['user']['userUUID'];
           console.log("meetingcheck data", data, userUUID);
+          let cmeeting = data['usermeetings'] ? data['usermeetings'][0]: null;
 
           //    let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
-          if (meetingTopic !== undefined) {
-            let cmeeting = data['usermeetings'][0];
+          if (cmeeting) {
+          // if (meetingTopic !== undefined) {
             console.log("starting meeting ..", cmeeting);
             let meetingData: any = await meetingObj.startMeeting(cmeeting, data['user'])
             console.log("meeting created..", meetingData);
@@ -129,7 +130,7 @@ export class TestSetup {
           console.log("this user, meeting onging ..", user, cmeeting);
 
           //  console.log("verified..")
-          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting)
+          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting) 
           if (isJoinedMeeting) {
             res(meetingObj);
           }
