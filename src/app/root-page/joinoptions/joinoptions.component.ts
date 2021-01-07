@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-joinoptions',
@@ -10,9 +11,14 @@ import { Input, Output, EventEmitter } from '@angular/core';
 export class JoinoptionsComponent implements OnInit {
   @Input() checkdata: any;
   @Output() userInput = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<any>();
 
   userName;
   meetingName;
+  
+  Number = Number;
+  moment = moment;
+
   display: Boolean = true;
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
@@ -31,6 +37,10 @@ export class JoinoptionsComponent implements OnInit {
   
   joinMeeting(kind) {
     this.userInput.next({ muteAudio: this.muteAudio, videoKind: kind })
+  }
+
+  close() {
+    this.hide.next();
   }
 
   closeEvent() {

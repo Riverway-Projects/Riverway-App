@@ -1,33 +1,15 @@
 <p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog>
   <p-header class="meeting-dialog-header">
-    <!-- <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div> -->
     <div class="dialog-header d-flex">
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
         &nbsp; {{meetingName}}
       </div>
-      <!-- <p-selectButton *ngIf="meetingComponentReference && appContext && appContext.areUsersSpeaking" class="active-speakers-switch" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="toggleActiveSpeakingUser()">
-        <ng-template let-item>
-            <img src="assets/img/{{item.icon}}" width="30px" />
-        </ng-template>
-      </p-selectButton> -->
-
+      
       <div class="dialog-controls d-flex">
-
-        <!-- <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
-          <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
-          <i class="fa fa-desktop" style="font-size: large;"></i>
-        </div> -->
-
-        <div class="close-dialog" (click)="display = false;">
+        <div class="close-dialog" (click)="close()">
           <i class="fa fa-times"></i>
         </div>
-
-        <!-- <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
-          <i class="fa fa-bell inline-grid"></i>
-          <span>{{requestsListLength}}</span>
-        </div> -->
-
       </div>
     </div>
   </p-header>
@@ -39,7 +21,7 @@
         {{userName}}
       </div>
       <div class="created-on">
-        <!-- <mat-icon>access_time</mat-icon> {{moment(Number(meetingCreatedTS)).format("DD MMM YYYY, hh:mm A")}} -->
+        <mat-icon>access_time</mat-icon> {{moment(Number(checkdata['ongoing']['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}
       </div>
     </mat-card-content>
     <mat-card-actions class="w-100">
