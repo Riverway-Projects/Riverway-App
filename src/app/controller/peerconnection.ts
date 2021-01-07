@@ -146,7 +146,7 @@ export class PeerConnection {
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
       this.disconnectObservable.next(data);
-    }))
+    })) 
   }
 
   async createOffer() {
@@ -238,6 +238,11 @@ export class PeerConnection {
         //  video.srcObject.getTracks().forEach(t => t.stop());
         // this.audioSender.stop();
       }
+
+      this.trackObservable.unsubscribe();
+      this.connectObservable.unsubscribe();
+      this.disconnectObservable.unsubscribe();
+      this.retryObservable.unsubscribe();
 
       this.subscribers.map(sub => sub.unsubscribe())
     }

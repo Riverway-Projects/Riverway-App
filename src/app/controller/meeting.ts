@@ -247,7 +247,7 @@ export class Meeting {
           console.log("fetched user Details..", userObj)
           //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           let userDetails = userObj['user'];
-          participantObj = new Participant(userDetails, this.meeting.meetingUUID, this.inject);
+          participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           this.participantStateChange(participantObj);
@@ -343,7 +343,7 @@ export class Meeting {
         this.stateChange.next(this.getJSON());
         this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
       } else {
-        await this.addParticipant(meetingData, this.localStream);
+        await this.addParticipant(Object.assign({}, meetingData), this.localStream);
         console.log("particcipants ==", this.meeting.participants);
       }
 
