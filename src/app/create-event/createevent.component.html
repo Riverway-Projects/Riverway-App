@@ -15,7 +15,7 @@
     <mat-card class="card">
 
       <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
-        <mat-card-title>Create a Group.</mat-card-title>
+        <mat-card-title>Create a User.</mat-card-title>
         <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
       </mat-card-header>
 
@@ -154,11 +154,11 @@
           <div class="save d-flex">
             <button (click)="create();" class="text-white ml-3 mr-1 custom-button primary">Create User
               <!-- Group --></button>
-            <button (click)="createLoginFlow = 4;"
-              class="text-white custom-button-tiny font-weight-bold primary">Join</button>
+            <!-- <button (click)="createLoginFlow = 4;"
+              class="text-white custom-button-tiny font-weight-bold primary">Join</button> -->
           </div>
         </div>
-        <div class="pl-4 mt-2">
+        <!-- <div class="pl-4 mt-2">
           Already have an account?
           <a (click)="createLoginFlow = 1">Login</a>
         </div>
@@ -167,7 +167,7 @@
         </div>
         <div class="pl-4 mt-2" *ngIf="appContext.eventList && appContext.eventList.length > 0">
           <a (click)="createLoginFlow = 8">Join Exisiting Events.</a>
-        </div>
+        </div> -->
       </mat-card-actions>
 
       <mat-card-actions *ngIf="createLoginFlow === 1">

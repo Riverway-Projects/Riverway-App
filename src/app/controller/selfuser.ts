@@ -26,16 +26,19 @@ approvalStatusObs = new Subject();
   }
 
   setasHost() {
-    this.participant['state']['isHost'] = true;
+    this.participant['isHost'] = true;
   }
 
   toggleAV(type) {
+    console.log("toggle Av self user..")
     if (type == 'video') {
       this.participant.state.videoActive = !this.participant.state.videoActive
       this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
     } else {
+console.log("to do toggle  ..",this.participant.state)
       this.participant.state.micActive = !this.participant.state.micActive
       this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive
+      console.log("toggle done ..",this.participant.state)
     }
     this.dispatchOutgoing();
   }
@@ -66,14 +69,19 @@ this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscr
 //work in progress
   approvalStatusListener() {
     this.rtc.approvalStatusListener().subscribe((data) => {
+      console.log("Approval Status received ..",data);
       this.participant.state.approval = data['approval'];
       this.approvalStatusObs.next(this.participant);
     });
   }
 
-  setAV(audioKind,videoKind) {
+  setAV(audioKind: Boolean,videoKind: Boolean) {
     this.participant.state.audioKind = audioKind;
     this.participant.state.videoKind = videoKind;
     this.dispatchOutgoing();
+  }
+
+  isSelf() {
+    return true;
   }
 }

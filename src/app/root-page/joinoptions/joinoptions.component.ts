@@ -1,29 +1,44 @@
 import { Component, OnInit } from '@angular/core';
-import {Input,Output,EventEmitter} from '@angular/core';
+import { Input, Output, EventEmitter } from '@angular/core';
+
 @Component({
   selector: 'app-joinoptions',
   templateUrl: './joinoptions.component.html',
   styleUrls: ['./joinoptions.component.scss'],
 })
+
 export class JoinoptionsComponent implements OnInit {
-  @Output() userInput = new EventEmitter<any>();
-  muteAudio: Boolean = false;
   @Input() checkdata: any;
+  @Output() userInput = new EventEmitter<any>();
+
   userName;
   meetingName;
+  display: Boolean = true;
+  muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
-display: Boolean = true;
-isDisabledJoinMeetBtn: Boolean = false;
+  isDisabledJoinMeetBtn: Boolean = false;
+  
   constructor() { }
-
-  ngOnInit() {}
-  ngAfterViewInit() {    
-    if(this.checkdata && this.checkdata['ongoing']) {
-    this.meetingName = this.checkdata['ongoing']['meetingName'];
-    this.userName = this.checkdata['otuOwn']['userName'];
+  
+  ngOnInit() { }
+  
+  ngAfterViewInit() {
+    if (this.checkdata && this.checkdata['ongoing']) {
+      this.meetingName = this.checkdata['ongoing']['meetingName'];
+      this.userName = this.checkdata['otuOwn']['userName'];
+    }
   }
-  }
+  
   joinMeeting(kind) {
-    this.userInput.next({muteAudio:this.muteAudio,videoKind:kind})
+    this.userInput.next({ muteAudio: this.muteAudio, videoKind: kind })
+  }
+
+  closeEvent() {
+    // delete this.appContext.meetingDialogs[this.meetingUUID];
+    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
+  }
+
+  renameMeetingTitleBox() {
+    // Code here
   }
 }

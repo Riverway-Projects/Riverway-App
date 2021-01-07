@@ -319,7 +319,7 @@ export class Meeting {
   }
 
   makeJoinRequest() {
-    this.rtc.makeJoinRequest();
+    this.rtc.makeJoinRequest(this.meeting.meetingUUID);
   }
 
   meetingJoiningStatus() {
@@ -398,8 +398,8 @@ export class Meeting {
     if (userUUID == this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }
-    if (this.host) {
-      this.host.toggleAV(type, userUUID);
+    else if(this.host) {
+      this.host.toggleAV(type,userUUID);
     }
   }
 

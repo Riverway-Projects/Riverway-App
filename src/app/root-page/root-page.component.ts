@@ -104,8 +104,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
             let user = this.appContext.meetingCheckData['user'];
             if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-          //    this.hostrefreshmeeting = currentMeeting;
-            //  this.showjoinoptionsrefresh = true;
+              this.hostrefreshmeeting = currentMeeting;
+              this.showjoinoptionsrefresh = true;
             }
           }
         });
@@ -156,12 +156,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingTopic = false;
     //  this.createMeetingDialog(event)
-    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind);
+    
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.muteAudio = event.muteAudio;
+    meetingDialogReferenceInstance.muteAudio = event.audioKind;
     meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
+    
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
     return;
   }

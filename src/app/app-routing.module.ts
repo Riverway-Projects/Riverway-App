@@ -8,6 +8,7 @@ import { RtctestComponent } from './testing/rtctest/rtctest.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
 import {AppComponent} from './app.component';
 import {RootPageComponent} from './root-page/root-page.component';
+import {ScreenshareComponent} from './testing/screenshare/screenshare.component';
 
 const routes: Routes = [
   // {
@@ -20,6 +21,7 @@ const routes: Routes = [
   { path: 'joinconference', component: RootPageComponent },
   { path: 'peer', component: PeertestComponent },
   { path: 'rtctest', component: RtctestComponent },
+  { path: 'sharetest', component: ScreenshareComponent },
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({

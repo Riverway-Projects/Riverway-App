@@ -24,6 +24,12 @@ requestsList= [];
     console.log("request in host component....",this.requestsList);
     console.log("request length",this.requestsList.length);
     this.requestsListLength = this.requestsList.length;
+    this.host.joinReqListener().subscribe((data)=> {
+      this.requestsList = data['data'];
+      console.log("request in host component....",this.requestsList);
+      console.log("request length",this.requestsList.length);
+      this.requestsListLength = this.requestsList.length;
+    })
   }
 
   approveRequest(key,value) {

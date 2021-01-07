@@ -29,7 +29,8 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   toggleAV(type) {
-    // this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
+    console.log("toggle AV meeting control")
+     this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
   }
 
   showParticipantListWindow() {
