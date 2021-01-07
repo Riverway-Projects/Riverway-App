@@ -9,6 +9,7 @@ import { Input, Output, EventEmitter } from '@angular/core';
 
 export class CreatemeetingComponent implements OnInit {
   @Output() userInput = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<any>();
 
   meetingName: any;
   display: Boolean = true;
@@ -16,14 +17,22 @@ export class CreatemeetingComponent implements OnInit {
   isDisabledJoinMeetBtn: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
 
-  constructor() { }
+  constructor() {
+   }
 
-  ngOnInit() { }
+  ngOnInit() { 
+    this.meetingName = "";
+    this.muteAudio = false;
+  }
 
   startMeeting(kind) {
     console.log("createmeeting component.. start meeting click", kind)
 
     this.userInput.next({ meetingTopic: this.meetingName, audioKind: this.muteAudio, videoKind: kind })
+  }
+
+  close() {
+    this.hide.next({hide: "true"});
   }
 
   closeEvent() {
