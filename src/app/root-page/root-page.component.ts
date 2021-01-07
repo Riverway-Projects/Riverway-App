@@ -1,13 +1,14 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
-import { ActivationEnd, ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
-import { CreatemeetingComponent } from './createmeeting/createmeeting.component';
 import { LocalmediaService } from '../service/localmedia.service'
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
+
 import * as _ from "lodash";
 import * as moment from 'moment';
 
@@ -17,8 +18,10 @@ import * as moment from 'moment';
   styleUrls: ['./root-page.component.scss'],
   // providers: [MessageService]
 })
+
 export class RootPageComponent implements OnInit, AfterViewInit {
-  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
+  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer: any;
+  @ViewChild("createMeeting", { read: ViewContainerRef }) createMeeting: any;
   @ViewChild("inputConferenceCode") inputConferenceCode;
 
   moment = moment;
@@ -157,13 +160,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showCreateMeetingTopic = false;
     //  this.createMeetingDialog(event)
     this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind);
-    
+
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
     meetingDialogReferenceInstance.muteAudio = event.audioKind;
     meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
-    
+
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
     return;
   }
@@ -172,6 +175,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showMeetingDialog() {
     this.showCreateMeetingTopic = true;
     console.log("show meeting dialog..")
+  }
+
+  hideCreateMeeting(event) {
+    this.showCreateMeetingTopic = false;
   }
 
   showJoinOTMUModal(): void {
@@ -194,6 +201,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.api.meetingCheck(this.otum).subscribe((data: any) => {
         console.log("check data at rootpage", data)
         this.showjoinmeeting = false;
+        
         if (data['user']['userUUID'] == undefined) {
           console.log('redirecting join meeting..')
           this.showjoinmeeting = true;
@@ -207,7 +215,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingName = data['ongoing']['meetingName'];
           this.meetingDetails = data['ongoing'];
           this.showconfirm = true;
-          //this.showjoinoptions = true;
+          this.showjoinoptions = true;
           console.log(data);
 
         }
@@ -247,6 +255,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
     this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
