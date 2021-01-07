@@ -109,7 +109,7 @@ export class RtcService {
     this.socket.leaveMeetingObs[userUUID] = sub;
     console.log("[RTC_SERVICE] leaveMeeting listener added ", userUUID)
     this.socket.on("leaveMeeting", (data) => {
-      console.log("[RTC_SERVICE] leaveMeeting listener got ", data, userUUID)
+      console.log("[RTC_SERVICE] leaveMeeting listener got ", data.userUUID, userUUID)
       if (userUUID === data.userUUID && this.socket.leaveMeetingObs[data.userUUID]) {
         this.socket.leaveMeetingObs[data.userUUID].next(data);
       }
@@ -193,7 +193,7 @@ export class RtcService {
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
   makeJoinRequest(meetingUUID) {
-    this.socket.emit("makeJoinRequest",{meetingUUID:meetingUUID});
+    this.socket.emit("makeJoinRequest", { meetingUUID: meetingUUID });
   }
 
   checkIfApproved(eventUUID) {
@@ -583,5 +583,29 @@ export class RtcService {
 
   disconnect() {
     this.socket.disconnect();
+  }
+
+  resetSubs(userUUID) {
+    // debugger
+    if (this.socket.iceCandidateObservers[userUUID]) {
+      this.socket.iceCandidateObservers[userUUID].unsubscribe()
+      delete this.socket.iceCandidateObservers[userUUID]
+    }
+    if (this.socket.sdpObservers[userUUID]) {
+      this.socket.sdpObservers[userUUID].unsubscribe()
+      delete this.socket.sdpObservers[userUUID]
+    }
+    if (this.socket.addMeetingPeerObservers[userUUID]) {
+      this.socket.addMeetingPeerObservers[userUUID].unsubscribe()
+      delete this.socket.addMeetingPeerObservers[userUUID]
+    }
+    if (this.socket.userStateChangeObs[userUUID]) {
+      this.socket.userStateChangeObs[userUUID].unsubscribe()
+      delete this.socket.userStateChangeObs[userUUID]
+    }
+    if (this.socket.leaveMeetingObs[userUUID]) {
+      this.socket.leaveMeetingObs[userUUID].unsubscribe()
+      delete this.socket.leaveMeetingObs[userUUID]
+    }
   }
 }
