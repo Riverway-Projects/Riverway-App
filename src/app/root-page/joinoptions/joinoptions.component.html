@@ -18,10 +18,10 @@
     <mat-card-content class="w-100 px-3 text-center join-meeting">
       <div class="meeting-topic">{{meetingName}}</div>
       <div class="host-name"><i class="fa fa-user"></i>
-        {{userName}}
+        Created By: {{userName}}
       </div>
       <div class="created-on">
-        <mat-icon>access_time</mat-icon> {{moment(Number(checkdata['ongoing']['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}
+        <mat-icon>access_time</mat-icon> {{moment(Number(meetingCreatedTS)).format("DD MMM YYYY, hh:mm A")}}
       </div>
     </mat-card-content>
     <mat-card-actions class="w-100">
