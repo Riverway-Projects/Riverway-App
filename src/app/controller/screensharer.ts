@@ -13,6 +13,7 @@ import { ErrorService } from './../service/error.service';
 import {Meeting} from './meeting'
 import {PeerConnection} from './peerconnection';
 
+
 export class ScreenSharer {
   // Concept: Update State in this object and inform GUI
   //  meeting:MeetingState;
@@ -35,14 +36,21 @@ export class ScreenSharer {
     }
 
     connect(stream) {
-      console.log(this.meeting.getParticipants());
-      this.meeting.getParticipants().map(participant => {
-      let userUUID = participant.getUUID();
-      let addPeerData = {joinee:userUUID} //
-      this.peers[userUUID] = new PeerConnection(userUUID, this.inject);
-      this.peers[userUUID].addTracks(stream);
-      this.peers[userUUID].connect(true);
-    });
+
+      let selfUser = this.appContext.currentUser;
+      let participants = this.meeting.getParticipants();
+      console.log("object keyes..",Object.keys(participants))
+      Object.keys(participants).map((targetUUID) => {
+        let data = {from:selfUser['userUUID'],to:targetUUID};
+
+      if(targetUUID == selfUser['userUUID']) { console.log("self user return");return;}
+      this.rtc.screenShare(data);
+      console.log("sending screenshare data..",data);
+      this.peers[targetUUID] = new PeerConnection(targetUUID, this.inject);
+      this.peers[targetUUID].addTracks(stream);
+      this.peers[targetUUID].connect(false);
+
+   });
     }
 
     disconnect() {

@@ -78,7 +78,7 @@ export class ScreenshareComponent implements OnInit {
 
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
+    let stream = this.appContext.localStream = await this.media.getDisplayMedia();
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -93,8 +93,13 @@ export class ScreenshareComponent implements OnInit {
         console.log("received otum in meetintest..", otum);
         this.otum = `${location.href}?otum=${otum}`;
       });
-      let share = new ScreenSharer(this.inject,this.meetingObj);
-      share.connect(this.appContext.localStream);
+      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        console.log("received addmeeting peer",participant);
+        // let share = new ScreenSharer(this.inject,this.meetingObj);
+        // share.connect(this.appContext.localStream);
+      });
+      // let share = new ScreenSharer(this.inject,this.meetingObj);
+      // share.connect(this.appContext.localStream);
 
     }
   }
@@ -107,57 +112,48 @@ export class ScreenshareComponent implements OnInit {
   async joinMeeting(otum) {
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
-    this.user1VideoEl.nativeElement.muted = true;
-    this.user1VideoEl.nativeElement.srcObject = stream;
+  //  let stream = this.appContext.localStream = await this.media.getDisplayMedia();
+  //  this.user1VideoEl.nativeElement.muted = true;
+  //  this.user1VideoEl.nativeElement.srcObject = stream;
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID
       this.selfUserUUID = userUUID.replace(":", "");
-
+console.log("join meeting setup..");
       this.meetingObj = await test.joinMeetingSetup(otum);
-      let shared = new ShareReceiver(this.inject,this.meetingObj);
-      shared.connect(this.appContext.localStream)
+      console.log("join Meeting setup complete..");
+      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+      //  console.log("received addmeeting peer",participant);
 
+      });
+      this.rtc.screenShareListener().subscribe((data) =>  {
+        console.log("recieved screenshare data..");
+        let sharereceive = new ShareReceiver(this.inject,this.meetingObj);
+        sharereceive.connect(userUUID);
+        sharereceive.onTrack().subscribe((rstream) => {
+          console.log("remote stream ..", rstream)
+          this.showVideo(rstream);
+        });
+      });
     }
   }
 
-  showVideo(participant, remoteStream) {
-    let userUUID = participant.getUUID();
+  showVideo( remoteStream) {
 
-    console.log("showing video..", participant, remoteStream, this.videoElements);
-    if (this.videoElements[userUUID] == undefined) {
-      let remoteVideo = document.createElement('video');
-      let parentEl = document.createElement('div');
-      parentEl.id = "user-" + userUUID.replace(":", "");
 
-      let spanVideo = document.createElement('span');
-      spanVideo.id = 'video-state'
-      let spanAudio = document.createElement('span');
-      spanAudio.id = 'audio-state'
-
-      spanAudio.innerText = participant.participant.micActive ? 'Audio Active': 'Audio Inactive'
-      spanVideo.innerText = participant.participant.videoActive ? 'Video Active': 'Video Inactive'
-
-      parentEl.innerText = userUUID
-      parentEl.className = 'video-el';
+    console.log("showing video..",  remoteStream, this.videoElements);
+    let remoteVideo = document.createElement('video');
       remoteVideo.autoplay = true;
-      remoteVideo.width = 240;
+      remoteVideo.width = 480;
       console.log("+++ element", remoteVideo, remoteStream)
       remoteVideo.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-      parentEl.appendChild(remoteVideo);
-      parentEl.appendChild(spanAudio);
-      parentEl.appendChild(spanVideo);
-      document.querySelector("#videos").appendChild(parentEl);
-      this.videoElements[userUUID] = remoteVideo;
-    } else {
-      this.videoElements[userUUID].srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;;
-    }
-    console.log("after video added ", this.videoElements);
+    document.body.appendChild(remoteVideo);
   }
 
   toggleAV(type) {
     this.meetingObj.selfUser.toggleAV(type)
   }
+
+
 
 }
