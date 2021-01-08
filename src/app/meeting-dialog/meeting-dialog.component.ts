@@ -128,95 +128,99 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
-     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
-    ngAfterViewInit() {
-      this.meetingFacade = new Meeting(this.inject);
+  ngAfterViewInit() {
+    this.meetingFacade = new Meeting(this.inject);
     //  console.log(this.meetingData['ongoing']['meetingUUID']);
-      console.log("AV options:",this.muteAudio,this.videoKind);
+    console.log("AV options:", this.muteAudio, this.videoKind);
 
-      if(this.meetingTopic != undefined) {
-        console.log("meeting Topic=",this.meetingTopic);
-        this.createMeeting()
-      }
-      else if(this.meetingData['ongoing'] != undefined) {
-        console.log("Joining with meeting data..",this.meetingData);
-        this.joinMeetingCheckData(); //otum case..
-      } else {
-        console.log("Join with details..",this.meetingDetails)
-        this.hostJoinaMeeting();
-      }
+    if (this.meetingTopic != undefined) {
+      console.log("meeting Topic=", this.meetingTopic);
+      this.createMeeting()
+    }
+    else if (this.meetingData['ongoing'] != undefined) {
+      console.log("Joining with meeting data..", this.meetingData);
+      this.joinMeetingCheckData(); //otum case..
+    } else {
+      console.log("Join with details..", this.meetingDetails)
+      this.hostJoinaMeeting();
+    }
+    // this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
   async createMeeting() {
-      let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
-      this.meetingDetails = data['meetingData'];
-      console.log("created meeting ..",this.meetingDetails); 
-      this.startMeeting();
+    let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
+    this.meetingDetails = data['meetingData'];
+    console.log("created meeting ..", this.meetingDetails);
+    this.startMeeting();
   }
 
   async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
-      this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
-      this.startMeeting();
+    this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
+    this.startMeeting();
   }
 
   async startMeeting() {
-//    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
-this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
-  this.otum = data['otum'];
-  console.log("meetingData...",this.otum)
-});
+    //    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
+    this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
+      this.otum = data['otum'];
+      console.log("meetingData...", this.otum)
+    });
+    
     this.hostFacade = this.meetingFacade.getHost();
-    console.log( "host ..set..",this.hostFacade);
+    console.log("host ..set..", this.hostFacade);
     let isInitiated: any = await this.meetingFacade.initMeeting();
     if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
+      this.selfUserData.setAV(this.muteAudio, this.videoKind);
       this.showJoinMeetingBox = false;
       this.showCreateMeetingTopic = false;
       this.addParticipant(this.selfUserData);
+
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-          this.addParticipant(participantFacade);
-          console.log("added participant card ..",participantFacade);
-          participantFacade.userStateChangeObsListener().subscribe((data) => {
-            console.log(" user state change data",data);
-          });
-      });
+        this.addParticipant(participantFacade);
+        console.log("added participant card ..", participantFacade);
+        participantFacade.userStateChangeObsListener().subscribe((data) => {
+          console.log(" user state change data", data);
+        });
+        });
 
     }
   }
 
   sendApprovalRequest() {
 
-this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
-//this.rtc.app({ data: this.participant.state }, function () { })
-});
+    this.api.approvalRequest(this.meetingUUID).subscribe((data) => {
+      //this.rtc.app({ data: this.participant.state }, function () { })
+    });
   }
 
-//work in progress
+  //work in progress
   approvalStatusListener() {
     this.rtc.approvalStatusListener().subscribe((data) => {
 
     });
-    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
-      if(data['status']['approval'] == "approved") {
-      this.showJoinMeetingBox = true;
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data) => {
+      if (data['status']['approval'] == "approved") {
+        this.showJoinMeetingBox = true;
       }
     });
   }
 
   checkIfApproved() {
-    this.api.checkIfApproved(this.meetingUUID).subscribe((data)=>{
-      if(data['approval'] == "approved") {
+    this.api.checkIfApproved(this.meetingUUID).subscribe((data) => {
+      if (data['approval'] == "approved") {
 
       }
     });
   }
 
-// not used .. can use addParticipant(selfluser)
+  // not used .. can use addParticipant(selfluser)
   createSelfCard(selfUserData: any) {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-  //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
+    //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
     participantRef.participantFacade = selfUserData;
     this.participantCards[selfUserData.getUUID()] = participantRef;
   }
@@ -224,53 +228,52 @@ this.api.approvalRequest(this.meetingUUID).subscribe((data)=>{
 
 
   addParticipant(participantFacade) {
-  if(this.participantCards[participantFacade.getUUID()] != undefined) {
-    console.log("Participant Already Exists ...");
-    return;
-  }
-      let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-      participantRef.participantFacade = participantFacade;
-      this.participantCards[participantFacade.getUUID()] = participantRef;
+    if (this.participantCards[participantFacade.getUUID()] != undefined) {
+      console.log("Participant Already Exists ...");
+      return;
+    }
+    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    participantRef.participantFacade = participantFacade;
+    this.participantCards[participantFacade.getUUID()] = participantRef;
   }
 
   joinMeetingCheckData() {
-    this.joinMeeting(this.meetingData['meetingToken'],this.meetingData['ongoing']);
+    this.joinMeeting(this.meetingData['meetingToken'], this.meetingData['ongoing']);
   }
 
 
-  async joinMeeting(token,meetingDetails) {
+  async joinMeeting(token, meetingDetails) {
 
-  //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
+    //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     let isJoinedMeeting = await this.meetingFacade.joinMeeting(token, this.appContext.currentUser, meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-          this.addParticipant(participantFacade);
-          console.log("added participant card ..",participantFacade);
+        this.addParticipant(participantFacade);
+        console.log("added participant card ..", participantFacade);
       });
-        this.showJoinMeetingBox = false;
-    this.selfUserData = await this.meetingFacade.getSelfUser();
-    this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+      this.showJoinMeetingBox = false;
+      this.selfUserData = await this.meetingFacade.getSelfUser();
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
 
-      this.meetingData.otum = data['otum'];
-    });
-    if (this.selfUserData) {
-      this.addParticipant(this.selfUserData);
-      console.log("added selfuser card..")
+        this.meetingData.otum = data['otum'];
+      });
+      if (this.selfUserData) {
+        this.addParticipant(this.selfUserData);
+        console.log("added selfuser card..")
 
+      }
     }
-  }
   }
 
   joinWithMeetingDetails() {
     console.log(this.meetingDetails);
     this.meetingUUID = this.meetingDetails['meetingUUID'];
-this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
-    this.joinMeeting(tokendata['meetingToken'],this.meetingDetails);
-});
-
-
-//meetingDetails set by root page ..
+    this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
+      this.joinMeeting(tokendata['meetingToken'], this.meetingDetails);
+    });
+  
+    //meetingDetails set by root page ..
   }
 
 
