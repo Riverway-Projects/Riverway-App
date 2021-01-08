@@ -334,9 +334,9 @@ this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendat
 
   shareLink(kind: string) {
     let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
-    let meetingTopic = this.meetingName;
+    let meetingTopic = this.meetingTopic;
     let conferenceTopic = _.capitalize(meetingTopic);
-    let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingData.otum}*`;
+    let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
 
     if (kind == "copy" || kind == "iOS") {
       var $temp = $("<textarea></textarea>");
@@ -345,7 +345,7 @@ this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendat
       document.execCommand("copy");
       $temp.remove();
 
-      // this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+      this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
     } else if (kind == "whatsapp") {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
     } else if (kind == "twitter") {
@@ -369,12 +369,14 @@ this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendat
       $temp.val(meetingLink).select();
       document.execCommand("copy");
       $temp.remove();
+      this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
     } else if (kind == "code") {
       var $temp = $("<textarea></textarea>");
       $("body").append($temp);
-      $temp.val(this.meetingData.otum).select();
+      $temp.val(this.otum).select();
       document.execCommand("copy");
       $temp.remove();
+      this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
     }
   }
 
