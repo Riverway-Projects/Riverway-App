@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import * as io from "socket.io-client";
-import { Observable, Subject } from "rxjs";
+import { Observable, Subject,of,BehaviorSubject } from "rxjs";
 import { Utility } from "src/assets/util";
 
 @Injectable()
@@ -12,6 +12,10 @@ export class RtcService {
   public test = new Subject();
   gotSocketIDTrigger;
   firstTimeConnect = false;
+  connectedObs = new Subject();
+  reconnectedObs = new Subject();
+  disconnectedObs = new Subject();
+
 
   constructor() {
   }
@@ -36,10 +40,14 @@ export class RtcService {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
       //if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
+      this.disconnectedObs.next();
+      this.connected = false;
     });
 
     this.socket.on("reconnecting", () => {
       console.log("RTC Socket Reconnecting .... ");
+      this.disconnectedObs.next();
+      this.connected = false;
     });
 
     this.socket.on("reconnect_error", () => {
@@ -53,12 +61,13 @@ export class RtcService {
     this.socket.on("connect", () => {
       console.log("RTC Socket Connected");
       this.connected = true;
-
       if (this.firstTimeConnect) {
         this.waitForConnectionTrigger.next("reconnected");
+        this.reconnectedObs.next();
       } else {
         this.firstTimeConnect = true
         this.waitForConnectionTrigger.next("connected");
+        this.connectedObs.next();
       }
     });
 
@@ -66,6 +75,11 @@ export class RtcService {
       console.log("RTC Socket error connection .... ", data);
     });
 
+  }
+
+  waitUntilConnected() {
+     if(this.connected == true) return of();
+     return this.connectedObs;
   }
 
   meetingICECandidateListener(userUUID) {
