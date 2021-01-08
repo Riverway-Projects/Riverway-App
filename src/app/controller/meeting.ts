@@ -14,7 +14,7 @@ import { MockPeer } from './mockpeer';
 import { PeertoPeerManager } from './peertopeermanager';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
-import {Host} from './host'
+import { Host } from './host'
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -26,7 +26,7 @@ class MeetingState {
   isWhiteBoardSharing: boolean;
   screenSharedBy: string;
   requestsList: any[];
-    started;
+  started;
   requestor;
   awaitConfirmation = false;
   isConfirmUnmute = false;
@@ -93,9 +93,9 @@ export class Meeting {
           this.meeting.meetingTopic = data.meetingData['meetingName'];
           this.meeting.createdby = data.meetingData['createdby'];
           this.meeting.token = data['meetingToken'];
-          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
           this.selfUser.setasHost();
-          this.host = new Host(this.inject,this);
+          this.host = new Host(this.inject, this);
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log("verifying token complete .. now joining..", cb)
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
@@ -121,10 +121,10 @@ export class Meeting {
   startMeeting(meetingData, selfUser) {
     this.meetingData = meetingData;
     return new Promise((resolve, reject) => {
-      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.selfUser.setasHost();
-      this.host = new Host(this.inject,this);
-      console.log("host ..",this.host);
+      this.host = new Host(this.inject, this);
+      console.log("host ..", this.host);
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
       if (meetingData && meetingData['meetingUUID']) {
         this.meeting.meetingUUID = meetingData['meetingUUID']
@@ -168,7 +168,7 @@ export class Meeting {
   restartMeeting(stream, selfUser, meetingId) {
     console.log("Restart Meeting ...")
     this.rtc.sendmeetingRestart(meetingId);
-    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
     this.meeting.participants[selfUser['userUUID']] = this.selfUser;
     return of(meetingId);
   }
@@ -180,7 +180,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     return new Promise((res, rej) => {
-      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID,this.inject);
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       console.log("verifying token ..")
       this.rtc.verifyMeetingToken(meetingToken, async cb => {
         console.log("verifying token complete .. now joining..", cb)
@@ -241,13 +241,13 @@ export class Meeting {
       let participantObj: Participant;
 
 
-      this.apiService.getUserMeetingState(meetingData.joinee,this.meeting.meetingUUID).subscribe((userObj: any) => {
+      this.apiService.getUserMeetingState(meetingData.joinee, this.meeting.meetingUUID).subscribe((userObj: any) => {
 
-        if (userObj.user !=undefined && meetingData.joinee) {
+        if (userObj.user != undefined && meetingData.joinee) {
           console.log("fetched user Details..", userObj)
-        //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
+          //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           let userDetails = userObj['user'];
-          participantObj = new Participant(userDetails,this.meeting.meetingUUID, this.inject);
+          participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           this.participantStateChange(participantObj);
@@ -264,13 +264,13 @@ export class Meeting {
 
   // meeting state change shall emit changes in participant too. subscribe to all participants.
   // to make UI subscriptions easier, and avoid repeat code in UI.
-    participantStateChange(participantObj) {
-      participantObj.userStateChangeObs.subscribe((data) =>{
-        console.log("received user state change ... reemitting as meeting data changed");
-        this.stateChange.next(this.getJSON());
+  participantStateChange(participantObj) {
+    participantObj.userStateChangeObs.subscribe((data) => {
+      console.log("received user state change ... reemitting as meeting data changed");
+      this.stateChange.next(this.getJSON());
 
-      })
-    }
+    })
+  }
 
   onConnect(meetingData) {
     let userObj = this.appContext.allUsersObj[meetingData.to];
@@ -336,15 +336,19 @@ export class Meeting {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
 
       console.log("Added meeting peer listener.....", meetingData);
-      // if (this.meeting.participants[meetingData.joinee] && meetingData.sdp && meetingData.sdp.type == 'answer') {
-      //   this.meeting.participants[meetingData.joinee].addAnswer(meetingData)
-      //   return;
-      // }
+      if (this.meeting.participants[meetingData.joinee]) {
+        console.log("+++ participant obj exists", this.meeting.participants[meetingData.joinee])
+        this.meeting.participants[meetingData.joinee].reset()
+        this.meeting.participants[meetingData.joinee].connect(meetingData, meetingData.meetingUUID)
+        this.stateChange.next(this.getJSON());
+        this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
+      } else {
+        await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+        console.log("particcipants ==", this.meeting.participants);
+      }
 
-      let p = await this.addParticipant(meetingData, this.localStream);
-      console.log("particcipants ==", p, this.meeting.participants);
       this.stateChange.next(this.getJSON());
-      this.meetingPeerObs.next(p);
+      this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
     }));
 
     return this.meetingPeerObs;
@@ -390,8 +394,8 @@ export class Meeting {
     return this.meeting.meetingUUID;
   }
 
-  toggleAV(type,userUUID) {
-    if(userUUID==this.selfUser.getUUID()) {
+  toggleAV(type, userUUID) {
+    if (userUUID == this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }
     else if(this.host) {

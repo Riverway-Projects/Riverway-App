@@ -35,7 +35,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
-  checkDataAvailable:Boolean = false;
+  checkDataAvailable: Boolean = false;
 
   constructor(
     private platform: Platform,
@@ -68,39 +68,39 @@ export class AppComponent implements OnInit {
     });
   }
 
-ngOnInit() {
-  this.router.events.subscribe((event: Event) => {
-    if (!!event && event instanceof RoutesRecognized) {
-         const params = event.state.root.firstChild.queryParams;
-         console.log("Inside routes recognized ... ",params);
-         let otum = params.otum;
-      this.api.meetingCheck().subscribe((data: any) => {
-      console.log("meetingcheck ...",data);
-      this.appContext.meetingCheckData = data;
-      this.checkDataAvailable = true;
-      if (data.status != 'success') {
-        // show error..
-        return;
-      }
-      if (!data['user']['userUUID']) {
-      if(params.otum) {
-            console.log("Navigating to create ...with params otum",otum);
-        //    this.router.navigate(["create"], { queryParams: { otum: otum } });
-        // this case moved to root component ... design issue .. to be corrected.
-          } else {
-            this.router.navigate(["create"]);
-          }
-        } else {
-          console.log("use exist case..");
-          this.appContext.recentMeetings = data['usermeetings'];
-          this.appContext.currentUser = data['user'];
-          this.rtc.init(data['usrToken']);
-          this.appContext.userToken = data['usrToken'];
+  ngOnInit() {
+    this.router.events.subscribe((event: Event) => {
+      if (!!event && event instanceof RoutesRecognized) {
+        const params = event.state.root.firstChild.queryParams;
+        console.log("Inside routes recognized ... ", params);
+        let otum = params.otum;
+        this.api.meetingCheck().subscribe((data: any) => {
+          console.log("meetingcheck ...", data);
           this.appContext.meetingCheckData = data;
+          this.checkDataAvailable = true;
+          if (data.status != 'success') {
+            // show error..
+            return;
+          }
+          if (!data['user']['userUUID']) {
+            if (params.otum) {
+              console.log("Navigating to create ...with params otum", otum);
+              //    this.router.navigate(["create"], { queryParams: { otum: otum } });
+              // this case moved to root component ... design issue .. to be corrected.
+            } else {
+              this.router.navigate(["create"]);
+            }
+          } else {
+            console.log("use exist case..");
+            this.appContext.recentMeetings = data['usermeetings'];
+            this.appContext.currentUser = data['user'];
+            this.rtc.init(data['usrToken']);
+            this.appContext.userToken = data['usrToken'];
+            this.appContext.meetingCheckData = data;
+          }
+        });
       }
     });
-  }
-  });
 
     this.appContext.isOnline = navigator.onLine;
 

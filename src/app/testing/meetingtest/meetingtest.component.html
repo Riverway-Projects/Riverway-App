@@ -2,6 +2,8 @@
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
+  <br>
+  <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
   <!-- <button (click)="startTheMeeting()" class="button">
     start meeting
   </button> -->

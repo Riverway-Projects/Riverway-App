@@ -40,15 +40,18 @@ export class Host {
     }
 
 
-    approveRequest(userUUID,status) {
+  async approveRequest(userUUID,status) {
+    return new Promise(async (resolve, reject) => {
       let p = this.meeting.getParticipant(userUUID);
      let state = {"approval":status}; //status approeed or rejected string
-     this.apiService.approveRequest(this.meeting.getMeetingUUID(),userUUID).subscribe((data)=> {
-
+     this.apiService.approveRequest(this.meeting.getMeetingUUID(),userUUID).subscribe(async (data)=> {
+           let requests =await this.getRequests();
+           resolve(requests);
      });
      this.rtc.confirmJoinMeeting({userUUID:userUUID,meetingUUID:this.meeting.getMeetingUUID()});
+    console.log("approve Request by host.. ",userUUID,state);
+    });
 
-      console.log("approve Request by host.. ",userUUID,state);
     }
 
     getRequests() {

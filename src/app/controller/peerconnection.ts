@@ -3,17 +3,16 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { RtcService } from '../service/rtc.service';
 import { Observable, Subject } from 'rxjs';
-import { off } from 'process';
 
 export class PeerConnection {
   private connection: RTCPeerConnection
   apiService: ApiService;
   appContext: ContextService;
   rtc: RtcService;
-  connectObservable: any;
-  disconnectObservable: any;
-  retryObservable: any;
-  trackObservable: any;
+  connectObservable: any = null;
+  disconnectObservable: any = null;
+  retryObservable: any = null;
+  trackObservable: any = null;
   iceObservable: any;
   offerObserver: any;
   data = {};
@@ -24,6 +23,7 @@ export class PeerConnection {
   peerID: any; //
   audioSender: any; //
   videoSender: any; //
+  subscribers = []
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -36,10 +36,17 @@ export class PeerConnection {
   }
 
   createObservers() {
-    this.trackObservable = new Subject();
-    this.connectObservable = new Subject();
-    this.disconnectObservable = new Subject();
-    this.retryObservable = new Subject();
+    if (!this.trackObservable)
+      this.trackObservable = new Subject();
+
+    if (!this.connectObservable)
+      this.connectObservable = new Subject();
+
+    if (!this.disconnectObservable)
+      this.disconnectObservable = new Subject();
+
+    if (!this.retryObservable)
+      this.retryObservable = new Subject();
   }
 
   async connect(makeSuperior) {
@@ -75,9 +82,15 @@ export class PeerConnection {
           this.connectObservable.next("connected");
           break;
         case "disconnected":
+          this.disconnectObservable.next({ type: 'p2pDisconnect' });
+          // this.retryObservable.next("retry");
+          break;
         case "failed":
+          this.disconnectObservable.next({ type: 'p2pFailed' });
+          // this.retryObservable.next("retry");
+          break;
         case "closed":
-          this.disconnectObservable.next("disconnected");
+          this.disconnectObservable.next({ type: 'p2pClosed' });
           this.retryObservable.next("retry");
           break;
       }
@@ -104,21 +117,21 @@ export class PeerConnection {
       this.rtc.sendMeetingSDP(this.userUUID, offer);
     }
 
-    this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
       var ice_candidate = data.ice_candidate;
       console.log("+++++++++++ CIDE", ice_candidate)
       if (ice_candidate.candidate) {
         this.addIceCandidate(ice_candidate)
       }
-    })
+    }))
 
-    this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
+    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
       var remote_description = data.session_description;
 
       if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
         if (!makeSuperior) return;
         await Promise.all([
-          this.connection.setLocalDescription({type: "rollback"}),
+          this.connection.setLocalDescription({ type: "rollback" }),
           this.setRemoteDescription(remote_description)
         ]);
       } else {
@@ -129,7 +142,11 @@ export class PeerConnection {
         await this.createAnswer(remote_description);
         this.rtc.sendMeetingSDP(this.userUUID, this.answer);
       }
-    })
+    }))
+
+    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.disconnectObservable.next(data);
+    })) 
   }
 
   async createOffer() {
@@ -183,9 +200,10 @@ export class PeerConnection {
   async setRemoteDescription(description) {
     var desc = new RTCSessionDescription(description);
     try {
-      await this.connection.setRemoteDescription(desc);
-    } catch(e) {
-      console.log("++Error ", e.message)
+      if (this.connection.signalingState != "stable")
+        await this.connection.setRemoteDescription(desc);
+    } catch (e) {
+      console.log("++Error ", this.connection, e.message)
     }
   }
 
@@ -194,7 +212,7 @@ export class PeerConnection {
 
       try {
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
-      } catch(e) {
+      } catch (e) {
         console.log("++Error ", e.message)
       }
     }
@@ -210,15 +228,23 @@ export class PeerConnection {
       this.connection.onconnectionstatechange = null;
       this.connection.onicecandidate = null;
       this.connection.close();
+      this.connection = null
 
       if (this.videoSender) {
-      //  video.srcObject.getTracks().forEach(t => t.stop());
-        this.videoSender.stop();
+        //  video.srcObject.getTracks().forEach(t => t.stop());
+        // this.videoSender.stop();
       }
       if (this.audioSender) {
-      //  video.srcObject.getTracks().forEach(t => t.stop());
-        this.audioSender.stop();
+        //  video.srcObject.getTracks().forEach(t => t.stop());
+        // this.audioSender.stop();
       }
+
+      this.trackObservable.unsubscribe();
+      this.connectObservable.unsubscribe();
+      this.disconnectObservable.unsubscribe();
+      this.retryObservable.unsubscribe();
+
+      this.subscribers.map(sub => sub.unsubscribe())
     }
   }
 }

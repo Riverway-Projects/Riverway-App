@@ -60,7 +60,7 @@ export class AwaitconfirmComponent implements OnInit {
       this.emitStatus(data);
     });
     // console.log("Trigger approved for testing..")
-    // this.approved.next("approved"); //bypass approval for testing.
+     //this.approved.next("approved"); //bypass approval for testing.
   }
 
   emitStatus(data) {
