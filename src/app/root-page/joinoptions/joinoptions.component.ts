@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
+
+import { ContextService } from "../../service/context.service";
 import * as moment from 'moment';
 
 @Component({
@@ -15,6 +17,7 @@ export class JoinoptionsComponent implements OnInit {
 
   userName;
   meetingName;
+  meetingCreatedTS;
   
   Number = Number;
   moment = moment;
@@ -24,7 +27,7 @@ export class JoinoptionsComponent implements OnInit {
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
   
-  constructor() { }
+    constructor(public appContext: ContextService) { }
   
   ngOnInit() { }
   
@@ -32,6 +35,11 @@ export class JoinoptionsComponent implements OnInit {
     if (this.checkdata && this.checkdata['ongoing']) {
       this.meetingName = this.checkdata['ongoing']['meetingName'];
       this.userName = this.checkdata['otuOwn']['userName'];
+      this.meetingCreatedTS = this.checkdata['ongoing']['meetingCreatedTS'];
+    } else {
+      this.meetingName = this.appContext.meetingCheckData['usermeetings'][0]['meetingName'];
+      this.userName = 'Self';
+      this.meetingCreatedTS = this.appContext.meetingCheckData['usermeetings'][0]['meetingCreatedTS'];
     }
   }
   

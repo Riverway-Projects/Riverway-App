@@ -105,11 +105,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
           if (params.otum == undefined) {
             let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-            let user = this.appContext.meetingCheckData['user'];
-            if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-              this.hostrefreshmeeting = currentMeeting;
-              this.showjoinoptionsrefresh = true;
-            }
+              let user = this.appContext.meetingCheckData['user'];
+              if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+                this.hostrefreshmeeting = currentMeeting;
+                this.showjoinoptionsrefresh = true;
+              }
           }
         });
       }
@@ -220,8 +220,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingUUID = data['ongoing']['meetingUUID'];
           this.meetingName = data['ongoing']['meetingName'];
           this.meetingDetails = data['ongoing'];
-          this.showconfirm = true;
-          this.showjoinoptions = true;
+
+          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
+            this.showconfirm = true;
+          } else {
+            this.showjoinoptions = true;
+          }
           console.log(data);
 
         }
@@ -261,7 +265,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
     this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
-    
+
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
