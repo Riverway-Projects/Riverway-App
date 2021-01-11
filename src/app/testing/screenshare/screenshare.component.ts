@@ -38,6 +38,7 @@ export class ScreenshareComponent implements OnInit {
   showJoin = false;
   selfUserUUID = ''
   meetingObj: any;
+    meetingc: any;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -56,52 +57,45 @@ export class ScreenshareComponent implements OnInit {
     document.body.appendChild(this.videos);
 
     this.route.queryParams.subscribe(params => {
+      if (params.media) {
+        console.log("calling media test..")
+        this.mediaTest();
+        return;
+      }
       if (params.otum) {
         this.joinMeeting(params.otum);
       } else {
         this.startMeeting();
       }
+
     });
 
-    this.rtc.waitForConnection().subscribe((data) => {
-      if (data === 'connected') {
-        this.appContext.rtcServerConnected = true;
-        console.log("Rtc Connected ..");
-      } else {
-        console.log("Rtc disconnected ..");
-        this.appContext.rtcServerConnected = false;
-      }
-    })
+
+  }
+
+  async mediaTest() {
+   await this.getMedia();
+
   }
 
   async startMeeting() {
 
     let test = new TestSetup(this.inject);
-    //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getDisplayMedia();
-    this.user1VideoEl.nativeElement.muted = true;
-    this.user1VideoEl.nativeElement.srcObject = stream;
+    this.meetingc = <Meeting>await test.startMeetingSetup();
+    console.log("meetingc ....", this.meetingc.meeting);
+    this.meetingc.getOtum().subscribe((otum) => {
+      this.otum = `${location.href}?otum=${otum}`;
+      console.log("=sadf", this.otum);
+    });
 
-    if (this.appContext.currentUser) {
-      let userUUID = this.appContext.currentUser.userUUID
-      this.selfUserUUID = userUUID.replace(":", "");
 
-      this.meetingObj = await test.startMeetingSetup();
-
-      console.log("started meeting", this.meetingObj);
-      this.meetingObj.getOtum().subscribe((otum) => {
-        console.log("received otum in meetintest..", otum);
-        this.otum = `${location.href}?otum=${otum}`;
-      });
-      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+      this.meetingc.addMeetingPeerListener().subscribe((participant: Participant) => {
         console.log("received addmeeting peer",participant);
-        // let share = new ScreenSharer(this.inject,this.meetingObj);
-        // share.connect(this.appContext.localStream);
-      });
-      // let share = new ScreenSharer(this.inject,this.meetingObj);
-      // share.connect(this.appContext.localStream);
 
-    }
+      });
+
+
+
   }
 
   connect() {
@@ -111,32 +105,27 @@ export class ScreenshareComponent implements OnInit {
 
   async joinMeeting(otum) {
     let test = new TestSetup(this.inject);
-    //let meetingc: Meeting;
-  //  let stream = this.appContext.localStream = await this.media.getDisplayMedia();
-  //  this.user1VideoEl.nativeElement.muted = true;
-  //  this.user1VideoEl.nativeElement.srcObject = stream;
+    this.meetingc = await test.joinMeetingSetup(otum);
+    let meetingcs = <Meeting>this.meetingc['meeting'];
+    let participants = this.meetingc['participants'];
 
-    if (this.appContext.currentUser) {
-      let userUUID = this.appContext.currentUser.userUUID
-      this.selfUserUUID = userUUID.replace(":", "");
-console.log("join meeting setup..");
-      this.meetingObj = await test.joinMeetingSetup(otum);
-      console.log("join Meeting setup complete..");
-      this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+
+      this.meetingc.addMeetingPeerListener().subscribe((participant: Participant) => {
       //  console.log("received addmeeting peer",participant);
 
       });
       this.rtc.screenShareListener().subscribe((data) =>  {
-        console.log("recieved screenshare data..");
-        let sharereceive = new ShareReceiver(this.inject,this.meetingObj);
+        console.log("recieved screenshare data..",data);
+        let userUUID = data['userUUID'];
+        let sharereceive = new ShareReceiver(this.inject,this.meetingc);
         sharereceive.connect(userUUID);
         sharereceive.onTrack().subscribe((rstream) => {
           console.log("remote stream ..", rstream)
           this.showVideo(rstream);
         });
       });
+
     }
-  }
 
   showVideo( remoteStream) {
 
@@ -154,6 +143,33 @@ console.log("join meeting setup..");
     this.meetingObj.selfUser.toggleAV(type)
   }
 
+
+getMedia() {
+  return new Promise<Meeting>(async (res, rej) => {
+  var video = document.createElement('video');
+video.style.width = '200px';
+video.style.height =  '300px';
+video.setAttribute('autoplay', '');
+video.setAttribute('muted', '');
+video.setAttribute('playsinline', '');
+  var facingMode = "user";
+var constraints = {
+  audio: false,
+  video: {
+   facingMode: facingMode
+  }
+}
+console.log("getting media..")
+//I don't usually like to overwrite publicly accessible variables, but that's just me
+//var getUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+  navigator.mediaDevices.getUserMedia(constraints).then(function success(stream) {
+  video.srcObject = stream;
+  this.otum = "Hello, got media on this device";
+  document.body.appendChild(video);
+  console.log("got media ....")
+}.bind(this));
+});
+}
 
 
 }
