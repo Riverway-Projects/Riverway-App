@@ -145,7 +145,7 @@ export class ScreenshareComponent implements OnInit {
 
 
 getMedia() {
-  return new Promise<Meeting>(async (res, rej) => {
+  return new Promise(async (res, rej) => {
   var video = document.createElement('video');
 video.style.width = '200px';
 video.style.height =  '300px';
@@ -162,12 +162,17 @@ var constraints = {
 console.log("getting media..")
 //I don't usually like to overwrite publicly accessible variables, but that's just me
 //var getUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
-  navigator.mediaDevices.getUserMedia(constraints).then(function success(stream) {
+
+  navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
   video.srcObject = stream;
   this.otum = "Hello, got media on this device";
   document.body.appendChild(video);
   console.log("got media ....")
-}.bind(this));
+  res(stream);
+}).catch(error => {
+this.otum = error;
+});
+
 });
 }
 
