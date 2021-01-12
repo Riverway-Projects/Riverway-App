@@ -6,9 +6,9 @@ import { MeetingtestComponent } from './testing/meetingtest/meetingtest.componen
 import { PeertestComponent } from './testing/peertest/peertest.component';
 import { RtctestComponent } from './testing/rtctest/rtctest.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
-import {AppComponent} from './app.component';
-import {RootPageComponent} from './root-page/root-page.component';
-import {ScreenshareComponent} from './testing/screenshare/screenshare.component';
+import { AppComponent } from './app.component';
+import { RootPageComponent } from './root-page/root-page.component';
+import { ScreenshareComponent } from './testing/screenshare/screenshare.component';
 
 const routes: Routes = [
   // {

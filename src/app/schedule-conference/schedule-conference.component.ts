@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, EventEmitter, Inject, Output } from '@angular/core';
 import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
@@ -10,14 +10,16 @@ import * as moment from 'moment';
   styleUrls: ['./schedule-conference.component.scss']
 })
 export class ScheduleConferenceComponent {
+  @Output() hide = new EventEmitter<any>();
 
+  date;
+  minDate = new Date();
+  display: Boolean = true;
   username: string = '';
   dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
   timeStartValue: string = moment().format("HH:mm")
   timeEndValue: string = moment().add(1, 'hours').format("HH:mm")
   showSchedule: Boolean = true;
-  date;
-  minDate = new Date();
 
   topic: string = '';
   link: string;
@@ -45,8 +47,7 @@ export class ScheduleConferenceComponent {
   }
 
   close() {
-    // this.dialogRef.close();
-    this.link = '';
+    this.hide.next();
   }
 
   meetingInvite(kind) {
