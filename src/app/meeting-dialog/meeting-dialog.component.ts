@@ -37,79 +37,34 @@ export class MeetingDialogComponent implements OnInit {
 
   moment = moment;
   Number = Number;
-  listenForView = new BehaviorSubject("");
-
   meetingFacade: any;
   localMedia: any;
-  myLocalStream: MediaStream;
-
-  meetingName: string = '';
   muteAudio: Boolean = false;
-
   selfUserData: SelfUser;
-  sliders: any = ['a'];
-
-  display: Boolean = true; // whether the dialog is open
   showShare: Boolean = false; // show share screen
-  awaitConfirmation: Boolean = false;
-
-
   meetingUUID: string;
-  meetingData: any = {}
-  meetingCreatedTS;
-  userName: string;
-
-
-  waitInterval;
-  meetingDetailsInteval = null;
-
-  join: Boolean = false;
-  restart: Boolean = false;
-  initiated: Boolean = false;
-  notStarted: Boolean = false;
   showRequests: Boolean = false;
-  isBeingRestarted: Boolean = false;
-  isDisabledJoinMeetBtn: Boolean = false;
-  showCreateMeetingTopic: Boolean = false;
-  isDisabledCreateMeetBtn: Boolean = false;
-  sharescreen_showJoinRequests: Boolean = false;
-
   meetingComponentReference: any;
   chatComponentReference: any;
   participantComponentFactory: any;
   whiteBoardComponentReference: any;
-
   meetingComponentFactory: any;
   chatComponentFactory: any;
   whiteBoardComponentFactory: any;
-
   showInvite: Boolean = false;
   participants = {};
   subscribers = [];
   isMaximised: Boolean = false;
-  retryJoinBtn: Boolean = false;
-  showJoinMeetingBox: Boolean = false;
-  isConfirmUnmute: Boolean = false;
-  typeOfUnmute = 'Video'
-
-  // 0 not sharing, 1 sharing, 2 sharing disabled
-  isScreenSharing = 0;
-  isWhiteBoardSharing = 0;
-
-  screenShareContainerRef;
-  currentUserRef;
-
-  screenSharedBy: any = {};
   participantCards = [];
-  participantsSpeakings = [];
   isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
-  showToolTipScreenShare: number = 0;
   videoKind;
   meetingTopic;
   hostFacade;
   meetingDetails;
   otum;
+  newMeeting: Boolean;
+  token;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -133,23 +88,18 @@ export class MeetingDialogComponent implements OnInit {
 
   ngAfterViewInit() {
     this.meetingFacade = new Meeting(this.inject);
-    //  console.log(this.meetingData['ongoing']['meetingUUID']);
-    console.log("AV options:", this.muteAudio, this.videoKind);
+    this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    if(this.newMeeting == true) {
+      this.startMeeting();
+    } else
+    {
+      this.joinMeeting();
+    }
 
-    if (this.meetingTopic != undefined) {
-      console.log("meeting Topic=", this.meetingTopic);
-      this.createMeeting()
-    }
-    else if (this.meetingData['ongoing'] != undefined) {
-      console.log("Joining with meeting data..", this.meetingData);
-      this.joinMeetingCheckData(); //otum case..
-    } else {
-      console.log("Join with details..", this.meetingDetails)
-      this.hostJoinaMeeting();
-    }
-    // this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
+
+//deprecated
   async createMeeting() {
     let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
     this.meetingDetails = data['meetingData'];
@@ -157,10 +107,12 @@ export class MeetingDialogComponent implements OnInit {
     this.startMeeting();
   }
 
+//deprecated
   async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
-    this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
-    this.startMeeting();
+  //  this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
+    //this.startMeeting();
   }
+
 
   async startMeeting() {
     //    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
@@ -168,17 +120,14 @@ export class MeetingDialogComponent implements OnInit {
       this.otum = data['otum'];
       console.log("meetingData...", this.otum)
     });
-    
+
     this.hostFacade = this.meetingFacade.getHost();
     console.log("host ..set..", this.hostFacade);
     let isInitiated: any = await this.meetingFacade.initMeeting();
     if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
       this.selfUserData.setAV(this.muteAudio, this.videoKind);
-      this.showJoinMeetingBox = false;
-      this.showCreateMeetingTopic = false;
       this.addParticipant(this.selfUserData);
-
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         this.addParticipant(participantFacade);
         console.log("added participant card ..", participantFacade);
@@ -190,32 +139,12 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-  sendApprovalRequest() {
 
-    this.api.approvalRequest(this.meetingUUID).subscribe((data) => {
-      //this.rtc.app({ data: this.participant.state }, function () { })
-    });
-  }
 
   //work in progress
-  approvalStatusListener() {
-    this.rtc.approvalStatusListener().subscribe((data) => {
 
-    });
-    this.api.checkIfApproved(this.meetingUUID).subscribe((data) => {
-      if (data['status']['approval'] == "approved") {
-        this.showJoinMeetingBox = true;
-      }
-    });
-  }
 
-  checkIfApproved() {
-    this.api.checkIfApproved(this.meetingUUID).subscribe((data) => {
-      if (data['approval'] == "approved") {
 
-      }
-    });
-  }
 
   // not used .. can use addParticipant(selfluser)
   createSelfCard(selfUserData: any) {
@@ -237,26 +166,24 @@ export class MeetingDialogComponent implements OnInit {
     this.participantCards[participantFacade.getUUID()] = participantRef;
   }
 
-  joinMeetingCheckData() {
-    this.joinMeeting(this.meetingData['meetingToken'], this.meetingData['ongoing']);
-  }
 
 
-  async joinMeeting(token, meetingDetails) {
+
+  async joinMeeting() {
 
     //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(token, this.appContext.currentUser, meetingDetails);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         this.addParticipant(participantFacade);
         console.log("added participant card ..", participantFacade);
       });
-      this.showJoinMeetingBox = false;
+
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
 
-        this.meetingData.otum = data['otum'];
+        this.otum = data['otum'];
       });
       if (this.selfUserData) {
         this.addParticipant(this.selfUserData);
@@ -266,13 +193,14 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
+//deprecated
   joinWithMeetingDetails() {
     console.log(this.meetingDetails);
     this.meetingUUID = this.meetingDetails['meetingUUID'];
     this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
-      this.joinMeeting(tokendata['meetingToken'], this.meetingDetails);
+    //  this.joinMeeting(this.token, this.meetingDetails);
     });
-  
+
     //meetingDetails set by root page ..
   }
 
@@ -289,40 +217,23 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-    this.display = false;
+  //  this.display = false;
+    // handover control back to rootpage.
   }
 
-  // dialogClosed() {
-  // code here
-  // }
 
-  approveRequest(userUUID, status) {
-    // code here
-  }
 
-  retryJoinMeeting() {
-    // code here
-  }
 
-  cancelJoinMeetingReq(flag: Boolean) {
-    // code here
-  }
 
-  confirmUnmute(flag: string) {
-    // code here
-  }
 
-  micMute() {
-    // code here
-  }
+
+
 
   goFullscreen() {
     // code here
   }
 
-  sharescreen_showJoinRequest() {
-    // code here
-  }
+
 
   renameMeetingTitle() {
     // code here
