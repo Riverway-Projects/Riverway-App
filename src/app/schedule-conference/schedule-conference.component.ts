@@ -1,7 +1,9 @@
 import { Component, EventEmitter, Inject, Output } from '@angular/core';
 import { MAT_DIALOG_DATA } from "@angular/material/dialog";
+
 import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
+
 import * as moment from 'moment';
 
 @Component({
@@ -9,8 +11,10 @@ import * as moment from 'moment';
   templateUrl: './schedule-conference.component.html',
   styleUrls: ['./schedule-conference.component.scss']
 })
+
 export class ScheduleConferenceComponent {
   @Output() hide = new EventEmitter<any>();
+  @Output() meetingData = new EventEmitter<any>();
 
   date;
   minDate = new Date();
@@ -50,61 +54,6 @@ export class ScheduleConferenceComponent {
     this.hide.next();
   }
 
-  meetingInvite(kind) {
-    this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID, eventUUID: this.appContext.eventData.eventUUID }).subscribe((otu: any) => {
-      this.shareLink(kind, otu)
-    });
-  }
-
-  shareLink(kind: string, otum: number) {
-   /* let meetingLink = document.location.origin + "/joinconference?" + this.meetingOtu['OneTimeURL'].split('?')[1];
-    let meetingTopic = this.meetingTopic.split('');
-    let conferenceTopic = meetingTopic[0].toUpperCase() + meetingTopic.slice(1).join("");
-    let hostName = this.appContext.allUsersObj[this.createdby].userName.split('');
-    let host = hostName[0].toUpperCase() + hostName.slice(1).join("");
-    let shareLinkTemplate = `*${host}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: ${meetingLink}\n\nJoin through QuickMeet iOS App: ${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.meetingOtu['OneTimeURL'].split('otum:')[1]}*`;
-
-    if (kind == "copy" || kind == "iOS") {
-      var $temp = $("<textarea></textarea>");
-      $("body").append($temp);
-      $temp.val(shareLinkTemplate).select();
-      document.execCommand("copy");
-      $temp.remove();
-
-      this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
-    } else if (kind == "whatsapp") {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
-    } else if (kind == "twitter") {
-      window.open(
-        `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-          shareLinkTemplate
-        )}`
-      );
-    } else if (kind == "gmail") {
-      window.location.href = `mailto:?subject=&body=${encodeURIComponent(
-        shareLinkTemplate
-      )}`;
-    }
-    else if (kind == "sms") {
-      window.location.href = `sms:?=&body=${encodeURIComponent(
-        shareLinkTemplate
-      )}`;
-    } else if (kind == "link") {
-      var $temp = $("<textarea></textarea>");
-      $("body").append($temp);
-      $temp.val(meetingLink).select();
-      document.execCommand("copy");
-      $temp.remove();
-    } else if (kind == "code") {
-      var $temp = $("<textarea></textarea>");
-      $("body").append($temp);
-      $temp.val(this.meetingOtu['OneTimeURL'].split('otum:')[1]).select();
-      document.execCommand("copy");
-      $temp.remove();
-    } */
-  }
-
-
   schedule() {
     let startTime;
     let endTime;
@@ -134,7 +83,7 @@ export class ScheduleConferenceComponent {
       endTime = this.timeEndValue
     }
 
-    /* this.api.createMeeting(this.topic)
+    this.api.createMeeting(this.topic)
       .subscribe(data => {
         let meetingData = data['meetingData'];
         this.meetingUUID = meetingData.meetingUUID;
@@ -143,12 +92,16 @@ export class ScheduleConferenceComponent {
         this.startTime = startTime;
         this.endTime = endTime;
 
-        this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
-          .subscribe(scheduleMeetingData => {
-            this.showSchedule = false;
-            this.appContext.getMeetingsTrigger.next('get');
-          })
-      }) */
+        this.hide.next(data);
+        this.meetingData.next();
+        // Show toast = "meeting scheduled !";
+
+        // this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
+        //   .subscribe(scheduleMeetingData => {
+        //     this.showSchedule = false;
+        //     this.appContext.getMeetingsTrigger.next('get');
+        //   })
+      })
   }
 
   OnDateChange(val) {
