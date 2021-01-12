@@ -75,7 +75,7 @@ export class AppComponent implements OnInit {
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
 
-        this.api.meetingCheck().subscribe((data: any) => { 
+        this.api.meetingCheck().subscribe((data: any) => {
           console.log("meetingcheck ...", data);
           this.appContext.meetingCheckData = data;
           this.checkDataAvailable = true;
@@ -86,7 +86,7 @@ export class AppComponent implements OnInit {
           if (!data['user']['userUUID']) {
             if (params.otum) {
               console.log("Navigating to create ...with params otum", otum);
-                //  this.router.navigate(["joinconference"], { queryParams: { otum: otum } });
+              //  this.router.navigate(["joinconference"], { queryParams: { otum: otum } });
               // this case moved to root component ... design issue .. to be corrected.
             } else {
               this.router.navigate([""]);

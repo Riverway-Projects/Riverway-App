@@ -48,16 +48,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   isConfirmLoading: Boolean = false;
   showInstallBanner: Boolean = false;
   showconfirm: Boolean = false;
-  showCreateMeetingTopic: Boolean = false;
+  showCreateUser: Boolean = false;
   showjoinoptions: Boolean = false;
+  showjoinmeeting: Boolean = false;
+  showCreateMeetingTopic: Boolean = false;
+  showjoinoptionsrefresh: Boolean = false;
+
+  otum;
+  checkdata;
   meetingName;
   meetingUUID;
   meetingDetails;
-  checkdata;
-  showjoinmeeting: Boolean = false;;
-  otum;
   hostrefreshmeeting;
-  showjoinoptionsrefresh: Boolean = false;
+
   constructor(
     private rtc: RtcService,
     private api: ApiService,
@@ -105,11 +108,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
           if (params.otum == undefined) {
             let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-              let user = this.appContext.meetingCheckData['user'];
-              if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-                this.hostrefreshmeeting = currentMeeting;
-                this.showjoinoptionsrefresh = true;
-              }
+            let user = this.appContext.meetingCheckData['user'];
+            if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+              this.hostrefreshmeeting = currentMeeting;
+              this.showjoinoptionsrefresh = true;
+            }
           }
         });
       }
@@ -173,12 +176,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
 
   showMeetingDialog() {
-    this.showCreateMeetingTopic = true;
+    if (this.appContext.meetingCheckData['user']['userUUID']) {
+      this.showCreateMeetingTopic = true;
+    } else {
+      this.showCreateUser = true;
+    }
     console.log("show meeting dialog..")
   }
 
   hideCreateMeeting(event) {
     this.showCreateMeetingTopic = false;
+  }
+
+  hideCreateUserDialog() {
+    this.showCreateUser = false;
   }
 
   hideJoinMeeting() {

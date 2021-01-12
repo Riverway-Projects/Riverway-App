@@ -6,48 +6,33 @@
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
         &nbsp; {{meetingName}}
       </div>
-      <!-- <p-selectButton *ngIf="meetingComponentReference && appContext && appContext.areUsersSpeaking" class="active-speakers-switch" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="toggleActiveSpeakingUser()">
-        <ng-template let-item>
-            <img src="assets/img/{{item.icon}}" width="30px" />
-        </ng-template>
-      </p-selectButton> -->
 
       <div class="dialog-controls d-flex">
-
-        <!-- <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
-          <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
-          <i class="fa fa-desktop" style="font-size: large;"></i>
-        </div> -->
-
         <div class="close-dialog" (click)="display = false;">
           <i class="fa fa-times"></i>
         </div>
-
-        <!-- <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
-          <i class="fa fa-bell inline-grid"></i>
-          <span>{{requestsListLength}}</span>
-        </div> -->
-
       </div>
     </div>
-  </p-header>
+  </p-header> 
 
   <div class="sharing-container">
     <ng-template #participantsContainer></ng-template>
     <!-- <ng-template #meetingContainer></ng-template> -->
     <!-- <div *ngIf="meetingData && meetingData['otuOwn'] && meetingData['otuOwn']['userUUID'] && !participantObject.length">
-    <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName"
-      [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
-  </div> -->
+      <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName"
+        [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
+    </div> -->
 
     <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-      <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" (showInviteDialog)="showInvite = true;">
+      <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+        (showInviteDialog)="showInvite = true;">
       </app-participants-list>
     </div>
   </div>
 
   <div *ngIf="selfUserData" class="control-panel">
-    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" (showInviteDialog)="showInvite = true;"></app-meeting-controls>
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+      (showInviteDialog)="showInvite = true;"></app-meeting-controls>
   </div>
 
 
@@ -69,7 +54,7 @@
         </div>
       </mat-card-actions>
     </div>
-  </div> -->
+  </div>
 
 
 
@@ -240,7 +225,9 @@
   <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
 </mat-menu>
-<app-host-approval *ngIf="hostFacade" [host]="hostFacade" [meeting]="meetingFacade" ></app-host-approval> 
+
+<!-- <app-host-approval *ngIf="hostFacade" [host]="hostFacade" [meeting]="meetingFacade" ></app-host-approval>  -->
+
 <!-- <div class="share-links p-3" *ngIf="awaitConfirmation">
   <div class="content">
     <div class="invite-text text-center">

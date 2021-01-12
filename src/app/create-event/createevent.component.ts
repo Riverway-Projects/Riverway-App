@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, EventEmitter, OnInit, Output } from "@angular/core";
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { ApiService } from "../service/api.service";
@@ -13,8 +13,10 @@ import { LoggerService } from "../service/logger/logger.service";
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
+  @Output() hide = new EventEmitter<any>();
 
   otp: string;
+  display = true;
   joinExisting: Boolean = false;
   createLoginFlow: number = 0;
   emailAddress: string = '';
@@ -119,6 +121,10 @@ export class CreateeventComponent implements OnInit {
 
   joinSwitch() {
     this.joinExisting = !this.joinExisting;
+  }
+
+  close() {
+    this.hide.next();
   }
 
   login() {
