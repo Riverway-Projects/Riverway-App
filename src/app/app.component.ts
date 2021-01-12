@@ -74,6 +74,7 @@ export class AppComponent implements OnInit {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
+
         this.api.meetingCheck().subscribe((data: any) => {
           console.log("meetingcheck ...", data);
           this.appContext.meetingCheckData = data;
@@ -85,10 +86,10 @@ export class AppComponent implements OnInit {
           if (!data['user']['userUUID']) {
             if (params.otum) {
               console.log("Navigating to create ...with params otum", otum);
-              //    this.router.navigate(["create"], { queryParams: { otum: otum } });
+              //  this.router.navigate(["joinconference"], { queryParams: { otum: otum } });
               // this case moved to root component ... design issue .. to be corrected.
             } else {
-              this.router.navigate(["create"]);
+              this.router.navigate([""]);
             }
           } else {
             console.log("use exist case..");

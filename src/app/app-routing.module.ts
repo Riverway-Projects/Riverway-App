@@ -15,10 +15,10 @@ const routes: Routes = [
   //   path: '',
   //   loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
   // },
-  { path: "create", component: CreateeventComponent },
+  // { path: "create", component: CreateeventComponent },
   { path: "", component: RootPageComponent },
   { path: 'testing', component: MeetingtestComponent },
-  { path: 'joinconference', component: RootPageComponent },
+  { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'peer', component: PeertestComponent },
   { path: 'rtctest', component: RtctestComponent },
   { path: 'sharetest', component: ScreenshareComponent },
