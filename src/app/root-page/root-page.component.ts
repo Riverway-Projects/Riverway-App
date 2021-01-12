@@ -196,6 +196,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showjoinoptions = false;
   }
 
+  showStartMeetingDialog() {
+    this.showCreateMeetingTopic = true;
+  }
+
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
     setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);

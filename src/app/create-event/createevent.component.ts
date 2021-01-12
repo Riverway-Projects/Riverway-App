@@ -14,6 +14,7 @@ import { LoggerService } from "../service/logger/logger.service";
 })
 export class CreateeventComponent implements OnInit {
   @Output() hide = new EventEmitter<any>();
+  @Output() startMeeting = new EventEmitter<any>();
 
   otp: string;
   display = true;
@@ -88,9 +89,11 @@ export class CreateeventComponent implements OnInit {
     this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
       console.log(data);
       if (data['status'] == "success") {
-        this.appContext.showLoader = false;
-        this.appContext.currentUser = data.userObject.userObj;
-        this.router.navigate(["/"]);
+        this.hide.next();
+        this.startMeeting.next();
+        // this.appContext.showLoader = false;
+        // this.appContext.currentUser = data.userObject.userObj;
+        // this.router.navigate(["/"]);
       }
     });
     /*  this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
