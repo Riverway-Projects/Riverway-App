@@ -158,12 +158,13 @@
 
 <app-awaitconfirm *ngIf="showconfirm" [meetingDetails]="meetingDetails" (approved)="joinReqApproved($event)"
   (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
-<app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"
+<app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
 <app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"
   (hide)="hideJoinMeeting()">
 </app-joinoptions>
 <app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (startMeeting)="showStartMeetingDialog()"></app-createevent>
+<app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
 <!-- 
   <app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
   <app-join-meeting [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting> 

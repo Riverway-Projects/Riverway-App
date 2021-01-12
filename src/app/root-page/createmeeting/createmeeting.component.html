@@ -1,10 +1,10 @@
-<p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="false" #meetingDialog>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
+  [focusOnShow]="true" #meetingDialog>
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
-      <div class="elipse text-left" (click)="renameMeetingTitleBox()">
-        &nbsp; {{meetingName}}
+      <div class="elipse text-left">
+        &nbsp; Create Meeting
       </div>
 
       <div class="dialog-controls d-flex">
@@ -25,13 +25,13 @@
         #meetingTopicInput [(ngModel)]="meetingName" id="meetingTopic" maxlength="25">
     </mat-form-field>
     <mat-card-actions class="w-100">
-      <div class="text-center">
+      <!-- <div class="text-center">
         <mat-checkbox [disabled]="isDisabledCreateMeetBtn" [(ngModel)]="muteAudio" color="warn">
           <i *ngIf="!muteAudio" class="fa fa-microphone"></i> <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
           &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
-      </div>
+      </div> -->
       <div class="actions mt-3" style="flex-direction: column;">
-        <div class="create grid-two-col" style="flex-wrap: wrap;justify-content: center;">
+        <!-- <div class="create grid-two-col" style="flex-wrap: wrap;justify-content: center;">
           <button [disabled]="isDisabledCreateMeetBtn" class="text-white custom-button-small primary d-flex"
             (click)="startMeeting('withVideo')">
             <mat-icon>videocam</mat-icon> &nbsp; Start With Video
@@ -40,10 +40,12 @@
             (click)="startMeeting('withoutVideo')">
             <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
           </button>
-        </div>
+        </div> -->
         <div class="text-center">
+          <button class="text-white  mt-2 primary custom-button-small" style="width: 150px; margin-right: 10px"
+            (click)="createMeeting()">Create</button>
           <button class="text-white  mt-2 error custom-button-small" style="width: 150px;"
-            (click)="display = false">Cancel</button>
+            (click)="close()">Cancel</button>
         </div>
       </div>
       <div *ngIf="isDisabledCreateMeetBtn" class="text-center">Please Wait...</div>

@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { Input, Output, EventEmitter } from '@angular/core';
+import { Output, EventEmitter } from '@angular/core';
+
+import { ApiService } from '../../service/api.service';
 
 @Component({
   selector: 'app-createmeeting',
@@ -8,8 +10,8 @@ import { Input, Output, EventEmitter } from '@angular/core';
 })
 
 export class CreatemeetingComponent implements OnInit {
-  @Output() userInput = new EventEmitter<any>();
   @Output() hide = new EventEmitter<any>();
+  @Output() meetingData = new EventEmitter<any>();
 
   meetingName: any;
   display: Boolean = true;
@@ -17,30 +19,27 @@ export class CreatemeetingComponent implements OnInit {
   isDisabledJoinMeetBtn: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
 
-  constructor() {
-   }
+  constructor(private api: ApiService) { }
 
   ngOnInit() { 
     this.meetingName = "";
     this.muteAudio = false;
   }
 
-  startMeeting(kind) {
+  /* startMeeting(kind) {
     console.log("createmeeting component.. start meeting click", kind)
 
     this.userInput.next({ meetingTopic: this.meetingName, audioKind: this.muteAudio, videoKind: kind })
-  }
+  } */
 
   close() {
     this.hide.next({hide: "true"});
   }
 
-  closeEvent() {
-    // delete this.appContext.meetingDialogs[this.meetingUUID];
-    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
-  }
-
-  renameMeetingTitleBox() {
-    // Code here
+  createMeeting() {
+    this.api.createMeeting(this.meetingName).subscribe((meetingData) => {
+      console.log(meetingData);
+      this.meetingData.next(meetingData);
+    })
   }
 }

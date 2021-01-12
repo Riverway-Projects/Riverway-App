@@ -51,6 +51,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showCreateUser: Boolean = false;
   showjoinoptions: Boolean = false;
   showjoinmeeting: Boolean = false;
+  showScheduleMeeting: Boolean = false;
   showCreateMeetingTopic: Boolean = false;
   showjoinoptionsrefresh: Boolean = false;
 
@@ -174,6 +175,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     return;
   }
 
+  meetingDataInput(data: any) {
+    this.showjoinoptions = true;
+    this.showCreateMeetingTopic = false;
+    this.checkdata = data;
+  }
+
 
   showMeetingDialog() {
     if (this.appContext.meetingCheckData['user']['userUUID']) {
@@ -194,6 +201,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideJoinMeeting() {
     this.showjoinoptions = false;
+  }
+
+  hideScheduleMeetingDialog() {
+    this.showScheduleMeeting = false;
   }
 
   showStartMeetingDialog() {
@@ -309,7 +320,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-
+    this.showScheduleMeeting = true;
   }
 
   openListofMeetings() {
