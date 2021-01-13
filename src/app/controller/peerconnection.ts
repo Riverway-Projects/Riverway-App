@@ -36,21 +36,14 @@ export class PeerConnection {
   }
 
   createObservers() {
-    if (!this.trackObservable)
       this.trackObservable = new Subject();
-
-    if (!this.connectObservable)
       this.connectObservable = new Subject();
-
-    if (!this.disconnectObservable)
       this.disconnectObservable = new Subject();
-
-    if (!this.retryObservable)
       this.retryObservable = new Subject();
   }
 
   async connect(makeSuperior) {
-
+console.log("++++ connect peer conecct", makeSuperior, this.connection, this.userUUID)
     // this.connection.onnegotiationneeded = async (event) => {
     //   this.offer = await this.connection.createOffer();
     //   console.log("++ Offer created")
@@ -121,7 +114,7 @@ export class PeerConnection {
 
     this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
       var remote_description = data.session_description;
-
+      console.log("+++ got sdp ", this.connection, this.userUUID, data)
       if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
         if (!makeSuperior) return;
         await Promise.all([
@@ -181,6 +174,7 @@ export class PeerConnection {
         .getTracks()
         .forEach((track) => {
           let sender = this.connection.addTrack(track, stream)
+          console.log("+++ added tracks ", this.connection, this.userUUID)
           if (track.kind == 'audio') {
             this.audioSender = sender;
           } else if (track.kind == 'video') {
@@ -195,6 +189,7 @@ export class PeerConnection {
     var desc = new RTCSessionDescription(description);
     try {
       if (this.connection.signalingState != "stable")
+      console.log("+++ remote desc set", this.connection, this.userUUID)
         await this.connection.setRemoteDescription(desc);
     } catch (e) {
       console.log("++Error ", this.connection, e.message)
@@ -210,6 +205,12 @@ export class PeerConnection {
         console.log("++Error ", e.message)
       }
     }
+  }
+
+  createNewConnection() {
+    this.connection = new RTCPeerConnection(this.appContext.servers);
+    this.createObservers()
+    console.log("++++ connect peer createNewConnection", this.connection)
   }
 
   reset() {

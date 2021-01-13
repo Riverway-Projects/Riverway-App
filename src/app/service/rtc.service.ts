@@ -288,10 +288,8 @@ export class RtcService {
     });
   }
 
-  requestForOffer(userUUID) {
-    this.socket.emit("requestForOffer", {
-      userUUID: userUUID
-    });
+  requestForOffer() {
+    this.socket.emit("requestForOffer");
   }
 
   // leaveMeeting(data) {
