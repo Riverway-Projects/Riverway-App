@@ -1,8 +1,8 @@
-<p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog>
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
-      <div class="elipse text-left" (click)="renameMeetingTitleBox()">
+      <div class="elipse text-left">
         &nbsp; {{meetingName}}
       </div>
       
@@ -43,7 +43,7 @@
         </div>
         <div class="text-center">
           <button class="text-white mt-2 error custom-button-small" style="width: 150px;"
-            (click)="display = false">Cancel</button>
+            (click)="close()">Cancel</button>
         </div>
       </div>
       <div *ngIf="isDisabledJoinMeetBtn" class="text-center">Please Wait...</div>
