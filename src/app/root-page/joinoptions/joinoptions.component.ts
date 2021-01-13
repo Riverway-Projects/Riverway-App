@@ -50,13 +50,4 @@ export class JoinoptionsComponent implements OnInit {
   close() {
     this.hide.next();
   }
-
-  closeEvent() {
-    // delete this.appContext.meetingDialogs[this.meetingUUID];
-    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
-  }
-
-  renameMeetingTitleBox() {
-    // Code here
-  }
 }
