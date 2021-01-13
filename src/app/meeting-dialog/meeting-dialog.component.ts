@@ -65,6 +65,9 @@ export class MeetingDialogComponent implements OnInit {
   otum;
   newMeeting: Boolean;
   token;
+  meetingName;
+  notStarted: Boolean;
+  display:Boolean;
 
   constructor(
     public resolver: ComponentFactoryResolver,
