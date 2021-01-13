@@ -20,6 +20,7 @@ export class Participant {
   userStateChangeObs = new Subject();
   meetingUUID: any;
   subscribers = [];
+  videoEl:HTMLElement;
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
