@@ -1,22 +1,41 @@
-<div class="share-links p-3">
-  <div class="content">
-    <div class="invite-text text-center">
-      <h1>{{awaitConfirmationMsg.main}}</h1>
-      <div class="lds-ripple text-center">
-        <div></div>
-        <div></div>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
+  [focusOnShow]="false" #meetingDialog>
+
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        <!-- &nbsp; {{meetingName}} -->
       </div>
-      <p>{{awaitConfirmationMsg.sub}}</p>
+
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
+      </div>
     </div>
-    <mat-card-actions>
-      <div class="actions pl-2 p-3 d-flex">
-        <div class="try-again" *ngIf="retryJoinBtn">
-          <button mat-button color="accent" (click)="retryJoinMeeting()">Retry</button>
+  </p-header>
+
+  <div class="share-links p-3">
+    <div class="content">
+      <div class="invite-text text-center">
+        <h1>{{awaitConfirmationMsg.main}}</h1>
+        <div class="lds-ripple text-center">
+          <div></div>
+          <div></div>
         </div>
-        <div class="cancel">
-          <button mat-button color="error" (click)="cancelJoinMeetingReq(true)">Cancel</button>
-        </div>
+        <p>{{awaitConfirmationMsg.sub}}</p>
       </div>
-    </mat-card-actions>
+      <mat-card-actions>
+        <div class="actions pl-2 p-3 d-flex" style="justify-content: center;">
+          <div class="try-again" *ngIf="retryJoinBtn">
+            <button mat-button color="accent" (click)="retryJoinMeeting()">Retry</button>
+          </div>
+          <div class="cancel">
+            <button mat-button color="error" (click)="cancelJoinMeetingReq(true)">Cancel</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
   </div>
-</div>
+
+</p-dialog>

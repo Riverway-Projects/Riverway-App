@@ -34,17 +34,18 @@ export class ShareReceiver {
       this.meeting = meeting;
     }
 
-    connect(stream) {
-      this.meeting.getParticipants().map(participant => {
-      let userUUID = participant.getUUID();
+    connect(userUUID) {
       this.peer = new PeerConnection(userUUID, this.inject);
-      this.peer.connect(false);
-    });
+      this.peer.connect(true);
     }
 
     disconnect() {
 
     }
 
+      onTrack() {
+      //  console.log("track received in share receiver..")
+        return this.peer.trackObservable;
+      }
 
   }

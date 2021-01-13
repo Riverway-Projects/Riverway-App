@@ -1,56 +1,59 @@
-<div class="schedule-conference">
-  <div class="schedule" *ngIf="showSchedule">
-    <!-- <app-under-construction></app-under-construction> -->
-    <div>
-      <h1>Schedule Meeting</h1>
-    </div>
-    <div class="topic">
-      <mat-form-field class="roomname w-100">
-        <mat-label>Topic</mat-label>
-        <input matInput placeholder="Enter Topic" [(ngModel)]="topic">
-      </mat-form-field>
-    </div>
-    <div class="text-muted mb-2">Schedule Meeting Date and Time</div>
-    <div>
-      <mat-form-field class="w-100">
-        <mat-label>Choose a start date</mat-label>
-        <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)">
-        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-      </mat-form-field>
-    </div>
-    <div>
-      <div class="text-muted mb-2">Choose start and end time</div>
-      <div class="time-holder">
-        <p-calendar class="w-100" [(ngModel)]="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
-        <p-calendar class="w-100" [(ngModel)]="timeEndValue" timeOnly="true" hourFormat="24"></p-calendar>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
+  #meetingDialog>
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        &nbsp; Schedule Meeting
       </div>
-    </div>
-  </div>
 
-  <div class="share-links" *ngIf="!showSchedule">
-    <div class="invite-text">
-      <h1>Share invites</h1>
-    </div>
-    <div class="social-icons">
-      <div class="whatsapp-social" (click)="meetingInvite('whatsapp')">
-        <img src="assets/img/whatsapp.svg" alt="">
-      </div>
-      <div class="twitter-social" (click)="meetingInvite('twitter')">
-        <img src="assets/img/twitter.svg" alt="">
-      </div>
-      <div class="document-social" (click)="meetingInvite('copy')">
-        <img src="assets/img/document.svg" alt="">
-      </div>
-      <div class="gmail-social" (click)="meetingInvite('gmail')">
-        <img src="assets/img/gmail.svg" alt="">
-      </div>
-      <div class="gmail-social" (click)="meetingInvite('iOS')">
-        <img src="assets/img/iOS.png" alt="">
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
       </div>
     </div>
-    <div class="button-controllers mt-5">
-      <div class="actions mt-4 d-flex justify-content-center">
+  </p-header>
+
+  <div class="schedule-conference">
+    <div class="schedule">
+      <!-- *ngIf="showSchedule" -->
+      <!-- <div>
+        <h1>Schedule Meeting</h1>
+      </div> -->
+      <form>
+        <div class="topic">
+          <mat-form-field class="roomname w-100">
+            <mat-label>Enter Meeting Topic</mat-label>
+            <input matInput placeholder="Enter Topic" focus [(ngModel)]="topic" name="topic" required />
+          </mat-form-field>
+        </div>
+        <div class="text-muted mb-2">Schedule Meeting Date and Time</div>
+        <div>
+          <mat-form-field class="w-100">
+            <mat-label>Choose a start date</mat-label>
+            <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)" required />
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div>
+          <div class="text-muted mb-2">Choose start and end time</div>
+          <div class="time-holder">
+            <p-calendar class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
+            <p-calendar class="w-100" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24"></p-calendar>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="button-controllers" *ngIf="showSchedule">
+      <div *ngIf="showError" style="color: #fa2a2d">
+        <!-- {{showErrorMsg}} -->
+      </div>
+      <div class="actions mt-4 d-flex">
+        <div class="save">
+          <button (click)="schedule();" class="text-white" mat-raised-button color="accent">Schedule</button>
+        </div>
         <div class="cancel ml-2">
           <button (click)="close();" mat-button color="error">Cancel</button>
         </div>
@@ -58,18 +61,4 @@
     </div>
   </div>
 
-  <div class="button-controllers" *ngIf="showSchedule">
-    <div *ngIf="showError" style="color: #fa2a2d">
-      {{showErrorMsg}}
-    </div>
-    <div class="actions mt-4 d-flex">
-      <div class="save">
-        <button (click)="schedule();" class="text-white" mat-raised-button color="accent">Schedule</button> 
-      </div>
-      <div class="cancel ml-2">
-        <button (click)="close();" mat-button color="error">Cancel</button>
-      </div>
-    </div>
-  </div>
-</div>
-
+</p-dialog>

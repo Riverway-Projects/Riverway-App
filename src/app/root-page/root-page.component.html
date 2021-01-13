@@ -10,7 +10,8 @@
 
     <app-header></app-header>
 
-    <div class="root-page" *ngIf="appContext.currentUser">
+    <div class="root-page">
+      <!-- *ngIf="appContext.currentUser" -->
       <div class="text-center">
         <img src="assets/img/2.webp" alt="">
         <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
@@ -35,6 +36,8 @@
         <div *ngFor="let meeting of appContext.recentMeetings">
           <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
             <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
+            <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
+          <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
             <span>
               <div class="meeting-topic">
                 {{meeting.meetingName}}
@@ -43,7 +46,8 @@
                 <div class="created-by">Hosted By:
                   {{meeting.createdName}}
                 </div>
-                <div class="created-on">Started Time: {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                <div class="created-on">Started Time:
+                  {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
               </span>
             </span>
             <div class="actions-card">
@@ -71,7 +75,8 @@
                 <div class="created-by">Hosted By:
                   {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
                 </div>
-                <div class="created-on">Started Time: {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
+                <div class="created-on">Started Time:
+                  {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
               </span>
             </span>
             <div class="actions-card">
@@ -108,7 +113,10 @@
 
       <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
         [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
-        <input #inputConferenceCode nz-input placeholder="Enter Meeting Code" nzSize="large" [(ngModel)]="otmuInput" (keyup.enter)="otumInput()" />
+        <form>
+          <input #inputConferenceCode autofocus nz-input placeholder="Enter Meeting Code" nzSize="large"
+            [(ngModel)]="otmuInput" name="otmuInput" (keyup.enter)="otumInput()" maxlength="10" required />
+        </form>
         <ng-template #modalFooter>
           <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
           <button nz-button nzType="primary" (click)="otumInput()" [nzLoading]="isConfirmLoading">Join Meeting</button>
@@ -148,8 +156,16 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
-<app-awaitconfirm *ngIf="showconfirm" [meetingDetails]="meetingDetails" (approved)="joinReqApproved($event)" (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
-<app-createmeeting *ngIf="showCreateMeetingTopic" (userInput)="meetingTopicInput($event)"> </app-createmeeting>
-<app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"> </app-joinoptions>
-<app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
-<app-join-meeting *ngIf="showjoinmeeting" [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting>
+<app-awaitconfirm *ngIf="showconfirm" [meetingDetails]="meetingDetails" (approved)="joinReqApproved($event)"
+  (rejected)="joinReqRejected($event)"> </app-awaitconfirm>
+<app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
+  (hide)="hideCreateMeeting($event)"> </app-createmeeting>
+<app-joinoptions *ngIf="showjoinoptions" [checkdata]="checkdata" (userInput)="createMeetingDialogOtum($event)"
+  (hide)="hideJoinMeeting()">
+</app-joinoptions>
+<app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (startMeeting)="showStartMeetingDialog()"></app-createevent>
+<app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
+<!-- 
+  <app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
+  <app-join-meeting [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting> 
+-->

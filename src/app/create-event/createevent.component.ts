@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, EventEmitter, OnInit, Output } from "@angular/core";
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { ApiService } from "../service/api.service";
@@ -13,8 +13,11 @@ import { LoggerService } from "../service/logger/logger.service";
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
+  @Output() hide = new EventEmitter<any>();
+  @Output() startMeeting = new EventEmitter<any>();
 
   otp: string;
+  display = true;
   joinExisting: Boolean = false;
   createLoginFlow: number = 0;
   emailAddress: string = '';
@@ -86,9 +89,11 @@ export class CreateeventComponent implements OnInit {
     this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
       console.log(data);
       if (data['status'] == "success") {
-        this.appContext.showLoader = false;
-        this.appContext.currentUser = data.userObject.userObj;
-        this.router.navigate(["/"]);
+        this.hide.next();
+        this.startMeeting.next();
+        // this.appContext.showLoader = false;
+        // this.appContext.currentUser = data.userObject.userObj;
+        // this.router.navigate(["/"]);
       }
     });
     /*  this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
@@ -119,6 +124,10 @@ export class CreateeventComponent implements OnInit {
 
   joinSwitch() {
     this.joinExisting = !this.joinExisting;
+  }
+
+  close() {
+    this.hide.next();
   }
 
   login() {

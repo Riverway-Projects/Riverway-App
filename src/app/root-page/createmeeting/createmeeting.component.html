@@ -1,38 +1,21 @@
-<p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="false" #meetingDialog>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
+  [focusOnShow]="true" #meetingDialog>
+
   <p-header class="meeting-dialog-header">
-    <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
     <div class="dialog-header d-flex">
-      <div class="elipse text-left" (click)="renameMeetingTitleBox()">
-        &nbsp; {{meetingName}}
+      <div class="elipse text-left">
+        &nbsp; Create Meeting
       </div>
-      <!-- <p-selectButton *ngIf="meetingComponentReference && appContext && appContext.areUsersSpeaking" class="active-speakers-switch" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="toggleActiveSpeakingUser()">
-        <ng-template let-item>
-            <img src="assets/img/{{item.icon}}" width="30px" />
-        </ng-template>
-      </p-selectButton> -->
 
       <div class="dialog-controls d-flex">
-
-        <!-- <div class="screen-toggle" *ngIf="isScreenSharing === 2" (click)="toggleScreenSharing()">
-          <div class="custom-tooltip" *ngIf="showToolTipScreenShare == 1">Toggle Screenshare</div>
-          <i class="fa fa-desktop" style="font-size: large;"></i>
-        </div> -->
-
-        <div class="close-dialog" (click)="display = false;">
+        <div class="close-dialog" (click)="close()">
           <i class="fa fa-times"></i>
         </div>
-
-        <!-- <div class="notification-bell breath" *ngIf="requestsListLength > 0" (click)="showRequests = !showRequests;">
-          <i class="fa fa-bell inline-grid"></i>
-          <span>{{requestsListLength}}</span>
-        </div> -->
-
       </div>
     </div>
   </p-header>
 
-  <div class="share-links content">
+  <div class="content">
     <div class="invite-text">
       <h1>Create Meeting</h1>
     </div>
@@ -42,13 +25,13 @@
         #meetingTopicInput [(ngModel)]="meetingName" id="meetingTopic" maxlength="25">
     </mat-form-field>
     <mat-card-actions class="w-100">
-      <div class="text-center">
+      <!-- <div class="text-center">
         <mat-checkbox [disabled]="isDisabledCreateMeetBtn" [(ngModel)]="muteAudio" color="warn">
           <i *ngIf="!muteAudio" class="fa fa-microphone"></i> <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
           &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
-      </div>
+      </div> -->
       <div class="actions mt-3" style="flex-direction: column;">
-        <div class="create grid-two-col" style="flex-wrap: wrap;justify-content: center;">
+        <!-- <div class="create grid-two-col" style="flex-wrap: wrap;justify-content: center;">
           <button [disabled]="isDisabledCreateMeetBtn" class="text-white custom-button-small primary d-flex"
             (click)="startMeeting('withVideo')">
             <mat-icon>videocam</mat-icon> &nbsp; Start With Video
@@ -57,10 +40,12 @@
             (click)="startMeeting('withoutVideo')">
             <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
           </button>
-        </div>
+        </div> -->
         <div class="text-center">
+          <button class="text-white  mt-2 primary custom-button-small" style="width: 150px; margin-right: 10px"
+            (click)="createMeeting()">Create</button>
           <button class="text-white  mt-2 error custom-button-small" style="width: 150px;"
-            (click)="display = false">Cancel</button>
+            (click)="close()">Cancel</button>
         </div>
       </div>
       <div *ngIf="isDisabledCreateMeetBtn" class="text-center">Please Wait...</div>

@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 
 import { ContextService } from '../service/context.service';
 import { ApiService } from "./../service/api.service";
-import {Input,Output,EventEmitter} from '@angular/core';
+import { Input, Output, EventEmitter } from '@angular/core';
 import * as _ from "lodash";
 
 @Component({
@@ -16,8 +16,9 @@ export class JoinMeetingComponent {
 
   username: string;
   meetingData: any;
-  otum:any;
-  @Input() checkdata:any;
+  otum: any;
+
+  @Input() checkdata: any;
   @Output() usercreated = new EventEmitter();
 
   constructor(
@@ -25,16 +26,16 @@ export class JoinMeetingComponent {
     private api: ApiService,
     private router: Router,
     private activatedRoute: ActivatedRoute) {
-      // this.activatedRoute.queryParams.subscribe(params => {
-      //   if (params.data) {
-      //     this.otum = params.otum;
-      //   }
-      // });
-   }
+    // this.activatedRoute.queryParams.subscribe(params => {
+    //   if (params.data) {
+    //     this.otum = params.otum;
+    //   }
+    // });
+  }
 
-   ngAfterViewInit() {
-     console.log("joinmeeting view init",this.appContext,this.appContext.currentUser);
-   }
+  ngAfterViewInit() {
+    console.log("joinmeeting view init", this.appContext, this.appContext.currentUser);
+  }
 
   joinConference() {
     if (this.username.trim().length == 0) {

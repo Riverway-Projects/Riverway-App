@@ -5,7 +5,12 @@
 }
 
 .createevent-holder {
-  display: grid;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
   padding: 0 200px;
   place-items: center;
   align-items: center;
@@ -114,10 +119,10 @@
     font-size: 16px;
   }
 
-  .createevent-holder {
-    display: grid;
-    height: 100vh;
-  }
+  // .createevent-holder {
+  //   display: grid;
+  //   height: 100vh;
+  // }
 
   .mat-card {
     padding: 30px;
