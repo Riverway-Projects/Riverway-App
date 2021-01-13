@@ -17,10 +17,21 @@ export class PeertoPeerManager extends Peermanager {
     this.appContext = inject.get(ContextService);
   }
 
-  connect(addPeerData, meetingUUID?) {
-    this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
-    this.peers[addPeerData.joinee].addTracks(this.appContext.localStream); 
-    this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior); 
+  connect(addPeerData, meetingUUID?) { 
+    console.log("+++ peers manager", this.peers, addPeerData)
+    if(!this.peers[addPeerData.joinee]) {
+      this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
+      this.peers[addPeerData.joinee].addTracks(this.appContext.localStream); 
+      this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
+    } else {
+      this.peers[addPeerData.joinee].createNewConnection()
+      this.peers[addPeerData.joinee].addTracks(this.appContext.localStream); 
+      this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
+    }
+  }
+
+  reconnect() {
+
   }
 
   addAnswer(addPeerData) {

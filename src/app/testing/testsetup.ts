@@ -62,7 +62,7 @@ export class TestSetup {
           if (cmeeting) {
           // if (meetingTopic !== undefined) {
             console.log("starting meeting ..", cmeeting);
-            let meetingData: any = await meetingObj.startMeeting(cmeeting, data['user'])
+            let meetingData: any = meetingObj.startMeeting(cmeeting, data['user'])
             console.log("meeting created..", meetingData);
           } else { 
             let meetingData: any = await meetingObj.createMeeting(meetingTopic, data['user'])
@@ -130,7 +130,7 @@ export class TestSetup {
           console.log("this user, meeting onging ..", user, cmeeting);
 
           //  console.log("verified..")
-          let isJoinedMeeting = await meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting) 
+          let isJoinedMeeting = meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting) 
           if (isJoinedMeeting) {
             res(meetingObj);
           }
