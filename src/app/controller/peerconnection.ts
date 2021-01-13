@@ -82,13 +82,7 @@ export class PeerConnection {
           this.connectObservable.next("connected");
           break;
         case "disconnected":
-          this.disconnectObservable.next({ type: 'p2pDisconnect' });
-          // this.retryObservable.next("retry");
-          break;
         case "failed":
-          this.disconnectObservable.next({ type: 'p2pFailed' });
-          // this.retryObservable.next("retry");
-          break;
         case "closed":
           this.disconnectObservable.next({ type: 'p2pClosed' });
           this.retryObservable.next("retry");

@@ -137,6 +137,25 @@ export class Meeting {
             console.log('verifying token complete .. now joining..', cb);
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
+
+            this.apiService.getAllUsersForMeeting(meetingData['meetingUUID']).subscribe((meetingDetails: any) => {
+              if (meetingDetails.status === 'success') {
+                console.log("++++ meeting deatils", meetingDetails)
+                let usersList = meetingDetails.usersdata;
+                usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
+                  console.log("++++ user deatils", userObj)
+                  var userUUID = userObj.userUUID
+                  meetingData.joinee = userUUID;
+                  let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+                  console.log("+ requesting offer : ", userUUID)
+                  this.rtc.requestForOffer(userUUID);
+                  console.log("add participant.", p)
+                  this.meetingPeerObs.next(p);
+                  this.stateChange.next(this.getJSON());
+                })
+              }
+            })
+
             resolve(this.meeting);
           });
         });
@@ -398,8 +417,8 @@ export class Meeting {
     if (userUUID == this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }
-    else if(this.host) {
-      this.host.toggleAV(type,userUUID);
+    else if (this.host) {
+      this.host.toggleAV(type, userUUID);
     }
   }
 
