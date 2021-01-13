@@ -88,13 +88,13 @@ export class ScheduleConferenceComponent {
         let meetingData = data['meetingData'];
         this.meetingUUID = meetingData.meetingUUID;
         this.meetingName = meetingData.meetingName;
-        this.meetingHost = this.appContext.allUsersObj[meetingData.createdby].userName;
+        // this.meetingHost = this.appContext.allUsersObj[meetingData.createdby].userName;
         this.startTime = startTime;
         this.endTime = endTime;
 
         this.hide.next(data);
         this.meetingData.next();
-        // Show toast = "meeting scheduled !";
+        this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
         // this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
         //   .subscribe(scheduleMeetingData => {
