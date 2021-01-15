@@ -55,12 +55,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showCreateMeetingTopic: Boolean = false;
   showjoinoptionsrefresh: Boolean = false;
 
-  otum;
-  checkdata;
-  meetingName;
-  meetingUUID;
-  meetingDetails;
+  otum: string;
+  checkdata: any;
+  meetingName: string;
+  meetingUUID: string;
+  meetingDetails: any;
   hostrefreshmeeting;
+
+  videoKind: string;
+  audioKind: Boolean;
+  meetingToken: string;
 
   constructor(
     private rtc: RtcService,
@@ -129,8 +133,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
-
-
   }
 
   ngOnDestroy() {
@@ -176,9 +178,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   meetingDataInput(data: any) {
-    this.showjoinoptions = true;
     this.showCreateMeetingTopic = false;
-    this.checkdata = data;
+    this.checkdata = JSON.parse(JSON.stringify(data));
+    this.showjoinoptions = true;
+  }
+
+  scheduledMeetingData() {
+    // Code here
   }
 
 
@@ -275,33 +281,29 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async createMeetingDialogOtum(event) {
     console.log("event....fron join options", event);
     this.showjoinoptions = false;
-    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
-    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
-    let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.muteAudio = event.muteAudio;
-
-    //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
-    //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
-    Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
-    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+    this.createMeetingDialog(event);
   }
 
   async createMeetingDialogRefresh(event) {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
     this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    this.createMeetingDialog(event);
+
+    // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
+    // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
+  }
+
+  async createMeetingDialog(event) {
+    this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
 
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.muteAudio = event.muteAudio;
-    meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
-    //  Object.assign(meetingDialogReferenceInstance, this.checkdata['ongoing']);
-    //Object.assign(meetingDialogReferenceInstance, this.checkdata['otuOwn']);
-    Object.assign(meetingDialogReferenceInstance.meetingData, this.checkdata);
-    console.log("host refresh case ..", this.hostrefreshmeeting);
-    Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
+    meetingDialogReferenceInstance.videoKind = this.videoKind;
+    meetingDialogReferenceInstance.muteAudio = this.audioKind;
+    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails;
+    meetingDialogReferenceInstance.token = this.checkdata.meetingToken;
+
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
   }
 

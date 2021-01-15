@@ -36,6 +36,10 @@ export class JoinoptionsComponent implements OnInit {
       this.meetingName = this.checkdata['ongoing']['meetingName'];
       this.userName = this.checkdata['otuOwn']['userName'];
       this.meetingCreatedTS = this.checkdata['ongoing']['meetingCreatedTS'];
+    } else if (this.checkdata && this.checkdata['meetingData']) { 
+      this.meetingName = this.checkdata['meetingData']['meetingName'];
+      this.userName = 'Self';
+      this.meetingCreatedTS = this.checkdata['meetingData']['meetingCreatedTS'];
     } else {
       this.meetingName = this.appContext.meetingCheckData['usermeetings'][0]['meetingName'];
       this.userName = 'Self';

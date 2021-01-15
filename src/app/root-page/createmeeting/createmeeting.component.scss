@@ -45,6 +45,11 @@
       justify-content: center;
     }
   }
+
+  .btn-disabled {
+    cursor: not-allowed;
+    background-color: #71b4d8;
+  }
 }
 
 .dialog-header {

@@ -1,5 +1,5 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="true" #meetingDialog>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="true"
+  #meetingDialog>
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -19,11 +19,13 @@
     <div class="invite-text">
       <h1>Create Meeting</h1>
     </div>
-    <mat-form-field class="meetingTopic w-100 px-5">
-      <mat-label>Enter Meeting Topic</mat-label>
-      <input [disabled]="isDisabledCreateMeetBtn" style="height: 25px;" matInput placeholder="Enter Meeting Topic"
-        #meetingTopicInput [(ngModel)]="meetingName" id="meetingTopic" maxlength="25">
-    </mat-form-field>
+    <!-- <form> -->
+      <mat-form-field class="meetingTopic w-100 px-5">
+        <mat-label>Enter Meeting Topic</mat-label>
+        <input [disabled]="isDisabledCreateMeetBtn" style="height: 25px;" matInput placeholder="Enter Meeting Topic"
+          [(ngModel)]="meetingName" name="meetingName" maxlength="25">
+      </mat-form-field>
+    <!-- </form> -->
     <mat-card-actions class="w-100">
       <!-- <div class="text-center">
         <mat-checkbox [disabled]="isDisabledCreateMeetBtn" [(ngModel)]="muteAudio" color="warn">
@@ -42,9 +44,9 @@
           </button>
         </div> -->
         <div class="text-center">
-          <button class="text-white  mt-2 primary custom-button-small" style="width: 150px; margin-right: 10px"
-            (click)="createMeeting()">Create</button>
-          <button class="text-white  mt-2 error custom-button-small" style="width: 150px;"
+          <button class="text-white mt-2 primary custom-button-small" style="width: 150px; margin-right: 10px"
+            (click)="createMeeting()" [disabled]="!meetingName" [ngClass]="{'btn-disabled': !meetingName}">Create</button>
+          <button class="text-white mt-2 error custom-button-small" style="width: 150px;"
             (click)="close()">Cancel</button>
         </div>
       </div>
