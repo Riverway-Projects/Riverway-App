@@ -165,6 +165,8 @@
 </app-joinoptions>
 <app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (startMeeting)="showStartMeetingDialog()"></app-createevent>
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
+<!-- (meetingData)="scheduledMeetingData()" -->
+
 <!-- 
   <app-joinoptions *ngIf="showjoinoptionsrefresh" [checkdata]="checkdata" (userInput)="createMeetingDialogRefresh($event)"> </app-joinoptions>
   <app-join-meeting [checkdata]="checkdata" (usercreated)="userCreated($event)"></app-join-meeting> 
