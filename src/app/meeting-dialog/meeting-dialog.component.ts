@@ -14,7 +14,6 @@ import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
 import { LocalmediaService } from '../service/localmedia.service';
-import { BehaviorSubject } from 'rxjs';
 
 import * as _ from 'lodash';
 import * as $ from "jquery";
@@ -25,39 +24,39 @@ import * as moment from 'moment';
   templateUrl: "./meeting-dialog.component.html",
   styleUrls: ["./meeting-dialog.component.scss"],
 })
+
 export class MeetingDialogComponent implements OnInit {
-  @ViewChild("meetingDialog") meetingDialog: ElementRef;
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
-  @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
-  @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
-  // @ViewChild('meetingTopicInput') meetingTopicInput: ElementRef;
+  // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
+  // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
+
   @ViewChild('modalRoot') screenShareRef: any;
-  @ViewChild('screenShareEl') screenShareElement: ElementRef;
+  // @ViewChild('screenShareEl') screenShareElement: ElementRef;
   @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
 
   moment = moment;
   Number = Number;
-  meetingFacade: any;
+
   localMedia: any;
-  muteAudio: Boolean = false;
-  selfUserData: SelfUser;
-  showShare: Boolean = false; // show share screen
+  meetingFacade: any;
   meetingUUID: string;
-  showRequests: Boolean = false;
-  meetingComponentReference: any;
+  selfUserData: SelfUser;
+  muteAudio: Boolean = false;
+  // showRequests: Boolean = false;
+
+  chatComponentFactory: any;
   chatComponentReference: any;
+  meetingComponentFactory: any;
+  meetingComponentReference: any;
   participantComponentFactory: any;
   whiteBoardComponentReference: any;
-  meetingComponentFactory: any;
-  chatComponentFactory: any;
   whiteBoardComponentFactory: any;
+
   showInvite: Boolean = false;
-  participants = {};
-  subscribers = [];
-  isMaximised: Boolean = false;
   participantCards = [];
-  isFullScreen: Boolean = false;
+  // isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
+
   videoKind;
   meetingTopic;
   hostFacade;
@@ -67,7 +66,7 @@ export class MeetingDialogComponent implements OnInit {
   token;
   meetingName;
   notStarted: Boolean;
-  display:Boolean;
+  display: Boolean;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -92,17 +91,16 @@ export class MeetingDialogComponent implements OnInit {
   ngAfterViewInit() {
     this.meetingFacade = new Meeting(this.inject);
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
-    if(this.newMeeting == true) {
+    if (this.newMeeting == true) {
       this.startMeeting();
-    } else
-    {
+    } else {
       this.joinMeeting();
     }
 
   }
 
 
-//deprecated
+  //deprecated
   async createMeeting() {
     let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
     this.meetingDetails = data['meetingData'];
@@ -110,9 +108,9 @@ export class MeetingDialogComponent implements OnInit {
     this.startMeeting();
   }
 
-//deprecated
+  //deprecated
   async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
-  //  this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
+    //  this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
     //this.startMeeting();
   }
 
@@ -137,16 +135,10 @@ export class MeetingDialogComponent implements OnInit {
         participantFacade.userStateChangeObsListener().subscribe((data) => {
           console.log(" user state change data", data);
         });
-        });
+      });
 
     }
   }
-
-
-
-  //work in progress
-
-
 
 
   // not used .. can use addParticipant(selfluser)
@@ -196,12 +188,12 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-//deprecated
+  //deprecated
   joinWithMeetingDetails() {
     console.log(this.meetingDetails);
     this.meetingUUID = this.meetingDetails['meetingUUID'];
     this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
-    //  this.joinMeeting(this.token, this.meetingDetails);
+      //  this.joinMeeting(this.token, this.meetingDetails);
     });
 
     //meetingDetails set by root page ..
@@ -209,8 +201,6 @@ export class MeetingDialogComponent implements OnInit {
 
 
   closeEvent() {
-    this.subscribers.map(sub => sub.unsubscribe())
-    this.subscribers = [];
     // delete this.appContext.meetingDialogs[this.meetingUUID];
     // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
   }
@@ -220,16 +210,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-  //  this.display = false;
+    //  this.display = false;
     // handover control back to rootpage.
   }
-
-
-
-
-
-
-
 
 
   goFullscreen() {
@@ -243,9 +226,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   renameMeetingTitleBox() {
-    // if (this.appContext.currentUser.userUUID === this.createdby) {
-    //   this.showRenameMeetingTitle = true;
-    // }
+    if (this.appContext.currentUser.userUUID === this.selfUserData['createdby']) {
+      this.showRenameMeetingTitle = true;
+    }
   }
 
 
