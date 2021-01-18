@@ -1,5 +1,5 @@
-<p-dialog (onHide)="closeEvent()" [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="false" #meetingDialog>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
+  #meetingDialog>
   <p-header class="meeting-dialog-header">
     <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
     <div class="dialog-header d-flex">
@@ -13,7 +13,7 @@
         </div>
       </div>
     </div>
-  </p-header> 
+  </p-header>
 
   <div class="sharing-container">
     <ng-template #participantsContainer></ng-template>
@@ -177,40 +177,41 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true" [modal]="true">
+<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
+  [modal]="true">
   <p-header>
     Share invites
   </p-header>
 
   <div class="social-icons invite-icons dialog">
     <h2>Invite people to join this meeting.</h2>
-   <div class="icons">
-    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
-      <img src="assets/img/whatsapp.svg">
-      WhatsApp
-    </span>
-    <span class="twitter-social" (click)="shareLink('twitter')">
-      <img src="assets/img/twitter.svg">
-      Twitter
-    </span>
-    <span class="twitter-social" (click)="shareLink('sms')">
-      <img src="assets/img/sms.png">
-      SMS
-    </span>
-    <span class="document-social" (click)="shareLink('copy')">
-      <img src="assets/img/document.svg">
-      Copy
-    </span>
-    <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
-    <span class="gmail-social" (click)="shareLink('gmail')">
-      <img src="assets/img/gmail.svg">
-      Mail
-    </span>
-    <span class="gmail-social" (click)="shareLink('iOS')">
-      <img src="assets/img/iOS.png">
-      iOS
-    </span>
-   </div>
+    <div class="icons">
+      <span class="whatsapp-social" (click)="shareLink('whatsapp')">
+        <img src="assets/img/whatsapp.svg">
+        WhatsApp
+      </span>
+      <span class="twitter-social" (click)="shareLink('twitter')">
+        <img src="assets/img/twitter.svg">
+        Twitter
+      </span>
+      <span class="twitter-social" (click)="shareLink('sms')">
+        <img src="assets/img/sms.png">
+        SMS
+      </span>
+      <span class="document-social" (click)="shareLink('copy')">
+        <img src="assets/img/document.svg">
+        Copy
+      </span>
+      <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
+      <span class="gmail-social" (click)="shareLink('gmail')">
+        <img src="assets/img/gmail.svg">
+        Mail
+      </span>
+      <span class="gmail-social" (click)="shareLink('iOS')">
+        <img src="assets/img/iOS.png">
+        iOS
+      </span>
+    </div>
   </div>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">

@@ -18,14 +18,16 @@ export class CreateeventComponent implements OnInit {
 
   otp: string;
   display = true;
-  joinExisting: Boolean = false;
   createLoginFlow: number = 0;
-  emailAddress: string = '';
-  showScanner: Boolean = false;
-  scannerEnabled: Boolean = true;
+
   textFound: string = '';
   conferenceCode: string;
+  emailAddress: string = '';
   otumUserName: string = '';
+
+  showScanner: Boolean = false;
+  joinExisting: Boolean = false;
+  scannerEnabled: Boolean = true;
 
   constructor(
     public appContext: ContextService,
@@ -68,9 +70,9 @@ export class CreateeventComponent implements OnInit {
         this.createLoginFlow = 4;
         this.conferenceCode = params['otum'];
       }
-      console.log("createevent..params",this.createLoginFlow);
+      console.log("createevent..params", this.createLoginFlow);
     });
-      console.log("creat ng after view init ..",this);
+    console.log("creat ng after view init ..", this);
   }
 
   create() {
@@ -91,9 +93,11 @@ export class CreateeventComponent implements OnInit {
       if (data['status'] == "success") {
         this.hide.next();
         this.startMeeting.next();
-        // this.appContext.showLoader = false;
-        // this.appContext.currentUser = data.userObject.userObj;
-        // this.router.navigate(["/"]);
+
+        this.rtc.init(data['token']);
+        this.rtc.waitUntilConnected().subscribe((data) => {
+          // wait here .. 
+        });
       }
     });
     /*  this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {

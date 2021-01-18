@@ -179,6 +179,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
+    this.checkdata = data;
     this.checkdata = JSON.parse(JSON.stringify(data));
     this.showjoinoptions = true;
   }
@@ -301,7 +302,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
     meetingDialogReferenceInstance.muteAudio = this.audioKind;
-    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails;
+    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails ? this.meetingDetails : this.checkdata;
     meetingDialogReferenceInstance.token = this.checkdata.meetingToken;
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
