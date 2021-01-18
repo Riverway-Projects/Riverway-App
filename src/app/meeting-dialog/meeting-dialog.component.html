@@ -4,7 +4,7 @@
     <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
     <div class="dialog-header d-flex">
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
-        &nbsp; {{meetingName}}
+        &nbsp; {{meetingDetails['meetingName']}}
       </div>
 
       <div class="dialog-controls d-flex">
@@ -159,17 +159,17 @@
   [dismissableMask]="true" [modal]="true">
   <p-header>Rename Title</p-header>
   <br>
-  <div class="ui-g">
-    <div class="ui-sm-8 ui-md-8 ui-lg-8">
+  <div class="row">
+    <div class="col-8">
       <input class="form-control" [(ngModel)]="meetingName" maxlength="20" placeholder="Rename Title"
         (keydown.enter)="renameMeetingTitle()" />
     </div>
-    <div class="ui-sm-2 ui-md-2 ui-lg-2 text-center">
+    <div class="col-2 text-center">
       <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameMeetingTitle()">
         <i class="fa fa-check" style="font-size: large;"></i>
       </button>
     </div>
-    <div class="ui-sm-2 ui-md-2 ui-lg-2 text-center">
+    <div class="col-2 text-center">
       <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameMeetingTitle = false">
         <i class="fa fa-times" style="font-size: large;"></i>
       </button>

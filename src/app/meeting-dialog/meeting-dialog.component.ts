@@ -65,7 +65,7 @@ export class MeetingDialogComponent implements OnInit {
   otum;
   newMeeting: Boolean;
   token;
-  meetingName;
+  // meetingName;
   notStarted: Boolean;
   display: Boolean = true;
   audioKind;
@@ -229,7 +229,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   renameMeetingTitleBox() {
-    if (this.appContext.currentUser.userUUID === this.selfUserData['createdby']) {
+    if (this.appContext.currentUser.userUUID === this.selfUserData['userUUID']) {
       this.showRenameMeetingTitle = true;
     }
   }
