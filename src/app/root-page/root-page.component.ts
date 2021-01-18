@@ -260,6 +260,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingUUID = data['ongoing']['meetingUUID'];
           this.meetingName = data['ongoing']['meetingName'];
           this.meetingDetails = data['ongoing'];
+          this.meetingToken = data['meetingToken'];
 
           if (data['user']['userUUID'] != data['ongoing']['createdby']) {
             this.showconfirm = true;
