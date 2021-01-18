@@ -165,7 +165,7 @@ export class MeetingDialogComponent implements OnInit {
 
   async joinMeeting() {
     //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData']);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData']?this.meetingDetails['meetingData']:this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
