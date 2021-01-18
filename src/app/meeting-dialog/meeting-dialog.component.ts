@@ -68,6 +68,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingName;
   notStarted: Boolean;
   display: Boolean = true;
+  audioKind;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -86,6 +87,11 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
+    console.log(this.meetingDetails);
+    console.log(this.videoKind);
+    console.log(this.audioKind);
+    console.log(this.newMeeting);
+    console.log(this.token);
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
