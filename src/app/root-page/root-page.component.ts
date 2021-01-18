@@ -180,15 +180,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
-    //this.checkdata = data;
-  //  this.checkdata = JSON.parse(JSON.stringify(data));
-
-
     this.meetingDetails = data['meetingData'];
     this.meetingToken = data['meetingToken'];
     this.newMeeting = true;
     this.showjoinoptions = true;
-
   }
 
   scheduledMeetingData() {
@@ -260,6 +255,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingUUID = data['ongoing']['meetingUUID'];
           this.meetingName = data['ongoing']['meetingName'];
           this.meetingDetails = data['ongoing'];
+          this.meetingToken = data['meetingToken'];
 
           if (data['user']['userUUID'] != data['ongoing']['createdby']) {
             this.showconfirm = true;

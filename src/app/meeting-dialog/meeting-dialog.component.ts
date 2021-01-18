@@ -65,7 +65,7 @@ export class MeetingDialogComponent implements OnInit {
   otum;
   newMeeting: Boolean;
   token;
-  // meetingName;
+  meetingName;
   notStarted: Boolean;
   display: Boolean = true;
   audioKind;
@@ -93,6 +93,7 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.newMeeting);
     console.log(this.token);
     console.log(this.appContext.currentUser);
+    this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
@@ -173,7 +174,7 @@ export class MeetingDialogComponent implements OnInit {
 
   async joinMeeting() {
     //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData']?this.meetingDetails['meetingData']:this.meetingDetails);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData'] ? this.meetingDetails['meetingData'] : this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
@@ -227,7 +228,10 @@ export class MeetingDialogComponent implements OnInit {
 
 
   renameMeetingTitle() {
-    // code here
+    if (this.meetingName && this.meetingName != this.meetingDetails['meetingName']) {
+      this.meetingDetails['meetingName'] = this.meetingName;
+      this.showRenameMeetingTitle = false;
+    }
   }
 
   renameMeetingTitleBox() {
