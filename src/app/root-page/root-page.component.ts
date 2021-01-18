@@ -65,6 +65,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   videoKind: string;
   audioKind: Boolean;
   meetingToken: string;
+  newMeeting: Boolean = false;
 
   constructor(
     private rtc: RtcService,
@@ -179,9 +180,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
-    this.checkdata = data;
-    this.checkdata = JSON.parse(JSON.stringify(data));
+    //this.checkdata = data;
+  //  this.checkdata = JSON.parse(JSON.stringify(data));
+
+
+    this.meetingDetails = data['meetingData'];
+    this.meetingToken = data['meetingToken'];
+    this.newMeeting = true;
     this.showjoinoptions = true;
+
   }
 
   scheduledMeetingData() {
@@ -282,28 +289,41 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async createMeetingDialogOtum(event) {
     console.log("event....fron join options", event);
     this.showjoinoptions = false;
-    this.createMeetingDialog(event);
+    this.createMeetingDialog();
+  }
+
+  createMeetingDialogAVInput(event) {
+    console.log("event....fron join options AV input", event);
+    this.audioKind = event.audioKind;
+    this.videoKind = event.videoKind;
+    this.showjoinoptions = false;
+    this.createMeetingDialog();  // event not going to be used.
   }
 
   async createMeetingDialogRefresh(event) {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
     this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
-    this.createMeetingDialog(event);
+    this.createMeetingDialog();
 
     // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
     // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
   }
 
-  async createMeetingDialog(event) {
+  async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-
+    console.log(this.meetingDetails);
+    console.log(this.videoKind);
+    console.log(this.audioKind);
+    console.log(this.newMeeting);
+    console.log(this.meetingToken);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
-    meetingDialogReferenceInstance.muteAudio = this.audioKind;
-    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails ? this.meetingDetails : this.checkdata;
-    meetingDialogReferenceInstance.token = this.checkdata.meetingToken;
+    meetingDialogReferenceInstance.audioKind = this.audioKind;
+    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
+    meetingDialogReferenceInstance.token = this.meetingToken;
+    meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
   }

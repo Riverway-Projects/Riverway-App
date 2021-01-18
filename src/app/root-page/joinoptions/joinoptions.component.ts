@@ -11,44 +11,39 @@ import * as moment from 'moment';
 })
 
 export class JoinoptionsComponent implements OnInit {
-  @Input() checkdata: any;
+  @Input() meetingDetails: any;
   @Output() userInput = new EventEmitter<any>();
   @Output() hide = new EventEmitter<any>();
 
-  userName;
-  meetingName;
-  meetingCreatedTS;
-  
   Number = Number;
   moment = moment;
-
   display: Boolean = true;
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
-  
+
     constructor(public appContext: ContextService) { }
-  
+
   ngOnInit() { }
-  
+
   ngAfterViewInit() {
-    if (this.checkdata && this.checkdata['ongoing']) {
-      this.meetingName = this.checkdata['ongoing']['meetingName'];
-      this.userName = this.checkdata['otuOwn']['userName'];
-      this.meetingCreatedTS = this.checkdata['ongoing']['meetingCreatedTS'];
-    } else if (this.checkdata && this.checkdata['meetingData']) { 
-      this.meetingName = this.checkdata['meetingData']['meetingName'];
-      this.userName = 'Self';
-      this.meetingCreatedTS = this.checkdata['meetingData']['meetingCreatedTS'];
-    } else {
-      this.meetingName = this.appContext.meetingCheckData['usermeetings'][0]['meetingName'];
-      this.userName = 'Self';
-      this.meetingCreatedTS = this.appContext.meetingCheckData['usermeetings'][0]['meetingCreatedTS'];
-    }
+    // if (this.checkdata && this.checkdata['ongoing']) {
+    //   this.meetingName = this.checkdata['ongoing']['meetingName'];
+    //   this.userName = this.checkdata['otuOwn']['userName'];
+    //   this.meetingCreatedTS = this.checkdata['ongoing']['meetingCreatedTS'];
+    // } else if (this.checkdata && this.checkdata['meetingData']) {
+    //   this.meetingName = this.checkdata['meetingData']['meetingName'];
+    //   this.userName = 'Self';
+    //   this.meetingCreatedTS = this.checkdata['meetingData']['meetingCreatedTS'];
+    // } else {
+    //   this.meetingName = this.appContext.meetingCheckData['usermeetings'][0]['meetingName'];
+    //   this.userName = 'Self';
+    //   this.meetingCreatedTS = this.appContext.meetingCheckData['usermeetings'][0]['meetingCreatedTS'];
+    // }
   }
-  
+
   joinMeeting(kind) {
-    this.userInput.next({ muteAudio: this.muteAudio, videoKind: kind })
+    this.userInput.next({ audioKind: this.muteAudio, videoKind: kind })
   }
 
   close() {
