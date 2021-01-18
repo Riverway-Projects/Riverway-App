@@ -412,17 +412,17 @@ p-dialog.meeting-dialog .p-dialog-header {
   padding: 5px;
 }
 
-  // p-dialog.create-user-dialog {
-  //   .p-dialog-title {
-  //     width: 100%;
-  //     display: block;
-  //   }
-  // }
+// p-dialog.create-user-dialog {
+//   .p-dialog-title {
+//     width: 100%;
+//     display: block;
+//   }
+// }
 
-  .p-dialog-maximized {
-    top: 0!important;
-    left: 0!important;
-  }
+.p-dialog-maximized {
+  top: 0 !important;
+  left: 0 !important;
+}
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
   padding: 0.5em 0.5em 0 0.5em !important;
@@ -466,6 +466,15 @@ p-dialog.meeting-dialog .p-dialog-header {
   height: 200px;
 }
 
+.rename-meeting-dialog {
+  width: 450px;
+  height: 140px;
+
+  .p-dialog-content {
+    height: inherit;
+  }
+}
+
 .volume-dialog {
   width: 300px !important;
   height: 85px;
@@ -484,7 +493,8 @@ p-dialog.meeting-dialog .p-dialog-header {
   }
 }
 
-.invites-dialog {
+.invites-dialog,
+.rename-meeting-dialog {
   .p-dialog-header {
     z-index: 2;
     width: 100%;
