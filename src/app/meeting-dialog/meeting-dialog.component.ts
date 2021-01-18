@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, Output, EventEmitter } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 // import { ChatComponent } from '../chat/chat.component';
@@ -26,6 +26,7 @@ import * as moment from 'moment';
 })
 
 export class MeetingDialogComponent implements OnInit {
+  // @Output() hide = new EventEmitter<any>();
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
   // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
@@ -66,7 +67,7 @@ export class MeetingDialogComponent implements OnInit {
   token;
   meetingName;
   notStarted: Boolean;
-  display: Boolean;
+  display: Boolean = true;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -162,12 +163,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-
-
   async joinMeeting() {
-
     //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData']);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
@@ -200,9 +198,8 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  closeEvent() {
-    // delete this.appContext.meetingDialogs[this.meetingUUID];
-    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => meeting.instance.meetingUUID !== this.meetingUUID);
+  close() {
+    // this.hide.next({hide: "true"});
   }
 
   toggleScreenSharing() {

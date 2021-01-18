@@ -4,9 +4,10 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { Injector } from '@angular/core';
-import { Observable, BehaviorSubject, Subject } from 'rxjs';
-import { Peermanager } from './peermanager';
+import { Subject } from 'rxjs';
+// import { Peermanager } from './peermanager';
 import { RtcService } from '../service/rtc.service';
+
 export class Participant {
 
   participant: any = {};
@@ -20,7 +21,7 @@ export class Participant {
   userStateChangeObs = new Subject();
   meetingUUID: any;
   subscribers = [];
-  videoEl:HTMLElement;
+  videoEl: HTMLElement;
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -31,7 +32,7 @@ export class Participant {
 
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
-    this.peermanager = this.appContext.peermanager; 
+    this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
     console.log("partcipant constructor ..", this.participant, meetingUUID);
@@ -57,7 +58,7 @@ export class Participant {
 
 
   onDisConnect() {
-    return this.peermanager.disconnectObservable(this.userUUID) 
+    return this.peermanager.disconnectObservable(this.userUUID)
   }
 
   onRetry() {
@@ -100,27 +101,27 @@ export class Participant {
     this.peermanager.reset(this.userUUID);
   }
 
-toggleAV(type) {
-  console.log("toggle AV participant", this.userUUID,type);
-  if (type == 'video') {
-    this.participant.state.videoActive = !this.participant.state.videoActive
-  } else {
-    this.participant.state.micActive = !this.participant.state.micActive
+  toggleAV(type) {
+    console.log("toggle AV participant", this.userUUID, type);
+    if (type == 'video') {
+      this.participant.state.videoActive = !this.participant.state.videoActive
+    } else {
+      this.participant.state.micActive = !this.participant.state.micActive
+    }
+    this.dispatchOutgoing();
   }
-  this.dispatchOutgoing();
-}
 
-dispatchOutgoing() {
-  this.rtc.userStateChange({ userUUID:this.userUUID,data: this.participant.state }, function () { })
-  console.log(this.meetingUUID,this.participant);
-  this.apiService.updateUserMeetingStateByOther(this.meetingUUID,this.participant['userUUID'],this.participant).subscribe((data)=>{
-    // By other means host. only host can call this function.
+  dispatchOutgoing() {
+    this.rtc.userStateChange({ userUUID: this.userUUID, data: this.participant.state }, function () { })
+    console.log(this.meetingUUID, this.participant);
+    this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
+      // By other means host. only host can call this function.
 
     });
     this.userStateChangeObs.next(this.participant);
   }
 
-isSelf() {
-  return false;
-}
+  isSelf() {
+    return false;
+  }
 }
