@@ -180,15 +180,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
-    //this.checkdata = data;
-  //  this.checkdata = JSON.parse(JSON.stringify(data));
-
-
     this.meetingDetails = data['meetingData'];
     this.meetingToken = data['meetingToken'];
     this.newMeeting = true;
     this.showjoinoptions = true;
-
   }
 
   scheduledMeetingData() {
