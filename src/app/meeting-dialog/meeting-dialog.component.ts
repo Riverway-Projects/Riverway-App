@@ -92,7 +92,7 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.audioKind);
     console.log(this.newMeeting);
     console.log(this.token);
-    console.log(this.appContext.currentUser);
+    console.log(this.appContext.currentUser);  
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
