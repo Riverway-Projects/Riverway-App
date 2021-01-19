@@ -21,6 +21,10 @@ export class JoinMeetingComponent {
     this.meetingData = JSON.parse(JSON.stringify(this.appContext.meetingCheckData));
   }
 
+  close() {
+    this.hide.next();
+  }
+
   joinConference() {
     if (this.username.trim().length == 0) {
       this.username = "";
