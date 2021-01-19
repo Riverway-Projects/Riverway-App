@@ -28,7 +28,8 @@
     <mat-card-actions class="w-100">
       <div class="text-center">
         <mat-checkbox [checked]="muteAudio" [(ngModel)]="muteAudio" color="warn">
-          <i *ngIf="!muteAudio" class="fa fa-microphone"></i> <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
+          <i *ngIf="!muteAudio" class="fa fa-microphone"></i>
+          <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
           &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
       </div>
       <div class="actions mt-3 d-flex" style="flex-direction: column;">
