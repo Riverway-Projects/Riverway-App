@@ -91,7 +91,8 @@ export class CreateeventComponent implements OnInit {
     this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
       console.log(data);
       if (data['status'] == "success") {
-        
+        this.appContext.currentUser = data['userObject']['userObj'];
+
         this.rtc.init(data['userObject']['userObj']['token']);
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.next();
