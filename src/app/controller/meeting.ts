@@ -140,7 +140,6 @@ export class Meeting {
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             resolve(this.meeting);
-            this.rtc.requestForOffer();
           });
         });
         // need to add error case for gettoken and verify token ..
@@ -193,7 +192,6 @@ export class Meeting {
             this.meeting.participants[selfUser['userUUID']] = this.selfUser;
             this.stateChange.next(this.getJSON());
             res(this.meeting.participants)
-            this.rtc.requestForOffer();
             console.log("joined meeting", selfUser, meetingData);
           });
         } else {
