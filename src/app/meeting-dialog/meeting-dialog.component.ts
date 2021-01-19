@@ -87,6 +87,12 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
+    console.log(this.meetingDetails);
+    console.log(this.videoKind);
+    console.log(this.audioKind);
+    console.log(this.newMeeting);
+    console.log(this.token);
+    console.log(this.appContext.currentUser);  
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
@@ -123,6 +129,7 @@ export class MeetingDialogComponent implements OnInit {
       this.otum = data['otum'];
       console.log("meetingData...", this.otum)
     });
+    this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
 
     this.hostFacade = this.meetingFacade.getHost();
     console.log("host ..set..", this.hostFacade);
