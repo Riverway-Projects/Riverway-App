@@ -1,15 +1,19 @@
 @import './../../variables';
 
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    position: relative;
+    color: #ffffff;
+  }
+}
+
 .joinConference-holder {
   display: grid;
-  place-items: center;
-  height: 100vh;
-  background:#ffffff;
-  grid-template-columns: 1fr 1fr;
-  padding: 0 200px;
-  justify-content: center;
-  align-items: center;
-  grid-gap: 30px;
   align-content: center;
 
   .title {
@@ -42,10 +46,10 @@
     align-items: flex-start;
   }
 
-  .card {
-    padding: 0 30px;
-    height: 350px;
-  }
+  // .card {
+  //   padding: 0 30px;
+  //   height: 350px;
+  // }
 
   .userimage {
     height: 60px;

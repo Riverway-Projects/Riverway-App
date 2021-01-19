@@ -84,19 +84,18 @@ export class CreateeventComponent implements OnInit {
     }
 
     this.appContext.showLoader = true;
-    // fake timeout
+
     // setTimeout(() => {
     this.appContext.showLoader = true;
 
     this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
       console.log(data);
       if (data['status'] == "success") {
-        this.hide.next();
-        this.startMeeting.next();
-
+        
         this.rtc.init(data['token']);
         this.rtc.waitUntilConnected().subscribe((data) => {
-          // wait here .. 
+          this.hide.next();
+          this.startMeeting.next();
         });
       }
     });

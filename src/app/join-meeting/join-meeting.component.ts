@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Output, EventEmitter } from '@angular/core';
 
-import { ContextService } from '../service/context.service';
 import { ApiService } from "./../service/api.service";
-import { Input, Output, EventEmitter } from '@angular/core';
-import * as _ from "lodash";
+import { ContextService } from '../service/context.service';
+import { RtcService } from "./../service/rtc.service";
 
 @Component({
   selector: 'app-join-meeting',
@@ -13,28 +12,17 @@ import * as _ from "lodash";
 })
 
 export class JoinMeetingComponent {
+  @Output() hide = new EventEmitter<any>();
 
   username: string;
   meetingData: any;
-  otum: any;
 
-  @Input() checkdata: any;
-  @Output() usercreated = new EventEmitter();
-
-  constructor(
-    public appContext: ContextService,
-    private api: ApiService,
-    private router: Router,
-    private activatedRoute: ActivatedRoute) {
-    // this.activatedRoute.queryParams.subscribe(params => {
-    //   if (params.data) {
-    //     this.otum = params.otum;
-    //   }
-    // });
+  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService) {
+    this.meetingData = JSON.parse(JSON.stringify(this.appContext.meetingCheckData));
   }
 
-  ngAfterViewInit() {
-    console.log("joinmeeting view init", this.appContext, this.appContext.currentUser);
+  close() {
+    this.hide.next();
   }
 
   joinConference() {
@@ -44,7 +32,11 @@ export class JoinMeetingComponent {
     }
 
     this.api.createUser(this.username).subscribe(userData => {
-      this.usercreated.next(userData['userObject']['userObj']);
+      this.appContext.currentUser = userData['userObject']['userObj'];
+      this.rtc.init(userData['userObject']['userObj']['token']);
+      this.rtc.waitUntilConnected().subscribe((data) => {
+        this.hide.next();
+      });
     });
   }
 }

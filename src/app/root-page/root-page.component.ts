@@ -98,31 +98,36 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs.map(sub => sub.unsubscribe());
     this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
 
-    //no user case otum case
-    if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
-      console.log('redirecting join meeting..create user')
-      this.showjoinmeeting = true;
-      return;
-    }
-    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      if (data === 'connected') {
-        waitsubscribe.unsubscribe();
-        this.route.queryParams.subscribe(params => {
-          if (params.otum != undefined) {
-            this.otum = params.otum;
-            this.otmuJoin();
-          }
-          if (params.otum == undefined) {
-            let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-            let user = this.appContext.meetingCheckData['user'];
-            if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-              this.hostrefreshmeeting = currentMeeting;
-              this.showjoinoptionsrefresh = true;
-            }
-          }
-        });
+
+    // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
+    //   if (data === 'connected') {
+    //     waitsubscribe.unsubscribe();
+    this.route.queryParams.subscribe(params => {
+      if (params.otum) {
+        //no user case otum case
+        if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
+          this.showjoinmeeting = true;
+        } else {
+          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
+          this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
+          this.showconfirm = true;
+        }
       }
-    })
+      // if (params.otum != undefined) {
+      //   this.otum = params.otum;
+      //   this.otmuJoin();
+      // }
+      // if (params.otum == undefined) {
+      //   let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
+      //   let user = this.appContext.meetingCheckData['user'];
+      //   if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+      //     this.hostrefreshmeeting = currentMeeting;
+      //     this.showjoinoptionsrefresh = true;
+      //   }
+      // }
+    });
+    //   }
+    // })
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
       console.log("waitFor connection Trigger 2.")
