@@ -43,7 +43,7 @@ export class JoinoptionsComponent implements OnInit {
   }
 
   joinMeeting(kind) {
-    this.userInput.next({ audioKind: this.muteAudio, videoKind: kind })
+    this.userInput.next({ audioKind: !this.muteAudio, videoKind: kind })
   }
 
   close() {
