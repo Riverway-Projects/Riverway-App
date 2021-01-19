@@ -106,6 +106,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       if (params.otum) {
         //no user case otum case
         if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
+          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.showjoinmeeting = true;
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
