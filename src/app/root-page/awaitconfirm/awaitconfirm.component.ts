@@ -13,6 +13,7 @@ import { ContextService } from "../../service/context.service"
 
 export class AwaitconfirmComponent implements OnInit {
   @Input() meetingDetails: any;
+  @Output() hide = new EventEmitter<any>();
   @Output() approved = new EventEmitter<string>();
   @Output() rejected = new EventEmitter<string>();
 
@@ -60,7 +61,7 @@ export class AwaitconfirmComponent implements OnInit {
       this.emitStatus(data);
     });
     // console.log("Trigger approved for testing..")
-     //this.approved.next("approved"); //bypass approval for testing.
+     this.approved.next("approved"); //bypass approval for testing.
   }
 
   emitStatus(data) {
@@ -80,12 +81,8 @@ export class AwaitconfirmComponent implements OnInit {
     // Code here
   }
 
-  cancelJoinMeetingReq(value) {
-    // Code here
-  }
-
   close() {
-    // this.hide.next();
+    this.hide.next();
   }
 
   approvalStatusListener() {
