@@ -221,6 +221,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showScheduleMeeting = false;
   }
 
+  hideJoinMeetingDialog() {
+    this.showjoinmeeting = false;
+    this.showconfirm = true;
+  }
+
   showStartMeetingDialog() {
     this.showCreateMeetingTopic = true;
   }
