@@ -319,10 +319,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     console.log(this.meetingDetails);
-    console.log(this.videoKind);
-    console.log(this.audioKind);
-    console.log(this.newMeeting);
-    console.log(this.meetingToken);
+    console.log("videoKind ===  " + this.videoKind);
+    console.log("audioKind  ===  " + this.audioKind);
+    console.log("newMeeting  ===  " + this.newMeeting);
+    console.log("meetingToken  ===  " + this.meetingToken);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;

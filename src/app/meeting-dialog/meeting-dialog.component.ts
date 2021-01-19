@@ -105,7 +105,6 @@ export class MeetingDialogComponent implements OnInit {
     } else {
       this.joinMeeting();
     }
-
   }
 
 
@@ -139,6 +138,7 @@ export class MeetingDialogComponent implements OnInit {
       this.selfUserData = this.meetingFacade.getSelfUser();
       this.selfUserData.setAV(this.muteAudio, this.videoKind);
       this.addParticipant(this.selfUserData);
+      
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         this.addParticipant(participantFacade);
         console.log("added participant card ..", participantFacade);
@@ -217,7 +217,7 @@ export class MeetingDialogComponent implements OnInit {
 
   closeDialog() {
     //  this.display = false;
-    // handover control back to rootpage.
+    // remove the dialog reference in appContext.meetingDialogArrays
   }
 
 
