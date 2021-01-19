@@ -92,7 +92,7 @@ export class CreateeventComponent implements OnInit {
       console.log(data);
       if (data['status'] == "success") {
         
-        this.rtc.init(data['token']);
+        this.rtc.init(data['userObject']['userObj']['token']);
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.next();
           this.startMeeting.next();
