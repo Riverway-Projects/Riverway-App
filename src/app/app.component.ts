@@ -78,7 +78,7 @@ export class AppComponent implements OnInit {
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
           this.appContext.meetingCheckData = data;
-          this.checkDataAvailable = true;
+
           if (data.status != 'success') {
             // show error..
             return;
@@ -92,14 +92,25 @@ export class AppComponent implements OnInit {
             } else {
               // this.router.navigate([""]);
             }
-          }*/ 
+          }*/
           if (data['user']['userUUID']) {
             console.log("use exist case..");
             this.appContext.recentMeetings = data['usermeetings'];
             this.appContext.currentUser = data['user'];
-            this.rtc.init(data['usrToken']);
-            this.appContext.userToken = data['usrToken'];
+
+            if(data['userToken'])
+            this.appContext.userToken = data['userToken'];
+            else
+            this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+            this.rtc.init(this.appContext.userToken);
             this.appContext.meetingCheckData = data;
+            this.rtc.waitUntilConnected().subscribe((data) => {
+              console.log("connect to rtc ..existing user")
+              this.checkDataAvailable = true;
+            })
+
+          } else {
+            this.checkDataAvailable = true;
           }
         });
       }
