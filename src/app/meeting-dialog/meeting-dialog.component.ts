@@ -172,7 +172,7 @@ export class MeetingDialogComponent implements OnInit {
 
   async joinMeeting() {
     //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
-    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails['meetingData'] ? this.meetingDetails['meetingData'] : this.meetingDetails);
+    let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
@@ -181,7 +181,7 @@ export class MeetingDialogComponent implements OnInit {
       });
 
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
 
         this.otum = data['otum'];
       });
