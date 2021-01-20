@@ -1,5 +1,76 @@
+.participant-name {
+  left: 0;
+  opacity: 0.5;
+  color: white;
+  max-width: 70%;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  padding: 5px 10px 1px;
+  text-overflow: ellipsis;
+  background-color: black;
+}
+
+.participant-name:hover {
+  white-space: inherit;
+}
+
+.fa {
+  padding: 8px;
+  color: #757272;
+  cursor: pointer;
+}
+
+.wifi-slash {
+  z-index: 1;
+  color: red;
+  font-size: 60px;
+  margin-top: 18px;
+  position: absolute;
+}
+
+.speaker-slash {
+  color: red;
+  cursor: pointer;
+  font-size: 35px;
+  margin-top: 10px;
+  margin-left: 15px;
+  user-select: none;
+  position: absolute;
+  transform: rotate(20deg);
+}
+
+.mic-slash {
+  color: red;
+  cursor: pointer;
+  font-size: 35px;
+  margin-top: 5px;
+  margin-left: 13px;
+  user-select: none;
+  position: absolute;
+  transform: rotate(20deg);
+}
+
+.video-slash {
+  color: red;
+  cursor: pointer;
+  font-size: 40px;
+  margin-top: 3px;
+  margin-left: 5px;
+  user-select: none;
+  position: absolute;
+  transform: rotate(20deg);
+}
+
+.fa-volume-up {
+  color: skyblue;
+  font-size: x-large;
+  padding: 8px 0px 8px 10px;
+}
+
 .participant-video {
-  width: 200px;
-  padding: 5px;
+  width: 214px;
+  height: 135px;
+  // padding: 5px;
   border: 1px solid black;
 }
