@@ -98,17 +98,17 @@ export class AppComponent implements OnInit {
             this.appContext.recentMeetings = data['usermeetings'];
             this.appContext.currentUser = data['user'];
 
-            if(data['userToken'])
-            this.appContext.userToken = data['userToken'];
-            else
-            this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
-            this.rtc.init(this.appContext.userToken);
-            this.appContext.meetingCheckData = data;
-            this.rtc.waitUntilConnected().subscribe((data) => {
-              console.log("connect to rtc ..existing user")
-              this.checkDataAvailable = true;
-            })
-
+            if (data['userToken'])
+              this.appContext.userToken = data['userToken'];
+            else {
+              this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+              this.rtc.init(this.appContext.userToken);
+              this.appContext.meetingCheckData = data;
+              this.rtc.waitUntilConnected().subscribe((data) => {
+                console.log("connect to rtc ..existing user")
+                this.checkDataAvailable = true;
+              })
+            }
           } else {
             this.checkDataAvailable = true;
           }
