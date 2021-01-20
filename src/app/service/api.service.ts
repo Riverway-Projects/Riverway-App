@@ -34,7 +34,7 @@ export class ApiService {
       }
       );
     } else {
-      return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, {},{
+      return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, { "Dummy_key": "Don't remove this." }, {
         withCredentials: true
       }
       );

@@ -1,16 +1,21 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
   #meetingDialog>
   <p-header class="meeting-dialog-header">
-    <div id="counter" style="width: 0%; background: red; height: 2px; border-radius: 2px; transition: .2s;"></div>
     <div class="dialog-header d-flex">
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
         &nbsp; {{meetingDetails['meetingName']}}
       </div>
 
       <div class="dialog-controls d-flex">
-        <div class="close-dialog" (click)="display = false;">
+        <div class="close-dialog" (click)="closeDialog()">
           <i class="fa fa-times"></i>
         </div>
+
+        <!-- *ngIf="requestsListLength > 0" -->
+        <!-- <div class="notification-bell breath" (click)="showRequest()">
+          <i class="fa fa-bell inline-grid"></i>
+          <span>{{requestsListLength}}</span>
+        </div> -->
       </div>
     </div>
   </p-header>
@@ -18,10 +23,10 @@
   <div class="sharing-container">
     <ng-template #participantsContainer></ng-template>
     <!-- <ng-template #meetingContainer></ng-template> -->
-    <!-- <div *ngIf="meetingData && meetingData['otuOwn'] && meetingData['otuOwn']['userUUID'] && !participantObject.length">
-      <app-invite [otum]="meetingData['otum']" [meetingName]="meetingName"
-        [meetingCreator]="meetingData['otuOwn']['userUUID']"></app-invite>
-    </div> -->
+    <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
+      <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
+        [meetingCreator]="meetingDetails['createdby']"></app-invite>
+    </div>
 
     <div class="participants-window" *ngIf="meetingFacade && selfUserData">
       <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"

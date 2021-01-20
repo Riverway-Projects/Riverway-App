@@ -37,6 +37,7 @@ export class MeetingDialogComponent implements OnInit {
 
   moment = moment;
   Number = Number;
+  Object = Object;
 
   localMedia: any;
   meetingFacade: any;
@@ -216,10 +217,13 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-    //  this.display = false;
+     this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
   }
 
+  showRequest() {
+    // Code here
+  }
 
   goFullscreen() {
     // code here
