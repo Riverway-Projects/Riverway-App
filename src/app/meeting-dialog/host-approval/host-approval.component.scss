@@ -1,3 +1,15 @@
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    position: relative;
+    color: #ffffff;
+  }
+}
+
 .share-links {
   height: 100%;
   width: 100%;
