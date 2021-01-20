@@ -37,6 +37,7 @@ export class MeetingDialogComponent implements OnInit {
 
   moment = moment;
   Number = Number;
+  Object = Object;
 
   localMedia: any;
   meetingFacade: any;
