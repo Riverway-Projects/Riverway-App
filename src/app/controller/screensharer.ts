@@ -41,16 +41,20 @@ export class ScreenSharer {
       let participants = this.meeting.getParticipants();
       console.log("object keyes..",Object.keys(participants))
       Object.keys(participants).map((targetUUID) => {
-        let data = {from:selfUser['userUUID'],to:targetUUID};
+
 
       if(targetUUID == selfUser['userUUID']) { console.log("self user return");return;}
-      this.rtc.screenShare(data);
-      console.log("sending screenshare data..",data);
+
+
       this.peers[targetUUID] = new PeerConnection(targetUUID, this.inject);
       this.peers[targetUUID].addTracks(stream);
       this.peers[targetUUID].connect(false);
 
+
    });
+   let data = {from:selfUser['userUUID']};
+     console.log("sending screenshare data..",data);
+   this.rtc.screenShare(data);
     }
 
     disconnect() {

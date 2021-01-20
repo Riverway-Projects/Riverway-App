@@ -98,9 +98,10 @@ export class ScreenshareComponent implements OnInit {
 
   }
 
-  connect() {
-    let share = new ScreenSharer(this.inject,this.meetingObj);
-    share.connect(this.appContext.localStream);
+  async connect() {
+    let stream = await this.media.getDisplayMedia();
+    let share = new ScreenSharer(this.inject,this.meetingc);
+    share.connect(stream);
   }
 
   async joinMeeting(otum) {
