@@ -44,7 +44,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingUUID: string;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
-  // showRequests: Boolean = false;
+  showHostApproval: Boolean = false;
 
   chatComponentFactory: any;
   chatComponentReference: any;
@@ -56,7 +56,6 @@ export class MeetingDialogComponent implements OnInit {
 
   showInvite: Boolean = false;
   participantCards = [];
-  // isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
 
   videoKind;
@@ -222,7 +221,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   showRequest() {
-    // Code here
+    this.showHostApproval = true;
   }
 
   goFullscreen() {
