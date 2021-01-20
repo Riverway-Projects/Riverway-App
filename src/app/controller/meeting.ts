@@ -133,7 +133,7 @@ export class Meeting {
         this.meeting.participants[selfUser['userUUID']] = this.selfUser;
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
-          await this.createPeerObjects(selfUser, meetingData);
+          await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log('verifying token complete .. now joining..', cb);
@@ -186,7 +186,7 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
         if (joinedData.status == 'success') {
-          await this.createPeerObjects(selfUser, meetingData);
+          await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(meetingToken, async cb => {
             console.log("verifying token complete .. now joining..", cb)
@@ -202,26 +202,21 @@ export class Meeting {
     })
   }
 
-  async createPeerObjects(selfUser, meetingData) {
+  async createPeerObjects(selfUser, meetingData, usersList) {
     return new Promise((resolve, reject) => {
-      this.apiService.getAllUsersForMeeting(meetingData['meetingUUID']).subscribe((meetingDetails: any) => {
-        if (meetingDetails.status === 'success') {
-          console.log("++++ getAllUsersForMeeting ", meetingDetails)
-          let usersList = meetingDetails.usersdata;
-          usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
-            console.log("++++ getAllUsersForMeeting user deatils", userObj)
-            var userUUID = userObj.userUUID
-            meetingData.joinee = userUUID;
-            let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
-            console.log("+ requesting offer : ", userUUID)
-            console.log("add participant.", p)
-            this.meetingPeerObs.next(p);
-            this.stateChange.next(this.getJSON());
-          })
-
-          resolve(true)
-        }
+        console.log("++++ users list", usersList)
+        usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
+        console.log("++++ getAllUsersForMeeting user deatils", userObj)
+        var userUUID = userObj.userUUID
+        meetingData.joinee = userUUID;
+        let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+        console.log("+ requesting offer : ", userUUID)
+        console.log("add participant.", p)
+        this.meetingPeerObs.next(p);
+        this.stateChange.next(this.getJSON());
       })
+
+      resolve(true)
     })
   }
 
