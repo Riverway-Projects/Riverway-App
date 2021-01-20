@@ -38,4 +38,8 @@ requestsList= [];
    console.log("request in host component....",this.requestsList,this.requestsList.length);
   }
 
+  close() {
+    
+  }
+
 }
