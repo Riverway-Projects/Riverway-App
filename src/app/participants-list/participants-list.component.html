@@ -3,16 +3,17 @@
     <!-- <p-selectButton class="participants-switch" [options]="participantsType" [(ngModel)]="selectedParticipantType"
       *ngIf="selfUserData.isHost">
     </p-selectButton> -->
-    <!-- <span class="text-center">
+    <span class="text-center">
       Participants
-      ({{ Object.keys(participantObjs).length }})</span> -->
+      <!-- ({{ Object.keys(participantObjs).length }}) -->
+    </span>
     <span class="pull-right fa fa-times" (click)="showParticipantsWindow = false"></span>
   </div>
   <div class="participant-body">
     <div *ngIf="meetingFacade">
       <div *ngFor="let participant of participantObjs | keyvalue">
-        <div class="participant-data ui-g">
-          <div class="ui-sm-7 ui-md-7 ui-lg-7" style="padding: 0; width: 210px;">
+        <div class="participant-data">
+          <div class="col-7" style="padding: 0; width: 210px;">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
               <span class="participant-name"> {{participant.value.userName}}</span>
@@ -20,7 +21,7 @@
               <span *ngIf="participant.value.isHost"> (Host)</span>
             </span>
           </div>
-          <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
+          <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
             <!-- <i class="fa fa-comments-o" *ngIf="participant.userUUID != selfUserData.userUUID"
               (click)="privateChat(participant.userUUID)"></i> -->
             <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
@@ -69,16 +70,16 @@
 
     <!-- <div *ngIf="selfUserData.isHost && selectedParticipantType == 'Inactive'">
       <div *ngFor="let participant of meetingHandler.appContext.allUsersObj | keyvalue">
-        <div class="participant-data ui-g"
+        <div class="participant-data"
           *ngIf="participant.value.attendedMeetings.includes(meetingHandler.meetingUUID) && !participantObject[participant.value.userUUID]">
-          <div class="ui-sm-7 ui-md-7 ui-lg-7" style="padding: 0; margin-top: 7px;">
+          <div class="col-7" style="padding: 0; margin-top: 7px;">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
               <span class="participant-name"> {{participant.value.userName}}</span>
               <span *ngIf="participant.value.isHost"> (Host)</span>
             </span>
           </div>
-          <div class="participant-list-controls ui-sm-5 ui-md-5 ui-lg-5" style="padding: 0; display: flex;">
+          <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
             <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
               (click)="globalChat(participant.value)" style="font-size: x-large; margin-top: 3px;"></i>
             <div class="save">
