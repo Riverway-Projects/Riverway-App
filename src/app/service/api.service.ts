@@ -34,7 +34,7 @@ export class ApiService {
       }
       );
     } else {
-      return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, { "Dummy_key": "Don't remove this." }, {
+      return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, { "Dummy_key": "This is added as payload for POST is mandatory." }, {
         withCredentials: true
       }
       );
