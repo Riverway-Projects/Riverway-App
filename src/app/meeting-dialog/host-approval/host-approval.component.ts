@@ -11,6 +11,7 @@ export class HostApprovalComponent implements OnInit {
   @Input() host: any
   @Input() meeting: any;
   @Input() showRequests: Boolean;
+  @Output() hide = new EventEmitter<any>();
 
   requestsListLength = 0;
   requestsList = [];
@@ -26,7 +27,7 @@ export class HostApprovalComponent implements OnInit {
     this.requestsList = requests['data'];
     this.requestsListLength = this.requestsList.length;
     console.log("request in host component....", this.requestsList, this.requestsList.length);
-    
+
     this.host.joinReqListener().subscribe((data) => {
       this.requestsList = data['data'];
       console.log("request in host component....", this.requestsList, this.requestsList.length);
@@ -43,7 +44,7 @@ export class HostApprovalComponent implements OnInit {
   }
 
   close() {
-    
+    this.hide.next();
   }
 
 }

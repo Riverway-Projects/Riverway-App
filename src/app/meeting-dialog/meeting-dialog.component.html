@@ -12,10 +12,10 @@
         </div>
 
         <!-- *ngIf="requestsListLength > 0" -->
-        <!-- <div class="notification-bell breath" (click)="showRequest()">
+        <div class="notification-bell breath" (click)="showRequest()">
           <i class="fa fa-bell inline-grid"></i>
-          <span>{{requestsListLength}}</span>
-        </div> -->
+          <!-- <span>{{requestsListLength}}</span> -->
+        </div>
       </div>
     </div>
   </p-header>
@@ -41,7 +41,7 @@
   </div>
 
 
-  <div class="share-links p-3" *ngIf="notStarted">
+  <!-- <div class="share-links p-3" *ngIf="notStarted">
     <div class="content">
       <div class="invite-text text-center">
         <h1>Meeting not started</h1>
@@ -59,7 +59,7 @@
         </div>
       </mat-card-actions>
     </div>
-  </div>
+  </div> -->
 
 
 
@@ -232,7 +232,7 @@
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
 </mat-menu>
 
-<!-- <app-host-approval *ngIf="hostFacade" [host]="hostFacade" [meeting]="meetingFacade" ></app-host-approval>  -->
+<app-host-approval *ngIf="showHostApproval" [host]="hostFacade" [meeting]="meetingFacade" (hide)="showHostApproval=false"></app-host-approval> 
 
 <!-- <div class="share-links p-3" *ngIf="awaitConfirmation">
   <div class="content">
