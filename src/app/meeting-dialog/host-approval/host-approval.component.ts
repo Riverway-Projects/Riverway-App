@@ -11,6 +11,7 @@ export class HostApprovalComponent implements OnInit {
   @Input() host: any
   @Input() meeting: any;
   @Input() showRequests: Boolean;
+  @Output() hide = new EventEmitter<any>();
 
   requestsListLength = 0;
   requestsList = [];
@@ -43,7 +44,7 @@ export class HostApprovalComponent implements OnInit {
   }
 
   close() {
-    // code here
+    this.hide.next();
   }
 
 }
