@@ -151,15 +151,16 @@ export class Meeting {
   }
 
   async initMeeting() {
-    console.log("initmeeting ..");
+    console.log("initmeeting ..", this.meeting);
     return new Promise((resolve, reject) => {
       this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, initiated: true })
         .subscribe((data: any) => {
           if (data.status == 'success') {
-            this.rtc.startTheMeeting({ meetingUUID: this.meeting.meetingUUID }, function (startedData) {
-              console.log("[RTC] Meeting inititated.. true..");
-              resolve(true)
-            })
+            // this.rtc.startTheMeeting({ meetingUUID: this.meeting.meetingUUID }, function (startedData) {
+            //   console.log("[RTC] Meeting inititated.. true..");
+            // })
+            resolve(true)
+
           } else {
             reject("Couldn't initiate the meeting")
           }
