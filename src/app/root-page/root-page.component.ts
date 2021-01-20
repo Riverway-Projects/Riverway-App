@@ -350,7 +350,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    this.showScheduleMeeting = true;
+    if (this.appContext.meetingCheckData['user']['userUUID']) {
+      this.showScheduleMeeting = true;
+    } else {
+      this.showCreateUser = true;
+    }
   }
 
   openListofMeetings() {
