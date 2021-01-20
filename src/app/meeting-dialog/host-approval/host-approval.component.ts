@@ -42,5 +42,8 @@ export class HostApprovalComponent implements OnInit {
     console.log("request in host component....", this.requestsList, this.requestsList.length);
   }
 
-  close() {}
+  close() {
+    
+  }
+
 }
