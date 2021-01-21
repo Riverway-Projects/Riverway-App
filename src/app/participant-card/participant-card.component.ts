@@ -14,12 +14,13 @@ export class ParticipantCardComponent implements AfterViewInit {
   listenForView = new BehaviorSubject(HTMLElement);
   viewObserver;
   participantFacade: any;
-  participantProp: any;
+  participant: any = {};
 
   constructor() { }
 
   ngAfterViewInit() {
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
+    Object.assign(this.participant, this.participantFacade['participant']);
     this.participantFacade.onTrack().subscribe((remoteStream) => {
       console.log("Received stream in participant card UI", this.participantFacade.isSelf())
       if (this.participantFacade.isSelf() == true) {
@@ -33,4 +34,8 @@ export class ParticipantCardComponent implements AfterViewInit {
       console.log("received data in participant card ..", data);
     });
   }
+
+  rename() {}
+
+  toggleAV(type) {}
 }

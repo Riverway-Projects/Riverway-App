@@ -299,9 +299,9 @@ body .ui-sidebar .ui-sidebar-close {
   padding: 0.5rem 0 0 0.75rem;
 }
 
-// .mat-menu-item {
-//   padding: 0 !important;
-// }
+.mat-menu-panel {
+  min-height: auto !important;
+}
 
 .mat-radio-button ~ .mat-radio-button {
   margin-left: 16px;

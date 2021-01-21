@@ -53,7 +53,7 @@
   </div>
 </div>
 <mat-menu #appMenu="matMenu">
-  <button mat-menu-item>
+  <!-- <button mat-menu-item>
     <i class="fa fa-cog"></i> Settings
   </button>
   <button mat-menu-item *ngIf="promptEvent" (click)="installPwa()">
@@ -75,15 +75,16 @@
   <button mat-menu-item (click)="showLogsDialog()" *ngIf="showLogsBtn">
     <i class="fa fa-area-chart"></i>
     <span>Stats for nerds</span>
-  </button>
+  </button> -->
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
     <span>Version - {{appContext['version']}}</span>
   </button>
-  <button mat-menu-item (click)="logout()">
+  <!-- <button mat-menu-item (click)="logout()">
     <i class="fa fa-power-off"></i>Logout
-  </button>
+  </button> -->
 </mat-menu>
+
 <nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister" (nzOnCancel)="registerCancel()">
   <div *ngIf="registerFlow == 0">
     <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
