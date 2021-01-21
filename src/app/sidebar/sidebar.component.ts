@@ -119,7 +119,9 @@ export class SidebarComponent implements OnInit {
       event.stopPropagation();
     }
 
-    this.appContext.createMeetingDialogTrigger.next('create');
+    document.getElementById('startMeeting').click();
+    this.appContext.sidebarActive = false;
+    // this.appContext.createMeetingDialogTrigger.next('create');
   }
 
   handleButtonClick(type) {
