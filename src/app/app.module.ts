@@ -1,0 +1,211 @@
+import { NgModule, ErrorHandler, Injectable } from '@angular/core';
+import { BrowserModule } from "@angular/platform-browser";
+import { HttpClientModule } from "@angular/common/http";
+import { FormsModule } from "@angular/forms";
+import { RouterModule, RouteReuseStrategy } from '@angular/router';
+import { ServiceWorkerModule } from '@angular/service-worker';
+import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
+
+import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
+import { SplashScreen } from '@ionic-native/splash-screen/ngx';
+import { StatusBar } from '@ionic-native/status-bar/ngx';
+
+import { ApiService } from "./service/api.service";
+import { RtcService } from "./service/rtc.service";
+import { LoggerService } from "./service/logger/logger.service";
+import { ContextService } from "./service/context.service";
+
+// import 'webrtc-adapter';
+// import * as Hammer from 'hammerjs';
+import { PickerModule } from '@ctrl/ngx-emoji-mart';
+import { environment } from '../environments/environment';
+import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
+// import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
+
+
+// material imports
+import { MatButtonModule } from "@angular/material/button";
+import { MatSliderModule } from '@angular/material/slider';
+import { MatCardModule } from '@angular/material/card';
+import { MatInputModule } from '@angular/material/input';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatMomentDateModule } from "@angular/material-moment-adapter";
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { MatRadioModule } from '@angular/material/radio';
+
+// antd imports
+import { NzNotificationModule } from 'ng-zorro-antd/notification';
+import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzMessageModule } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+
+import { ModalModule } from 'ng-modal-lib';
+import { ZXingScannerModule } from '@zxing/ngx-scanner';
+
+//PrimeNG imports
+import { DialogModule } from "primeng/dialog";
+import { ScrollPanelModule } from 'primeng/scrollpanel';
+import { SelectButtonModule } from 'primeng/selectbutton';
+// import { ToastModule } from 'primeng/toast';
+import { CalendarModule } from 'primeng/calendar';
+
+
+// ngx-bootstrap imports
+import { PopoverModule } from 'ngx-bootstrap/popover';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
+// import { PerfectScrollbarModule, PERFECT_SCROLLBAR_CONFIG, PerfectScrollbarConfigInterface } from "ngx-perfect-scrollbar";
+
+
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+
+import { HeaderComponent } from './header/header.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { RootPageComponent } from './root-page/root-page.component';
+import { CreateeventComponent } from "./create-event/createevent.component";
+
+import { MeetingPage } from "./meeting/meeting.page";
+import { InviteComponent } from './invite/invite.component';
+import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
+import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
+import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
+import { ParticipantCardComponent } from './participant-card/participant-card.component';
+import { ParticipantsListComponent } from './participants-list/participants-list.component';
+
+import { ChatComponent } from './chat/chat.component';
+import { GlobalChatComponent } from './global-chat/global-chat.component';
+import { WhiteboardComponent } from './whiteboard/whiteboard.component';
+import { ScreenshareComponent } from './screenshare/screenshare.component';
+import { ListDialogComponent } from './list-dialog/list-dialog.component';
+import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
+import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
+import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.component";
+import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
+import { JoinoptionsComponent } from "./root-page/joinoptions/joinoptions.component";
+import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-approval.component";
+
+
+
+@Injectable()
+class MyErrorHandler implements ErrorHandler {
+  constructor(public logger: LoggerService) { }
+
+  handleError(err) {
+    console.log(err);
+    this.logger.error('400', 'Angular Global Unhandled errors', { error: err['message'] });
+  }
+}
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    SidebarComponent,
+    RootPageComponent,
+    CreateeventComponent,
+
+    MeetingPage,
+    InviteComponent,
+    JoinMeetingComponent,
+    MeetingtestComponent,
+    MeetingDialogComponent,
+    MeetingControlsComponent,
+    ParticipantCardComponent,
+    ParticipantsListComponent,
+
+    ChatComponent,
+    GlobalChatComponent,
+    WhiteboardComponent,
+    ListDialogComponent,
+    ScreenshareComponent,
+    AutoPopupChatComponent,
+    ScheduleConferenceComponent,
+    AwaitconfirmComponent,
+    CreatemeetingComponent,
+    JoinoptionsComponent,
+    HostApprovalComponent
+  ],
+  entryComponents: [],
+  imports: [
+    FormsModule,
+    RouterModule,
+    BrowserModule,
+    AppRoutingModule,
+    HttpClientModule,
+    BrowserAnimationsModule,
+
+    IonicModule.forRoot(),
+
+    DragDropModule,
+    MatSliderModule,
+    MatButtonModule,
+    MatCardModule,
+    MatInputModule,
+    MatToolbarModule,
+    MatSidenavModule,
+    MatIconModule,
+    MatDialogModule,
+    // MatDialogRef,
+    MatMenuModule,
+    MatSlideToggleModule,
+    MatDatepickerModule,
+    MatMomentDateModule,
+    MatSelectModule,
+    MatTabsModule,
+    MatCheckboxModule,
+    MatRadioModule,
+
+    NzNotificationModule,
+    NzMessageModule,
+    NzToolTipModule,
+    NzButtonModule,
+    NzIconModule,
+    NzModalModule,
+    NzInputModule,
+    ModalModule,
+
+    PopoverModule,
+    CarouselModule,
+    BsDropdownModule,
+
+    PickerModule,
+    ZXingScannerModule,
+    CanvasWhiteboardModule,
+
+    // ToastModule,
+    DialogModule,
+    CalendarModule,
+    ScrollPanelModule,
+    SelectButtonModule,
+
+    ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+  ],
+  providers: [
+    ApiService,
+    RtcService,
+    LoggerService,
+    ContextService,
+
+    StatusBar,
+    SplashScreen,
+    { provide: MAT_DIALOG_DATA, useValue: [] },
+    { provide: MatDialogRef, useValue: [] },
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
+  ],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }

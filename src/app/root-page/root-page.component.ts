@@ -1,0 +1,399 @@
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { ContextService } from "./../service/context.service";
+import { RtcService } from "./../service/rtc.service";
+import { ApiService } from "./../service/api.service";
+import { LocalmediaService } from '../service/localmedia.service'
+
+// import { MessageService } from 'primeng/api';
+import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
+
+import * as _ from "lodash";
+import * as moment from 'moment';
+
+@Component({
+  selector: 'app-root-page',
+  templateUrl: './root-page.component.html',
+  styleUrls: ['./root-page.component.scss'],
+  // providers: [MessageService]
+})
+
+export class RootPageComponent implements OnInit, AfterViewInit {
+  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer: any;
+  @ViewChild("createMeeting", { read: ViewContainerRef }) createMeeting: any;
+  @ViewChild("inputConferenceCode") inputConferenceCode;
+
+  moment = moment;
+  Number = Number;
+
+  otp: number;
+  subs = [];
+  promptEvent: any;
+  otmuInput: string = "";
+  emailAddress: string = "";
+  meetingDialogFactory: any;
+  registerErrorMessage: string = '';
+  registerError: Boolean = false;
+
+  registerFlow: number = 0;
+  ongoingMeetings: number = 0
+  previousMeetings: number = 0
+
+  showJoinOtumMeet: Boolean = false;
+  isOkLoading: Boolean = false;
+  showRegister: Boolean = false;
+  showLoggedIn: Boolean = false;
+  scannerEnabled: Boolean = true;
+  isConfirmLoading: Boolean = false;
+  showInstallBanner: Boolean = false;
+  showconfirm: Boolean = false;
+  showCreateUser: Boolean = false;
+  showjoinoptions: Boolean = false;
+  showjoinmeeting: Boolean = false;
+  showScheduleMeeting: Boolean = false;
+  showCreateMeetingTopic: Boolean = false;
+  showjoinoptionsrefresh: Boolean = false;
+
+  otum: string;
+  checkdata: any;
+  meetingName: string;
+  meetingUUID: string;
+  meetingDetails: any;
+  hostrefreshmeeting;
+
+  videoKind: string;
+  audioKind: Boolean;
+  meetingToken: string;
+  newMeeting: Boolean = false;
+
+  constructor(
+    private rtc: RtcService,
+    private api: ApiService,
+    // private messageService: MessageService,
+    private resolver: ComponentFactoryResolver,
+    private localMedia: LocalmediaService,
+    private router: Router,
+    private route: ActivatedRoute,
+    public appContext?: ContextService
+  ) {
+
+  }
+
+  installPwa(): void {
+    this.promptEvent.prompt();
+  }
+
+  ngOnInit(): void {
+    window.addEventListener('beforeinstallprompt', event => {
+      this.promptEvent = event;
+    });
+
+    this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
+  }
+
+  ngAfterViewInit() {
+
+    console.log("root page ... check data", this.appContext.meetingCheckData);
+    this.subs.map(sub => sub.unsubscribe());
+    this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
+
+
+    // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
+    //   if (data === 'connected') {
+    //     waitsubscribe.unsubscribe();
+    this.route.queryParams.subscribe(params => {
+      if (params.otum) {
+        //no user case otum case
+        if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
+          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
+          this.showjoinmeeting = true;
+        } else {
+          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
+          this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
+          this.showconfirm = true;
+        }
+      }
+      // if (params.otum != undefined) {
+      //   this.otum = params.otum;
+      //   this.otmuJoin();
+      // }
+      // if (params.otum == undefined) {
+      //   let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
+      //   let user = this.appContext.meetingCheckData['user'];
+      //   if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
+      //     this.hostrefreshmeeting = currentMeeting;
+      //     this.showjoinoptionsrefresh = true;
+      //   }
+      // }
+    });
+    //   }
+    // })
+
+    this.rtc.waitForConnectionTrigger.subscribe((data) => {
+      console.log("waitFor connection Trigger 2.")
+      if (data === 'disconnected') {
+        this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
+      }
+      if (data === 'connected') {
+        this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
+      }
+    });
+
+  }
+
+  ngOnDestroy() {
+    this.subs.map(sub => sub.complete());
+    this.subs = []
+  }
+
+  userCreated(event) {
+    //usercreation done. connect to rtc and join with otum;
+    this.showjoinmeeting = false;
+    console.log(event);
+    this.rtc.init(event['token']);
+    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
+      if (data === 'connected') {
+        waitsubscribe.unsubscribe();
+        this.route.queryParams.subscribe(params => {
+          console.log("params root page..", params);
+          // existing user otum case
+          if (params.otum != undefined) {
+            this.otum = params.otum;
+            this.otmuJoin();
+          }
+        });
+      }
+    });
+
+  }
+
+  async meetingTopicInput(event) {
+    console.log("event ...", event, event.videoKind);
+    this.showCreateMeetingTopic = false;
+    //  this.createMeetingDialog(event)
+    this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind);
+
+    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReferenceInstance = meetingDialogReference.instance;
+    meetingDialogReferenceInstance.videoKind = event.videoKind;
+    meetingDialogReferenceInstance.audioKind = event.audioKind;
+    meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
+
+    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+    return;
+  }
+
+  meetingDataInput(data: any) {
+    this.showCreateMeetingTopic = false;
+    this.meetingDetails = data['meetingData'];
+    this.meetingToken = data['meetingToken'];
+    this.newMeeting = true;
+    this.showjoinoptions = true;
+  }
+
+  scheduledMeetingData() {
+    // Code here
+  }
+
+
+  showMeetingDialog() {
+    if (this.appContext.meetingCheckData['user']['userUUID']) {
+      this.showCreateMeetingTopic = true;
+    } else {
+      this.showCreateUser = true;
+    }
+    console.log("show meeting dialog..")
+  }
+
+  hideCreateMeeting(event) {
+    this.showCreateMeetingTopic = false;
+  }
+
+  hideCreateUserDialog() {
+    this.showCreateUser = false;
+  }
+
+  hideJoinMeeting() {
+    this.showjoinoptions = false;
+  }
+
+  hideScheduleMeetingDialog() {
+    this.showScheduleMeeting = false;
+  }
+
+  hideJoinMeetingDialog() {
+    this.showjoinmeeting = false;
+    this.showconfirm = true;
+  }
+
+  showStartMeetingDialog() {
+    this.showCreateMeetingTopic = true;
+  }
+
+  showJoinOTMUModal(): void {
+    this.showJoinOtumMeet = true;
+    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+  }
+
+  otumInput() {
+    this.otum = this.otmuInput.trim();
+    this.otmuJoin();
+    this.showJoinOtumMeet = false;
+  }
+
+
+  otmuJoin() {
+    console.log("otum join", this.otum);
+    if (this.otum.length == 10) {
+      this.isConfirmLoading = true;
+
+      this.api.meetingCheck(this.otum).subscribe((data: any) => {
+        console.log("check data at rootpage", data)
+        this.showjoinmeeting = false;
+        this.isConfirmLoading = false;
+        this.inputConferenceCode.nativeElement.value = "";
+
+        if (data['user']['userUUID'] == undefined) {
+          console.log('redirecting join meeting..')
+          this.showjoinmeeting = true;
+          return;
+        }
+        this.appContext.currentUser = data['user'];
+        this.checkdata = data;
+
+        if (data.status == 'success') {
+          this.meetingUUID = data['ongoing']['meetingUUID'];
+          this.meetingName = data['ongoing']['meetingName'];
+          this.meetingDetails = data['ongoing'];
+          this.meetingToken = data['meetingToken'];
+
+          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
+            this.showconfirm = true;
+          } else {
+            this.showjoinoptions = true;
+          }
+          console.log(data);
+
+        }
+      });
+
+    }
+  }
+
+  joinReqApproved($event) {
+    console.log("approved");
+    this.showconfirm = false;
+    this.showjoinoptions = true;
+    this.showJoinOtumMeet = false;
+  }
+
+  joinReqRejected($event) {
+    this.showjoinoptions = false;
+    this.showconfirm = false;
+  }
+
+  async createMeetingDialogOtum(event) {
+    console.log("event....fron join options", event);
+    this.showjoinoptions = false;
+    this.createMeetingDialog();
+  }
+
+  createMeetingDialogAVInput(event) {
+    console.log("event....fron join options AV input", event);
+    this.audioKind = event.audioKind;
+    this.videoKind = event.videoKind;
+    this.showjoinoptions = false;
+    this.createMeetingDialog();  // event not going to be used.
+  }
+
+  async createMeetingDialogRefresh(event) {
+    console.log("event....fron join options", event);
+    this.showjoinoptionsrefresh = false;
+    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    this.createMeetingDialog();
+
+    // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
+    // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
+  }
+
+  async createMeetingDialog() {
+    this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
+    console.log(this.meetingDetails);
+    console.log("videoKind ===  " + this.videoKind);
+    console.log("audioKind  ===  " + this.audioKind);
+    console.log("newMeeting  ===  " + this.newMeeting);
+    console.log("meetingToken  ===  " + this.meetingToken);
+    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReferenceInstance = meetingDialogReference.instance;
+    meetingDialogReferenceInstance.videoKind = this.videoKind;
+    meetingDialogReferenceInstance.audioKind = this.audioKind;
+    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
+    meetingDialogReferenceInstance.token = this.meetingToken;
+    meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
+
+    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+  }
+
+  otmuJoinCancel(): void {
+    this.showJoinOtumMeet = false;
+    this.otmuInput = "";
+  }
+
+  registerCancel() {
+    this.emailAddress = '';
+    this.otp = null;
+    this.showRegister = false;
+    setTimeout(() => {
+      this.registerFlow = 0;
+    }, 100);
+  }
+
+  scheduleMeeting() {
+    if (this.appContext.meetingCheckData['user']['userUUID']) {
+      this.showScheduleMeeting = true;
+    } else {
+      this.showCreateUser = true;
+    }
+  }
+
+  openListofMeetings() {
+
+  }
+
+  register() {
+    this.isConfirmLoading = true;
+    this.registerError = false;
+    this.api.sendMail(this.emailAddress).subscribe((e: any) => {
+      if (e.status == 200) {
+        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+        this.isConfirmLoading = false;
+        this.registerFlow = 1;
+      }
+    })
+  }
+
+  registerOTPVerify() {
+    this.isConfirmLoading = true;
+    this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
+      if (e.status) {
+        this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
+        this.api.updateUserDetails({ ...this.appContext.allUsersObj[this.appContext.currentUser.userUUID], verifiedemail: this.emailAddress })
+          .subscribe(e => {
+            this.isConfirmLoading = false;
+            this.appContext.allUsersObj[this.appContext.currentUser.userUUID].verifiedemail = this.emailAddress;
+            this.appContext.showSnackBar('info', 'Email Updated', 2000);
+            this.registerFlow = 0;
+            this.otp = null;
+            this.emailAddress = '';
+            this.showRegister = false;
+          })
+      } else {
+        this.isConfirmLoading = false;
+        this.registerError = true;
+        this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
+        this.appContext.showSnackBar('error', "Error", 2000);
+      }
+    })
+  }
+}

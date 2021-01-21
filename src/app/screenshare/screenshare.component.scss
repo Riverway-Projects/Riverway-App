@@ -1,0 +1,42 @@
+.dialog-header {
+  position: relative;
+}
+
+.dialog-header span {
+  position: absolute;
+
+  &.sharer {
+    left: 0;
+  }
+}
+
+.fa {
+  float: right;
+  padding: 0 7px;
+  margin-top: 3px;
+  cursor: pointer;
+  font-size: large;
+}
+
+.fa-desktop {
+  font-size: initial;
+}
+
+.d-none {
+  display: none;
+}
+
+.mat-icon {
+  float: right;
+  font-size: 25px;
+  cursor: pointer;
+  margin-top: -2px;
+}
+
+.participants-screenshare {
+  display: grid;
+
+  &.grid-ele {
+    grid-template-columns: 100px 1fr;
+  }
+}

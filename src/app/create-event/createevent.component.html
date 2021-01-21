@@ -1,0 +1,237 @@
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="true" #meetingDialog>
+
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        &nbsp; Create User
+      </div>
+
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
+      </div>
+    </div>
+  </p-header>
+
+  <div class="createevent-holder">
+    <!-- <div class="riverway-intro">
+    <div class="image text-center mb-4">
+      <img src="../../assets/img/2.webp" alt="Riverway" style="height: 100px; padding: 10px 0;">
+    </div>
+    <div class="title">
+      Riverway Video/ Audio Conferencing
+    </div>
+    <div class="sub-title">
+      Stay connected wherever you go – start a meeting with crystal-clear, face-to-face video, high quality screen
+      sharing, and instant messaging – for free!
+    </div>
+  </div> -->
+    <div class="event-card">
+      <mat-card class="card">
+
+        <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
+          <mat-card-title>Your Name.</mat-card-title>
+          <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-header *ngIf="createLoginFlow === 1">
+          <mat-card-title>Login to QuickMeet.</mat-card-title>
+          <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-header *ngIf="createLoginFlow === 2">
+          <mat-card-title>Verify OTP.</mat-card-title>
+          <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-header *ngIf="createLoginFlow === 3">
+          <mat-card-title>Scan QR Code</mat-card-title>
+          <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-header *ngIf="createLoginFlow === 4">
+          <mat-card-title>Enter Conference Code</mat-card-title>
+          <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-header *ngIf="createLoginFlow === 8">
+          <mat-card-title>Event Lists</mat-card-title>
+        </mat-card-header>
+
+        <form class="example-form">
+          <mat-card-content *ngIf="createLoginFlow === 0">
+            <div class="room-form row px-3">
+              <div class="username col-12">
+                <mat-form-field class="username w-100">
+                  <!-- <mat-label>User Name</mat-label> -->
+                  <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
+                    name="appContext.newEvent.username" maxlength="22" /><!-- required -->
+                </mat-form-field>
+              </div>
+              <!-- <div class="roomname col-12">
+            <mat-form-field class="roomname w-100">
+              <mat-label>Group Name</mat-label>
+              <input matInput placeholder="Enter Group Name" (keyup.enter)="create()" [(ngModel)]="appContext.newEvent.roomname"
+                maxlength="22">
+            </mat-form-field>
+          </div> -->
+            </div>
+          </mat-card-content>
+
+          <!-- create event -->
+          <mat-card-content *ngIf="createLoginFlow === 1">
+            <div class="room-form row px-3">
+              <div class="email col-12">
+                <mat-form-field class="email w-100">
+                  <mat-label>Email</mat-label>
+                  <input matInput placeholder="Enter Email" autofocus [(ngModel)]="emailAddress" name="emailAddress"
+                    required>
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-card-content>
+
+          <mat-card-content *ngIf="createLoginFlow === 2">
+            <div class="room-form row px-3">
+              <div class="otp col-12">
+                <mat-form-field class="otp w-100">
+                  <mat-label>OTP</mat-label>
+                  <input matInput placeholder="Enter otp" autofocus [(ngModel)]="otp" name="otp" required>
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-card-content>
+
+          <mat-card-content *ngIf="createLoginFlow === 3">
+            <div class="room-form row px-3">
+              <!-- <div class="otp col-12">
+            <div style="width: 350px; background: #f1f1f1;">
+              <zxing-scanner #scanner [enable]="scannerEnabled" (scanSuccess)="scanSuccessHandler($event)"></zxing-scanner>
+              <b>{{textFound}}</b>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === undefined">
+              <p>Waiting for permissions.</p>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === false">
+              <p style="color: red;">Camera Access Denied. Please allow camera access.</p>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === null">
+                <p style="color: red;">Camera Not Found/ Is being accessed by different application.</p>
+              </div>
+          </div> -->
+              <div class="pl-3 mt-2">
+                <a (click)="createLoginFlow = 0">Back</a>
+              </div>
+            </div>
+          </mat-card-content>
+
+          <mat-card-content *ngIf="createLoginFlow === 4">
+            <div class="room-form row px-3">
+              <div class="conf-code col-12">
+
+                <mat-form-field class="otp w-100">
+                  <mat-label>User Name</mat-label>
+                  <input matInput placeholder="Enter Your Name" autofocus [(ngModel)]="otumUserName" name="otumUserName"
+                    maxlength="22" required>
+                </mat-form-field>
+
+                <mat-form-field class="otp w-100">
+                  <mat-label>Conference Code </mat-label>
+                  <input matInput placeholder="Enter Conference Code " [(ngModel)]="conferenceCode"
+                    name="conferenceCode" required maxlength="22">
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-card-content>
+        </form>
+
+        <mat-card-content class="ml-3 list-of-events" *ngIf="createLoginFlow === 8">
+          <div class="events-container">
+            <div *ngFor="let event of appContext.eventList; index as i">
+              <div class="each-event" title={{event.eventUUID}}>
+                <div>
+                  {{event.eventName}}
+                </div>
+                <div>
+                  <button (click)="joinEvent(event.eventUUID)" class="text-white font-weight-bold" mat-raised-button
+                    color="accent">Join</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions *ngIf="createLoginFlow === 0">
+          <div class="actions pl-2 d-flex">
+            <div class="save d-flex">
+              <button (click)="create();" class="text-white ml-3 mr-1 custom-button primary">Let's Go
+                <!-- Group --></button>
+              <!-- <button (click)="createLoginFlow = 4;"
+              class="text-white custom-button-tiny font-weight-bold primary">Join</button> -->
+            </div>
+          </div>
+          <!-- <div class="pl-4 mt-2">
+          Already have an account?
+          <a (click)="createLoginFlow = 1">Login</a>
+        </div>
+        <div class="pl-4 mt-2">
+          <a (click)="createLoginFlow = 3">Login with QR</a>
+        </div>
+        <div class="pl-4 mt-2" *ngIf="appContext.eventList && appContext.eventList.length > 0">
+          <a (click)="createLoginFlow = 8">Join Exisiting Events.</a>
+        </div> -->
+        </mat-card-actions>
+
+        <mat-card-actions *ngIf="createLoginFlow === 1">
+          <div class="actions pl-2 d-flex">
+            <div class="save">
+              <button (click)="login();" class="text-white ml-3 mr-1 custom-button primary">Login</button>
+            </div>
+          </div>
+          <div class="pl-4 mt-2">
+            <a (click)="createLoginFlow = 0">Back</a>
+          </div>
+        </mat-card-actions>
+
+        <mat-card-actions *ngIf="createLoginFlow === 2">
+          <div class="actions pl-2 d-flex">
+            <div class="save">
+              <button (click)="verifyOTP();" class="text-white ml-3 mr-1 custom-button primary">Verify</button>
+              <div class="pl-4 mt-2">
+                <a (click)="login();">Resend OTP.</a>
+              </div>
+            </div>
+          </div>
+        </mat-card-actions>
+
+        <mat-card-actions *ngIf="createLoginFlow === 4">
+          <div class="actions pl-2 d-flex">
+            <div class="otum">
+              <button (click)="joinOTUM();" class="text-white ml-3 mr-1 custom-button primary">Join</button>
+            </div>
+          </div>
+          <div class="pl-4 mt-2">
+            <a (click)="createLoginFlow = 0">Back</a>
+          </div>
+        </mat-card-actions>
+
+        <mat-card-actions *ngIf="createLoginFlow === 8">
+          <div class="pl-4 mt-2">
+            <a (click)="createLoginFlow = 0">Back</a>
+          </div>
+          <div class="pl-4 mt-2">
+            Already have an account?
+            <a (click)="createLoginFlow = 1">Login</a>
+          </div>
+          <div class="pl-4 mt-2">
+            <a (click)="createLoginFlow = 3">Login with QR</a>
+          </div>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</p-dialog>

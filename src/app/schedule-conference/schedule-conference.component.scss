@@ -1,0 +1,148 @@
+@import "./../../variables";
+
+.time-holder {
+  display: flex;
+  flex-wrap: wrap;
+
+  p-calendar {
+    width: 100% !important;
+    flex: 1;
+    margin-bottom: 10px;
+
+    span {
+      width: 100% !important;
+
+      input {
+        width: 100% !important;
+      }
+    }
+  }
+}
+
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    position: relative;
+    color: #ffffff;
+  }
+}
+
+.schedule-conference {
+  height: 100%;
+  width: 100%;
+  padding: 0 20px;
+  
+  .share-links {
+    height: 100%;
+
+    .invite-text h1 {
+      font-size: 28px !important;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      align-items: center;
+      padding-top: 100px;
+
+      img {
+        width: 50px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .list-container {
+    width: 100%;
+
+    .join-meeting {
+      background: #41ba41;
+      padding: 5px 15px;
+      border-radius: 5px;
+      user-select: none;
+      cursor: pointer;
+
+      &:active {
+        transform: scale(.95);
+      }
+    }
+
+    .each-meeting {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      color: white;
+      text-decoration: none;
+      background: $new-primary-shade;
+      margin: 10px auto;
+      text-transform: capitalize;
+      align-items: center;
+      width: 500px;
+      box-shadow: 0 0px 2px #0002;
+      transition: .3s;
+
+      .meeting-topic {
+        font-size: 18px;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+      }
+
+      .created-by,
+      .created-on {
+        font-size: 14px;
+      }
+
+
+      .actions-card {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        align-items: center;
+
+        i {
+          background: #fff;
+          padding: 4px;
+          color: #333333;
+          border-radius: 50%;
+          height: 25px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 25px;
+          margin-left: 15px;
+          cursor: pointer;
+
+          &:active {
+            transform: scale(.95);
+          }
+        }
+      }
+    }
+
+    .each-meeting {
+      .actions {
+        i.fa-eye {
+          background: #a1a1a1;
+        }
+
+        i.fa-eye.active {
+          background: white;
+        }
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 800px) {
+
+  .list-container {
+    .each-meeting {
+      width: 100%;
+    }
+  }
+}

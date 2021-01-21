@@ -1,0 +1,127 @@
+
+import { LocalmediaService } from '../service/localmedia.service';
+import { ApiService } from '../service/api.service';
+import { ContextService } from "../service/context.service";
+import { LoggerService } from '../service/logger/logger.service';
+import { Injector } from '@angular/core';
+import { Subject } from 'rxjs';
+// import { Peermanager } from './peermanager';
+import { RtcService } from '../service/rtc.service';
+
+export class Participant {
+
+  participant: any = {};
+  apiService: ApiService;
+  appContext: ContextService;
+  logger: LoggerService;
+  peermanager: any;
+  rtc: RtcService;
+  userUUID: any;
+  media: any;
+  userStateChangeObs = new Subject();
+  meetingUUID: any;
+  subscribers = [];
+  videoEl: HTMLElement;
+
+  constructor(userDetails, meetingUUID, inject: Injector) {
+    this.apiService = inject.get(ApiService);
+    this.appContext = inject.get(ContextService);
+    this.logger = inject.get(LoggerService);
+    this.rtc = inject.get(RtcService);
+    this.media = inject.get(LocalmediaService);
+
+    this.participant = userDetails;
+    this.meetingUUID = meetingUUID;
+    this.peermanager = this.appContext.peermanager;
+    console.log("+++ PM ", this.peermanager)
+    this.userUUID = this.participant['userUUID'];
+    console.log("partcipant constructor ..", this.participant, meetingUUID);
+    if (this.participant.state == undefined) this.participant.state = {};
+  }
+
+  connect(addPeerData, meetingUUID) {
+    this.peermanager.connect(addPeerData, meetingUUID);
+  }
+
+  addAnswer(addPeerData) {
+    this.peermanager.addAnswer(addPeerData);
+  }
+
+  onTrack() {
+    console.log("Track Received in participant .... manager", this.peermanager);
+    return this.peermanager.onTrack(this.userUUID)
+  }
+
+  onConnect(meetingData) {
+    return this.peermanager.connectObservable(this.userUUID)
+  }
+
+
+  onDisConnect() {
+    return this.peermanager.disconnectObservable(this.userUUID)
+  }
+
+  onRetry() {
+    return this.peermanager.retryObservable(this.userUUID)
+  }
+
+  getUUID() {
+    return this.userUUID;
+  }
+
+  getJSON() {
+    return this.participant;
+  }
+
+
+  userStateChangeObsListener() {
+    this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
+      if (userStateData['changes']['data'] != undefined)
+        this.dispatchIncoming(userStateData);
+    })
+
+    return this.userStateChangeObs;
+  }
+
+  dispatchIncoming(userStateData) {
+    this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+    console.log("despatchIncoming .....", userStateData, this.participant);
+    this.userStateChangeObs.next(this.participant);
+    this.takeAction(); // host mute received by participant.
+  }
+
+  takeAction() {
+    console.log("Received state change ... checking videoActive or ..micActive to be changed");
+    this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive;
+    this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive;
+  }
+
+
+  reset() {
+    this.peermanager.reset(this.userUUID);
+  }
+
+  toggleAV(type) {
+    console.log("toggle AV participant", this.userUUID, type);
+    if (type == 'video') {
+      this.participant.state.videoActive = !this.participant.state.videoActive
+    } else {
+      this.participant.state.micActive = !this.participant.state.micActive
+    }
+    this.dispatchOutgoing();
+  }
+
+  dispatchOutgoing() {
+    this.rtc.userStateChange({ userUUID: this.userUUID, data: this.participant.state }, function () { })
+    console.log(this.meetingUUID, this.participant);
+    this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
+      // By other means host. only host can call this function.
+
+    });
+    this.userStateChangeObs.next(this.participant);
+  }
+
+  isSelf() {
+    return false;
+  }
+}

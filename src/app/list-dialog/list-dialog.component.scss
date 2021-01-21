@@ -1,0 +1,216 @@
+@import "./../../variables";
+
+.list-dialog-container {
+  .list-dialog {
+    .list-container {
+      background: #f1f1f1;
+      height: 300px;
+      width: 100%;
+      overflow: hidden auto;
+      padding: 5px 0;
+
+      .join-meeting {
+        background: #41ba41;
+        padding: 5px 15px;
+        border-radius: 5px;
+        user-select: none;
+        cursor: pointer;
+
+        &:active {
+          transform: scale(0.95);
+        }
+      }
+
+      .each-group,
+      .each-meeting {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px;
+        color: white;
+        text-decoration: none;
+        background: $new-primary-shade;
+        margin: 0 5px;
+        border-radius: 2px;
+        text-transform: capitalize;
+        align-items: center;
+        font-weight: bold;
+
+        .actions {
+          display: flex;
+          align-items: center;
+
+          i {
+            background: #fff;
+            padding: 4px;
+            color: #333333;
+            border-radius: 50%;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 25px;
+            margin-left: 15px;
+            cursor: pointer;
+
+            &:active {
+              transform: scale(0.95);
+            }
+          }
+
+          .badge-danger {
+            background-color: red;
+          }
+
+          .badge-pill {
+            margin-top: -30px;
+            margin-left: 30px;
+            cursor: pointer;
+            position: absolute;
+          }
+        }
+
+        &:hover {
+          background: $new-primary-dark-shade;
+        }
+      }
+
+      .each-meeting {
+        .actions {
+          i.fa-eye {
+            background: #a1a1a1;
+          }
+
+          i.fa-eye.active {
+            background: white;
+          }
+        }
+      }
+
+      .each-individual {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 10px;
+        color: white;
+        text-decoration: none;
+        background: $new-primary-shade;
+        margin: 0 5px;
+        border-radius: 2px;
+        text-transform: capitalize;
+        align-items: center;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #ffffff;
+
+        &:hover {
+          background: $new-primary-dark-shade;
+          border-radius: 5px;
+          box-shadow: 0 0 5px #0002;
+
+          .profile-name {
+            span {
+              color: #f1f1f1;
+            }
+          }
+        }
+
+        &:active {
+          background: $new-primary-shade;
+          transform: scale(0.99);
+        }
+
+        .profile-img {
+          min-height: 25px;
+          min-width: 25px;
+          max-height: 25px;
+          max-width: 25px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background: white;
+          border-radius: 50%;
+          position: relative;
+
+          i.fa-circle {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            color: palegreen;
+            font-size: 8px;
+            padding: 4px;
+            background: white;
+            border-radius: 44px;
+          }
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50px;
+          }
+        }
+
+        .profile-name {
+          display: flex;
+          margin-left: 20px;
+          flex-direction: column;
+          color: #ffffff;
+          text-decoration: none;
+          font-weight: bold;
+
+          span {
+            color: #d1d1d1;
+            font-weight: 100;
+            text-decoration: none;
+          }
+        }
+
+        &.active {
+          color: #fff;
+          border-radius: 5px;
+          background: $new-primary-shade;
+
+          .profile-name {
+            color: #ffffff;
+
+            span {
+              color: #f1f1f1;
+            }
+          }
+        }
+      }
+    }
+
+    .meeting .list-container {
+      height: 280px;
+    }
+  }
+}
+
+.mat-dialog-container {
+  overflow: hidden;
+}
+
+.list-dialog .fa-times,
+.list-dialog-controls {
+  padding: 10px;
+  cursor: pointer;
+  margin-right: 10px;
+  color: white;
+  border-radius: 50%;
+  float: right;
+  width: 15px;
+  height: 15px;
+  background: #fa2a2d;
+  display: flex;
+  place-items: center;
+  justify-content: center;
+  font-size: 12px;
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  .list-dialog-controls {
+    background: #f1f1f1;
+  }
+}

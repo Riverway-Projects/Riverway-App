@@ -1,0 +1,54 @@
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
+  #meetingDialog>
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        &nbsp; {{meetingDetails['meetingName']}}
+      </div>
+
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
+      </div>
+    </div>
+  </p-header>
+
+  <div class="content">
+    <mat-card-content class="w-100 px-3 text-center join-meeting">
+      <div class="meeting-topic">{{meetingDetails['meetingName']}}</div>
+      <div class="host-name"><i class="fa fa-user"></i>
+        Created By: {{appContext.meetingCheckData.user.userUUID == meetingDetails['createdby'] ? 'Self' : 'NA'}}
+      </div>
+      <div class="created-on">
+        <mat-icon>access_time</mat-icon>
+        {{moment(Number(meetingDetails['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}
+      </div>
+    </mat-card-content>
+    <mat-card-actions class="w-100">
+      <div class="text-center">
+        <mat-checkbox [checked]="muteAudio" [(ngModel)]="muteAudio" color="warn">
+          <i *ngIf="!muteAudio" class="fa fa-microphone"></i>
+          <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
+          &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
+      </div>
+      <div class="actions mt-3 d-flex" style="flex-direction: column;">
+        <div class="create grid-two-col">
+          <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+            (click)="joinMeeting('withVideo')">
+            <mat-icon>videocam</mat-icon> &nbsp; Join With Video
+          </button>
+          <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+            (click)="joinMeeting('withoutVideo')">
+            <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
+          </button>
+        </div>
+        <div class="text-center">
+          <button class="text-white mt-2 error custom-button-small" style="width: 150px;"
+            (click)="close()">Cancel</button>
+        </div>
+      </div>
+      <div *ngIf="isDisabledJoinMeetBtn" class="text-center">Please Wait...</div>
+    </mat-card-actions>
+  </div>
+</p-dialog>

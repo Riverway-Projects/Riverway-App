@@ -1,0 +1,178 @@
+<div class="header-nav">
+  <div class="menu-icon" *ngIf="!appContext.sidebarActive" (click)="toggle()">
+    <i class="fa fa-bars"></i>
+  </div>
+
+  <span *ngIf="!appContext.sidebarActive && appContext.totalChats" (click)="toggle()">
+    <i class="fa fa-comments-o"></i>
+    <span class="badge badge-pill badge-danger">{{appContext.totalChats}}</span>
+  </span>
+
+  <div *ngIf="appContext.sidebarActive"></div>
+  <div class="text-white" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
+    <h1 class="mb-0 text-white text-capitalize" style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">{{appContext.currentActiveMeeting.meetingTopic.length
+      > 15 ? appContext.currentActiveMeeting.meetingTopic.substr(0, 15) + "...":
+      appContext.currentActiveMeeting.meetingTopic}}</h1>
+  </div>
+  <div class="call-actions">
+    <!-- <div class="message" (click)="navigateToMsg()" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+      *ngIf="showMsg">
+      <i class="fa fa-envelope"></i>
+    </div>
+    <div class="call" (click)="showCallingModal('audio')" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+      *ngIf="showAudio">
+      <i class="fa fa-phone"></i>
+    </div>
+    <div class="video" (click)="showCallingModal('video')" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+      *ngIf="showVideo">
+      <i class="fa fa-video-camera"></i>
+    </div> -->
+    <div class="screenshare" (click)="appContext.currentActiveMeeting.toggleScreenSharing()" *ngIf="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isScreenSharing === 2 && appContext.isMobile">
+      <i class="fa fa-desktop"></i>
+    </div>
+    <div class="video d-none d-md-block" (click)="appContext.currentActiveMeeting.maxMinWindow.click()" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
+      <i class="pi" [class]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised ? 'pi-window-minimize' : 'pi-window-maximize'"></i>
+    </div>
+    <div class="video breath" style="position: relative;" *ngIf="appContext.currentActiveMeeting && appContext.currentActiveMeeting.requestsListLength > 0 && showMeetingControls || appContext.currentActiveMeeting && appContext.currentActiveMeeting.requestsListLength > 0 && appContext.isMobile"
+      (click)="appContext.currentActiveMeeting.showRequest()"> 
+      <i class="fa fa-bell"></i>
+      <span class="bell-count">{{appContext.currentActiveMeeting.requestsListLength}}
+      </span>
+    </div>
+    <!-- <p-selectButton *ngIf="appContext.isMobile && appContext.areUsersSpeaking" class="active-speakers-switch" style="margin-top: 3px; margin-left: 10px;" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="appContext.meetingDialogsArray[0].instance.toggleActiveSpeakingUser()">
+      <ng-template let-item>
+          <img src="assets/img/{{item.icon}}" width="20px" />
+      </ng-template>
+    </p-selectButton> -->
+    <div class="video" (click)="appContext.currentActiveMeeting.dialogClosed()" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
+      <i class="fa fa-times"></i>
+    </div>
+    <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking" [matMenuTriggerFor]="appMenu">
+      <i class="fa fa-user"></i>
+    </div>
+  </div>
+</div>
+<mat-menu #appMenu="matMenu">
+  <button mat-menu-item>
+    <i class="fa fa-cog"></i> Settings
+  </button>
+  <button mat-menu-item *ngIf="promptEvent" (click)="installPwa()">
+    <i class="fa fa-home"></i>Add to Home Screen
+  </button>
+  <button mat-menu-item *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && !appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail"
+    (click)="showRegister = true">
+    <i class="fa fa-envelope-o"></i>
+    <span>Verify Email</span>
+  </button>
+  <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device." *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail">
+    <img src="assets/img/qr_code-24px.svg" alt="">
+    <span>Scan QR</span>
+  </button>
+  <button mat-menu-item style="display: flex;" (click)="showLogin = true" title="Continue the meeting on different device.">
+    <i class="fa fa-mobile" style="font-size: 2em; margin-top: 8px;"></i>
+    <span>Switch User/ Device</span>
+  </button>
+  <button mat-menu-item (click)="showLogsDialog()" *ngIf="showLogsBtn">
+    <i class="fa fa-area-chart"></i>
+    <span>Stats for nerds</span>
+  </button>
+  <button mat-menu-item>
+    <i class="fa fa-code-fork"></i>
+    <span>Version - {{appContext['version']}}</span>
+  </button>
+  <button mat-menu-item (click)="logout()">
+    <i class="fa fa-power-off"></i>Logout
+  </button>
+</mat-menu>
+<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister" (nzOnCancel)="registerCancel()">
+  <div *ngIf="registerFlow == 0">
+    <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
+  </div>
+  <div *ngIf="registerFlow == 1">
+    <p style="color: #47cc47;">Please enter the OTP sent to <b>{{emailAddress}}</b></p>
+    <input nz-input placeholder="Enter OTP" nzSize="large" [(ngModel)]="otp" />
+    <p style="color: #fa2a2d;" *ngIf="registerError">{{registerErrorMessage}}</p>
+  </div>
+  <div *ngIf="registerFlow == 2">
+    <div>
+      <ul style="list-style: none;">
+        <li class="pl-2">1. Open <b>{{createURL}}</b> in your device</li>
+        <li class="pl-2">2. Select <b>Login with QR</b></li>
+        <li class="pl-2">3. Scan the below QR Code</li>
+      </ul>
+      <canvas #qrCanvasss></canvas>
+    </div>
+  </div>
+  <ng-template #modalRegister>
+    <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
+    <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()" [nzLoading]="isConfirmLoading">Register</button>
+    <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()" [nzLoading]="isConfirmLoading">Verify</button>
+    <div *ngIf="registerFlow == 1" class="pl-4 mt-2">
+      <a (click)="register();">Resend OTP.</a>
+    </div>
+  </ng-template>
+</nz-modal>
+
+<nz-modal [(nzVisible)]="showLogs" [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
+  <div style="height: 500px; overflow: hidden auto;">
+    <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
+  </div>
+  <ng-template #logsFooter>
+    <button nz-button nzType="default" (click)="closeLogs()">Cancel</button>
+  </ng-template>
+</nz-modal>
+
+<nz-modal [(nzVisible)]="showLogin" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
+  <div>
+    <div *ngIf="loginFlow == 0">
+      <div class="room-form">
+        <div class="email">
+          <mat-form-field class="email w-100">
+            <mat-label>Email</mat-label>
+            <input matInput placeholder="Enter Email" autofocus [(ngModel)]="loginEmail" id="emailAddress">
+          </mat-form-field>
+        </div>
+        <div class="mt-2">
+          <button nz-button nzType="primary" (click)="login()">Login</button>
+        </div>
+        <div class="mt-2">
+          <a (click)="loginFlow = 3">Login with QR</a>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="loginFlow == 1">
+      <div class="room-form">
+        <div class="otp">
+          <mat-form-field class="otp w-100">
+            <mat-label>OTP</mat-label>
+            <input matInput placeholder="Enter otp" autofocus [(ngModel)]="loginOtp" id="otpAddress">
+          </mat-form-field>
+        </div>
+        <div class="mt-2">
+            <button nz-button nzType="primary" (click)="verifyOTP()">Verify</button>
+          </div>
+      </div>
+    </div>
+    <!-- <div *ngIf="loginFlow == 3">
+      <div style="width: 350px; background: #f1f1f1;">
+        <zxing-scanner #scanner [enable]="scannerEnabled" (scanSuccess)="scanSuccessHandler($event)"></zxing-scanner>
+        <b>{{textFound}}</b>
+      </div>
+
+      <div *ngIf="scanner.hasPermission === undefined">
+        <p>Waiting for permissions.</p>
+      </div>
+
+      <div *ngIf="scanner.hasPermission === false">
+        <p style="color: red;">Camera Access Denied. Please allow camera access.</p>
+      </div>
+
+      <div *ngIf="scanner.hasPermission === null">
+        <p style="color: red;">Camera Not Found/ Is being accessed by different application.</p>
+      </div>
+    </div> -->
+  </div>
+  <ng-template #loginFooter>
+    <button nz-button nzType="default" (click)="closeLogin()">Cancel</button>
+  </ng-template>
+</nz-modal>

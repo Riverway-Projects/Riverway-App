@@ -1,0 +1,87 @@
+import { Participant } from "./participant";
+import { ApiService } from '../service/api.service';
+import { ContextService } from "../service/context.service";
+import { LoggerService } from '../service/logger/logger.service';
+import { Injector } from '@angular/core';
+import { PeerConnection } from "./peerconnection";
+import { Subject, of } from 'rxjs';
+import { Peermanager } from './peermanager';
+
+
+export class SelfUser extends Participant {
+
+approvalStatusObs = new Subject();
+
+  constructor(selfUser, meetingUUID,inject: Injector) {
+    super(selfUser,meetingUUID, inject);
+    this.participant['isSelf'] = true;
+    this.apiService = inject.get(ApiService);
+    this.appContext = inject.get(ContextService);
+    this.logger = inject.get(LoggerService);
+
+  }
+
+  onTrack() {
+    return of(this.appContext.localStream)
+  }
+
+  setasHost() {
+    this.participant['isHost'] = true;
+  }
+
+  toggleAV(type) {
+    console.log("toggle Av self user..")
+    if (type == 'video') {
+      this.participant.state.videoActive = !this.participant.state.videoActive
+      this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
+    } else {
+console.log("to do toggle  ..",this.participant.state)
+      this.participant.state.micActive = !this.participant.state.micActive
+      this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive
+      console.log("toggle done ..",this.participant.state)
+    }
+    this.dispatchOutgoing();
+  }
+
+dispatchOutgoing() {
+  this.rtc.userStateChange({ data: this.participant.state }, function () { })
+  console.log(this.meetingUUID,this.participant);
+  this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
+
+  });
+  this.userStateChangeObs.next(this.participant);
+}
+
+  userStateChangeObsListener() {
+    return super.userStateChangeObsListener();
+  }
+
+//work in progress
+  sendApprovalRequest() {
+this.participant.state.approval = "awaiting";
+//this.rtc.app({ data: this.participant.state }, function () { })
+console.log(this.meetingUUID,this.participant);
+this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
+
+});
+  }
+
+//work in progress
+  approvalStatusListener() {
+    this.rtc.approvalStatusListener().subscribe((data) => {
+      console.log("Approval Status received ..",data);
+      this.participant.state.approval = data['approval'];
+      this.approvalStatusObs.next(this.participant);
+    });
+  }
+
+  setAV(audioKind: Boolean,videoKind: Boolean) {
+    this.participant.state.micActive = audioKind;
+    this.participant.state.videoActive = videoKind;
+    this.dispatchOutgoing();
+  }
+
+  isSelf() {
+    return true;
+  }
+}

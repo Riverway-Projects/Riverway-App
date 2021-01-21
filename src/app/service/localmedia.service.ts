@@ -1,0 +1,66 @@
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs'
+import { ErrorService } from './error.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class LocalmediaService {
+  mediaAvailable = new Subject();
+  constructor(private errService: ErrorService) { }
+
+  getDisplayMedia() {
+    let navigator: any = window.navigator;
+    if (navigator.getDisplayMedia) {
+      return navigator.getDisplayMedia({ video: true });
+    } else if (navigator.mediaDevices.getDisplayMedia) {
+      return navigator.mediaDevices.getDisplayMedia({ video: true });
+    }
+  }
+
+  getMedia(audioType, videoType: string) {
+    return new Promise((res, rej) => {
+      let audio_constraint = {
+        sampleRate: 11025,
+        sampleSize: 16,
+        channelCount: 1,
+        volume: 1.0,
+        echoCancellation: true,
+        autoGainControl: true,
+        noiseSuppression: true,
+      };
+
+      var constraints = {
+        audio: audioType ? audio_constraint : false,
+        video: videoType == 'withVideo' ? { width: 400, height: 250 } : false
+      };
+
+      navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
+        this.mediaAvailable.next(stream);
+        res(stream)
+      })
+        .catch(error => {
+          console.log('err', error)
+          if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
+            //required track is missing
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available')
+          } else if (error.name == "NotReadableError" || error.name == "TrackStartError") {
+            //webcam or mic are already in use
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available or already in use.')
+          } else if (error.name == "OverconstrainedError" || error.name == "ConstraintNotSatisfiedError") {
+            //constraints can not be satisfied by avb. devices
+            this.errService.showErrorPopup(error.message, 'Audio or Video constraints cannot be satisfied.')
+          } else if (error.name == "NotAllowedError" || error.name == "PermissionDeniedError") {
+            //permission denied in browser
+            this.errService.showErrorPopup(error.message, 'You\'ve blocked the permission to access Mic/ Camera.')
+          } else if (error.name == "TypeError" || error.name == "TypeError") {
+            //empty constraints object
+            this.errService.showErrorPopup(error.message, 'Type error.')
+          } else {
+            this.errService.showErrorPopup(error.message, 'Unknown error. Please retry.')
+            //other errors
+          }
+        })
+    })
+  }
+}

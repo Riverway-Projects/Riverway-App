@@ -1,0 +1,52 @@
+import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { SelfUser } from "../controller/selfuser";
+import { Meeting} from '../controller/meeting';
+import { ContextService } from "../service/context.service";
+
+@Component({
+  selector: 'app-meeting-controls',
+  templateUrl: './meeting-controls.component.html',
+  styleUrls: ['./meeting-controls.component.scss'],
+})
+export class MeetingControlsComponent implements OnInit {
+  @Input('selfUserData') selfUserData: SelfUser;
+  @Input('meetingFacade') meetingFacade: Meeting;
+  @Output() showInviteDialog = new EventEmitter<boolean>();
+
+  currentUser: any;
+  Object = Object;
+
+  constructor(public appContext: ContextService) { }
+
+  ngOnInit() {
+    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
+    console.log(this.meetingFacade,this.selfUserData);
+
+    this.selfUserData.userStateChangeObsListener().subscribe((data) => {
+      this.currentUser = data;
+      console.log("received in meeting controls",data);
+    });
+  }
+
+  toggleAV(type) {
+    console.log("toggle AV meeting control")
+     this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
+  }
+
+  showParticipantListWindow() {
+    this.appContext.showParticipantWindow.next("show");
+  }
+
+  flipCamera() {
+    // Code here
+  }
+
+  drawIo() {
+    let drawApp = window.open('', 'draw.io', 'top=50,left=250,width=900,height=600');
+
+    setTimeout(() => {
+      drawApp.location.href = "https://app.diagrams.net/";
+      drawApp.document.title = "Quickmeet Drawingboard";
+    }, 1000)
+  }
+}

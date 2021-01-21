@@ -1,0 +1,111 @@
+<!-- <img src="assets/img/default-user.png" class="default-img" /> -->
+<!-- <span *ngIf="chat.from!=currentUser.userUUID && !isMyMsg" class="profile-icon">Rw</span> -->
+<!-- {{chat.userName.substr(0,2)}} -->
+<div class="auto-popup-chat" *ngIf="autoPopupChatMessages.length">
+    <div class="auto-popup-body" #autoPopupBody>
+        <p-scrollPanel [style]="{width: '100%', height: '100%'}">
+            <span class="chat-messages" *ngFor="let chat of autoPopupChatMessages">
+                <div>
+                    <span *ngIf="chat.from!=meetingHandler.currentUser.userUUID && !chat.isMyMsg" class="member-name"
+                        [ngClass]="{'pull-left': chat.isMyMsg}">
+                        {{chat.fromName}}</span>
+                    <!-- <span class="chat-time" [ngClass]="{'float-left':chat.isMyMsg}">{{chat.time}}</span> -->
+                    <span class="chat-from-me" *ngIf="chat.isMyMsg">Me</span>
+                    <br>
+                    <span class="box3" (click)="setDropdownValues(chat)" [ngClass]="{'chat-to':chat.isMyMsg ,
+                        'chat-from':!chat.isMyMsg, 
+                        'native-msg-margin': chat['nativeMessage']}">
+                        {{chat.message}}
+                    </span>
+                    <span (click)="setDropdownValues(chat)" *ngIf="chat['nativeMessage']">
+                        <br><br>
+                        <span class="box3 chat-from-native"
+                            style="font-size: 10px; padding: 0 4px;">{{chat['nativeMessage']}}</span>
+                    </span>
+                </div>
+            </span>
+        </p-scrollPanel>
+    </div>
+
+    <div class="chat-controls" [hidden]="!showChatControls">
+        <div class="ui-g">
+            <div class="ui-sm-1 ui-md-1 ui-lg-1" style="padding: 10px;">To:</div>
+            <div class="ui-sm-1 ui-md-1 ui-lg-1 text-center" style="color:red; margin-top: 5px;">
+                <i class="fa fa-bell-o" *ngIf="meetingHandler.totalChatCount">
+                    <span class="badge badge-pill badge-totalcount">
+                        {{meetingHandler.totalChatCount}}
+                    </span>
+                </i>
+            </div>
+
+            <div class="ui-sm-10 ui-md-10 ui-lg-10 chat-user-select">
+                <mat-radio-group aria-label="Select User" [(ngModel)]="chatHandler.chatUserselected">
+                    <mat-radio-button value="everyone" (click)="chatHandler.changeUser()"
+                        [hidden]="!chatHandler.showAllBtn">
+                        ALL
+                        <span class="badge badge-pill badge-danger all-count" *ngIf="everyoneChatCount">
+                            {{chatHandler.everyoneChatCount}}
+                        </span>
+                    </mat-radio-button>
+
+                    <mat-radio-button (click)="chatHandler.triggerUserSelect()"
+                        [disabled]="!meetingHandler.chatMembers.length" [hidden]="!chatHandler.showUserlist">
+                    </mat-radio-button>
+
+                    <div class="btn-group" dropdown [dropup]="isDropup">
+                        <button id="button-custom-html" dropdownToggle type="button"
+                            class="btn dropdown-toggle text-capitalize" aria-controls="dropdown-custom-html"
+                            style="border: 1.4px solid #ccc; padding: 4px 12px;">
+                            {{ chatHandler.selectedChatUser }} <span class="caret"></span>
+                        </button>
+                        <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu"
+                            aria-labelledby="button-custom-html">
+                            <li role="menuitem">
+                                <a class="dropdown-item" href="javascript:" (click)="this.chatHandler.chatUser = 'everyone';
+                        this.chatHandler.loadChatHistory();">
+                                    Everyone
+                                    <span class="badge badge-pill badge-danger" *ngIf="everyoneChatCount">
+                                        {{everyoneChatCount}}
+                                    </span>
+                                </a>
+                            </li>
+                            <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
+                                <a class="dropdown-item" href="javascript:" (click)="chatHandler.chatUserselected=null; chatHandler.selectedChatUser=member.userName; this.chatHandler.chatUser = member.userUUID;
+                            this.chatHandler.loadChatHistory();">
+                                    {{member.userName}}
+                                    <span class="badge badge-pill badge-danger"
+                                        *ngIf="meetingHandler.participantObject[member.userUUID].chatCount">
+                                        {{meetingHandler.participantObject[member.userUUID].chatCount}}
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <span class="emoji-close" (click)="showChatControls=false; addSetTimeout()">
+                        <img src="assets/img/close_edit.png" style="margin-bottom: 0" />
+                    </span>
+                </mat-radio-group>
+            </div>
+        </div>
+        <div style="display: flex; padding: 0 10px;">
+            <span class="fa fa-smile-o input-group-prepend" [popover]="chatEmoji" placement="right"
+                [outsideClick]="true" #emojiPopover="bs-popover"></span>
+            <textarea [(ngModel)]="autoPopupChatMessage" class="form-control chat-typping" #chatWriting
+                placeholder="Type a message here" cols="1" rows="1" (focus)="clearTimeout()" (blur)="addSetTimeout()"
+                (keydown.enter)="chatHandler.sendChat($event, autoPopupChatMessage, true); autoPopupChatMessage=''; showChatControls=false;"></textarea>
+            <span class="input-group-append"
+                (click)="chatHandler.sendChat($event, autoPopupChatMessage, true); autoPopupChatMessage=''; showChatControls=false;">
+                <i class="fa fa-paper-plane-o"></i></span>
+        </div>
+
+        <ng-template #chatEmoji class="chat-emoji">
+            <span class="emoji-close" (click)="emojiPopover.hide()">
+                <img src="assets/img/close_edit.png" />
+            </span>
+            <emoji-mart class="emoji-mart" set="facebook" sheetSize="64" (emojiSelect)="addEmoji($event)"
+                showSingleCategory title="Pick your emoji..." [exclude]='emojiCategoryExclude' totalFrequentLines="2"
+                enableFrequentEmojiSort="true" emoji="wink">
+            </emoji-mart>
+        </ng-template>
+    </div>
+</div>

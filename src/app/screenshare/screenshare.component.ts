@@ -1,0 +1,95 @@
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { BehaviorSubject } from "rxjs";
+import { ContextService } from "../service/context.service";
+
+@Component({
+  selector: 'app-screenshare',
+  templateUrl: './screenshare.component.html',
+  styleUrls: ['./screenshare.component.scss']
+})
+export class ScreenshareComponent implements OnInit {
+  @ViewChild('mic') mic: ElementRef;
+  @ViewChild('micSlash') micSlash: ElementRef;
+
+  @ViewChild('video') video: ElementRef;
+  @ViewChild('videoSlash') videoSlash: ElementRef;
+
+  @ViewChild('screenShare') screenShareElement: ElementRef;
+
+  listenForView = new BehaviorSubject("");
+  screenShareMaxMin = new BehaviorSubject("");
+
+  names = [];
+  display = true;
+  isShowVideos = false;
+  screenSharedBy: any = {};
+
+  dialogHandler: any;
+  meetingHandler: any;
+  chatHandler: any;
+  whiteboardHandler: any;
+
+  constructor(public appContext: ContextService) { }
+
+  ngOnInit(): void {
+    this.appContext.participantsSpeaking.subscribe(data => {
+      $('#screen-share-videos').html('');
+      this.names = [];
+      data.map(userUUID => {
+        this.names.push(this.appContext.allUsersObj[userUUID].userName);
+        if (this.appContext.meetings.participants[userUUID] && this.appContext.meetings.participants[userUUID].video) {
+          let div = document.createElement('div');
+          let video = document.createElement('video');
+          video.autoplay = true;
+          video.muted = true;
+          video.srcObject = this.appContext.meetings.participants[userUUID].video.srcObject;
+          div.className = "video-container";
+          $(video).appendTo(div)
+          $('#screen-share-videos').append(div)
+          this.appContext.meetings.participants[userUUID].video
+        }
+      })
+    });
+  }
+
+  ngAfterViewInit() {
+    this.listenForView.next("viewready");
+  }
+
+  showConference(flag) {
+    this.display = flag;
+    this.screenShareMaxMin.next(flag)
+
+    if (flag == true) {
+      this.screenShareElement.nativeElement.play()
+    }
+  }
+
+  initializeSharingHandler(dialogHandler, meetingHandler, chatHandler, whiteboardHandler) {
+    this.dialogHandler = dialogHandler;
+    this.meetingHandler = meetingHandler;
+    this.chatHandler = chatHandler;
+    this.whiteboardHandler = whiteboardHandler;
+  }
+
+  trigger(type) {
+    if (type == 'mic' || type == 'mic-off') {
+      this.meetingHandler.toggleMute();
+      $(this.mic.nativeElement).toggleClass('d-none');
+      $(this.micSlash.nativeElement).toggleClass('d-none');
+    } else if (type == 'video' || type == 'video-off') {
+      this.meetingHandler.toggleVideo();
+      $(this.video['_elementRef'].nativeElement).toggleClass('d-none');
+      $(this.videoSlash['_elementRef'].nativeElement).toggleClass('d-none');
+    }
+  }
+
+  addStreamToElement(stream) {
+    this.screenShareElement.nativeElement.srcObject = stream;
+    $(".screenshare-dialog .ui-dialog-titlebar-maximize").click();
+  }
+
+  showVideos() {
+    this.isShowVideos = !this.isShowVideos;
+  }
+}

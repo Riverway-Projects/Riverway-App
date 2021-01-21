@@ -1,0 +1,42 @@
+import { Component } from '@angular/core';
+import { Output, EventEmitter } from '@angular/core';
+
+import { ApiService } from "./../service/api.service";
+import { ContextService } from '../service/context.service';
+import { RtcService } from "./../service/rtc.service";
+
+@Component({
+  selector: 'app-join-meeting',
+  templateUrl: './join-meeting.component.html',
+  styleUrls: ['./join-meeting.component.scss']
+})
+
+export class JoinMeetingComponent {
+  @Output() hide = new EventEmitter<any>();
+
+  username: string;
+  meetingData: any;
+
+  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService) {
+    this.meetingData = JSON.parse(JSON.stringify(this.appContext.meetingCheckData));
+  }
+
+  close() {
+    this.hide.next();
+  }
+
+  joinConference() {
+    if (this.username.trim().length == 0) {
+      this.username = "";
+      return;
+    }
+
+    this.api.createUser(this.username).subscribe(userData => {
+      this.appContext.currentUser = userData['userObject']['userObj'];
+      this.rtc.init(userData['userObject']['userObj']['token']);
+      this.rtc.waitUntilConnected().subscribe((data) => {
+        this.hide.next();
+      });
+    });
+  }
+}
