@@ -8,6 +8,7 @@ import { Observable, BehaviorSubject, Subject } from 'rxjs';
   templateUrl: './participant-card.component.html',
   styleUrls: ['./participant-card.component.scss'],
 })
+
 export class ParticipantCardComponent implements AfterViewInit {
   @ViewChild("participantVideo") participantVideo;
 
@@ -18,9 +19,12 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   constructor() { }
 
-  ngAfterViewInit() {
+  ngOnInit() {
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
     Object.assign(this.participant, this.participantFacade['participant']);
+  }
+
+  ngAfterViewInit() {
     this.participantFacade.onTrack().subscribe((remoteStream) => {
       console.log("Received stream in participant card UI", this.participantFacade.isSelf())
       if (this.participantFacade.isSelf() == true) {
@@ -35,7 +39,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     });
   }
 
-  rename() {}
+  rename() { }
 
-  toggleAV(type) {}
+  toggleAV(type) { }
 }
