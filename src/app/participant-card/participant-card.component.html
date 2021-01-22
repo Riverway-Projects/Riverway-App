@@ -1,4 +1,5 @@
-<div class="participant-card" *ngIf="participant" [style.background-color]='participant["state"]["videoActive"] ? "white" : "black"'>
+<div class="participant-card" *ngIf="participant"
+    [style.background-color]='participant["state"]["videoActive"] ? "white" : "black"'>
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
     <!-- 
@@ -18,14 +19,15 @@
     </ng-template> -->
 
     <div class="participant-control-options">
-        <span class="participant-name text-capitalize"  (click)="rename()">
-            {{participant.userName}} <i class="fa fa-circle" [ngClass]="{'online': participant.isOnline }"
-                style="padding: 0; margin-right: 5px; font-size: 10px;"></i>
+        <span class="participant-name text-capitalize" (click)="rename()">
+            {{participant.userName}}
+            <i class="fa fa-circle" [ngClass]="{'online': participant.isOnline }"></i>
             <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
         </span>
         <span class="video-cam" (click)="participantFacade.toggleAV('video');">
-            <span class="video-slash" [ngClass]="{'d-none': participant && participant['state']['videoActive']}">/</span>
-            <i class="fa fa-video-camera" style="padding: 4px; color: skyblue;"></i>
+            <span class="video-slash"
+                [ngClass]="{'d-none': participant && participant['state']['videoActive']}">/</span>
+            <i class="fa fa-video-camera"></i>
         </span>
         <!--     <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"
             [hidden]="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)"></span>
@@ -51,7 +53,8 @@
 
         <div class="participant-controls">
             <span (click)="participantFacade.toggleAV('audio')">
-                <span class="mic-slash" [ngClass]="{'d-none': participant && participant['state']['micActive']}">/</span>
+                <span class="mic-slash"
+                    [ngClass]="{'d-none': participant && participant['state']['micActive']}">/</span>
                 <img src="assets/img/microphone.png" />
             </span>
             <!--
@@ -95,7 +98,9 @@
     </p-dialog>
 </div> -->
 
-    <video #participantVideo muted autoplay class="participant-video" [hidden]="participant && !participant['state']['videoActive']"></video>
-   
-    <img class="default-user-img" src="assets/img/user.svg" [hidden]="participant && participant['state']['videoActive']" />
+    <video #participantVideo muted autoplay class="participant-video"
+        [hidden]="participant && !participant['state']['videoActive']"></video>
+
+    <img class="default-user-img" src="assets/img/user.svg"
+        [hidden]="participant && participant['state']['videoActive']" />
 </div>
