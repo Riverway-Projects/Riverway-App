@@ -92,8 +92,8 @@ export class Participant {
 
   takeAction() {
     console.log("Received state change ... checking videoActive or ..micActive to be changed");
-    this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive;
-    this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive;
+    // this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive;
+    // this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive;
   }
 
 
