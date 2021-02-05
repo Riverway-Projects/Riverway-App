@@ -135,6 +135,10 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj.stateChange.subscribe((data) => {
         console.log("Stage Change Triggered ..", data);
       })
+    } else {
+      this.apiService.createUser("newuser").subscribe(userData => {
+        location.reload();
+      });
     }
   }
 
@@ -190,6 +194,10 @@ export class MeetingtestComponent implements OnInit {
           participant.subscribers.map(sub => sub.unsubscribe())
         }));
  
+      });
+    } else {
+      this.apiService.createUser("newuser").subscribe(userData => {
+        location.reload();
       });
     }
   }

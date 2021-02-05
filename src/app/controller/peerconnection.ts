@@ -1,6 +1,7 @@
 import { Injector } from '@angular/core';
 import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
+import { ErrorService } from "../service/error.service";
 import { RtcService } from '../service/rtc.service';
 import { Observable, Subject } from 'rxjs';
 
@@ -8,6 +9,7 @@ export class PeerConnection {
   private connection: RTCPeerConnection
   apiService: ApiService;
   appContext: ContextService;
+  error: ErrorService;
   rtc: RtcService;
   connectObservable: any = null;
   disconnectObservable: any = null;
@@ -29,6 +31,7 @@ export class PeerConnection {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
+    this.error = inject.get(ErrorService);
     this.connection = new RTCPeerConnection(this.appContext.servers);
     this.createObservers();
 
@@ -36,14 +39,14 @@ export class PeerConnection {
   }
 
   createObservers() {
-      this.trackObservable = new Subject();
-      this.connectObservable = new Subject();
-      this.disconnectObservable = new Subject();
-      this.retryObservable = new Subject();
+    this.trackObservable = new Subject();
+    this.connectObservable = new Subject();
+    this.disconnectObservable = new Subject();
+    this.retryObservable = new Subject();
   }
 
   async connect(makeSuperior) {
-console.log("++++ connect peer conecct", makeSuperior, this.connection, this.userUUID)
+    console.log("++++ connect peer conecct", makeSuperior, this.connection, this.userUUID)
     // this.connection.onnegotiationneeded = async (event) => {
     //   this.offer = await this.connection.createOffer();
     //   console.log("++ Offer created")
@@ -97,11 +100,16 @@ console.log("++++ connect peer conecct", makeSuperior, this.connection, this.use
     };
 
     if (makeSuperior) {
-      const offer = await this.connection.createOffer();
-      if (this.connection.signalingState != "stable") return;
-      await this.connection.setLocalDescription(offer);
-      console.log("+++ SENDSDP offer")
-      this.rtc.sendMeetingSDP(this.userUUID, offer);
+      try {
+        const offer = await this.connection.createOffer();
+        if (this.connection.signalingState != "stable") return;
+        await this.connection.setLocalDescription(offer);
+        console.log("+++ SENDSDP offer")
+        this.rtc.sendMeetingSDP(this.userUUID, offer);
+      } catch (e) {
+        this.error.showErrorMessage(e.message);
+        console.log("++Error ", this.connection, e.message)
+      }
     }
 
     this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
@@ -133,7 +141,7 @@ console.log("++++ connect peer conecct", makeSuperior, this.connection, this.use
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
       this.disconnectObservable.next(data);
-    })) 
+    }))
   }
 
   async createOffer() {
@@ -156,7 +164,12 @@ console.log("++++ connect peer conecct", makeSuperior, this.connection, this.use
     if (description.type == "offer") {
       return new Promise(async (resolve, reject) => {
         this.answer = await this.connection.createAnswer();
-        await this.connection.setLocalDescription(this.answer);
+        try {
+          await this.connection.setLocalDescription(this.answer);
+        } catch (e) {
+          this.error.showErrorMessage(e.message);
+          console.log("++Error ", this.connection, e.message)
+        }
         if (this.answer) {
           console.log("+++ answer created", this.answer)
           resolve(this.answer)
@@ -189,9 +202,10 @@ console.log("++++ connect peer conecct", makeSuperior, this.connection, this.use
     var desc = new RTCSessionDescription(description);
     try {
       if (this.connection.signalingState != "stable")
-      console.log("+++ remote desc set", this.connection, this.userUUID)
-        await this.connection.setRemoteDescription(desc);
+        console.log("+++ remote desc set", this.connection, this.userUUID)
+      await this.connection.setRemoteDescription(desc);
     } catch (e) {
+      this.error.showErrorMessage(e.message);
       console.log("++Error ", this.connection, e.message)
     }
   }
@@ -202,6 +216,7 @@ console.log("++++ connect peer conecct", makeSuperior, this.connection, this.use
       try {
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
       } catch (e) {
+        this.error.showErrorMessage(e.message);
         console.log("++Error ", e.message)
       }
     }
