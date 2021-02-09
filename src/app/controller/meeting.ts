@@ -83,6 +83,7 @@ export class Meeting {
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = {};
+    this.meeting.gotPeers = {};
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -133,7 +134,7 @@ export class Meeting {
         this.meeting.participants[selfUser['userUUID']] = this.selfUser;
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
-          await this.createPeerObjects(selfUser, meetingData, []);
+          // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log('verifying token complete .. now joining..', cb);
@@ -186,7 +187,7 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
         if (joinedData.status == 'success') {
-          await this.createPeerObjects(selfUser, meetingData, joinedData.users);
+          // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(meetingToken, async cb => {
             console.log("verifying token complete .. now joining..", cb)
@@ -338,14 +339,21 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
+
+      if(this.meeting.gotPeers[meetingData.joinee] && this.meeting.gotPeers[meetingData.joinee].gotPeer) {
+        this.meeting.gotPeers[meetingData.joinee].gotPeer = false
+        return;
+      }
+
       console.log("Added meeting peer listener.....", meetingData);
+
       if (this.meeting.participants[meetingData.joinee]) {
         console.log("+++ participant obj exists", this.meeting.participants[meetingData.joinee])
         this.meeting.participants[meetingData.joinee].reset()
         this.meeting.participants[meetingData.joinee].connect(meetingData, meetingData.meetingUUID)
-        this.stateChange.next(this.getJSON());
-        this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
+        this.meeting.gotPeers[meetingData.joinee].gotPeer = false
       } else {
+        this.meeting.gotPeers[meetingData.joinee] = { gotPeer : true}
         await this.addParticipant(Object.assign({}, meetingData), this.localStream);
         console.log("particcipants ==", this.meeting.participants);
       }

@@ -86,28 +86,31 @@ export class SidebarComponent implements OnInit {
       event.stopPropagation();
     }
 
-    const dialogConfig = new MatDialogConfig();
+    document.getElementById('schedule-meet').click();
+    this.appContext.sidebarActive = false;
 
-    dialogConfig.height = "450px";
-    dialogConfig.width = "450px";
-    dialogConfig.autoFocus = false;
+    // const dialogConfig = new MatDialogConfig();
 
-    dialogConfig.data = {
-      ref: this.dialogRef,
-      openShare: invite ? true : false,
-      link: link,
-      meetingName: topic || '',
-      meetingHost: creator || '',
-      meetingUUID: meetingUUID || null
-    }
+    // dialogConfig.height = "450px";
+    // dialogConfig.width = "450px";
+    // dialogConfig.autoFocus = false;
 
-    this.dialogRef = this.dialog.open(ScheduleConferenceComponent, dialogConfig);
-    this.dialogRef.afterClosed().subscribe((data) => {
-    });
+    // dialogConfig.data = {
+    //   ref: this.dialogRef,
+    //   openShare: invite ? true : false,
+    //   link: link,
+    //   meetingName: topic || '',
+    //   meetingHost: creator || '',
+    //   meetingUUID: meetingUUID || null
+    // }
 
-    this.dialogRef.afterOpened().subscribe(() => {
+    // this.dialogRef = this.dialog.open(ScheduleConferenceComponent, dialogConfig);
+    // this.dialogRef.afterClosed().subscribe((data) => {
+    // });
 
-    });
+    // this.dialogRef.afterOpened().subscribe(() => {
+
+    // });
   }
 
   createMeeting(event?) {
@@ -116,7 +119,9 @@ export class SidebarComponent implements OnInit {
       event.stopPropagation();
     }
 
-    this.appContext.createMeetingDialogTrigger.next('create');
+    document.getElementById('startMeeting').click();
+    this.appContext.sidebarActive = false;
+    // this.appContext.createMeetingDialogTrigger.next('create');
   }
 
   handleButtonClick(type) {

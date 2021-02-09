@@ -23,7 +23,9 @@ export class ScreenshareComponent implements OnInit {
 
 
   @ViewChild("user1") user1VideoEl;
+  @ViewChild("testdiv") testDiv;
 
+  showtestdiv = false;
   videos: any;
   localVideoUI: any;
   videoElements = {};
@@ -57,6 +59,11 @@ export class ScreenshareComponent implements OnInit {
     document.body.appendChild(this.videos);
 
     this.route.queryParams.subscribe(params => {
+      if(params.div) {
+        this.showtestdiv = true;
+        console.log(this.showtestdiv);
+        return;
+      }
       if (params.media) {
         console.log("calling media test..")
         this.mediaTest();

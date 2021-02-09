@@ -134,9 +134,10 @@ export class RtcService {
 
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
-      this.socket.on("addMeetingPeer", (data) => {
+      this.socket.on("addMeetingPeer", (data, cb) => {
         console.log("Meeting peer received");
         observer.next(data);
+        cb()
       });
     });
   };
@@ -144,6 +145,12 @@ export class RtcService {
   verifyMeetingToken = (meetingToken, cb) => {
     this.socket.emit("verifyMeetingToken", {
       meetingToken
+    }, cb);
+  };
+
+  retryConnection = (userUUID, cb) => {
+    this.socket.emit("retryConnection", {
+      userUUID
     }, cb);
   };
 
