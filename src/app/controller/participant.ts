@@ -40,7 +40,7 @@ export class Participant {
   }
 
   connect(addPeerData, meetingUUID) {
-    this.peermanager.connect(addPeerData, meetingUUID);
+    return this.peermanager.connect(addPeerData, meetingUUID);
   }
 
   startConnection(addPeerData, meetingUUID) {
