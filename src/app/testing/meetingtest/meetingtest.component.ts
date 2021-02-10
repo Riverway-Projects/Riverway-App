@@ -35,6 +35,8 @@ export class MeetingtestComponent implements OnInit {
   showJoin = false;
   selfUserUUID = ''
   meetingObj: any;
+  isJoining = false;
+  otumNum: any;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -54,9 +56,10 @@ export class MeetingtestComponent implements OnInit {
 
     this.route.queryParams.subscribe(params => {
       if (params.otum) {
-        this.joinMeeting(params.otum);
+        this.isJoining = true;
+        this.otumNum = params.otum;
       } else {
-        this.startMeeting();
+        this.isJoining = false;
       }
     });
 
@@ -143,7 +146,8 @@ export class MeetingtestComponent implements OnInit {
     }
   }
 
-  async joinMeeting(otum) {
+  async joinMeeting() {
+    let otum = this.otumNum
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
     let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');

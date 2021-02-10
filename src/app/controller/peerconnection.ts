@@ -48,6 +48,67 @@ export class PeerConnection {
   }
 
   async connect(makeSuperior) {
+
+    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+      var ice_candidate = data.ice_candidate;
+      console.log("+++++++++++ CIDE", ice_candidate)
+      if (ice_candidate.candidate) {
+        this.addIceCandidate(ice_candidate)
+      }
+    }))
+
+    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
+      try {
+        var remote_description = data.session_description;
+        console.log("+++ got sdp ", this.connection, this.userUUID, data)
+        // if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
+        //   if (!makeSuperior) return;
+        //   await Promise.all([
+        //     this.connection.setLocalDescription({ type: "rollback" }),
+        //     this.setRemoteDescription(remote_description)
+        //   ]);
+        // } else {
+        //   this.setRemoteDescription(remote_description);
+        // }
+
+        // if (remote_description.type == "offer") {
+        //   await this.createAnswer(remote_descripti on);
+        //   this.rtc.sendMeetingSDP(this.userUUID, this.answer);
+        // }
+
+        const offerCollision = remote_description.type == "offer" &&
+          (this.makingOffer || this.connection.signalingState != "stable");
+
+        this.ignoreOffer = !makeSuperior && offerCollision;
+        console.log("++++ connect peer conecct offerCollision", offerCollision, makeSuperior)
+
+        console.log("+++ IGNORE", this.ignoreOffer, offerCollision)
+        if (this.ignoreOffer) {
+          return;
+        }
+        if (offerCollision) {
+          await Promise.all([
+            this.connection.setLocalDescription({ type: "rollback" }),
+            this.connection.setRemoteDescription(remote_description)
+          ]);
+        } else {
+          await this.connection.setRemoteDescription(remote_description);
+        }
+        if (remote_description.type == "offer") {
+          await this.connection.setLocalDescription(await this.connection.createAnswer());
+          this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+        }
+        
+      }catch (e) {
+        console.log(e);
+      }
+
+    }))
+
+    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.disconnectObservable.next(data);
+    }))
+    
     console.log("++++ connect peer conecct", makeSuperior, this.connection, this.userUUID)
     this.connection.onnegotiationneeded = async (event) => {
       try {
@@ -125,60 +186,6 @@ export class PeerConnection {
     //   }
     // }
 
-    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
-      var ice_candidate = data.ice_candidate;
-      console.log("+++++++++++ CIDE", ice_candidate)
-      if (ice_candidate.candidate) {
-        this.addIceCandidate(ice_candidate)
-      }
-    }))
-
-    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
-      var remote_description = data.session_description;
-      console.log("+++ got sdp ", this.connection, this.userUUID, data)
-      // if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
-      //   if (!makeSuperior) return;
-      //   await Promise.all([
-      //     this.connection.setLocalDescription({ type: "rollback" }),
-      //     this.setRemoteDescription(remote_description)
-      //   ]);
-      // } else {
-      //   this.setRemoteDescription(remote_description);
-      // }
-
-      // if (remote_description.type == "offer") {
-      //   await this.createAnswer(remote_descripti on);
-      //   this.rtc.sendMeetingSDP(this.userUUID, this.answer);
-      // }
-
-      const offerCollision = remote_description.type == "offer" &&
-                                 (this.makingOffer || this.connection.signalingState != "stable");
-
-      this.ignoreOffer = !makeSuperior && offerCollision;
-      console.log("++++ connect peer conecct offerCollision", offerCollision, makeSuperior)
-
-      console.log("+++ IGNORE", this.ignoreOffer, offerCollision)
-      if (this.ignoreOffer) {
-        return;
-      }
-      if (offerCollision) {
-        await Promise.all([
-          this.connection.setLocalDescription({ type: "rollback" }),
-          this.connection.setRemoteDescription(remote_description)
-        ]);
-      } else {
-        await this.connection.setRemoteDescription(remote_description);
-      }
-      if (remote_description.type == "offer") {
-        await this.connection.setLocalDescription(await this.connection.createAnswer());
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-      }
-
-    }))
-
-    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
-      this.disconnectObservable.next(data);
-    }))
   }
 
   async createOffer() {
@@ -267,7 +274,7 @@ export class PeerConnection {
 
   reset() {
     if (this.connection) {
-      // this.connection.close();
+      this.connection.close();
       this.connection.ontrack = null;
       this.connection.oniceconnectionstatechange = null;
       this.connection.onsignalingstatechange = null;

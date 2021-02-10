@@ -17,6 +17,11 @@
     <button (click)="toggleAV('video')" class="video-control">toggle video</button>
     <br>
     <button (click)="toggleAV('audio')" class="audio-control">toggle audio</button>
+
+<div style="display: flex;">
+  <button (click)="startMeeting()" *ngIf="!isJoining" style="margin-right: 10px;" class="audio-control">Start</button>
+  <button (click)="joinMeeting()" *ngIf="isJoining" class="audio-control">Join</button>
+</div>
   
   <div id="videos">
     <div class="video-el" id="user-{{selfUserUUID}}">
