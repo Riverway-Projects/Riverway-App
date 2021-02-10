@@ -30,7 +30,7 @@ export class PeerConnection {
   ignoreOffer = false;
   makeSuperior = null;
 
-  constructor(userUUID, private inject: Injector, addPeerData) {
+  constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);

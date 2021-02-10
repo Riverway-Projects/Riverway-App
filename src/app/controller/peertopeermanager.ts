@@ -20,7 +20,7 @@ export class PeertoPeerManager extends Peermanager {
   connect(addPeerData, meetingUUID?) { 
     console.log("+++ peers manager", this.peers, addPeerData)
     if(!this.peers[addPeerData.joinee]) {
-      this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject, addPeerData);
+      this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
       this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
     } else {
       this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior)
