@@ -134,7 +134,7 @@ export class Meeting {
         this.meeting.participants[selfUser['userUUID']] = this.selfUser;
         this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
           this.meeting.token = tdata['meetingToken'];
-          await this.createPeerObjects(selfUser, meetingData, []);
+          // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
             console.log('verifying token complete .. now joining..', cb);
@@ -187,7 +187,7 @@ export class Meeting {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
         if (joinedData.status == 'success') {
-          await this.createPeerObjects(selfUser, meetingData, joinedData.users);
+          // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
           this.rtc.verifyMeetingToken(meetingToken, async cb => {
             console.log("verifying token complete .. now joining..", cb)
