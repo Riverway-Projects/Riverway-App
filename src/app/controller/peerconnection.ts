@@ -267,7 +267,7 @@ export class PeerConnection {
 
   reset() {
     if (this.connection) {
-      this.connection.close();
+      // this.connection.close();
       this.connection.ontrack = null;
       this.connection.oniceconnectionstatechange = null;
       this.connection.onsignalingstatechange = null;
