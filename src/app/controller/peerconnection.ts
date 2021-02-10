@@ -135,7 +135,7 @@ export class PeerConnection {
 
     this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
       var remote_description = data.session_description;
-      // console.log("+++ got sdp ", this.connection, this.userUUID, data)
+      console.log("+++ got sdp ", this.connection, this.userUUID, data)
       // if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
       //   if (!makeSuperior) return;
       //   await Promise.all([
