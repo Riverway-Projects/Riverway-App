@@ -31,7 +31,7 @@
       <mat-card class="card">
 
         <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
-          <mat-card-title>Create a User.</mat-card-title>
+          <mat-card-title>Your Name.</mat-card-title>
           <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
         </mat-card-header>
 
@@ -64,9 +64,9 @@
             <div class="room-form row px-3">
               <div class="username col-12">
                 <mat-form-field class="username w-100">
-                  <mat-label>User Name</mat-label>
-                  <input matInput placeholder="Enter Username" autofocus [(ngModel)]="appContext.newEvent.username"
-                    name="appContext.newEvent.username" maxlength="22" required>
+                  <!-- <mat-label>User Name</mat-label> -->
+                  <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
+                    name="appContext.newEvent.username" maxlength="22" /><!-- required -->
                 </mat-form-field>
               </div>
               <!-- <div class="roomname col-12">
@@ -168,7 +168,7 @@
         <mat-card-actions *ngIf="createLoginFlow === 0">
           <div class="actions pl-2 d-flex">
             <div class="save d-flex">
-              <button (click)="create();" class="text-white ml-3 mr-1 custom-button primary">Create User
+              <button (click)="create();" class="text-white ml-3 mr-1 custom-button primary">Let's Go
                 <!-- Group --></button>
               <!-- <button (click)="createLoginFlow = 4;"
               class="text-white custom-button-tiny font-weight-bold primary">Join</button> -->

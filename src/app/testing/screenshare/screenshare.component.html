@@ -1,4 +1,4 @@
-<div>
+<div >
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
@@ -13,7 +13,7 @@
 
   <br>
     <button (click)="connect()" class="video-control">screen share</button>
-    
+
   <div id="videos">
     <div class="video-el" id="user-{{selfUserUUID}}">
       <video width="200" #user1 muted playsinline autoplay></video>
@@ -24,3 +24,8 @@
 
   <span style="background: white; color: black;">{{otum}}</span>
   </div>
+
+  <div #testdiv class="d-flex flex-wrap bg-light" style="width:400px;position:absolute;top:0px">
+   <div class="p-2 border">Flex item 1</div>
+   <div class="p-2 border">Flex item 2</div>
+ </div>

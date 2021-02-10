@@ -76,8 +76,8 @@ this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscr
   }
 
   setAV(audioKind: Boolean,videoKind: Boolean) {
-    this.participant.state.audioKind = audioKind;
-    this.participant.state.videoKind = videoKind;
+    this.participant.state.micActive = audioKind;
+    this.participant.state.videoActive = videoKind;
     this.dispatchOutgoing();
   }
 

@@ -177,7 +177,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.muteAudio = event.audioKind;
+    meetingDialogReferenceInstance.audioKind = event.audioKind;
     meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
@@ -350,7 +350,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    this.showScheduleMeeting = true;
+    if (this.appContext.meetingCheckData['user']['userUUID']) {
+      this.showScheduleMeeting = true;
+    } else {
+      this.showCreateUser = true;
+    }
   }
 
   openListofMeetings() {

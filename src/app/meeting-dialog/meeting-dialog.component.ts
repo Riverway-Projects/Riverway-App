@@ -37,13 +37,14 @@ export class MeetingDialogComponent implements OnInit {
 
   moment = moment;
   Number = Number;
+  Object = Object;
 
   localMedia: any;
   meetingFacade: any;
   meetingUUID: string;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
-  // showRequests: Boolean = false;
+  showHostApproval: Boolean = false;
 
   chatComponentFactory: any;
   chatComponentReference: any;
@@ -55,7 +56,6 @@ export class MeetingDialogComponent implements OnInit {
 
   showInvite: Boolean = false;
   participantCards = [];
-  // isFullScreen: Boolean = false;
   showRenameMeetingTitle: Boolean = false;
 
   videoKind;
@@ -216,10 +216,13 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-    //  this.display = false;
+     this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
   }
 
+  showRequest() {
+    this.showHostApproval = true;
+  }
 
   goFullscreen() {
     // code here

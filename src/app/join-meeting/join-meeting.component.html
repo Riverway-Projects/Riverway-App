@@ -38,9 +38,9 @@
                 <div class="username">
                   <form>
                     <mat-form-field class="username w-100">
-                      <mat-label>Username</mat-label>
-                      <input autofocus matInput placeholder="Enter Username" (keyup.enter)="joinConference()"
-                        [(ngModel)]="username" name="username" maxlength="22" required>
+                      <!-- <mat-label>Username</mat-label> -->
+                      <input autofocus matInput placeholder="Enter Name" (keyup.enter)="joinConference()"
+                        [(ngModel)]="username" name="username" maxlength="22" /><!-- required -->
                     </mat-form-field>
                   </form>
                 </div>
@@ -51,7 +51,7 @@
               <div class="actions pl-2 d-flex">
                 <div class="save">
                   <button (click)="joinConference();" class="text-white custom-button primary"
-                    color="accent">Join</button>
+                    color="accent">Let's Go</button>
                 </div>
               </div>
             </mat-card-actions>
