@@ -43,6 +43,10 @@ export class Participant {
     this.peermanager.connect(addPeerData, meetingUUID);
   }
 
+  startConnection(addPeerData, meetingUUID) {
+    this.peermanager.startConnection(addPeerData, meetingUUID);
+  }
+
   addAnswer(addPeerData) {
     this.peermanager.addAnswer(addPeerData);
   }
