@@ -340,20 +340,13 @@ export class Meeting {
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async (meetingData) => {
 
-      if(this.meeting.gotPeers[meetingData.joinee] && this.meeting.gotPeers[meetingData.joinee].gotPeer) {
-        this.meeting.gotPeers[meetingData.joinee].gotPeer = false
-        return;
-      }
-
       console.log("Added meeting peer listener.....", meetingData);
 
       if (this.meeting.participants[meetingData.joinee]) {
         console.log("+++ participant obj exists", this.meeting.participants[meetingData.joinee])
         this.meeting.participants[meetingData.joinee].reset()
         this.meeting.participants[meetingData.joinee].connect(meetingData, meetingData.meetingUUID)
-        this.meeting.gotPeers[meetingData.joinee].gotPeer = false
       } else {
-        this.meeting.gotPeers[meetingData.joinee] = { gotPeer : true}
         await this.addParticipant(Object.assign({}, meetingData), this.localStream);
         console.log("particcipants ==", this.meeting.participants);
       }
