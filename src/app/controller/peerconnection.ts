@@ -28,26 +28,21 @@ export class PeerConnection {
   subscribers = []
   makingOffer = false
   ignoreOffer = false;
+  makeSuperior = null;
 
-  constructor(userUUID, private inject: Injector) {
+  constructor(userUUID, private inject: Injector, addPeerData) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
     this.error = inject.get(ErrorService);
-    this.connection = new RTCPeerConnection(this.appContext.servers);
-    this.createObservers();
-
     this.userUUID = userUUID;
   }
 
-  createObservers() {
-    this.trackObservable = new Subject();
-    this.connectObservable = new Subject();
-    this.disconnectObservable = new Subject();
-    this.retryObservable = new Subject();
-  }
-
-  async connect(makeSuperior) {
+  createConnection(makeSuperior) {
+    this.makeSuperior = makeSuperior
+    console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+    this.connection = new RTCPeerConnection(this.appContext.servers);
+    this.createObservers();
 
     this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
       var ice_candidate = data.ice_candidate;
@@ -79,8 +74,8 @@ export class PeerConnection {
         const offerCollision = remote_description.type == "offer" &&
           (this.makingOffer || this.connection.signalingState != "stable");
 
-        this.ignoreOffer = !makeSuperior && offerCollision;
-        console.log("++++ connect peer conecct offerCollision", offerCollision, makeSuperior)
+        this.ignoreOffer = !this.makeSuperior && offerCollision;
+        console.log("++++ connect peer conecct offerCollision", offerCollision, this.makeSuperior)
 
         console.log("+++ IGNORE", this.ignoreOffer, offerCollision)
         if (this.ignoreOffer) {
@@ -108,8 +103,20 @@ export class PeerConnection {
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
       this.disconnectObservable.next(data);
     }))
-    
-    console.log("++++ connect peer conecct", makeSuperior, this.connection, this.userUUID)
+  }
+
+  createObservers() {
+    this.trackObservable = new Subject();
+    this.connectObservable = new Subject();
+    this.disconnectObservable = new Subject();
+    this.retryObservable = new Subject();
+  }
+
+  async startConnection() { 
+
+    console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+
+    this.addTracks(this.appContext.localStream)
     this.connection.onnegotiationneeded = async (event) => {
       try {
         this.makingOffer = true;
@@ -172,20 +179,6 @@ export class PeerConnection {
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
     };
-
-    // if (makeSuperior) {
-    //   try {
-    //     const offer = await this.connection.createOffer();
-    //     if (this.connection.signalingState != "stable") return;
-    //     await this.connection.setLocalDescription(offer);
-    //     console.log("+++ SENDSDP offer")
-    //     this.rtc.sendMeetingSDP(this.userUUID, offer);
-    //   } catch (e) {
-    //     this.error.showErrorMessage(e.message);
-    //     console.log("++Error ", this.connection, e.message)
-    //   }
-    // }
-
   }
 
   async createOffer() {
