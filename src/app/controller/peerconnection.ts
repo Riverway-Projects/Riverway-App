@@ -72,7 +72,8 @@ export class PeerConnection {
     }
 
     this.connection.oniceconnectionstatechange = (event) => {
-      // document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
+      if(document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
+        document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
       // console.log("$$$$$$$$$ oniceconnectionstatechange", this.connection.iceConnectionState)
@@ -82,7 +83,8 @@ export class PeerConnection {
     }
 
     this.connection.onconnectionstatechange = (event) => {
-      // document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
+      if(document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
+        document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
       switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
