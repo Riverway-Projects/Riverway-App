@@ -101,8 +101,8 @@ export class Meeting {
         if (this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
           this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
 
-          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState != 'connected' ||
-            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState != 'connected') {
+          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'failed' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'failed') {
             
             if (this.meeting.participants[userUUID].retryInitiated) {
               this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
@@ -118,9 +118,9 @@ export class Meeting {
               this.meeting.participants[userUUID].retryInitiated = true;
               this.meeting.participants[userUUID].retryInitiatedAt = Date.now();
               this.meeting.participants[userUUID].retryCount++;
-              // this.meeting.participants[userUUID].retry(d => {
-              //   console.log("++++ connection retry sucess")
-              // })
+              this.meeting.participants[userUUID].retry(d => {
+                console.log("++++ connection retry sucess")
+              })
             }
           }
 
@@ -137,9 +137,9 @@ export class Meeting {
             this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
             this.meeting.participants[userUUID].retryInitiated = true;
             this.meeting.participants[userUUID].retryCount++;
-            // this.meeting.participants[userUUID].retry(d => {
-            //   console.log("++++ connection retry sucess")
-            // })
+            this.meeting.participants[userUUID].retry(d => {
+              console.log("++++ connection retry sucess")
+            })
           }
         }
       })
