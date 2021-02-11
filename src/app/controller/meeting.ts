@@ -118,9 +118,9 @@ export class Meeting {
               this.meeting.participants[userUUID].retryInitiated = true;
               this.meeting.participants[userUUID].retryInitiatedAt = Date.now();
               this.meeting.participants[userUUID].retryCount++;
-              this.meeting.participants[userUUID].retry(d => {
-                console.log("++++ connection retry sucess")
-              })
+              // this.meeting.participants[userUUID].retry(d => {
+              //   console.log("++++ connection retry sucess")
+              // })
             }
           }
 
@@ -137,9 +137,9 @@ export class Meeting {
             this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
             this.meeting.participants[userUUID].retryInitiated = true;
             this.meeting.participants[userUUID].retryCount++;
-            this.meeting.participants[userUUID].retry(d => {
-              console.log("++++ connection retry sucess")
-            })
+            // this.meeting.participants[userUUID].retry(d => {
+            //   console.log("++++ connection retry sucess")
+            // })
           }
         }
       })
