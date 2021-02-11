@@ -143,6 +143,9 @@ export class PeerConnection {
 
   async startConnection() {
 
+    if (!this.connection)
+      return;
+    
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
     this.addTracks(this.appContext.localStream)
