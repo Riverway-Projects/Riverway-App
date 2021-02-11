@@ -29,6 +29,7 @@ export class PeerConnection {
   makingOffer = false
   ignoreOffer = false;
   makeSuperior = null;
+  pendingICECandidates = [];
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -47,9 +48,12 @@ export class PeerConnection {
 
       this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
         var ice_candidate = data.ice_candidate;
-        console.log("+++++++++++ CIDE", ice_candidate)
         if (ice_candidate.candidate) {
-          this.addIceCandidate(ice_candidate)
+          if (this.connection.remoteDescription && this.connection.remoteDescription.type) {
+            this.addIceCandidate(ice_candidate)
+          } else {
+            this.pendingICECandidates.push(ice_candidate)
+          }
         }
       }))
 
@@ -72,10 +76,9 @@ export class PeerConnection {
           //   this.rtc.sendMeetingSDP(this.userUUID, this.answer);
           // }
 
-          const offerCollision = remote_description.type == "offer" &&
-            (this.makingOffer || this.connection.signalingState != "stable");
-
+          const offerCollision = remote_description.type == "offer" && (this.makingOffer || this.connection.signalingState != "stable");
           this.ignoreOffer = !this.makeSuperior && offerCollision;
+
           console.log("++++ connect peer conecct offerCollision", offerCollision, this.makeSuperior)
 
           console.log("+++ IGNORE", this.ignoreOffer, offerCollision)
@@ -87,8 +90,19 @@ export class PeerConnection {
               this.connection.setLocalDescription({ type: "rollback" }),
               this.connection.setRemoteDescription(remote_description)
             ]);
+
+            this.pendingICECandidates.forEach(candidate => {
+              this.addIceCandidate(candidate)
+            })
+            this.pendingICECandidates = []
           } else {
             await this.connection.setRemoteDescription(remote_description);
+
+            this.pendingICECandidates.forEach(candidate => {
+              console.log("+++ PROCESSING PENDING ICE")
+              this.addIceCandidate(candidate)
+            })
+            this.pendingICECandidates = []
           }
           if (remote_description.type == "offer") {
             await this.connection.setLocalDescription(await this.connection.createAnswer());
@@ -225,19 +239,23 @@ export class PeerConnection {
   }
 
   addTracks(stream) {
-    if (stream) {
-      stream
-        .getTracks()
-        .forEach((track) => {
-          let sender = this.connection.addTrack(track, stream)
-          console.log("+++ added tracks ", this.connection, this.userUUID)
-          if (track.kind == 'audio') {
-            this.audioSender = sender;
-          } else if (track.kind == 'video') {
-            this.videoSender = sender;
+    try {
+      if (stream) {
+        stream
+          .getTracks()
+          .forEach((track) => {
+            let sender = this.connection.addTrack(track, stream)
+            console.log("+++ added tracks ", this.connection, this.userUUID)
+            if (track.kind == 'audio') {
+              this.audioSender = sender;
+            } else if (track.kind == 'video') {
+              this.videoSender = sender;
+            }
           }
-        }
-        );
+          );
+      }
+    } catch (e) {
+      console.log("++ ERROR: ",e , e.message)
     }
   }
 
@@ -255,12 +273,12 @@ export class PeerConnection {
 
   async addIceCandidate(ice_candidate) {
     if (ice_candidate.candidate) {
-
       try {
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
       } catch (e) {
         // this.error.showErrorMessage(e.message);
-        console.log("++Error ", e)
+        if (!this.ignoreOffer)
+            console.log("++Error ", e)
       }
     }
   }
