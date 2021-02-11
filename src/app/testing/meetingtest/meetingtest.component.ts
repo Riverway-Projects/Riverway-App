@@ -58,10 +58,10 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        // this.joinMeeting()
+        this.joinMeeting()
       } else {
         this.isJoining = false;
-        // this.startMeeting()
+        this.startMeeting()
       }
     });
 
@@ -201,7 +201,7 @@ export class MeetingtestComponent implements OnInit {
           //   delete this.videoElements[participant.userUUID]
           participant.subscribers.map(sub => sub.unsubscribe())
         }));
- 
+  
       });
     } else {
       this.apiService.createUser("newuser").subscribe(userData => {

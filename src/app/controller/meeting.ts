@@ -68,6 +68,7 @@ export class Meeting {
   otum: any;
   otumObs = new Subject();
   stateChange = new Subject();
+  receivedPeerRq = {}
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -84,6 +85,50 @@ export class Meeting {
     this.meeting = new MeetingState();
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
+
+    this.subscribers.push(this.rtc.verifyMeetingTokenListener().subscribe((data) => {
+      this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+        console.log("sending verify token")
+        this.verifyMeetingToken(tdata['meetingToken'], null, true)
+      });
+    }))
+
+    this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
+      console.log("Active users: ", data.activeUsers)
+      data.activeUsers.map(userUUID => {
+        if (this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
+          this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
+          
+          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState != 'connected' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState != 'connected') {
+
+            if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
+              console.log("+++ retry to ", userUUID)
+              this.meeting.participants[userUUID].retryInitiated = true;
+              this.meeting.participants[userUUID].retryCount++;
+              this.meeting.participants[userUUID].retry(d => {
+                console.log("++++ connection retry sucess")
+              })
+            }
+          }
+
+          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
+            this.meeting.participants[userUUID].retryInitiated = false;
+            this.meeting.participants[userUUID].retryCount = 0;
+          }
+        } else {
+          if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
+            console.log("+++ retry to ", userUUID)
+            this.meeting.participants[userUUID].retryInitiated = true;
+            this.meeting.participants[userUUID].retryCount++;
+            this.meeting.participants[userUUID].retry(d => {
+              console.log("++++ connection retry sucess")
+            })
+          }
+        }
+      })
+    }))
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -97,12 +142,7 @@ export class Meeting {
           this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
-          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log("verifying token complete .. now joining..", cb)
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            resolve(data);
-          });
+          this.rtc.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
@@ -136,12 +176,7 @@ export class Meeting {
           this.meeting.token = tdata['meetingToken'];
           // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
-          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log('verifying token complete .. now joining..', cb);
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            resolve(this.meeting);
-          });
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
         });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -149,6 +184,16 @@ export class Meeting {
       }
       //    });
     })
+  }
+
+  verifyMeetingToken(token, resolve?, reVerify = false) {
+    this.rtc.verifyMeetingToken(token, reVerify, async cb => {
+      console.log('verifying token complete .. now joining..', cb);
+      this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+      this.stateChange.next(this.getJSON());
+      if(resolve)
+        resolve(this.meeting);
+    });
   }
 
   async initMeeting() {
@@ -189,13 +234,7 @@ export class Meeting {
         if (joinedData.status == 'success') {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
-          this.rtc.verifyMeetingToken(meetingToken, async cb => {
-            console.log("verifying token complete .. now joining..", cb)
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            res(this.meeting.participants)
-            console.log("joined meeting", selfUser, meetingData);
-          });
+          this.verifyMeetingToken(meetingToken, res);
         } else {
           rej("Couldn't join meeting.")
         }
@@ -338,8 +377,16 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb}) => {
-
       console.log("Added meeting peer listener.....", cb, meetingData);
+
+      if (this.receivedPeerRq[meetingData.joinee]) {
+        console.log("Already Received Peer request from ", meetingData.joinee)
+        this.receivedPeerRq[meetingData.joinee] = false;
+        cb();
+        return;
+      }
+      
+      this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
         this.meeting.participants[meetingData.joinee].reset();

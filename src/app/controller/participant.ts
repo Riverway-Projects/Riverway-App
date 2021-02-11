@@ -22,6 +22,8 @@ export class Participant {
   meetingUUID: any;
   subscribers = [];
   videoEl: HTMLElement;
+  retryInitiated = false;
+  retryCount = 0
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -67,6 +69,10 @@ export class Participant {
 
   onRetry() {
     return this.peermanager.retryObservable(this.userUUID)
+  }
+
+  retry(cb) {
+    this.rtc.retryConnection(this.userUUID, cb)
   }
 
   getUUID() {

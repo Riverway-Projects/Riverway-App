@@ -151,9 +151,28 @@ export class RtcService {
     });
   };
 
-  verifyMeetingToken = (meetingToken, cb) => {
+  verifyMeetingTokenListener = () => {
+    return Observable.create((observer) => {
+      this.socket.on("verifyToken", (meetingData, cb) => {
+        console.log("verifyToken");
+        observer.next(meetingData);
+      });
+    });
+  }; 
+  
+  activeUsersListener = () => {
+    return Observable.create((observer) => {
+      this.socket.on("activeUsers", (data, cb) => {
+        console.log("activeUsers");
+        observer.next(data);
+      });
+    });
+  };
+
+  verifyMeetingToken = (meetingToken, reVerify, cb) => {
     this.socket.emit("verifyMeetingToken", {
-      meetingToken
+      meetingToken,
+      reVerify
     }, cb);
   };
 
