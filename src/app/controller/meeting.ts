@@ -101,8 +101,12 @@ export class Meeting {
         if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
           this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
 
-          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'failed' ||
-            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'failed') {
+          if (
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'failed' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'disconnected' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'failed' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'disconnected'
+          ) {
             
             if (this.meeting.participants[userUUID].retryInitiated) {
               this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
