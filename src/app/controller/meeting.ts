@@ -98,7 +98,7 @@ export class Meeting {
       console.log("Active users: ", data.activeUsers)
       this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
       data.activeUsers.map(userUUID => {
-        if (this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
+        if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
           this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
 
           if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'failed' ||
@@ -130,18 +130,19 @@ export class Meeting {
             this.meeting.participants[userUUID].retryCount = 0;
             this.appContext.addLogsToUI(`Connected : ${userUUID}`)
           }
-        } else {
-          if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
-            console.log("+++ retry to ", userUUID)
-            this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
-            this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
-            this.meeting.participants[userUUID].retryInitiated = true;
-            this.meeting.participants[userUUID].retryCount++;
-            this.meeting.participants[userUUID].retry(d => {
-              console.log("++++ connection retry sucess")
-            })
-          }
         }
+        // else {
+        //   if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
+        //     console.log("+++ retry to ", userUUID)
+        //     this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
+        //     this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+        //     this.meeting.participants[userUUID].retryInitiated = true;
+        //     this.meeting.participants[userUUID].retryCount++;
+        //     this.meeting.participants[userUUID].retry(d => {
+        //       console.log("++++ connection retry sucess")
+        //     })
+        //   }
+        // }
       })
     }))
   }
