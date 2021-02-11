@@ -19,14 +19,23 @@ export class PeertoPeerManager extends Peermanager {
 
   connect(addPeerData, meetingUUID?) { 
     console.log("+++ peers manager", this.peers, addPeerData)
-    if(!this.peers[addPeerData.joinee]) {
-      this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
-      this.peers[addPeerData.joinee].addTracks(this.appContext.localStream); 
-      this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
-    } else {
-      this.peers[addPeerData.joinee].createNewConnection()
-      this.peers[addPeerData.joinee].addTracks(this.appContext.localStream); 
-      this.peers[addPeerData.joinee].connect(addPeerData.makeSuperior);
+    return new Promise(async (res, rej) => {
+      if(!this.peers[addPeerData.joinee]) {
+        this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
+        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
+      } else {
+        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior)
+      }
+
+      res('done')
+    })
+  }
+ 
+  startConnection(addPeerData, meetingUUID?) {
+    console.log("++++ startConnection")
+
+    if(this.peers[addPeerData.joinee]) {
+      this.peers[addPeerData.joinee].startConnection();
     }
   }
 

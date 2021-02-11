@@ -32,7 +32,7 @@ export class LocalmediaService {
 
       var constraints = {
         audio: audioType ? audio_constraint : false,
-        video: videoType == 'withVideo' ? { width: 400, height: 250 } : false
+        video: videoType == 'withVideo' ? { width: 160, height: 120 } : false
       };
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
