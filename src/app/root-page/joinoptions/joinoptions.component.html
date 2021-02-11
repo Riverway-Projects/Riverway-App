@@ -22,7 +22,8 @@
       </div>
       <div class="created-on">
         <mat-icon>access_time</mat-icon>
-        {{moment(Number(meetingDetails['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}
+        {{Number(meetingDetails['meetingCreatedTS']) | date: 'dd MMM yyyy, hh:mm aa'}}
+        <!-- ==={{moment(Number(meetingDetails['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}} -->
       </div>
     </mat-card-content>
     <mat-card-actions class="w-100">
