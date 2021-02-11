@@ -145,7 +145,7 @@ export class PeerConnection {
 
     if (!this.connection)
       return;
-    
+
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
     this.addTracks(this.appContext.localStream)
@@ -174,9 +174,9 @@ export class PeerConnection {
     this.connection.oniceconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
-    
-        this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}` )
-      
+
+      this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`)
+
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
       // console.log("$$$$$$$$$ oniceconnectionstatechange", this.connection.iceConnectionState)
@@ -188,8 +188,8 @@ export class PeerConnection {
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
-      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}` )
-      
+      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`)
+
       switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
@@ -215,7 +215,7 @@ export class PeerConnection {
 
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
-      this.appContext.addLogsToUI(`On track: ${this.userUUID}` )
+      this.appContext.addLogsToUI(`On track: ${this.userUUID}`)
     };
   }
 
@@ -273,7 +273,7 @@ export class PeerConnection {
           );
       }
     } catch (e) {
-      console.log("++ ERROR: ",e , e.message)
+      console.log("++ ERROR: ", e, e.message)
     }
   }
 
@@ -296,7 +296,7 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-            console.log("++Error ", e)
+          console.log("++Error ", e)
       }
     }
   }
@@ -308,32 +308,38 @@ export class PeerConnection {
   }
 
   reset() {
-    if (this.connection) {
-      this.connection.close();
-      this.connection.ontrack = null;
-      this.connection.oniceconnectionstatechange = null;
-      this.connection.onsignalingstatechange = null;
-      this.connection.onicegatheringstatechange = null;
-      this.connection.onnegotiationneeded = null;
-      this.connection.onconnectionstatechange = null;
-      this.connection.onicecandidate = null;
-      this.connection = null
+    try {
+      if (this.connection) {
+        this.connection.removeTrack(this.audioSender)
+        this.connection.removeTrack(this.videoSender)
+        this.connection.ontrack = null;
+        this.connection.oniceconnectionstatechange = null;
+        this.connection.onsignalingstatechange = null;
+        this.connection.onicegatheringstatechange = null;
+        this.connection.onnegotiationneeded = null;
+        this.connection.onconnectionstatechange = null;
+        this.connection.onicecandidate = null;
+        this.connection.close();
+        this.connection = null
 
-      if (this.videoSender) {
-        //  video.srcObject.getTracks().forEach(t => t.stop());
-        // this.videoSender.stop();
-      }
-      if (this.audioSender) {
-        //  video.srcObject.getTracks().forEach(t => t.stop());
+        // if (this.videoSender) {
+        //   //  video.srcObject.getTracks().forEach(t => t.stop());
+        //   // this.videoSender.stop();
+        // }
+        // if (this.audioSender) {
+        this.appContext.localStream.getTracks().forEach(t => t.stop());
         // this.audioSender.stop();
+        // }/
+
+        this.trackObservable.unsubscribe();
+        this.connectObservable.unsubscribe();
+        this.disconnectObservable.unsubscribe();
+        this.retryObservable.unsubscribe();
+
+        this.subscribers.map(sub => sub.unsubscribe())
       }
-
-      this.trackObservable.unsubscribe();
-      this.connectObservable.unsubscribe();
-      this.disconnectObservable.unsubscribe();
-      this.retryObservable.unsubscribe();
-
-      this.subscribers.map(sub => sub.unsubscribe())
+    } catch (e) {
+      console.log("+ERROR", e, e.message)
     }
   }
 }
