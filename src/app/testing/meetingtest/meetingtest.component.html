@@ -2,6 +2,7 @@
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
+  <button style="background: white;" (click)="toggleLogs()">Show logs</button>
   <br>
   <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
   <!-- <button (click)="startTheMeeting()" class="button">
@@ -33,3 +34,7 @@
 
   <span style="background: white; color: black;">{{otum}}</span>
   </div>
+
+<div id="logs" *ngIf="showLogs">
+  <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
+</div>

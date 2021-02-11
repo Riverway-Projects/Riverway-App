@@ -15,6 +15,7 @@ import { PeertoPeerManager } from './peertopeermanager';
 import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
+
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -95,16 +96,27 @@ export class Meeting {
 
     this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
       console.log("Active users: ", data.activeUsers)
+      this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
       data.activeUsers.map(userUUID => {
         if (this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
           this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
-          
+
           if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState != 'connected' ||
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState != 'connected') {
+            
+            if (this.meeting.participants[userUUID].retryInitiated) {
+              this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
+              if (((Date.now() - this.meeting.participants[userUUID].retryInitiatedAt) / 1000) > 15) {
+                this.appContext.addLogsToUI(`Last retry started 15s ago: ${userUUID}`, true)
+                this.meeting.participants[userUUID].retryInitiated = false;
+              }
+            }
 
-            if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
-              console.log("+++ retry to ", userUUID)
+            if (!this.meeting.participants[userUUID].retryInitiated && this.meeting.participants[userUUID].retryCount < 11) {
+              this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+
               this.meeting.participants[userUUID].retryInitiated = true;
+              this.meeting.participants[userUUID].retryInitiatedAt = Date.now();
               this.meeting.participants[userUUID].retryCount++;
               this.meeting.participants[userUUID].retry(d => {
                 console.log("++++ connection retry sucess")
@@ -116,10 +128,13 @@ export class Meeting {
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
             this.meeting.participants[userUUID].retryInitiated = false;
             this.meeting.participants[userUUID].retryCount = 0;
+            this.appContext.addLogsToUI(`Connected : ${userUUID}`)
           }
         } else {
           if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
             console.log("+++ retry to ", userUUID)
+            this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
+            this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
             this.meeting.participants[userUUID].retryInitiated = true;
             this.meeting.participants[userUUID].retryCount++;
             this.meeting.participants[userUUID].retry(d => {
@@ -189,9 +204,10 @@ export class Meeting {
   verifyMeetingToken(token, resolve?, reVerify = false) {
     this.rtc.verifyMeetingToken(token, reVerify, async cb => {
       console.log('verifying token complete .. now joining..', cb);
+      this.appContext.addLogsToUI(`Verify Token Complete`)
       this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
       this.stateChange.next(this.getJSON());
-      if(resolve)
+      if (resolve)
         resolve(this.meeting);
     });
   }
@@ -294,7 +310,7 @@ export class Meeting {
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           this.participantStateChange(participantObj);
-          await participantObj.connect(meetingData, this.meeting.meetingUUID); 
+          await participantObj.connect(meetingData, this.meeting.meetingUUID);
 
           res(participantObj);
         } else {
@@ -376,7 +392,7 @@ export class Meeting {
   }
 
   addMeetingPeerListener() {
-    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb}) => {
+    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
       console.log("Added meeting peer listener.....", cb, meetingData);
 
       if (this.receivedPeerRq[meetingData.joinee]) {
@@ -385,7 +401,7 @@ export class Meeting {
         cb();
         return;
       }
-      
+
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {

@@ -37,6 +37,7 @@ export class MeetingtestComponent implements OnInit {
   meetingObj: any;
   isJoining = false;
   otumNum: any;
+  showLogs = false;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -45,6 +46,10 @@ export class MeetingtestComponent implements OnInit {
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
     this.error = inject.get(ErrorService);
+  }
+
+  toggleLogs() {
+    this.showLogs = !this.showLogs
   }
 
   ngOnInit() {
@@ -58,10 +63,10 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        this.joinMeeting()
+        // this.joinMeeting()
       } else {
         this.isJoining = false;
-        this.startMeeting()
+        // this.startMeeting()
       }
     });
 
@@ -103,8 +108,10 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         console.log("++++ add meeting peer", participant)
 
+        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
-          console.log("+++= got track", rstream, participant)
+        this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+        console.log("+++= got track", rstream, participant)
           this.showVideo(participant, rstream);
         }))
 
@@ -130,6 +137,8 @@ export class MeetingtestComponent implements OnInit {
           if(data.type != 'disconnect')
             participant.reset();
 
+        this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          
           // if(participant.videoEl)
           //   participant.videoEl.remove();
           // if(this.videoElements[participant.userUUID])
@@ -167,11 +176,13 @@ export class MeetingtestComponent implements OnInit {
       });
 
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
 
         console.log("++++ add meeting peer", participant)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
           console.log("+++= got track", rstream)
-          this.showVideo(participant, rstream);
+        this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+        this.showVideo(participant, rstream);
         }));
 
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
@@ -195,6 +206,9 @@ export class MeetingtestComponent implements OnInit {
           this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           if(data.type != 'disconnect')
             participant.reset();
+        
+        this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          
           console.log("+++ disconnected", data, participant)
           // participant.videoEl.remove();
           // if(this.videoElements[participant.userUUID])

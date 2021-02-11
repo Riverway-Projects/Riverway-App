@@ -24,6 +24,7 @@ export class Participant {
   videoEl: HTMLElement;
   retryInitiated = false;
   retryCount = 0
+  retryInitiatedAt = 0
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);

@@ -43,6 +43,8 @@ export class PeerConnection {
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+      this.appContext.addLogsToUI(`Create connection ${this.makeSuperior} ${this.userUUID}`)
+
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.createObservers();
 
@@ -50,8 +52,10 @@ export class PeerConnection {
         var ice_candidate = data.ice_candidate;
         if (ice_candidate.candidate) {
           if (this.connection.remoteDescription && this.connection.remoteDescription.type) {
+            this.appContext.addLogsToUI(`Remote Desc Avaialble ${this.userUUID}`)
             this.addIceCandidate(ice_candidate)
           } else {
+            this.appContext.addLogsToUI(`Processing Pending ICE ${this.userUUID}`)
             this.pendingICECandidates.push(ice_candidate)
           }
         }
@@ -61,6 +65,8 @@ export class PeerConnection {
         try {
           var remote_description = data.session_description;
           console.log("+++ got sdp ", this.connection, this.userUUID, data)
+          this.appContext.addLogsToUI(`SDP: ${remote_description.type} ${this.userUUID}`)
+
           // if (remote_description.type == "offer" && this.connection.signalingState != "stable") {
           //   if (!makeSuperior) return;
           //   await Promise.all([
@@ -91,6 +97,8 @@ export class PeerConnection {
               this.connection.setRemoteDescription(remote_description)
             ]);
 
+            this.appContext.addLogsToUI(`Rollback Peer: ${this.userUUID}`)
+
             this.pendingICECandidates.forEach(candidate => {
               this.addIceCandidate(candidate)
             })
@@ -105,6 +113,7 @@ export class PeerConnection {
             this.pendingICECandidates = []
           }
           if (remote_description.type == "offer") {
+            this.appContext.addLogsToUI(`Creating Answer: ${this.userUUID}`)
             await this.connection.setLocalDescription(await this.connection.createAnswer());
             this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
           }
@@ -162,6 +171,9 @@ export class PeerConnection {
     this.connection.oniceconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
+    
+        this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}` )
+      
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
       // console.log("$$$$$$$$$ oniceconnectionstatechange", this.connection.iceConnectionState)
@@ -173,6 +185,8 @@ export class PeerConnection {
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
+      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}` )
+      
       switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
@@ -198,6 +212,7 @@ export class PeerConnection {
 
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
+      this.appContext.addLogsToUI(`On track: ${this.userUUID}` )
     };
   }
 
