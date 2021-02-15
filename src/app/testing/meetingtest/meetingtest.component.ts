@@ -85,7 +85,7 @@ export class MeetingtestComponent implements OnInit {
 
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -161,7 +161,7 @@ export class MeetingtestComponent implements OnInit {
     let otum = this.otumNum
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
