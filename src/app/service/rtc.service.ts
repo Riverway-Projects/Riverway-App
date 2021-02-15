@@ -107,8 +107,9 @@ export class RtcService {
     this.socket.sdpObservers[userUUID] = sub;
     console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
     this.socket.on("meetingSDP", (data) => {
-      if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
-        this.socket.sdpObservers[data.userUUID].next(data);
+    if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
+      console.log("[RTC_SERVICE] meetingSDPListener listener got ", userUUID, data)
+      this.socket.sdpObservers[data.userUUID].next(data);
       }
     });
 
