@@ -63,10 +63,10 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        // this.joinMeeting()
+        this.joinMeeting()
       } else {
         this.isJoining = false;
-        // this.startMeeting()
+        this.startMeeting()
       }
     });
 

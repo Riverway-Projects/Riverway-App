@@ -149,6 +149,10 @@ export class Meeting {
         // }
       })
     }))
+
+    setInterval(() => {
+      console.log("+++++")
+    }, 1000)
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -416,16 +420,11 @@ export class Meeting {
 
       await this.addParticipant(Object.assign({}, meetingData), this.localStream);
       console.log("particcipants ==", this.meeting.participants);
+      this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
       this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
+      this.receivedPeerRq[meetingData.joinee] = false;
       cb();
-    }));
-
-    this.subscribers.push(this.rtc.startConnectionListener().subscribe(async (meetingData) => {
-      console.log("startConnectionListener.....", meetingData, this.meeting.participants, this.meeting.participants[meetingData.joinee]);
-      if (this.meeting.participants[meetingData.joinee]) {
-        this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
-      }
     }));
 
     return this.meetingPeerObs;

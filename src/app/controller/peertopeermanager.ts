@@ -40,7 +40,6 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   reconnect() {
-
   }
 
   addAnswer(addPeerData) {
@@ -73,6 +72,18 @@ export class PeertoPeerManager extends Peermanager {
 
   reset(userId) {
     this.peers[userId].reset();
+  }
+
+  handleICE(userId, data) {
+    this.peers[userId].handleICE(data);
+  }
+
+  handleSDP(userId, data) {
+    this.peers[userId].handleSDP(data);
+  }
+  
+  handleLeave(userId, data) {
+    this.peers[userId].handleLeave(data);
   }
 
   disconnectObservable(userId) {

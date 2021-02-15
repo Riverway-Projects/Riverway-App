@@ -38,8 +38,21 @@ export class Participant {
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
-    console.log("partcipant constructor ..", this.participant, meetingUUID);
+    console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
     if (this.participant.state == undefined) this.participant.state = {};
+
+    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+      this.peermanager.handleICE(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
+      console.log("+++ got sdp")
+      this.peermanager.handleSDP(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.peermanager.handleLeave(this.userUUID, data);
+    }))
   }
 
   connect(addPeerData, meetingUUID) {
