@@ -244,6 +244,18 @@ export class MeetingtestComponent implements OnInit {
       let divIcestate = document.createElement('div');
       divIcestate.className = 'icestate'
 
+      let adivBSent = document.createElement('div');
+      adivBSent.className = 'asent'
+
+      let adivBReceived = document.createElement('div');
+      adivBReceived.className = 'areceived'
+
+      let vdivBSent = document.createElement('div');
+      vdivBSent.className = 'vsent'
+
+      let vdivBReceived = document.createElement('div');
+      vdivBReceived.className = 'vreceived'
+
       spanAudio.innerText = participant.participant.micActive ? 'Audio Active': 'Audio Inactive'
       spanVideo.innerText = participant.participant.videoActive ? 'Video Active': 'Video Inactive'
 
@@ -258,6 +270,10 @@ export class MeetingtestComponent implements OnInit {
       parentEl.appendChild(spanVideo);
       parentEl.appendChild(divConnectionState);
       parentEl.appendChild(divIcestate);
+      parentEl.appendChild(adivBSent);
+      parentEl.appendChild(adivBReceived);
+      parentEl.appendChild(vdivBSent);
+      parentEl.appendChild(vdivBReceived);
       document.querySelector("#videos").appendChild(parentEl);
       participant.videoEl = parentEl;
       this.videoElements[userUUID] = remoteVideo;
