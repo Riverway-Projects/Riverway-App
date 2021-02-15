@@ -12,7 +12,6 @@ import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 import { PeertoPeerManager } from './peertopeermanager';
-import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
 
@@ -107,7 +106,7 @@ export class Meeting {
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'failed' ||
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'disconnected'
           ) {
-            
+
             if (this.meeting.participants[userUUID].retryInitiated) {
               this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
               if (((Date.now() - this.meeting.participants[userUUID].retryInitiatedAt) / 1000) > 15) {
@@ -151,7 +150,35 @@ export class Meeting {
     }))
 
     setInterval(() => {
-      console.log("+++++")
+
+      for (let userUUID in this.appContext.peermanager.peers) {
+        var pco = this.appContext.peermanager.peers[userUUID];
+        var pc = pco.connection
+
+        if (pc) {
+          pc.getStats().then(repo => {
+            repo.forEach(report => {
+              if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
+              }
+              if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
+              }
+              if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
+              }
+              if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
+              }
+            })
+          })
+        }
+      }
+
     }, 1000)
   }
 
