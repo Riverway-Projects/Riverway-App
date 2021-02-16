@@ -107,8 +107,9 @@ export class RtcService {
     this.socket.sdpObservers[userUUID] = sub;
     console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
     this.socket.on("meetingSDP", (data) => {
-      if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
-        this.socket.sdpObservers[data.userUUID].next(data);
+    if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
+      console.log("[RTC_SERVICE] meetingSDPListener listener got ", userUUID, data)
+      this.socket.sdpObservers[data.userUUID].next(data);
       }
     });
 
@@ -151,9 +152,28 @@ export class RtcService {
     });
   };
 
-  verifyMeetingToken = (meetingToken, cb) => {
+  verifyMeetingTokenListener = () => {
+    return Observable.create((observer) => {
+      this.socket.on("verifyToken", (meetingData, cb) => {
+        console.log("verifyToken");
+        observer.next(meetingData);
+      });
+    });
+  }; 
+  
+  activeUsersListener = () => {
+    return Observable.create((observer) => {
+      this.socket.on("activeUsers", (data, cb) => {
+        console.log("activeUsers");
+        observer.next(data);
+      });
+    });
+  };
+
+  verifyMeetingToken = (meetingToken, reVerify, cb) => {
     this.socket.emit("verifyMeetingToken", {
-      meetingToken
+      meetingToken,
+      reVerify
     }, cb);
   };
 

@@ -5,3 +5,24 @@
 .video-control, .audio-control {
   background: #fefefe;
 }
+
+#logs {
+  position: fixed;
+  top: 100px;
+  left: 15px;
+  right: 16px;
+  bottom: 0;
+  background: #000;
+  height: 800px;
+  overflow: auto;
+
+  .log {
+    color: white;
+    margin-bottom: 2px;
+    padding: 2px;
+  }
+
+  .log.highlight {
+    background: #333
+  }
+}

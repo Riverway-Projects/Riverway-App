@@ -37,6 +37,7 @@ export class MeetingtestComponent implements OnInit {
   meetingObj: any;
   isJoining = false;
   otumNum: any;
+  showLogs = false;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -45,6 +46,10 @@ export class MeetingtestComponent implements OnInit {
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
     this.error = inject.get(ErrorService);
+  }
+
+  toggleLogs() {
+    this.showLogs = !this.showLogs
   }
 
   ngOnInit() {
@@ -58,10 +63,10 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        // this.joinMeeting()
+        this.joinMeeting()
       } else {
         this.isJoining = false;
-        // this.startMeeting()
+        this.startMeeting()
       }
     });
 
@@ -80,7 +85,7 @@ export class MeetingtestComponent implements OnInit {
 
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -103,8 +108,10 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         console.log("++++ add meeting peer", participant)
 
+        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
-          console.log("+++= got track", rstream, participant)
+        this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+        console.log("+++= got track", rstream, participant)
           this.showVideo(participant, rstream);
         }))
 
@@ -130,6 +137,8 @@ export class MeetingtestComponent implements OnInit {
           if(data.type != 'disconnect')
             participant.reset();
 
+        this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          
           // if(participant.videoEl)
           //   participant.videoEl.remove();
           // if(this.videoElements[participant.userUUID])
@@ -152,7 +161,7 @@ export class MeetingtestComponent implements OnInit {
     let otum = this.otumNum
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -167,11 +176,13 @@ export class MeetingtestComponent implements OnInit {
       });
 
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
+        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
 
         console.log("++++ add meeting peer", participant)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
           console.log("+++= got track", rstream)
-          this.showVideo(participant, rstream);
+        this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+        this.showVideo(participant, rstream);
         }));
 
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
@@ -195,13 +206,16 @@ export class MeetingtestComponent implements OnInit {
           this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           if(data.type != 'disconnect')
             participant.reset();
+        
+        this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          
           console.log("+++ disconnected", data, participant)
           // participant.videoEl.remove();
           // if(this.videoElements[participant.userUUID])
           //   delete this.videoElements[participant.userUUID]
           participant.subscribers.map(sub => sub.unsubscribe())
         }));
- 
+  
       });
     } else {
       this.apiService.createUser("newuser").subscribe(userData => {
@@ -230,6 +244,18 @@ export class MeetingtestComponent implements OnInit {
       let divIcestate = document.createElement('div');
       divIcestate.className = 'icestate'
 
+      let adivBSent = document.createElement('div');
+      adivBSent.className = 'asent'
+
+      let adivBReceived = document.createElement('div');
+      adivBReceived.className = 'areceived'
+
+      let vdivBSent = document.createElement('div');
+      vdivBSent.className = 'vsent'
+
+      let vdivBReceived = document.createElement('div');
+      vdivBReceived.className = 'vreceived'
+
       spanAudio.innerText = participant.participant.micActive ? 'Audio Active': 'Audio Inactive'
       spanVideo.innerText = participant.participant.videoActive ? 'Video Active': 'Video Inactive'
 
@@ -244,6 +270,10 @@ export class MeetingtestComponent implements OnInit {
       parentEl.appendChild(spanVideo);
       parentEl.appendChild(divConnectionState);
       parentEl.appendChild(divIcestate);
+      parentEl.appendChild(adivBSent);
+      parentEl.appendChild(adivBReceived);
+      parentEl.appendChild(vdivBSent);
+      parentEl.appendChild(vdivBReceived);
       document.querySelector("#videos").appendChild(parentEl);
       participant.videoEl = parentEl;
       this.videoElements[userUUID] = remoteVideo;

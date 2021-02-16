@@ -12,9 +12,9 @@ import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 import { PeertoPeerManager } from './peertopeermanager';
-import * as moment from 'moment';
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
+
 class MeetingState {
   meetingUUID: string;
   meetingTopic: string;
@@ -68,6 +68,7 @@ export class Meeting {
   otum: any;
   otumObs = new Subject();
   stateChange = new Subject();
+  receivedPeerRq = {}
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -84,6 +85,101 @@ export class Meeting {
     this.meeting = new MeetingState();
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
+
+    this.subscribers.push(this.rtc.verifyMeetingTokenListener().subscribe((data) => {
+      this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+        console.log("sending verify token")
+        this.verifyMeetingToken(tdata['meetingToken'], null, true)
+      });
+    }))
+
+    this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
+      console.log("Active users: ", data.activeUsers)
+      this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
+      data.activeUsers.map(userUUID => {
+        if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] &&
+          this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
+
+          if (
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'failed' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState === 'disconnected' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'failed' ||
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState === 'disconnected'
+          ) {
+
+            if (this.meeting.participants[userUUID].retryInitiated) {
+              this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
+              if (((Date.now() - this.meeting.participants[userUUID].retryInitiatedAt) / 1000) > 15) {
+                this.appContext.addLogsToUI(`Last retry started 15s ago: ${userUUID}`, true)
+                this.meeting.participants[userUUID].retryInitiated = false;
+              }
+            }
+
+            if (!this.meeting.participants[userUUID].retryInitiated && this.meeting.participants[userUUID].retryCount < 11) {
+              this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+
+              this.meeting.participants[userUUID].retryInitiated = true;
+              this.meeting.participants[userUUID].retryInitiatedAt = Date.now();
+              this.meeting.participants[userUUID].retryCount++;
+              this.meeting.participants[userUUID].retry(d => {
+                console.log("++++ connection retry sucess")
+              })
+            }
+          }
+
+          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
+            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
+            this.meeting.participants[userUUID].retryInitiated = false;
+            this.meeting.participants[userUUID].retryCount = 0;
+            this.appContext.addLogsToUI(`Connected : ${userUUID}`)
+          }
+        }
+        // else {
+        //   if (!this.meeting.participants[userUUID].retryInitiated || this.meeting.participants[userUUID].retryCount < 11) {
+        //     console.log("+++ retry to ", userUUID)
+        //     this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
+        //     this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+        //     this.meeting.participants[userUUID].retryInitiated = true;
+        //     this.meeting.participants[userUUID].retryCount++;
+        //     this.meeting.participants[userUUID].retry(d => {
+        //       console.log("++++ connection retry sucess")
+        //     })
+        //   }
+        // }
+      })
+    }))
+
+    setInterval(() => {
+
+      for (let userUUID in this.appContext.peermanager.peers) {
+        var pco = this.appContext.peermanager.peers[userUUID];
+        var pc = pco.connection
+
+        if (pc) {
+          pc.getStats().then(repo => {
+            repo.forEach(report => {
+              if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
+              }
+              if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
+              }
+              if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
+              }
+              if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`))
+                  document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
+              }
+            })
+          })
+        }
+      }
+
+    }, 1000)
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -97,12 +193,7 @@ export class Meeting {
           this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
-          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log("verifying token complete .. now joining..", cb)
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            resolve(data);
-          });
+          this.rtc.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
@@ -136,12 +227,7 @@ export class Meeting {
           this.meeting.token = tdata['meetingToken'];
           // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
-          this.rtc.verifyMeetingToken(this.meeting.token, async cb => {
-            console.log('verifying token complete .. now joining..', cb);
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            resolve(this.meeting);
-          });
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
         });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -149,6 +235,17 @@ export class Meeting {
       }
       //    });
     })
+  }
+
+  verifyMeetingToken(token, resolve?, reVerify = false) {
+    this.rtc.verifyMeetingToken(token, reVerify, async cb => {
+      console.log('verifying token complete .. now joining..', cb);
+      this.appContext.addLogsToUI(`Verify Token Complete`)
+      this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+      this.stateChange.next(this.getJSON());
+      if (resolve)
+        resolve(this.meeting);
+    });
   }
 
   async initMeeting() {
@@ -189,13 +286,7 @@ export class Meeting {
         if (joinedData.status == 'success') {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
-          this.rtc.verifyMeetingToken(meetingToken, async cb => {
-            console.log("verifying token complete .. now joining..", cb)
-            this.meeting.participants[selfUser['userUUID']] = this.selfUser;
-            this.stateChange.next(this.getJSON());
-            res(this.meeting.participants)
-            console.log("joined meeting", selfUser, meetingData);
-          });
+          this.verifyMeetingToken(meetingToken, res);
         } else {
           rej("Couldn't join meeting.")
         }
@@ -255,7 +346,7 @@ export class Meeting {
           this.meeting.participants[meetingData.joinee] = participantObj;
 
           this.participantStateChange(participantObj);
-          await participantObj.connect(meetingData, this.meeting.meetingUUID); 
+          await participantObj.connect(meetingData, this.meeting.meetingUUID);
 
           res(participantObj);
         } else {
@@ -337,9 +428,17 @@ export class Meeting {
   }
 
   addMeetingPeerListener() {
-    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb}) => {
-
+    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
       console.log("Added meeting peer listener.....", cb, meetingData);
+
+      if (this.receivedPeerRq[meetingData.joinee]) {
+        console.log("Already Received Peer request from ", meetingData.joinee)
+        this.receivedPeerRq[meetingData.joinee] = false;
+        cb();
+        return;
+      }
+
+      this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
         this.meeting.participants[meetingData.joinee].reset();
@@ -348,16 +447,11 @@ export class Meeting {
 
       await this.addParticipant(Object.assign({}, meetingData), this.localStream);
       console.log("particcipants ==", this.meeting.participants);
+      this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
       this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
+      this.receivedPeerRq[meetingData.joinee] = false;
       cb();
-    }));
-
-    this.subscribers.push(this.rtc.startConnectionListener().subscribe(async (meetingData) => {
-      console.log("startConnectionListener.....", meetingData, this.meeting.participants, this.meeting.participants[meetingData.joinee]);
-      if (this.meeting.participants[meetingData.joinee]) {
-        this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
-      }
     }));
 
     return this.meetingPeerObs;

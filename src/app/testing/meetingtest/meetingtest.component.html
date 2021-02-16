@@ -2,6 +2,7 @@
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
+  <button style="background: white;" (click)="toggleLogs()">Show logs</button>
   <br>
   <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
   <!-- <button (click)="startTheMeeting()" class="button">
@@ -14,13 +15,13 @@
   </div>
 
   <br>
-    <button (click)="toggleAV('video')" class="video-control">toggle video</button>
+    <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
+    <button nz-button nzType="primary" (click)="toggleAV('audio')">Toggle Audio</button>
     <br>
-    <button (click)="toggleAV('audio')" class="audio-control">toggle audio</button>
 
-<div style="display: flex;">
-  <button (click)="startMeeting()" *ngIf="!isJoining" style="margin-right: 10px;" class="audio-control">Start</button>
-  <button (click)="joinMeeting()" *ngIf="isJoining" class="audio-control">Join</button>
+<div style="display: flex; margin-top: 10px;">
+  <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining">Start Meeting</button>
+  <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining">Join Meeting</button>
 </div>
   
   <div id="videos">
@@ -33,3 +34,7 @@
 
   <span style="background: white; color: black;">{{otum}}</span>
   </div>
+
+<div id="logs" *ngIf="showLogs">
+  <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
+</div>

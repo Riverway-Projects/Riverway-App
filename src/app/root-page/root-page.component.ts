@@ -184,6 +184,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     return;
   }
 
+
+  joinMeeting(meetingUUID: string) {
+    this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
+      this.meetingDataInput(data);
+    })
+  }
+
+
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
     this.meetingDetails = data['meetingData'];
@@ -239,7 +247,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otumInput() {
     this.otum = this.otmuInput.trim();
     this.otmuJoin();
-    this.showJoinOtumMeet = false;
   }
 
 
@@ -252,10 +259,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         console.log("check data at rootpage", data)
         this.showjoinmeeting = false;
         this.isConfirmLoading = false;
+        this.showJoinOtumMeet = false;
         this.inputConferenceCode.nativeElement.value = "";
 
         if (data['user']['userUUID'] == undefined) {
           console.log('redirecting join meeting..')
+          Object.assign(this.appContext.meetingCheckData, data);
           this.showjoinmeeting = true;
           return;
         }
@@ -268,11 +277,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingDetails = data['ongoing'];
           this.meetingToken = data['meetingToken'];
 
-          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
-            this.showconfirm = true;
-          } else {
+          // if (data['user']['userUUID'] != data['ongoing']['createdby']) {
+          //   this.showconfirm = true;
+          // } else {
             this.showjoinoptions = true;
-          }
+          // }
           console.log(data);
 
         }
@@ -338,6 +347,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otmuJoinCancel(): void {
     this.showJoinOtumMeet = false;
     this.otmuInput = "";
+    this.isConfirmLoading = false;
   }
 
   registerCancel() {

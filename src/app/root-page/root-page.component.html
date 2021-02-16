@@ -32,12 +32,12 @@
         </button>
       </div>
 
-      <!-- <div class="list-container">
+      <div class="list-container">
         <div *ngFor="let meeting of appContext.recentMeetings">
-          <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
-            <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
-            <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"
-          <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1">
+          <a class="each-meeting shadow-c mb-1"
+            *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
+            <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
+            <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
             <span>
               <div class="meeting-topic">
                 {{meeting.meetingName}}
@@ -51,18 +51,17 @@
               </span>
             </span>
             <div class="actions-card">
-              <div class="join-meeting"
-                *ngIf="meeting.restart == 'true' && meeting.createdby === appContext.currentUser.userUUID"
-                (click)="restartMeeting(meeting.meetingUUID)">
-                Restart
+              <div class="join-meeting" [class.pulse]="meeting.joinAnimation" *ngIf="meeting.initiated == 'true'"
+                (click)="joinMeeting(meeting.meetingUUID)">
+                {{ meeting.rejoin ? 'Rejoin': 'join' }}
               </div>
-              <div class="share" (click)="meetingInvite(meeting.meetingUUID)">
+              <!-- <div class="share" (click)="meetingInvite(meeting.meetingUUID)">
                 <i class="fa fa-share-alt"></i>
-              </div>
+              </div> -->
             </div>
           </a>
         </div>
-      </div> -->
+      </div>
 
       <!-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
         <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
