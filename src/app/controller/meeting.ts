@@ -228,6 +228,15 @@ export class Meeting {
           // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
           this.verifyMeetingToken(this.meeting.token, resolve, false)
+
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
+            state: {
+              micActive: this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+              videoActive: this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+            }
+          }).subscribe((data) => {
+          });
+          
         });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -287,6 +296,14 @@ export class Meeting {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
           this.verifyMeetingToken(meetingToken, res);
+
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
+            state: {
+              micActive: this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+              videoActive: this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+            }
+          }).subscribe((data) => {
+          });
         } else {
           rej("Couldn't join meeting.")
         }
@@ -342,6 +359,7 @@ export class Meeting {
           console.log("fetched user Details..", userObj)
           //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           let userDetails = userObj['user'];
+      
           participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 

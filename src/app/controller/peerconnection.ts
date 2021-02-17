@@ -145,7 +145,7 @@ export class PeerConnection {
 
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
-    this.addTracks(this.appContext.localStream)
+    this.addTracks(this.appContext.localStream) 
 
     if(!this.makingOffer && this.makeSuperior) {
         this.makingOffer = true;

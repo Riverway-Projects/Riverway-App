@@ -10,10 +10,10 @@ import { Peermanager } from './peermanager';
 
 export class SelfUser extends Participant {
 
-approvalStatusObs = new Subject();
+  approvalStatusObs = new Subject();
 
-  constructor(selfUser, meetingUUID,inject: Injector) {
-    super(selfUser,meetingUUID, inject);
+  constructor(selfUser, meetingUUID, inject: Injector) {
+    super(selfUser, meetingUUID, inject);
     this.participant['isSelf'] = true;
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
@@ -35,47 +35,46 @@ approvalStatusObs = new Subject();
       this.participant.state.videoActive = !this.participant.state.videoActive
       this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
     } else {
-console.log("to do toggle  ..",this.participant.state)
+      console.log("to do toggle  ..", this.participant.state)
       this.participant.state.micActive = !this.participant.state.micActive
       this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive
-      console.log("toggle done ..",this.participant.state)
+      console.log("toggle done ..", this.participant.state)
     }
     this.dispatchOutgoing();
   }
 
-dispatchOutgoing() {
-  this.rtc.userStateChange({ data: this.participant.state }, function () { })
-  console.log(this.meetingUUID,this.participant);
-  this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
-
-  });
-  this.userStateChangeObs.next(this.participant);
-}
+  dispatchOutgoing() {
+    this.rtc.userStateChange({ data: this.participant.state }, function () { })
+    console.log(this.meetingUUID, this.participant);
+    this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
+    });
+    this.userStateChangeObs.next(this.participant);
+  }
 
   userStateChangeObsListener() {
     return super.userStateChangeObsListener();
   }
 
-//work in progress
+  //work in progress
   sendApprovalRequest() {
-this.participant.state.approval = "awaiting";
-//this.rtc.app({ data: this.participant.state }, function () { })
-console.log(this.meetingUUID,this.participant);
-this.apiService.updateUserMeetingState(this.meetingUUID,this.participant).subscribe((data)=>{
+    this.participant.state.approval = "awaiting";
+    //this.rtc.app({ data: this.participant.state }, function () { })
+    console.log(this.meetingUUID, this.participant);
+    this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
 
-});
+    });
   }
 
-//work in progress
+  //work in progress
   approvalStatusListener() {
     this.rtc.approvalStatusListener().subscribe((data) => {
-      console.log("Approval Status received ..",data);
+      console.log("Approval Status received ..", data);
       this.participant.state.approval = data['approval'];
       this.approvalStatusObs.next(this.participant);
     });
   }
 
-  setAV(audioKind: Boolean,videoKind: Boolean) {
+  setAV(audioKind: Boolean, videoKind: Boolean) {
     this.participant.state.micActive = audioKind;
     this.participant.state.videoActive = videoKind;
     this.dispatchOutgoing();
