@@ -81,7 +81,7 @@ export class ContextService {
   sidebarActive = true;
 
   eventList: [];
-  enumeratedDevices = {}
+  enumeratedDevices: any = {}
 
   // behaviors
   joinEventTrigger = new BehaviorSubject("");

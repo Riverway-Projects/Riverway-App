@@ -22,21 +22,21 @@
     <div>
       <label for="audioInput">Audio Input</label>
       <select #audioInput (change)="handleIO('audioinput', audioInput.value)" name="Audio Input" id="audioInput">
-        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.audioinput" value="{{item.deviceId}}">{{item.label}}</option>
+        <option *ngFor="let item of appContext.enumeratedDevices.audioinput" value="{{item.deviceId}}">{{item.label}}</option>
       </select>
     </div>
 
     <div>
       <label for="audioOuput">Audio Output</label>
       <select #audioOutput name="Audio Ouput" (change)="handleIO('audiooutput', audioOutput.value)" id="audioOuput">
-        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.audiooutput" value="{{item.deviceId}}">{{item.label}}</option>
+        <option *ngFor="let item of appContext.enumeratedDevices.audiooutput" value="{{item.deviceId}}">{{item.label}}</option>
       </select>
 
     </div>
     <!-- <div>
       <label for="videoinput">Video Input</label>
       <select #videInput name="Vidoe Input" (change)="handleIO('videoinput', videInput.value)" id="videoinput">
-        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.videoinput" value="{{item.deviceId}}">{{item.label}}</option>
+        <option *ngFor="let item of appContext.enumeratedDevices.videoinput" value="{{item.deviceId}}">{{item.label}}</option>
       </select>
     </div> -->
   </div>
