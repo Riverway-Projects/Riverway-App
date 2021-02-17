@@ -5,25 +5,43 @@
   <button style="background: white;" (click)="toggleLogs()">Show logs</button>
   <br>
   <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
-  <!-- <button (click)="startTheMeeting()" class="button">
-    start meeting
-  </button> -->
-  <div *ngIf="showJoin">
-    <!-- <button (click)="joinToMeeting()" class="button">
-      join meeting
-    </button> -->
-  </div>
 
   <br>
-    <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
-    <button nz-button nzType="primary" (click)="toggleAV('audio')">Toggle Audio</button>
-    <br>
+  <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
+  <button nz-button nzType="primary" (click)="toggleAV('audio')">{{appContext.localStream &&
+    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Mute':
+    'Unmute'}}</button>
+  <br>
 
-<div style="display: flex; margin-top: 10px;">
-  <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining">Start Meeting</button>
-  <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining">Join Meeting</button>
-</div>
-  
+  <div style="display: flex; margin-top: 10px;">
+    <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining">Start Meeting</button>
+    <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining">Join Meeting</button>
+  </div>
+
+  <div class="iodevices">
+    <div>
+      <label for="audioInput">Audio Input</label>
+      <select #audioInput (change)="handleIO('audioinput', audioInput.value)" name="Audio Input" id="audioInput">
+        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.audioinput" value="{{item.deviceId}}">{{item.label}}</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="audioOuput">Audio Output</label>
+      <select #audioOutput name="Audio Ouput" (change)="handleIO('audiooutput', audioOutput.value)" id="audioOuput">
+        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.audiooutput" value="{{item.deviceId}}">{{item.label}}</option>
+      </select>
+
+    </div>
+    <!-- <div>
+      <label for="videoinput">Video Input</label>
+      <select #videInput name="Vidoe Input" (change)="handleIO('videoinput', videInput.value)" id="videoinput">
+        <option (click)="handleIO(item)" *ngFor="let item of appContext.enumeratedDevices.videoinput" value="{{item.deviceId}}">{{item.label}}</option>
+      </select>
+    </div> -->
+  </div>
+
+
   <div id="videos">
     <div class="video-el" id="user-{{selfUserUUID}}">
       <video width="200" #user1 muted playsinline autoplay></video>
@@ -33,7 +51,7 @@
 
 
   <span style="background: white; color: black;">{{otum}}</span>
-  </div>
+</div>
 
 <div id="logs" *ngIf="showLogs">
   <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>

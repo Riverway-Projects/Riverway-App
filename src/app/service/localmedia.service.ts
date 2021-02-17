@@ -63,4 +63,16 @@ export class LocalmediaService {
         })
     })
   }
+
+  getStreamByID(audioId, videoId) {
+    const audioSource = audioId;
+    const videoSource = videoId;
+
+    const constraints = {
+      audio: { deviceId: audioSource ? { exact: audioSource } : undefined },
+      video: { deviceId: videoSource ? { exact: videoSource } : undefined }
+    };
+
+    return navigator.mediaDevices.getUserMedia(constraints)
+  }
 }
