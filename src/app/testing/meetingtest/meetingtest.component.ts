@@ -282,6 +282,17 @@ export class MeetingtestComponent implements OnInit {
   }
 
   toggleAV(type) {
-    this.meetingObj.selfUser.toggleAV(type) 
+    this.meetingObj.selfUser.toggleAV(type)
+  }
+
+  handleIO(type, deviceId) {
+    if(type == 'audiooutput') {
+      document.querySelectorAll("#videos video").forEach((v: any) => {
+        if(v.setSinkId)
+          v.setSinkId(deviceId)
+      })
+    } else {
+      this.meetingObj.handleIO(type, deviceId)
+    }
   }
 }

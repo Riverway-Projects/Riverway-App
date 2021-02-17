@@ -81,6 +81,7 @@ export class ContextService {
   sidebarActive = true;
 
   eventList: [];
+  enumeratedDevices = {}
 
   // behaviors
   joinEventTrigger = new BehaviorSubject("");
@@ -321,7 +322,6 @@ export class ContextService {
 
   addLogsToUI(msg = "", highlight = false) {
     if (location.href.indexOf("meet.riverway.in") < 0) {
-      console.log('== =logs')
       this.logsUI.push({ msg: msg.trim(), highlight });
     }
   }
