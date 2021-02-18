@@ -252,7 +252,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   otmuJoin() {
     console.log("otum join", this.otum);
-    if (this.otum.length == 10) {
+    if (this.otum.length == 10 && Number.isInteger(parseInt(this.otum))) {
       this.isConfirmLoading = true;
 
       this.api.meetingCheck(this.otum).subscribe((data: any) => {
