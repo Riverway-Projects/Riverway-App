@@ -21,7 +21,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   ngOnInit() {
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
-    Object.assign(this.participant, this.participantFacade['participant']);
+    this.participant = this.participantFacade['participant'];
   }
 
   ngAfterViewInit() {
@@ -35,7 +35,7 @@ export class ParticipantCardComponent implements AfterViewInit {
       console.log(" video set in view...", this.participantFacade);
     });
     this.participantFacade.userStateChangeObsListener().subscribe((data) => {
-      console.log("received data in participant card ..", data);
+      console.log("received data in participant card ..", data, this.participantFacade);
     });
   }
 
