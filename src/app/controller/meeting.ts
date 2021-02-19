@@ -5,6 +5,7 @@ import { ApiService } from '../service/api.service';
 import { RtcService } from '../service/rtc.service';
 import { LoggerService } from '../service/logger/logger.service';
 import { ContextService } from "../service/context.service";
+import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from '@angular/core';
 import { tap, map } from 'rxjs/operators';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
@@ -49,6 +50,7 @@ export class Meeting {
   localVideo;
   screenSharedBy: any = {};
   meetingUsersList;
+  media: any;
   meetingData: any;
   host;
   approveRequestObs = new Subject();
@@ -74,6 +76,7 @@ export class Meeting {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
+    this.media = inject.get(LocalmediaService);
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
@@ -85,6 +88,8 @@ export class Meeting {
     this.meeting = new MeetingState();
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
+
+    this.getEnumeratedDevices()
 
     this.subscribers.push(this.rtc.verifyMeetingTokenListener().subscribe((data) => {
       this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
@@ -228,6 +233,15 @@ export class Meeting {
           // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
           this.verifyMeetingToken(this.meeting.token, resolve, false)
+
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
+            state: {
+              micActive: this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+              videoActive: this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+            }
+          }).subscribe((data) => {
+          });
+
         });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -287,6 +301,14 @@ export class Meeting {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
           console.log("sending verify token")
           this.verifyMeetingToken(meetingToken, res);
+
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
+            state: {
+              micActive: this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+              videoActive: this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+            }
+          }).subscribe((data) => {
+          });
         } else {
           rej("Couldn't join meeting.")
         }
@@ -342,6 +364,7 @@ export class Meeting {
           console.log("fetched user Details..", userObj)
           //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           let userDetails = userObj['user'];
+
           participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
 
@@ -503,6 +526,67 @@ export class Meeting {
     }
     else if (this.host) {
       this.host.toggleAV(type, userUUID);
+    }
+  }
+
+  getEnumeratedDevices() {
+    navigator.mediaDevices.enumerateDevices().then((devices) => {
+      this.appContext.enumeratedDevices;
+
+      for (let i = 0; i !== devices.length; ++i) {
+        if(!this.appContext.enumeratedDevices[devices[i].kind])
+          this.appContext.enumeratedDevices[devices[i].kind] = []
+        this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+      }
+
+      console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
+    }).catch(e => {
+      console.log("== got error enumerateDevices devices", e)
+    });
+  }
+
+  async handleIO(type, deviceId) {
+    if(type == 'audioinput'){
+      let stream = await this.media.getStreamByID(deviceId, null)
+      let newAudioTrack = stream.getAudioTracks()[0];
+
+      if(newAudioTrack) {
+        Object.keys(this.appContext.peermanager.peers).map(userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+          if(pc) {
+            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+            if(sender) {
+              sender.replaceTrack(newAudioTrack)
+            }
+          }
+
+          console.log("+++ PEER CONNECTION", pc)
+        })
+      }
+
+      console.log("+++ audioinput", deviceId, stream)
+    } else if(type == 'videoinput') {
+      let stream = await this.media.getStreamByID(null, deviceId)
+      let newVideoTrack = stream.getVideoTracks()[0];
+
+      if(newVideoTrack) {
+        Object.keys(this.appContext.peermanager.peers).map(userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+          if(pc) {
+            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+            if(sender) {
+              sender.replaceTrack(newVideoTrack)
+            }
+          }
+
+          console.log("+++ PEER CONNECTION", pc)
+        })
+      }
+
+      console.log("+++ audioinput", deviceId, stream)
+      console.log("+++ videoinput", deviceId)
     }
   }
 

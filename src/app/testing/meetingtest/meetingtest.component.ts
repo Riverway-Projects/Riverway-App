@@ -85,7 +85,7 @@ export class MeetingtestComponent implements OnInit {
 
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(true, 'withoutVideo'); 
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = stream;
 
@@ -188,12 +188,9 @@ export class MeetingtestComponent implements OnInit {
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
           console.log("++ got in test", data)
 
-          if(data.changes && data.changes.type == 'AVToggle') {
-            if(data.changes.sub_type == 'audio') {
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.changes.data.state ? 'Audio Active': 'Audio inActive'
-            } else {
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.changes.data.state ? 'Video Active': 'Video inActive'
-            }
+          if(data.state) {
+            document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.state.micActive.toString() == 'true' ? 'Audio Active': 'Audio inActive'
+            document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video Active': 'Video inActive'
           }
         }));
 
@@ -286,5 +283,16 @@ export class MeetingtestComponent implements OnInit {
 
   toggleAV(type) {
     this.meetingObj.selfUser.toggleAV(type)
+  }
+
+  handleIO(type, deviceId) {
+    if(type == 'audiooutput') {
+      document.querySelectorAll("#videos video").forEach((v: any) => {
+        if(v.setSinkId)
+          v.setSinkId(deviceId)
+      })
+    } else {
+      this.meetingObj.handleIO(type, deviceId)
+    }
   }
 }

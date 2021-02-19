@@ -164,7 +164,6 @@ export class RtcService {
   activeUsersListener = () => {
     return Observable.create((observer) => {
       this.socket.on("activeUsers", (data, cb) => {
-        console.log("activeUsers");
         observer.next(data);
       });
     });

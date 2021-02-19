@@ -145,7 +145,7 @@ export class PeerConnection {
 
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
-    this.addTracks(this.appContext.localStream)
+    this.addTracks(this.appContext.localStream) 
 
     if(!this.makingOffer && this.makeSuperior) {
         this.makingOffer = true;
@@ -303,8 +303,6 @@ export class PeerConnection {
   reset() {
     try {
       if (this.connection) {
-        this.connection.removeTrack(this.audioSender)
-        this.connection.removeTrack(this.videoSender)
         this.connection.ontrack = null;
         this.connection.oniceconnectionstatechange = null;
         this.connection.onsignalingstatechange = null;
