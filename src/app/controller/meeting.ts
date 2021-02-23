@@ -474,7 +474,8 @@ export class Meeting {
       this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
       this.receivedPeerRq[meetingData.joinee] = false;
-      cb();
+      if (cb)
+        cb();
     }));
 
     return this.meetingPeerObs;
@@ -534,7 +535,7 @@ export class Meeting {
       this.appContext.enumeratedDevices;
 
       for (let i = 0; i !== devices.length; ++i) {
-        if(!this.appContext.enumeratedDevices[devices[i].kind])
+        if (!this.appContext.enumeratedDevices[devices[i].kind])
           this.appContext.enumeratedDevices[devices[i].kind] = []
         this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
       }
@@ -546,17 +547,17 @@ export class Meeting {
   }
 
   async handleIO(type, deviceId) {
-    if(type == 'audioinput'){
+    if (type == 'audioinput') {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
 
-      if(newAudioTrack) {
+      if (newAudioTrack) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
 
-          if(pc) {
+          if (pc) {
             let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
-            if(sender) {
+            if (sender) {
               sender.replaceTrack(newAudioTrack)
             }
           }
@@ -566,17 +567,17 @@ export class Meeting {
       }
 
       console.log("+++ audioinput", deviceId, stream)
-    } else if(type == 'videoinput') {
+    } else if (type == 'videoinput') {
       let stream = await this.media.getStreamByID(null, deviceId)
       let newVideoTrack = stream.getVideoTracks()[0];
 
-      if(newVideoTrack) {
+      if (newVideoTrack) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
 
-          if(pc) {
+          if (pc) {
             let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
-            if(sender) {
+            if (sender) {
               sender.replaceTrack(newVideoTrack)
             }
           }
