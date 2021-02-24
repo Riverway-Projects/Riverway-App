@@ -31,9 +31,11 @@ export class SelfUser extends Participant {
 
   toggleAV(type) {
     console.log("toggle Av self user..")
-    if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
-      this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled;
-      this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled;
+    if (type == 'video') {
+      if (this.appContext.localStream.getVideoTracks().length) {
+        this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled;
+        this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled;
+      }
     } else {
       console.log("to do toggle  ..", this.participant.state)
       if (this.appContext.localStream.getAudioTracks().length) {
