@@ -386,7 +386,6 @@ export class Meeting {
     participantObj.userStateChangeObs.subscribe((data) => {
       console.log("received user state change ... reemitting as meeting data changed");
       this.stateChange.next(this.getJSON());
-
     })
   }
 

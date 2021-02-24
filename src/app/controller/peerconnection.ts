@@ -145,15 +145,23 @@ export class PeerConnection {
 
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
-    this.addTracks(this.appContext.localStream) 
+    this.addTracks(this.appContext.localStream)
 
-    if(!this.makingOffer && this.makeSuperior) {
-        this.makingOffer = true;
+    if (!this.makingOffer && this.makeSuperior) {
+      this.makingOffer = true;
+      const offer = await this.connection.createOffer();
+      if (this.connection.signalingState != "stable") return;
+      await this.connection.setLocalDescription(offer);
+      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+      this.makingOffer = false
+    }
+
+    this.connection.onnegotiationneeded = async (event) => {
+      if (!this.makingOffer && this.connection.connectionState == "connected") {
         const offer = await this.connection.createOffer();
-        if (this.connection.signalingState != "stable") return;
         await this.connection.setLocalDescription(offer);
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-        this.makingOffer = false
+      }
     }
 
     this.connection.onsignalingstatechange = (event) => {
@@ -298,6 +306,20 @@ export class PeerConnection {
     this.connection = new RTCPeerConnection(this.appContext.servers);
     this.createObservers()
     console.log("++++ connect peer createNewConnection", this.connection)
+  }
+
+  getAudioSender() {
+    let sender = this.connection.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+    if (sender) {
+      return sender;
+    }
+  }
+
+  getVideoSender() {
+    let sender = this.connection.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+    if (sender) {
+      return sender;
+    }
   }
 
   reset() {

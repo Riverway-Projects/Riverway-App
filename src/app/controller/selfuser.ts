@@ -7,7 +7,6 @@ import { PeerConnection } from "./peerconnection";
 import { Subject, of } from 'rxjs';
 import { Peermanager } from './peermanager';
 
-
 export class SelfUser extends Participant {
 
   approvalStatusObs = new Subject();
@@ -18,7 +17,6 @@ export class SelfUser extends Participant {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
-
   }
 
   onTrack() {
@@ -29,20 +27,89 @@ export class SelfUser extends Participant {
     this.participant['isHost'] = true;
   }
 
-  toggleAV(type) {
-    console.log("toggle Av self user..")
+  async toggleAV(type) {
+    console.log("toggle Av self user..", this.peermanager.peers)
     if (type == 'video') {
-      if (this.appContext.localStream.getVideoTracks().length) {
-        this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled;
-        this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled;
+      for (let userUUID in this.peermanager.peers) {
+        let pc = this.peermanager.peers[userUUID]
+        console.log("+++ PEER", pc, userUUID);
+
+        if (pc) {
+          let sender = pc.getVideoSender();
+
+          if (this.appContext.localStream.getVideoTracks().length && this.appContext.localStream.getVideoTracks()[0].enabled) {
+            pc.connection.removeTrack(sender);
+            this.appContext.localStream.getVideoTracks().forEach(track => {
+              track.stop();
+              this.appContext.localStream.removeTrack(track);
+            });
+          } else {
+
+            let constraints: any = {
+              video: { width: 480, height: 360, frameRate: { max: 24 } }
+            };
+
+            navigator.mediaDevices
+              .getUserMedia(constraints)
+              .then((stream) => {
+                stream.getVideoTracks().forEach(track => this.appContext.localStream.addTrack(track))
+                this.appContext.localStream
+                  .getVideoTracks()
+                  .forEach((track) => {
+                    pc.connection.addTrack(track, this.appContext.localStream)
+                    console.log("++++ AUDIO TRACK ADDED ", track, pc.connection.getSenders())
+                  });
+              })
+
+
+          }
+        }
       }
+
     } else {
       console.log("to do toggle  ..", this.participant.state)
-      if (this.appContext.localStream.getAudioTracks().length) {
-        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled
-        this.participant.state.micActive = this.appContext.localStream.getAudioTracks()[0].enabled
-        console.log("toggle done ..", this.participant.state)
+
+      for (let userUUID in this.peermanager.peers) {
+        let pc = this.peermanager.peers[userUUID]
+        console.log("+++ PEER", pc, userUUID);
+
+        if (pc) {
+          let sender = pc.getAudioSender();
+
+          if (this.appContext.localStream.getAudioTracks().length && this.appContext.localStream.getAudioTracks()[0].enabled) {
+            pc.connection.removeTrack(sender);
+            this.appContext.localStream.getAudioTracks().forEach(track => {
+              track.stop();
+              this.appContext.localStream.removeTrack(track);
+            });
+          } else {
+
+            let constraints: any = {
+              audio: true
+            };
+
+            navigator.mediaDevices
+              .getUserMedia(constraints)
+              .then((stream) => {
+                stream.getAudioTracks().forEach(track => this.appContext.localStream.addTrack(track))
+                this.appContext.localStream
+                  .getAudioTracks()
+                  .forEach((track) => {
+                    pc.connection.addTrack(track, this.appContext.localStream)
+                    console.log("++++ AUDIO TRACK ADDED ", track, pc.connection.getSenders())
+                  });
+              })
+
+
+          }
+        }
       }
+
+      // if (this.appContext.localStream.getAudioTracks().length) {
+      //   this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled
+      //   this.participant.state.micActive = this.appContext.localStream.getAudioTracks()[0].enabled
+      //   console.log("toggle done ..", this.participant.state)
+      // }
     }
     this.dispatchOutgoing();
   }

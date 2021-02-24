@@ -32,7 +32,7 @@ export class LocalmediaService {
 
       var constraints = {
         audio: audioType ? audio_constraint : false,
-        video: videoType == 'withVideo' ? { width: { exact: 320 }, height: { exact: 240 }, frameRate: 30 } : false
+        video: videoType == 'withVideo' ? { width: 480, height: 360, frameRate: { max: 24 } } : false
       };
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
@@ -74,5 +74,84 @@ export class LocalmediaService {
     };
 
     return navigator.mediaDevices.getUserMedia(constraints)
+  }
+
+  getAudioTrack() {
+    return new Promise(function(res, rej) {
+      let audio_constraint = {
+        sampleRate: 11025,
+        sampleSize: 16,
+        channelCount: 1,
+        volume: 1.0,
+        echoCancellation: true,
+        autoGainControl: true,
+        noiseSuppression: true,
+      };
+  
+      var constraints = {
+        audio: audio_constraint
+      };
+  
+      navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
+        res(stream)
+      })
+        .catch(error => {
+          console.log('err', error)
+          if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
+            //required track is missing
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available')
+          } else if (error.name == "NotReadableError" || error.name == "TrackStartError") {
+            //webcam or mic are already in use
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available or already in use.')
+          } else if (error.name == "OverconstrainedError" || error.name == "ConstraintNotSatisfiedError") {
+            //constraints can not be satisfied by avb. devices
+            this.errService.showErrorPopup(error.message, 'Audio or Video constraints cannot be satisfied.')
+          } else if (error.name == "NotAllowedError" || error.name == "PermissionDeniedError") {
+            //permission denied in browser
+            this.errService.showErrorPopup(error.message, 'You\'ve blocked the permission to access Mic/ Camera.')
+          } else if (error.name == "TypeError" || error.name == "TypeError") {
+            //empty constraints object
+            this.errService.showErrorPopup(error.message, 'Type error.')
+          } else {
+            this.errService.showErrorPopup(error.message, 'Unknown error. Please retry.')
+            //other errors
+          }
+        })
+    })
+  }
+
+  getVideoTrack() {
+    return new Promise(function(res, rej) {
+  
+      var constraints = {
+        video: { width: { exact: 320 }, height: { exact: 240 }, frameRate: 30 }
+      };
+  
+      navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
+        res(stream.getVideoTracks()[0])
+      })
+        .catch(error => {
+          console.log('err', error)
+          if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
+            //required track is missing
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available')
+          } else if (error.name == "NotReadableError" || error.name == "TrackStartError") {
+            //webcam or mic are already in use
+            this.errService.showErrorPopup(error.message, 'Audio or Video not available or already in use.')
+          } else if (error.name == "OverconstrainedError" || error.name == "ConstraintNotSatisfiedError") {
+            //constraints can not be satisfied by avb. devices
+            this.errService.showErrorPopup(error.message, 'Audio or Video constraints cannot be satisfied.')
+          } else if (error.name == "NotAllowedError" || error.name == "PermissionDeniedError") {
+            //permission denied in browser
+            this.errService.showErrorPopup(error.message, 'You\'ve blocked the permission to access Mic/ Camera.')
+          } else if (error.name == "TypeError" || error.name == "TypeError") {
+            //empty constraints object
+            this.errService.showErrorPopup(error.message, 'Type error.')
+          } else {
+            this.errService.showErrorPopup(error.message, 'Unknown error. Please retry.')
+            //other errors
+          }
+        })
+    })
   }
 }

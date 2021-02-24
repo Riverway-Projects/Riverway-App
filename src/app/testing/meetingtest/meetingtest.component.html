@@ -9,8 +9,12 @@
   <br>
   <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
   <button nz-button nzType="primary" (click)="toggleAV('audio')">{{appContext.localStream &&
-    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Mute':
-    'Unmute'}}</button>
+    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Audio Mute':
+    'Audio Unmute'}}</button>
+  <br>
+  <button nz-button nzType="primary" (click)="toggleAV('video')">{{appContext.localStream &&
+    appContext.localStream.getVideoTracks()[0] && appContext.localStream.getVideoTracks()[0].enabled ? 'Video Mute':
+    'Video Unmute'}}</button>
   <br>
 
   <div style="display: flex; margin-top: 10px;">
@@ -33,12 +37,12 @@
       </select>
 
     </div>
-    <!-- <div>
+    <div>
       <label for="videoinput">Video Input</label>
       <select #videInput name="Vidoe Input" (change)="handleIO('videoinput', videInput.value)" id="videoinput">
         <option *ngFor="let item of appContext.enumeratedDevices.videoinput" value="{{item.deviceId}}">{{item.label}}</option>
       </select>
-    </div> -->
+    </div>
   </div>
 
 
