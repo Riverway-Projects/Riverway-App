@@ -13,6 +13,7 @@ import { SelfUser } from '../controller/selfuser';
 import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
+import { TestSetup } from '../testing/testsetup';
 import { LocalmediaService } from '../service/localmedia.service';
 
 import * as _ from 'lodash';
@@ -129,14 +130,17 @@ export class MeetingDialogComponent implements OnInit {
       this.otum = data['otum'];
       console.log("meetingData...", this.otum)
     });
-    this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
+    // this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
+
+    let test = new TestSetup(this.inject);
+    this.meetingFacade = await test.startMeetingSetup();
 
     this.hostFacade = this.meetingFacade.getHost();
     console.log("host ..set..", this.hostFacade);
-    let isInitiated: any = await this.meetingFacade.initMeeting();
-    if (isInitiated) {
+    // let isInitiated: any = await this.meetingFacade.initMeeting();
+    // if (isInitiated) {
       this.selfUserData = this.meetingFacade.getSelfUser();
-      this.selfUserData.setAV(this.muteAudio, this.videoKind);
+      this.selfUserData.setAV(this.muteAudio, this.videoKind == 'withVideo' ? true : false);
       this.addParticipant(this.selfUserData);
       
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
@@ -146,18 +150,18 @@ export class MeetingDialogComponent implements OnInit {
           console.log(" user state change data", data);
         });
       });
+    // }
 
-    }
   }
 
 
   // not used .. can use addParticipant(selfluser)
-  createSelfCard(selfUserData: any) {
+  /* createSelfCard(selfUserData: any) {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
     participantRef.participantFacade = selfUserData;
     this.participantCards[selfUserData.getUUID()] = participantRef;
-  }
+  } */
 
 
 
@@ -169,6 +173,7 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
 
