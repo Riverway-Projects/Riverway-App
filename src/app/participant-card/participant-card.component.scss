@@ -124,7 +124,7 @@
 @media screen and (max-width: 640px) {
   .participant-video,
   .default-user-img {
-    width: 179px;
+    min-width: 179px;
     height: 135px;
   }
 }
