@@ -156,13 +156,15 @@ export class PeerConnection {
       this.makingOffer = false
     }
 
-    this.connection.onnegotiationneeded = async (event) => {
-      if (!this.makingOffer && this.connection.connectionState == "connected") {
-        const offer = await this.connection.createOffer();
-        await this.connection.setLocalDescription(offer);
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-      }
-    }
+    // this.connection.onnegotiationneeded = async (event) => {
+    //   console.log("++ onnegotiationneeded")
+    //   if (!this.makingOffer && this.connection.connectionState == "connected") {
+    //     const offer = await this.connection.createOffer();
+    //     await this.connection.setLocalDescription(offer);
+    //     console.log("++ creating offer")
+    //     this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+    //   }
+    // }
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
@@ -216,6 +218,7 @@ export class PeerConnection {
 
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
+      console.log("+= GOT TRACK", this.userUUID)
       this.appContext.addLogsToUI(`On track: ${this.userUUID}`)
     };
   }

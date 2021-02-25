@@ -31,11 +31,20 @@ export class LocalmediaService {
       };
 
       var constraints = {
-        audio: audioType ? audio_constraint : false,
-        video: videoType == 'withVideo' ? { width: 480, height: 360, frameRate: { max: 24 } } : false
+        audio: audio_constraint,
+        video: { width: 320, height: 240, frameRate: { max: 24 } }
       };
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
+        console.log("++++ STREAM", stream);
+        if (!audioType) {
+          stream.getAudioTracks()[0].enabled = false;
+        }
+
+        if (videoType == 'withoutVideo') {
+          stream.getVideoTracks()[0].enabled = false;
+        }
+
         this.mediaAvailable.next(stream);
         res(stream)
       })
@@ -77,7 +86,7 @@ export class LocalmediaService {
   }
 
   getAudioTrack() {
-    return new Promise(function(res, rej) {
+    return new Promise(function (res, rej) {
       let audio_constraint = {
         sampleRate: 11025,
         sampleSize: 16,
@@ -87,11 +96,11 @@ export class LocalmediaService {
         autoGainControl: true,
         noiseSuppression: true,
       };
-  
+
       var constraints = {
         audio: audio_constraint
       };
-  
+
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         res(stream)
       })
@@ -121,12 +130,12 @@ export class LocalmediaService {
   }
 
   getVideoTrack() {
-    return new Promise(function(res, rej) {
-  
+    return new Promise(function (res, rej) {
+
       var constraints = {
         video: { width: { exact: 320 }, height: { exact: 240 }, frameRate: 30 }
       };
-  
+
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         res(stream.getVideoTracks()[0])
       })

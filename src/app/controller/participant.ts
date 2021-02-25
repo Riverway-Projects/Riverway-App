@@ -72,7 +72,7 @@ export class Participant {
     return this.peermanager.onTrack(this.userUUID)
   }
 
-  onConnect(meetingData) {
+  onConnect() {
     return this.peermanager.connectObservable(this.userUUID)
   }
 
