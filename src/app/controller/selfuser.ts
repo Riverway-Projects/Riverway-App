@@ -32,7 +32,7 @@ export class SelfUser extends Participant {
     if (type == 'video') {
       if (this.appContext.localStream.getVideoTracks().length) {
         this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled
-        this.participant.state.micActive = this.appContext.localStream.getAudioTracks()[0].enabled
+        this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled
         console.log("toggle done ..", this.participant.state)
       }
     } else {

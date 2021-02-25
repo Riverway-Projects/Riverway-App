@@ -118,13 +118,7 @@ export class MeetingtestComponent implements OnInit {
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
           console.log("++ got in test", data)
 
-          if (data.changes && data.changes.type == 'AVToggle') {
-            if (data.changes.sub_type == 'audio') {
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.changes.data.state ? 'Audio Active' : 'Audio inActive'
-            } else {
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.changes.data.state ? 'Video Active' : 'Video inActive'
-            }
-          }
+          this.updateAVState(data)
         }))
 
         participant.subscribers.push(participant.onDisConnect().subscribe((data: any) => {
@@ -148,6 +142,7 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.onConnect().subscribe((data: any) => {
           console.log("+++ USER CONNECTED", data, participant)
+          this.updateAVState(participant.participant)
           this.showVideo(participant, null)
         }));
 
@@ -176,7 +171,6 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.joinMeetingSetup(otum);
-
       this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
         console.log("++ got new user", userData)
       });
@@ -193,13 +187,7 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
           console.log("++ got in test", data)
-
-          if (data.state) {
-            if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`))
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.state.micActive.toString() == 'true' ? 'Audio Active' : 'Audio inActive'
-            if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`))
-              document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video Active' : 'Video inActive'
-          }
+          this.updateAVState(data)
         }));
 
         participant.subscribers.push(participant.onDisConnect().subscribe((data: any) => {
@@ -223,6 +211,7 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.onConnect().subscribe((data: any) => {
           console.log("+++ USER CONNECTED", data, participant)
+          this.updateAVState(participant.participant)
           this.showVideo(participant, null)
         }));
 
@@ -290,7 +279,7 @@ export class MeetingtestComponent implements OnInit {
       participant.videoEl = parentEl;
       this.videoElements[userUUID] = remoteVideo;
     } else {
-      if(remoteStream)
+      if (remoteStream)
         this.videoElements[userUUID].srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;;
     }
 
@@ -298,7 +287,7 @@ export class MeetingtestComponent implements OnInit {
   }
 
   toggleAV(type) {
-    if(this.meetingObj && this.meetingObj.selfUser)
+    if (this.meetingObj && this.meetingObj.selfUser)
       this.meetingObj.selfUser.toggleAV(type)
   }
 
@@ -310,6 +299,15 @@ export class MeetingtestComponent implements OnInit {
       })
     } else {
       this.meetingObj.handleIO(type, deviceId)
+    }
+  }
+
+  updateAVState(data) {
+    if (data.state) {
+      if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`))
+        document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.state.micActive.toString() == 'true' ? 'Audio Active' : 'Audio Inctive'
+      if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`))
+        document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video Active' : 'Video Inctive'
     }
   }
 }
