@@ -38,8 +38,8 @@ export class SelfUser extends Participant {
     } else {
       console.log("to do toggle  ..", this.participant.state)
       if (this.appContext.localStream.getAudioTracks().length) {
-        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled
-        this.participant.state.micActive = !this.appContext.localStream.getAudioTracks()[0].enabled
+        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+        this.participant.state.micActive = !this.participant.state.micActive;
         console.log("toggle done ..", this.participant.state)
       }
     }
