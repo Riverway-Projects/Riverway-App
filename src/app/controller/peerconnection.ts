@@ -178,7 +178,7 @@ export class PeerConnection {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
 
-      this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`)
+      this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`, true)
 
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
@@ -191,7 +191,7 @@ export class PeerConnection {
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
-      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`)
+      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`, true)
 
       switch (this.connection.connectionState) {
         case "connected":
@@ -219,7 +219,7 @@ export class PeerConnection {
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
       console.log("+= GOT TRACK", this.userUUID)
-      this.appContext.addLogsToUI(`On track: ${this.userUUID}`)
+      this.appContext.addLogsToUI(`On track (peerconnection.ts): ${this.userUUID}`)
     };
   }
 

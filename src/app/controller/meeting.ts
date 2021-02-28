@@ -136,7 +136,7 @@ export class Meeting {
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
             this.meeting.participants[userUUID].retryInitiated = false;
             this.meeting.participants[userUUID].retryCount = 0;
-            this.appContext.addLogsToUI(`Connected : ${userUUID}`)
+            this.appContext.addLogsToUI(`Connected (meeting.ts) : ${userUUID}`)
           }
         }
         // else {
@@ -451,7 +451,8 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
-      console.log("Added meeting peer listener.....", cb, meetingData);
+      console.log("Added meeting peer listener.....", cb, meetingData); 
+      this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)

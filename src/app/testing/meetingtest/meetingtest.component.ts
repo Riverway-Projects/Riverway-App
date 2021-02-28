@@ -108,9 +108,9 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         console.log("++++ add meeting peer", participant)
 
-        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
+        this.appContext.addLogsToUI(`Got meeting peer (meetingtest.comp): ${participant.userUUID}`, true)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
-          this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+          this.appContext.addLogsToUI(`Got track (meetingtest.comp): ${participant.userUUID}`)
           console.log("+++= got track", rstream, participant)
           this.showVideo(participant, rstream);
         }))
@@ -131,7 +131,7 @@ export class MeetingtestComponent implements OnInit {
           if (data.type != 'disconnect')
             participant.reset();
 
-          this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          this.appContext.addLogsToUI(`Disconnected (meetingtest.comp): ${data.type} ${participant.userUUID}`, true)
 
           // if(participant.videoEl)
           //   participant.videoEl.remove();
@@ -142,10 +142,10 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.onConnect().subscribe((data: any) => {
           console.log("+++ USER CONNECTED", data, participant)
+          this.appContext.addLogsToUI(`User Connected(meetingtest.comp): ${participant.userUUID}`, true)
           this.updateAVState(participant.participant)
           this.showVideo(participant, null)
-        }));
-
+        })); 
       })
 
       this.meetingObj.stateChange.subscribe((data) => {
@@ -176,12 +176,12 @@ export class MeetingtestComponent implements OnInit {
       });
 
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
-        this.appContext.addLogsToUI(`Got meeting peer: ${participant.userUUID}`)
+        this.appContext.addLogsToUI(`Got meeting peer (meetingtest.comp): ${participant.userUUID}`, true)
 
         console.log("++++ add meeting peer", participant)
         participant.subscribers.push(participant.onTrack().subscribe((rstream) => {
           console.log("+++= got track", rstream)
-          this.appContext.addLogsToUI(`Got track: ${participant.userUUID}`)
+          this.appContext.addLogsToUI(`Got track (meetingtest.comp): ${participant.userUUID}`)
           this.showVideo(participant, rstream);
         }));
 
@@ -200,7 +200,7 @@ export class MeetingtestComponent implements OnInit {
           if (data.type != 'disconnect')
             participant.reset();
 
-          this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participant.userUUID}`)
+          this.appContext.addLogsToUI(`Disconnected (meetingtest.comp): ${data.type} ${participant.userUUID}`, true)
 
           console.log("+++ disconnected", data, participant)
           // participant.videoEl.remove();
@@ -211,6 +211,7 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.onConnect().subscribe((data: any) => {
           console.log("+++ USER CONNECTED", data, participant)
+          this.appContext.addLogsToUI(`User Connected(meetingtest.comp): ${participant.userUUID}`, true)
           this.updateAVState(participant.participant)
           this.showVideo(participant, null)
         }));
@@ -268,7 +269,7 @@ export class MeetingtestComponent implements OnInit {
       }
       parentEl.appendChild(remoteVideo);
       parentEl.appendChild(spanAudio);
-      parentEl.appendChild(spanVideo);
+      // parentEl.appendChild(spanVideo);
       parentEl.appendChild(divConnectionState);
       parentEl.appendChild(divIcestate);
       parentEl.appendChild(adivBSent);

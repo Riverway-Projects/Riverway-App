@@ -30,11 +30,11 @@ export class SelfUser extends Participant {
   async toggleAV(type) {
     console.log("toggle Av self user..", this.peermanager.peers)
     if (type == 'video') {
-      if (this.appContext.localStream.getVideoTracks().length) {
-        this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled
-        this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled
-        console.log("toggle done ..", this.participant.state)
-      }
+      // if (this.appContext.localStream.getVideoTracks().length) {
+      //   this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled
+      //   this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled
+      //   console.log("toggle done ..", this.participant.state)
+      // }
     } else {
       console.log("to do toggle  ..", this.participant.state)
       if (this.appContext.localStream.getAudioTracks().length) {

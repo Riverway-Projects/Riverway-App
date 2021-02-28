@@ -30,9 +30,14 @@ export class LocalmediaService {
         noiseSuppression: true,
       };
 
+      // var constraints = {
+      //   audio: audio_constraint,
+      //   video: { width: 320, height: 240, frameRate: { max: 24 } }
+      // };
+
       var constraints = {
         audio: audio_constraint,
-        video: { width: 320, height: 240, frameRate: { max: 24 } }
+        video: false
       };
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
@@ -41,9 +46,9 @@ export class LocalmediaService {
           stream.getAudioTracks()[0].enabled = false;
         }
 
-        if (videoType == 'withoutVideo') {
-          stream.getVideoTracks()[0].enabled = false;
-        }
+        // if (videoType == 'withoutVideo') {
+        //   stream.getVideoTracks()[0].enabled = false;
+        // }
 
         this.mediaAvailable.next(stream);
         res(stream)
