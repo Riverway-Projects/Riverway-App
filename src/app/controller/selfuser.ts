@@ -7,7 +7,6 @@ import { PeerConnection } from "./peerconnection";
 import { Subject, of } from 'rxjs';
 import { Peermanager } from './peermanager';
 
-
 export class SelfUser extends Participant {
 
   approvalStatusObs = new Subject();
@@ -18,7 +17,6 @@ export class SelfUser extends Participant {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
-
   }
 
   onTrack() {
@@ -29,16 +27,21 @@ export class SelfUser extends Participant {
     this.participant['isHost'] = true;
   }
 
-  toggleAV(type) {
-    console.log("toggle Av self user..")
+  async toggleAV(type) {
+    console.log("toggle Av self user..", this.peermanager.peers)
     if (type == 'video') {
-      this.participant.state.videoActive = !this.participant.state.videoActive
-      this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive
+      // if (this.appContext.localStream.getVideoTracks().length) {
+      //   this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0].enabled
+      //   this.participant.state.videoActive = this.appContext.localStream.getVideoTracks()[0].enabled
+      //   console.log("toggle done ..", this.participant.state)
+      // }
     } else {
       console.log("to do toggle  ..", this.participant.state)
-      this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled
-      this.participant.state.micActive = this.appContext.localStream.getAudioTracks()[0].enabled
-      console.log("toggle done ..", this.participant.state)
+      if (this.appContext.localStream.getAudioTracks().length) {
+        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+        this.participant.state.micActive = !this.participant.state.micActive;
+        console.log("toggle done ..", this.participant.state)
+      }
     }
     this.dispatchOutgoing();
   }

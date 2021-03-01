@@ -13,6 +13,7 @@ import { SelfUser } from '../controller/selfuser';
 import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
+import { TestSetup } from '../testing/testsetup';
 import { LocalmediaService } from '../service/localmedia.service';
 
 import * as _ from 'lodash';
@@ -92,7 +93,7 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.audioKind);
     console.log(this.newMeeting);
     console.log(this.token);
-    console.log(this.appContext.currentUser);  
+    console.log(this.appContext.currentUser);
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
@@ -129,35 +130,49 @@ export class MeetingDialogComponent implements OnInit {
       this.otum = data['otum'];
       console.log("meetingData...", this.otum)
     });
-    this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
+    // this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
+
+    let test = new TestSetup(this.inject);
+    this.meetingFacade = await test.startMeetingSetup();
 
     this.hostFacade = this.meetingFacade.getHost();
     console.log("host ..set..", this.hostFacade);
-    let isInitiated: any = await this.meetingFacade.initMeeting();
-    if (isInitiated) {
-      this.selfUserData = this.meetingFacade.getSelfUser();
-      this.selfUserData.setAV(this.muteAudio, this.videoKind);
-      this.addParticipant(this.selfUserData);
-      
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-        this.addParticipant(participantFacade);
-        console.log("added participant card ..", participantFacade);
-        participantFacade.userStateChangeObsListener().subscribe((data) => {
-          console.log(" user state change data", data);
-        });
+    // let isInitiated: any = await this.meetingFacade.initMeeting();
+    // if (isInitiated) {
+    this.selfUserData = this.meetingFacade.getSelfUser();
+    this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+    this.addParticipant(this.selfUserData);
+
+    this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+      this.addParticipant(participantFacade);
+      console.log("added participant card ..", participantFacade);
+
+      this.api.getUserMeetingState(participantFacade.userUUID, this.meetingDetails['meetingUUID']).subscribe((data) => {
+        console.log("********   getUserMeetingState   ******", data);
       });
 
-    }
+      participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
+        console.log("+++ USER CONNECTED", data, participantFacade)
+        // this.updateAVState(participantFacade.participant)
+        // this.showVideo(participantFacade, null)
+      }));
+
+      participantFacade.userStateChangeObsListener().subscribe((data) => {
+        console.log(" user state change data", data);
+      });
+    });
+    // }
+
   }
 
 
   // not used .. can use addParticipant(selfluser)
-  createSelfCard(selfUserData: any) {
+  /* createSelfCard(selfUserData: any) {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
     participantRef.participantFacade = selfUserData;
     this.participantCards[selfUserData.getUUID()] = participantRef;
-  }
+  } */
 
 
 
@@ -169,13 +184,14 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
 
   async joinMeeting() {
-    //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
+
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         this.addParticipant(participantFacade);
@@ -183,14 +199,15 @@ export class MeetingDialogComponent implements OnInit {
       });
 
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
+      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
 
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
         this.otum = data['otum'];
       });
+
       if (this.selfUserData) {
         this.addParticipant(this.selfUserData);
         console.log("added selfuser card..")
-
       }
     }
   }
@@ -216,7 +233,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-     this.display = false;
+    this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
   }
 

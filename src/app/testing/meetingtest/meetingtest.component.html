@@ -9,8 +9,12 @@
   <br>
   <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
   <button nz-button nzType="primary" (click)="toggleAV('audio')">{{appContext.localStream &&
-    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Mute':
-    'Unmute'}}</button>
+    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Audio Mute':
+    'Audio Unmute'}}</button>
+  <br>
+  <!-- <button nz-button nzType="primary" (click)="toggleAV('video')">{{appContext.localStream &&
+    appContext.localStream.getVideoTracks()[0] && appContext.localStream.getVideoTracks()[0].enabled ? 'Video Mute':
+    'Video Unmute'}}</button> -->
   <br>
 
   <div style="display: flex; margin-top: 10px;">

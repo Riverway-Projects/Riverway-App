@@ -145,16 +145,26 @@ export class PeerConnection {
 
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
 
-    this.addTracks(this.appContext.localStream) 
+    this.addTracks(this.appContext.localStream)
 
-    if(!this.makingOffer && this.makeSuperior) {
-        this.makingOffer = true;
-        const offer = await this.connection.createOffer();
-        if (this.connection.signalingState != "stable") return;
-        await this.connection.setLocalDescription(offer);
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-        this.makingOffer = false
+    if (!this.makingOffer && this.makeSuperior) {
+      this.makingOffer = true;
+      const offer = await this.connection.createOffer();
+      if (this.connection.signalingState != "stable") return;
+      await this.connection.setLocalDescription(offer);
+      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+      this.makingOffer = false
     }
+
+    // this.connection.onnegotiationneeded = async (event) => {
+    //   console.log("++ onnegotiationneeded")
+    //   if (!this.makingOffer && this.connection.connectionState == "connected") {
+    //     const offer = await this.connection.createOffer();
+    //     await this.connection.setLocalDescription(offer);
+    //     console.log("++ creating offer")
+    //     this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+    //   }
+    // }
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
@@ -168,7 +178,7 @@ export class PeerConnection {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
 
-      this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`)
+      this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`, true)
 
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
@@ -181,7 +191,7 @@ export class PeerConnection {
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
-      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`)
+      this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`, true)
 
       switch (this.connection.connectionState) {
         case "connected":
@@ -208,7 +218,8 @@ export class PeerConnection {
 
     this.connection.ontrack = (event: any) => {
       this.trackObservable.next(event);
-      this.appContext.addLogsToUI(`On track: ${this.userUUID}`)
+      console.log("+= GOT TRACK", this.userUUID)
+      this.appContext.addLogsToUI(`On track (peerconnection.ts): ${this.userUUID}`)
     };
   }
 
@@ -298,6 +309,20 @@ export class PeerConnection {
     this.connection = new RTCPeerConnection(this.appContext.servers);
     this.createObservers()
     console.log("++++ connect peer createNewConnection", this.connection)
+  }
+
+  getAudioSender() {
+    let sender = this.connection.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+    if (sender) {
+      return sender;
+    }
+  }
+
+  getVideoSender() {
+    let sender = this.connection.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+    if (sender) {
+      return sender;
+    }
   }
 
   reset() {

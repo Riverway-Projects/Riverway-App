@@ -49,7 +49,6 @@ export class TestSetup {
         }
 
         let meetingObj = new Meeting(this.inject);
-        let stream = await this.media.getMedia(true, 'withVideo');
         console.log("meeting check");
         this.apiService.meetingCheck().subscribe(async (data: any) => {
 
@@ -121,10 +120,6 @@ export class TestSetup {
         }
         
         let meetingObj = new Meeting(this.inject);
-        let stream = await this.media.getMedia(true, 'withVideo')
-        //  if (this.appContext.currentUser) {
-        //  let userUUID = this.appContext.currentUser.userUUID
-        //  this.selfUserUUID = userUUID
         this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
           let user = checkdata['user'];
           let userUUID = user['userUUID'];

@@ -116,7 +116,16 @@
 .participant-video,
 .default-user-img {
   width: 214px;
-  height: 135px;
+  height: 160px;
   // padding: 5px;
   border: 1px solid black;
+}
+
+@media screen and (max-width: 640px) {
+  .participant-video,
+  .default-user-img {
+    min-width: 179px;
+    width: 179px;
+    height: 135px;
+  }
 }
