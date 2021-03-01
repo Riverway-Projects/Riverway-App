@@ -111,7 +111,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
-          this.showconfirm = true;
+          // this.showconfirm = true;
+          this.showjoinoptions = true;
         }
       }
       // if (params.otum != undefined) {
