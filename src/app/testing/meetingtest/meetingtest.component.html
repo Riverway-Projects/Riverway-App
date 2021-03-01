@@ -8,16 +8,16 @@
 
   <br>
   <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
-  <button nz-button nzType="primary" (click)="toggleAV('audio')">{{appContext.localStream &&
-    appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Audio Mute':
-    'Audio Unmute'}}</button>
+  
   <br>
   <!-- <button nz-button nzType="primary" (click)="toggleAV('video')">{{appContext.localStream &&
     appContext.localStream.getVideoTracks()[0] && appContext.localStream.getVideoTracks()[0].enabled ? 'Video Mute':
     'Video Unmute'}}</button> -->
   <br>
 
-  <div style="display: flex; margin-top: 10px;">
+    Mic: &nbsp;<input type="checkbox" name="" [(ngModel)]="isAudioActive" id="" style="background: white;"><br/>
+    <div style="display: flex; margin-top: 10px;">
+
     <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining">Start Meeting</button>
     <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining">Join Meeting</button>
   </div>
@@ -48,6 +48,9 @@
 
   <div id="videos">
     <div class="video-el" id="user-{{selfUserUUID}}">
+      <button nz-button nzType="primary" (click)="toggleAV('audio')">{{appContext.localStream &&
+        appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Audio Mute':
+        'Audio Unmute'}}</button>
       <video width="200" #user1 muted playsinline autoplay></video>
       user1 {{selfUserUUID}}
     </div>

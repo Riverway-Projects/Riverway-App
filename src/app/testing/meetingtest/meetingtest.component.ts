@@ -38,6 +38,7 @@ export class MeetingtestComponent implements OnInit {
   isJoining = false;
   otumNum: any;
   showLogs = false;
+  isAudioActive = false
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -63,10 +64,10 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        this.joinMeeting()
+        // this.joinMeeting()
       } else {
         this.isJoining = false;
-        this.startMeeting()
+        // this.startMeeting()
       }
     });
 
@@ -85,7 +86,7 @@ export class MeetingtestComponent implements OnInit {
 
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(false, 'withoutVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(this.isAudioActive, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
@@ -162,7 +163,7 @@ export class MeetingtestComponent implements OnInit {
     let otum = this.otumNum
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    let stream = this.appContext.localStream = await this.media.getMedia(false, 'withoutVideo');
+    let stream = this.appContext.localStream = await this.media.getMedia(this.isAudioActive, 'withoutVideo');
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
