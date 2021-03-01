@@ -26,14 +26,17 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.participantFacade.onTrack().subscribe((remoteStream) => {
-      console.log("Received stream in participant card UI", this.participantFacade.isSelf())
-      if (this.participantFacade.isSelf() == true) {
-        console.log("self user .. setting muted true");
-        this.participantVideo.nativeElement.muted = true;
+      if (remoteStream) {
+        console.log("Received stream in participant card UI", this.participantFacade.isSelf())
+        if (this.participantFacade.isSelf() == true) {
+          console.log("self user .. setting muted true");
+          this.participantVideo.nativeElement.muted = true;
+        }
+        this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+        console.log(" video set in view...", this.participantFacade);
       }
-      this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-      console.log(" video set in view...", this.participantFacade);
     });
+
     this.participantFacade.userStateChangeObsListener().subscribe((data) => {
       console.log("received data in participant card ..", data, this.participantFacade);
     });

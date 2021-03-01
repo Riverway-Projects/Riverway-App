@@ -232,14 +232,13 @@ export class Meeting {
           this.meeting.token = tdata['meetingToken'];
           // await this.createPeerObjects(selfUser, meetingData, []);
           console.log("sending verify token")
-          this.verifyMeetingToken(this.meeting.token, resolve, false)
+          this.selfUser.participant.state = {
+            micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+            videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+          };
 
-          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
-            state: {
-              micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
-              videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
-            }
-          }).subscribe((data) => {
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+            this.verifyMeetingToken(this.meeting.token, resolve, false)
           });
 
         });
@@ -299,15 +298,14 @@ export class Meeting {
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
         if (joinedData.status == 'success') {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
-          console.log("sending verify token")
-          this.verifyMeetingToken(meetingToken, res);
+          console.log("sending verify token ++++ ", this.selfUser)
+          this.selfUser.participant.state = {
+            micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+            videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+          };
 
-          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {
-            state: {
-              micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
-              videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
-            }
-          }).subscribe((data) => {
+          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+            this.verifyMeetingToken(meetingToken, res);
           });
         } else {
           rej("Couldn't join meeting.")
@@ -451,7 +449,7 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
-      console.log("Added meeting peer listener.....", cb, meetingData); 
+      console.log("Added meeting peer listener.....", cb, meetingData);
       this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
@@ -532,14 +530,14 @@ export class Meeting {
 
   getEnumeratedDevices() {
     navigator.mediaDevices.enumerateDevices().then((devices) => {
-      this.appContext.enumeratedDevices;
+      if (!Object.keys(this.appContext.enumeratedDevices).length) {
 
-      for (let i = 0; i !== devices.length; ++i) {
-        if (!this.appContext.enumeratedDevices[devices[i].kind])
-          this.appContext.enumeratedDevices[devices[i].kind] = []
-        this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+        for (let i = 0; i !== devices.length; ++i) {
+          if (!this.appContext.enumeratedDevices[devices[i].kind])
+            this.appContext.enumeratedDevices[devices[i].kind] = []
+          this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+        }
       }
-
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.log("== got error enumerateDevices devices", e)
