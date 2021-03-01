@@ -1,6 +1,6 @@
 import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
 import { SelfUser } from "../controller/selfuser";
-import { Meeting} from '../controller/meeting';
+import { Meeting } from '../controller/meeting';
 import { ContextService } from "../service/context.service";
 
 @Component({
@@ -20,22 +20,40 @@ export class MeetingControlsComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-    console.log(this.meetingFacade,this.selfUserData);
+    console.log(this.meetingFacade, this.selfUserData);
 
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {
       this.currentUser = data;
-      console.log("received in meeting controls",data);
+      console.log("received in meeting controls", data);
     });
   }
 
   toggleAV(type) {
     console.log("toggle AV meeting control")
-     this.meetingFacade.toggleAV('audio',this.selfUserData.getUUID());
+    this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
   }
 
   showParticipantListWindow() {
     this.appContext.showParticipantWindow.next("show");
   }
+
+
+  changeAccessory(type, deviceId) {
+    if (type == 'audiooutput') {
+      // document.querySelectorAll("#videos video").forEach((v: any) => {
+      //   if (v.setSinkId)
+      //     v.setSinkId(deviceId)
+      // })
+
+      // let enumDevices = this.appContext.enumeratedDevices.audioinput;
+      // this.externalAudioAcessories = _.filter(this.appContext.enumeratedDevices.audioinput, function(accessories){
+      //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
+      // });
+    } else {
+      this.meetingFacade.handleIO(type, deviceId)
+    }
+  }
+
 
   flipCamera() {
     // Code here
