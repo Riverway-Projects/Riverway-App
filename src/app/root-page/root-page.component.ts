@@ -232,7 +232,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
-    this.showconfirm = true;
+    this.showconfirm = false; // disabled until host-approval fasade code is ready
+
+    this.route.queryParams.subscribe(params => {
+      if (params.otum && this.appContext.currentUser) {
+        this.api.meetingCheck(params.otum).subscribe((data: any) => {
+          console.log(data);
+          this.meetingUUID = data['ongoing']['meetingUUID'];
+          this.meetingName = data['ongoing']['meetingName'];
+          this.meetingDetails = data['ongoing'];
+          this.meetingToken = data['meetingToken'];
+
+          this.showjoinoptions = true;
+        });
+      // } else if (this.appContext.currentUser) {
+      //   this.showjoinoptions = true;
+      }
+    });
   }
 
   showStartMeetingDialog() {
@@ -265,7 +281,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         if (data['user']['userUUID'] == undefined) {
           console.log('redirecting join meeting..')
           Object.assign(this.appContext.meetingCheckData, data);
-          this.showjoinmeeting = true;
+          // this.showjoinmeeting = true;
+
+          this.router.navigate(['/joinconference'], { queryParams: { otum: this.otum } });
           return;
         }
         this.appContext.currentUser = data['user'];
@@ -280,7 +298,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           // if (data['user']['userUUID'] != data['ongoing']['createdby']) {
           //   this.showconfirm = true;
           // } else {
-            this.showjoinoptions = true;
+          this.showconfirm = false;
+          this.showjoinoptions = true;
           // }
           console.log(data);
 
