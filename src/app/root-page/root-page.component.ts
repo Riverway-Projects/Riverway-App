@@ -338,7 +338,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async createMeetingDialogRefresh(event) {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
-    this.appContext.localStream = await this.localMedia.getMedia(true, event.videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, event.videoKind);
     this.createMeetingDialog();
 
     // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
@@ -346,7 +346,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   async createMeetingDialog() {
-    this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
     console.log(this.meetingDetails);
     console.log("videoKind ===  " + this.videoKind);
     console.log("audioKind  ===  " + this.audioKind);
