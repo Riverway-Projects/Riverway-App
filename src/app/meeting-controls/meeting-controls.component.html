@@ -33,11 +33,15 @@
 
 
 <mat-menu #micOptions="matMenu" yPosition="above">
-  <!-- <button mat-menu-item disabled>Choose microphone:</button>
-   <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
-    <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of meetingHandler.appContext.userAVDevices.audioinput" mat-menu-item>{{item.label.substr(0, 20)}}</button>
-  </div> -->
-</mat-menu>
+  <button mat-menu-item disabled>Choose microphone:</button>
+   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
+    <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item>{{item.label}}</button>
+  </div>
+
+  <button mat-menu-item disabled>Choose Speaker:</button>
+  <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
+   <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</button>
+ </div></mat-menu>
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="drawIo()">Draw.io</button>
@@ -59,6 +63,9 @@
   <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
       <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> {{item.label.substr(0, 20)}}</button>
     </div> -->
+    <!-- <select #audioInput (change)="handleIO('audioinput', audioInput.value)" name="Audio Input" id="audioInput">
+      <option *ngFor="let item of appContext.enumeratedDevices.audioinput" value="{{item.deviceId}}">{{item.label}}</option>
+    </select> -->
 </mat-menu>
 
 <div class="control-panel row m-0">
@@ -68,7 +75,7 @@
       <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
       <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
-    <!-- <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i> -->
+    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
 
   <div class="col-2 d-flex" style="justify-content: center;">

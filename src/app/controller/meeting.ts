@@ -451,7 +451,7 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
-      console.log("Added meeting peer listener.....", cb, meetingData); 
+      console.log("Added meeting peer listener.....", cb, meetingData);
       this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
@@ -532,14 +532,14 @@ export class Meeting {
 
   getEnumeratedDevices() {
     navigator.mediaDevices.enumerateDevices().then((devices) => {
-      this.appContext.enumeratedDevices;
+      if (!Object.keys(this.appContext.enumeratedDevices).length) {
 
-      for (let i = 0; i !== devices.length; ++i) {
-        if (!this.appContext.enumeratedDevices[devices[i].kind])
-          this.appContext.enumeratedDevices[devices[i].kind] = []
-        this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+        for (let i = 0; i !== devices.length; ++i) {
+          if (!this.appContext.enumeratedDevices[devices[i].kind])
+            this.appContext.enumeratedDevices[devices[i].kind] = []
+          this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+        }
       }
-
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.log("== got error enumerateDevices devices", e)
