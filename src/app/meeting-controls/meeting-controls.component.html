@@ -63,9 +63,6 @@
   <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
       <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> {{item.label.substr(0, 20)}}</button>
     </div> -->
-    <!-- <select #audioInput (change)="handleIO('audioinput', audioInput.value)" name="Audio Input" id="audioInput">
-      <option *ngFor="let item of appContext.enumeratedDevices.audioinput" value="{{item.deviceId}}">{{item.label}}</option>
-    </select> -->
 </mat-menu>
 
 <div class="control-panel row m-0">
