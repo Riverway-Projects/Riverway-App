@@ -228,7 +228,7 @@ export class MeetingDialogComponent implements OnInit {
 
           // this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           console.log("+++ disconnected", data, participantFacade)
-          if (data.type != 'disconnect')
+          // if (data.type != 'disconnect')
             participantFacade.reset();
 
           this.appContext.addLogsToUI(`Disconnected (meetingtest.comp): ${data.type} ${participantFacade.userUUID}`, true)
