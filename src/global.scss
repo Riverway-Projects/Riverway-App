@@ -424,6 +424,13 @@ p-dialog.meeting-dialog .p-dialog-header {
   left: 0 !important;
 }
 
+.grid-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  // max-width: calc(var(--width) * var(--cols));
+}
+
 .mat-form-field-appearance-fill .mat-form-field-flex {
   padding: 0.5em 0.5em 0 0.5em !important;
 }

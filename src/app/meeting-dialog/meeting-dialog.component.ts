@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, Output, EventEmitter } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef, Output, EventEmitter } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 // import { ChatComponent } from '../chat/chat.component';
@@ -13,10 +13,10 @@ import { SelfUser } from '../controller/selfuser';
 import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
-import { TestSetup } from '../testing/testsetup';
 import { LocalmediaService } from '../service/localmedia.service';
 
 import * as _ from 'lodash';
+import debounce from "lodash/debounce";
 import * as $ from "jquery";
 import * as moment from 'moment';
 
@@ -27,7 +27,11 @@ import * as moment from 'moment';
 })
 
 export class MeetingDialogComponent implements OnInit {
-  // @Output() hide = new EventEmitter<any>();
+
+  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog;
+  @ViewChild("divVideoContainer", { static: true }) gallery: ElementRef;
+  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper;
+
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
   // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
@@ -71,11 +75,19 @@ export class MeetingDialogComponent implements OnInit {
   display: Boolean = true;
   audioKind;
 
+  private videoCount: number = 9;
+  private videoAlignCount: number = 9;
+  private containerName: string = "";
+  private screenWidth: number = 0;
+  private screenHeight: number = 0;
+  private videoIndex: number = 0;
+  private container: any;
+
   constructor(
     public resolver: ComponentFactoryResolver,
     public appContext: ContextService,
     private api: ApiService,
-    // private event: EventService,
+    private app: ApplicationRef,
     private rtc: RtcService,
     public inject: Injector
   ) {
@@ -99,6 +111,14 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
+    this.screenWidth = dialog.clientWidth;
+    this.screenHeight = dialog.clientHeight;
+    let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
+
+    document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
+
+
     this.meetingFacade = new Meeting(this.inject);
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
     if (this.newMeeting == true) {
@@ -180,9 +200,12 @@ export class MeetingDialogComponent implements OnInit {
       console.log("Participant Already Exists ...");
       return;
     }
-    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    participantRef.participantFacade = participantFacade;
-    this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.addVideoControls(participantFacade);
+    this.calculateConstraint();
+
+    // let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    // participantRef.participantFacade = participantFacade;
+    // this.participantCards[participantFacade.getUUID()] = participantRef;
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
@@ -234,6 +257,155 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
+  onResizeEnd() {
+    console.log("onResizeEnd");
+    const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
+    debouncedRecalculateLayout();
+  }
+
+  private calculateConstraint() {
+    const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
+    window.addEventListener("resize", debouncedRecalculateLayout);
+    debouncedRecalculateLayout();
+  }
+
+
+  private recalculateLayout() {
+    let tempvalue;
+
+    if (document.getElementById("temp")) {
+      tempvalue = document.getElementById("temp").innerHTML;
+
+      let containerName = tempvalue.split(',')[0];
+      let videoCount = parseInt(tempvalue.split(',')[1]);
+      let gallery = document.getElementById(containerName);
+      let aspectRatio = 16 / 9;
+      // document.getElementById("divContainer1").getBoundingClientRect().width = document.body.getBoundingClientRect().width;
+      // document.getElementById("divContainer1").getBoundingClientRect().height = document.body.getBoundingClientRect().height;
+      let screenWidth = parseFloat(tempvalue.split(',')[2]);
+      let screenHeight = parseFloat(tempvalue.split(',')[3]);
+
+      // or use this nice lib: https://github.com/fzembow/rect-scaler
+
+
+      let layout = calculateLayout(
+        screenWidth,
+        screenHeight,
+        videoCount,
+        aspectRatio
+      );
+
+      gallery["style"].setProperty("--width", (layout.width - 2) + "px");
+      gallery["style"].setProperty("--height", layout.height + "px");
+      gallery["style"].setProperty("--cols", layout.cols + "");
+    }
+  }
+
+
+  private addVideoControls(participantFacade) {
+
+    try {
+      const gallery = document.getElementById("divVideoContainer");
+      let containerIndex = 0;
+      let isReadytoAppend: boolean = false;
+      // let sliderRight: any;
+      // let sliderLeft: any;
+
+      // for (let index = 0; index < this.videoCount; index++) {
+
+      /* // Creating video element 
+      var vidElement = document.createElement('video');
+      // vidElement.setAttribute('autoplay', '');
+      vidElement.setAttribute('muted', "true");
+      vidElement.src = "../assets/rr.mp4"; */
+
+      this.videoIndex++;
+      let vidElement = document.createElement('div').setAttribute('id', 'card_' + this.videoIndex);
+
+      const ref = this.participantComponentFactory.create(this.inject, [], vidElement);
+      ref.instance.participantFacade = participantFacade;
+      this.app.attachView(ref.hostView);
+      // ref.vidElement = vidElement;
+
+      //Creating video container div
+      var vidContainer = document.createElement('div');
+      vidContainer.setAttribute('id', 'video' + this.videoIndex);
+      vidContainer.setAttribute('class', 'video-container');
+      // vidContainer.style.border = "1px solid grey";
+      // this.meetingDialog._lContainer[0][0].children[0].children[0].style.width;
+
+      vidContainer.appendChild(ref.location.nativeElement);
+      // vidContainer.appendChild(this.makeLabel("user" + index));
+      let currentObect = this;
+
+      // vidContainer.addEventListener("click", function () {
+      //   currentObect.deleteFrame(index)
+      // });
+
+      // if (index == 0 || (index >= this.videoAlignCount && index % this.videoAlignCount === 0)) {
+      if (this.videoIndex == 1) {
+        containerIndex = containerIndex + 1
+        isReadytoAppend = true;
+        this.container = document.createElement('div');
+        this.container.setAttribute('id', 'divContainer' + containerIndex);
+        this.container.setAttribute('class', 'grid-container');
+      }
+      this.container.appendChild(vidContainer);
+      /*
+      sliderRight = document.createElement('div');
+      sliderRight.setAttribute('id', 'sliderRight' + containerIndex);
+      sliderRight.setAttribute('class', 'divsliderRight');
+      // sliderRight.html('>');
+      sliderRight.addEventListener("click", function () {
+        currentObect.toggleContainer(containerIndex, videoCount)
+      });
+ 
+      sliderLeft = document.createElement('div');
+      sliderLeft.setAttribute('id', 'sliderLeft' + containerIndex);
+      sliderLeft.setAttribute('class', 'divsliderLeft');
+      sliderLeft.addEventListener("click", function () {
+        currentObect.toggleContainer(containerIndex - 1, videoCount)
+      });
+      if (index != 0) {
+        container["style"].setProperty("display", "none");
+        sliderRight["style"].setProperty("display", "none");
+        sliderLeft["style"].setProperty("display", "none");
+ 
+      }
+       }
+
+      */
+      if (isReadytoAppend) {
+        gallery.appendChild(this.container);
+        // gallery.appendChild(sliderRight);
+        // gallery.appendChild(sliderLeft);
+      }
+      // }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+
+  toggleContainer(containerIndex: number, videoCount: any) {
+    let getContainerCount = Math.ceil(videoCount / this.videoAlignCount);
+    for (let index = 1; index <= containerIndex; index++) {
+
+      if (index != containerIndex)
+        document.getElementById("divContainer" + index)["style"].setProperty("display", "none");
+      // $('#divContainer' + index).remove();
+    }
+    // document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "block");
+    document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "flex");
+    document.getElementById("temp").innerHTML = "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
+    this.calculateConstraint();
+  }
+
+
+  private deleteFrame(index) {
+    $('#video' + index).remove();
+    // this.ngAfterViewInit();
+  }
 
   close() {
     // this.hide.next({hide: "true"});
@@ -255,7 +427,6 @@ export class MeetingDialogComponent implements OnInit {
   goFullscreen() {
     // code here
   }
-
 
 
   renameMeetingTitle() {
@@ -320,4 +491,48 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
+}
+
+
+
+function calculateLayout(
+  containerWidth: number,
+  containerHeight: number,
+  videoCount: number,
+  aspectRatio: number
+): { width: number; height: number; cols: number } {
+  let bestLayout = {
+    area: 0,
+    cols: 0,
+    rows: 0,
+    width: 0,
+    height: 0
+  };
+
+  // brute-force search layout where video occupy the largest area of the container
+  for (let cols = 1; cols <= videoCount; cols++) {
+    const rows = Math.ceil(videoCount / cols);
+    const hScale = containerWidth / (cols * aspectRatio);
+    const vScale = containerHeight / rows;
+    let width;
+    let height;
+    if (hScale <= vScale) {
+      width = Math.floor(containerWidth / cols);
+      height = Math.floor(width / aspectRatio);
+    } else {
+      height = Math.floor(containerHeight / rows);
+      width = Math.floor(height * aspectRatio);
+    }
+    let area = width * height;
+    if (area > bestLayout.area) {
+      bestLayout = {
+        area,
+        width,
+        height,
+        rows,
+        cols
+      };
+    }
+  }
+  return bestLayout;
 }
