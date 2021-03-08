@@ -1,5 +1,5 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
-  #meetingDialog>
+  #meetingDialog (onResizeEnd)="onResizeEnd()">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" (click)="renameMeetingTitleBox()">
@@ -21,6 +21,10 @@
   </p-header>
 
   <div class="sharing-container">
+    
+    <div id="divVideoContainer"></div>
+    <div id="temp" style="display: none;"></div>
+
     <ng-template #participantsContainer></ng-template>
     <!-- <ng-template #meetingContainer></ng-template> -->
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
