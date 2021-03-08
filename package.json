@@ -42,6 +42,7 @@
     "font-awesome": "^4.7.0",
     "jquery": "^3.5.1",
     "lodash": "^4.17.20",
+    "lodash.debounce": "^4.0.8",
     "material-design-icons": "^3.0.1",
     "moment": "^2.29.1",
     "ng-modal-lib": "0.0.7",
