@@ -38,7 +38,11 @@ export class JoinMeetingComponent {
       this.rtc.waitUntilConnected().subscribe((data) => {
         this.hide.next();
       });
+
       this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
+      this.logger.connectionObserver.subscribe(data => {
+        this.logger.info("New user created", userData['userObject']['userObj']);
+       });
     });
   }
 }

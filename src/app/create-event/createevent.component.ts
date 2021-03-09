@@ -98,7 +98,11 @@ export class CreateeventComponent implements OnInit {
           this.hide.next();
           this.startMeeting.next();
         });
-      this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+
+        this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+        this.logger.connectionObserver.subscribe(mydata => {
+          this.logger.info("New user created", data['userObject']['userObj']);
+        });
       }
     });
     /*  this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
