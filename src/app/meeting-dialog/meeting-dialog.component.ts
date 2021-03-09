@@ -6,7 +6,7 @@ import { ParticipantCardComponent } from "../participant-card/participant-card.c
 
 import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
-import { RtcService } from "../service/rtc.service";
+import { LoggerService } from '../service/logger/logger.service';
 
 import { Meeting } from '../controller/meeting';
 import { SelfUser } from '../controller/selfuser';
@@ -88,7 +88,7 @@ export class MeetingDialogComponent implements OnInit {
     public appContext: ContextService,
     private api: ApiService,
     private app: ApplicationRef,
-    private rtc: RtcService,
+    private logger: LoggerService,
     public inject: Injector
   ) {
     this.localMedia = inject.get(LocalmediaService);
@@ -153,7 +153,6 @@ export class MeetingDialogComponent implements OnInit {
 
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         this.addParticipant(participantFacade);
-        console.log("added participant card ..", participantFacade);
 
         this.api.getUserMeetingState(participantFacade.userUUID, this.meetingDetails['meetingUUID']).subscribe((data) => {
           console.log("********   getUserMeetingState   ******", data);
@@ -177,7 +176,7 @@ export class MeetingDialogComponent implements OnInit {
           // this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           console.log("+++ disconnected", data, participantFacade)
           // if (data.type != 'disconnect')
-            participantFacade.reset();
+          participantFacade.reset();
 
           this.appContext.addLogsToUI(`Disconnected (meetingtest.comp): ${data.type} ${participantFacade.userUUID}`, true)
 
@@ -201,6 +200,7 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
     this.addVideoControls(participantFacade);
+    this.logger.info(`Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`, participantFacade.participant);
     this.calculateConstraint();
 
     // let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
@@ -216,9 +216,7 @@ export class MeetingDialogComponent implements OnInit {
 
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-
         this.addParticipant(participantFacade);
-        console.log("added participant card ..", participantFacade);
 
         participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
           // data.type: disconnect, leave, p2pClosed
@@ -229,9 +227,9 @@ export class MeetingDialogComponent implements OnInit {
           // this.error.showErrorMessage(`${data.type}: ${participant.userUUID}`)
           console.log("+++ disconnected", data, participantFacade)
           // if (data.type != 'disconnect')
-            participantFacade.reset();
+          participantFacade.reset();
 
-          this.appContext.addLogsToUI(`Disconnected (meetingtest.comp): ${data.type} ${participantFacade.userUUID}`, true)
+          this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
 
           // if(participant.videoEl)
           //   participant.videoEl.remove();
