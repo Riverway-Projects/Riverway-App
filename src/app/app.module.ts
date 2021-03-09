@@ -202,6 +202,7 @@ class MyErrorHandler implements ErrorHandler {
 
     StatusBar,
     SplashScreen,
+    { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
