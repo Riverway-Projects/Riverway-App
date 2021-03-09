@@ -109,7 +109,7 @@ export class AppComponent implements OnInit {
               console.log("connect to rtc ..existing user")
               this.checkDataAvailable = true;
             })
-
+            this.logger.loggerinit(data['usrToken'], data);
           } else {
             this.checkDataAvailable = true;
           }

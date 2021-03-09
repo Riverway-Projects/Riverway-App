@@ -28,8 +28,8 @@ export class LoggerService {
 
   constructor() {
     this.url = new Utility().getLoggerURL();
-    this.userName = "NewUser";
-    this.eventName = "NewEvent";
+    this.userName = "New User";
+    this.eventName = "New Event";
   }
 
   loggerinit(token, data) {
@@ -81,16 +81,16 @@ export class LoggerService {
   }
 
   setData(data:any) {
-    if (data.currentUser == undefined) {
-      this.userUUID = "NewUser";
-      this.userName = "NewUser";
+    if (data.user == undefined) {
+      this.userUUID = "New User";
+      this.userName = "New User";
     } else {
-      this.userUUID = data.currentUser.userUUID;
-      this.userName = data.currentUser.userName;
+      this.userUUID = data.user.userUUID;
+      this.userName = data.user.userName;
     }
     if (data.eventData == undefined) {
-      this.eventUUID = "NoEvent";
-      this.eventName = "NewEvent";
+      this.eventUUID = "No Event";
+      this.eventName = "New Event";
     } else {
       this.eventUUID = data.eventData.eventUUID;
       this.eventName = data.eventData.eventName;
@@ -99,7 +99,7 @@ export class LoggerService {
         eventName: this.eventName,
         userUUID: this.userUUID,
         userName: this.userName,
-        appName: "Conference App",
+        appName: "Riverway App",
         env: environment.environment,
       };
       console.log(this.data);
@@ -112,10 +112,10 @@ export class LoggerService {
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      app: "Conference App",
-      log: "conferenceapp",
+      app: "Riverway App",
+      log: "conference_app",
       logType: "error",
-      Appversion: "1.1",
+      Appversion: environment.version,
       logCode: errorcode,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
@@ -134,11 +134,11 @@ export class LoggerService {
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conferenceapp",
+      log: "conference_app",
       logType: "warning",
       logCode: errorcode,
-      app: "Conference App",
-      Appversion: "1.1",
+      app: "Riverway App",
+      Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
       userName: this.userName,
@@ -156,9 +156,9 @@ export class LoggerService {
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conferenceapp",
+      log: "conference_app",
       logType: "info",
-      app: "Conference App",
+      app: "Riverway App",
       Appversion: 1.1,
       logCode: errorcode,
       userUUID: this.userUUID,
@@ -178,10 +178,10 @@ export class LoggerService {
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conferenceapp",
+      log: "conference_app",
       logType: "debug",
-      app: "Conference App",
-      Appversion: "1.1",
+      app: "Riverway App",
+      Appversion: environment.version,
       logCode: errorcode,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
@@ -200,9 +200,9 @@ export class LoggerService {
       clientDetails: Bowser.getParser(window.navigator.userAgent),
       hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conferenceapp",
-      app: "Conference App",
-      Appversion: "1.1",
+      log: "conference_app",
+      app: "Riverway App",
+      Appversion: environment.version,
       logType: "ingest",
       logCode: errorcode,
       userUUID: this.userUUID,
