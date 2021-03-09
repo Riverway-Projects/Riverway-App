@@ -105,7 +105,7 @@ class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
 
   handleError(err) {
-    console.log(err);
+    console.error(err);
     this.logger.error('400', 'Angular Global Unhandled errors', { error: err['message'] });
   }
 }
@@ -202,6 +202,7 @@ class MyErrorHandler implements ErrorHandler {
 
     StatusBar,
     SplashScreen,
+    { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }

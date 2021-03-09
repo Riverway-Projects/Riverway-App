@@ -17,10 +17,10 @@ export class PeertoPeerManager extends Peermanager {
     this.appContext = inject.get(ContextService);
   }
 
-  connect(addPeerData, meetingUUID?) { 
+  connect(addPeerData, meetingUUID?) {
     console.log("+++ peers manager", this.peers, addPeerData)
     return new Promise(async (res, rej) => {
-      if(!this.peers[addPeerData.joinee]) {
+      if (!this.peers[addPeerData.joinee]) {
         this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
         await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
       } else {
@@ -30,11 +30,11 @@ export class PeertoPeerManager extends Peermanager {
       res('done')
     })
   }
- 
+
   startConnection(addPeerData, meetingUUID?) {
     console.log("++++ startConnection")
 
-    if(this.peers[addPeerData.joinee]) {
+    if (this.peers[addPeerData.joinee]) {
       this.peers[addPeerData.joinee].startConnection();
     }
   }
@@ -52,7 +52,7 @@ export class PeertoPeerManager extends Peermanager {
 
   connectObservable(userId) {
     return this.peers[userId].connectObservable;
-  } 
+  }
 
   onDisConnect(userId) {
     return this.peers[userId].disconnectedObservable;
@@ -81,7 +81,7 @@ export class PeertoPeerManager extends Peermanager {
   handleSDP(userId, data) {
     this.peers[userId].handleSDP(data);
   }
-  
+
   handleLeave(userId, data) {
     this.peers[userId].handleLeave(data);
   }

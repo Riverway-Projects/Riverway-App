@@ -16,32 +16,18 @@ export class Peermanager {
   connect(toUserUUID, meetingUUID, localStream) {
   }
 
-  // connectObservable(userId)  {
-  //
-  // }
-  // disconnectObservable(userId) {
-  //
-  // }
-  // retryObservable(userId) {
-  //
-  // }
-  //
-  // trackObservable(userId) {
-  // //  return this.trackObservables[userId];
-  // }
+  onDisConnect(userId) {
+  }
 
-onDisConnect(userId) {
-}
+  onConnect(userId) {
 
-onConnect(userId) {
+  }
 
-}
+  onRetry(userId) {
+  }
 
-onRetry(userId) {
-}
-
-onTrack(userId) {
-}
+  onTrack(userId) {
+  }
 
   // newUserObs(userId) {
   //   return this.trackObservables[userId];
