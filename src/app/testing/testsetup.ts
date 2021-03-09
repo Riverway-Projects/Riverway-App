@@ -55,41 +55,26 @@ export class TestSetup {
           //    if (this.appContext.currentUser) {
           let userUUID = data['user']['userUUID'];
           console.log("meetingcheck data", data, userUUID);
-          let cmeeting = data['usermeetings'] ? data['usermeetings'][0]: null;
+          let cmeeting = data['usermeetings'] ? data['usermeetings'][0] : null;
           let user = data['user'];
           //    let meetingData: any = await meetingObj.createMeeting('mymeeting', data['user'])
           if (cmeeting) {
-          // if (meetingTopic !== undefined) {
+            // if (meetingTopic !== undefined) {
             console.log("starting meeting ..", cmeeting);
             // let meetingData: any = meetingObj.startMeeting(cmeeting, data['user']) 
             this.apiService.getMeetingToken(cmeeting.meetingUUID).subscribe(async (tdata: any) => {
               let token = tdata['meetingToken'];
-              meetingObj.joinMeeting(token, user, cmeeting) 
+              meetingObj.joinMeeting(token, user, cmeeting)
               res(meetingObj);
             })
-          } else { 
+          } else {
             let meetingData: any = await meetingObj.createMeeting(meetingTopic, data['user'])
             console.log("meetingToken", meetingData['meetingToken']);
             console.log("[Meeting]: Created", meetingData)
             this.otum = `${location.href}?otum=${meetingData.otum}`
             res(meetingObj);
           }
-
-          //  this.rtc.verifyMeetingToken(meetingData['meetingToken'], async cb => {
-
-          // let isInitiated: any = await meetingObj.initMeeting();
-          // if (isInitiated == true) {
-          // }
-          // else {
-          //   rej("Unable to initiate meeting");
-          // }
-          //    });
         });
-        //  }
-        // else {
-        //   console.log("user not avaialble");
-        //   rej("user not available");
-        // }
       });
     });
   }
@@ -118,7 +103,7 @@ export class TestSetup {
         if (connectData == 'reconnected' || connectData == 'disconnected') {
           return;
         }
-        
+
         let meetingObj = new Meeting(this.inject);
         this.apiService.meetingCheck(otum).subscribe(async (checkdata: any) => {
           let user = checkdata['user'];
@@ -127,7 +112,7 @@ export class TestSetup {
           console.log("this user, meeting onging ..", user, cmeeting);
 
           //  console.log("verified..")
-          let isJoinedMeeting = meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting) 
+          let isJoinedMeeting = meetingObj.joinMeeting(checkdata['meetingToken'], user, cmeeting)
           if (isJoinedMeeting) {
             res(meetingObj);
           }
