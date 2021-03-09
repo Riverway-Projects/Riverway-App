@@ -299,7 +299,7 @@ export class ContextService {
       if (this.logger.connected) {
         let obj = this.logs.shift();
         if (obj)
-          this.logger[obj && obj.logLevel ? obj.logLevel : 'info'](obj.status, obj.message, obj.obj);
+          this.logger[obj && obj.logLevel ? obj.logLevel : 'info'](obj.message, obj.obj);
 
         if (this.logs.length == 0) {
           clearInterval(this.logsInterval);
