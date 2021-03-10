@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
 
+import { ApiService } from '../../service/api.service';
 import { ContextService } from "../../service/context.service";
 import * as moment from 'moment';
 
@@ -17,14 +18,25 @@ export class JoinoptionsComponent implements OnInit {
 
   Number = Number;
   moment = moment;
+  meetingCreator: String;
   display: Boolean = true;
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
 
-    constructor(public appContext: ContextService) { }
+  constructor(private api: ApiService, private appContext: ContextService) { }
 
-  ngOnInit() { }
+  ngOnInit() {
+    let self = this;
+
+    this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users) => {
+      users['usersdata'].filter(function (meetingUser: any) {
+        if (meetingUser.userUUID == self.meetingDetails.createdby) {
+          self.meetingCreator =  meetingUser;
+        }
+      });
+    });
+  }
 
   ngAfterViewInit() {
     // if (this.checkdata && this.checkdata['ongoing']) {
