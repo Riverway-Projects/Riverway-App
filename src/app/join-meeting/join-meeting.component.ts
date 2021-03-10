@@ -6,6 +6,8 @@ import { ContextService } from '../service/context.service';
 import { RtcService } from "./../service/rtc.service";
 import { LoggerService } from './../service/logger/logger.service';
 
+import { environment } from 'src/environments/environment';
+
 @Component({
   selector: 'app-join-meeting',
   templateUrl: './join-meeting.component.html',
@@ -39,10 +41,12 @@ export class JoinMeetingComponent {
         this.hide.next();
       });
 
-      this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
+      if (environment.environment == 'production' || environment.environment == 'testing')
+        this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
+
       this.logger.connectionObserver.subscribe(data => {
         this.logger.info("New user created", userData['userObject']['userObj']);
-       });
+      });
     });
   }
 }

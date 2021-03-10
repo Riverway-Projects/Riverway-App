@@ -7,6 +7,8 @@ import { EventService } from "../service/event.service";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
 
+import { environment } from 'src/environments/environment';
+
 @Component({
   selector: "app-createevent",
   templateUrl: "./createevent.component.html",
@@ -99,8 +101,10 @@ export class CreateeventComponent implements OnInit {
           this.startMeeting.next();
         });
 
-        this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
-        this.logger.connectionObserver.subscribe(mydata => {
+        if (environment.environment == 'production' || environment.environment == 'testing')
+          this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+
+          this.logger.connectionObserver.subscribe(mydata => {
           this.logger.info("New user created", data['userObject']['userObj']);
         });
       }
