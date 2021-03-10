@@ -200,7 +200,8 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
     this.addVideoControls(participantFacade);
-    this.logger.info(`Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`, participantFacade.participant);
+    this.logger.info(`Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`, 
+    { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
     this.calculateConstraint();
 
     // let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
