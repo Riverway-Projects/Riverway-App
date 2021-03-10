@@ -29,13 +29,17 @@ export class JoinoptionsComponent implements OnInit {
   ngOnInit() {
     let self = this;
 
-    this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users) => {
-      users['usersdata'].filter(function (meetingUser: any) {
-        if (meetingUser.userUUID == self.meetingDetails.createdby) {
-          self.meetingCreator =  meetingUser;
-        }
+    if (this.appContext.meetingCheckData.user.userUUID == this.meetingDetails['createdby']) {
+      this.meetingCreator = this.appContext.meetingCheckData.user;
+    } else {
+      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users) => {
+        users['usersdata'].filter(function (meetingUser: any) {
+          if (meetingUser.userUUID == self.meetingDetails.createdby) {
+            self.meetingCreator = meetingUser;
+          }
+        });
       });
-    });
+    }
   }
 
   ngAfterViewInit() {
