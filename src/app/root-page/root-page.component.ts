@@ -201,6 +201,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.meetingToken = data['meetingToken'];
     this.newMeeting = true;
     this.showjoinoptions = true;
+    this.logger.info(`User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
   scheduledMeetingData() {

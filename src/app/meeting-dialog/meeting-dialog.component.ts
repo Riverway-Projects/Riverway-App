@@ -183,8 +183,8 @@ export class MeetingDialogComponent implements OnInit {
               // if (data.type != 'disconnect')
               participantFacade.reset();
 
-              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`, 
-              { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
 
               this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
 
@@ -240,8 +240,8 @@ export class MeetingDialogComponent implements OnInit {
               // if (data.type != 'disconnect')
               participantFacade.reset();
 
-              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`, 
-              { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
 
               this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
 
@@ -433,6 +433,9 @@ export class MeetingDialogComponent implements OnInit {
   closeDialog() {
     this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
+    this.appContext.stopStream(this.appContext.localStream);
+    this.logger.info(`User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
   showRequest() {
