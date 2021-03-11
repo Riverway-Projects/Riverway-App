@@ -81,7 +81,7 @@ export class LoggerService {
     if (this.liveTrace == true && this.socket) this.socket.emit("subscribe", this.data);
   }
 
-  setData(data:any) {
+  setData(data: any) {
     if (data.user == undefined) {
       this.userUUID = "New User";
       this.userName = "New User";
@@ -110,12 +110,9 @@ export class LoggerService {
   error(message, data) {
     var item = {
       logMessage: message,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop',
-      hostURL: document.location.host,
       // webRTC: DetectWebRTC,
       app: "Riverway App",
-      log: "conference_app",
+      log: "FE-angular",
       logType: "error",
       Appversion: environment.version,
       logCode: 400,
@@ -124,7 +121,12 @@ export class LoggerService {
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      data: {
+        data: data,
+        hostURL: document.location.host,
+        clientDetails: Bowser.getParser(window.navigator.userAgent),
+        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
+      },
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
@@ -133,21 +135,23 @@ export class LoggerService {
   warning(message, data) {
     var item = {
       logMessage: message,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conference_app",
+      log: "FE-angular",
       logType: "warning",
       logCode: 300,
       app: "Riverway App",
-      platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop',
       Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      data: {
+        data: data,
+        hostURL: document.location.host,
+        clientDetails: Bowser.getParser(window.navigator.userAgent),
+        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
+      },
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.warning", JSON.stringify(item))
@@ -156,21 +160,23 @@ export class LoggerService {
   info(message, data) {
     var item = {
       logMessage: message,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
       // webRTC: DetectWebRTC,
-      log: "conference_app",
+      log: "FE-angular",
       logType: "info",
       app: "Riverway App",
       Appversion: environment.version,
       logCode: 100,
-      platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop',
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      data: {
+        data: data,
+        hostURL: document.location.host,
+        clientDetails: Bowser.getParser(window.navigator.userAgent),
+        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
+      },
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
