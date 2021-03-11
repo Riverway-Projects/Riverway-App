@@ -110,19 +110,20 @@ export class LoggerService {
   error(message, data) {
     var item = {
       logMessage: message,
-      // webRTC: DetectWebRTC,
       app: "Riverway App",
       log: "FE-angular",
       logType: "error",
-      Appversion: environment.version,
+      Appversion: "1.12",//environment.version,
       logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
+      timestamp: new Date(),
       data: {
         data: data,
+        // webRTC: DetectWebRTC,
         hostURL: document.location.host,
         clientDetails: Bowser.getParser(window.navigator.userAgent),
         platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
@@ -135,7 +136,6 @@ export class LoggerService {
   warning(message, data) {
     var item = {
       logMessage: message,
-      // webRTC: DetectWebRTC,
       log: "FE-angular",
       logType: "warning",
       logCode: 300,
@@ -146,8 +146,10 @@ export class LoggerService {
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
+      timestamp: new Date(),
       data: {
         data: data,
+        // webRTC: DetectWebRTC,
         hostURL: document.location.host,
         clientDetails: Bowser.getParser(window.navigator.userAgent),
         platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
@@ -160,19 +162,20 @@ export class LoggerService {
   info(message, data) {
     var item = {
       logMessage: message,
-      // webRTC: DetectWebRTC,
       log: "FE-angular",
       logType: "info",
       app: "Riverway App",
-      Appversion: environment.version,
+      Appversion: "1.12",//environment.version,
       logCode: 100,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
+      timestamp: new Date(),
       data: {
         data: data,
+        // webRTC: DetectWebRTC,
         hostURL: document.location.host,
         clientDetails: Bowser.getParser(window.navigator.userAgent),
         platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
