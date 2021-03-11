@@ -50,6 +50,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingUUID: string;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
+  totalChatCount: number = 0;
   showHostApproval: Boolean = false;
 
   chatComponentFactory: any;
@@ -67,7 +68,7 @@ export class MeetingDialogComponent implements OnInit {
   videoKind;
   meetingTopic;
   hostFacade;
-  meetingDetails;
+  meetingDetails: any;
   otum;
   newMeeting: Boolean;
   token;
@@ -188,10 +189,9 @@ export class MeetingDialogComponent implements OnInit {
 
               this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
 
-              // if(participant.videoEl)
-              //   participant.videoEl.remove();
-              // if(this.videoElements[participant.userUUID])
-              //   delete this.videoElements[participant.userUUID]
+              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              delete this.participantCards[participantFacade.userUUID];
+              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
