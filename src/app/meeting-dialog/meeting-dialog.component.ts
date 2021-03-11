@@ -245,11 +245,12 @@ export class MeetingDialogComponent implements OnInit {
 
               this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
 
-              // console.log(this.meetingFacade.selfUser)
-              // if(participant.videoEl)
-              //   participant.videoEl.remove();
-              // if(this.videoElements[participant.userUUID])
-              //   delete this.videoElements[participant.userUUID]
+              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
+              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
+
+              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              delete this.participantCards[participantFacade.userUUID];
+              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
@@ -341,6 +342,7 @@ export class MeetingDialogComponent implements OnInit {
       this.app.attachView(ref.hostView);
       // ref.vidElement = vidElement;
       this.participantCards[participantFacade.getUUID()] = ref.instance;
+      this.participantCards[participantFacade.getUUID()]['domVideoIndex'] = this.videoIndex;
 
       //Creating video container div
       var vidContainer = document.createElement('div');
