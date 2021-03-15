@@ -21,6 +21,7 @@ import { RtcService } from './service/rtc.service';
 import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -109,7 +110,8 @@ export class AppComponent implements OnInit {
               console.log("connect to rtc ..existing user")
               this.checkDataAvailable = true;
             })
-            this.logger.loggerinit(data['usrToken'], data);
+            if (environment.environment == 'production' || environment.environment == 'testing')
+              this.logger.loggerinit(data['usrToken'], data);
           } else {
             this.checkDataAvailable = true;
           }

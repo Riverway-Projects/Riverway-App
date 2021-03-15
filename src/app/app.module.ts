@@ -106,7 +106,7 @@ class MyErrorHandler implements ErrorHandler {
 
   handleError(err) {
     console.error(err);
-    this.logger.error('400', 'Angular Global Unhandled errors', { error: err['message'] });
+    this.logger.error('Angular Global Unhandled errors', { error: err['message'] });
   }
 }
 

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
+import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from '../service/localmedia.service'
 
 // import { MessageService } from 'primeng/api';
@@ -70,6 +71,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   constructor(
     private rtc: RtcService,
     private api: ApiService,
+    private logger: LoggerService,
     // private messageService: MessageService,
     private resolver: ComponentFactoryResolver,
     private localMedia: LocalmediaService,
@@ -96,7 +98,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     console.log("root page ... check data", this.appContext.meetingCheckData);
     this.subs.map(sub => sub.unsubscribe());
-    this.appContext.sendLogs('info', 1000, 'Root Page Initiated', {});
+    this.appContext.sendLogs('info', 1000, !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for *${this.appContext.currentUser.userName}* in ${document.location.host} environment Initiated`), {});
 
 
     // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -199,6 +201,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.meetingToken = data['meetingToken'];
     this.newMeeting = true;
     this.showjoinoptions = true;
+    this.logger.info(`User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
   scheduledMeetingData() {
@@ -209,10 +213,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showMeetingDialog() {
     if (this.appContext.meetingCheckData['user']['userUUID']) {
       this.showCreateMeetingTopic = true;
+      this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user']);
     } else {
       this.showCreateUser = true;
+      this.logger.info("show create-user dialog", {});
     }
-    console.log("show meeting dialog..")
   }
 
   hideCreateMeeting(event) {
@@ -246,8 +251,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
           this.showjoinoptions = true;
         });
-      // } else if (this.appContext.currentUser) {
-      //   this.showjoinoptions = true;
+        // } else if (this.appContext.currentUser) {
+        //   this.showjoinoptions = true;
       }
     });
   }
@@ -258,6 +263,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   showJoinOTMUModal(): void {
     this.showJoinOtumMeet = true;
+    this.logger.info("Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : {}));
     setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
   }
 
@@ -382,8 +388,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   scheduleMeeting() {
     if (this.appContext.meetingCheckData['user']['userUUID']) {
       this.showScheduleMeeting = true;
+      this.logger.info("show schedule-meeting dialog", this.appContext.meetingCheckData['user']);
     } else {
       this.showCreateUser = true;
+      this.logger.info("show create-user dialog (Triggered on-click of shedule-meeting)", {});
     }
   }
 
