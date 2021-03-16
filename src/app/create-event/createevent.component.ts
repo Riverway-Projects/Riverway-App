@@ -7,6 +7,8 @@ import { EventService } from "../service/event.service";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
 
+import { environment } from 'src/environments/environment';
+
 @Component({
   selector: "app-createevent",
   templateUrl: "./createevent.component.html",
@@ -97,6 +99,13 @@ export class CreateeventComponent implements OnInit {
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.next();
           this.startMeeting.next();
+        });
+
+        if (environment.environment == 'production' || environment.environment == 'testing')
+          this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+
+          this.logger.connectionObserver.subscribe(mydata => {
+          this.logger.info("New user created", data['userObject']['userObj']);
         });
       }
     });

@@ -4,6 +4,9 @@ import { Output, EventEmitter } from '@angular/core';
 import { ApiService } from "./../service/api.service";
 import { ContextService } from '../service/context.service';
 import { RtcService } from "./../service/rtc.service";
+import { LoggerService } from './../service/logger/logger.service';
+
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-join-meeting',
@@ -17,7 +20,7 @@ export class JoinMeetingComponent {
   username: string;
   meetingData: any;
 
-  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService) {
+  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService, private logger: LoggerService) {
     this.meetingData = JSON.parse(JSON.stringify(this.appContext.meetingCheckData));
   }
 
@@ -36,6 +39,13 @@ export class JoinMeetingComponent {
       this.rtc.init(userData['userObject']['userObj']['token']);
       this.rtc.waitUntilConnected().subscribe((data) => {
         this.hide.next();
+      });
+
+      if (environment.environment == 'production' || environment.environment == 'testing')
+        this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
+
+      this.logger.connectionObserver.subscribe(data => {
+        this.logger.info("New user created", userData['userObject']['userObj']);
       });
     });
   }

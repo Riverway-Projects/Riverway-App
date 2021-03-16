@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, Output, EventEmitter } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef, Output, EventEmitter } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 // import { ChatComponent } from '../chat/chat.component';
@@ -6,17 +6,18 @@ import { ParticipantCardComponent } from "../participant-card/participant-card.c
 
 import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
-import { RtcService } from "../service/rtc.service";
+import { LoggerService } from '../service/logger/logger.service';
+import { ErrorService } from "../service/error.service";
 
 import { Meeting } from '../controller/meeting';
 import { SelfUser } from '../controller/selfuser';
 import { Participant } from '../controller/participant';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 
-import { TestSetup } from '../testing/testsetup';
 import { LocalmediaService } from '../service/localmedia.service';
 
 import * as _ from 'lodash';
+import debounce from "lodash/debounce";
 import * as $ from "jquery";
 import * as moment from 'moment';
 
@@ -27,7 +28,11 @@ import * as moment from 'moment';
 })
 
 export class MeetingDialogComponent implements OnInit {
-  // @Output() hide = new EventEmitter<any>();
+
+  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog;
+  @ViewChild("divVideoContainer", { static: true }) gallery: ElementRef;
+  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper;
+
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
   // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
   // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
@@ -45,6 +50,7 @@ export class MeetingDialogComponent implements OnInit {
   meetingUUID: string;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
+  totalChatCount: number = 0;
   showHostApproval: Boolean = false;
 
   chatComponentFactory: any;
@@ -62,7 +68,7 @@ export class MeetingDialogComponent implements OnInit {
   videoKind;
   meetingTopic;
   hostFacade;
-  meetingDetails;
+  meetingDetails: any;
   otum;
   newMeeting: Boolean;
   token;
@@ -71,12 +77,21 @@ export class MeetingDialogComponent implements OnInit {
   display: Boolean = true;
   audioKind;
 
+  private videoCount: number = 9;
+  private videoAlignCount: number = 9;
+  private containerName: string = "";
+  private screenWidth: number = 0;
+  private screenHeight: number = 0;
+  private videoIndex: number = 0;
+  private container: any;
+
   constructor(
     public resolver: ComponentFactoryResolver,
     public appContext: ContextService,
+    private error: ErrorService,
     private api: ApiService,
-    // private event: EventService,
-    private rtc: RtcService,
+    private app: ApplicationRef,
+    private logger: LoggerService,
     public inject: Injector
   ) {
     this.localMedia = inject.get(LocalmediaService);
@@ -93,12 +108,20 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.audioKind);
     console.log(this.newMeeting);
     console.log(this.token);
-    console.log(this.appContext.currentUser);  
+    console.log(this.appContext.currentUser);
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
   }
 
   ngAfterViewInit() {
+    let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
+    this.screenWidth = dialog.clientWidth;
+    this.screenHeight = dialog.clientHeight;
+    let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
+
+    document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
+
+
     this.meetingFacade = new Meeting(this.inject);
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
     if (this.newMeeting == true) {
@@ -110,14 +133,6 @@ export class MeetingDialogComponent implements OnInit {
 
 
   //deprecated
-  async createMeeting() {
-    let data = await this.meetingFacade.createMeeting(this.meetingTopic, this.appContext.currentUser);
-    this.meetingDetails = data['meetingData'];
-    console.log("created meeting ..", this.meetingDetails);
-    this.startMeeting();
-  }
-
-  //deprecated
   async hostJoinaMeeting() { // host refresh case... join meeting going on ..errors to be fixed..
     //  this.meetingData = await this.meetingFacade.startMeeting(this.meetingDetails, this.appContext.currentUser);
     //this.startMeeting();
@@ -125,92 +140,289 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async startMeeting() {
-    //    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMeetingOTMedia(true, videoKind); // done at root page
     this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails['meetingUUID'] }).subscribe((data) => {
       this.otum = data['otum'];
       console.log("meetingData...", this.otum)
     });
-    // this.meetingFacade.startMeeting(this.meetingDetails,this.appContext.currentUser);
-
-    let test = new TestSetup(this.inject);
-    this.meetingFacade = await test.startMeetingSetup();
 
     this.hostFacade = this.meetingFacade.getHost();
     console.log("host ..set..", this.hostFacade);
-    // let isInitiated: any = await this.meetingFacade.initMeeting();
-    // if (isInitiated) {
-      this.selfUserData = this.meetingFacade.getSelfUser();
-      this.selfUserData.setAV(this.muteAudio, this.videoKind == 'withVideo' ? true : false);
-      this.addParticipant(this.selfUserData);
-      
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-        this.addParticipant(participantFacade);
-        console.log("added participant card ..", participantFacade);
-        participantFacade.userStateChangeObsListener().subscribe((data) => {
-          console.log(" user state change data", data);
-        });
-      });
-    // }
 
+    let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
+    if (isInitiated) {
+      this.selfUserData = this.meetingFacade.getSelfUser();
+      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+      this.addParticipant(this.selfUserData);
+
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+        if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
+
+          this.addParticipant(participantFacade);
+
+          this.api.getUserMeetingState(participantFacade.userUUID, this.meetingDetails['meetingUUID']).subscribe((data) => {
+            console.log("********   getUserMeetingState   ******", data);
+          });
+
+          participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
+            console.log("+++ USER CONNECTED", data, participantFacade)
+            // this.addParticipant(participantFacade);
+          }));
+
+          participantFacade.subscribers.push(participantFacade.userStateChangeObsListener().subscribe((data) => {
+            console.log(" user state change data", data);
+          }));
+
+          participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
+            // data.type: disconnect, leave, p2pClosed
+            // disconnect: socket.io generated when connection is broken/refreshed/network issue
+            // leave: when uuser leaves explicitly
+            // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+
+            if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
+              this.error.showErrorMessage(`${participantFacade.participant.userName} disconnected !`)
+
+              // if (data.type != 'disconnect')
+              participantFacade.reset();
+
+              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+
+              this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
+
+              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              delete this.participantCards[participantFacade.userUUID];
+              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+
+              participantFacade.subscribers.map(sub => sub.unsubscribe())
+            }
+          }));
+        }
+      });
+    }
   }
 
 
-  // not used .. can use addParticipant(selfluser)
-  /* createSelfCard(selfUserData: any) {
-    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    //  participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
-    participantRef.participantFacade = selfUserData;
-    this.participantCards[selfUserData.getUUID()] = participantRef;
-  } */
-
-
-
   addParticipant(participantFacade) {
-    if (this.participantCards[participantFacade.getUUID()] != undefined) {
+    if (this.participantCards[participantFacade.getUUID()]) {
       console.log("Participant Already Exists ...");
       return;
     }
-    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    participantRef.participantFacade = participantFacade;
-    this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.addVideoControls(participantFacade);
+    this.logger.info(`Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
+      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+    this.calculateConstraint();
+
+    // let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    // participantRef.participantFacade = participantFacade;
+    // this.participantCards[participantFacade.getUUID()] = participantRef;
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
 
   async joinMeeting() {
-    //  this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, this.videoKind);
     let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
     this.hostFacade = this.meetingFacade.getHost();
+
     if (isJoinedMeeting) {
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-        this.addParticipant(participantFacade);
-        console.log("added participant card ..", participantFacade);
+        if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
+          this.addParticipant(participantFacade);
+
+          participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
+            // data.type: disconnect, leave, p2pClosed
+            // disconnect: socket.io generated when connection is broken/refreshed/network issue
+            // leave: when uuser leaves explicitly
+            // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+
+            if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
+              this.error.showErrorMessage(`${participantFacade.participant.userName} disconnected !`)
+
+              // if (data.type != 'disconnect')
+              participantFacade.reset();
+
+              this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+
+              this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
+
+              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
+              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
+
+              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              delete this.participantCards[participantFacade.userUUID];
+              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+
+              participantFacade.subscribers.map(sub => sub.unsubscribe())
+            }
+          }));
+        }
       });
 
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
+      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
 
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
         this.otum = data['otum'];
       });
+
       if (this.selfUserData) {
         this.addParticipant(this.selfUserData);
         console.log("added selfuser card..")
-
       }
     }
   }
 
-  //deprecated
-  joinWithMeetingDetails() {
-    console.log(this.meetingDetails);
-    this.meetingUUID = this.meetingDetails['meetingUUID'];
-    this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((tokendata) => {
-      //  this.joinMeeting(this.token, this.meetingDetails);
-    });
-
-    //meetingDetails set by root page ..
+  onResizeEnd() {
+    console.log("onResizeEnd");
+    const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
+    debouncedRecalculateLayout();
   }
 
+  private calculateConstraint() {
+    const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
+    window.addEventListener("resize", debouncedRecalculateLayout);
+    debouncedRecalculateLayout();
+  }
+
+
+  private recalculateLayout() {
+    let tempvalue;
+
+    if (document.getElementById("temp")) {
+      tempvalue = document.getElementById("temp").innerHTML;
+
+      let containerName = tempvalue.split(',')[0];
+      let videoCount = parseInt(tempvalue.split(',')[1]);
+      let gallery = document.getElementById(containerName);
+      let aspectRatio = 16 / 9;
+      // document.getElementById("divContainer1").getBoundingClientRect().width = document.body.getBoundingClientRect().width;
+      // document.getElementById("divContainer1").getBoundingClientRect().height = document.body.getBoundingClientRect().height;
+      let screenWidth = parseFloat(tempvalue.split(',')[2]);
+      let screenHeight = parseFloat(tempvalue.split(',')[3]);
+
+      // or use this nice lib: https://github.com/fzembow/rect-scaler
+
+
+      let layout = calculateLayout(
+        screenWidth,
+        screenHeight,
+        videoCount,
+        aspectRatio
+      );
+
+      gallery["style"].setProperty("--width", (layout.width - 2) + "px");
+      gallery["style"].setProperty("--height", layout.height + "px");
+      gallery["style"].setProperty("--cols", layout.cols + "");
+    }
+  }
+
+
+  private addVideoControls(participantFacade) {
+
+    try {
+      const gallery = document.getElementById("divVideoContainer");
+      let containerIndex = 0;
+      let isReadytoAppend: boolean = false;
+      // let sliderRight: any;
+      // let sliderLeft: any;
+
+      // for (let index = 0; index < this.videoCount; index++) {
+
+      /* // Creating video element 
+      var vidElement = document.createElement('video');
+      // vidElement.setAttribute('autoplay', '');
+      vidElement.setAttribute('muted', "true");
+      vidElement.src = "../assets/rr.mp4"; */
+
+      this.videoIndex++;
+      let vidElement = document.createElement('div').setAttribute('id', 'card_' + this.videoIndex);
+
+      const ref = this.participantComponentFactory.create(this.inject, [], vidElement);
+      ref.instance.participantFacade = participantFacade;
+      this.app.attachView(ref.hostView);
+      // ref.vidElement = vidElement;
+      this.participantCards[participantFacade.getUUID()] = ref.instance;
+      this.participantCards[participantFacade.getUUID()]['domVideoIndex'] = this.videoIndex;
+
+      //Creating video container div
+      var vidContainer = document.createElement('div');
+      vidContainer.setAttribute('id', 'video' + this.videoIndex);
+      vidContainer.setAttribute('class', 'video-container');
+      // vidContainer.style.border = "1px solid grey";
+      // this.meetingDialog._lContainer[0][0].children[0].children[0].style.width;
+
+      vidContainer.appendChild(ref.location.nativeElement);
+      // vidContainer.appendChild(this.makeLabel("user" + index));
+      let currentObect = this;
+
+      // vidContainer.addEventListener("click", function () {
+      //   currentObect.deleteFrame(index)
+      // });
+
+      // if (index == 0 || (index >= this.videoAlignCount && index % this.videoAlignCount === 0)) {
+      if (this.videoIndex == 1) {
+        containerIndex = containerIndex + 1
+        isReadytoAppend = true;
+        this.container = document.createElement('div');
+        this.container.setAttribute('id', 'divContainer' + containerIndex);
+        this.container.setAttribute('class', 'grid-container');
+      }
+      this.container.appendChild(vidContainer);
+      /*
+      sliderRight = document.createElement('div');
+      sliderRight.setAttribute('id', 'sliderRight' + containerIndex);
+      sliderRight.setAttribute('class', 'divsliderRight');
+      // sliderRight.html('>');
+      sliderRight.addEventListener("click", function () {
+        currentObect.toggleContainer(containerIndex, videoCount)
+      });
+ 
+      sliderLeft = document.createElement('div');
+      sliderLeft.setAttribute('id', 'sliderLeft' + containerIndex);
+      sliderLeft.setAttribute('class', 'divsliderLeft');
+      sliderLeft.addEventListener("click", function () {
+        currentObect.toggleContainer(containerIndex - 1, videoCount)
+      });
+      if (index != 0) {
+        container["style"].setProperty("display", "none");
+        sliderRight["style"].setProperty("display", "none");
+        sliderLeft["style"].setProperty("display", "none");
+ 
+      }
+       }
+
+      */
+      if (isReadytoAppend) {
+        gallery.appendChild(this.container);
+        // gallery.appendChild(sliderRight);
+        // gallery.appendChild(sliderLeft);
+      }
+      // }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+
+  toggleContainer(containerIndex: number, videoCount: any) {
+    let getContainerCount = Math.ceil(videoCount / this.videoAlignCount);
+    for (let index = 1; index <= containerIndex; index++) {
+
+      if (index != containerIndex)
+        document.getElementById("divContainer" + index)["style"].setProperty("display", "none");
+      // $('#divContainer' + index).remove();
+    }
+    // document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "block");
+    document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "flex");
+    document.getElementById("temp").innerHTML = "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
+    this.calculateConstraint();
+  }
+
+
+  private deleteFrame(index) {
+    $('#video' + index).remove();
+    // this.ngAfterViewInit();
+  }
 
   close() {
     // this.hide.next({hide: "true"});
@@ -221,8 +433,11 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   closeDialog() {
-     this.display = false;
+    this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
+    this.appContext.stopStream(this.appContext.localStream);
+    this.logger.info(`User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
   showRequest() {
@@ -232,7 +447,6 @@ export class MeetingDialogComponent implements OnInit {
   goFullscreen() {
     // code here
   }
-
 
 
   renameMeetingTitle() {
@@ -297,4 +511,48 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
+}
+
+
+
+function calculateLayout(
+  containerWidth: number,
+  containerHeight: number,
+  videoCount: number,
+  aspectRatio: number
+): { width: number; height: number; cols: number } {
+  let bestLayout = {
+    area: 0,
+    cols: 0,
+    rows: 0,
+    width: 0,
+    height: 0
+  };
+
+  // brute-force search layout where video occupy the largest area of the container
+  for (let cols = 1; cols <= videoCount; cols++) {
+    const rows = Math.ceil(videoCount / cols);
+    const hScale = containerWidth / (cols * aspectRatio);
+    const vScale = containerHeight / rows;
+    let width;
+    let height;
+    if (hScale <= vScale) {
+      width = Math.floor(containerWidth / cols);
+      height = Math.floor(width / aspectRatio);
+    } else {
+      height = Math.floor(containerHeight / rows);
+      width = Math.floor(height * aspectRatio);
+    }
+    let area = width * height;
+    if (area > bestLayout.area) {
+      bestLayout = {
+        area,
+        width,
+        height,
+        rows,
+        cols
+      };
+    }
+  }
+  return bestLayout;
 }

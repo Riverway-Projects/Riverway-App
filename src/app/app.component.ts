@@ -21,6 +21,7 @@ import { RtcService } from './service/rtc.service';
 import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -98,17 +99,19 @@ export class AppComponent implements OnInit {
             this.appContext.recentMeetings = data['usermeetings'];
             this.appContext.currentUser = data['user'];
 
-            if(data['usrToken'])
-            this.appContext.userToken = data['usrToken'];
-             else
-             this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+            if (data['usrToken'])
+              this.appContext.userToken = data['usrToken'];
+            else
+              this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+
             this.rtc.init(this.appContext.userToken);
             this.appContext.meetingCheckData = data;
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user")
               this.checkDataAvailable = true;
             })
-
+            if (environment.environment == 'production' || environment.environment == 'testing')
+              this.logger.loggerinit(data['usrToken'], data);
           } else {
             this.checkDataAvailable = true;
           }

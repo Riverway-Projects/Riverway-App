@@ -18,7 +18,7 @@
     <mat-card-content class="w-100 px-3 text-center join-meeting">
       <div class="meeting-topic">{{meetingDetails['meetingName']}}</div>
       <div class="host-name"><i class="fa fa-user"></i>
-        Created By: {{appContext.meetingCheckData.user.userUUID == meetingDetails['createdby'] ? 'Self' : 'NA'}}
+        Created By: <span *ngIf="meetingCreator">{{meetingCreator['userName']}}</span>
       </div>
       <div class="created-on">
         <mat-icon>access_time</mat-icon>
