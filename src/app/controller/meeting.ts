@@ -65,12 +65,14 @@ export class Meeting {
   restartMeetingObs = new Subject();
   addMeetingPeerObs = new Subject();
   newUserJoinedObs = new Subject();
+  approvalStatusObs = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
   otumObs = new Subject();
   stateChange = new Subject();
   receivedPeerRq = {}
+  approveList = [];
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -403,8 +405,7 @@ export class Meeting {
     let confirm = {
       userUUID: userUUID,
       status: status,
-      meetingUUID: this.meeting.meetingUUID,
-      callType: "video"
+      meetingUUID: this.meeting.meetingUUID
     };
     console.log("confirm message .. ", confirm);
     this.rtc.confirmJoinMeeting(confirm);
@@ -489,21 +490,23 @@ export class Meeting {
 
   approveRequestListener() {
     this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
-      console.log("Join REq Listener ...", data);
-      if (data['requestQueue'].length == 0) {
-        return;
-        //  this.approveRequestObs.next([]);
-      }
-      let user = data['requestQueue'][0].split("_#_")[0];
-      console.log("...........user ..", user);
-      this.approveRequestObs.next(user);
+      console.log("...........user ..", data);
+      this.approveList = data.requestQueue
+      this.approveRequestObs.next(data);
     }))
 
     return this.approveRequestObs;
   }
 
-  makeJoinRequest() {
-    this.rtc.makeJoinRequest(this.meeting.meetingUUID);
+  approvalStatusListener () {
+    this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
+      this.approvalStatusObs.next(data);
+    }))
+    return this.approvalStatusObs;
+  }
+
+  makeJoinRequest(cb) {
+    this.rtc.makeJoinRequest(this.meeting.meetingUUID, cb);
   }
 
   meetingJoiningStatus() {

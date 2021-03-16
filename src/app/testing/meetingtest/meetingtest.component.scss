@@ -38,3 +38,21 @@
 .iodevices label {
   margin-right: 10px;
 }
+
+.approve-list {
+  border: 1px solid #333;
+    width: 250px;
+}
+
+.approve-row {
+  background: #f2f2f2;
+    margin: 5px 0;
+}
+
+.approve-row button {
+  background: white;
+  border: 1px solid #111;
+  border-radius: 9px;
+  margin: 0 3px;
+  padding: 0 5px;
+}

@@ -46,7 +46,10 @@
       </select>
     </div> -->
   </div>
-
+  <div class="approve-list" *ngIf="meetingObj && meetingObj.approveList.length">
+    <label for="approveList">Approve List</label>
+    <div class="approve-row" *ngFor="let item of meetingObj.approveList">{{item}} <button (click)="approveUser(item, 'accepted')">approve</button> <button (click)="approveUser(item, 'rejected')">reject</button></div>
+  </div>
 
   <div id="videos">
     <div class="video-el" id="user-{{selfUserUUID}}">
