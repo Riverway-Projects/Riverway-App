@@ -39,6 +39,7 @@ export class MeetingtestComponent implements OnInit {
   otumNum: any;
   showLogs = false;
   isAudioActive = false
+  started = false;
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -97,6 +98,7 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj = await test.startMeetingSetup();
 
       console.log("started meeting", this.meetingObj);
+      this.started = true;
       this.meetingObj.getOtum().subscribe((otum) => {
         console.log("received otum in meetintest..", otum);
         this.otum = `${location.href}?otum=${otum}`;
@@ -171,6 +173,7 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.joinMeetingSetup(otum);
+      this.started = true;
       this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
         console.log("++ got new user", userData)
       });
@@ -240,6 +243,12 @@ export class MeetingtestComponent implements OnInit {
       let divConnectionState = document.createElement('div');
       divConnectionState.className = 'connectionstate'
 
+      let divSignalliState = document.createElement('div');
+      divSignalliState.className = 'signallingstate'
+
+      let divIceGatherState = document.createElement('div');
+      divIceGatherState.className = 'icegatherstate'
+
       let divIcestate = document.createElement('div');
       divIcestate.className = 'icestate'
 
@@ -255,7 +264,13 @@ export class MeetingtestComponent implements OnInit {
       let vdivBReceived = document.createElement('div');
       vdivBReceived.className = 'vreceived'
 
-      spanAudio.innerText = participant.participant.micActive ? 'Audio Active' : 'Audio Inactive'
+      let timestamp = document.createElement('div');
+      timestamp.className = 'timestamp'
+
+      let state = document.createElement('div');
+      state.className = 'state'
+
+      spanAudio.innerText = participant.participant.micActive ? 'Mic is active' : 'Mic is inactive'
       spanVideo.innerText = participant.participant.videoActive ? 'Video Active' : 'Video Inactive'
 
       parentEl.innerText = userUUID
@@ -268,13 +283,17 @@ export class MeetingtestComponent implements OnInit {
       }
       parentEl.appendChild(remoteVideo);
       parentEl.appendChild(spanAudio);
+      parentEl.appendChild(timestamp);
       // parentEl.appendChild(spanVideo);
       parentEl.appendChild(divConnectionState);
+      parentEl.appendChild(divSignalliState);
+      parentEl.appendChild(divIceGatherState);
       parentEl.appendChild(divIcestate);
       parentEl.appendChild(adivBSent);
       parentEl.appendChild(adivBReceived);
       parentEl.appendChild(vdivBSent);
       parentEl.appendChild(vdivBReceived);
+      parentEl.appendChild(state);
       document.querySelector("#videos").appendChild(parentEl);
       participant.videoEl = parentEl;
       this.videoElements[userUUID] = remoteVideo;
@@ -305,9 +324,9 @@ export class MeetingtestComponent implements OnInit {
   updateAVState(data) {
     if (data.state) {
       if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`))
-        document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.state.micActive.toString() == 'true' ? 'Audio Active' : 'Audio Inctive'
+        document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`).innerHTML = data.state.micActive.toString() == 'true' ? 'Mic is active' : 'Mic is inactive'
       if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`))
-        document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video Active' : 'Video Inctive'
+        document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video is active' : 'Video is inctive'
     }
   }
 }

@@ -55,7 +55,7 @@ export class PeerConnection {
   async handleICE(data) {
     var ice_candidate = data.ice_candidate;
     if (ice_candidate.candidate) {
-      if (this.connection.remoteDescription && this.connection.remoteDescription.type) {
+      if (this.connection && this.connection.remoteDescription && this.connection.remoteDescription.type) {
         this.appContext.addLogsToUI(`Remote Desc Avaialble ${this.userUUID}`)
         this.addIceCandidate(ice_candidate)
       } else {
