@@ -241,8 +241,9 @@ export class RtcService {
 
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
-  makeJoinRequest(meetingUUID) {
-    this.socket.emit("makeJoinRequest", { meetingUUID: meetingUUID });
+  makeJoinRequest(meetingUUID, cb = null
+    ) {
+    this.socket.emit("makeJoinRequest", { meetingUUID: meetingUUID }, cb);
   }
 
   checkIfApproved(eventUUID) {
@@ -271,8 +272,7 @@ export class RtcService {
   }
 
   confirmJoinMeeting(data) {
-    data.approval = "approved";
-    this.socket.emit("approvalStatus", data);
+    this.socket.emit("confirmJoinMeeting", data);
   }
 
   initMeeting(data) {

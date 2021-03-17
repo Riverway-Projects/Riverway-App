@@ -51,7 +51,8 @@ export class Participant {
     }))
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
-      this.peermanager.handleLeave(this.userUUID, data);
+      if(this.peermanager.handleLeave)
+        this.peermanager.handleLeave(this.userUUID, data);
     }))
   }
 
