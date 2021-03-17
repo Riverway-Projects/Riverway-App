@@ -440,9 +440,6 @@ export class MeetingDialogComponent implements OnInit {
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
-  showRequest() {
-    this.showHostApproval = true;
-  }
 
   goFullscreen() {
     // code here
