@@ -10,8 +10,9 @@
   background: white;
 
   .content {
-    height: 100%;
+    height: 95%;
     display: flex;
+    margin-top: 30px;
     align-items: center;
     justify-content: center;
     flex-direction: column;
@@ -137,6 +138,7 @@
     top: 9px;
     right: 40px;
     position: absolute;
+    cursor: pointer;
 
     i {
       font-size: 23px;
