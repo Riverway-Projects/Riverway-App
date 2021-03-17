@@ -51,7 +51,7 @@ export class MeetingDialogComponent implements OnInit {
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
   totalChatCount: number = 0;
-  showHostApproval: Boolean = false;
+  showJoinRequests: Boolean = false;
 
   chatComponentFactory: any;
   chatComponentReference: any;
