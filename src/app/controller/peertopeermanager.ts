@@ -71,7 +71,8 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   reset(userId) {
-    this.peers[userId].reset();
+    if (this.peers[userId])
+      this.peers[userId].reset();
   }
 
   handleICE(userId, data) {
