@@ -12,7 +12,7 @@
         </div>
 
         <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length"
-          class="notification-bell breath" (click)="showRequest()">
+          class="notification-bell breath" (click)="this.showJoinRequests = true;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{meetingFacade.approveList.length}}</span>
         </div>
