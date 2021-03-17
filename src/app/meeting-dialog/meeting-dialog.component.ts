@@ -52,6 +52,7 @@ export class MeetingDialogComponent implements OnInit {
   muteAudio: Boolean = false;
   totalChatCount: number = 0;
   showJoinRequests: Boolean = false;
+  showHostApproval:Boolean = false;
 
   chatComponentFactory: any;
   chatComponentReference: any;
