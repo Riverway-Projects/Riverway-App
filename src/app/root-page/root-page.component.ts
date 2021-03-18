@@ -262,9 +262,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showJoinOTMUModal(): void {
-    this.showJoinOtumMeet = true;
-    this.logger.info("Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : {}));
-    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+      this.showJoinOtumMeet = true;
+      this.logger.info("Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser));
+      setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+    } else {
+      this.showCreateUser = true;
+    }
   }
 
   otumInput() {
