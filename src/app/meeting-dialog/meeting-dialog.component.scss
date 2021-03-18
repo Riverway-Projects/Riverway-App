@@ -161,7 +161,7 @@
     .notification-bell {
       span {
         position: absolute;
-        top: 42%;
+        top: 0%;
         width: 15px;
         height: 15px;
         transform: translateY(-5%);
@@ -177,7 +177,7 @@
         font-size: 10px;
         background: #fa2a2d;
         color: white;
-        right: -8px;
+        right: 0;
       }
     }
   }
@@ -195,7 +195,7 @@
   place-items: center;
   justify-content: center;
   position: absolute;
-  top: 50%;
+  // top: 50%;
   transform: translateY(-50%);
 }
 
