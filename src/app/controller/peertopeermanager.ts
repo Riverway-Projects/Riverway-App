@@ -47,27 +47,33 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   onTrack(userId) {
-    return this.peers[userId].trackObservable;
+    if (this.peers[userId])
+      return this.peers[userId].trackObservable;
   }
 
   connectObservable(userId) {
-    return this.peers[userId].connectObservable;
+    if (this.peers[userId])
+      return this.peers[userId].connectObservable;
   }
 
   onDisConnect(userId) {
-    return this.peers[userId].disconnectedObservable;
+    if (this.peers[userId])
+      return this.peers[userId].disconnectedObservable;
   }
 
   retryObservable(userId) {
-    return this.peers[userId].retryObservable;
+    if (this.peers[userId])
+      return this.peers[userId].retryObservable;
   }
 
   onConnect(userId) {
-    return this.peers[userId].connectObservable;
+    if (this.peers[userId])
+      return this.peers[userId].connectObservable;
   }
 
   onRetry(userId) {
-    return this.peers[userId].retryObservable;
+    if (this.peers[userId])
+      return this.peers[userId].retryObservable;
   }
 
   reset(userId) {
@@ -76,18 +82,22 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   handleICE(userId, data) {
-    this.peers[userId].handleICE(data);
+    if (this.peers[userId])
+      this.peers[userId].handleICE(data);
   }
 
   handleSDP(userId, data) {
-    this.peers[userId].handleSDP(data);
+    if (this.peers[userId])
+      this.peers[userId].handleSDP(data);
   }
 
   handleLeave(userId, data) {
-    this.peers[userId].handleLeave(data);
+    if (this.peers[userId])
+      this.peers[userId].handleLeave(data);
   }
 
   disconnectObservable(userId) {
-    return this.peers[userId].disconnectObservable;
+    if (this.peers[userId])
+      return this.peers[userId].disconnectObservable;
   }
 }
