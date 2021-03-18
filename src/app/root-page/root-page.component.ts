@@ -211,9 +211,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
 
   showMeetingDialog() {
-    if (this.appContext.meetingCheckData['user']['userUUID']) {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
       this.showCreateMeetingTopic = true;
-      this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user']);
+      this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
       this.logger.info("show create-user dialog", {});
@@ -386,9 +386,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    if (this.appContext.meetingCheckData['user']['userUUID']) {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
       this.showScheduleMeeting = true;
-      this.logger.info("show schedule-meeting dialog", this.appContext.meetingCheckData['user']);
+      this.logger.info("show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
       this.logger.info("show create-user dialog (Triggered on-click of shedule-meeting)", {});
