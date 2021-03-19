@@ -249,9 +249,9 @@ export class MeetingDialogComponent implements OnInit {
               // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
               // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
 
-              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
-              delete this.participantCards[participantFacade.userUUID];
-              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+              // $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              // delete this.participantCards[participantFacade.userUUID];
+              // delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
