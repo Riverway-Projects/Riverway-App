@@ -2,15 +2,15 @@
     [style.background-color]='participant["state"]["videoActive"] ? "white" : "black"'>
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
-    <!-- 
-    <i class="fa fa-refresh" [ngClass]="{'rotate': participant.connectionRetrying}" style="z-index: 1;"
-        *ngIf="participant && !participant.connectionActive" (click)="participant.retryJoining()"></i>
+    <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
+        *ngIf="participantFacade && participantFacade.retryInitiated" (click)="retryJoining()"></i>
 
-    <div class="connection-lost" *ngIf="participant && !participant.connectionActive">
+    <div class="connection-lost"
+        *ngIf="participantFacade && !participantFacade.connectionState && !participantFacade.iceConnectionState">
         <i class="fa fa-wifi"></i>
         <span class="wifi-slash">/</span>
     </div>
-
+    <!-- 
     <ng-template #volumeLevelPopover>
         <div class="pull-right">
         </div>
