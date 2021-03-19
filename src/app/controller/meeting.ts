@@ -643,6 +643,10 @@ export class Meeting {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
 
+      if(this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
+        newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
+      }
+
       if (newAudioTrack) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
