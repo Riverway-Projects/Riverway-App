@@ -181,12 +181,13 @@ export class Meeting {
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
         var pc = pco.connection
+        var participantObj = this.meeting.participants[userUUID]
 
         if (pc) {
-          pco.iceConnectionState = pc.iceConnectionState
-          pco.connectionState = pc.connectionState
-          pco.signalingState = pc.signalingState
-          pco.iceGatheringState = pc.iceGatheringState
+          participantObj.iceConnectionState = pc.iceConnectionState
+          participantObj.connectionState = pc.connectionState
+          participantObj.signalingState = pc.signalingState
+          participantObj.iceGatheringState = pc.iceGatheringState
 
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
@@ -231,10 +232,10 @@ export class Meeting {
           })
         } else {
 
-          pco.iceConnectionState = false
-          pco.connectionState = false
-          pco.signalingState = false
-          pco.iceGatheringState = false
+          participantObj.iceConnectionState = false
+          participantObj.connectionState = false
+          participantObj.signalingState = false
+          participantObj.iceGatheringState = false
 
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
