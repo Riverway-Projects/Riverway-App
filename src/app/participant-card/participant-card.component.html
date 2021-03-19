@@ -3,10 +3,10 @@
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
     <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
-        *ngIf="participantFacade && participantFacade.retryInitiated" (click)="retryJoining()"></i>
+        *ngIf="participantFacade && !participantFacade['isSelf'] && participantFacade.retryInitiated" (click)="retryJoining()"></i>
 
     <div class="connection-lost"
-        *ngIf="participantFacade && !participantFacade.connectionState && !participantFacade.iceConnectionState">
+        *ngIf="participantFacade && !participantFacade['isSelf'] && !participantFacade.connectionState && !participantFacade.iceConnectionState">
         <i class="fa fa-wifi"></i>
         <span class="wifi-slash">/</span>
     </div>
