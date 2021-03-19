@@ -168,7 +168,7 @@ export class Meeting {
 
             this.meeting.retryPeers[userUUID].retryInitiated = true;
             this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
-            this.meeting.retryPeers[userUUID].retryCount = 0;
+            this.meeting.retryPeers[userUUID].retryCount = 0; 
             this.meeting.participants[userUUID].retry(d => {
               console.log("++++ connection retry sucess")
             })
@@ -178,12 +178,15 @@ export class Meeting {
     }))
 
     setInterval(() => {
-
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
         var pc = pco.connection
 
         if (pc) {
+          pco.iceConnectionState = pc.iceConnectionState
+          pco.connectionState = pc.connectionState
+          pco.signalingState = pc.signalingState
+          pco.iceGatheringState = pc.iceGatheringState
 
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
@@ -228,6 +231,11 @@ export class Meeting {
           })
         } else {
 
+          pco.iceConnectionState = false
+          pco.connectionState = false
+          pco.signalingState = false
+          pco.iceGatheringState = false
+
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -252,7 +260,6 @@ export class Meeting {
             document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
         }
       }
-
     }, 1000)
   }
 
