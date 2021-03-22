@@ -184,11 +184,12 @@ export class Meeting {
         var participantObj = this.meeting.participants[userUUID]
 
         if (pc) {
+          if (participantObj) {
           participantObj.iceConnectionState = pc.iceConnectionState
           participantObj.connectionState = pc.connectionState
           participantObj.signalingState = pc.signalingState
           participantObj.iceGatheringState = pc.iceGatheringState
-
+          }
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -231,12 +232,12 @@ export class Meeting {
             })
           })
         } else {
-
+          if (participantObj) {
           participantObj.iceConnectionState = false
           participantObj.connectionState = false
           participantObj.signalingState = false
           participantObj.iceGatheringState = false
-
+        }
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -513,8 +514,8 @@ export class Meeting {
     return this.approvalStatusObs;
   }
 
-  makeJoinRequest(cb) {
-    this.rtc.makeJoinRequest(this.meeting.meetingUUID, cb);
+  makeJoinRequest(cb, meetingUUID?: string) {
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
   }
 
   meetingJoiningStatus() {

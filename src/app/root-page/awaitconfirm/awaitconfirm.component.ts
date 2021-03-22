@@ -1,9 +1,6 @@
 import { Component, OnInit, Injector, Input, Output, EventEmitter } from '@angular/core';
 
 import { Meeting } from '../../controller/meeting';
-
-import { ApiService } from "../../service/api.service";
-import { RtcService } from "../../service/rtc.service";
 import { ContextService } from "../../service/context.service"
 
 @Component({
@@ -30,22 +27,22 @@ export class AwaitconfirmComponent implements OnInit {
     sub: 'Please wait while the host approves your request.'
   };
 
-  constructor(private api: ApiService, private rtc: RtcService, private app: ContextService, public inject: Injector) { }
+  constructor(private app: ContextService, private inject: Injector) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     this.meetingFacade = new Meeting(this.inject);
-
+    
     this.meetingUUID = this.meetingDetails['meetingUUID'];
-    if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
-      this.approved.next("approved"); // host case
-    } else {
-      this.meetingFacade.makeJoinRequest(data => {
-        console.log("+++ MAKE JOIN", data)
-      });
-    }
-    this.approvalStatusListener();
+        if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+          this.approved.next("approved"); // host case
+        } else {
+          this.meetingFacade.makeJoinRequest(data => {
+            console.log("+++ MAKE JOIN", data)
+          }, this.meetingDetails['meetingUUID']);
+        }
+        this.approvalStatusListener();
   }
 
   retryJoinMeeting() {

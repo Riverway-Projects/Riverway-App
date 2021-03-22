@@ -321,7 +321,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    console.log("approved");
     this.showconfirm = false;
     this.showjoinoptions = true;
     this.showJoinOtumMeet = false;
@@ -357,12 +356,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   async createMeetingDialog() {
+    if (!this.meetingToken) {
+      this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
+        this.meetingToken = data['meetingToken']
+      });
+    }
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
-    console.log(this.meetingDetails);
-    console.log("videoKind ===  " + this.videoKind);
-    console.log("audioKind  ===  " + this.audioKind);
-    console.log("newMeeting  ===  " + this.newMeeting);
-    console.log("meetingToken  ===  " + this.meetingToken);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
