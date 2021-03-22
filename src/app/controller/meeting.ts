@@ -194,7 +194,6 @@ export class Meeting {
             participantObj.signalingState = pc.signalingState
             participantObj.iceGatheringState = pc.iceGatheringState
           }
-
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -521,8 +520,8 @@ export class Meeting {
     return this.approvalStatusObs;
   }
 
-  makeJoinRequest(cb) {
-    this.rtc.makeJoinRequest(this.meeting.meetingUUID, cb);
+  makeJoinRequest(cb, meetingUUID?: string) {
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
   }
 
   meetingJoiningStatus() {
@@ -643,7 +642,7 @@ export class Meeting {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
 
-      if(this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
+      if (this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
         newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
       }
 

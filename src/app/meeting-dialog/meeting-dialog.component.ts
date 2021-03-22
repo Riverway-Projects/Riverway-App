@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef, Output, EventEmitter } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 // import { ChatComponent } from '../chat/chat.component';
@@ -52,7 +52,7 @@ export class MeetingDialogComponent implements OnInit {
   muteAudio: Boolean = false;
   totalChatCount: number = 0;
   showJoinRequests: Boolean = false;
-  showHostApproval:Boolean = false;
+  showHostApproval: Boolean = false;
 
   chatComponentFactory: any;
   chatComponentReference: any;
@@ -98,8 +98,6 @@ export class MeetingDialogComponent implements OnInit {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
 
-    // this.meetingComponentFactory = this.resolver.resolveComponentFactory(MeetingComponent);
-    // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
   }
 
@@ -115,6 +113,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
     let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
     this.screenWidth = dialog.clientWidth;
     this.screenHeight = dialog.clientHeight;
@@ -190,9 +189,9 @@ export class MeetingDialogComponent implements OnInit {
 
               this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
 
-              $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
-              delete this.participantCards[participantFacade.userUUID];
-              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+              // $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+              // delete this.participantCards[participantFacade.userUUID];
+              // delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
@@ -225,6 +224,8 @@ export class MeetingDialogComponent implements OnInit {
     this.hostFacade = this.meetingFacade.getHost();
 
     if (isJoinedMeeting) {
+      this.selfUserData = await this.meetingFacade.getSelfUser();
+
       this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
           this.addParticipant(participantFacade);
@@ -259,7 +260,10 @@ export class MeetingDialogComponent implements OnInit {
         }
       });
 
-      this.selfUserData = await this.meetingFacade.getSelfUser();
+      this.meetingFacade.approveRequestListener().subscribe(data => {
+        console.log("...........user ..", data)
+      })
+
       this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
 
       this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {

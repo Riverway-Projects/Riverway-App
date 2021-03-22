@@ -1,5 +1,5 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="false" #meetingDialog>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="false"
+  #meetingDialog>
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -32,6 +32,24 @@
           </div>
           <div class="cancel">
             <button mat-button color="error" (click)="close()">Cancel</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </div>
+
+    <div class="content" *ngIf="notStarted">
+      <div class="invite-text text-center">
+        <h1>Meeting not started</h1>
+        <div class="lds-ripple text-center">
+          <div></div>
+          <div></div>
+        </div>
+        <p>Host has not initiated the meeting yet.</p>
+      </div>
+      <mat-card-actions>
+        <div class="actions pl-2 d-flex">
+          <div class="cancel">
+            <button mat-button color="error">Reject</button>
           </div>
         </div>
       </mat-card-actions>

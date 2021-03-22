@@ -123,7 +123,7 @@ export class PeerConnection {
       }
 
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   }
 
@@ -247,7 +247,7 @@ export class PeerConnection {
           await this.connection.setLocalDescription(this.answer);
         } catch (e) {
           this.error.showErrorMessage(e.message);
-          console.log("++Error ", this.connection, e.message)
+          console.error("++Error ", this.connection, e.message)
         }
         if (this.answer) {
           console.log("+++ answer created", this.answer)
@@ -277,7 +277,7 @@ export class PeerConnection {
           );
       }
     } catch (e) {
-      console.log("++ ERROR: ", e, e.message)
+      console.error("++ ERROR: ", e, e.message)
     }
   }
 
@@ -289,7 +289,7 @@ export class PeerConnection {
       await this.connection.setRemoteDescription(desc);
     } catch (e) {
       this.error.showErrorMessage(e.message);
-      console.log("++Error ", this.connection, e.message)
+      console.error("++Error ", this.connection, e.message)
     }
   }
 
@@ -300,7 +300,7 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-          console.log("++Error ", e)
+          console.error("++Error ", e)
       }
     }
   }
@@ -354,7 +354,7 @@ export class PeerConnection {
         this.subscribers.map(sub => sub.unsubscribe())
       }
     } catch (e) {
-      console.log("+ERROR", e, e.message)
+      console.error("+ERROR", e, e.message)
     }
   }
 }

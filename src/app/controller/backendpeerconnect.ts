@@ -130,7 +130,7 @@ export class ConnectionClient {
       console.log("returning...", this.localPeerConnection, this.userIDMap);
       return { peer: this.localPeerConnection, id: this.userIDMap };
     } catch (error) {
-
+      console.error(error)
     }
   }
 
@@ -176,7 +176,7 @@ export class ConnectionClient {
       console.log("returning...", this.localPeerConnection, this.userIDMap);
       return { peer: this.localPeerConnection, id: this.userIDMap };
     } catch (error) {
-
+      console.error(error)
     }
   }
 
