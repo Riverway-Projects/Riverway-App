@@ -113,8 +113,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
-          // this.showconfirm = true;
-          this.showjoinoptions = true;
+          this.showconfirm = true;
+          // this.showjoinoptions = true;
         }
       }
       // if (params.otum != undefined) {
@@ -238,9 +238,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
-    this.showconfirm = false; // disabled until host-approval fasade code is ready
+    this.showconfirm = true;
 
-    this.route.queryParams.subscribe(params => {
+    /*this.route.queryParams.subscribe(params => {
       if (params.otum && this.appContext.currentUser) {
         this.api.meetingCheck(params.otum).subscribe((data: any) => {
           console.log(data);
@@ -254,7 +254,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         // } else if (this.appContext.currentUser) {
         //   this.showjoinoptions = true;
       }
-    });
+    });*/
   }
 
   showStartMeetingDialog() {
@@ -306,12 +306,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingDetails = data['ongoing'];
           this.meetingToken = data['meetingToken'];
 
-          // if (data['user']['userUUID'] != data['ongoing']['createdby']) {
-          //   this.showconfirm = true;
-          // } else {
-          this.showconfirm = false;
-          this.showjoinoptions = true;
-          // }
+          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
+            this.showconfirm = true;
+          } else {
+            // this.showconfirm = false;
+            this.showjoinoptions = true;
+          }
           console.log(data);
 
         }
