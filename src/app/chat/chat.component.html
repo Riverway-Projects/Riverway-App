@@ -49,7 +49,8 @@
             <pre style="color: red;"><b>Note:</b><span style="font-size: 11px;">Translations are limited to 100 characters  
       per message and {{environment.translatorCharLimit}} characters per session.</span></pre>
         </ng-template>
-        <span class="text-capitalize">{{ dialogHandler['eventTopic'] || dialogHandler['meetingTopic']}}</span>
+        <!-- <span class="text-capitalize">{{ dialogHandler['eventTopic'] || dialogHandler['meetingTopic']}}</span> -->
+        <span>Chat</span>
         <span class="chat-close fa fa-times" (click)="toggleChatWindow()"></span>
         <span class="chat-full-screen pi pi-window-maximize" (click)="fullScreenMode()"></span>
         <span class="chat-full-screen pi pi-window-minimize d-none" (click)="fullScreenMode()"></span>
