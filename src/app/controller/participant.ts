@@ -25,6 +25,10 @@ export class Participant {
   retryInitiated = false;
   retryCount = 0
   retryInitiatedAt = 0
+  iceConnectionState = false
+  connectionState = false
+  signalingState = false
+  iceGatheringState = false
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);

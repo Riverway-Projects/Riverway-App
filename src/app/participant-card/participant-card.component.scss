@@ -34,6 +34,11 @@
   white-space: inherit;
 }
 
+.connection-lost {
+  display: flex;
+  justify-content: center;
+}
+
 .fa {
   padding: 8px;
   color: #757272;
@@ -44,7 +49,7 @@
   z-index: 1;
   color: red;
   font-size: 60px;
-  margin-top: 18px;
+  margin-top: 7px;
   position: absolute;
 }
 
@@ -96,6 +101,37 @@
 .fa-video-camera {
   padding: 4px;
   color: skyblue;
+}
+
+.video-cam,
+.fa-wifi {
+    z-index: 1;
+    right: 40px;
+    opacity: initial;
+    font-size: large;
+    position: absolute;
+    height: max-content;
+    background-color: initial;
+}
+
+.fa-wifi {
+  right: auto;
+  font-size: xxx-large;
+  margin-top: 28px;
+  color: #379cf5 !important;
+}
+
+.fa-refresh {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 25px;
+  right: 10px;
+  color: skyblue !important;
+}
+
+.fa-refresh:active {
+  transform: translateY(-50%) scale(0.9);
 }
 
 .participant-controls {

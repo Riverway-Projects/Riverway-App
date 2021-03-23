@@ -113,8 +113,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
-          // this.showconfirm = true;
-          this.showjoinoptions = true;
+          this.showconfirm = true;
+          // this.showjoinoptions = true;
         }
       }
       // if (params.otum != undefined) {
@@ -211,9 +211,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
 
   showMeetingDialog() {
-    if (this.appContext.meetingCheckData['user']['userUUID']) {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
       this.showCreateMeetingTopic = true;
-      this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user']);
+      this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
       this.logger.info("show create-user dialog", {});
@@ -238,9 +238,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
-    this.showconfirm = false; // disabled until host-approval fasade code is ready
+    this.showconfirm = true;
 
-    this.route.queryParams.subscribe(params => {
+    /*this.route.queryParams.subscribe(params => {
       if (params.otum && this.appContext.currentUser) {
         this.api.meetingCheck(params.otum).subscribe((data: any) => {
           console.log(data);
@@ -254,7 +254,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         // } else if (this.appContext.currentUser) {
         //   this.showjoinoptions = true;
       }
-    });
+    });*/
   }
 
   showStartMeetingDialog() {
@@ -262,9 +262,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showJoinOTMUModal(): void {
-    this.showJoinOtumMeet = true;
-    this.logger.info("Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : {}));
-    setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+      this.showJoinOtumMeet = true;
+      this.logger.info("Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser));
+      setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+    } else {
+      this.showCreateUser = true;
+    }
   }
 
   otumInput() {
@@ -302,12 +306,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingDetails = data['ongoing'];
           this.meetingToken = data['meetingToken'];
 
-          // if (data['user']['userUUID'] != data['ongoing']['createdby']) {
-          //   this.showconfirm = true;
-          // } else {
-          this.showconfirm = false;
-          this.showjoinoptions = true;
-          // }
+          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
+            this.showconfirm = true;
+          } else {
+            // this.showconfirm = false;
+            this.showjoinoptions = true;
+          }
           console.log(data);
 
         }
@@ -317,7 +321,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    console.log("approved");
     this.showconfirm = false;
     this.showjoinoptions = true;
     this.showJoinOtumMeet = false;
@@ -353,12 +356,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   async createMeetingDialog() {
+    if (!this.meetingToken) {
+      this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
+        this.meetingToken = data['meetingToken']
+      });
+    }
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
-    console.log(this.meetingDetails);
-    console.log("videoKind ===  " + this.videoKind);
-    console.log("audioKind  ===  " + this.audioKind);
-    console.log("newMeeting  ===  " + this.newMeeting);
-    console.log("meetingToken  ===  " + this.meetingToken);
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
@@ -386,9 +389,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    if (this.appContext.meetingCheckData['user']['userUUID']) {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
       this.showScheduleMeeting = true;
-      this.logger.info("show schedule-meeting dialog", this.appContext.meetingCheckData['user']);
+      this.logger.info("show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
       this.logger.info("show create-user dialog (Triggered on-click of shedule-meeting)", {});

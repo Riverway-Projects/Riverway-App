@@ -1,8 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Injector, Input, Output, EventEmitter } from '@angular/core';
 
-import { ApiService } from "../../service/api.service";
-import { RtcService } from "../../service/rtc.service";
+import { Meeting } from '../../controller/meeting';
 import { ContextService } from "../../service/context.service"
 
 @Component({
@@ -19,62 +17,32 @@ export class AwaitconfirmComponent implements OnInit {
 
   isDisabledCreateMeetBtn: Boolean = false;
   display: Boolean = true;
-  debug: Boolean = true;
+  notStarted: Boolean = false;
   retryJoinBtn: Boolean = true;
   meetingUUID: any;
+  meetingFacade: any;
 
   awaitConfirmationMsg = {
     main: 'Awaiting Confirmation',
     sub: 'Please wait while the host approves your request.'
   };
 
-  constructor(private api: ApiService, private rtc: RtcService, private app: ContextService) { }
+  constructor(private app: ContextService, private inject: Injector) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
+    this.meetingFacade = new Meeting(this.inject);
+    
     this.meetingUUID = this.meetingDetails['meetingUUID'];
-    if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
-      this.approved.next("approved"); // host case
-    }
-    this.checkApprovalorsendApprovalRequest();
-  }
-
-  checkApprovalorsendApprovalRequest() {
-
-    this.api.checkIfApproved(this.meetingUUID).subscribe((data) => {
-      // if block send request and await. elseif already awaiting means await
-      if (this.debug) console.log("check if approved response..", data)
-      if (data['data']['approval'] == undefined) { // undefined means approval req never sent already
-        console.log("Approval reqest not yet sent.. sending now..")
-        this.rtc.makeJoinRequest(this.meetingUUID);
-        this.api.approvalRequest(this.meetingUUID).subscribe((adata) => {
-          //this.rtc.app({ data: this.participant.state }, function () { })
-        });
+        if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+          this.approved.next("approved"); // host case
+        } else {
+          this.meetingFacade.makeJoinRequest(data => {
+            console.log("+++ MAKE JOIN", data)
+          }, this.meetingDetails['meetingUUID']);
+        }
         this.approvalStatusListener();
-        return;
-      }
-      else if (data['data']['approval'] == "awaiting") {
-        this.approvalStatusListener();
-        return;
-      }
-      this.emitStatus(data);
-    });
-    // console.log("Trigger approved for testing..")
-  //   this.approved.next("approved"); //bypass approval for testing.
-  }
-
-  emitStatus(data) {
-    if (data['data']['approval'] == "approved") {
-      if (this.debug) console.log("emit approved")
-      this.approved.next("approved");
-
-    }
-    if (data['data']['approval'] == "rejected") {
-      if (this.debug) console.log("emit rejected")
-      this.rejected.next("rejected");
-    }
-    //destroy myself .. no more needed
   }
 
   retryJoinMeeting() {
@@ -86,14 +54,14 @@ export class AwaitconfirmComponent implements OnInit {
   }
 
   approvalStatusListener() {
-    if (this.debug) console.log("awaiting for approval")
-    this.rtc.approvalStatusListener().subscribe((data) => {
-      if (this.debug) console.log("data received from rtc..", data)
+    // if (this.debug) console.log("awaiting for approval")
+    this.meetingFacade.approvalStatusListener().subscribe((data) => {
+      console.log("data received from rtc..", data)
       //this.emitStatus(data);
-      if (data['approval'] == "approved") {
+      if (data['status'] == "approved") {
         this.approved.next("approved");
       }
-      if (data['rejected'] == "rejected") {
+      if (data['status'] == "rejected") {
         this.rejected.next("rejected");
       }
     });

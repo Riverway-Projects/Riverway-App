@@ -92,6 +92,10 @@ export class Meeting {
     this.meeting.gotPeers = {};
     this.meeting.retryPeers = {};
 
+    navigator.mediaDevices.ondevicechange = (event) => {
+      this.getEnumeratedDevices()
+    }
+
     this.getEnumeratedDevices()
 
     this.subscribers.push(this.rtc.verifyMeetingTokenListener().subscribe((data) => {
@@ -178,13 +182,18 @@ export class Meeting {
     }))
 
     setInterval(() => {
-
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
         var pc = pco.connection
+        var participantObj = this.meeting.participants[userUUID]
 
         if (pc) {
-
+          if (participantObj) {
+            participantObj.iceConnectionState = pc.iceConnectionState
+            participantObj.connectionState = pc.connectionState
+            participantObj.signalingState = pc.signalingState
+            participantObj.iceGatheringState = pc.iceGatheringState
+          }
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -228,6 +237,13 @@ export class Meeting {
           })
         } else {
 
+          if (participantObj) {
+            participantObj.iceConnectionState = false
+            participantObj.connectionState = false
+            participantObj.signalingState = false
+            participantObj.iceGatheringState = false
+          }
+
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
 
@@ -252,7 +268,6 @@ export class Meeting {
             document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
         }
       }
-
     }, 1000)
   }
 
@@ -498,15 +513,15 @@ export class Meeting {
     return this.approveRequestObs;
   }
 
-  approvalStatusListener () {
+  approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
   }
 
-  makeJoinRequest(cb) {
-    this.rtc.makeJoinRequest(this.meeting.meetingUUID, cb);
+  makeJoinRequest(cb, meetingUUID?: string) {
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
   }
 
   meetingJoiningStatus() {
@@ -602,14 +617,20 @@ export class Meeting {
 
   getEnumeratedDevices() {
     navigator.mediaDevices.enumerateDevices().then((devices) => {
-      if (!Object.keys(this.appContext.enumeratedDevices).length) {
+      this.appContext.enumeratedDevices = {}
 
-        for (let i = 0; i !== devices.length; ++i) {
-          if (!this.appContext.enumeratedDevices[devices[i].kind])
-            this.appContext.enumeratedDevices[devices[i].kind] = []
-          this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
-        }
+      for (let i = 0; i < devices.length; i++) {
+        if (!this.appContext.enumeratedDevices[devices[i].kind])
+          this.appContext.enumeratedDevices[devices[i].kind] = []
+        this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
       }
+
+      this.handleIO('audioinput', 'default');
+      document.querySelectorAll("#videos video").forEach((v: any) => {
+        if (v.setSinkId)
+          v.setSinkId('default')
+      })
+
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.log("== got error enumerateDevices devices", e)
@@ -620,6 +641,10 @@ export class Meeting {
     if (type == 'audioinput') {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
+
+      if (this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
+        newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
+      }
 
       if (newAudioTrack) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {

@@ -42,6 +42,12 @@ export class ParticipantCardComponent implements AfterViewInit {
     });
   }
 
+  retryJoining() {
+    this.participantFacade.retry((response) => {
+      console.log(response);
+    });
+  }
+
   rename() { }
 
   toggleAV(type) { }
