@@ -238,7 +238,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
-    this.showconfirm = true;
+    this.showjoinoptions = true;
+    // this.showconfirm = true;
   }
 
   showStartMeetingDialog() {
@@ -306,8 +307,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinReqApproved($event) {
     this.showconfirm = false;
-    this.showjoinoptions = true;
+    // this.showjoinoptions = true;
     this.showJoinOtumMeet = false;
+    this.createMeetingDialog();
   }
 
   joinReqRejected($event) {
@@ -326,7 +328,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
     this.showjoinoptions = false;
-    this.createMeetingDialog();  // event not going to be used.
+    this.showconfirm = true;
+    // this.createMeetingDialog();  // event not going to be used.
   }
 
   async createMeetingDialogRefresh(event) {

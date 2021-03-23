@@ -198,6 +198,10 @@ export class MeetingDialogComponent implements OnInit {
           }));
         }
       });
+      
+      this.meetingFacade.approveRequestListener().subscribe(data => {
+        console.log("...........user ..", data)
+      })
     }
   }
 
