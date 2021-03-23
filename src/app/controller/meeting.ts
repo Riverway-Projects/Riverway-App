@@ -422,7 +422,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    console.log("confirm message .. ", confirm);
+    this.logger.info("Host Approval status for join request", confirm);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -633,7 +633,8 @@ export class Meeting {
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
-      console.log("== got error enumerateDevices devices", e)
+      console.error("== got error enumerateDevices devices", e)
+      this.logger.error("Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
   }
 
