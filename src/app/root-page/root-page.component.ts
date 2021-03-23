@@ -239,22 +239,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
     this.showconfirm = true;
-
-    /*this.route.queryParams.subscribe(params => {
-      if (params.otum && this.appContext.currentUser) {
-        this.api.meetingCheck(params.otum).subscribe((data: any) => {
-          console.log(data);
-          this.meetingUUID = data['ongoing']['meetingUUID'];
-          this.meetingName = data['ongoing']['meetingName'];
-          this.meetingDetails = data['ongoing'];
-          this.meetingToken = data['meetingToken'];
-
-          this.showjoinoptions = true;
-        });
-        // } else if (this.appContext.currentUser) {
-        //   this.showjoinoptions = true;
-      }
-    });*/
   }
 
   showStartMeetingDialog() {
@@ -356,21 +340,33 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   async createMeetingDialog() {
+    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
+
     if (!this.meetingToken) {
       this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
-        this.meetingToken = data['meetingToken']
-      });
-    }
-    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
-    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
-    let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = this.videoKind;
-    meetingDialogReferenceInstance.audioKind = this.audioKind;
-    meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
-    meetingDialogReferenceInstance.token = this.meetingToken;
-    meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
+        this.meetingToken = data['meetingToken'];
 
-    this.appContext.meetingDialogsArray.push(meetingDialogReference);
+        let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+        let meetingDialogReferenceInstance = meetingDialogReference.instance;
+        meetingDialogReferenceInstance.videoKind = this.videoKind;
+        meetingDialogReferenceInstance.audioKind = this.audioKind;
+        meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
+        meetingDialogReferenceInstance.token = this.meetingToken;
+        meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
+
+        this.appContext.meetingDialogsArray.push(meetingDialogReference);
+      });
+    } else {
+      let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+      let meetingDialogReferenceInstance = meetingDialogReference.instance;
+      meetingDialogReferenceInstance.videoKind = this.videoKind;
+      meetingDialogReferenceInstance.audioKind = this.audioKind;
+      meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
+      meetingDialogReferenceInstance.token = this.meetingToken;
+      meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
+
+      this.appContext.meetingDialogsArray.push(meetingDialogReference);
+    }
   }
 
   otmuJoinCancel(): void {

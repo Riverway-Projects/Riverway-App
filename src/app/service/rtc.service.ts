@@ -160,6 +160,15 @@ export class RtcService {
       });
     });
   }; 
+
+  newConnectionOpened = () => {
+    return Observable.create((observer) => {
+      this.socket.on("newConnectionOpened", (meetingData, cb) => {
+        console.log("newConnectionOpened");
+        observer.next(meetingData);
+      });
+    });
+  }; 
   
   activeUsersListener = () => {
     return Observable.create((observer) => {
