@@ -73,6 +73,7 @@ export class Meeting {
   stateChange = new Subject();
   receivedPeerRq = {}
   approveList = [];
+  connectionCheckInterval = null
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -91,6 +92,8 @@ export class Meeting {
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
     this.meeting.retryPeers = {};
+    this.receivedPeerRq = {}
+    this.approveList = [];
 
     navigator.mediaDevices.ondevicechange = (event) => {
       this.getEnumeratedDevices()
@@ -103,6 +106,27 @@ export class Meeting {
         console.log("sending verify token")
         this.verifyMeetingToken(tdata['meetingToken'], null, true)
       });
+    }))
+    
+    this.subscribers.push(this.rtc.newConnectionOpened().subscribe((data) => {
+      if(this.connectionCheckInterval) {
+        clearInterval(this.connectionCheckInterval);
+      }
+
+      this.subscribers.map(sub => sub && sub.unsubscribe());
+      this.appContext.peermanager = null;
+      this.appContext.localStream.getTracks().forEach(track => track.stop());
+      this.meeting.participants = {};
+      this.meeting.gotPeers = {};
+      this.meeting.retryPeers = {};
+      this.meeting = null
+
+      if(document.querySelector("#videos"))
+        document.querySelector("#videos").innerHTML = '';
+      
+      if(document.querySelector('.new-session')) {
+        document.querySelector('.new-session').classList.add('show')
+      }
     }))
 
     this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
@@ -181,7 +205,7 @@ export class Meeting {
       })
     }))
 
-    setInterval(() => {
+    this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
         var pc = pco.connection
