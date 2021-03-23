@@ -345,7 +345,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (!this.meetingToken) {
       this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
         this.meetingToken = data['meetingToken'];
-        
+
         let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
         let meetingDialogReferenceInstance = meetingDialogReference.instance;
         meetingDialogReferenceInstance.videoKind = this.videoKind;
@@ -353,9 +353,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
         meetingDialogReferenceInstance.token = this.meetingToken;
         meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
-        
+
         this.appContext.meetingDialogsArray.push(meetingDialogReference);
       });
+    } else {
+      let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+      let meetingDialogReferenceInstance = meetingDialogReference.instance;
+      meetingDialogReferenceInstance.videoKind = this.videoKind;
+      meetingDialogReferenceInstance.audioKind = this.audioKind;
+      meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
+      meetingDialogReferenceInstance.token = this.meetingToken;
+      meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
+
+      this.appContext.meetingDialogsArray.push(meetingDialogReference);
     }
   }
 
