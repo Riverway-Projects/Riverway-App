@@ -4,6 +4,7 @@ import { ContextService } from "../service/context.service";
 import { ErrorService } from "../service/error.service";
 import { RtcService } from '../service/rtc.service';
 import { Observable, Subject } from 'rxjs';
+import { LoggerService } from '../service/logger/logger.service';
 
 export class PeerConnection {
   private connection: any
@@ -11,6 +12,7 @@ export class PeerConnection {
   appContext: ContextService;
   error: ErrorService;
   rtc: RtcService;
+  logger: LoggerService;
   connectObservable: any = null;
   disconnectObservable: any = null;
   retryObservable: any = null;
@@ -36,6 +38,7 @@ export class PeerConnection {
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
     this.error = inject.get(ErrorService);
+    this.logger = inject.get(LoggerService);
     this.userUUID = userUUID;
   }
 
@@ -45,7 +48,7 @@ export class PeerConnection {
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
       this.appContext.addLogsToUI(`Create connection ${this.makeSuperior} ${this.userUUID}`)
 
-      this.connection = new RTCPeerConnection(this.appContext.servers); 
+      this.connection = new RTCPeerConnection(this.appContext.servers);
       this.createObservers();
 
       resolve('done')
@@ -123,7 +126,7 @@ export class PeerConnection {
       }
 
     } catch (e) {
-      console.error(e);
+      this.logger.error("Angular exception handler inside handleSDP() in peerconnection.ts fascade", e);
     }
   }
 
@@ -247,6 +250,7 @@ export class PeerConnection {
           await this.connection.setLocalDescription(this.answer);
         } catch (e) {
           this.error.showErrorMessage(e.message);
+          this.logger.error("Angular exception handler inside createAnswer() in peerconnection.ts fascade", e.message);
           console.error("++Error ", this.connection, e.message)
         }
         if (this.answer) {
@@ -277,7 +281,7 @@ export class PeerConnection {
           );
       }
     } catch (e) {
-      console.error("++ ERROR: ", e, e.message)
+      this.logger.error("Angular exception handler inside addTracks() in peerconnection.ts fascade", e.message);
     }
   }
 
@@ -289,6 +293,7 @@ export class PeerConnection {
       await this.connection.setRemoteDescription(desc);
     } catch (e) {
       this.error.showErrorMessage(e.message);
+      this.logger.error("Angular exception handler inside setRemoteDescription() in peerconnection.ts fascade", e.message);
       console.error("++Error ", this.connection, e.message)
     }
   }
@@ -300,7 +305,7 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-          console.error("++Error ", e)
+        this.logger.error("Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
       }
     }
   }
@@ -354,7 +359,7 @@ export class PeerConnection {
         this.subscribers.map(sub => sub.unsubscribe())
       }
     } catch (e) {
-      console.error("+ERROR", e, e.message)
+      this.logger.error("Angular exception handler inside reset() in peerconnection.ts fascade", e.message);
     }
   }
 }

@@ -129,7 +129,7 @@ export class LoggerService {
         platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
       },
     };
-    if (this.TRACE) console.log(item);
+    if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
   }
 
