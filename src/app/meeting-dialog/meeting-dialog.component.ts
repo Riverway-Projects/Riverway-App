@@ -66,18 +66,19 @@ export class MeetingDialogComponent implements OnInit {
   participantCards = [];
   showRenameMeetingTitle: Boolean = false;
 
-  videoKind;
-  meetingTopic;
-  hostFacade;
+  otum: string;
+  token: string;
+  audioKind: Boolean;
+  videoKind: string;
+  meetingTopic: string;
   meetingDetails: any;
-  showconfirm = true;
-  otum;
   newMeeting: Boolean;
-  token;
-  meetingName;
+  meetingName: string;
+  
+  hostFacade: any;
   notStarted: Boolean;
+  showconfirm: Boolean = true;
   display: Boolean = false;
-  audioKind;
 
   private videoCount: number = 9;
   private videoAlignCount: number = 9;
@@ -158,8 +159,14 @@ export class MeetingDialogComponent implements OnInit {
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
+
+        this.meetingFacade.makeJoinRequest(data => {
+          console.log("+++ MAKE JOIN", data)
+        }, this.meetingDetails['meetingUUID']);
+        
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
         this.logger.info(`${this.appContext.currentUser.userName}${isHost} started the meeting=>${this.meetingDetails.meetingName}`,{ CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails});
+
         this.selfUserData = this.meetingFacade.getSelfUser();
         this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
         this.addParticipant(this.selfUserData);
