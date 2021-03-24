@@ -16,24 +16,34 @@ export class ParticipantCardComponent implements AfterViewInit {
   viewObserver;
   participantFacade: any;
   participant: any = {};
+  localStream = null;
 
   constructor() { }
 
   ngOnInit() {
-    console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
     this.participant = this.participantFacade['participant'];
+    console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
   }
 
   ngAfterViewInit() {
+    if (this.participantFacade.isSelf() == true && this.localStream) {
+      console.log("self user .. setting muted true");
+      this.participantVideo.nativeElement.muted = true;
+      this.participantVideo.nativeElement.srcObject = this.localStream;
+    }
+  }
+
+  createObservers() {
     this.participantFacade.onTrack().subscribe((remoteStream) => {
       if (remoteStream) {
-        console.log("Received stream in participant card UI", this.participantFacade.isSelf())
+        console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
         if (this.participantFacade.isSelf() == true) {
           console.log("self user .. setting muted true");
-          this.participantVideo.nativeElement.muted = true;
+          this.localStream = remoteStream;
         }
+        if(this.participantVideo)
         this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-        console.log(" video set in view...", this.participantFacade);
+        console.log(" video set in view...", this.participantVideo, this.participantFacade);
       }
     });
 
@@ -41,7 +51,6 @@ export class ParticipantCardComponent implements AfterViewInit {
       console.log("received data in participant card ..", data, this.participantFacade);
     });
   }
-
   retryJoining() {
     this.participantFacade.retry((response) => {
       console.log(response);

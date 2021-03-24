@@ -54,7 +54,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showjoinmeeting: Boolean = false;
   showScheduleMeeting: Boolean = false;
   showCreateMeetingTopic: Boolean = false;
-  showjoinoptionsrefresh: Boolean = false;
+  showjoinoptionsrefresh: Boolean = true;
 
   otum: string;
   checkdata: any;
@@ -113,8 +113,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
-          this.showconfirm = true;
-          // this.showjoinoptions = true;
+          // this.showconfirm = true;
+          this.showjoinoptions = true;
         }
       }
       // if (params.otum != undefined) {
@@ -212,7 +212,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   showMeetingDialog() {
     if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
-      this.showCreateMeetingTopic = true;
+      this.showCreateMeetingTopic = true; 
       this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
@@ -305,14 +305,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    this.showconfirm = false;
-    this.showJoinOtumMeet = false;
-    this.createMeetingDialog();
+    // this.showjoinoptions = true;
+    if($event == 'approved') {
+      this.showconfirm = false;
+      this.showJoinOtumMeet = false;
+      this.createMeetingDialog();
+    }
   }
 
   joinReqRejected($event) {
     this.showjoinoptions = false;
-    this.showconfirm = false;
+    // this.showconfirm = false;
   }
 
   async createMeetingDialogOtum(event) {
@@ -326,8 +329,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
     this.showjoinoptions = false;
-    this.showconfirm = true;
-    // this.createMeetingDialog();  // event not going to be used.
+    // this.showconfirm = true; 
+    this.createMeetingDialog();  // event not going to be used.
   }
 
   async createMeetingDialogRefresh(event) {
@@ -366,7 +369,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       meetingDialogReferenceInstance.token = this.meetingToken;
       meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
-      this.appContext.meetingDialogsArray.push(meetingDialogReference);
+      this.appContext.meetingDialogsArray.push(meetingDialogReference); 
     }
   }
 

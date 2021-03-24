@@ -671,7 +671,7 @@ export class Meeting {
         newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
       }
 
-      if (newAudioTrack) {
+      if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
 
