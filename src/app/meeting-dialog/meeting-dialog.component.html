@@ -31,7 +31,7 @@
 
     <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
       id="divVideoContainer"></div>
-    <div id="temp" style="display: none;"></div>
+    <div id="temp" style="display: none;"> </div>
 
     <ng-template #participantsContainer></ng-template>
     <!-- <ng-template #meetingContainer></ng-template> -->
@@ -136,6 +136,7 @@
   </div> -->
 </p-dialog>
 
+<app-awaitconfirm *ngIf="showconfirm"> </app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 

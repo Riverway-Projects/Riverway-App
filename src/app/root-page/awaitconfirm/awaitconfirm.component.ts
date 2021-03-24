@@ -32,17 +32,17 @@ export class AwaitconfirmComponent implements OnInit {
   ngOnInit() { }
 
   ngAfterViewInit() {
-    this.meetingFacade = new Meeting(this.inject);
-    
-    this.meetingUUID = this.meetingDetails['meetingUUID'];
-        if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
-          this.approved.next("approved"); // host case
-        } else {
-          this.meetingFacade.makeJoinRequest(data => {
-            console.log("+++ MAKE JOIN", data)
-          }, this.meetingDetails['meetingUUID']);
-        }
-        this.approvalStatusListener();
+    // this.meetingFacade = new Meeting(this.inject);
+    // this.approvalStatusListener();
+
+    // this.meetingUUID = this.meetingDetails['meetingUUID'];
+    // if (this.app.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+    //   this.approved.next("approved"); // host case
+    // } else {
+    //   this.meetingFacade.makeJoinRequest(data => {
+    //     console.log("+++ MAKE JOIN", data)
+    //   }, this.meetingDetails['meetingUUID']);
+    // }
   }
 
   retryJoinMeeting() {
@@ -50,20 +50,20 @@ export class AwaitconfirmComponent implements OnInit {
   }
 
   close() {
-    this.hide.next();
+    // this.hide.next();
   }
 
-  approvalStatusListener() {
-    // if (this.debug) console.log("awaiting for approval")
-    this.meetingFacade.approvalStatusListener().subscribe((data) => {
-      console.log("data received from rtc..", data)
-      //this.emitStatus(data);
-      if (data['status'] == "approved") {
-        this.approved.next("approved");
-      }
-      if (data['status'] == "rejected") {
-        this.rejected.next("rejected");
-      }
-    });
-  }
+  // approvalStatusListener() {
+  //   // if (this.debug) console.log("awaiting for approval")
+  //   this.meetingFacade.approvalStatusListener().subscribe((data) => {
+  //     console.log("data received from rtc..", data)
+  //     //this.emitStatus(data);
+  //     if (data['status'] == "approved") {
+  //       this.approved.next("approved");
+  //     }
+  //     if (data['status'] == "rejected") {
+  //       this.rejected.next("rejected");
+  //     }
+  //   });
+  // }
 }
