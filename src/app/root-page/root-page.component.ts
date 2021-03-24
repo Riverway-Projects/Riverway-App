@@ -54,7 +54,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showjoinmeeting: Boolean = false;
   showScheduleMeeting: Boolean = false;
   showCreateMeetingTopic: Boolean = false;
-  showjoinoptionsrefresh: Boolean = false;
+  showjoinoptionsrefresh: Boolean = true;
 
   otum: string;
   checkdata: any;
@@ -113,8 +113,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         } else {
           this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
           this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
-          this.showconfirm = true;
-          // this.showjoinoptions = true;
+          // this.showconfirm = true;
+          this.showjoinoptions = true;
         }
       }
       // if (params.otum != undefined) {
@@ -149,27 +149,27 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs.map(sub => sub.complete());
     this.subs = []
   }
-
-  userCreated(event) {
-    //usercreation done. connect to rtc and join with otum;
-    this.showjoinmeeting = false;
-    console.log(event);
-    this.rtc.init(event['token']);
-    let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      if (data === 'connected') {
-        waitsubscribe.unsubscribe();
-        this.route.queryParams.subscribe(params => {
-          console.log("params root page..", params);
-          // existing user otum case
-          if (params.otum != undefined) {
-            this.otum = params.otum;
-            this.otmuJoin();
-          }
-        });
-      }
-    });
-
-  }
+  /*
+    userCreated(event) {
+      //usercreation done. connect to rtc and join with otum;
+      this.showjoinmeeting = false;
+      console.log(event);
+      this.rtc.init(event['token']);
+      let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
+        if (data === 'connected') {
+          waitsubscribe.unsubscribe();
+          this.route.queryParams.subscribe(params => {
+            console.log("params root page..", params);
+            // existing user otum case
+            if (params.otum != undefined) {
+              this.otum = params.otum;
+              this.otmuJoin();
+            }
+          });
+        }
+      });
+    }
+  */
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
@@ -212,7 +212,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   showMeetingDialog() {
     if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
-      this.showCreateMeetingTopic = true;
+      this.showCreateMeetingTopic = true; 
       this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
@@ -291,12 +291,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.meetingDetails = data['ongoing'];
           this.meetingToken = data['meetingToken'];
 
-          if (data['user']['userUUID'] != data['ongoing']['createdby']) {
-            this.showconfirm = true;
-          } else {
-            // this.showconfirm = false;
-            this.showjoinoptions = true;
-          }
+          // if (data['user']['userUUID'] != data['ongoing']['createdby']) { // Not a host
+          //   this.showjoinoptions = true;
+          // } else {
+          this.showjoinoptions = true;
+          // }
           console.log(data);
 
         }
@@ -306,15 +305,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    this.showconfirm = false;
     // this.showjoinoptions = true;
-    this.showJoinOtumMeet = false;
-    this.createMeetingDialog();
+    if($event == 'approved') {
+      this.showconfirm = false;
+      this.showJoinOtumMeet = false;
+      this.createMeetingDialog();
+    }
   }
 
   joinReqRejected($event) {
     this.showjoinoptions = false;
-    this.showconfirm = false;
+    // this.showconfirm = false;
   }
 
   async createMeetingDialogOtum(event) {
@@ -328,10 +329,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
     this.showjoinoptions = false;
-    this.showconfirm = true;
-    // this.createMeetingDialog();  // event not going to be used.
+    // this.showconfirm = true; 
+    this.createMeetingDialog();  // event not going to be used.
   }
-
+/*
   async createMeetingDialogRefresh(event) {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
@@ -341,7 +342,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
     // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
   }
-
+*/
   async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
 
@@ -368,7 +369,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       meetingDialogReferenceInstance.token = this.meetingToken;
       meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
-      this.appContext.meetingDialogsArray.push(meetingDialogReference);
+      this.appContext.meetingDialogsArray.push(meetingDialogReference); 
     }
   }
 

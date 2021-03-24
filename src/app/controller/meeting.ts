@@ -446,7 +446,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    console.log("confirm message .. ", confirm);
+    this.logger.info("Host Approval status for join request", confirm);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -657,7 +657,8 @@ export class Meeting {
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
-      console.log("== got error enumerateDevices devices", e)
+      console.error("== got error enumerateDevices devices", e)
+      this.logger.error("Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
   }
 
@@ -670,7 +671,7 @@ export class Meeting {
         newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
       }
 
-      if (newAudioTrack) {
+      if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
 

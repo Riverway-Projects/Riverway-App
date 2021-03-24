@@ -1,5 +1,5 @@
 # Riverway-App
 
-project Test
+project Test Demo
 
 Riverway Conf App
