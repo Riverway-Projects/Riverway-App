@@ -332,7 +332,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // this.showconfirm = true; 
     this.createMeetingDialog();  // event not going to be used.
   }
-
+/*
   async createMeetingDialogRefresh(event) {
     console.log("event....fron join options", event);
     this.showjoinoptionsrefresh = false;
@@ -342,7 +342,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
     // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
   }
-
+*/
   async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
 
