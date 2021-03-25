@@ -74,7 +74,8 @@ export class MeetingDialogComponent implements OnInit {
   meetingDetails: any;
   newMeeting: Boolean;
   meetingName: string;
-  
+
+  approvalTimeout: any;
   hostFacade: any;
   notStarted: Boolean;
   showconfirm: Boolean = true;
@@ -134,6 +135,7 @@ export class MeetingDialogComponent implements OnInit {
         this.showconfirm = false
         this.display = true
 
+        clearTimeout(this.approvalTimeout);
         setTimeout(() => {
           let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
           this.screenWidth = dialog.clientWidth;
@@ -163,9 +165,14 @@ export class MeetingDialogComponent implements OnInit {
         this.meetingFacade.makeJoinRequest(data => {
           console.log("+++ MAKE JOIN", data)
         }, this.meetingDetails['meetingUUID']);
-        
+
+        this.approvalTimeout = setTimeout(() => {
+          this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+        }, 1000);
+
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-        this.logger.info(`${this.appContext.currentUser.userName}${isHost} started the meeting=>${this.meetingDetails.meetingName}`,{ CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails});
+        this.logger.info(`${this.appContext.currentUser.userName}${isHost} started the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
 
         this.selfUserData = this.meetingFacade.getSelfUser();
         this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
@@ -266,9 +273,14 @@ export class MeetingDialogComponent implements OnInit {
           console.log("+++ MAKE JOIN", data)
         }, this.meetingDetails['meetingUUID']);
 
+        this.approvalTimeout = setTimeout(() => {
+          this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+        }, 1000);
+
         this.selfUserData = await this.meetingFacade.getSelfUser();
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-        this.logger.info(`${this.appContext.currentUser.userName}${isHost} joined the meeting=>${this.meetingDetails.meetingName}`,{ CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails});
+        this.logger.info(`${this.appContext.currentUser.userName}${isHost} joined the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
 
         this.meetingFacade.approveRequestListener().subscribe(data => {
           console.log("...........user ..", data)
