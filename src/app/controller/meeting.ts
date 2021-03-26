@@ -446,7 +446,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    this.logger.info("Host Approval status for join request", confirm);
+    this.logger.info("Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -533,7 +533,7 @@ export class Meeting {
         console.log("...........user ..", data);
         this.approveList = data.requestQueue;
         this.approveRequestObs.next(data);
-       }
+      }
     }))
     return this.approveRequestObs;
   }

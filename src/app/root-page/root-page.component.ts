@@ -202,7 +202,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
     this.logger.info(`User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
-      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
+    { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
   }
 
   scheduledMeetingData() {
@@ -212,7 +212,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   showMeetingDialog() {
     if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
-      this.showCreateMeetingTopic = true; 
+      this.showCreateMeetingTopic = true;
       this.logger.info("show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
