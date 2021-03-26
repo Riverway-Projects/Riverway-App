@@ -128,7 +128,7 @@ export class PeerConnection {
       }
 
     } catch (e) {
-      this.logger.error("Angular exception handler inside handleSDP() in peerconnection.ts fascade", e);
+      console.error("Angular exception handler inside handleSDP() in peerconnection.ts fascade", e);
     }
   }
 

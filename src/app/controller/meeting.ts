@@ -107,9 +107,9 @@ export class Meeting {
         this.verifyMeetingToken(tdata['meetingToken'], null, true)
       });
     }))
-    
+
     this.subscribers.push(this.rtc.newConnectionOpened().subscribe((data) => {
-      if(this.connectionCheckInterval) {
+      if (this.connectionCheckInterval) {
         clearInterval(this.connectionCheckInterval);
       }
 
@@ -121,10 +121,10 @@ export class Meeting {
       this.meeting.retryPeers = {};
       this.meeting = null
 
-      if(document.querySelector("#videos"))
+      if (document.querySelector("#videos"))
         document.querySelector("#videos").innerHTML = '';
-      
-      if(document.querySelector('.new-session')) {
+
+      if (document.querySelector('.new-session')) {
         document.querySelector('.new-session').classList.add('show')
       }
     }))
@@ -446,7 +446,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    this.logger.info("Host Approval status for join request", confirm);
+    this.logger.info("Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -529,11 +529,12 @@ export class Meeting {
 
   approveRequestListener() {
     this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
-      console.log("...........user ..", data);
-      this.approveList = data.requestQueue
-      this.approveRequestObs.next(data);
+      if (this.meeting.meetingUUID == data['meetingUUID']) {
+        console.log("...........user ..", data);
+        this.approveList = data.requestQueue;
+        this.approveRequestObs.next(data);
+      }
     }))
-
     return this.approveRequestObs;
   }
 
