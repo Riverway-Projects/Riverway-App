@@ -96,7 +96,8 @@ export class CreateeventComponent implements OnInit {
         this.appContext.currentUser = data['userObject']['userObj'];
 
         this.rtc.init(data['userObject']['userObj']['token']);
-        this.rtc.waitUntilConnected().subscribe((data) => {
+          this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+          this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.next();
           this.startMeeting.next();
         });
