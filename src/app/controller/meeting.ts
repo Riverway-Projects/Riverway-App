@@ -446,7 +446,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    this.logger.info("Host Approval status for join request", confirm);
+    this.logger.info("Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -533,7 +533,12 @@ export class Meeting {
         console.log("...........user ..", data);
         this.approveList = data.requestQueue;
         this.approveRequestObs.next(data);
-       }
+        // if (_.some(this.approveList,function(user){return user.userUUID==data['requestQueue'][0]}))
+        // this.apiService.getUser(data.requestQueue[0]).subscribe((userData)=>{
+        // this.approveList = userData['userDetails'];
+        // this.approveRequestObs.next(userData['userDetails']);
+        // });
+      }
     }))
     return this.approveRequestObs;
   }
