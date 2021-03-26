@@ -174,8 +174,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       data: {
-        data: data,
-        // webRTC: DetectWebRTC,
+        ...data,
         hostURL: document.location.host,
         clientDetails: Bowser.getParser(window.navigator.userAgent),
         platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'

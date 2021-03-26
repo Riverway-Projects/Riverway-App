@@ -1,10 +1,10 @@
 import { Injector } from '@angular/core';
 import { ApiService } from '../service/api.service';
+import { LoggerService } from '../service/logger/logger.service';
 import { ContextService } from "../service/context.service";
 import { ErrorService } from "../service/error.service";
 import { RtcService } from '../service/rtc.service';
 import { Observable, Subject } from 'rxjs';
-import { LoggerService } from '../service/logger/logger.service';
 
 export class PeerConnection {
   private connection: any
@@ -37,6 +37,7 @@ export class PeerConnection {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
+    this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
     this.logger = inject.get(LoggerService);
     this.userUUID = userUUID;
@@ -122,6 +123,7 @@ export class PeerConnection {
       if (remote_description.type == "offer") {
         this.appContext.addLogsToUI(`Creating Answer: ${this.userUUID}`)
         await this.connection.setLocalDescription(await this.connection.createAnswer());
+        this.logger.info("Create answer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
       }
 
@@ -171,10 +173,12 @@ export class PeerConnection {
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
+      this.logger.info("signallingState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', signalState: this.connection.signalingState });
     }
 
     this.connection.onicegatheringstatechange = (event) => {
       // console.log("$$$$$$$$$ onicegatheringstatechange", event)
+      this.logger.info("ICEGatheringState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', gatherState: this.connection.iceGatheringState });
     }
 
     this.connection.oniceconnectionstatechange = (event) => {
@@ -183,18 +187,22 @@ export class PeerConnection {
 
       this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`, true)
 
+      this.logger.info("ICEConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', iceState: this.connection.iceConnectionState });
+
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
       // console.log("$$$$$$$$$ oniceconnectionstatechange", this.connection.iceConnectionState)
     }
     this.connection.onicecandidateerror = (event) => {
       console.log("$$$$$$$/$$ onicecandidateerror", event)
+      this.logger.info("ICECandidateError", { userUUID: this.userUUID, type: 'webRTCCoreEvent', error: event });
     }
 
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
       this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`, true)
+      this.logger.info("ConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState });
 
       switch (this.connection.connectionState) {
         case "connected":
@@ -220,6 +228,7 @@ export class PeerConnection {
     }
 
     this.connection.ontrack = (event: any) => {
+      this.logger.info("onTrack Peerconnection.ts", { userUUID: this.userUUID, type: 'webRTCCoreEvent', kind: event.track.kind });
       this.trackObservable.next(event);
       console.log("+= GOT TRACK", this.userUUID)
       this.appContext.addLogsToUI(`On track (peerconnection.ts): ${this.userUUID}`)
@@ -231,6 +240,7 @@ export class PeerConnection {
       this.offer = await this.connection.createOffer();
       await this.connection.setLocalDescription(this.offer);
       if (this.offer) {
+        this.logger.info("Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
         console.log("+++ offer created", this.offer)
         resolve(this.offer)
       } else {
@@ -305,7 +315,8 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-        this.logger.error("Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
+          this.logger.error("Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
+          console.error("++Error ", e)
       }
     }
   }

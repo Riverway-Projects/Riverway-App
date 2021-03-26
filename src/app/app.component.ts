@@ -105,6 +105,7 @@ export class AppComponent implements OnInit {
               this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
 
             this.rtc.init(this.appContext.userToken);
+            this.logger.loggerinit(this.appContext.userToken, {});
             this.appContext.meetingCheckData = data;
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user")
