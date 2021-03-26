@@ -157,6 +157,7 @@ export class PeerConnection {
       if (this.connection.signalingState != "stable") return;
       await this.connection.setLocalDescription(offer);
       this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+      this.logger.info("Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
       this.makingOffer = false
     }
 
