@@ -210,7 +210,8 @@ export class ChatComponent implements OnInit {
 
     this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
       this.logger.info(`Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings });
+        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings }, 
+        this.meetingHandler.meetingDetails.meetingUUID);
 
       this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
     })
@@ -295,7 +296,8 @@ export class ChatComponent implements OnInit {
         this.rtc.deleteChatMessage(chat);
       }
       this.logger.info(`Delete chat for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: chat });
+        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: chat }, 
+        this.meetingHandler.meetingDetails.meetingUUID);
 
       this.appContext.sendLogs('info', 1000, 'Delete Message', { component: 'chat-component', method: 'deleteMsg', data: { chatData: chat, ApiResponse: response } });
     });
@@ -493,7 +495,8 @@ export class ChatComponent implements OnInit {
       // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
       this.logger.info(`Recieved new chat message from user=>to User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings });
+        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings }, 
+        this.meetingHandler.meetingDetails.meetingUUID);
 
       setTimeout(() => {
         $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
@@ -632,7 +635,8 @@ export class ChatComponent implements OnInit {
 
   sendMeetingMessage(messageData: any) {
     this.logger.info(`Send chat Message from User=>${this.appContext.currentUser.userName} to=>${messageData.to}`,
-      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData });
+      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData }, 
+      this.meetingHandler.meetingDetails.meetingUUID);
     this.rtc.sendMeetingMessage(messageData);
   }
 
