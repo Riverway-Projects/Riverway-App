@@ -533,11 +533,6 @@ export class Meeting {
         console.log("...........user ..", data);
         this.approveList = data.requestQueue;
         this.approveRequestObs.next(data);
-        // if (_.some(this.approveList,function(user){return user.userUUID==data['requestQueue'][0]}))
-        // this.apiService.getUser(data.requestQueue[0]).subscribe((userData)=>{
-        // this.approveList = userData['userDetails'];
-        // this.approveRequestObs.next(userData['userDetails']);
-        // });
       }
     }))
     return this.approveRequestObs;

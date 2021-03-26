@@ -121,36 +121,31 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.meetingFacade = new Meeting(this.inject);
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
-
-      this.meetingFacade.makeJoinRequest(data => {
-        console.log("+++ MAKE JOIN", data)
-      }, this.meetingDetails['meetingUUID']);
-
-      this.meetingFacade.approvalStatusListener().subscribe(data => {
-        if (data.status === 'approved') {
-          if (this.newMeeting == true) {
-            this.startMeeting();
-          } else {
-            this.joinMeeting();
-          }
-
-          this.showconfirm = false
-          this.display = true
-
-          clearTimeout(this.approvalTimeout);
-          setTimeout(() => {
-            let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
-            this.screenWidth = dialog.clientWidth;
-            this.screenHeight = dialog.clientHeight;
-            let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
-
-            document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
-          }, 1000);
-        }
-      })
+      if (this.newMeeting == true) {
+        this.startMeeting();
+      } else {
+        this.joinMeeting();
+      }
     } catch (error) {
       this.logger.error("Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error);
     }
+
+    this.meetingFacade.approvalStatusListener().subscribe(data => {
+      if (data.status === 'approved') {
+        this.showconfirm = false
+        this.display = true
+
+        clearTimeout(this.approvalTimeout);
+        setTimeout(() => {
+          let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
+          this.screenWidth = dialog.clientWidth;
+          this.screenHeight = dialog.clientHeight;
+          let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
+
+          document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
+        }, 1000);
+      }
+    })
   }
 
 
@@ -167,13 +162,13 @@ export class MeetingDialogComponent implements OnInit {
       let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
 
-        // this.meetingFacade.makeJoinRequest(data => {
-        //   console.log("+++ MAKE JOIN", data)
-        // }, this.meetingDetails['meetingUUID']);
+        this.meetingFacade.makeJoinRequest(data => {
+          console.log("+++ MAKE JOIN", data)
+        }, this.meetingDetails['meetingUUID']);
 
         this.approvalTimeout = setTimeout(() => {
           this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
-            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
         }, 1000);
 
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
@@ -258,13 +253,13 @@ export class MeetingDialogComponent implements OnInit {
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     this.calculateConstraint();
 
-    // let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    // participantRef.participantFacade = participantFacade;
-    // this.participantCards[participantFacade.getUUID()] = participantRef;
+    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    participantRef.participantFacade = participantFacade;
+    this.participantCards[participantFacade.getUUID()] = participantRef;
 
-    // if (!participantFacade.isSelf())
-    //   participantRef.createObservers();
-    // this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
+    if (!participantFacade.isSelf())
+      participantRef.createObservers();
+    this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
 
@@ -275,13 +270,13 @@ export class MeetingDialogComponent implements OnInit {
 
       if (isJoinedMeeting) {
 
-        // this.meetingFacade.makeJoinRequest(data => {
-        //   console.log("+++ MAKE JOIN", data)
-        // }, this.meetingDetails['meetingUUID']);
+        this.meetingFacade.makeJoinRequest(data => {
+          console.log("+++ MAKE JOIN", data)
+        }, this.meetingDetails['meetingUUID']);
 
         this.approvalTimeout = setTimeout(() => {
           this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
-            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+            { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
         }, 1000);
 
         this.selfUserData = await this.meetingFacade.getSelfUser();
