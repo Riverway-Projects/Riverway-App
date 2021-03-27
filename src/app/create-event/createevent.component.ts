@@ -106,7 +106,7 @@ export class CreateeventComponent implements OnInit {
           this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
 
           this.logger.connectionObserver.subscribe(mydata => {
-          this.logger.info("New user created", data['userObject']['userObj']);
+          this.logger.info("UI", "New user created", data['userObject']['userObj']);
         });
       }
     });

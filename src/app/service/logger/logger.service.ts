@@ -25,7 +25,7 @@ export class LoggerService {
   eventName: string;
   data: any;
   connected = false;
-  includeClientDetails: boolean = true;
+  browserDetails: any;
   connectionObserver = new BehaviorSubject("");;
 
   constructor(private platform: Platform) {
@@ -106,14 +106,26 @@ export class LoggerService {
       };
       console.log(this.data);
     }
+
+    this.browserDetails = {
+      "_ua": Bowser.getParser(window.navigator.userAgent)['_ua'],
+      "os_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['name'],
+      "os_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['version'],
+      "platform_vendor": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['vendor'],
+      "platform_type": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['type'],
+      "engine_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['engine']['name'],
+      "browser_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['name'],
+      "browser_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['version'],
+    };
   }
 
-  error(message, data, meetingUUID?) {
+  error(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
       app: "Riverway App",
       log: "FE-angular",
       logType: "error",
+      module: module,
       Appversion: "1.12",//environment.version,
       logCode: 400,
       userUUID: this.userUUID,
@@ -123,26 +135,22 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      hostURL: document.location.host,
       data: {
-        data: data,
-        // webRTC: DetectWebRTC,
-        hostURL: document.location.host,
-        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
-      },
+        data: data,},
     };
-    if (this.includeClientDetails) item.data['clientDetails'] = Bowser.getParser(window.navigator.userAgent);
     if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
-    this.includeClientDetails = false;
   }
 
-  warning(message, data, meetingUUID?) {
+  warning(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
       log: "FE-angular",
       logType: "warning",
       logCode: 300,
       app: "Riverway App",
+      module: module,
       Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
@@ -151,25 +159,21 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      hostURL: document.location.host,
       data: {
-        data: data,
-        // webRTC: DetectWebRTC,
-        hostURL: document.location.host,
-        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
-      },
+        data: data,},
     };
-    if (this.includeClientDetails) item.data['clientDetails'] = Bowser.getParser(window.navigator.userAgent);
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.warning", JSON.stringify(item))
-    this.includeClientDetails = false;
   }
 
-  info(message, data, meetingUUID?) {
+  info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
     var item = {
       logMessage: message,
       log: "FE-angular",
       logType: "info",
       app: "Riverway App",
+      module: module,
       Appversion: "1.12",//environment.version,
       logCode: 100,
       userUUID: this.userUUID,
@@ -179,15 +183,12 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      hostURL: document.location.host,
       data: {
-        ...data,
-        hostURL: document.location.host,
-        platform: this.platform.ANDROID || this.platform.IOS ? (this.platform.ANDROID ? 'Andriod' : 'IOS') : 'Desktop'
-      },
+        data: data,},
     };
-    if (this.includeClientDetails) item.data['clientDetails'] = Bowser.getParser(window.navigator.userAgent);
+    if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
-    this.includeClientDetails = false;
   }
 }
