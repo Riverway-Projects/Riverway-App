@@ -127,7 +127,7 @@ export class MeetingDialogComponent implements OnInit {
         this.joinMeeting();
       }
     } catch (error) {
-      this.logger.error("Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error);
     }
 
     this.meetingFacade.approvalStatusListener().subscribe(data => {
@@ -167,12 +167,12 @@ export class MeetingDialogComponent implements OnInit {
         }, this.meetingDetails['meetingUUID']);
 
         this.approvalTimeout = setTimeout(() => {
-          this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
             { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
         }, 1000);
 
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-        this.logger.info(`${this.appContext.currentUser.userName}${isHost} started the meeting=>${this.meetingDetails.meetingName}`,
+        this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} started the meeting=>${this.meetingDetails.meetingName}`,
           { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
         this.selfUserData = this.meetingFacade.getSelfUser();
@@ -213,7 +213,7 @@ export class MeetingDialogComponent implements OnInit {
                 // if (data.type != 'disconnect')
                 participantFacade.reset();
 
-                this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
                   { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
 
                 this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
@@ -229,7 +229,7 @@ export class MeetingDialogComponent implements OnInit {
         });
       }
     } catch (error) {
-      this.logger.error("Angular exception handler inside startMeeting() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside startMeeting() in meeting-dialog.component", error);
     }
   }
 
@@ -247,9 +247,9 @@ export class MeetingDialogComponent implements OnInit {
     this.addVideoControls(participantFacade);
     // }
     //  catch(e) {
-    //    console.error(e)
+    //    console.error("UI", e)
     //  }
-    this.logger.info(`Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
+    this.logger.info("UI", `Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     this.calculateConstraint();
 
@@ -275,13 +275,13 @@ export class MeetingDialogComponent implements OnInit {
         }, this.meetingDetails['meetingUUID']);
 
         this.approvalTimeout = setTimeout(() => {
-          this.logger.info(`User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
             { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
         }, 1000);
 
         this.selfUserData = await this.meetingFacade.getSelfUser();
         let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-        this.logger.info(`${this.appContext.currentUser.userName}${isHost} joined the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+        this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} joined the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
         this.meetingFacade.approveRequestListener().subscribe(data => {
           console.log("...........user ..", data)
@@ -303,7 +303,7 @@ export class MeetingDialogComponent implements OnInit {
                 // if (data.type != 'disconnect')
                 participantFacade.reset();
 
-                this.logger.info(`User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
                   { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
 
                 this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
@@ -333,7 +333,7 @@ export class MeetingDialogComponent implements OnInit {
         }
       }
     } catch (error) {
-      this.logger.error("Angular exception handler inside joinMeeting() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside joinMeeting() in meeting-dialog.component", error);
     }
   }
 
@@ -468,7 +468,7 @@ export class MeetingDialogComponent implements OnInit {
       }
       // }
     } catch (error) {
-      this.logger.error("Angular exception handler inside addVideoControls() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside addVideoControls() in meeting-dialog.component", error);
     }
   }
 
@@ -487,7 +487,7 @@ export class MeetingDialogComponent implements OnInit {
       document.getElementById("temp").innerHTML = "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
       this.calculateConstraint();
     } catch (error) {
-      this.logger.error("Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
     }
   }
 
@@ -509,7 +509,7 @@ export class MeetingDialogComponent implements OnInit {
     this.display = false;
     // remove the dialog reference in appContext.meetingDialogArrays
     this.appContext.stopStream(this.appContext.localStream);
-    this.logger.info(`User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
   }
 
@@ -581,7 +581,7 @@ export class MeetingDialogComponent implements OnInit {
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
     } catch (error) {
-      this.logger.error("Angular exception handler inside shareLink() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }
   }
 }
@@ -630,6 +630,6 @@ function calculateLayout(
     }
     return bestLayout;
   } catch (error) {
-    this.logger.error("Angular exception handler inside calculateLayout() in meeting-dialog.component", error);
+    this.logger.error("UI", "Angular exception handler inside calculateLayout() in meeting-dialog.component", error);
   }
 }

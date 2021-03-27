@@ -123,7 +123,7 @@ export class PeerConnection {
       if (remote_description.type == "offer") {
         this.appContext.addLogsToUI(`Creating Answer: ${this.userUUID}`)
         await this.connection.setLocalDescription(await this.connection.createAnswer());
-        this.logger.info("Create answer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
+        this.logger.info("Fascade", "Create answer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
       }
 
@@ -158,7 +158,7 @@ export class PeerConnection {
       if (this.connection.signalingState != "stable") return;
       await this.connection.setLocalDescription(offer);
       this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-      this.logger.info("Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
+      this.logger.info("Fascade", "Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
       this.makingOffer = false
     }
 
@@ -174,12 +174,12 @@ export class PeerConnection {
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
-      this.logger.info("signallingState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', signalState: this.connection.signalingState });
+      this.logger.info("Fascade", "signallingState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', signalState: this.connection.signalingState });
     }
 
     this.connection.onicegatheringstatechange = (event) => {
       // console.log("$$$$$$$$$ onicegatheringstatechange", event)
-      this.logger.info("ICEGatheringState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', gatherState: this.connection.iceGatheringState });
+      this.logger.info("Fascade", "ICEGatheringState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', gatherState: this.connection.iceGatheringState });
     }
 
     this.connection.oniceconnectionstatechange = (event) => {
@@ -188,7 +188,7 @@ export class PeerConnection {
 
       this.appContext.addLogsToUI(`ICE State: ${this.userUUID} ${this.connection.iceConnectionState}`, true)
 
-      this.logger.info("ICEConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', iceState: this.connection.iceConnectionState });
+      this.logger.info("Fascade", "ICEConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', iceState: this.connection.iceConnectionState });
 
       if (this.connection.iceConnectionState == 'failed')
         this.connection.restartIce()
@@ -196,14 +196,14 @@ export class PeerConnection {
     }
     this.connection.onicecandidateerror = (event) => {
       console.log("$$$$$$$/$$ onicecandidateerror", event)
-      this.logger.info("ICECandidateError", { userUUID: this.userUUID, type: 'webRTCCoreEvent', error: event });
+      this.logger.info("Fascade", "ICECandidateError", { userUUID: this.userUUID, type: 'webRTCCoreEvent', error: event });
     }
 
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
       this.appContext.addLogsToUI(`Connection State: ${this.userUUID} ${this.connection.connectionState}`, true)
-      this.logger.info("ConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState });
+      this.logger.info("Fascade", "ConnectionState", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState });
 
       switch (this.connection.connectionState) {
         case "connected":
@@ -229,7 +229,7 @@ export class PeerConnection {
     }
 
     this.connection.ontrack = (event: any) => {
-      this.logger.info("onTrack Peerconnection.ts", { userUUID: this.userUUID, type: 'webRTCCoreEvent', kind: event.track.kind });
+      this.logger.info("Fascade", "onTrack Peerconnection.ts", { userUUID: this.userUUID, type: 'webRTCCoreEvent', kind: event.track.kind });
       this.trackObservable.next(event);
       console.log("+= GOT TRACK", this.userUUID)
       this.appContext.addLogsToUI(`On track (peerconnection.ts): ${this.userUUID}`)
@@ -241,7 +241,7 @@ export class PeerConnection {
       this.offer = await this.connection.createOffer();
       await this.connection.setLocalDescription(this.offer);
       if (this.offer) {
-        this.logger.info("Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
+        this.logger.info("Fascade", "Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent' });
         console.log("+++ offer created", this.offer)
         resolve(this.offer)
       } else {
@@ -261,7 +261,7 @@ export class PeerConnection {
           await this.connection.setLocalDescription(this.answer);
         } catch (e) {
           this.error.showErrorMessage(e.message);
-          this.logger.error("Angular exception handler inside createAnswer() in peerconnection.ts fascade", e.message);
+          this.logger.error("Fascade", "Angular exception handler inside createAnswer() in peerconnection.ts fascade", e.message);
           console.error("++Error ", this.connection, e.message)
         }
         if (this.answer) {
@@ -292,7 +292,7 @@ export class PeerConnection {
           );
       }
     } catch (e) {
-      this.logger.error("Angular exception handler inside addTracks() in peerconnection.ts fascade", e.message);
+      this.logger.error("Fascade", "Angular exception handler inside addTracks() in peerconnection.ts fascade", e.message);
     }
   }
 
@@ -304,7 +304,7 @@ export class PeerConnection {
       await this.connection.setRemoteDescription(desc);
     } catch (e) {
       this.error.showErrorMessage(e.message);
-      this.logger.error("Angular exception handler inside setRemoteDescription() in peerconnection.ts fascade", e.message);
+      this.logger.error("Fascade", "Angular exception handler inside setRemoteDescription() in peerconnection.ts fascade", e.message);
       console.error("++Error ", this.connection, e.message)
     }
   }
@@ -316,7 +316,7 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-          this.logger.error("Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
+          this.logger.error("Fascade", "Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
           console.error("++Error ", e)
       }
     }
@@ -371,7 +371,7 @@ export class PeerConnection {
         this.subscribers.map(sub => sub.unsubscribe())
       }
     } catch (e) {
-      this.logger.error("Angular exception handler inside reset() in peerconnection.ts fascade", e.message);
+      this.logger.error("Fascade", "Angular exception handler inside reset() in peerconnection.ts fascade", e.message);
     }
   }
 }
