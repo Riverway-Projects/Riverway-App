@@ -325,6 +325,7 @@ export class Meeting {
 
   startMeeting(meetingData, selfUser) {
     this.meetingData = meetingData;
+    this.appContext.currentMeeting = meetingData;
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.selfUser.setasHost();
@@ -401,6 +402,7 @@ export class Meeting {
     console.log("join meeting", selfUser, meetingData);
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
+    this.appContext.currentMeeting = meetingData;
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
@@ -446,7 +448,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    this.logger.info("Host Approval status for join request", confirm, this.meeting.meetingUUID);
+    this.logger.info("Fascade", "Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -659,7 +661,7 @@ export class Meeting {
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
-      this.logger.error("Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
+      this.logger.error("Fascade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
   }
 

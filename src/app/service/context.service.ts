@@ -161,6 +161,7 @@ export class ContextService {
   joinedMeetingsList = {};
   ongoingMeetingsList = {};
   scheduledMeetingsList = {};
+  currentMeeting: any;
   currentActiveMeeting: any;
 
   showJoinButton = false;
