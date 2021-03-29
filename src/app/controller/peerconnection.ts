@@ -39,6 +39,7 @@ export class PeerConnection {
     this.rtc = inject.get(RtcService);
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
+    this.logger = inject.get(LoggerService);
     this.userUUID = userUUID;
   }
 
@@ -48,7 +49,7 @@ export class PeerConnection {
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
       this.appContext.addLogsToUI(`Create connection ${this.makeSuperior} ${this.userUUID}`)
 
-      this.connection = new RTCPeerConnection(this.appContext.servers); 
+      this.connection = new RTCPeerConnection(this.appContext.servers);
       this.createObservers();
 
       resolve('done')
@@ -317,7 +318,6 @@ export class PeerConnection {
         if (!this.ignoreOffer)
           this.logger.error("Facade", "Angular exception handler inside addIceCandidate() in peerconnection.ts Facade", e.message);
           console.error("++Error ", e)
-          this.logger.error("Angular exception handler inside addIceCandidate() in peerconnection.ts fascade", e.message);
       }
     }
   }

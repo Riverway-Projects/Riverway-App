@@ -6,11 +6,11 @@
         *ngIf="participantFacade && !participantFacade['isSelf'] && participantFacade.retryInitiated"
         (click)="retryJoining()"></i>
 
-    <!-- <div class="connection-lost"
+    <div class="connection-lost"
         *ngIf="participantFacade && (participantFacade.connectionState != 'connected' && !participant['isSelf'])">
         <i class="fa fa-wifi"></i>
         <span class="wifi-slash">/</span>
-    </div> -->
+    </div>
     <!-- 
     <ng-template #volumeLevelPopover>
         <div class="pull-right">
@@ -21,7 +21,7 @@
 
     <div class="participant-control-options">
         <span class="participant-name text-capitalize" (click)="rename()">
-            {{participant.userName}} {{participantFacade && participantFacade.connectionState}}
+            {{participant.userName}}
             <i class="fa fa-circle" [ngClass]="{'online': participant.isOnline }"></i>
             <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
         </span>
