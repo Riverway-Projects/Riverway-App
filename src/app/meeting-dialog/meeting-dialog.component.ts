@@ -161,6 +161,7 @@ export class MeetingDialogComponent implements OnInit {
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
+        this.appContext['currentMeeting'] = this.meetingDetails;
 
         this.meetingFacade.makeJoinRequest(data => {
           console.log("+++ MAKE JOIN", data)
@@ -269,6 +270,7 @@ export class MeetingDialogComponent implements OnInit {
       this.hostFacade = this.meetingFacade.getHost();
 
       if (isJoinedMeeting) {
+        this.appContext['currentMeeting'] = this.meetingDetails;
 
         this.meetingFacade.makeJoinRequest(data => {
           console.log("+++ MAKE JOIN", data)
