@@ -325,6 +325,7 @@ export class Meeting {
 
   startMeeting(meetingData, selfUser) {
     this.meetingData = meetingData;
+    this.appContext.currentMeeting = meetingData;
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.selfUser.setasHost();
@@ -401,6 +402,7 @@ export class Meeting {
     console.log("join meeting", selfUser, meetingData);
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
+    this.appContext.currentMeeting = meetingData;
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
