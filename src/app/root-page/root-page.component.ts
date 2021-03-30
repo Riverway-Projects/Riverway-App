@@ -202,7 +202,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
-    { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
   }
 
   scheduledMeetingData() {
@@ -274,18 +274,18 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showJoinOtumMeet = false;
         this.inputConferenceCode.nativeElement.value = "";
 
-        if (data['user']['userUUID'] == undefined) {
+        if (data.status == 'success') {
           console.log('redirecting join meeting..')
           Object.assign(this.appContext.meetingCheckData, data);
-          // this.showjoinmeeting = true;
 
-          this.router.navigate(['/joinconference'], { queryParams: { otum: this.otum } });
-          return;
-        }
-        this.appContext.currentUser = data['user'];
-        this.checkdata = data;
+          if (data['user'] && data['user']['userUUID'] == undefined) {
+            this.router.navigate(['/joinconference'], { queryParams: { otum: this.otum } });
+            return;
+          }
 
-        if (data.status == 'success') {
+          this.appContext.currentUser = data['user'];
+          this.checkdata = data;
+
           this.meetingUUID = data['ongoing']['meetingUUID'];
           this.meetingName = data['ongoing']['meetingName'];
           this.meetingDetails = data['ongoing'];
@@ -296,8 +296,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           // } else {
           this.showjoinoptions = true;
           // }
-          console.log(data);
 
+          this.logger.info("UI", `User=>${data['user']['userName']} Join meeting=>${this.meetingDetails['meetingName']} via conference code=>${this.otum}`,
+            { currentUser: data['user'], meetingData: this.meetingDetails }, this.meetingUUID);
+
+        } else if (data.status == 'failure') {
+          this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} trying to join meeting via conference code=>${this.otum} is invalid`, { currentUser: this.appContext.currentUser });
         }
       });
 
@@ -306,7 +311,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinReqApproved($event) {
     // this.showjoinoptions = true;
-    if($event == 'approved') {
+    if ($event == 'approved') {
       this.showconfirm = false;
       this.showJoinOtumMeet = false;
       this.createMeetingDialog();
@@ -332,17 +337,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // this.showconfirm = true; 
     this.createMeetingDialog();  // event not going to be used.
   }
-/*
-  async createMeetingDialogRefresh(event) {
-    console.log("event....fron join options", event);
-    this.showjoinoptionsrefresh = false;
-    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, event.videoKind);
-    this.createMeetingDialog();
-
-    // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
-    // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
-  }
-*/
+  /*
+    async createMeetingDialogRefresh(event) {
+      console.log("event....fron join options", event);
+      this.showjoinoptionsrefresh = false;
+      this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, event.videoKind);
+      this.createMeetingDialog();
+  
+      // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
+      // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
+    }
+  */
   async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
 
@@ -369,7 +374,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       meetingDialogReferenceInstance.token = this.meetingToken;
       meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
-      this.appContext.meetingDialogsArray.push(meetingDialogReference); 
+      this.appContext.meetingDialogsArray.push(meetingDialogReference);
     }
   }
 
