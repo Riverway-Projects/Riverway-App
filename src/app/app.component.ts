@@ -81,8 +81,8 @@ export class AppComponent implements OnInit {
           this.appContext.meetingCheckData = data;
 
           if (data.status != 'success') {
-            // show error..
-            return;
+            this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+            this.router.navigate([""]);
           }
           /*if (!data['user']['userUUID']) {
             if (params.otum) {
