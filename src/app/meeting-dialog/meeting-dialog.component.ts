@@ -161,6 +161,7 @@ export class MeetingDialogComponent implements OnInit {
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
+        this.appContext['currentMeeting'] = this.meetingDetails;
 
         this.meetingFacade.makeJoinRequest(data => {
           console.log("+++ MAKE JOIN", data)
@@ -218,9 +219,11 @@ export class MeetingDialogComponent implements OnInit {
 
                 this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
 
-                // $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
-                // delete this.participantCards[participantFacade.userUUID];
-                // delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                // this.meetingFacade['meeting']['participants'][participantFacade.userUUID]['timeout'] = setTimeout(() => {
+                //   $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
+                //   delete this.participantCards[participantFacade.userUUID];
+                //   delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                // }, 20000);
 
                 participantFacade.subscribers.map(sub => sub.unsubscribe())
               }
@@ -269,6 +272,7 @@ export class MeetingDialogComponent implements OnInit {
       this.hostFacade = this.meetingFacade.getHost();
 
       if (isJoinedMeeting) {
+        this.appContext['currentMeeting'] = this.meetingDetails;
 
         this.meetingFacade.makeJoinRequest(data => {
           console.log("+++ MAKE JOIN", data)
@@ -507,7 +511,12 @@ export class MeetingDialogComponent implements OnInit {
 
   closeDialog() {
     this.display = false;
-    // remove the dialog reference in appContext.meetingDialogArrays
+    // this.meetingFacade.endMeeting();
+    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
+    //   meeting.instance.meetingUUID !== this.meetingDetails.meetingUUID
+    // });
+    delete this.meetingFacade;
+
     this.appContext.stopStream(this.appContext.localStream);
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);

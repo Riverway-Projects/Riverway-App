@@ -81,8 +81,8 @@ export class AppComponent implements OnInit {
           this.appContext.meetingCheckData = data;
 
           if (data.status != 'success') {
-            // show error..
-            return;
+            this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+            this.router.navigate([""]);
           }
           /*if (!data['user']['userUUID']) {
             if (params.otum) {
@@ -105,7 +105,7 @@ export class AppComponent implements OnInit {
               this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
 
             this.rtc.init(this.appContext.userToken);
-            this.logger.loggerinit(this.appContext.userToken, {});
+
             this.appContext.meetingCheckData = data;
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user")
@@ -120,23 +120,86 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.appContext.isOnline = navigator.onLine;
+  }
 
-    if (!this.appContext.isOnline) {
-      this.appContext.showSnackBar("error", "You are offline", 2000)
-    }
+
+  windowEvents() {
+    this.appContext.isOnline = navigator.onLine;
 
     window.addEventListener('online', () => {
       this.appContext.isOnline = true;
-      this.appContext.showSnackBar("success", "You are back online", 2000)
+      this.appContext.showSnackBar("success", "You are back online", 2000);
+
+      if (this.appContext.currentUser) {
+        if (this.appContext['currentMeeting']) {
+          this.logger.info("UI", `The network connection got back for user=>${this.appContext.currentUser.userName} who was in meeting=>${this.appContext['currentMeeting']['meetingName']}`,
+            { currentUser: this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+        } else {
+          this.logger.info("UI", `The network connection got back for user=>${this.appContext.currentUser.userName}`, { currentUser: this.appContext.currentUser });
+        }
+      }
     });
 
-    window.addEventListener('offline', () => {
+    window.addEventListener('offline', (event) => {
       this.appContext.isOnline = false;
-      this.appContext.showSnackBar("error", "You are offline", 2000)
+      this.appContext.showSnackBar("error", "You are offline", 2000);
+
+      if (this.appContext.currentUser) {
+        if (this.appContext['currentMeeting']) {
+          this.logger.info("UI", `The network connection has been lost for user=>${this.appContext.currentUser.userName} who was in meeting=>${this.appContext['currentMeeting']['meetingName']}`,
+            { currentUser: this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+        } else {
+          this.logger.info("UI", `The network connection has been lost for user=>${this.appContext.currentUser.userName}`, { currentUser: this.appContext.currentUser });
+        }
+      }
     });
 
-    // this.initSocketConnections();
+    setTimeout(() => { }, 1000);
+
+    document.addEventListener("visibilitychange", (event) => {
+      if (this.appContext.currentUser) {
+        if (this.appContext['currentMeeting']) {
+          if (document.visibilityState === 'visible') {
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} came back to this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+              { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+          } else {
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the site whos was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+              { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+            // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
+          }
+        } else {
+          // User not in meeting
+          if (document.visibilityState === 'visible') {
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} came back to this site.`,
+              { 'currentUser': this.appContext.currentUser });
+          } else {
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the site.`,
+              { 'currentUser': this.appContext.currentUser });
+            // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
+          }
+        }
+      }
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+      if (this.appContext.currentUser) {
+        if (this.appContext['currentMeeting']) {
+          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+        } else {
+          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+        }
+      }
+    });
+
+    window.addEventListener('resize', (event) => {
+      if (window.innerWidth < 800) {
+        this.appContext.isMobile = true;
+        this.appContext.sidebarActive = false;
+      } else {
+        this.appContext.isMobile = false;
+      }
+    });
   }
 
 
@@ -148,14 +211,8 @@ export class AppComponent implements OnInit {
       this.appContext.isMobile = true;
       this.appContext.sidebarActive = false;
     }
-    window.addEventListener('resize', (event) => {
-      if (window.innerWidth < 800) {
-        this.appContext.isMobile = true;
-        this.appContext.sidebarActive = false;
-      } else {
-        this.appContext.isMobile = false;
-      }
-    })
+    this.windowEvents();
+
     if (!sessionStorage.getItem('refresh')) {
       location.reload(true);
       sessionStorage.setItem('refresh', 'true')
@@ -169,144 +226,6 @@ export class AppComponent implements OnInit {
   }
 
 
-  // check(otu?, params?) {
-  //   this.appContext.showLoader = true;
-  //   this.api.check(otu).subscribe((data: any) => {
-  //     // 2000 when there's no event present, so create one
-  //     if (
-  //       data["status"] == 2000 &&
-  //       this.appContext.eventCreatorDetail !== null
-  //     ) {
-  //       this.appContext.showLoader = false;
-  //       this.router.navigate(["/create"], { queryParams: { email: params ? params.email : undefined } });
-  //       return;
-  //     }
-
-  //     // when there's event present, get event details and navigate to main page
-  //     if (data["status"] == 2001) {
-  //       this.api.getEvent().subscribe(data => {
-  //         if (data['status'] === 200 && data["data"]["eventData"] && data["data"]["userData"]) {
-  //           this.appContext.showLoader = false;
-  //           this.appContext.eventData = data["data"]["eventData"];
-  //           this.appContext.currentUser = data["data"]["userData"];
-  //           this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
-  //           this.appContext.socketToken = data["data"]["token"];
-  //           this.initSocketConnections();
-  //           this.getMeetings('');
-  //           // this.groupchat.getGroupChatHistory();
-  //           if (this.router.url !== '/')
-  //             this.router.navigate(["/"]);
-
-  //           this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
-  //         } else {
-  //           alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
-  //           // <a href='mailTo:support.riverway.in'>support.riverway.in</a>
-  //           this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: data });
-  //         }
-  //       },
-  //         error => {
-  //           alert("Internal Error Happened.\n\nTry refreshing again. If the problem persists again, please contact our helpdesk at support.riverway.in");
-  //           this.appContext.sendLogs('info', 1000, 'Failed to event-data & user-data from getEvent', { component: 'app-component', method: 'getEvent', data: error });
-  //         });
-  //       return;
-  //     }
-
-  //     // join after opening sharable link case.
-  //     if (data["status"] == 2002) {
-  //       this.appContext.showLoader = false;
-  //       this.appContext.eventCreatorDetail = data["otuOwn"];
-  //       this.appContext.eventData = data["data"]["eventData"];
-
-  //       // show join page
-  //       this.router.navigate([`/join`], { queryParams: { otu } });
-  //       return;
-  //     }
-
-  //     // already joined and opens join link or refreshes page
-  //     if (data["status"] == 202) {
-  //       this.appContext.showLoader = false;
-  //       this.appContext.eventCreatorDetail = data["otuOwn"];
-  //       this.appContext.eventData = data["data"]["eventData"];
-  //       this.appContext.currentUser = data["data"]["userData"];
-  //       this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
-
-  //       this.getMeetings('');
-  //       if (data['data']['userData']['userUUID'] == data['otuOwn']['userUUID']) {
-  //         this.initSocketConnections();
-  //         // this.groupchat.getGroupChatHistory();
-  //         // if (this.router.url !== '/')
-  //         //   this.router.navigate([`/`]);
-  //       } else {
-  //         // show join page
-  //         this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(data => {
-  //           this.api.getEvent().subscribe(data => {
-  //             this.appContext.showLoader = false;
-  //             this.appContext.eventData = data["data"]["eventData"];
-  //             this.appContext.currentUser = data["data"]["userData"];
-  //             this.appContext.allUsersObj[this.appContext.currentUser.userUUID] = data["data"]["userData"];
-  //             this.appContext.socketToken = data["data"]["token"];
-  //             this.initSocketConnections();
-  //             // this.groupchat.getGroupChatHistory();
-  //             this.appContext.showSnackBar('success', `Joined ${data['data']['eventData']['eventName']} as ${data['data']['userData']['userName']}`, 2000);
-  //             // if (this.router.url !== '/')
-  //             //   this.router.navigate(["/"]);
-  //             this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'getEvent', data: data });
-  //           });
-  //         })
-  //       }
-  //       return;
-  //     }
-
-  //     // already created event but logout, show list of event or create
-  //     if (data["status"] == 201) {
-  //       this.appContext.showLoader = false;
-  //       this.appContext.eventList = data["eventList"].reverse();
-
-  //       // show join page
-  //       this.router.navigate([`/create`], { queryParams: { email: params ? params.email : undefined } });
-  //       return;
-  //     }
-
-  //   });
-  // }
-
-
-  // checkMeeting(otum?) {
-  //   this.appContext.showLoader = true;
-  //   this.api.check().subscribe((data: any) => {
-  //     // new user
-  //     if (data.status == 2000) {
-  //       this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
-  //         this.appContext.showLoader = false;
-  //         this.appContext.eventData = data["data"]["eventData"];
-  //         this.appContext.meetingData = data["data"]["meetingData"];
-  //         this.appContext.meetingHost = data["data"]["otuOwn"];
-  //         this.router.navigate([`/joinconference`], { queryParams: { otum } });
-  //       });
-  //     }
-
-  //     // if already session exists.
-  //     if (data.status == 2001) {
-  //       this.api.getMeetingUUIDByOTMU(otum).subscribe((data: any) => {
-  //         this.appContext.eventData = data["data"]["eventData"];
-  //         this.appContext.meetingData = data["data"]["meetingData"];
-  //         this.appContext.meetingHost = data["data"]["otuOwn"];
-  //         this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-  //           this.api.getEvent().subscribe(data => {
-  //             this.appContext.showLoader = false;
-  //             this.appContext.eventData = data["data"]["eventData"];
-  //             this.appContext.socketToken = data["data"]["token"];
-  //             // this.initSocketConnections();
-  //             if (this.router.url !== '/')
-  //               this.router.navigate(["/"]);
-
-  //             this.appContext.sendLogs('info', 1000, 'getEvent', { component: 'app-component', method: 'checkMeeting', data: data });
-  //           });
-  //         })
-  //       });
-  //     }
-  //   })
-  // }
 
   getUsersTrigger(meetingUUID?) {
     this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
@@ -316,7 +235,7 @@ export class AppComponent implements OnInit {
 
         for (let user in userList) {
           // add any default data
-          if (!this.appContext.allUsersObj[userList[user]["userUUID"]]) {/////
+          if (!this.appContext.allUsersObj[userList[user]["userUUID"]]) {
             filteredUsersObj[userList[user]["userUUID"]] = {
               ...userList[user],
               isHost: false,
@@ -347,15 +266,6 @@ export class AppComponent implements OnInit {
   }
 
 
-  initSocketConnections(userID?, meetingID?) {
-    if (!this.rtc.connected) {
-      //      this.rtc.init(userID, meetingID);
-    }
-    // if (!this.event.connected)
-    //   this.event.init(this.appContext.socketToken);
-    // if (!this.logger.connected)
-    //   this.logger.loggerinit(this.appContext.token, this.appContext)
-  }
 
   globalTriggers() {
     this.appContext.joinEventTrigger.subscribe((data) => {
@@ -398,6 +308,7 @@ export class AppComponent implements OnInit {
       }
     })
   }
+
 
   getMeetings(type) {
     this.api.getAllMeetings().subscribe((meetings: any) => {
