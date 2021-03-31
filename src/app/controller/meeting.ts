@@ -167,6 +167,7 @@ export class Meeting {
 
             if (!this.meeting.retryPeers[userUUID].retryInitiated && this.meeting.retryPeers[userUUID].retryCount < 11) {
               this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+              this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.participants[userUUID], ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
               console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
               this.meeting.retryPeers[userUUID].retryInitiated = true;
               this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
@@ -186,7 +187,6 @@ export class Meeting {
           }
         } else {
           if (this.meeting.participants[userUUID] && (!this.meeting.retryPeers[userUUID].retryInitiated || this.meeting.retryPeers[userUUID].retryCount < 11)) {
-            console.log("+++ retry to ", userUUID)
             this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
             this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
 
@@ -194,6 +194,7 @@ export class Meeting {
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
 
+            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.participants[userUUID], ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
             this.meeting.retryPeers[userUUID].retryInitiated = true;
             this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
             this.meeting.retryPeers[userUUID].retryCount = 0;
@@ -306,6 +307,7 @@ export class Meeting {
           this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
+          this.logger.info("Facade", "createMeeting", data, this.meeting.meetingUUID);
           this.rtc.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
@@ -414,6 +416,7 @@ export class Meeting {
             videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
           };
 
+          this.logger.info("Facade", `Join meeting.`, this.selfUser.participant, this.meeting.meetingUUID);
           this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(meetingToken, res);
           });
@@ -448,7 +451,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
-    this.logger.info("Fascade", "Host Approval status for join request", confirm, this.meeting.meetingUUID);
+    this.logger.info("Facade", "Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -542,6 +545,7 @@ export class Meeting {
 
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
+      this.logger.info("Facade", "approvalStatusListener", data, this.meeting.meetingUUID);
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
@@ -564,6 +568,7 @@ export class Meeting {
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
       console.log("Added meeting peer listener.....", cb, meetingData);
+      this.logger.info("Facade", "addMeetingPeer listener", meetingData, this.meeting.meetingUUID);
       this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
@@ -661,7 +666,7 @@ export class Meeting {
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
-      this.logger.error("Fascade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
+      this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
   }
 
