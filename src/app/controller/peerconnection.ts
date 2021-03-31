@@ -122,8 +122,9 @@ export class PeerConnection {
       }
       if (remote_description.type == "offer") {
         this.appContext.addLogsToUI(`Creating Answer: ${this.userUUID}`)
-        await this.connection.setLocalDescription(await this.connection.createAnswer());
-        this.logger.info("Facade", "Create answer", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState }, this.appContext.currentMeeting.meetingUUID);
+        let answer = await this.connection.createAnswer();
+        await this.connection.setLocalDescription(answer);
+        this.logger.info("Facade", "Create answer", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState, offer: this.offer, answer: answer }, this.appContext.currentMeeting.meetingUUID);
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
       }
 
@@ -158,7 +159,7 @@ export class PeerConnection {
       if (this.connection.signalingState != "stable") return;
       await this.connection.setLocalDescription(offer);
       this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-      this.logger.info("Facade", "Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", "Create offer", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState, offer: offer }, this.appContext.currentMeeting.meetingUUID);
       this.makingOffer = false
     }
 
