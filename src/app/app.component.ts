@@ -163,7 +163,7 @@ export class AppComponent implements OnInit {
             this.logger.info("UI", `User=>${this.appContext.currentUser.userName} came back to this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the site.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the site whos was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
           }
@@ -183,7 +183,12 @@ export class AppComponent implements OnInit {
 
     window.addEventListener('beforeunload', (event) => {
       if (this.appContext.currentUser) {
-        this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually.`, {});
+        if (this.appContext['currentMeeting']) {
+          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
+        } else {
+          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+        }
       }
     });
 
@@ -195,7 +200,6 @@ export class AppComponent implements OnInit {
         this.appContext.isMobile = false;
       }
     });
-  
   }
 
 
