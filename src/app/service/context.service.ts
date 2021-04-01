@@ -32,11 +32,7 @@ export class ContextService {
         // username: "riverway",
         // credential: "Apollo13",
       },
-    ],
-    configuration: {
-      offerToReceiveAudio: true,
-      offerToReceiveVideo: true
-    },
+    ]
   };
 
   totalChats: number = 0;

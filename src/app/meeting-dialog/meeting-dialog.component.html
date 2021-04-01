@@ -7,7 +7,7 @@
       </div>
 
       <div class="dialog-controls d-flex">
-        <div class="close-dialog" (click)="closeDialog()">
+        <div class="close-dialog" (click)="leaveMeeting = true">
           <i class="fa fa-times"></i>
         </div>
 
@@ -172,6 +172,28 @@
       speaking.'}}</div>
   </ng-container>
 </app-modal> -->
+
+
+<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true" [modal]="true">
+  <p-header>
+    Leave Meeting
+  </p-header>
+
+  <br>
+  <div class="text-center">Are you sure you want to leave this meeting?</div>
+  <br>
+  <div class="button-controllers">
+    <div class="actions d-flex justify-content-center">
+      <div class="cancel ml-2" *ngIf="selfUserData && selfUserData['userUUID'] == meetingDetails['createdby']">
+        <button (click)="closeDialog('endMeeting')" mat-button color="error">End Meeting</button>
+      </div>
+      <div class="cancel ml-2">
+        <button (click)="closeDialog('leaveMeeting')" mat-button color="error">Leave Meeting</button>
+      </div>
+    </div>
+  </div>
+</p-dialog>
+
 
 <p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [closable]="true"
   [dismissableMask]="true" [modal]="true">
