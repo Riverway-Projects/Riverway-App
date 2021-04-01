@@ -22,6 +22,7 @@
 
     <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining && !started">Start Meeting</button>
     <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining && !started">Join Meeting</button>
+    <button nz-button nzType="primary" (click)="leaveMeeting()" *ngIf="started">Leave Meeting</button>
   </div>
 
   <div class="iodevices">

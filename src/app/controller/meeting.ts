@@ -58,6 +58,7 @@ export class Meeting {
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
   endMeetingObs = new Subject();
+  leaveMeetingObs = new Subject();
   peermanager: any;
   connectionActive = new Subject();
   newMeetingObs = new Subject();
@@ -194,7 +195,7 @@ export class Meeting {
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
 
-            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.participants[userUUID], ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
+            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, {}, this.meeting.meetingUUID);
             this.meeting.retryPeers[userUUID].retryInitiated = true;
             this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
             this.meeting.retryPeers[userUUID].retryCount = 0;
@@ -465,12 +466,14 @@ export class Meeting {
   }
 
   leaveMeeting() {
-    // this.subscribers.map(sub => sub.unsubscribe());
-    // this.subscribers = [];
-    // this.endMeetingObs.next();
-    // this.meeting.participants.forEach(p => {
-    //   p.disconnect();
-    // });
+    this.subscribers = [];
+
+    this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => {
+      this.rtc.leaveMeeting()
+      this.subscribers.map(sub => sub.unsubscribe());
+      this.appContext.stopLocalStream();
+      this.leaveMeetingObs.next();
+    })
   }
 
   addParticipant(meetingData, localStream) {

@@ -387,4 +387,10 @@ export class ApiService {
       withCredentials: true
     })
   }
+
+  leaveMeeting(meetingUUID) {
+    return this._http.post(`${this.util.getMeetingUrl('leaveMeeting')}`, { meetingUUID }, {
+      withCredentials: true
+    })
+  }
 }

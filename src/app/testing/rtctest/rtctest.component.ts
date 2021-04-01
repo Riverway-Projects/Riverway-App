@@ -143,7 +143,7 @@ export class RtctestComponent implements OnInit {
   }
 
   leaveMeeting(data) {
-    this.rtc.leaveMeeting(data)
+    // this.rtc.leaveMeeting(data)
   }
 
   endMeeting(data) {
