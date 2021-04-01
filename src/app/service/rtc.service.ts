@@ -589,18 +589,10 @@ export class RtcService {
     });
   }
 
-  leaveMeeting(data) {
-    console.log("listening to Leave Meeting", data);
-    this.socket.emit("leaveMeeting", data)
+  leaveMeeting() {
+    console.log("listening to Leave Meeting");
+    this.socket.emit("leaveMeeting")
   }
-
-  // leaveMeetingListener() {
-  //   return Observable.create((observer) => {
-  //     this.socket.on("leaveMeeting", (data) => {
-  //       observer.next(data);
-  //     });
-  //   });
-  // }
 
   endMeeting(data) {
     console.log("listening to End Meeting", data);
