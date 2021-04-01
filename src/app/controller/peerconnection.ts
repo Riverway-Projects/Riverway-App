@@ -58,6 +58,8 @@ export class PeerConnection {
 
   async handleICE(data) {
     var ice_candidate = data.ice_candidate;
+    this.logger.info("Facade", "Got ICE Candiate", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState, ice_candidate }, this.appContext.currentMeeting.meetingUUID);
+
     if (ice_candidate.candidate) {
       if (this.connection && this.connection.remoteDescription && this.connection.remoteDescription.type) {
         this.appContext.addLogsToUI(`Remote Desc Avaialble ${this.userUUID}`)
@@ -71,6 +73,7 @@ export class PeerConnection {
 
   async handleSDP(data) {
     try {
+      this.logger.info("Facade", "Got SDP", { userUUID: this.userUUID, type: 'webRTCCoreEvent', connectionState: this.connection.connectionState, iceGatheringState: this.connection.iceGatheringState, signalingState: this.connection.signalingState, iceConnectionState: this.connection.iceConnectionState, session_description: data.session_description }, this.appContext.currentMeeting.meetingUUID);
       var remote_description = data.session_description;
       console.log("+++ got sdp ", this.connection, this.userUUID, data)
       this.appContext.addLogsToUI(`SDP: ${remote_description.type} ${this.userUUID}`)
