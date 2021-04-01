@@ -114,13 +114,17 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.appContext.currentUser);
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+
+    this.meetingFacade = new Meeting(this.inject);
+    if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+      this.showconfirm = false;
+    }
   }
 
   ngAfterViewInit() {
     // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
 
     try {
-      this.meetingFacade = new Meeting(this.inject);
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
@@ -133,8 +137,8 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade.approvalStatusListener().subscribe(data => {
       if (data.status === 'approved') {
-        this.showconfirm = false
-        this.display = true
+        this.showconfirm = false;
+        this.display = true;
 
         clearTimeout(this.approvalTimeout);
         setTimeout(() => {
