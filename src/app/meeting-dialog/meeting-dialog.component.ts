@@ -63,6 +63,7 @@ export class MeetingDialogComponent implements OnInit {
   whiteBoardComponentFactory: any;
 
   showInvite: Boolean = false;
+  leaveMeeting: Boolean = false;
   participantCards = [];
   showRenameMeetingTitle: Boolean = false;
 
@@ -509,17 +510,26 @@ export class MeetingDialogComponent implements OnInit {
     // code Here
   }
 
-  closeDialog() {
-    this.display = false;
-    // this.meetingFacade.endMeeting();
+  closeDialog(type: string) {
+    if (type == 'endMeeting') {// if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
+      this.meetingFacade.endMeeting();
+      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ended the meeting => ${this.meetingDetails.meetingName}`,
+        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+    } else {
+      this.meetingFacade.leaveMeeting();
+      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the meeting => ${this.meetingDetails.meetingName}`,
+        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+    }
     // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
     //   meeting.instance.meetingUUID !== this.meetingDetails.meetingUUID
     // });
     delete this.meetingFacade;
 
+    // hide dialogs
+    this.display = false;
+    this.leaveMeeting = false;
+
     this.appContext.stopStream(this.appContext.localStream);
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the meeting-dialog which was running => ${this.meetingDetails.meetingName}`,
-      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
   }
 
 

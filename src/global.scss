@@ -471,6 +471,10 @@ p-dialog.meeting-dialog .p-dialog-header {
 .invites-dialog {
   width: 480px;
   height: 200px;
+  
+  .p-dialog-content {
+    height: inherit;
+  }
 }
 
 .rename-meeting-dialog {

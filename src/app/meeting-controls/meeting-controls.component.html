@@ -94,7 +94,7 @@
 
   <div class="col-2" style="align-self: center;" (click)="showParticipantListWindow()">
     <span class="badge badge-pill badge-danger"
-      *ngIf="Object.keys(meetingFacade['meeting']['participants']).length">{{Object.keys(meetingFacade['meeting']['participants']).length}}</span>
+      *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">{{Object.keys(meetingFacade['meeting']['participants']).length}}</span>
     <i class="fa fa-users grid"><span style="margin-top: 5px;">Participants</span></i>
   </div>
 </div>
