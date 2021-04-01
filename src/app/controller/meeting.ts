@@ -456,12 +456,21 @@ export class Meeting {
   }
 
   endMeeting() {
-    this.subscribers.map(sub => sub.unsubscribe());
-    this.subscribers = [];
-    this.endMeetingObs.next();
-    this.meeting.participants.forEach(p => {
-      p.disconnect();
-    });
+    // this.subscribers.map(sub => sub.unsubscribe());
+    // this.subscribers = [];
+    // this.endMeetingObs.next();
+    // this.meeting.participants.forEach(p => {
+    //   p.disconnect();
+    // });
+  }
+
+  leaveMeeting() {
+    // this.subscribers.map(sub => sub.unsubscribe());
+    // this.subscribers = [];
+    // this.endMeetingObs.next();
+    // this.meeting.participants.forEach(p => {
+    //   p.disconnect();
+    // });
   }
 
   addParticipant(meetingData, localStream) {
