@@ -136,7 +136,7 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.meetingFacade.approvalStatusListener().subscribe(data => {
-      if (data.status === 'approved') {
+      if (data.cstatus === 'approved') {
         this.showconfirm = false;
         this.display = true;
 
@@ -524,9 +524,9 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the meeting => ${this.meetingDetails.meetingName}`,
         { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     }
-    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
-    //   meeting.instance.meetingUUID !== this.meetingDetails.meetingUUID
-    // });
+    this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
+      meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID
+    });
     delete this.meetingFacade;
 
     // hide dialogs

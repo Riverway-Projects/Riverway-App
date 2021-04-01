@@ -184,6 +184,11 @@ export class AppComponent implements OnInit {
     window.addEventListener('beforeunload', (event) => {
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
+          this.appContext.meetingDialogsArray.filter(meeting => { 
+            if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+              meeting.instance.closeDialog('leaveMeeting');
+            }
+          });
           this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
             { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'] }, this.appContext['currentMeeting']['meetingUUID']);
         } else {

@@ -50,7 +50,7 @@ export class AwaitconfirmComponent implements OnInit {
   }
 
   close() {
-    // this.hide.next();
+    this.hide.next();
   }
 
   // approvalStatusListener() {

@@ -96,8 +96,7 @@ export class CreateeventComponent implements OnInit {
         this.appContext.currentUser = data['userObject']['userObj'];
 
         this.rtc.init(data['userObject']['userObj']['token']);
-          this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
-          this.rtc.waitUntilConnected().subscribe((data) => {
+        this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.next();
           this.startMeeting.next();
         });
@@ -105,7 +104,7 @@ export class CreateeventComponent implements OnInit {
         if (environment.environment == 'production' || environment.environment == 'testing')
           this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
 
-          this.logger.connectionObserver.subscribe(mydata => {
+        this.logger.connectionObserver.subscribe(mydata => {
           this.logger.info("UI", "New user created", data['userObject']['userObj']);
         });
       }
