@@ -114,13 +114,17 @@ export class MeetingDialogComponent implements OnInit {
     console.log(this.appContext.currentUser);
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+
+    this.meetingFacade = new Meeting(this.inject);
+    if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
+      this.showconfirm = false;
+    }
   }
 
   ngAfterViewInit() {
     // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
 
     try {
-      this.meetingFacade = new Meeting(this.inject);
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
@@ -132,9 +136,9 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.meetingFacade.approvalStatusListener().subscribe(data => {
-      if (data.status === 'approved') {
-        this.showconfirm = false
-        this.display = true
+      if (data.cstatus === 'approved') {
+        this.showconfirm = false;
+        this.display = true;
 
         clearTimeout(this.approvalTimeout);
         setTimeout(() => {
@@ -520,16 +524,16 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the meeting => ${this.meetingDetails.meetingName}`,
         { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     }
-    // this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
-    //   meeting.instance.meetingUUID !== this.meetingDetails.meetingUUID
-    // });
+    this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
+      meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID
+    });
     delete this.meetingFacade;
 
     // hide dialogs
     this.display = false;
     this.leaveMeeting = false;
 
-    this.appContext.stopStream(this.appContext.localStream);
+    this.appContext.stopLocalStream();
   }
 
 

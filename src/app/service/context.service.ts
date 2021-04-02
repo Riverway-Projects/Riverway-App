@@ -16,12 +16,12 @@ import { LoggerService } from "./../service/logger/logger.service";
 export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
-  peermanager:any;
-  meetingCheckData:any;
+  peermanager: any;
+  meetingCheckData: any;
   servers = {
     iceServers: [
       {
-      //  urls: "turn:18.220.153.122:3478",
+        //  urls: "turn:18.220.153.122:3478",
         urls: [
           "stun:stun.l.google.com:19302",
           "stun:stun1.l.google.com:19302",
@@ -248,13 +248,11 @@ export class ContextService {
   }
 
   resetLocalMeeting() {
-
   }
 
-  stopStream(stream) {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-    }
+  stopLocalStream() {
+    if (this.localStream && this.localStream.getTracks().length > 0)
+      this.localStream.getTracks().forEach((track) => track.stop());
   }
 
   removeUserFromEvent(userUUID) {
@@ -342,7 +340,7 @@ export class ContextService {
   }
 
   logoutUser() {
-    if(this.currentActiveMeeting)
+    if (this.currentActiveMeeting)
       this.currentActiveMeeting.disconnectUser();
     location.reload();
   }

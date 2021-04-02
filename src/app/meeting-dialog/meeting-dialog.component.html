@@ -136,7 +136,7 @@
   </div> -->
 </p-dialog>
 
-<app-awaitconfirm *ngIf="showconfirm"> </app-awaitconfirm>
+<app-awaitconfirm *ngIf="showconfirm" (hide)="showconfirm = false"> </app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
