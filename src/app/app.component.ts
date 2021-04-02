@@ -186,6 +186,7 @@ export class AppComponent implements OnInit {
         if (this.appContext['currentMeeting']) {
           this.appContext.meetingDialogsArray.filter(meeting => { 
             if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+              this.appContext['closedBrowserTabManualy'] = true;
               meeting.instance.closeDialog('leaveMeeting');
             }
           });
