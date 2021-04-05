@@ -67,6 +67,7 @@ export class Meeting {
   addMeetingPeerObs = new Subject();
   newUserJoinedObs = new Subject();
   approvalStatusObs = new Subject();
+  verifyMeetinTokenObs = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
@@ -309,7 +310,7 @@ export class Meeting {
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
           this.logger.info("Facade", "createMeeting", data, this.meeting.meetingUUID);
-          this.rtc.verifyMeetingToken(this.meeting.token, resolve, false)
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
@@ -368,6 +369,7 @@ export class Meeting {
       this.appContext.addLogsToUI(`Verify Token Complete`)
       this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
       this.stateChange.next(this.getJSON());
+      this.verifyMeetinTokenObs.next(cb)
       if (resolve)
         resolve(this.meeting);
     });

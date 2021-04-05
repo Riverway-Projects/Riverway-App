@@ -137,7 +137,7 @@ export class MeetingtestComponent implements OnInit {
 
           if (data.type == 'leave') {
             participant.videoEl.remove();
-            if(this.videoElements[participant.userUUID])
+            if (this.videoElements[participant.userUUID])
               delete this.videoElements[participant.userUUID]
           }
           participant.subscribers.map(sub => sub && sub.unsubscribe())
@@ -188,8 +188,12 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj = await test.joinMeetingSetup(otum);
       this.started = true;
 
-      this.meetingObj.makeJoinRequest(data => {
-        console.log("+++ MAKE JOIN", data)
+      this.meetingObj.verifyMeetinTokenObs.subscribe(data => {
+        if (data.status) {
+          this.meetingObj.makeJoinRequest(data => {
+            console.log("+++ MAKE JOIN", data)
+          });
+        }
       });
 
       this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
@@ -230,7 +234,7 @@ export class MeetingtestComponent implements OnInit {
 
             if (data.type == 'leave') {
               participant.videoEl.remove();
-              if(this.videoElements[participant.userUUID])
+              if (this.videoElements[participant.userUUID])
                 delete this.videoElements[participant.userUUID]
             }
             participant.subscribers.map(sub => sub && sub.unsubscribe())
