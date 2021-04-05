@@ -566,6 +566,10 @@ export class Meeting {
   makeJoinRequest(cb, meetingUUID?: string) {
     this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
   }
+  
+  cancelJoinMeetingReq() {
+    this.rtc.cancelJoinMeetingReq(this.meeting.meetingUUID);
+  }
 
   meetingJoiningStatus() {
     this.subscribers.push(this.rtc.meetingJoiningStatusListener().subscribe((data) => {
