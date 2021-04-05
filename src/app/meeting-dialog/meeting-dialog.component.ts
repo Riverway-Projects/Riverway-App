@@ -257,7 +257,8 @@ export class MeetingDialogComponent implements OnInit {
     //  catch(e) {
     //    console.error("UI", e)
     //  }
-    this.logger.info("UI", `Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
+    let isSelf = participantFacade.participant.isSelf ? "(Self-card)" : "";
+    this.logger.info("UI", `Participant=>${participantFacade.participant.userName}${isSelf} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     this.calculateConstraint();
 
@@ -344,6 +345,10 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside joinMeeting() in meeting-dialog.component", error);
     }
+  }
+
+  retryJoinMeeting() {
+    this.joinMeeting();
   }
 
   onResizeEnd() {
