@@ -347,6 +347,10 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
+  retryJoinMeeting() {
+    this.joinMeeting();
+  }
+
   onResizeEnd() {
     console.log("onResizeEnd");
     const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
