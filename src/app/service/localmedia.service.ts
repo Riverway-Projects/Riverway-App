@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs'
 import { ErrorService } from './error.service';
+import { ContextService } from './context.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LocalmediaService {
   mediaAvailable = new Subject();
-  constructor(private errService: ErrorService) { }
+  constructor(private errService: ErrorService, private appContext: ContextService) { }
 
   getDisplayMedia() {
     let navigator: any = window.navigator;
@@ -51,6 +52,7 @@ export class LocalmediaService {
         // }
 
         this.mediaAvailable.next(stream);
+        this.appContext.localStream = stream
         res(stream)
       })
         .catch(error => {

@@ -58,6 +58,7 @@ export class Meeting {
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
   endMeetingObs = new Subject();
+  leaveMeetingObs = new Subject();
   peermanager: any;
   connectionActive = new Subject();
   newMeetingObs = new Subject();
@@ -66,6 +67,7 @@ export class Meeting {
   addMeetingPeerObs = new Subject();
   newUserJoinedObs = new Subject();
   approvalStatusObs = new Subject();
+  verifyMeetinTokenObs = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
@@ -194,7 +196,7 @@ export class Meeting {
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
 
-            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.participants[userUUID], ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
+            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, {}, this.meeting.meetingUUID);
             this.meeting.retryPeers[userUUID].retryInitiated = true;
             this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
             this.meeting.retryPeers[userUUID].retryCount = 0;
@@ -308,7 +310,7 @@ export class Meeting {
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
           this.logger.info("Facade", "createMeeting", data, this.meeting.meetingUUID);
-          this.rtc.verifyMeetingToken(this.meeting.token, resolve, false)
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
           reject("Couldn't create meeting.")
@@ -367,6 +369,7 @@ export class Meeting {
       this.appContext.addLogsToUI(`Verify Token Complete`)
       this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
       this.stateChange.next(this.getJSON());
+      this.verifyMeetinTokenObs.next(cb)
       if (resolve)
         resolve(this.meeting);
     });
@@ -465,12 +468,14 @@ export class Meeting {
   }
 
   leaveMeeting() {
-    // this.subscribers.map(sub => sub.unsubscribe());
-    // this.subscribers = [];
-    // this.endMeetingObs.next();
-    // this.meeting.participants.forEach(p => {
-    //   p.disconnect();
-    // });
+    this.subscribers = [];
+
+    this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => {
+      this.rtc.leaveMeeting()
+      this.subscribers.map(sub => sub.unsubscribe());
+      this.appContext.stopLocalStream();
+      this.leaveMeetingObs.next();
+    })
   }
 
   addParticipant(meetingData, localStream) {
@@ -562,6 +567,10 @@ export class Meeting {
 
   makeJoinRequest(cb, meetingUUID?: string) {
     this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
+  }
+  
+  cancelJoinMeetingReq() {
+    this.rtc.cancelJoinMeetingReq(this.meeting.meetingUUID);
   }
 
   meetingJoiningStatus() {
