@@ -86,21 +86,6 @@ export class HeaderComponent implements OnInit {
       this.promptEvent = event;
     });
 
-    /*this.appContext.changeRouteTrigger.subscribe((url) => {
-      if (url == "") return;
-      let routeData = this.appContext.parseURL(url);
-
-      if (routeData.currentPath == 'group' || routeData.currentPath == 'ind') {
-        this.showMsg = true;
-        this.showAudio = true;
-        this.showVideo = true;
-      } else if (routeData.currentPath == '/') {
-        this.showMsg = false;
-        this.showAudio = false;
-        this.showVideo = false;
-      }
-    });*/
-
     this.appContext.verifyEmailTrigger.subscribe((data) => {
       if (data == "") return;
 
