@@ -553,6 +553,7 @@ export class MeetingDialogComponent implements OnInit {
     this.leaveMeeting = false;
 
     this.appContext.stopLocalStream();
+    this.meetingDialog._lContainer[0][0].remove();
   }
 
 
