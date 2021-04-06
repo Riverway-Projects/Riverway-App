@@ -11,6 +11,7 @@ import { LocalmediaService } from '../service/localmedia.service'
 import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
 
 import * as _ from "lodash";
+import * as $ from "jquery";
 import * as moment from 'moment';
 
 @Component({
@@ -42,6 +43,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   previousMeetings: number = 0
 
   showJoinOtumMeet: Boolean = false;
+  showInvite: Boolean = false;
   isOkLoading: Boolean = false;
   showRegister: Boolean = false;
   showLoggedIn: Boolean = false;
@@ -194,6 +196,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     })
   }
 
+  meetingInvite(meetingDetails: any) {
+    this.api.getMeetingOTMU({ meetingUUID: meetingDetails['meetingUUID'] }).subscribe((data: any) => {
+      this.meetingName = meetingDetails['meetingName'];
+      this.showInvite = true;
+      this.otum = data['otum'];
+    })
+  }
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
@@ -402,6 +411,60 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   openListofMeetings() {
 
   }
+
+
+  shareLink(kind: string) {
+    try {
+      let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
+      let meetingTopic = this.meetingName;
+      let conferenceTopic = _.capitalize(meetingTopic);
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+
+      if (kind == "copy" || kind == "iOS") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(shareLinkTemplate).select();
+        document.execCommand("copy");
+        $temp.remove();
+
+        this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
+      } else if (kind == "whatsapp") {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
+      } else if (kind == "twitter") {
+        window.open(
+          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+            shareLinkTemplate
+          )}`
+        );
+      } else if (kind == "gmail") {
+        window.location.href = `mailto:?subject=&body=${encodeURIComponent(
+          shareLinkTemplate
+        )}`;
+      }
+      else if (kind == "sms") {
+        window.location.href = `sms:?=&body=${encodeURIComponent(
+          shareLinkTemplate
+        )}`;
+      } else if (kind == "link") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(meetingLink).select();
+        document.execCommand("copy");
+        $temp.remove();
+        this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+      } else if (kind == "code") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(this.otum).select();
+        document.execCommand("copy");
+        $temp.remove();
+        this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
+      }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
+    }
+  }
+
 
   register() {
     this.isConfirmLoading = true;
