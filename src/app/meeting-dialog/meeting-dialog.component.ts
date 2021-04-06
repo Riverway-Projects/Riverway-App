@@ -81,6 +81,7 @@ export class MeetingDialogComponent implements OnInit {
   notStarted: Boolean;
   showconfirm: Boolean = true;
   display: Boolean = false;
+  myTime = {};
 
   private videoCount: number = 9;
   private videoAlignCount: number = 9;
@@ -200,7 +201,9 @@ export class MeetingDialogComponent implements OnInit {
 
             participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
               console.log("+++ USER CONNECTED", data, participantFacade)
-              // this.addParticipant(participantFacade);
+              if (this.myTime[participantFacade.userUUID]) {
+                clearTimeout(this.myTime[participantFacade.userUUID]);
+              }
             }));
 
             participantFacade.subscribers.push(participantFacade.userStateChangeObsListener().subscribe((data) => {
@@ -224,11 +227,11 @@ export class MeetingDialogComponent implements OnInit {
 
                 this.appContext.addLogsToUI(`Disconnected: ${data.type} ${participantFacade.userUUID}`, true)
 
-                // this.meetingFacade['meeting']['participants'][participantFacade.userUUID]['timeout'] = setTimeout(() => {
-                //   $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
-                //   delete this.participantCards[participantFacade.userUUID];
-                //   delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-                // }, 20000);
+                this.meetingFacade['meeting']['participants'][participantFacade.userUUID]['retryInterval'] = setTimeout(() => {
+                  document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+                  delete this.participantCards[participantFacade.userUUID];
+                  delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                }, 10000);
 
                 participantFacade.subscribers.map(sub => sub.unsubscribe())
               }
@@ -264,7 +267,7 @@ export class MeetingDialogComponent implements OnInit {
 
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
-    this.participantCards[participantFacade.getUUID()] = participantRef;
+    Object.assign(this.participantCards[participantFacade.getUUID()], participantRef);
 
     if (!participantFacade.isSelf())
       participantRef.createObservers();
@@ -301,6 +304,13 @@ export class MeetingDialogComponent implements OnInit {
           if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
             this.addParticipant(participantFacade);
 
+            participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
+              console.log("+++ USER CONNECTED", data, participantFacade)
+              if (this.myTime[participantFacade.userUUID]) {
+                clearTimeout(this.myTime[participantFacade.userUUID]);
+              }
+            }));
+
             participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
               // data.type: disconnect, leave, p2pClosed
               // disconnect: socket.io generated when connection is broken/refreshed/network issue
@@ -321,9 +331,11 @@ export class MeetingDialogComponent implements OnInit {
                 // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
                 // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
 
-                // $(`#video${this.participantCards[participantFacade.userUUID]['domVideoIndex']}`).remove();
-                // delete this.participantCards[participantFacade.userUUID];
-                // delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                this.myTime[participantFacade.userUUID] = setTimeout(() => {
+                  document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+                  delete this.participantCards[participantFacade.userUUID];
+                  delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                }, 10000);
 
                 participantFacade.subscribers.map(sub => sub.unsubscribe())
               }
