@@ -1,4 +1,4 @@
-<div class="participant-card" *ngIf="participant"
+<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID"
     [style.background-color]='participant["state"]["videoActive"] ? "white" : "black"'>
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
