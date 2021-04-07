@@ -45,8 +45,7 @@ export class LocalmediaService {
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         this.logger.info("Fascade", "Self stream in getUserMedia( ) inside localmedia.service.ts",
-          { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, stream: stream },
-          this.appContext.currentMeeting.meetinUUID);
+          { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, stream: stream });
 
         if (!audioType) {
           stream.getAudioTracks()[0].enabled = false;
@@ -62,8 +61,7 @@ export class LocalmediaService {
       })
         .catch(error => {
           this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
-            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error },
-            this.appContext.currentMeeting.meetinUUID);
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
 
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
@@ -121,8 +119,7 @@ export class LocalmediaService {
       })
         .catch(error => {
           this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
-            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error },
-            this.appContext.currentMeeting.meetinUUID);
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
 
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
@@ -159,8 +156,7 @@ export class LocalmediaService {
       })
         .catch(error => {
           this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
-            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error },
-            this.appContext.currentMeeting.meetinUUID);
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
 
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
