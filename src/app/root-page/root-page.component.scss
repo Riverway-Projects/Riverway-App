@@ -79,6 +79,78 @@
   }
 }
 
+.social-icons {
+  display: flex;
+  justify-content: space-around;
+  width: 200px;
+  align-items: center;
+
+  img {
+    width: 30px;
+    cursor: pointer;
+  }
+}
+
+
+/////////////  START INVITE DIALOG CSS   /////////
+.social-icons img {
+  cursor: pointer;
+  margin: 0 12px;
+  height: 30px;
+  width: 30px;
+}
+
+.social-icons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.invite-icons:not(.dialog) {
+  bottom: 120px;
+  position: absolute;
+  background: #fff;
+  width: 90%;
+  left: 50%;
+  border-radius: 30px;
+  padding: 10px;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.invite-icons.dialog {
+  flex-direction: column;
+  margin: 15px 0;
+}
+
+.invite-icons h2 {
+  font-size: 18px !important;
+  text-align: center;
+  margin-bottom: 15px;
+  text-transform: capitalize;
+}
+
+.invite-icons .icons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.invite-icons .icons span {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+
+.button-controllers {
+  width: 100%;
+}
+
+/////////////  END INVITE DIALOG CSS   /////////
+
+
 .root-page {
   height: 90%;
   // padding: 50px;
@@ -182,7 +254,7 @@
       align-items: center;
       border-radius: 10px;
       text-decoration: none;
-      text-transform: capitalize;
+      // text-transform: capitalize;
       box-shadow: 0 0px 2px #0002;
       justify-content: space-between;
       background: $new-primary-shade;

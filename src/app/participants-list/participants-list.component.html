@@ -29,13 +29,13 @@
             <i class="fa fa-microphone" (click)="hostMute('audio', participant.value.userUUID)"></i>
             <i class="participant-list-mic-slash"
               (click)="hostMute('audio', participant.value.userUUID)"
-              [ngClass]="{'d-none': participant.value.state.micActive}">/</i>
-            <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !participant.value.state.micActive}"
+              [ngClass]="{'d-none': (participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}">/</i>
+            <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !(participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}"
               (click)="hostMute('video', participant.value.userUUID)"></i>
             <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.userUUID)"
-              [ngClass]="{'d-none': participant.value.state.videoActive}">/</i>
+              [ngClass]="{'d-none': (participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}">/</i>
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
-              [ngClass]="{'margin-left-10': !participant.value.state.videoActive}"
+              [ngClass]="{'margin-left-10': !(participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}"
               *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
           </div>
         </div>

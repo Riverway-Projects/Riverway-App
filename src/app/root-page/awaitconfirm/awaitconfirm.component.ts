@@ -12,6 +12,9 @@ import { ContextService } from "../../service/context.service"
 export class AwaitconfirmComponent implements OnInit {
   @Input() meetingDetails: any;
   @Output() hide = new EventEmitter<any>();
+  @Output() retryJoinMeeting = new EventEmitter<any>();
+  @Output() cancelJoinRequest = new EventEmitter<any>();
+  
   @Output() approved = new EventEmitter<string>();
   @Output() rejected = new EventEmitter<string>();
 
@@ -45,12 +48,13 @@ export class AwaitconfirmComponent implements OnInit {
     // }
   }
 
-  retryJoinMeeting() {
-    // Code here
+  retryJoin() {
+    this.retryJoinMeeting.next();
   }
 
   close() {
     this.hide.next();
+    this.cancelJoinRequest.next();
   }
 
   // approvalStatusListener() {

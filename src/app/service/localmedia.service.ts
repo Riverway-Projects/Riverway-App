@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs'
+
 import { ErrorService } from './error.service';
 import { ContextService } from './context.service';
+import { LoggerService } from '../service/logger/logger.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LocalmediaService {
   mediaAvailable = new Subject();
-  constructor(private errService: ErrorService, private appContext: ContextService) { }
+  constructor(private errService: ErrorService, private appContext: ContextService, private logger: LoggerService) { }
 
   getDisplayMedia() {
     let navigator: any = window.navigator;
@@ -42,7 +44,9 @@ export class LocalmediaService {
       };
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
-        console.log("++++ STREAM", stream);
+        this.logger.info("Fascade", "Self stream in getUserMedia( ) inside localmedia.service.ts",
+          { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, stream: stream });
+
         if (!audioType) {
           stream.getAudioTracks()[0].enabled = false;
         }
@@ -56,7 +60,9 @@ export class LocalmediaService {
         res(stream)
       })
         .catch(error => {
-          console.log('err', error)
+          this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
+
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
             this.errService.showErrorPopup(error.message, 'Audio or Video not available')
@@ -112,7 +118,9 @@ export class LocalmediaService {
         res(stream)
       })
         .catch(error => {
-          console.log('err', error)
+          this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
+
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
             this.errService.showErrorPopup(error.message, 'Audio or Video not available')
@@ -147,7 +155,9 @@ export class LocalmediaService {
         res(stream.getVideoTracks()[0])
       })
         .catch(error => {
-          console.log('err', error)
+          this.logger.error("Fascade", "Error in getUserMedia( ) inside localmedia.service.ts",
+            { currentUser: this.appContext.currentUser, meetingDetails: this.appContext.currentMeeting, error: error });
+
           if (error.name == "NotFoundError" || error.name == "DevicesNotFoundError") {
             //required track is missing
             this.errService.showErrorPopup(error.message, 'Audio or Video not available')

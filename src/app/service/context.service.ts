@@ -263,24 +263,6 @@ export class ContextService {
   showToast(level, summary, detail) {
   }
 
-  parseURL(url) {
-    let currentPath = "";
-    let userIndex = null;
-    if (this.route.url.indexOf("/group") >= 0) {
-      currentPath = "group";
-      userIndex = null;
-    } else if (this.route.url.indexOf("/chat") >= 0) {
-      let splitted = this.route.url.split("/");
-      currentPath = "ind";
-      userIndex = splitted[2];
-    } else {
-      userIndex = null;
-      currentPath = this.route.url;
-    }
-
-    return { currentPath, userIndex };
-  }
-
   sendLogs(logLevel = 'info', status, message, obj) {
     // this.logger[logLevel ? logLevel : 'info'](status, message, obj);
     this.addLogsToUI(message);
@@ -392,8 +374,9 @@ export class ContextService {
       joinNotify.src = tone ? tone : 'assets/audio/doorbell.mp3';
       joinNotify.load();
       joinNotify.play();
-    } catch (e) {
-
+    } catch (err) {
+      this.logger.error("Fascade", "Unhandled exception inside playNotification( ) in context.service.ts",
+        { currentUser: this.currentUser, meetingDetails: this.currentMeeting, error: err });
     }
   }
 

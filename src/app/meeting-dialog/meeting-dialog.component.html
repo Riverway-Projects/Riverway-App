@@ -136,7 +136,8 @@
   </div> -->
 </p-dialog>
 
-<app-awaitconfirm *ngIf="showconfirm" (hide)="showconfirm = false"> </app-awaitconfirm>
+<app-awaitconfirm *ngIf="meetingFacade && showconfirm" (hide)="showconfirm = false"
+  (retryJoinMeeting)="retryJoinMeeting()" (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
@@ -174,7 +175,8 @@
 </app-modal> -->
 
 
-<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true" [modal]="true">
+<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
+  [modal]="true">
   <p-header>
     Leave Meeting
   </p-header>
