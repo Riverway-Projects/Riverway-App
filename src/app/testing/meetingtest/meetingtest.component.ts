@@ -40,6 +40,7 @@ export class MeetingtestComponent implements OnInit {
   showLogs = false;
   isAudioActive = false
   started = false;
+  username = 'newuser'
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -163,7 +164,7 @@ export class MeetingtestComponent implements OnInit {
         console.log("Stage Change Triggered ..", data);
       })
     } else {
-      this.apiService.createUser("newuser").subscribe(userData => {
+      this.apiService.createUser(this.username).subscribe(userData => {
         location.reload();
       });
     }
@@ -250,7 +251,7 @@ export class MeetingtestComponent implements OnInit {
       })
 
     } else {
-      this.apiService.createUser("newuser").subscribe(userData => {
+      this.apiService.createUser(this.username).subscribe(userData => {
         location.reload();
       });
     }
