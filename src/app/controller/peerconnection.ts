@@ -287,7 +287,6 @@ export class PeerConnection {
     return {
       userUUID: this.userUUID,
       type: type,
-      state: this.connection.connectionState,
       connectionState: this.connection.connectionState,
       iceGatheringState: this.connection.iceGatheringState,
       signalingState: this.connection.signalingState,
