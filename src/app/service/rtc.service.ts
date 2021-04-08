@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import * as io from "socket.io-client";
-import { Observable, Subject,of,BehaviorSubject } from "rxjs";
+import { Observable, Subject, of, BehaviorSubject } from "rxjs";
 import { Utility } from "src/assets/util";
 
 @Injectable()
@@ -78,8 +78,8 @@ export class RtcService {
   }
 
   waitUntilConnected() {
-     if(this.connected == true) return of();
-     return this.connectedObs;
+    if (this.connected == true) return of();
+    return this.connectedObs;
   }
 
   meetingICECandidateListener(userUUID) {
@@ -107,9 +107,9 @@ export class RtcService {
     this.socket.sdpObservers[userUUID] = sub;
     console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
     this.socket.on("meetingSDP", (data) => {
-    if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
-      console.log("[RTC_SERVICE] meetingSDPListener listener got ", userUUID, data)
-      this.socket.sdpObservers[data.userUUID].next(data);
+      if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
+        console.log("[RTC_SERVICE] meetingSDPListener listener got ", userUUID, data)
+        this.socket.sdpObservers[data.userUUID].next(data);
       }
     });
 
@@ -137,7 +137,7 @@ export class RtcService {
     return Observable.create((observer) => {
       this.socket.on("addMeetingPeer", (meetingData, cb) => {
         console.log("Meeting peer received");
-        observer.next({meetingData, cb});
+        observer.next({ meetingData, cb });
       });
     });
   };
@@ -159,7 +159,7 @@ export class RtcService {
         observer.next(meetingData);
       });
     });
-  }; 
+  };
 
   newConnectionOpened = () => {
     return Observable.create((observer) => {
@@ -168,8 +168,8 @@ export class RtcService {
         observer.next(meetingData);
       });
     });
-  }; 
-  
+  };
+
   activeUsersListener = () => {
     return Observable.create((observer) => {
       this.socket.on("activeUsers", (data, cb) => {
@@ -250,9 +250,8 @@ export class RtcService {
 
   // CONFERENCE RELATED CODE
   //initiating Join meeting request
-  makeJoinRequest(meetingUUID, cb = null
-    ) {
-    this.socket.emit("makeJoinRequest", { meetingUUID: meetingUUID }, cb);
+  makeJoinRequest(meetingUUID, userName, cb = null) {
+    this.socket.emit("makeJoinRequest", { meetingUUID: meetingUUID, userName }, cb);
   }
 
   checkIfApproved(eventUUID) {
@@ -261,7 +260,7 @@ export class RtcService {
     });
   }
 
-//user listening
+  //user listening
   approvalStatusListener() {
     return Observable.create((observer) => {
       this.socket.on("approvalStatus", (data) => {
@@ -271,7 +270,7 @@ export class RtcService {
     });
   }
 
-//host listening
+  //host listening
   approveRequestListener() {
     return Observable.create((observer) => {
       this.socket.on("approveRequest", (data) => {

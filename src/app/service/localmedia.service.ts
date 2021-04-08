@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs'
 import { ErrorService } from './error.service';
+import { LoggerService } from './logger/logger.service';
 import { ContextService } from './context.service';
 
 @Injectable({
@@ -8,7 +9,7 @@ import { ContextService } from './context.service';
 })
 export class LocalmediaService {
   mediaAvailable = new Subject();
-  constructor(private errService: ErrorService, private appContext: ContextService) { }
+  constructor(private errService: ErrorService, private appContext: ContextService, private logger: LoggerService) { }
 
   getDisplayMedia() {
     let navigator: any = window.navigator;
@@ -50,6 +51,8 @@ export class LocalmediaService {
         // if (videoType == 'withoutVideo') {
         //   stream.getVideoTracks()[0].enabled = false;
         // }
+        
+        this.logger.info("Facade", "Got Media", { audioType, videoType, constraints }, '');
 
         this.mediaAvailable.next(stream);
         this.appContext.localStream = stream
@@ -76,6 +79,8 @@ export class LocalmediaService {
             this.errService.showErrorPopup(error.message, 'Unknown error. Please retry.')
             //other errors
           }
+
+          this.logger.info("Facade", "Got Media Error", { errorMsg: error.message, errorObj: error, errorName: error.name }, '');
         })
     })
   }
