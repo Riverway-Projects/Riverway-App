@@ -587,16 +587,16 @@ export class Meeting {
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
       console.log("Added meeting peer listener.....", cb, meetingData);
-      this.logger.info("Facade", "addMeetingPeer listener", meetingData, this.meeting.meetingUUID);
-      this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)
+        this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         this.receivedPeerRq[meetingData.joinee] = false;
         cb();
         return;
       }
-
+      
+      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
