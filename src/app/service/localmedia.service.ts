@@ -4,7 +4,6 @@ import { Subject } from 'rxjs'
 import { ErrorService } from './error.service';
 import { LoggerService } from './logger/logger.service';
 import { ContextService } from './context.service';
-import { LoggerService } from '../service/logger/logger.service';
 
 @Injectable({
   providedIn: 'root'
