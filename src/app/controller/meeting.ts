@@ -454,6 +454,7 @@ export class Meeting {
       status: status,
       meetingUUID: this.meeting.meetingUUID
     };
+    this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
     this.logger.info("Facade", "Host Approval status for join request", confirm, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
@@ -550,7 +551,7 @@ export class Meeting {
     this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
       if (this.meeting.meetingUUID == data['meetingUUID']) {
         console.log("...........user ..", data);
-        this.approveList = data.requestQueue;
+        this.approveList = data.requestQueueWithNames;
         this.approveRequestObs.next(data);
       }
     }))
@@ -566,7 +567,7 @@ export class Meeting {
   }
 
   makeJoinRequest(cb, meetingUUID?: string) {
-    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb); 
   }
   
   cancelJoinMeetingReq() {
@@ -586,16 +587,16 @@ export class Meeting {
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
       console.log("Added meeting peer listener.....", cb, meetingData);
-      this.logger.info("Facade", "addMeetingPeer listener", meetingData, this.meeting.meetingUUID);
-      this.appContext.addLogsToUI(`Got Meeting Peer (meeting.ts): ${meetingData.joinee}`, true)
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)
+        this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         this.receivedPeerRq[meetingData.joinee] = false;
         cb();
         return;
       }
-
+      
+      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {

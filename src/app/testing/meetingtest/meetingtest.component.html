@@ -21,6 +21,7 @@
     <div style="display: flex; margin-top: 10px;">
 
     <button nz-button nzType="primary" (click)="startMeeting()" *ngIf="!isJoining && !started">Start Meeting</button>
+    <!-- <input type="text" [(ngModel)]="username" placeholder="Username" *ngIf="!started"> -->
     <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining && !started">Join Meeting</button>
     <button nz-button nzType="primary" (click)="leaveMeeting()" *ngIf="started">Leave Meeting</button>
   </div>
@@ -47,9 +48,9 @@
       </select>
     </div> -->
   </div>
-  <div class="approve-list" *ngIf="meetingObj && meetingObj.approveList.length">
+  <div class="approve-list" *ngIf="meetingObj && meetingObj.approveList && meetingObj.approveList.length">
     <label for="approveList">Approve List</label>
-    <div class="approve-row" *ngFor="let item of meetingObj.approveList">{{item}} <button (click)="approveUser(item, 'accepted')">approve</button> <button (click)="approveUser(item, 'rejected')">reject</button></div>
+    <div class="approve-row" *ngFor="let item of meetingObj.approveList | keyvalue">{{item.value.userName}}({{item.value.userUUID}}) <button (click)="approveUser(item.value.userUUID, 'accepted')">approve</button> <button (click)="approveUser(item.value.userUUID, 'rejected')">reject</button></div>
   </div>
 
   <div id="videos">
