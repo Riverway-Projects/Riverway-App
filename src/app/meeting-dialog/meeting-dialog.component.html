@@ -34,7 +34,7 @@
     <div id="temp" style="display: none;"> </div>
 
     <ng-template #participantsContainer></ng-template>
-    <!-- <ng-template #meetingContainer></ng-template> -->
+
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
       <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
         [meetingCreator]="meetingDetails['createdby']"></app-invite>
@@ -59,15 +59,15 @@
           <div *ngIf="meetingFacade.approveList.length">
             <div *ngFor="let item of meetingFacade.approveList" class="request">
               <div class="username pl-2">
-                {{item}}
+                {{item['userName']}}
               </div>
               <div class="actions">
                 <div class="save">
-                  <button nz-button nzType="primary" (click)="meetingFacade.approveRequest(item, 'accepted')"
+                  <button nz-button nzType="primary" (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')"
                     nzSize="large">Accept</button>
                 </div>
                 <div class="cancel ml-2">
-                  <button nz-button nzType="primary" nzDanger (click)="meetingFacade.approveRequest(item, 'rejected')"
+                  <button nz-button nzType="primary" nzDanger (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')"
                     nzSize="large">Reject</button>
                 </div>
               </div>
