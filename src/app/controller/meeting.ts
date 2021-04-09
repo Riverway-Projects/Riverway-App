@@ -596,7 +596,12 @@ export class Meeting {
         return;
       }
       
-      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      if (meetingData.retrying) {
+        this.logger.info("Facade", `addMeetingPeer retry listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      } else {
+        this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      }
+
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
