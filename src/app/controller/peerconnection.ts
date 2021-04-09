@@ -94,9 +94,7 @@ export class PeerConnection {
         })
         this.pendingICECandidates = []
       } else {
-
-        if(this.connection.signalingState != "stable")
-          await this.connection.setRemoteDescription(remote_description);
+        await this.connection.setRemoteDescription(remote_description);
 
         this.pendingICECandidates.forEach(candidate => {
           console.log("+++ PROCESSING PENDING ICE")
@@ -104,7 +102,6 @@ export class PeerConnection {
         })
         this.pendingICECandidates = []
       }
-      
       if (remote_description.type == "offer") {
         this.answer = await this.connection.createAnswer();
         this.logger.info("Facade", `Creating answer for ${this.userUUID}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting.meetingUUID);
