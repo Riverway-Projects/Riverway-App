@@ -152,7 +152,7 @@ export class Meeting {
 
             if (this.meeting.retryPeers[userUUID].retryInitiated) {
 
-              console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
+              // console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
               this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
 
               if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
@@ -160,7 +160,7 @@ export class Meeting {
 
               if (((Date.now() - this.meeting.retryPeers[userUUID].retryInitiatedAt) / 1000) > 20) {
                 this.appContext.addLogsToUI(`Last retry started 20s ago: ${userUUID}`, true)
-                console.log("+++ RETRY FLOW: Last retry started 20s ago", this.meeting.participants[userUUID])
+                // console.log("+++ RETRY FLOW: Last retry started 20s ago", this.meeting.participants[userUUID])
                 if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
                   document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying again"
                 this.meeting.retryPeers[userUUID].retryInitiated = false;
@@ -169,8 +169,8 @@ export class Meeting {
 
             if (!this.meeting.retryPeers[userUUID].retryInitiated && this.meeting.retryPeers[userUUID].retryCount < 11) {
               this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
-              this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.participants[userUUID], ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
-              console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
+              this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
+              // console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
               this.meeting.retryPeers[userUUID].retryInitiated = true;
               this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
               this.meeting.retryPeers[userUUID].retryCount++;
@@ -182,7 +182,7 @@ export class Meeting {
 
           if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
-            console.log("+++ RETRY FLOW: connected", this.meeting.participants[userUUID])
+            // console.log("+++ RETRY FLOW: connected", this.meeting.participants[userUUID])
             this.meeting.retryPeers[userUUID].retryInitiated = false;
             this.meeting.retryPeers[userUUID].retryCount = 0;
             this.appContext.addLogsToUI(`Connected (meeting.ts) : ${userUUID}`)
@@ -192,11 +192,11 @@ export class Meeting {
             this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
             this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
 
-            console.log("+++ RETRY FLOW: not available", this.meeting.participants[userUUID], this.meeting.retryPeers, this.meeting.retryPeers[userUUID], userUUID)
+            // console.log("+++ RETRY FLOW: not available", this.meeting.participants[userUUID], this.meeting.retryPeers, this.meeting.retryPeers[userUUID], userUUID)
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
 
-            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, {}, this.meeting.meetingUUID);
+            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
             this.meeting.retryPeers[userUUID].retryInitiated = true;
             this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
             this.meeting.retryPeers[userUUID].retryCount = 0;
