@@ -111,7 +111,7 @@ export class AppComponent implements OnInit {
               console.log("connect to rtc ..existing user")
               this.checkDataAvailable = true;
             })
-            // if (environment.environment == 'production' || environment.environment == 'testing')
+            if (environment.environment == 'production' || environment.environment == 'testing')
               this.logger.loggerinit(data['usrToken'], data);
           } else {
             this.checkDataAvailable = true;
