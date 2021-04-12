@@ -177,7 +177,7 @@ export class MeetingDialogComponent implements OnInit {
     }
     setTimeout(() => {
       this.addVideoControls(participantFacade);
-    }, 0)
+    }, 1000)
     this.logger.info("UI", `Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
     this.calculateConstraint();
