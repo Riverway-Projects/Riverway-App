@@ -117,6 +117,7 @@ export class PeerConnection {
 
   handleLeave(data) {
     this.disconnectObservable.next(data);
+    this.logger.info("Facade", `${this.userUUID} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting.meetingUUID);
   }
 
   createObservers() {
@@ -194,9 +195,23 @@ export class PeerConnection {
     }
 
     this.connection.ontrack = (event: any) => {
-      this.logger.info("Facade", `onTrack Peerconnection.ts - ${this.userUUID} - ${event.track.kind}`, { ...this.getConnectionStates(), kind: event.track.kind }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `onTrack Peerconnection.ts - ${this.userUUID} - ${event.track.kind}`,
+        {
+          ...this.getConnectionStates(),
+          kind: event.track.kind,
+          track: {
+            contentHint: event.track.contentHint,
+            enabled: event.track.enabled,
+            id: event.track.id,
+            kind: event.track.kind,
+            label: event.track.label,
+            muted: event.track.muted,
+            readyState: event.track.readyState
+          }
+        },
+        this.appContext.currentMeeting.meetingUUID);
       this.trackObservable.next(event);
-      console.log("+= GOT TRACK", this.userUUID)
+      console.log("+= GOT TRACK", event, this.userUUID)
     };
   }
 
@@ -207,7 +222,7 @@ export class PeerConnection {
           .getTracks()
           .forEach((track) => {
             let sender = this.connection.addTrack(track, stream)
-            console.log("+++ added tracks ", this.connection, this.userUUID)
+            this.logger.info("Facade", `Added local track of ${this.userUUID} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
             if (track.kind == 'audio') {
               this.audioSender = sender;
             } else if (track.kind == 'video') {
@@ -236,6 +251,7 @@ export class PeerConnection {
 
   createNewConnection() {
     this.connection = new RTCPeerConnection(this.appContext.servers);
+    this.logger.info("Facade", `Creating new connection of ${this.userUUID}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
     this.createObservers()
   }
 
@@ -266,13 +282,7 @@ export class PeerConnection {
         this.connection.close();
         this.connection = null
 
-        // if (this.videoSender) {
-        //   //  video.srcObject.getTracks().forEach(t => t.stop());
-        //   // this.videoSender.stop();
-        // }
-        // if (this.audioSender) {
-        // this.audioSender.stop();
-        // }/
+        this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, { }, this.appContext.currentMeeting.meetingUUID);
 
         this.trackObservable.unsubscribe();
         this.connectObservable.unsubscribe();

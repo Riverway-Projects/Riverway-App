@@ -309,7 +309,7 @@ export class Meeting {
           this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
-          this.logger.info("Facade", "createMeeting", data, this.meeting.meetingUUID);
+          this.logger.info("Facade", "create meeting", data, this.meeting.meetingUUID);
           this.verifyMeetingToken(this.meeting.token, resolve, false)
           // need to error case for verify token ..
         } else {
@@ -370,6 +370,7 @@ export class Meeting {
       this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
       this.stateChange.next(this.getJSON());
       this.verifyMeetinTokenObs.next(cb)
+      this.logger.info("Facade", `Meeting token verification complete.`, this.selfUser.participant, this.meeting.meetingUUID);
       if (resolve)
         resolve(this.meeting);
     });
@@ -419,7 +420,7 @@ export class Meeting {
             videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
           };
 
-          this.logger.info("Facade", `Join meeting.`, this.selfUser.participant, this.meeting.meetingUUID);
+          this.logger.info("Facade", `Join meeting ${this.meeting.meetingUUID}`, this.selfUser.participant, this.meeting.meetingUUID);
           this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(meetingToken, res);
           });
@@ -455,7 +456,7 @@ export class Meeting {
       meetingUUID: this.meeting.meetingUUID
     };
     this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
-    this.logger.info("Facade", "Host Approval status for join request", confirm, this.meeting.meetingUUID);
+    this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList } , this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -473,6 +474,7 @@ export class Meeting {
 
     this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => {
       this.rtc.leaveMeeting()
+      this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
       this.subscribers.map(sub => sub.unsubscribe());
       this.appContext.stopLocalStream();
       this.leaveMeetingObs.next();
@@ -529,6 +531,7 @@ export class Meeting {
   onDisConnect(meetingData) {
     this.meeting.participants[meetingData.to].onDisConnect(meetingData).subscribe((event: any) => {
       this.rtc.removeOnCall({ meetingUUID: this.meeting.meetingUUID })
+      this.logger.info("Facade", "On disconnect", meetingData, this.meeting.meetingUUID);
     })
     return this.meeting.participants[meetingData.to].disconnectObservable;
   }
@@ -560,17 +563,19 @@ export class Meeting {
 
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
-      this.logger.info("Facade", "approvalStatusListener", data, this.meeting.meetingUUID);
+      this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
   }
 
   makeJoinRequest(cb, meetingUUID?: string) {
+    this.logger.info("Facade", `Making join request to ${this.meeting.meetingUUID}`, {}, this.meeting.meetingUUID);
     this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb); 
   }
   
   cancelJoinMeetingReq() {
+    this.logger.info("Facade", "Cancel join meeting request", {}, this.meeting.meetingUUID);
     this.rtc.cancelJoinMeetingReq(this.meeting.meetingUUID);
   }
 
