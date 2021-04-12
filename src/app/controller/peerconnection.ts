@@ -167,7 +167,7 @@ export class PeerConnection {
     }
     this.connection.onicecandidateerror = (event) => {
       console.log("$$$$$$$/$$ onicecandidateerror", event)
-      this.logger.info("Facade", `ICECandidateError of ${this.userUUID}`, { ...this.getConnectionStates(), error: event, errorMsg: event.message, errorCode: event.errorCode, errorText: event.errorText }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `ICECandidateError of ${this.userUUID}`, { ...this.getConnectionStates(), errorEvent: event, errorMsg: event.message, errorCode: event.errorCode, errorText: event.errorText }, this.appContext.currentMeeting.meetingUUID);
     }
 
     this.connection.onconnectionstatechange = (event) => {
