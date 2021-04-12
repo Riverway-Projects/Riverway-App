@@ -3,6 +3,8 @@ import { Input, Output, EventEmitter } from '@angular/core';
 
 import { ApiService } from '../../service/api.service';
 import { ContextService } from "../../service/context.service";
+import { LoggerService } from '../../service/logger/logger.service';
+
 import * as moment from 'moment';
 
 @Component({
@@ -24,7 +26,7 @@ export class JoinoptionsComponent implements OnInit {
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
 
-  constructor(private api: ApiService, private appContext: ContextService) { }
+  constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService) { }
 
   ngOnInit() {
     let self = this;
@@ -59,7 +61,10 @@ export class JoinoptionsComponent implements OnInit {
   }
 
   joinMeeting(kind) {
-    this.userInput.next({ audioKind: !this.muteAudio, videoKind: kind })
+    this.userInput.next({ audioKind: !this.muteAudio, videoKind: kind });
+
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} is Joining the meeting=>${this.meetingDetails.meetingName} with audio=>${!this.muteAudio} & video=>${kind}.`,
+      { currentuser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
 
   close() {
