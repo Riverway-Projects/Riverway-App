@@ -43,7 +43,7 @@ export class PeerConnection {
     this.userUUID = userUUID;
   }
 
-  createConnection(makeSuperior) {
+  createConnection(makeSuperior) { 
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
@@ -287,6 +287,14 @@ export class PeerConnection {
   }
 
   getConnectionStates(type = 'webRTCCoreEvent') {
+    if (!this.connection) {
+      return {
+        userUUID: this.userUUID,
+        type: type,
+        superior: this.makeSuperior
+      }
+    }
+
     return {
       userUUID: this.userUUID,
       type: type,
