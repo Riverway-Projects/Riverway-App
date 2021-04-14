@@ -1,4 +1,5 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ContextService } from "./../service/context.service";
@@ -69,16 +70,18 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   audioKind: Boolean;
   meetingToken: string;
   newMeeting: Boolean = false;
+  otumEntered: Boolean = false;
+  registerForm: any;
 
   constructor(
+    private router: Router,
     private rtc: RtcService,
     private api: ApiService,
     private logger: LoggerService,
-    // private messageService: MessageService,
-    private resolver: ComponentFactoryResolver,
-    private localMedia: LocalmediaService,
-    private router: Router,
     private route: ActivatedRoute,
+    private formBuilder: FormBuilder,
+    private localMedia: LocalmediaService,
+    private resolver: ComponentFactoryResolver,
     public appContext?: ContextService
   ) {
 
@@ -91,6 +94,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
+    });
+
+    this.registerForm = this.formBuilder.group({
+      otum: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/[0-9]/)]],
     });
 
     this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
@@ -265,22 +272,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
-  otumInput() {
-    this.otum = this.otmuInput.trim();
-    this.otmuJoin();
-  }
 
+  // convenience getter for easy access to form fields
+  get form() { return this.registerForm.controls; }
 
   otmuJoin() {
-    console.log("otum join", this.otum);
-    if (this.otum.length == 10 && Number.isInteger(parseInt(this.otum))) {
+    this.otumEntered = true;
+    if (this.registerForm.value.otum.length == 10 && Number.isInteger(parseInt(this.registerForm.value.otum))) {
       this.isConfirmLoading = true;
 
-      this.api.meetingCheck(this.otum).subscribe((data: any) => {
+      this.api.meetingCheck(this.registerForm.value.otum).subscribe((data: any) => {
         console.log("check data at rootpage", data)
         this.showjoinmeeting = false;
         this.isConfirmLoading = false;
         this.showJoinOtumMeet = false;
+        this.otumEntered = false;
         this.inputConferenceCode.nativeElement.value = "";
 
         if (data.status == 'success') {
@@ -288,7 +294,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           Object.assign(this.appContext.meetingCheckData, data);
 
           if (data['user'] && data['user']['userUUID'] == undefined) {
-            this.router.navigate(['/joinconference'], { queryParams: { otum: this.otum } });
+            this.router.navigate(['/joinconference'], { queryParams: { otum: this.registerForm.value.otum } });
             return;
           }
 
@@ -306,12 +312,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
           // }
 
-          this.logger.info("UI", `User=>${data['user']['userName']} Join meeting=>${this.meetingDetails['meetingName']} via conference code=>${this.otum}`,
+          this.logger.info("UI", `User=>${data['user']['userName']} Join meeting=>${this.meetingDetails['meetingName']} via conference code=>${this.registerForm.value.otum}`,
             { currentUser: data['user'], meetingData: this.meetingDetails }, this.meetingUUID);
 
         } else if (data.status == 'failure') {
+          this.inputConferenceCode.nativeElement.value = "";
+          this.otumEntered = false;
           this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
-          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} trying to join meeting via conference code=>${this.otum} is invalid`, { currentUser: this.appContext.currentUser });
+          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} trying to join meeting via conference code=>${this.registerForm.value.otum} is invalid`, { currentUser: this.appContext.currentUser });
         }
       });
 
