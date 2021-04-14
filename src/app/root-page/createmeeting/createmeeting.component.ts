@@ -21,7 +21,7 @@ export class CreatemeetingComponent implements OnInit {
 
   ngOnInit() {
     this.registerForm = this.formBuilder.group({
-      meetingName: ['', [Validators.required, Validators.minLength(3), Validators.pattern(/^[0-9a-zA-Z ]/)]],
+      meetingName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(23), Validators.pattern(/^[0-9a-zA-Z ]/)]],
     });
   }
 
@@ -36,7 +36,8 @@ export class CreatemeetingComponent implements OnInit {
     this.isSubmitted = true;
     let regex = new RegExp(this.pattern);
 
-    if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName) && this.registerForm.value.meetingName.length > 2) {
+    if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
+      && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
       this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData) => {
         this.meetingData.next(meetingData);
       })
