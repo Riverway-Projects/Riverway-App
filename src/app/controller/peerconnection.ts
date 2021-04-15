@@ -48,7 +48,7 @@ export class PeerConnection {
       this.makeSuperior = makeSuperior
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
       this.connection = new RTCPeerConnection(this.appContext.servers);
-      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting.meetingUUID);
       this.createObservers();
       resolve('done')
     })
