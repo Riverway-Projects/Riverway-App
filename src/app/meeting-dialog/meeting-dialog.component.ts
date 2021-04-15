@@ -172,15 +172,26 @@ export class MeetingDialogComponent implements OnInit {
 
   addParticipant(participantFacade) {
     if (this.participantCards[participantFacade.getUUID()]) {
-      console.log("Participant Already Exists ...");
+      this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
+
+      if (!participantFacade.isSelf())
+        this.participantCards[participantFacade.getUUID()].createObservers()
       return;
     }
-    setTimeout(() => {
-      this.addVideoControls(participantFacade);
-    }, 1000)
-    this.logger.info("UI", `Participant=>${participantFacade.participant.userName} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
-      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser });
+
+    // this.addVideoControls(participantFacade);
+
+    let isSelf = participantFacade.participant.isSelf ? "(Self-card)" : "";
+    this.logger.info("UI", `Participant=>${participantFacade.participant.userName}${isSelf} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
+      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     this.calculateConstraint();
+
+    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+    participantRef.participantFacade = participantFacade;
+    this.participantCards[participantFacade.getUUID()] = participantRef;
+
+    if (!participantFacade.isSelf())
+      participantRef.createObservers();
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
   }
 
