@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { Output, EventEmitter } from '@angular/core';
-
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ApiService } from '../../service/api.service';
 
 @Component({
@@ -13,33 +12,35 @@ export class CreatemeetingComponent implements OnInit {
   @Output() hide = new EventEmitter<any>();
   @Output() meetingData = new EventEmitter<any>();
 
-  meetingName: any;
   display: Boolean = true;
-  muteAudio: Boolean = false;
-  isDisabledJoinMeetBtn: Boolean = false;
-  isDisabledCreateMeetBtn: Boolean = false;
+  pattern = /^[0-9a-zA-z ]/;
+  isSubmitted: Boolean = false;
+  registerForm: FormGroup;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private formBuilder: FormBuilder) { }
 
-  ngOnInit() { 
-    this.meetingName = "";
-    this.muteAudio = false;
+  ngOnInit() {
+    this.registerForm = this.formBuilder.group({
+      meetingName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(23), Validators.pattern(/^[0-9a-zA-Z ]/)]],
+    });
   }
-
-  /* startMeeting(kind) {
-    console.log("createmeeting component.. start meeting click", kind)
-
-    this.userInput.next({ meetingTopic: this.meetingName, audioKind: this.muteAudio, videoKind: kind })
-  } */
 
   close() {
-    this.hide.next({hide: "true"});
+    this.hide.next({ hide: "true" });
   }
 
+  // convenience getter for easy access to form fields
+  get form() { return this.registerForm.controls; }
+
   createMeeting() {
-    this.api.createMeeting(this.meetingName).subscribe((meetingData) => {
-      console.log(meetingData);
-      this.meetingData.next(meetingData);
-    })
+    this.isSubmitted = true;
+    let regex = new RegExp(this.pattern);
+
+    if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
+      && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
+      this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData) => {
+        this.meetingData.next(meetingData);
+      })
+    }
   }
 }

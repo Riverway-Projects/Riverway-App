@@ -195,8 +195,10 @@ export class AppComponent implements OnInit {
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'keydown', eventDetails: event } });
           }
         } else {
-          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Reloaded the browser`,
-            { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'keydown', eventDetails: event } });
+          if ((event.metaKey && (event.key == 'r' || event.key == 'R')) || (event.ctrlKey && (event.key == 'r' || event.key == 'R'))) {
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Reloaded the browser`,
+              { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'keydown', eventDetails: event } });
+          }
         }
       }
       // window.location.reload();
@@ -219,6 +221,11 @@ export class AppComponent implements OnInit {
         }
       }
     });
+
+    window.addEventListener('unload', (event) => {
+      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Unloaded the browser.`,
+        { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'unload', eventDetails: event } });
+    })
 
     window.addEventListener('resize', (event) => {
       if (window.innerWidth < 800) {

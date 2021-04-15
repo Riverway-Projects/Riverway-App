@@ -1,7 +1,7 @@
 import { NgModule, ErrorHandler, Injectable } from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
@@ -14,9 +14,8 @@ import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+import { NumberDirective } from './service/numbers-only.directive';
 
-// import 'webrtc-adapter';
-// import * as Hammer from 'hammerjs';
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
 import { environment } from '../environments/environment';
 import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
@@ -127,6 +126,8 @@ class MyErrorHandler implements ErrorHandler {
     ParticipantCardComponent,
     ParticipantsListComponent,
 
+    NumberDirective,
+
     ChatComponent,
     GlobalChatComponent,
     WhiteboardComponent,
@@ -146,6 +147,7 @@ class MyErrorHandler implements ErrorHandler {
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    ReactiveFormsModule,
     BrowserAnimationsModule,
 
     IonicModule.forRoot(),
