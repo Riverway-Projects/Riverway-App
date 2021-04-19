@@ -431,23 +431,23 @@ export class Meeting {
     })
   }
 
-  async createPeerObjects(selfUser, meetingData, usersList) {
-    return new Promise((resolve, reject) => {
-      console.log("++++ users list", usersList)
-      usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
-        console.log("++++ getAllUsersForMeeting user deatils", userObj)
-        var userUUID = userObj.userUUID
-        meetingData.joinee = userUUID;
-        let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
-        console.log("+ requesting offer : ", userUUID)
-        console.log("add participant.", p)
-        this.meetingPeerObs.next(p);
-        this.stateChange.next(this.getJSON());
-      })
+  // async createPeerObjects(selfUser, meetingData, usersList) {
+  //   return new Promise((resolve, reject) => {
+  //     console.log("++++ users list", usersList)
+  //     usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
+  //       console.log("++++ getAllUsersForMeeting user deatils", userObj)
+  //       var userUUID = userObj.userUUID
+  //       meetingData.joinee = userUUID;
+  //       let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+  //       console.log("+ requesting offer : ", userUUID)
+  //       console.log("add participant.", p)
+  //       this.meetingPeerObs.next(p);
+  //       this.stateChange.next(this.getJSON());
+  //     })
 
-      resolve(true)
-    })
-  }
+  //     resolve(true)
+  //   })
+  // }
 
   approveRequest(userUUID, status) {
     let confirm = {
@@ -595,7 +595,7 @@ export class Meeting {
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)
-        this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+        this.logger.info("Facade", `Already Received Peer request for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         this.receivedPeerRq[meetingData.joinee] = false;
         cb();
         return;
@@ -604,11 +604,11 @@ export class Meeting {
       this.appContext.removeJoiningLog(meetingData.joinee);
       this.appContext.showJoiningLog(meetingData.joinee);
       if (meetingData.retrying && !meetingData.makeSuperior) {
+        this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         return
       }
       
-      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
-
+      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee} - ${meetingData.retrying ? 'Retry': 'Normal'}`, meetingData, this.meeting.meetingUUID);
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
@@ -617,13 +617,18 @@ export class Meeting {
       }
 
       await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+      this.logger.info("Facade", `Participant Object created - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+
       console.log("particcipants ==", this.meeting.participants);
       this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
       this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
       this.receivedPeerRq[meetingData.joinee] = false;
-      if (cb)
+
+      if (cb) {
         cb();
+        this.logger.info("Facade", `Acknowledging Peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      }
     }));
 
     return this.meetingPeerObs;

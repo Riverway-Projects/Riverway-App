@@ -43,17 +43,6 @@ export class PeerConnection {
     this.userUUID = userUUID;
   }
 
-  createConnection(makeSuperior) {
-    return new Promise((resolve, reject) => {
-      this.makeSuperior = makeSuperior
-      console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
-      this.connection = new RTCPeerConnection(this.appContext.servers);
-      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting.meetingUUID);
-      this.createObservers();
-      resolve('done')
-    })
-  }
-
   async handleICE(data) {
     var ice_candidate = data.ice_candidate;
     this.logger.info("Facade", `Got ICE Candidate from ${data.userUUID}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting.meetingUUID);
@@ -127,29 +116,22 @@ export class PeerConnection {
     this.retryObservable = new Subject();
   }
 
-  async startConnection() {
+  createConnection(makeSuperior) {
+    return new Promise((resolve, reject) => {
+      this.makeSuperior = makeSuperior
+      console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+      this.connection = new RTCPeerConnection(this.appContext.servers);
+      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting.meetingUUID);
+      this.createObservers();
+      resolve('done')
+    })
+  }
 
+  async startConnection() {
     if (!this.connection)
       return;
 
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
-    this.addTracks(this.appContext.localStream)
-
-    try {
-      if (!this.makingOffer && this.makeSuperior) {
-        this.makingOffer = true;
-        const offer = await this.connection.createOffer();
-        this.logger.info("Facade", `Creating offer for ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
-        if (this.connection.signalingState != "stable") return;
-        await this.connection.setLocalDescription(offer);
-        this.logger.info("Facade", `Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-        this.makingOffer = false
-      }
-    } catch(e) {
-      console.log("Error: ", e);
-      this.logger.error("Facade", `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userUUID}`, e.message);
-    }
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
@@ -249,6 +231,24 @@ export class PeerConnection {
 
       console.log("+++ GOT TRACK", event)
     };
+
+    try {
+      if (!this.makingOffer && this.makeSuperior) {
+        this.makingOffer = true;
+        const offer = await this.connection.createOffer();
+        this.logger.info("Facade", `Creating offer for ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
+        if (this.connection.signalingState != "stable") return;
+        await this.connection.setLocalDescription(offer);
+        this.logger.info("Facade", `Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
+        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+        this.makingOffer = false
+      }
+    } catch(e) {
+      console.log("Error: ", e);
+      this.logger.error("Facade", `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userUUID}`, e.message);
+    }
+
+    this.addTracks(this.appContext.localStream)
   }
 
   addTracks(stream) {
