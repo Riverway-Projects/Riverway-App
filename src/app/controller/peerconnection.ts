@@ -233,6 +233,8 @@ export class PeerConnection {
 
       console.log("+++ GOT TRACK", event)
     };
+    
+    this.addTracks(this.appContext.localStream)
 
     try {
       if (!this.makingOffer && this.makeSuperior) {
@@ -250,7 +252,6 @@ export class PeerConnection {
       this.logger.error("Facade", `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userUUID}`, e.message);
     }
 
-    this.addTracks(this.appContext.localStream)
   }
 
   addTracks(stream) {
