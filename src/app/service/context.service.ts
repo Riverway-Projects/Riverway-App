@@ -9,7 +9,6 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 
 import { RtcService } from "./rtc.service";
 import { LoggerService } from "./../service/logger/logger.service";
-
 @Injectable({
   providedIn: "root",
 })
@@ -70,6 +69,7 @@ export class ContextService {
   currentActivePath;
   currentActivePathIndex;
   filteredEvents = [];
+  joiningLogs = {};
 
   sidebarActive = true;
 
@@ -287,6 +287,16 @@ export class ContextService {
       nzDuration: duration,
       key: key
     });
+  }
+
+  showJoiningLog(userName) {
+    let messagID = this.message.loading(`${userName} is joining`, { nzDuration: 0 }).messageId;
+    this.joiningLogs[userName] = messagID;
+  }
+
+  removeJoiningLog(userName) {
+    if(this.joiningLogs[userName])
+      this.message.remove(this.joiningLogs[userName]);
   }
 
   sendRollbar(message, data) {

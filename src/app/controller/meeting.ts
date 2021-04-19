@@ -600,7 +600,8 @@ export class Meeting {
         cb();
         return;
       }
-      
+
+      this.appContext.showJoiningLog(meetingData.joinee);
       if (meetingData.retrying && !meetingData.makeSuperior) {
         return
       }
