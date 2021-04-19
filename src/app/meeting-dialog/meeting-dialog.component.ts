@@ -234,9 +234,9 @@ export class MeetingDialogComponent implements OnInit {
       if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
         this.addParticipant(participantFacade);
 
-        participantFacade.subscribers.push(participantFacade.onTrack().subscribe((rstream: any) => {
-          this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
-        }));
+        // participantFacade.subscribers.push(participantFacade.onTrack().subscribe((rstream: any) => {
+        //   this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
+        // }));
 
         participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
           console.log("+++ USER CONNECTED", data, participantFacade)
