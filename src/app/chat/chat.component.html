@@ -1,7 +1,5 @@
-<div #chatWindow class="chat-window">
-    <!-- [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".mat-typography"
-    *ngIf="meetingHandler" -->
-
+<div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".mat-typography"
+    *ngIf="meetingHandler">
     <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
     <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
     <div style="display: flex; justify-content: center;">
@@ -11,7 +9,7 @@
 
     <div class="chat-title text-center bg-primary" cdkDragHandle>
         <span class="chat-settings fa fa-cog pull-left" [popover]="chatSettingsOptions" placement="bottom left"
-            [outsideClick]="true" *ngIf="meetingHandler.currentUser">
+            [outsideClick]="true" *ngIf="meetingHandler && meetingHandler.currentUser">
             <!-- <span>Settings</span> -->
         </span>
         <ng-template #chatSettingsOptions class="chat-settings-options">
@@ -30,7 +28,7 @@
             </div>
             <br>
             <!-- Time format<br> -->
-            <div style="display: flex; margin-top: 10px;">
+            <div style="display: flex; margin-top: 10px;" *ngIf="meetingHandler">
                 <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
                     style="margin-top: 8px;" (change)="updateChatSettings('translate')">
                 </mat-slide-toggle>
@@ -64,7 +62,7 @@
 
     <div id="collapseExample" [hidden]="isCollapsed">
         <div class="card">
-            <div class="card-body" style="padding: 0 5px">
+            <div class="card-body" style="padding: 0 5px" *ngIf="meetingHandler">
 
                 <div style="display: flex; margin-top: 5px;">
                     <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
@@ -96,7 +94,7 @@
 
     <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
         [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
-        <p-scrollPanel [style]="{width: '100%', height: '100%'}">
+        <p-scrollPanel [style]="{width: '100%', height: '100%'}" *ngIf="meetingHandler">
             <ng-template #chatEmoji class="chat-emoji">
                 <span class="emoji-close" (click)="emojiPopover.hide()">
                     <img src="assets/img/close_edit.png" />
@@ -254,8 +252,8 @@
                                     <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
                                     {{ member.userName || member.eventName || member.meetingName }}
                                     <span class="badge badge-pill badge-danger"
-                                        *ngIf="member.userUUID && meetingHandler.participantObject[member.userUUID].chatCount">
-                                        {{meetingHandler.participantObject[member.userUUID].chatCount}}
+                                        *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
+                                        {{meetingHandler.participantCards[member.userUUID].chatCount}}
                                     </span>
                                 </a>
                             </li>
@@ -266,7 +264,6 @@
         </div>
 
         <div class="ui-g reply" *ngIf="isquote">
-            <!-- <i class="fa fa-quote-left fa-2x" style="padding: 0 10px; color: inherit;"></i> -->
             <img class="quote-img" src="assets/img/left-quote.svg" />
             <div>
                 <div class="reply-msg">

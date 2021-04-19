@@ -168,7 +168,7 @@ export class AppComponent implements OnInit {
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched away from this site whos was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched away from this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
