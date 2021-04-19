@@ -78,7 +78,6 @@ export class Participant {
   }
 
   onConnect() {
-    this.appContext.removeJoiningLog(this.userUUID);
     return this.peermanager.connectObservable(this.userUUID)
   }
 

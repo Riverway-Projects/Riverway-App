@@ -165,6 +165,7 @@ export class PeerConnection {
       switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
+          this.appContext.removeJoiningLog(this.userUUID);
           break;
         case "failed":
           this.connection.restartIce()
