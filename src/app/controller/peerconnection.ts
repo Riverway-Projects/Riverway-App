@@ -106,6 +106,7 @@ export class PeerConnection {
 
   handleLeave(data) {
     this.disconnectObservable.next(data);
+    this.appContext.removeJoiningLog(this.userUUID);
     this.logger.info("Facade", `${this.userUUID} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting.meetingUUID);
   }
 
