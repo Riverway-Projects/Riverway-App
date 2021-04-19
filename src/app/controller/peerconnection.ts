@@ -43,7 +43,7 @@ export class PeerConnection {
     this.userUUID = userUUID;
   }
 
-  createConnection(makeSuperior) { 
+  createConnection(makeSuperior) {
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior
       console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
@@ -71,7 +71,7 @@ export class PeerConnection {
     try {
 
       var remote_description = data.session_description;
-      this.logger.info("Facade", `Got ${remote_description.type == 'offer' ? 'Offer': 'Answer' } from ${data.userUUID}`, { ...this.getConnectionStates(), session_description: data.session_description }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${data.userUUID}`, { ...this.getConnectionStates(), session_description: data.session_description }, this.appContext.currentMeeting.meetingUUID);
 
       console.log("+++ got sdp ", this.connection, this.userUUID, data)
 
@@ -135,15 +135,20 @@ export class PeerConnection {
     console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
     this.addTracks(this.appContext.localStream)
 
-    if (!this.makingOffer && this.makeSuperior) {
-      this.makingOffer = true;
-      const offer = await this.connection.createOffer();
-      this.logger.info("Facade", `Creating offer for ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
-      if (this.connection.signalingState != "stable") return;
-      await this.connection.setLocalDescription(offer);
-      this.logger.info("Facade", `Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
-      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
-      this.makingOffer = false
+    try {
+      if (!this.makingOffer && this.makeSuperior) {
+        this.makingOffer = true;
+        const offer = await this.connection.createOffer();
+        this.logger.info("Facade", `Creating offer for ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
+        if (this.connection.signalingState != "stable") return;
+        await this.connection.setLocalDescription(offer);
+        this.logger.info("Facade", `Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
+        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+        this.makingOffer = false
+      }
+    } catch(e) {
+      console.log("Error: ", e);
+      this.logger.error("Facade", `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userUUID}`, e.message);
     }
 
     this.connection.onsignalingstatechange = (event) => {
@@ -207,11 +212,44 @@ export class PeerConnection {
             label: event.track.label,
             muted: event.track.muted,
             readyState: event.track.readyState
-          }
+          },
+          settings: event.track.getSettings(),
+          capabilities: event.track.getCapabilities()
         },
         this.appContext.currentMeeting.meetingUUID);
       this.trackObservable.next(event);
-      console.log("+= GOT TRACK", event, this.userUUID)
+
+      // event.streams[0].onactive = (e) => {
+      //   this.logger.info("Facade", `Stream active - ${this.userUUID} - ${event.track.kind}`, {}, this.appContext.currentMeeting.meetingUUID);
+      //   console.log(e);
+      // };
+
+      // event.streams[0].onaddtrack = (e) => { alert('onaddtrack'); console.log(e); }
+      // event.streams[0].oninactive = (e) => { alert('oninactive'); console.log(e); }
+      // event.streams[0].onremovetrack = (e) => { alert('onremovetrack'); console.log(e); }
+
+      event.track.onended = (e) => {
+        this.logger.info("Facade", `Track Ended - ${this.userUUID} - ${e.target.kind}`, {
+          ...this.getConnectionStates(),
+          kind: e.target.kind,
+          track: {
+            contentHint: e.target.contentHint,
+            enabled: e.target.enabled,
+            id: e.target.id,
+            kind: e.target.kind,
+            label: e.target.label,
+            muted: e.target.muted,
+            readyState: e.target.readyState
+          },
+          settings: e.target.getSettings(),
+          capabilities: e.target.getCapabilities()
+        }, this.appContext.currentMeeting.meetingUUID);
+        console.log(e);
+      };
+      // event.track.onmute = (e) => { alert('onmute'); console.log(e); }
+      // event.track.onunmute = (e) => { alert('onunmute'); console.log(e); }
+
+      console.log("+++ GOT TRACK", event)
     };
   }
 
@@ -282,7 +320,7 @@ export class PeerConnection {
         this.connection.close();
         this.connection = null
 
-        this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, { }, this.appContext.currentMeeting.meetingUUID);
+        this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, {}, this.appContext.currentMeeting.meetingUUID);
 
         this.trackObservable.unsubscribe();
         this.connectObservable.unsubscribe();
