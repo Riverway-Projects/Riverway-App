@@ -164,11 +164,11 @@ export class AppComponent implements OnInit {
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
           if (document.visibilityState === 'visible') {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} got back the focus on this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched back this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} lost the focus on this site whos was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched from this site whos was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
@@ -176,10 +176,10 @@ export class AppComponent implements OnInit {
         } else {
           // User not in meeting
           if (document.visibilityState === 'visible') {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} got back the focus on this site.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched back this site.`,
               { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } });
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} lost the focus on this site.`,
+            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched from this site.`,
               { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } });
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
           }

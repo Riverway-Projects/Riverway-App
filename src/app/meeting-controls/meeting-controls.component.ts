@@ -32,7 +32,7 @@ export class MeetingControlsComponent implements OnInit {
     let audioStatus = this.currentUser.state.micActive == false ? "ON" : "Off";
     this.meetingFacade.logger.info("UI",
       `User=>${this.appContext.currentUser['userName']} Toggled ${type}=>${audioStatus} from meeting-control in meeting=>${this.meetingFacade.meetingData['meetingName']}`,
-      {}, this.meetingFacade.meetingData['meetingUUID']);
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
     this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
   }
 
