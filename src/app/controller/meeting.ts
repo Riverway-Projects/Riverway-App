@@ -601,6 +601,7 @@ export class Meeting {
         return;
       }
 
+      this.appContext.removeJoiningLog(meetingData.joinee);
       this.appContext.showJoiningLog(meetingData.joinee);
       if (meetingData.retrying && !meetingData.makeSuperior) {
         return

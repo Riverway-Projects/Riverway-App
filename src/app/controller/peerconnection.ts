@@ -244,10 +244,8 @@ export class PeerConnection {
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting.meetingUUID);
-        console.log(e);
+        this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
-      // event.track.onmute = (e) => { alert('onmute'); console.log(e); }
-      // event.track.onunmute = (e) => { alert('onunmute'); console.log(e); }
 
       console.log("+++ GOT TRACK", event)
     };
