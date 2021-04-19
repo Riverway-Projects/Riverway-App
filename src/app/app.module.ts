@@ -180,9 +180,9 @@ class MyErrorHandler implements ErrorHandler {
     NzInputModule,
     ModalModule,
 
-    PopoverModule,
-    CarouselModule,
-    BsDropdownModule,
+    PopoverModule.forRoot(),
+    CarouselModule.forRoot(),
+    BsDropdownModule.forRoot(),
 
     PickerModule,
     ZXingScannerModule,

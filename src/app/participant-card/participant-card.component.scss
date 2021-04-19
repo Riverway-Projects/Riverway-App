@@ -105,13 +105,13 @@
 
 .video-cam,
 .fa-wifi {
-    z-index: 1;
-    right: 40px;
-    opacity: initial;
-    font-size: large;
-    position: absolute;
-    height: max-content;
-    background-color: initial;
+  z-index: 1;
+  right: 40px;
+  opacity: initial;
+  font-size: large;
+  position: absolute;
+  height: max-content;
+  background-color: initial;
 }
 
 .fa-wifi {
@@ -153,8 +153,7 @@
 .default-user-img {
   width: 214px;
   height: 160px;
-  // padding: 5px;
-  border: 1px solid black;
+  border: 2px solid #8d8d8d;
 }
 
 @media screen and (max-width: 640px) {
