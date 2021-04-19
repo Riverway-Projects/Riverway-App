@@ -148,7 +148,6 @@ export class Meeting {
             this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState !== 'connected'
           ) {
 
-
             if (this.meeting.retryPeers[userUUID].retryInitiated) {
 
               // console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
@@ -229,10 +228,12 @@ export class Meeting {
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`))
             document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + pc.connectionState
 
-
-          if (pc.connectionState == 'connected') {
+          if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-              document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: " + pc.connectionState
+              document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Connected"
+          } else {
+            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+              document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
           }
 
           if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`))
@@ -527,11 +528,11 @@ export class Meeting {
     return this.meeting.participants[meetingData.to].connectObservable;
   }
 
-  onDisConnect(meetingData) {
+  onDisConnect(meetingData) { 
     this.meeting.participants[meetingData.to].onDisConnect(meetingData).subscribe((event: any) => {
       this.rtc.removeOnCall({ meetingUUID: this.meeting.meetingUUID })
       this.logger.info("Facade", "On disconnect", meetingData, this.meeting.meetingUUID);
-    })
+    });
     return this.meeting.participants[meetingData.to].disconnectObservable;
   }
 
@@ -623,6 +624,7 @@ export class Meeting {
       this.stateChange.next(this.getJSON());
       this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
       this.receivedPeerRq[meetingData.joinee] = false;
+      this.meeting.participants[meetingData.joinee].isSuperior = meetingData.makeSuperior
 
       if (cb) {
         cb();

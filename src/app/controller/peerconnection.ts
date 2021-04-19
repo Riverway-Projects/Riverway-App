@@ -169,8 +169,6 @@ export class PeerConnection {
           this.appContext.removeJoiningLog(this.userUUID);
           break;
         case "failed":
-          this.connection.restartIce()
-          break;
         case "closed":
           this.retryObservable.next("retry");
           break;
@@ -228,7 +226,7 @@ export class PeerConnection {
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting.meetingUUID);
-        this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
+        // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
       console.log("+++ GOT TRACK", event)
@@ -311,15 +309,15 @@ export class PeerConnection {
   reset() {
     try {
       if (this.connection) {
-        this.connection.ontrack = null;
-        this.connection.oniceconnectionstatechange = null;
-        this.connection.onsignalingstatechange = null;
-        this.connection.onicegatheringstatechange = null;
-        this.connection.onnegotiationneeded = null;
-        this.connection.onconnectionstatechange = null;
-        this.connection.onicecandidate = null;
+        // this.connection.ontrack = null;
+        // this.connection.oniceconnectionstatechange = null;
+        // this.connection.onsignalingstatechange = null;
+        // this.connection.onicegatheringstatechange = null;
+        // this.connection.onnegotiationneeded = null;
+        // this.connection.onconnectionstatechange = null;
+        // this.connection.onicecandidate = null;
         this.connection.close();
-        this.connection = null
+        // this.connection = null
 
         this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, {}, this.appContext.currentMeeting.meetingUUID);
 

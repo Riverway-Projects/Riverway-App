@@ -28,6 +28,7 @@ export class Participant {
   iceConnectionState = false
   connectionState = false
   signalingState = false
+  isSuperior = null
   iceGatheringState = false
 
   constructor(userDetails, meetingUUID, inject: Injector) {
