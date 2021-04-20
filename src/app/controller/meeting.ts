@@ -696,8 +696,8 @@ export class Meeting {
     }
   }
 
-  sendMessage(message, ID) {
-    this.rtc.sendMeetingMessage({ everyone: ID === 'global' ? true: false, to: ID === 'global' ? this.meeting.meetingUUID: ID, message })
+  sendMessage(message, ID, extra = {}) {
+    this.rtc.sendMeetingMessage({ everyone: ID === 'global' ? true: false, to: ID === 'global' ? this.meeting.meetingUUID: ID, message, ...extra })
   }
 
   newGlobalMessageListner() {
