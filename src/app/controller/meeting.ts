@@ -104,12 +104,12 @@ export class Meeting {
 
     this.getEnumeratedDevices()
 
-    this.subscribers.push(this.rtc.verifyMeetingTokenListener().subscribe((data) => {
+    this.rtc.verifyMeetingTokenListener().subscribe((data) => {
       this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
         console.log("sending verify token")
         this.verifyMeetingToken(tdata['meetingToken'], null, true)
       });
-    }))
+    })
 
     this.subscribers.push(this.rtc.newConnectionOpened().subscribe((data) => {
       if (this.connectionCheckInterval) {
