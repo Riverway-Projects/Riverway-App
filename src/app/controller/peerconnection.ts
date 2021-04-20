@@ -391,7 +391,7 @@ export class PeerConnection {
         // this.connection.oniceconnectionstatechange = null;
         // this.connection.onsignalingstatechange = null;
         // this.connection.onicegatheringstatechange = null;
-        // this.connection.onnegotiationneeded = null;
+        this.connection.onnegotiationneeded = null;
         // this.connection.onconnectionstatechange = null;
         // this.connection.onicecandidate = null;
         this.connection.close();
