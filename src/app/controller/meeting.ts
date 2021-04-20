@@ -68,6 +68,7 @@ export class Meeting {
   newUserJoinedObs = new Subject();
   approvalStatusObs = new Subject();
   verifyMeetinTokenObs = new Subject();
+  newGlobalMessageObs = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
@@ -135,75 +136,75 @@ export class Meeting {
       console.log("Active users: ", data.activeUsers)
       this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
 
-      data.activeUsers.map(userUUID => {
+      // data.activeUsers.map(userUUID => {
 
-        if (!this.meeting.participants[userUUID])
-          return;
+      //   if (!this.meeting.participants[userUUID])
+      //     return;
 
-        console.log("+++ RETRY FLOW:INIT FLOW", userUUID, this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection)
+      //   console.log("+++ RETRY FLOW:INIT FLOW", userUUID, this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection)
 
-        if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
-          if (
-            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState !== 'connected' ||
-            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState !== 'connected'
-          ) {
+      //   if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
+      //     if (
+      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState !== 'connected' ||
+      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState !== 'connected'
+      //     ) {
 
-            if (this.meeting.retryPeers[userUUID].retryInitiated) {
+      //       if (this.meeting.retryPeers[userUUID].retryInitiated) {
 
-              // console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
-              this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
+      //         // console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
+      //         this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
 
-              if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-                document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + this.meeting.retryPeers[userUUID].retryCount + ")"
+      //         if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+      //           document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + this.meeting.retryPeers[userUUID].retryCount + ")"
 
-              if (((Date.now() - this.meeting.retryPeers[userUUID].retryInitiatedAt) / 1000) > 20) {
-                this.appContext.addLogsToUI(`Last retry started 20s ago: ${userUUID}`, true)
-                // console.log("+++ RETRY FLOW: Last retry started 20s ago", this.meeting.participants[userUUID])
-                if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-                  document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying again"
-                this.meeting.retryPeers[userUUID].retryInitiated = false;
-              }
-            }
+      //         if (((Date.now() - this.meeting.retryPeers[userUUID].retryInitiatedAt) / 1000) > 20) {
+      //           this.appContext.addLogsToUI(`Last retry started 20s ago: ${userUUID}`, true)
+      //           // console.log("+++ RETRY FLOW: Last retry started 20s ago", this.meeting.participants[userUUID])
+      //           if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+      //             document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying again"
+      //           this.meeting.retryPeers[userUUID].retryInitiated = false;
+      //         }
+      //       }
 
-            if (!this.meeting.retryPeers[userUUID].retryInitiated && this.meeting.retryPeers[userUUID].retryCount < 11) {
-              this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
-              this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
-              // console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
-              this.meeting.retryPeers[userUUID].retryInitiated = true;
-              this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
-              this.meeting.retryPeers[userUUID].retryCount++;
-              this.meeting.participants[userUUID].retry(d => {
-                console.log("++++ connection retry sucess", this.meeting.participants[userUUID])
-              })
-            }
-          }
+      //       if (!this.meeting.retryPeers[userUUID].retryInitiated && this.meeting.retryPeers[userUUID].retryCount < 11) {
+      //         this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+      //         this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
+      //         // console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
+      //         this.meeting.retryPeers[userUUID].retryInitiated = true;
+      //         this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
+      //         this.meeting.retryPeers[userUUID].retryCount++;
+      //         this.meeting.participants[userUUID].retry(d => {
+      //           console.log("++++ connection retry sucess", this.meeting.participants[userUUID])
+      //         })
+      //       }
+      //     }
 
-          if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
-            this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
-            // console.log("+++ RETRY FLOW: connected", this.meeting.participants[userUUID])
-            this.meeting.retryPeers[userUUID].retryInitiated = false;
-            this.meeting.retryPeers[userUUID].retryCount = 0;
-            this.appContext.addLogsToUI(`Connected (meeting.ts) : ${userUUID}`)
-          }
-        } else {
-          if (this.meeting.participants[userUUID] && (!this.meeting.retryPeers[userUUID].retryInitiated || this.meeting.retryPeers[userUUID].retryCount < 11)) {
-            this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
-            this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
+      //     if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
+      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
+      //       // console.log("+++ RETRY FLOW: connected", this.meeting.participants[userUUID])
+      //       this.meeting.retryPeers[userUUID].retryInitiated = false;
+      //       this.meeting.retryPeers[userUUID].retryCount = 0;
+      //       this.appContext.addLogsToUI(`Connected (meeting.ts) : ${userUUID}`)
+      //     }
+      //   } else {
+      //     if (this.meeting.participants[userUUID] && (!this.meeting.retryPeers[userUUID].retryInitiated || this.meeting.retryPeers[userUUID].retryCount < 11)) {
+      //       this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
+      //       this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
 
-            // console.log("+++ RETRY FLOW: not available", this.meeting.participants[userUUID], this.meeting.retryPeers, this.meeting.retryPeers[userUUID], userUUID)
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-              document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
+      //       // console.log("+++ RETRY FLOW: not available", this.meeting.participants[userUUID], this.meeting.retryPeers, this.meeting.retryPeers[userUUID], userUUID)
+      //       if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+      //         document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
 
-            this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
-            this.meeting.retryPeers[userUUID].retryInitiated = true;
-            this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
-            this.meeting.retryPeers[userUUID].retryCount = 0;
-            this.meeting.participants[userUUID].retry(d => {
-              console.log("++++ connection retry sucess")
-            })
-          }
-        }
-      })
+      //       this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
+      //       this.meeting.retryPeers[userUUID].retryInitiated = true;
+      //       this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
+      //       this.meeting.retryPeers[userUUID].retryCount = 0;
+      //       this.meeting.participants[userUUID].retry(d => {
+      //         console.log("++++ connection retry sucess")
+      //       })
+      //     }
+      //   }
+      // })
     }))
 
     this.connectionCheckInterval = setInterval(() => {
@@ -456,7 +457,7 @@ export class Meeting {
       meetingUUID: this.meeting.meetingUUID
     };
     this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
-    this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList } , this.meeting.meetingUUID);
+    this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList }, this.meeting.meetingUUID);
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -528,7 +529,7 @@ export class Meeting {
     return this.meeting.participants[meetingData.to].connectObservable;
   }
 
-  onDisConnect(meetingData) { 
+  onDisConnect(meetingData) {
     this.meeting.participants[meetingData.to].onDisConnect(meetingData).subscribe((event: any) => {
       this.rtc.removeOnCall({ meetingUUID: this.meeting.meetingUUID })
       this.logger.info("Facade", "On disconnect", meetingData, this.meeting.meetingUUID);
@@ -571,9 +572,9 @@ export class Meeting {
 
   makeJoinRequest(cb, meetingUUID?: string) {
     this.logger.info("Facade", `Making join request to ${this.meeting.meetingUUID}`, {}, this.meeting.meetingUUID);
-    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb); 
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
   }
-  
+
   cancelJoinMeetingReq() {
     this.logger.info("Facade", "Cancel join meeting request", {}, this.meeting.meetingUUID);
     this.rtc.cancelJoinMeetingReq(this.meeting.meetingUUID);
@@ -607,8 +608,8 @@ export class Meeting {
         this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         return
       }
-      
-      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee} - ${meetingData.retrying ? 'Retry': 'Normal'}`, meetingData, this.meeting.meetingUUID);
+
+      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee} - ${meetingData.retrying ? 'Retry' : 'Normal'}`, meetingData, this.meeting.meetingUUID);
       this.receivedPeerRq[meetingData.joinee] = true;
 
       if (this.meeting.participants[meetingData.joinee]) {
@@ -682,6 +683,25 @@ export class Meeting {
     else if (this.host) {
       this.host.toggleAV(type, userUUID);
     }
+  }
+
+  getChatHistory(ID, isGroup = false) {
+    if (isGroup) {
+      return this.apiService.getGroupChatHistory(ID)
+    } else {
+      return this.apiService.getChatHistory(ID)
+    }
+  }
+
+  sendMessage(message, ID) {
+    this.rtc.sendMeetingMessage({ everyone: ID === 'global' ? true: false, to: ID === 'global' ? this.meeting.meetingUUID: ID, message })
+  }
+
+  newGlobalMessageListner() {
+    this.subscribers.push(this.rtc.newGlobalMessageListner().subscribe((data) => {
+      this.newGlobalMessageObs.next(data);
+    }))
+    return this.newGlobalMessageObs;
   }
 
   getEnumeratedDevices() {

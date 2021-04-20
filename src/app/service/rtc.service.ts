@@ -37,6 +37,7 @@ export class RtcService {
     this.socket.addMeetingPeerObservers = {};
     this.socket.userStateChangeObs = {};
     this.socket.leaveMeetingObs = {};
+    this.socket.meetingMessageObs = {};
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
@@ -397,13 +398,31 @@ export class RtcService {
     this.socket.emit("sendMeetingMessage", meetingData);
   }
 
-  newMeetingMessageListner() {
-    return Observable.create((observer) => {
-      this.socket.on("newMeetingMessage", (data) => {
-        observer.next(data);
-      });
+  // newMeetingMessageListner() {
+  //   return Observable.create((observer) => {
+  //     this.socket.on("newMeetingMessage", (data) => {
+  //       observer.next(data);
+  //     });
+  //   });
+  // }
+
+  newMeetingMessageListner(userUUID) {
+    if (this.socket.meetingMessageObs[userUUID])
+      return this.socket.meetingMessageObs[userUUID];
+
+    let sub = new Subject();
+    this.socket.meetingMessageObs[userUUID] = sub;
+    console.log("[RTC_SERVICE] newMeetingMessage listener added ", userUUID)
+    this.socket.on("newMeetingMessage", (data) => {
+      if (data.from === userUUID && this.socket.meetingMessageObs[data.from]) {
+        console.log("[RTC_SERVICE] got newMeetingMessage", data.from)
+        this.socket.meetingMessageObs[data.from].next(data);
+      }
     });
+
+    return sub
   }
+
 
   newGlobalMessageListner() {
     return Observable.create((observer) => {

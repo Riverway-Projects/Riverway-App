@@ -30,6 +30,7 @@ export class Participant {
   signalingState = false
   isSuperior = null
   iceGatheringState = false
+  newMessageObs = new Subject();
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -38,7 +39,7 @@ export class Participant {
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
 
-    this.participant = userDetails;
+  this.participant = userDetails;
     this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
@@ -58,6 +59,10 @@ export class Participant {
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
       if(this.peermanager.handleLeave)
         this.peermanager.handleLeave(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
+      this.newMessageObs.next(data);
     }))
   }
 
@@ -103,6 +108,9 @@ export class Participant {
     return this.participant;
   }
 
+  newMessageListen() {
+    return this.newMessageObs
+  }
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {

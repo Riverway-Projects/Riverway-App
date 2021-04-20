@@ -59,6 +59,29 @@
   padding: 0 5px;
 }
 
-input {
+input, select, option {
   background: white;
+}
+
+.message-container {
+  width: 250px;
+}
+
+.message-list {
+  height: 130px;
+  overflow: auto;
+}
+
+.message-list p {
+  margin: 2px 2px;
+  background: #f2f2f2;
+}
+
+.input-send {
+  display: flex;
+}
+
+.input-send button {
+  background: white;
+
 }
