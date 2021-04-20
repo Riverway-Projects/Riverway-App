@@ -566,6 +566,7 @@ export class Meeting {
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
+      this.subscribers.map(sub => sub && sub.unsubscribe());
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
@@ -593,12 +594,13 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
-      console.log("Added meeting peer listener.....", cb, meetingData);
+      console.log(`[WEBRTC] Add Peer`);
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)
+        console.log(`[WEBRTC] Already Add Peer`);
         this.logger.info("Facade", `Already Received Peer request for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
-        this.receivedPeerRq[meetingData.joinee] = false;
+        // this.receivedPeerRq[meetingData.joinee] = false;
         cb();
         return;
       }
