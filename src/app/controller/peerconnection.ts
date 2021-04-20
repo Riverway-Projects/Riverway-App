@@ -93,7 +93,9 @@ export class PeerConnection {
       }
       if (remote_description.type == "offer") {
         this.answer = await this.connection.createAnswer();
-        await this.connection.setLocalDescription(this.answer);
+        if (this.connection.signalingState != "stable") {
+          await this.connection.setLocalDescription(this.answer);
+        }
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
         console.log(`[WEBRTC] Created and Sending answer to ${this.userUUID}`);
         this.logger.info("Facade", `Created and Sending answer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting.meetingUUID);
@@ -101,7 +103,7 @@ export class PeerConnection {
 
     } catch (e) {
       console.log(`[WEBRTC] SDP error`, e);
-      console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
+      // console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
     }
   }
 
@@ -121,8 +123,9 @@ export class PeerConnection {
   createConnection(makeSuperior) {
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior
-      console.log("++++ start createConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+      console.log(`[WEBRTC] Create Connection`);
       this.connection = new RTCPeerConnection(this.appContext.servers);
+      this.connection.connectionID = Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting.meetingUUID);
       this.createObservers();
       resolve('done')
@@ -137,7 +140,7 @@ export class PeerConnection {
 
     this.connection.onnegotiationneeded = (event) => {
       // if (this.isICERestart) {
-      console.log(`[WEBRTC] Negotiation - ${this.userUUID} - ${this.connection.iceGatheringState}`, event);
+      console.log(`[WEBRTC] Negotiation - ${this.userUUID} - ${this.connection.iceGatheringState}`, this.connection);
       this.createOffer();
       //   this.isICERestart = false;
       // }
@@ -364,12 +367,6 @@ export class PeerConnection {
     }
   }
 
-  createNewConnection() {
-    this.connection = new RTCPeerConnection(this.appContext.servers);
-    this.logger.info("Facade", `Creating new connection of ${this.userUUID}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
-    this.createObservers()
-  }
-
   getAudioSender() {
     let sender = this.connection.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
     if (sender) {
@@ -396,6 +393,7 @@ export class PeerConnection {
         // this.connection.onicecandidate = null;
         this.connection.close();
         // this.connection = null
+        console.log(`[WEBRTC] RESET `, this.connection);
 
         this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, {}, this.appContext.currentMeeting.meetingUUID);
 

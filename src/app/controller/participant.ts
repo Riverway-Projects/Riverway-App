@@ -39,20 +39,24 @@ export class Participant {
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
 
-  this.participant = userDetails;
+    this.participant = userDetails;
     this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
     console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
+
+    console.log(`[WEBRTC] Participant Constructor`);
+
     if (this.participant.state == undefined) this.participant.state = {};
 
     this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+    console.log(`[WEBRTC] ICE Handler`);
       this.peermanager.handleICE(this.userUUID, data);
     }))
 
     this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
-      console.log("+++ got sdp")
+      console.log(`[WEBRTC] SDP Handler`);
       this.peermanager.handleSDP(this.userUUID, data);
     }))
 
@@ -137,6 +141,7 @@ export class Participant {
 
   reset() {
     this.peermanager.reset(this.userUUID);
+    this.subscribers.map(sub => sub && sub.unsubscribe())
   }
 
   toggleAV(type) {
