@@ -209,13 +209,13 @@ export class ChatComponent implements OnInit {
       this.chatSettings['meetingUUID'] = this.meetingUUID;
       // }
 
-      this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
+      /*this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
         this.logger.info("UI", `Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
           this.meetingHandler.meetingDetails.meetingUUID);
 
         this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
-      })
+      })*/
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside updateChatSettings( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);

@@ -46,6 +46,11 @@
     }
   }
 
+  form {
+    width: inherit;
+    padding: 0 50px;
+  }
+
   .btn-disabled {
     cursor: not-allowed;
     background-color: #71b4d8;

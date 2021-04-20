@@ -41,7 +41,7 @@
     cursor: pointer;
     margin-top: 3px;
     margin-right: 10px;
-    font-size: x-large;
+    font-size: large;
 }
 
 .chat-body {
@@ -188,7 +188,7 @@ select {
 }
 
 select + i.fa {
-    color: initial;
+    color: black;
     font-size: large;
     margin-top: 10px;
     pointer-events: none;
@@ -327,7 +327,7 @@ select + i.fa {
 }
 
 .input-group-prepend {
-    color: initial;
+    color: black;
     padding: 5px 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
