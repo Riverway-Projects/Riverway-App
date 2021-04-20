@@ -28,7 +28,9 @@ export class Participant {
   iceConnectionState = false
   connectionState = false
   signalingState = false
+  isSuperior = null
   iceGatheringState = false
+  newMessageObs = new Subject();
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -43,20 +45,28 @@ export class Participant {
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
     console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
+
+    console.log(`[WEBRTC] Participant Constructor`);
+
     if (this.participant.state == undefined) this.participant.state = {};
 
     this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+    console.log(`[WEBRTC] ICE Handler`);
       this.peermanager.handleICE(this.userUUID, data);
     }))
 
     this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
-      console.log("+++ got sdp")
+      console.log(`[WEBRTC] SDP Handler`);
       this.peermanager.handleSDP(this.userUUID, data);
     }))
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
       if(this.peermanager.handleLeave)
         this.peermanager.handleLeave(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
+      this.newMessageObs.next(data);
     }))
   }
 
@@ -102,6 +112,9 @@ export class Participant {
     return this.participant;
   }
 
+  newMessageListen() {
+    return this.newMessageObs
+  }
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
@@ -128,6 +141,7 @@ export class Participant {
 
   reset() {
     this.peermanager.reset(this.userUUID);
+    this.subscribers.map(sub => sub && sub.unsubscribe())
   }
 
   toggleAV(type) {

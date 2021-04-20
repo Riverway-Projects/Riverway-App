@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewContainerRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewContainerRef, ViewChild, ElementRef } from '@angular/core';
 import { Meeting } from '../../controller/meeting';
 import { Injector, } from '@angular/core';
 import { ApiService } from '../../service/api.service';
@@ -19,6 +19,8 @@ import _ from 'lodash'
 export class MeetingtestComponent implements OnInit {
 
   @ViewChild("user1") user1VideoEl;
+  @ViewChild('userChatSelected') userChatSelected: ElementRef;
+  @ViewChild('messageInp') messageInp: ElementRef;
 
   videos: any;
   localVideoUI: any;
@@ -41,6 +43,8 @@ export class MeetingtestComponent implements OnInit {
   isAudioActive = false
   started = false;
   username = 'newuser'
+  messageList = []
+  subscribers = [];
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -109,6 +113,12 @@ export class MeetingtestComponent implements OnInit {
         console.log("++ got new user", userData)
       });
 
+      this.meetingObj.newGlobalMessageListner().subscribe((data) => {
+        if (this.userChatSelected.nativeElement.value == 'global' && data.everyone) {
+          this.messageList.push(data);
+        }
+      })
+
       this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
         console.log("++++ add meeting peer", participant)
 
@@ -150,6 +160,13 @@ export class MeetingtestComponent implements OnInit {
           this.updateAVState(participant.participant)
           this.showVideo(participant, null)
         }));
+
+        participant.subscribers.push(participant.newMessageListen().subscribe((data: any) => {
+          if (this.userChatSelected.nativeElement.value == data.from) {
+            this.messageList.push(data);
+          }
+          console.log("+++ GOT NEW MESSGE", data, participant)
+        }));
       })
 
       this.meetingObj.leaveMeetingObs.subscribe(e => {
@@ -189,23 +206,30 @@ export class MeetingtestComponent implements OnInit {
       this.meetingObj = await test.joinMeetingSetup(otum);
       this.started = true;
 
-      this.meetingObj.verifyMeetinTokenObs.subscribe(data => {
+      this.subscribers.push(this.meetingObj.verifyMeetinTokenObs.subscribe(data => {
         if (data.status) {
           this.meetingObj.makeJoinRequest(data => {
             console.log("+++ MAKE JOIN", data)
           });
         }
-      });
+      }))
 
       this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
         console.log("++ got new user", userData)
       });
 
-      this.meetingObj.leaveMeetingObs.subscribe(e => {
+      this.subscribers.push(this.meetingObj.leaveMeetingObs.subscribe(e => {
         window.location.reload();
-      })
+      }))
 
       this.meetingObj.approvalStatusListener().subscribe(data => {
+        console.log("[WEBRTC] Approval Status")
+        this.meetingObj.newGlobalMessageListner().subscribe((data) => {
+          if (this.userChatSelected.nativeElement.value == 'global' && data.everyone) {
+            this.messageList.push(data);
+          }
+        })
+
         this.meetingObj.addMeetingPeerListener().subscribe((participant: Participant) => {
           this.appContext.addLogsToUI(`Got meeting peer (meetingtest.comp): ${participant.userUUID}`, true)
 
@@ -246,6 +270,13 @@ export class MeetingtestComponent implements OnInit {
             this.appContext.addLogsToUI(`User Connected(meetingtest.comp): ${participant.userUUID}`, true)
             this.updateAVState(participant.participant)
             this.showVideo(participant, null)
+          }));
+
+          participant.subscribers.push(participant.newMessageListen().subscribe((data: any) => {
+            if (this.userChatSelected.nativeElement.value == data.from) {
+              this.messageList.push(data);
+            }
+            console.log("+++ GOT NEW MESSGE", data, participant)
           }));
         });
       })
@@ -356,6 +387,13 @@ export class MeetingtestComponent implements OnInit {
     }
   }
 
+  verifyToken() {
+    this.apiService.getMeetingToken(this.meetingObj.meeting.meetingUUID).subscribe(async (tdata: any) => {
+      console.log("sending verify token")
+      this.meetingObj.verifyMeetingToken(tdata['meetingToken'], null, true);
+    });
+  }
+
   updateAVState(data) {
     if (data.state) {
       if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #audio-state`))
@@ -363,5 +401,34 @@ export class MeetingtestComponent implements OnInit {
       if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`))
         document.querySelector(`#user-${data.userUUID.replace(":", "")} #video-state`).innerHTML = data.state.videoActive.toString() == 'true' ? 'Video is active' : 'Video is inctive'
     }
+  }
+
+  getChatHistory(userUUID) {
+    if (userUUID == 'global') {
+      this.meetingObj.getChatHistory(this.meetingObj.meeting.meetingUUID, true).subscribe(data => {
+        console.log("+++ CHAT HISTORY", data);
+        this.messageList = data.chatHistory.map(e => JSON.parse(e))
+      })
+    } else {
+      this.meetingObj.getChatHistory(userUUID).subscribe(data => {
+        console.log("+++ CHAT HISTORY", data);
+        this.messageList = data.chatHistory.map(e => JSON.parse(e))
+      })
+    }
+  }
+
+  sendMessage(message, userUUID) {
+    if (userUUID == 'nil') {
+      alert('select user');
+      return;
+    }
+
+    if (message.trim().length == 0)
+      return;
+
+    this.meetingObj.sendMessage(message, userUUID);
+    this.messageList.push({ message: message, userUUID, everyone: false })
+    this.messageInp.nativeElement.value = ''
+    this.messageInp.nativeElement.focus()
   }
 }

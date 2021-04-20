@@ -9,7 +9,6 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 
 import { RtcService } from "./rtc.service";
 import { LoggerService } from "./../service/logger/logger.service";
-
 @Injectable({
   providedIn: "root",
 })
@@ -21,14 +20,11 @@ export class ContextService {
   servers = {
     iceServers: [
       {
-         urls: "turn:18.220.153.122:3478",
-        // urls: [
-        //   "stun:stun.l.google.com:19302",
-        //   "stun:stun1.l.google.com:19302",
-        //   "stun:stun2.l.google.com:19302",
-        //   "stun:stun3.l.google.com:19302",
-        //   "stun:stun4.l.google.com:19302",
-        // ],
+        urls: [
+          "turn:116.202.110.14:3478",
+          "turn:116.202.110.7:3478",
+          "turn:95.216.194.145:3478",
+        ],
         username: "riverway",
         credential: "Apollo13",
       },
@@ -73,6 +69,7 @@ export class ContextService {
   currentActivePath;
   currentActivePathIndex;
   filteredEvents = [];
+  joiningLogs = {};
 
   sidebarActive = true;
 
@@ -290,6 +287,16 @@ export class ContextService {
       nzDuration: duration,
       key: key
     });
+  }
+
+  showJoiningLog(userName) {
+    let messagID = this.message.loading(`${userName} is joining`, { nzDuration: 0 }).messageId;
+    this.joiningLogs[userName] = messagID;
+  }
+
+  removeJoiningLog(userName) {
+    if(this.joiningLogs[userName])
+      this.message.remove(this.joiningLogs[userName]);
   }
 
   sendRollbar(message, data) {
