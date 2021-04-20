@@ -1,7 +1,7 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
-// import { ChatComponent } from '../chat/chat.component';
+import { ChatComponent } from '../chat/chat.component';
 // import { WhiteboardComponent } from '../whiteboard/whiteboard.component';
 
 import { ContextService } from "../service/context.service";
@@ -29,17 +29,16 @@ import * as moment from 'moment';
 
 export class MeetingDialogComponent implements OnInit {
 
-  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog;
+  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog: any;
   @ViewChild("divVideoContainer", { static: true }) gallery: ElementRef;
-  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper;
+  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper: any;
 
-  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
-  // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
-  // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
+  @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
+  @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer: any;
+  // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer: any;
 
   @ViewChild('modalRoot') screenShareRef: any;
   // @ViewChild('screenShareEl') screenShareElement: ElementRef;
-  @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
 
   moment = moment;
   Number = Number;
@@ -82,6 +81,10 @@ export class MeetingDialogComponent implements OnInit {
   showconfirm: Boolean = true;
   display: Boolean = false;
   myTime = {};
+  chatMembers = [];
+  currentUser: any = {
+    translate: ""
+  };
 
   private videoCount: number = 9;
   private videoAlignCount: number = 9;
@@ -102,7 +105,6 @@ export class MeetingDialogComponent implements OnInit {
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
-
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
   }
 
@@ -123,8 +125,9 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
-
+    this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+    this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+    this.chatComponentReference.initializeChatHandler(this);
     try {
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
@@ -170,7 +173,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  addParticipant(participantFacade) {
+  addParticipant(participantFacade: any) {
     if (this.participantCards[participantFacade.getUUID()]) {
       this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
 
@@ -189,6 +192,11 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.chatMembers.push(participantFacade);
+
+    if (isSelf) {
+      this.setChatDefaults(participantFacade, participantRef);
+    }
 
     if (!participantFacade.isSelf())
       participantRef.createObservers();
@@ -286,6 +294,23 @@ export class MeetingDialogComponent implements OnInit {
     if (this.selfUserData) {
       this.addParticipant(this.selfUserData);
     }
+  }
+
+
+  setChatDefaults(participantFacade: any, participantRef: any) {
+    // if (participantProperties.hasOwnProperty('autoPopup')) {
+    //   this.currentUser.autoPopup = (participantProperties.autoPopup === 'true');
+    // }
+    // if (participantProperties.hasOwnProperty('translate')) {
+    //   this.currentUser.translate = (participantProperties.translate === 'true')
+    // }
+    // if (!participantProperties.hasOwnProperty('autoPopupDelay')) {
+    //   this.currentUser.autoPopupDelay = "5";
+    // }
+
+    this.currentUser.translate = 'true';
+    this.currentUser.autoPopupDelay = '5';
+    participantRef.participant = this.currentUser;
   }
 
 
@@ -445,6 +470,27 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
     }
+  }
+
+
+  toggleChatWindow() {
+    if (!this.chatComponentReference.showChatWindow) {
+      this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
+      // setTimeout(() => {
+      //   console.log(this.chatComponentReference);
+      //   $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+      //   if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
+      //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+      //   }
+      // }, 300)
+    }
+    this.chatComponentReference.chatUser = "everyone";
+    this.chatComponentReference.chatUserselected = "everyone";
+    this.chatComponentReference.selectedChatUser = "Select User";
+    this.chatComponentReference.loadChatHistory();
+
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} toggled Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
 

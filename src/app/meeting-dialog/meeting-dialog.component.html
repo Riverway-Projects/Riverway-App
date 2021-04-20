@@ -22,12 +22,12 @@
 
   <div class="sharing-container">
 
-    <!-- <div class="chat-icon">
+    <div class="chat-icon">
       <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)">{{totalChatCount}}</span>
       <i class="chat-window-icon fa fa-comments-o" (click)="toggleChatWindow()">
         <span class="chat-window-icon">Chat</span>
       </i>
-    </div> -->
+    </div>
 
     <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
       id="divVideoContainer"></div>
@@ -63,12 +63,12 @@
               </div>
               <div class="actions">
                 <div class="save">
-                  <button nz-button nzType="primary" (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')"
-                    nzSize="large">Accept</button>
+                  <button nz-button nzType="primary"
+                    (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" nzSize="large">Accept</button>
                 </div>
                 <div class="cancel ml-2">
-                  <button nz-button nzType="primary" nzDanger (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')"
-                    nzSize="large">Reject</button>
+                  <button nz-button nzType="primary" nzDanger
+                    (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" nzSize="large">Reject</button>
                 </div>
               </div>
             </div>
