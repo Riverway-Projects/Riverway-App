@@ -2,8 +2,6 @@
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
-  <button style="background: white;" (click)="toggleLogs()">Show logs</button>
-  <br>
   <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
 
   <br>
@@ -62,11 +60,22 @@
       user1 {{selfUserUUID}}
     </div>
   </div>
-
-
   <span style="background: white; color: black;">{{otum}}</span>
-</div>
-
-<div id="logs" *ngIf="showLogs">
-  <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
+  <div class="message-container" *ngIf="meetingObj && meetingObj.meeting">
+    <hr>
+    <h5>Chats</h5>
+    <select name="Users List Chat" (change)="getChatHistory(userChatSelected.value)" #userChatSelected name="userid" id="userid">
+      <option value="nil" disabled selected>Select user</option>
+      <option *ngFor="let item of meetingObj.meeting.participants | keyvalue" value="{{item.key}}">{{ item.key == meetingObj.selfUser.userUUID ? item.key + ' (Self)': item.key }}</option>
+      <hr>
+      <option value="global">Everyone</option>
+    </select>
+    <div class="message-list">
+      <p *ngFor="let item of messageList">{{item.message}}</p>
+    </div>
+    <div class="input-send">
+      <input #messageInp type="text" (keyup.enter)="sendMessage(messageInp.value, userChatSelected.value)" placeholder="Enter message">
+      <button (click)="sendMessage(messageInp.value, userChatSelected.value)">Send</button>
+    </div>
+  </div>
 </div>

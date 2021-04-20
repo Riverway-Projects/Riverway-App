@@ -104,10 +104,10 @@ export class ChatComponent implements OnInit {
     this.meetingHandler = meetingHandler;
     this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
 
-    this.rtc.newMeetingMessageListner().subscribe((messageData) => {
-      //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
-      this.newMeetingMessage(messageData);
-    })
+    // this.rtc.newMeetingMessageListner().subscribe((messageData) => {
+    //   //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
+    //   this.newMeetingMessage(messageData);
+    // })
   }
 
   fullScreenMode() {
