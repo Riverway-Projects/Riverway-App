@@ -566,7 +566,6 @@ export class Meeting {
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
-      this.subscribers.map(sub => sub && sub.unsubscribe());
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
