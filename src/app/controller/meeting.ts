@@ -604,8 +604,8 @@ export class Meeting {
         return;
       }
 
-      this.appContext.removeJoiningLog(meetingData.joinee);
-      this.appContext.showJoiningLog(meetingData.joinee);
+      // this.appContext.removeJoiningLog(meetingData.joinee);
+      // this.appContext.showJoiningLog(meetingData.joinee);
       if (meetingData.retrying && !meetingData.makeSuperior) {
         this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
         return
