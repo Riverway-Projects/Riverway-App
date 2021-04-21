@@ -426,7 +426,7 @@ export class MeetingtestComponent implements OnInit {
     if (message.trim().length == 0)
       return;
 
-    this.meetingObj.sendMessage(message, userUUID);
+    this.meetingObj.sendMessage({message, ID: userUUID});
     this.messageList.push({ message: message, userUUID, everyone: false })
     this.messageInp.nativeElement.value = ''
     this.messageInp.nativeElement.focus()
