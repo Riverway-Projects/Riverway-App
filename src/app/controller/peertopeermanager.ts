@@ -25,8 +25,8 @@ export class PeertoPeerManager extends Peermanager {
         await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
       } else {
         await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior)
-      }
-
+      } 
+ 
       res('done')
     })
   }

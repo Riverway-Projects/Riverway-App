@@ -1,7 +1,7 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef } from "@angular/core";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
-// import { ChatComponent } from '../chat/chat.component';
+import { ChatComponent } from '../chat/chat.component';
 // import { WhiteboardComponent } from '../whiteboard/whiteboard.component';
 
 import { ContextService } from "../service/context.service";
@@ -29,17 +29,16 @@ import * as moment from 'moment';
 
 export class MeetingDialogComponent implements OnInit {
 
-  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog;
+  @ViewChild("meetingDialog", { read: ViewContainerRef }) meetingDialog: any;
   @ViewChild("divVideoContainer", { static: true }) gallery: ElementRef;
-  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper;
+  @ViewChild("videoWrapper", { read: ViewContainerRef }) videoWrapper: any;
 
-  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer;
-  // @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer;
-  // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer;
+  @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
+  @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer: any;
+  // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer: any;
 
   @ViewChild('modalRoot') screenShareRef: any;
   // @ViewChild('screenShareEl') screenShareElement: ElementRef;
-  @ViewChild("participantsContainer", { read: ViewContainerRef }) participantsContainer;
 
   moment = moment;
   Number = Number;
@@ -82,6 +81,11 @@ export class MeetingDialogComponent implements OnInit {
   showconfirm: Boolean = true;
   display: Boolean = false;
   myTime = {};
+  chatMembers = [];
+  subscribers = [];
+  currentUser: any = {
+    translate: ""
+  };
 
   private videoCount: number = 9;
   private videoAlignCount: number = 9;
@@ -102,7 +106,6 @@ export class MeetingDialogComponent implements OnInit {
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
-
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
   }
 
@@ -123,35 +126,29 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    // this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
-
     try {
+      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+      this.chatComponentReference.initializeChatHandler(this);
+
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
       } else {
         this.joinMeeting();
       }
+
+      // setTimeout(() => {
+      //   let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
+      //   this.screenWidth = dialog.clientWidth;
+      //   this.screenHeight = dialog.clientHeight;
+      //   let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
+
+      //   document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
+      // }, 1000);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error);
     }
-
-    this.meetingFacade.approvalStatusListener().subscribe(data => {
-      if (data.cstatus === 'approved') {
-        this.showconfirm = false;
-        this.display = true;
-
-        clearTimeout(this.approvalTimeout);
-        setTimeout(() => {
-          let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
-          this.screenWidth = dialog.clientWidth;
-          this.screenHeight = dialog.clientHeight;
-          let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
-
-          document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
-        }, 1000);
-      }
-    })
   }
 
 
@@ -160,7 +157,7 @@ export class MeetingDialogComponent implements OnInit {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
 
-      let isInitiated: any = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
+      let isInitiated: any = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
         this.meetingOperation('started');
       }
@@ -170,7 +167,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  addParticipant(participantFacade) {
+  addParticipant(participantFacade: any) {
     if (this.participantCards[participantFacade.getUUID()]) {
       this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
 
@@ -189,6 +186,11 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
+    this.chatMembers.push(participantFacade);
+
+    if (isSelf) {
+      this.setChatDefaults(participantFacade, participantRef);
+    }
 
     if (!participantFacade.isSelf())
       participantRef.createObservers();
@@ -198,7 +200,7 @@ export class MeetingDialogComponent implements OnInit {
 
   async joinMeeting() {
     try {
-      let isJoinedMeeting = await this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
+      let isJoinedMeeting = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       this.hostFacade = this.meetingFacade.getHost();
 
       if (isJoinedMeeting) {
@@ -211,81 +213,131 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async meetingOperation(type: string) {
-    this.appContext['currentMeeting'] = this.meetingDetails;
+    try {
+      this.appContext['currentMeeting'] = this.meetingDetails;
+      let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-    this.meetingFacade.makeJoinRequest(data => {
-      console.log("+++ MAKE JOIN", data)
-    }, this.meetingDetails['meetingUUID']);
-
-    this.approvalTimeout = setTimeout(() => {
-      this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
-    }, 1000);
-
-    this.selfUserData = await this.meetingFacade.getSelfUser();
-    let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-    this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} ${type} the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
-
-    this.meetingFacade.approveRequestListener().subscribe(data => {
-      console.log("...........user ..", data)
-    })
-
-    this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
-      if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
-        this.addParticipant(participantFacade);
-
-        participantFacade.subscribers.push(participantFacade.onTrack().subscribe((rstream: any) => {
-          this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
-        }));
-
-        participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
-          console.log("+++ USER CONNECTED", data, participantFacade)
-          if (this.myTime[participantFacade.userUUID]) {
-            clearTimeout(this.myTime[participantFacade.userUUID]);
+      if (type == 'joined' && !isHost) {
+        // this.subscribers.push(
+        this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
+          if (data['status']) {
+            this.meetingFacade.makeJoinRequest(data => {
+              console.log("+++ MAKE JOIN", data)
+            }, this.meetingDetails['meetingUUID']);
           }
-        }));
+        })
+        // )
 
-        participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
-          // data.type: disconnect, leave, p2pClosed
-          // disconnect: socket.io generated when connection is broken/refreshed/network issue
-          // leave: when uuser leaves explicitly
-          // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
-
-          if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
-            this.error.showErrorMessage(`${participantFacade.participant.userName} disconnected !`)
-
-            // if (data.type != 'disconnect')
-            participantFacade.reset();
-
-            this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
-              { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
-
-            this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
-
-            // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
-            // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
-
-            this.myTime[participantFacade.userUUID] = setTimeout(() => {
-              document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
-              delete this.participantCards[participantFacade.userUUID];
-              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-            }, 10000);
-
-            participantFacade.subscribers.map(sub => sub.unsubscribe())
+        this.meetingFacade.approvalStatusListener().subscribe(data => {
+          if (data.cstatus === 'approved') {
+            this.showconfirm = false;
+            this.display = true;
+            clearTimeout(this.approvalTimeout);
+            this.participantOperation();
           }
-        }));
+        })
+      } else {
+        this.showconfirm = false;
+        this.display = true;
+        clearTimeout(this.approvalTimeout);
+        this.participantOperation();
       }
-    });
 
-    this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+      this.approvalTimeout = setTimeout(() => {
+        this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+          { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+      }, 1000);
 
-    this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
-      this.otum = data['otum'];
-    });
+      this.selfUserData = await this.meetingFacade.getSelfUser();
+      this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} ${type} the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
-    if (this.selfUserData) {
-      this.addParticipant(this.selfUserData);
+      this.meetingFacade.approveRequestListener().subscribe(data => {
+        console.log("...........user ..", data)
+      })
+
+      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
+        this.otum = data['otum'];
+      });
+
+      if (this.selfUserData) {
+        this.addParticipant(this.selfUserData);
+      }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error);
     }
+  }
+
+
+  participantOperation() {
+    try {
+      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+        if (this.meetingFacade.meetingData.meetingUUID == participantFacade.meetingUUID) {
+          this.addParticipant(participantFacade);
+
+          // participantFacade.subscribers.push(participantFacade.onTrack().subscribe((rstream: any) => {
+          //   this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
+          // }));
+
+          participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
+            console.log("+++ USER CONNECTED", data, participantFacade)
+            if (this.myTime[participantFacade.userUUID]) {
+              clearTimeout(this.myTime[participantFacade.userUUID]);
+            }
+          }));
+
+          participantFacade.subscribers.push(participantFacade.onDisConnect().subscribe((data: any) => {
+            // data.type: disconnect, leave, p2pClosed
+            // disconnect: socket.io generated when connection is broken/refreshed/network issue
+            // leave: when uuser leaves explicitly
+            // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+
+            if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
+              this.error.showErrorMessage(`${participantFacade.participant.userName} disconnected !`)
+
+              // if (data.type != 'disconnect')
+              participantFacade.reset();
+
+              this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+
+              this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
+
+              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
+              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
+
+              this.myTime[participantFacade.userUUID] = setTimeout(() => {
+                document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+                delete this.participantCards[participantFacade.userUUID];
+                delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+              }, 10000);
+
+              participantFacade.subscribers.map(sub => sub.unsubscribe())
+            }
+          }));
+        }
+      });
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside participantOperation() in meeting-dialog.component", error);
+    }
+  }
+
+
+  setChatDefaults(participantFacade: any, participantRef: any) {
+    // if (participantProperties.hasOwnProperty('autoPopup')) {
+    //   this.currentUser.autoPopup = (participantProperties.autoPopup === 'true');
+    // }
+    // if (participantProperties.hasOwnProperty('translate')) {
+    //   this.currentUser.translate = (participantProperties.translate === 'true')
+    // }
+    // if (!participantProperties.hasOwnProperty('autoPopupDelay')) {
+    //   this.currentUser.autoPopupDelay = "5";
+    // }
+
+    this.currentUser.translate = 'true';
+    this.currentUser.autoPopupDelay = '5';
+    participantRef.participant = this.currentUser;
   }
 
 
@@ -445,6 +497,27 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
     }
+  }
+
+
+  toggleChatWindow() {
+    if (!this.chatComponentReference.showChatWindow) {
+      this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
+      // setTimeout(() => {
+      //   console.log(this.chatComponentReference);
+      //   $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+      //   if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
+      //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+      //   }
+      // }, 300)
+    }
+    this.chatComponentReference.chatUser = "everyone";
+    this.chatComponentReference.chatUserselected = "everyone";
+    this.chatComponentReference.selectedChatUser = "Select User";
+    this.chatComponentReference.loadChatHistory();
+
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} toggled Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
+      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
 

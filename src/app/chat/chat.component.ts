@@ -104,10 +104,10 @@ export class ChatComponent implements OnInit {
     this.meetingHandler = meetingHandler;
     this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
 
-    this.rtc.newMeetingMessageListner().subscribe((messageData) => {
+    /*this.meetingHandler.meetingFacade.newMeetingMessageListner().subscribe((messageData) => {
       //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
       this.newMeetingMessage(messageData);
-    })
+    })*/
   }
 
   fullScreenMode() {
@@ -182,39 +182,44 @@ export class ChatComponent implements OnInit {
 
 
   updateChatSettings(settings: string) {
-    if (settings == 'autoPopup') {
-      this.chatSettings['autoPopup'] = this.meetingHandler.currentUser.autoPopup;
-    }
-    if (settings == 'autoPopupDelay') {
-      this.chatSettings['autoPopupDelay'] = this.meetingHandler.currentUser.autoPopupDelay;
-    }
-    if (settings == 'translate') {
-      this.chatSettings['translate'] = this.meetingHandler.currentUser.translate;
-    }
-    if (settings == 'translateLanguage') {
-      this.chatSettings['translateLanguage'] = this.meetingHandler.currentUser.translateLanguage;
-
-      if (!this.meetingHandler.currentUser.translate) {
-        this.chatSettings['translate'] = true;
-        this.meetingHandler.currentUser.translate = true;
+    try {
+      if (settings == 'autoPopup') {
+        this.chatSettings['autoPopup'] = this.meetingHandler.currentUser.autoPopup;
       }
+      if (settings == 'autoPopupDelay') {
+        this.chatSettings['autoPopupDelay'] = this.meetingHandler.currentUser.autoPopupDelay;
+      }
+      if (settings == 'translate') {
+        this.chatSettings['translate'] = this.meetingHandler.currentUser.translate;
+      }
+      if (settings == 'translateLanguage') {
+        this.chatSettings['translateLanguage'] = this.meetingHandler.currentUser.translateLanguage;
+
+        if (!this.meetingHandler.currentUser.translate) {
+          this.chatSettings['translate'] = true;
+          this.meetingHandler.currentUser.translate = true;
+        }
+      }
+      this.chatSettings['userUUID'] = this.meetingHandler.currentUser.userUUID;
+      this.chatSettings['userName'] = this.meetingHandler.currentUser.userName;
+
+      // if (this.eventUUID) {
+      //   this.chatSettings['eventUUID'] = this.eventUUID;
+      // } else {
+      this.chatSettings['meetingUUID'] = this.meetingUUID;
+      // }
+
+      /*this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
+        this.logger.info("UI", `Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+          { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
+          this.meetingHandler.meetingDetails.meetingUUID);
+
+        this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
+      })*/
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside updateChatSettings( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
     }
-    this.chatSettings['userUUID'] = this.meetingHandler.currentUser.userUUID;
-    this.chatSettings['userName'] = this.meetingHandler.currentUser.userName;
-
-    // if (this.eventUUID) {
-    //   this.chatSettings['eventUUID'] = this.eventUUID;
-    // } else {
-    this.chatSettings['meetingUUID'] = this.meetingUUID;
-    // }
-
-    this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
-      this.logger.info("UI", `Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings }, 
-        this.meetingHandler.meetingDetails.meetingUUID);
-
-      this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
-    })
   }
 
   changeUser() {
@@ -270,37 +275,42 @@ export class ChatComponent implements OnInit {
 
 
   deleteMsg(chat: any) {
-    chat['meetingUUID'] = this.meetingUUID;
-    chat['to'] = this.chatUser != 'everyone' ? this.chatUser : this.meetingUUID;
+    try {
+      chat['meetingUUID'] = this.meetingUUID;
+      chat['to'] = this.chatUser != 'everyone' ? this.chatUser : this.meetingUUID;
 
-    this.api.deleteChatMessage(chat).subscribe((response) => {
-      if (response['status'] == "success") {
+      this.api.deleteChatMessage(chat).subscribe((response) => {
+        if (response['status'] == "success") {
 
-        this.chatMessages = _.filter(this.chatMessages, (messageData: any) => {
-          return chat.messageID != messageData.messageID;
-        });
-
-        // this.deleteChatFromGlobalChatDatastrucures(chat);
-
-        if (this.chatUser == 'everyone') {
-          this.chatCache.set("everyoneChatCache", _.filter(this.chatCache.get("everyoneChatCache"), (messageData: any) => {
+          this.chatMessages = _.filter(this.chatMessages, (messageData: any) => {
             return chat.messageID != messageData.messageID;
-          }))
+          });
 
-        } else {
-          this.chatCache.set(this.chatUser, _.filter(this.chatCache.get(this.chatUser), (messageData: any) => {
-            return chat.messageID != messageData.messageID;
-          }))
+          // this.deleteChatFromGlobalChatDatastrucures(chat);
+
+          if (this.chatUser == 'everyone') {
+            this.chatCache.set("everyoneChatCache", _.filter(this.chatCache.get("everyoneChatCache"), (messageData: any) => {
+              return chat.messageID != messageData.messageID;
+            }))
+
+          } else {
+            this.chatCache.set(this.chatUser, _.filter(this.chatCache.get(this.chatUser), (messageData: any) => {
+              return chat.messageID != messageData.messageID;
+            }))
+          }
+
+          this.rtc.deleteChatMessage(chat);
         }
+        this.logger.info("UI", `Delete chat for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+          { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: chat },
+          this.meetingHandler.meetingDetails.meetingUUID);
 
-        this.rtc.deleteChatMessage(chat);
-      }
-      this.logger.info("UI", `Delete chat for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: chat }, 
-        this.meetingHandler.meetingDetails.meetingUUID);
-
-      this.appContext.sendLogs('info', 1000, 'Delete Message', { component: 'chat-component', method: 'deleteMsg', data: { chatData: chat, ApiResponse: response } });
-    });
+        this.appContext.sendLogs('info', 1000, 'Delete Message', { component: 'chat-component', method: 'deleteMsg', data: { chatData: chat, ApiResponse: response } });
+      });
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside deleteMsg( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+    }
   }
 
 
@@ -385,47 +395,52 @@ export class ChatComponent implements OnInit {
 
 
   sendMessage(chatMessage: string, autoPopup: string) {
-    let messageData = {
-      message: chatMessage,
-      timestamp: Date.now(),
-      chatType: this.chatUser == 'everyone' ? 'meeting' : 'individual',
-      meetingUUID: this.meetingUUID,
-      to: this.chatUser == 'everyone' ? this.meetingUUID : this.chatUser,
-      everyone: this.chatUser == 'everyone' ? true : false,
-      from: this.appContext.currentUser.userUUID,
-      fromName: this.appContext.currentUser.userName,
-      messageID: moment.utc(this.initialUtcTime).unix() + (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
-    };
+    try {
+      let messageData = {
+        message: chatMessage,
+        timestamp: Date.now(),
+        chatType: this.chatUser == 'everyone' ? 'meeting' : 'individual',
+        meetingUUID: this.meetingUUID,
+        to: this.chatUser == 'everyone' ? this.meetingUUID : this.chatUser,
+        everyone: this.chatUser == 'everyone' ? true : false,
+        from: this.appContext.currentUser.userUUID,
+        fromName: this.appContext.currentUser.userName,
+        messageID: moment.utc(this.initialUtcTime).unix() + (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
+      };
 
-    if (this.isquote) {
-      messageData['replyMsg'] = this.quoteMsg;
-      messageData['replyName'] = this.quoteUser;
-      messageData['replyTime'] = this.quoteTime;
-    }
+      if (this.isquote) {
+        messageData['replyMsg'] = this.quoteMsg;
+        messageData['replyName'] = this.quoteUser;
+        messageData['replyTime'] = this.quoteTime;
+      }
 
-    this.sendMeetingMessage(messageData);
+      this.sendMeetingMessage(messageData);
 
-    messageData["isMyMsg"] = true;
+      messageData["isMyMsg"] = true;
 
-    // this.addMsgToGlobalChatCacheDatastructures(messageData);
-    this.chatMessages.push(messageData);
+      // this.addMsgToGlobalChatCacheDatastructures(messageData);
+      this.chatMessages.push(messageData);
 
-    if (autoPopup) {
-      this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-      this.meetingHandler.autoPopupChatReference.showChatControls = false;
+      if (autoPopup) {
+        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
+        this.meetingHandler.autoPopupChatReference.showChatControls = false;
+        setTimeout(() => {
+          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
+        }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
+      }
+      this.chatMessage = "";
+
+      let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+      $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
+      // new Audio('assets/audio/dew_drops.mp3').play();
+
       setTimeout(() => {
-        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-      }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
+        $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
+      }, 0)
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside sendMessage( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
     }
-    this.chatMessage = "";
-
-    let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
-    $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
-    // new Audio('assets/audio/dew_drops.mp3').play();
-
-    setTimeout(() => {
-      $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
-    }, 0)
   }
 
   /*
@@ -465,7 +480,7 @@ export class ChatComponent implements OnInit {
       )) {
       this.appContext['globalChatComponent'].chatMessages.push(messageData);
 
-      let globalChatScrollSelector = $("#global-chat").find('.ui-scrollpanel-content');
+      let globalChatScrollSelector = $("#global-chat").find('.p-scrollpanel-content');
       $(globalChatScrollSelector).animate({ scrollTop: $(globalChatScrollSelector)[0].scrollHeight }, 'slow');
     }
   }
@@ -495,7 +510,7 @@ export class ChatComponent implements OnInit {
       // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
       this.logger.info("UI", `Recieved new chat message from user=>to User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings }, 
+        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
         this.meetingHandler.meetingDetails.meetingUUID);
 
       setTimeout(() => {
@@ -542,62 +557,67 @@ export class ChatComponent implements OnInit {
 
 
   translateMsg(messageData: any) {
-    this.http.post(`${environment.translatorApiURL}?api-version=3.0&to=${this.meetingHandler.currentUser.translateLanguage} `,
-      [{ 'text': messageData['message'] }], this.headerOptions)
-      .subscribe((response) => {
-        this.translationCharCount += messageData.message.length;
-        messageData['nativeMessage'] = messageData['message'];
-        messageData['message'] = response[0]['translations'][0]['text'];
+    try {
+      this.http.post(`${environment.translatorApiURL}?api-version=3.0&to=${this.meetingHandler.currentUser.translateLanguage} `,
+        [{ 'text': messageData['message'] }], this.headerOptions)
+        .subscribe((response) => {
+          this.translationCharCount += messageData.message.length;
+          messageData['nativeMessage'] = messageData['message'];
+          messageData['message'] = response[0]['translations'][0]['text'];
 
-        if (messageData.everyone) {// && this.chatCache.get("everyoneChatCache")
-          this.chatCache.get("everyoneChatCache").push(messageData);
+          if (messageData.everyone) {// && this.chatCache.get("everyoneChatCache")
+            this.chatCache.get("everyoneChatCache").push(messageData);
 
-          if (this.chatUser == "everyone") {// this.showChatWindow &&
-            this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get("everyoneChatCache")));
+            if (this.chatUser == "everyone") {// this.showChatWindow &&
+              this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get("everyoneChatCache")));
+            }
+          } else if (!messageData.everyone && this.chatCache.get(messageData.from)) {
+            this.chatCache.get(messageData.from).push(messageData);
+
+            if (this.chatUser == messageData.from) {// this.showChatWindow &&
+              this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
+            }
+          } else if (!messageData.everyone && !this.chatCache.get(messageData.from)) {
+            this.chatCache.set(messageData.from, []);
+            this.chatCache.get(messageData.from).push(messageData);
+
+            if (this.chatUser == messageData.from) {// this.showChatWindow &&
+              this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
+            }
           }
-        } else if (!messageData.everyone && this.chatCache.get(messageData.from)) {
-          this.chatCache.get(messageData.from).push(messageData);
 
-          if (this.chatUser == messageData.from) {// this.showChatWindow &&
-            this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
+          let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+          $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
+
+          let data = {
+            "meetingUUID": this.meetingUUID,
+            "data": messageData
           }
-        } else if (!messageData.everyone && !this.chatCache.get(messageData.from)) {
-          this.chatCache.set(messageData.from, []);
-          this.chatCache.get(messageData.from).push(messageData);
-
-          if (this.chatUser == messageData.from) {// this.showChatWindow &&
-            this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
-          }
-        }
-
-        let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
-        $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
-
-        let data = {
-          "meetingUUID": this.meetingUUID,
-          "data": messageData
-        }
-        this.api.updateTranslatedMsg(messageData).subscribe((response) => {
-          if (response['status'] == "success") {
-            // console.log(response)
-          }
-        });
+          this.api.updateTranslatedMsg(messageData).subscribe((response) => {
+            if (response['status'] == "success") {
+              // console.log(response)
+            }
+          });
 
 
-        /* =========  Auto-popup-chat ========== */
-        /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-          messageData['isMyMsg'] = false;
-          // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-
-          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-          this.autoPopupChatTimeout = setTimeout(() => {
-            this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-          }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-        }*/
-      },
-        (error) => {
-          this.DontTranslateMsg(messageData);
-        });
+          /* =========  Auto-popup-chat ========== */
+          /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
+            messageData['isMyMsg'] = false;
+            // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
+  
+            this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
+            this.autoPopupChatTimeout = setTimeout(() => {
+              this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
+            }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
+          }*/
+        },
+          (error) => {
+            this.DontTranslateMsg(messageData);
+          });
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside translateMsg( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+    }
   }
 
 
@@ -628,14 +648,14 @@ export class ChatComponent implements OnInit {
     }*/
 
 
-    let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
+    let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
     $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
   }
 
 
   sendMeetingMessage(messageData: any) {
     this.logger.info("UI", `Send chat Message from User=>${this.appContext.currentUser.userName} to=>${messageData.to}`,
-      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData }, 
+      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingHandler.meetingDetails.meetingUUID);
     this.rtc.sendMeetingMessage(messageData);
   }
@@ -653,141 +673,147 @@ export class ChatComponent implements OnInit {
 
 
   loadChatHistory() {
-    let data = {
-      'everyone': this.chatUser == 'everyone' || this.chatUserselected == "everyone" || this.chatUser.includes('Event') ? true : false,
-      'of': this.chatUser == 'everyone' ? '' : this.chatUser
-    };
+    try {
+      let data = {
+        'everyone': this.chatUser == 'everyone' || this.chatUserselected == "everyone" || this.chatUser.includes('Event') ? true : false,
+        'of': this.chatUser == 'everyone' ? '' : this.chatUser
+      };
 
-    setTimeout(() => {
-      if (!this.meetingHandler.currentUser['translateLanguage']) {
-        this.chatSettings['translateLanguage'] = 'en';
-        this.meetingHandler.currentUser['translateLanguage'] = "en";
-      }
-
-      if (this.meetingUUID) {// || this.dialogHandler['eventUUID']
-        let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-writing');
-        $(scrollSelector).focus();
-      }
-    }, 300)
-
-    setTimeout(() => {
-      $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
-    }, 0)
-
-    // this.fetchLocalChat();
-    // this.fetchDBChat(data);
-
-    if (this.chatUser != 'everyone') {
-      let currentUser = this.chatUser;
-
-      if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
-        this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
-      }
-
-      if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount) {
-        this.meetingHandler.participantObject[this.chatUser].chatCount = 0;
-        this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount = 0;
-
-        // Handle Global-chat counts
-        /*
-        if (this.appContext.totalChats) {
-          this.appContext.totalChats -= this.appContext[this.chatUser];
+      setTimeout(() => {
+        if (!this.meetingHandler.currentUser['translateLanguage']) {
+          this.chatSettings['translateLanguage'] = 'en';
+          this.meetingHandler.currentUser['translateLanguage'] = "en";
         }
-        if (this.appContext.individualChats) {
-          this.appContext.individualChats -= this.appContext[this.chatUser];
+
+        if (this.meetingUUID) {// || this.dialogHandler['eventUUID']
+          let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-writing');
+          $(scrollSelector).focus();
         }
-        this.appContext[this.chatUser] = 0;
-        */
-      }
+      }, 300)
 
-      // Fetch from cache if pre-loaded for perticular user
-      if (this.chatCache.get(this.chatUser)) {
-        this.chatCache.get(this.chatUser).map(chat => {
-          if (!chat['time']) {
-            chat['time'] = moment(chat.timestamp).format("hh:mm A");
+      setTimeout(() => {
+        $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
+      }, 0)
+
+      // this.fetchLocalChat();
+      // this.fetchDBChat(data);
+
+      if (this.chatUser != 'everyone') {
+        let currentUser = this.chatUser;
+
+        if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
+          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
+        }
+
+        if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount) {
+          this.meetingHandler.participantObject[this.chatUser].chatCount = 0;
+          this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount = 0;
+
+          // Handle Global-chat counts
+          /*
+          if (this.appContext.totalChats) {
+            this.appContext.totalChats -= this.appContext[this.chatUser];
           }
-        });
-        this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(this.chatUser)));
-
-        setTimeout(() => {
-          let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
-          $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
-        }, 0)
-
-        return;
-      } else {
-        this.chatMessages = [];
-      }
-    } else {
-      // this.selectedChatUser = this.chatUser;
-      this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
-
-      if (this.everyoneChatCount) {
-        this.everyoneChatCount = 0;
-
-        // Handle Global-chat counts
-        // this.appContext.totalChats -= this.appContext[this.meetingUUID];
-        // this.appContext[this.meetingUUID] = 0;
-      }
-
-      // Fetch from cache if pre-loaded for 'everyone' group
-      if (this.chatCache.get('everyoneChatCache')) {
-        this.chatCache.get('everyoneChatCache').map(chat => {
-          if (!chat['time']) {
-            chat['time'] = moment(chat.timestamp).format("hh:mm A");
+          if (this.appContext.individualChats) {
+            this.appContext.individualChats -= this.appContext[this.chatUser];
           }
-        });
-        this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get('everyoneChatCache')));
+          this.appContext[this.chatUser] = 0;
+          */
+        }
 
-        setTimeout(() => {
-          let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
-          $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
-        }, 0)
+        // Fetch from cache if pre-loaded for perticular user
+        if (this.chatCache.get(this.chatUser)) {
+          this.chatCache.get(this.chatUser).map(chat => {
+            if (!chat['time']) {
+              chat['time'] = moment(chat.timestamp).format("hh:mm A");
+            }
+          });
+          this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(this.chatUser)));
 
-        return;
-      } else {
-        this.chatMessages = [];
-      }
-    }
+          setTimeout(() => {
+            let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+            $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
+          }, 0)
 
-    this.getMessageHistory(data).subscribe(messages => {
-      if (messages['chatHistory'].length) {
-
-        if (this.chatUser == 'everyone' ? true : false) {
-          this.chatCache.set('everyoneChatCache', messages['chatHistory'].map(e => JSON.parse(e)).map(chat => Object.assign({}, { time: moment(chat.timestamp).format("hh:mm A") }, chat)))
-          this.updateChatMessageWithTranslatedVerion(messages, 'everyoneChatCache');
+          return;
         } else {
-          let meetingMsg = [];
-          messages['chatHistory'].map(e => JSON.parse(e)).map(chat => {
-            Object.assign({}, { time: moment(chat.timestamp).format("hh:mm A") }, chat)
+          this.chatMessages = [];
+        }
+      } else {
+        // this.selectedChatUser = this.chatUser;
+        this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
 
-            if (chat.hasOwnProperty('meetingUUID')) {
-              if (this.meetingUUID == chat.meetingUUID) {
+        if (this.everyoneChatCount) {
+          this.everyoneChatCount = 0;
+
+          // Handle Global-chat counts
+          // this.appContext.totalChats -= this.appContext[this.meetingUUID];
+          // this.appContext[this.meetingUUID] = 0;
+        }
+
+        // Fetch from cache if pre-loaded for 'everyone' group
+        if (this.chatCache.get('everyoneChatCache')) {
+          this.chatCache.get('everyoneChatCache').map(chat => {
+            if (!chat['time']) {
+              chat['time'] = moment(chat.timestamp).format("hh:mm A");
+            }
+          });
+          this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get('everyoneChatCache')));
+
+          setTimeout(() => {
+            let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+            $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
+          }, 0)
+
+          return;
+        } else {
+          this.chatMessages = [];
+        }
+      }
+
+      this.getMessageHistory(data).subscribe(messages => {
+        if (messages['chatHistory'].length) {
+
+          if (this.chatUser == 'everyone' ? true : false) {
+            this.chatCache.set('everyoneChatCache', messages['chatHistory'].map(e => JSON.parse(e)).map(chat => Object.assign({}, { time: moment(chat.timestamp).format("hh:mm A") }, chat)))
+            this.updateChatMessageWithTranslatedVerion(messages, 'everyoneChatCache');
+          } else {
+            let meetingMsg = [];
+            messages['chatHistory'].map(e => JSON.parse(e)).map(chat => {
+              Object.assign({}, { time: moment(chat.timestamp).format("hh:mm A") }, chat)
+
+              if (chat.hasOwnProperty('meetingUUID')) {
+                if (this.meetingUUID == chat.meetingUUID) {
+                  meetingMsg.push(chat);
+                }
+              } else { // Global individual messages
                 meetingMsg.push(chat);
               }
-            } else { // Global individual messages
-              meetingMsg.push(chat);
-            }
-          })
-          this.chatCache.set(this.chatUser, meetingMsg);
-          this.updateChatMessageWithTranslatedVerion(messages, this.chatUser);
-        }
-
-        setTimeout(() => {
-          if (this.chatWindow) {
-            let scrollSelector = $(this.chatWindow.nativeElement).find('.ui-scrollpanel-content');
-            $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
+            })
+            this.chatCache.set(this.chatUser, meetingMsg);
+            this.updateChatMessageWithTranslatedVerion(messages, this.chatUser);
           }
-        }, 0)
-      } else {
-        if (this.chatUser == "everyone") {
-          this.chatCache.set('everyoneChatCache', []);
+
+          setTimeout(() => {
+            if (this.chatWindow) {
+              let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+              $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
+            }
+          }, 0)
         } else {
-          this.chatCache.set(this.chatUser, []);
+          if (this.chatUser == "everyone") {
+            this.chatCache.set('everyoneChatCache', []);
+          } else {
+            this.chatCache.set(this.chatUser, []);
+          }
+          this.chatMessages = [];
         }
-        this.chatMessages = [];
-      }
-    });
+      });
+
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside loadChatHistory( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+    }
   }
 
 

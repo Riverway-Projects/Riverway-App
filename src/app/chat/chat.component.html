@@ -1,7 +1,5 @@
-<div #chatWindow class="chat-window">
-    <!-- [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".mat-typography"
-    *ngIf="meetingHandler" -->
-
+<div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".mat-typography"
+    *ngIf="meetingHandler">
     <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
     <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
     <div style="display: flex; justify-content: center;">
@@ -11,7 +9,7 @@
 
     <div class="chat-title text-center bg-primary" cdkDragHandle>
         <span class="chat-settings fa fa-cog pull-left" [popover]="chatSettingsOptions" placement="bottom left"
-            [outsideClick]="true" *ngIf="meetingHandler.currentUser">
+            [outsideClick]="true" *ngIf="meetingHandler && meetingHandler.currentUser">
             <!-- <span>Settings</span> -->
         </span>
         <ng-template #chatSettingsOptions class="chat-settings-options">
@@ -30,7 +28,7 @@
             </div>
             <br>
             <!-- Time format<br> -->
-            <div style="display: flex; margin-top: 10px;">
+            <div style="display: flex; margin-top: 10px;" *ngIf="meetingHandler">
                 <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
                     style="margin-top: 8px;" (change)="updateChatSettings('translate')">
                 </mat-slide-toggle>
@@ -64,7 +62,7 @@
 
     <div id="collapseExample" [hidden]="isCollapsed">
         <div class="card">
-            <div class="card-body" style="padding: 0 5px">
+            <div class="card-body" style="padding: 0 5px" *ngIf="meetingHandler">
 
                 <div style="display: flex; margin-top: 5px;">
                     <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
@@ -79,16 +77,14 @@
                     </select>
                     <i class="fa fa-angle-down" style="margin-left: 29%; z-index: 1; margin-top: 5px"></i>
 
-                    <mat-form-field appearance="fill" style="margin-left: 5%;">
-                        <!-- <mat-label>Chat Filter:</mat-label> -->
+                    <!-- <mat-label>Chat Filter:</mat-label> -->
+                    <!-- <mat-form-field appearance="fill" style="margin-left: 5%;">
                         <mat-select [(ngModel)]="toppings" multiple [disabled]="showAllBtn">
-                            <!-- <mat-option *ngFor="let topping of toppingList" [value]="topping">{{topping}}
-                            </mat-option> -->
                             <mat-option value="Group">Group</mat-option>
                             <mat-option value="Meeting">Meeting</mat-option>
                             <mat-option value="Individual">Individual</mat-option>
                         </mat-select>
-                    </mat-form-field>
+                    </mat-form-field> -->
                 </div>
             </div>
         </div>
@@ -96,11 +92,11 @@
 
     <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
         [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
-        <p-scrollPanel [style]="{width: '100%', height: '100%'}">
+        <p-scrollPanel [style]="{width: '100%', height: '100%'}" *ngIf="meetingHandler">
             <ng-template #chatEmoji class="chat-emoji">
-                <span class="emoji-close" (click)="emojiPopover.hide()">
+                <!-- <span class="emoji-close" (click)="emojiPopover.hide()">
                     <img src="assets/img/close_edit.png" />
-                </span>
+                </span> -->
                 <emoji-mart class="emoji-mart" set="facebook" sheetSize="64" (emojiSelect)="addEmoji($event)"
                     showSingleCategory title="Pick your emoji..." [exclude]='emojiCategoryExclude'
                     totalFrequentLines="2" enableFrequentEmojiSort="true" emoji="wink">
@@ -132,7 +128,7 @@
                             [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '0px 0px 10px 10px' : '0px 10px 10px'}"
                             [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '0px 0px 10px 10px'}">
 
-                            <div class="ui-g reply" style="padding: 0; padding-right: 10px;  color: black;"
+                            <div class="row reply" style="padding: 0; padding-right: 10px;  color: black;"
                                 *ngIf="chat['replyMsg']"
                                 [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
                                 <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
@@ -161,7 +157,7 @@
                         [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '0px 10px 10px 20px'}">
 
                         <span *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg">
-                            <div class="ui-g reply" style="padding: 0; padding-right: 10px;" *ngIf="chat['replyMsg']"
+                            <div class="row reply" style="padding: 0; padding-right: 10px;" *ngIf="chat['replyMsg']"
                                 [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
                                 <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
                                 <img class="quote-img" src="assets/img/left-quote.svg" />
@@ -212,17 +208,17 @@
 
     <div class="chat-controls"
         [ngClass]="{'reply-preview-for-fullscreen': isquote && this.isDropup, 'fullscreen': this.isDropup && !isCollapsed }">
-        <div class="ui-g">
-            <div class="ui-sm-1 ui-md-1 ui-lg-1" style="padding: 10px; font-weight: bold;">To:</div>
-            <div class="ui-sm-1 ui-md-1 ui-lg-1 text-center" style="color:red; margin-top: 5px;">
-                <i class="fa fa-commenting-o" *ngIf="meetingHandler.totalChatCount">
+        <div class="row m-0" style="padding: 10px 0;">
+            <div class="col-2" style="padding: 10px; font-weight: bold;">To:</div>
+            <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
+                <i class="fa fa-commenting-o">
                     <span class="badge badge-pill badge-totalcount">
                         {{meetingHandler.totalChatCount}}
                     </span>
                 </i>
             </div>
 
-            <div class="ui-sm-10 ui-md-10 ui-lg-10 chat-user-select">
+            <div class="col-10 chat-user-select">
                 <mat-radio-group aria-label="Select User" [(ngModel)]="chatUserselected">
                     <mat-radio-button value="everyone" (click)="changeUser()">
                         ALL
@@ -252,10 +248,10 @@
                                     <i [hidden]="showAllBtn || !member.eventName" class="fa fa-users"></i>
                                     <i [hidden]="showAllBtn || !member.userName" class="fa fa-user-circle-o"></i>
                                     <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
-                                    {{ member.userName || member.eventName || member.meetingName }}
+                                    {{ member.userName || member.eventName || member.meetingName | json}}
                                     <span class="badge badge-pill badge-danger"
-                                        *ngIf="member.userUUID && meetingHandler.participantObject[member.userUUID].chatCount">
-                                        {{meetingHandler.participantObject[member.userUUID].chatCount}}
+                                        *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
+                                        {{meetingHandler.participantCards[member.userUUID].chatCount}}
                                     </span>
                                 </a>
                             </li>
@@ -265,8 +261,7 @@
             </div>
         </div>
 
-        <div class="ui-g reply" *ngIf="isquote">
-            <!-- <i class="fa fa-quote-left fa-2x" style="padding: 0 10px; color: inherit;"></i> -->
+        <div class="row reply" *ngIf="isquote">
             <img class="quote-img" src="assets/img/left-quote.svg" />
             <div>
                 <div class="reply-msg">
@@ -281,8 +276,9 @@
         </div>
 
         <div style="display: flex; padding: 0 10px;">
-            <span class="fa fa-smile-o input-group-prepend" [popover]="chatEmoji" placement="top right"
-                [outsideClick]="true" #emojiPopover="bs-popover"></span>
+            <span class="fa fa-smile-o input-group-prepend"></span>
+            <!-- [popover]="chatEmoji" placement="top right"
+            [outsideClick]="true" #emojiPopover="bs-popover" -->
             <textarea [(ngModel)]="chatMessage" class="form-control chat-writing" placeholder="Type a message here"
                 (keydown.enter)="sendChat($event, this.chatMessage, false)" cols="1" rows="1"></textarea>
             <span class="input-group-append" (click)="sendChat($event, this.chatMessage, false)"><i
