@@ -200,7 +200,7 @@ select + i.fa {
 
 .box3 {
     color: black;
-    font-size: 12px;
+    font-size: 14px;
     padding: 6px 8px;
     border-radius: 7px;
     font-family: arial;
@@ -334,6 +334,12 @@ select + i.fa {
     border-bottom-right-radius: 0;
 }
 
+.to-label {
+    padding: 10px;
+    min-width: 12%;
+    font-weight: bold;
+}
+
 .chat-writing {
     border-radius: initial;
     height: 38px;
@@ -400,6 +406,9 @@ select + i.fa {
     }
 }
 @media (max-width: 575.9px) {
+    .box3 {
+        font-size: 12px;
+    }
     .input-group-prepend {
         display: none;
     }
