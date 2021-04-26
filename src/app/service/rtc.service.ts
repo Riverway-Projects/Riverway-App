@@ -274,9 +274,9 @@ export class RtcService {
   }
 
   //host listening
-  approveRequestListener() {
+  requestQueueListListener() {
     return Observable.create((observer) => {
-      this.socket.on("approveRequest", (data) => {
+      this.socket.on("requestQueueList", (data) => {
         observer.next(data);
       });
     });

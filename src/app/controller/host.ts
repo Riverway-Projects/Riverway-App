@@ -66,7 +66,7 @@ export class Host {
 
 
     joinReqListener() {
-      this.rtc.approveRequestListener().subscribe(adata => {
+      this.rtc.requestQueueListListener().subscribe(adata => {
         console.log("received approve req..",adata);
         this.apiService.getApprovalRequests(this.meeting.getMeetingUUID()).subscribe((data) =>{
              console.log("approval requests ...",data);

@@ -53,7 +53,7 @@ export class Meeting {
   media: any;
   meetingData: any;
   host;
-  approveRequestObs = new Subject();
+  requestQueueListObs = new Subject();
   joinReqObservable = new Subject();
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
@@ -552,15 +552,15 @@ export class Meeting {
   }
 
 
-  approveRequestListener() {
-    this.subscribers.push(this.rtc.approveRequestListener().subscribe((data) => {
+  requestQueueListListener() {
+    this.subscribers.push(this.rtc.requestQueueListListener().subscribe((data) => {
       if (this.meeting.meetingUUID == data['meetingUUID']) {
         console.log("...........user ..", data);
         this.approveList = data.requestQueueWithNames;
-        this.approveRequestObs.next(data);
+        this.requestQueueListObs.next(data);
       }
     }))
-    return this.approveRequestObs;
+    return this.requestQueueListObs;
   }
 
   approvalStatusListener() {
