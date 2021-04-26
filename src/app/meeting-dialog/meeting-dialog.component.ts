@@ -186,7 +186,7 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
-    
+
     if (isSelf) {
       this.setChatDefaults(participantFacade, participantRef);
     } else {
@@ -311,11 +311,14 @@ export class MeetingDialogComponent implements OnInit {
                 this.myTime[participantFacade.userUUID] = setTimeout(() => {
                   document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
                   delete this.participantCards[participantFacade.userUUID];
+                  this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
+                    return participant.userUUID != participantFacade.userUUID;
+                  });
                   delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
                 }, 10000);
               }
 
-                participantFacade.subscribers.map(sub => sub.unsubscribe())
+              participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
           }));
         }
