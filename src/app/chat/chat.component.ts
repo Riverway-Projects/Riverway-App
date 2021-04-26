@@ -104,10 +104,10 @@ export class ChatComponent implements OnInit {
     this.meetingHandler = meetingHandler;
     this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
 
-    /*this.meetingHandler.meetingFacade.newMeetingMessageListner().subscribe((messageData) => {
+    this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
       //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
       this.newMeetingMessage(messageData);
-    })*/
+    })
   }
 
   fullScreenMode() {
@@ -657,7 +657,8 @@ export class ChatComponent implements OnInit {
     this.logger.info("UI", `Send chat Message from User=>${this.appContext.currentUser.userName} to=>${messageData.to}`,
       { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingHandler.meetingDetails.meetingUUID);
-    this.rtc.sendMeetingMessage(messageData);
+
+    this.meetingHandler.meetingFacade.sendMessage(messageData);
   }
 
 
