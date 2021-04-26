@@ -545,9 +545,9 @@ export class ChatComponent implements OnInit {
 
       if (!this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].hasOwnProperty('chatCount')) {
         this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount = 1;
-        this.meetingHandler.participantObject[messageData.from].chatCount = 1;
+        this.meetingHandler.participantCards[messageData.from].chatCount = 1;
       } else {
-        this.meetingHandler.participantObject[messageData.from].chatCount++;
+        this.meetingHandler.participantCards[messageData.from].chatCount++;
         this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount++;
       }
       // }
@@ -707,7 +707,7 @@ export class ChatComponent implements OnInit {
         }
 
         if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount) {
-          this.meetingHandler.participantObject[this.chatUser].chatCount = 0;
+          this.meetingHandler.participantCards[this.chatUser].chatCount = 0;
           this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount = 0;
 
           // Handle Global-chat counts
