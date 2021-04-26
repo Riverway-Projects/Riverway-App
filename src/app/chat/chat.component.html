@@ -245,10 +245,11 @@
                             </li>
                             <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
                                 <a class="dropdown-item" href="javascript:" (click)="userSelected(member)">
-                                    <i [hidden]="showAllBtn || !member.eventName" class="fa fa-users"></i>
-                                    <i [hidden]="showAllBtn || !member.userName" class="fa fa-user-circle-o"></i>
-                                    <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
-                                    {{ member.userName || member.eventName || member.meetingName | json}}
+                                    <!-- <i [hidden]="showAllBtn || !member.eventName" class="fa fa-users"></i>
+                                        <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
+                                        {{ member.userName || member.eventName || member.meetingName }} -->
+                                    <i [hidden]="!member.participant.userName" class="fa fa-user-circle-o"></i>
+                                    {{ member.participant.userName }}
                                     <span class="badge badge-pill badge-danger"
                                         *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
                                         {{meetingHandler.participantCards[member.userUUID].chatCount}}

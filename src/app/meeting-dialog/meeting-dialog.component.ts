@@ -186,10 +186,11 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
-    this.chatMembers.push(participantFacade);
 
     if (isSelf) {
       this.setChatDefaults(participantFacade, participantRef);
+    } else {
+      this.chatMembers.push(participantFacade);
     }
 
     if (!participantFacade.isSelf())
@@ -296,22 +297,26 @@ export class MeetingDialogComponent implements OnInit {
             if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
               this.error.showErrorMessage(`${participantFacade.participant.userName} disconnected !`)
 
-              // if (data.type != 'disconnect')
-              participantFacade.reset();
+              if (data.type == 'leave') {
+                participantFacade.reset();
 
-              this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
-                { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+                this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                  { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
 
-              this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
+                this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
 
-              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
-              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
+                // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
+                // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
 
-              this.myTime[participantFacade.userUUID] = setTimeout(() => {
-                document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
-                delete this.participantCards[participantFacade.userUUID];
-                delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-              }, 10000);
+                this.myTime[participantFacade.userUUID] = setTimeout(() => {
+                  document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+                  delete this.participantCards[participantFacade.userUUID];
+                  this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
+                    return participant.userUUID != participantFacade.userUUID;
+                  });
+                  delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                }, 10000);
+              }
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
             }

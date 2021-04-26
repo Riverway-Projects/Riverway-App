@@ -104,10 +104,10 @@ export class ChatComponent implements OnInit {
     this.meetingHandler = meetingHandler;
     this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
 
-    /*this.meetingHandler.meetingFacade.newMeetingMessageListner().subscribe((messageData) => {
+    this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
       //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
       this.newMeetingMessage(messageData);
-    })*/
+    })
   }
 
   fullScreenMode() {
@@ -175,7 +175,7 @@ export class ChatComponent implements OnInit {
 
   userSelected(member: any) {
     this.chatUserselected = null;
-    this.selectedChatUser = member.meetingName || member.userName || member.eventName;
+    this.selectedChatUser = member.meetingName || member.participant.userName || member.eventName;
     this.chatUser = member.meetingName ? member.meetingUUID : member.userUUID ? member.userUUID : member.eventUUID;
     this.loadChatHistory();
   }
@@ -200,8 +200,8 @@ export class ChatComponent implements OnInit {
           this.meetingHandler.currentUser.translate = true;
         }
       }
-      this.chatSettings['userUUID'] = this.meetingHandler.currentUser.userUUID;
-      this.chatSettings['userName'] = this.meetingHandler.currentUser.userName;
+      this.chatSettings['userUUID'] = this.appContext.currentUser.userUUID;
+      this.chatSettings['userName'] = this.appContext.currentUser.userName;
 
       // if (this.eventUUID) {
       //   this.chatSettings['eventUUID'] = this.eventUUID;
@@ -255,7 +255,7 @@ export class ChatComponent implements OnInit {
   }
 
   replyPrivately(chat: any) {
-    let isReplyToMemberIsInMeeting = _.some(this.meetingHandler.chatMembers, function (member) { return member.userUUID == chat.from })
+    let isReplyToMemberIsInMeeting = _.some(this.meetingHandler.chatMembers, function (member) { return member.participant.userUUID == chat.from })
 
     if (isReplyToMemberIsInMeeting) {
       this.isquote = true;
@@ -487,7 +487,7 @@ export class ChatComponent implements OnInit {
   */
 
   newMeetingMessage(messageData: any) {
-    if ((messageData.everyone || messageData.to == this.meetingHandler.currentUser.userUUID) && (messageData.hasOwnProperty('meetingUUID') ? messageData.meetingUUID == this.meetingUUID : true)) {
+    if ((messageData.everyone || messageData.to == this.appContext.currentUser.userUUID) && (messageData.hasOwnProperty('meetingUUID') ? messageData.meetingUUID == this.meetingUUID : true)) {
 
       this.handleChatCount(messageData);
 
@@ -657,7 +657,8 @@ export class ChatComponent implements OnInit {
     this.logger.info("UI", `Send chat Message from User=>${this.appContext.currentUser.userName} to=>${messageData.to}`,
       { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingHandler.meetingDetails.meetingUUID);
-    this.rtc.sendMeetingMessage(messageData);
+
+    this.meetingHandler.meetingFacade.sendMessage(messageData);
   }
 
 
