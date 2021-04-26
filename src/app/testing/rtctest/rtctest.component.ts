@@ -54,8 +54,8 @@ export class RtctestComponent implements OnInit {
     this.rtc.addMeetingPeerListener().subscribe((data) => {
       this.appContext.addToUIRTCTest('addMeetingPeer', data)
     });
-    this.rtc.approveRequestListener().subscribe(data => {
-      this.appContext.addToUIRTCTest('approveRequest', data)
+    this.rtc.requestQueueListListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('requestQueueListListener', data)
     })
     this.rtc.hostNotAvailableListner().subscribe(data => {
       this.appContext.addToUIRTCTest('hostNotAvailable', data)
@@ -99,8 +99,8 @@ export class RtctestComponent implements OnInit {
     this.rtc.addMeetingPeerListener().subscribe((data) => {
       this.appContext.addToUIRTCTest('addMeetingPeer', data)
     });
-    this.rtc.approveRequestListener().subscribe(data => {
-      this.appContext.addToUIRTCTest('approveRequest', data)
+    this.rtc.requestQueueListListener().subscribe(data => {
+      this.appContext.addToUIRTCTest('requestQueueListListener', data)
     })
     this.rtc.hostNotAvailableListner().subscribe(data => {
       this.appContext.addToUIRTCTest('hostNotAvailable', data)

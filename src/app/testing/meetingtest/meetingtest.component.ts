@@ -173,7 +173,7 @@ export class MeetingtestComponent implements OnInit {
         window.location.reload();
       })
 
-      this.meetingObj.approveRequestListener().subscribe(data => {
+      this.meetingObj.requestQueueListListener().subscribe(data => {
         console.log("...........user ..", data)
       })
 

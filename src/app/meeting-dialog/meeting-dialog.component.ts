@@ -234,7 +234,7 @@ export class MeetingDialogComponent implements OnInit {
     let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
     this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} ${type} the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
-    this.meetingFacade.approveRequestListener().subscribe(data => {
+    this.meetingFacade.requestQueueListListener().subscribe(data => {
       console.log("...........user ..", data)
     })
 
