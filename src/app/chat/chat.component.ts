@@ -513,7 +513,7 @@ export class ChatComponent implements OnInit {
       // if (notificationAlert == true)
       // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
-      this.logger.info("UI", `User=>${this.appContext['currrentUser']['userName']} Received a chat message from ${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+      this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from ${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
         this.meetingHandler.meetingDetails.meetingUUID);
 
@@ -657,7 +657,8 @@ export class ChatComponent implements OnInit {
 
 
   sendMeetingMessage(messageData: any) {
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Sent a chat Message to=>${messageData.to} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+    let chatRecipient = messageData.everyone ? 'everyone' : this.selectedChatUser;
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Sent a chat Message to=>${chatRecipient} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
       { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingHandler.meetingDetails.meetingUUID);
 
