@@ -423,6 +423,11 @@ export class ChatComponent implements OnInit {
       messageData["isMyMsg"] = true;
 
       // this.addMsgToGlobalChatCacheDatastructures(messageData);
+      if (messageData.everyone) {
+        this.chatCache.get("everyoneChatCache").push(messageData);
+      } else {
+        this.chatCache.get(messageData.to).push(messageData);
+      }
       this.chatMessages.push(messageData);
 
       if (autoPopup) {
@@ -513,7 +518,7 @@ export class ChatComponent implements OnInit {
       // if (notificationAlert == true)
       // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
-      this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from ${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+      this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from sender=>${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
         this.meetingHandler.meetingDetails.meetingUUID);
 
