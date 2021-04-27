@@ -515,14 +515,15 @@ export class MeetingDialogComponent implements OnInit {
       //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
       //   }
       // }, 300)
-    }
-    this.chatComponentReference.chatUser = "everyone";
-    this.chatComponentReference.chatUserselected = "everyone";
-    this.chatComponentReference.selectedChatUser = "Select User";
-    this.chatComponentReference.loadChatHistory();
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
 
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} toggled Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
-      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
+      let isOpened = this.chatComponentReference.showChatWindow ? 'Opened' : 'Closed';
+      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
+        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
+    }
   }
 
 
@@ -561,7 +562,8 @@ export class MeetingDialogComponent implements OnInit {
     this.leaveMeeting = false;
 
     this.appContext.stopLocalStream();
-    this.meetingDialog._lContainer[0][0].remove();
+    $(this.meetingDialog.nativeElement).remove();
+    $(this.chatComponentReference.chatWindow.nativeElement).remove();
   }
 
 

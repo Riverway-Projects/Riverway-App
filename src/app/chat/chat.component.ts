@@ -140,6 +140,10 @@ export class ChatComponent implements OnInit {
       this.loadChatHistory();
     }
     this.showChatWindow = !this.showChatWindow;
+
+    let isOpened = this.showChatWindow ? 'Opened' : 'Closed';
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+      { meetingData: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser });
   }
 
   chatCardToggle() {
@@ -509,8 +513,8 @@ export class ChatComponent implements OnInit {
       // if (notificationAlert == true)
       // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
-      this.logger.info("UI", `Recieved new chat message from user=>to User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
+      this.logger.info("UI", `User=>${this.appContext['currrentUser']['userName']} Received a chat message from ${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
         this.meetingHandler.meetingDetails.meetingUUID);
 
       setTimeout(() => {
@@ -647,14 +651,13 @@ export class ChatComponent implements OnInit {
       }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
     }*/
 
-
     let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
     $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
   }
 
 
   sendMeetingMessage(messageData: any) {
-    this.logger.info("UI", `Send chat Message from User=>${this.appContext.currentUser.userName} to=>${messageData.to}`,
+    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Sent a chat Message to=>${messageData.to} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
       { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingHandler.meetingDetails.meetingUUID);
 
@@ -702,7 +705,7 @@ export class ChatComponent implements OnInit {
       if (this.chatUser != 'everyone') {
         let currentUser = this.chatUser;
 
-        if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
+        if (this.meetingHandler.totalChatCount && this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
           this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
         }
 
@@ -742,7 +745,9 @@ export class ChatComponent implements OnInit {
         }
       } else {
         // this.selectedChatUser = this.chatUser;
-        this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
+        if (this.meetingHandler.totalChatCount) {
+          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
+        }
 
         if (this.everyoneChatCount) {
           this.everyoneChatCount = 0;

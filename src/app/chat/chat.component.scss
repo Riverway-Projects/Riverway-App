@@ -55,7 +55,7 @@
 
     .fa-ellipsis-v {
         width: 20px;
-		color: initial;
+		color: inherit;
         font-size: large;
         position: absolute;
         margin-left: -10px;
@@ -276,6 +276,8 @@ select + i.fa {
 }
 
 .reply {
+    margin: 0;
+    width: inherit;
     padding: 0 10px;
     padding: 10px 0px;
     background-color: #e2e2e2;
@@ -341,7 +343,7 @@ select + i.fa {
 }
 
 .chat-writing {
-    border-radius: initial;
+    border-radius: inherit;
     height: 38px;
 }
 
