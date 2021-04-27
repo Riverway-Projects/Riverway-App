@@ -92,7 +92,7 @@
 
     <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
         [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
-        <p-scrollPanel [style]="{width: '100%', height: '100%'}" *ngIf="meetingHandler">
+        <p-scrollPanel [style]="{width: '100%', height: '99%'}" *ngIf="meetingHandler">
             <ng-template #chatEmoji class="chat-emoji">
                 <!-- <span class="emoji-close" (click)="emojiPopover.hide()">
                     <img src="assets/img/close_edit.png" />
@@ -209,7 +209,7 @@
     <div class="chat-controls"
         [ngClass]="{'reply-preview-for-fullscreen': isquote && this.isDropup, 'fullscreen': this.isDropup && !isCollapsed }">
         <div class="row m-0" style="padding: 10px 0;">
-            <div class="col-2" style="padding: 10px; font-weight: bold;">To:</div>
+            <div class="col-1 to-label">To:</div>
             <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
                 <i class="fa fa-commenting-o">
                     <span class="badge badge-pill badge-totalcount">
@@ -218,7 +218,7 @@
                 </i>
             </div>
 
-            <div class="col-10 chat-user-select">
+            <div class="col-9 chat-user-select">
                 <mat-radio-group aria-label="Select User" [(ngModel)]="chatUserselected">
                     <mat-radio-button value="everyone" (click)="changeUser()">
                         ALL

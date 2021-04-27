@@ -55,7 +55,7 @@
 
     .fa-ellipsis-v {
         width: 20px;
-		color: initial;
+		color: inherit;
         font-size: large;
         position: absolute;
         margin-left: -10px;
@@ -200,7 +200,7 @@ select + i.fa {
 
 .box3 {
     color: black;
-    font-size: 12px;
+    font-size: 14px;
     padding: 6px 8px;
     border-radius: 7px;
     font-family: arial;
@@ -276,6 +276,8 @@ select + i.fa {
 }
 
 .reply {
+    margin: 0;
+    width: inherit;
     padding: 0 10px;
     padding: 10px 0px;
     background-color: #e2e2e2;
@@ -334,8 +336,14 @@ select + i.fa {
     border-bottom-right-radius: 0;
 }
 
+.to-label {
+    padding: 10px;
+    min-width: 12%;
+    font-weight: bold;
+}
+
 .chat-writing {
-    border-radius: initial;
+    border-radius: inherit;
     height: 38px;
 }
 
@@ -400,6 +408,9 @@ select + i.fa {
     }
 }
 @media (max-width: 575.9px) {
+    .box3 {
+        font-size: 12px;
+    }
     .input-group-prepend {
         display: none;
     }
