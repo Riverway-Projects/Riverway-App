@@ -215,7 +215,7 @@ export class ChatComponent implements OnInit {
       // }
 
       this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
-        this.logger.info("UI", `Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+        this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Updated chat-settings who was in Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
           this.meetingHandler.meetingDetails.meetingUUID);
 
