@@ -106,7 +106,7 @@ export class AppComponent implements OnInit {
               this.appContext.currentUser['translateLanguage'] = "en";
             }
             if (!data['user'].hasOwnProperty('autoPopup')) {
-              this.appContext.currentUser['autoPopup'] = "false";
+              this.appContext.currentUser['autoPopup'] = false;
             } else {
               this.appContext.currentUser['autoPopup'] = (data['user']['autoPopup'] === 'true');
             }
