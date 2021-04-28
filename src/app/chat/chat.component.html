@@ -13,13 +13,13 @@
             <!-- <span>Settings</span> -->
         </span>
         <ng-template #chatSettingsOptions class="chat-settings-options">
-            <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="meetingHandler.currentUser.autoPopup"
+            <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"
                 (change)="updateChatSettings('autoPopup')">Auto pop-up chat
             </mat-slide-toggle>
             <br>
             <div style="display: inline-flex; margin-top: 5px;">
                 Auto pop-up chat display duration (seconds)
-                <select class="form-control autopopup-duration" [(ngModel)]="meetingHandler.currentUser.autoPopupDelay"
+                <select class="form-control autopopup-duration" [(ngModel)]="appContext.currentUser.autoPopupDelay"
                     (change)="updateChatSettings('autoPopupDelay')">
                     <option value="5">5</option>
                     <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
@@ -29,7 +29,7 @@
             <br>
             <!-- Time format<br> -->
             <div style="display: flex; margin-top: 10px;" *ngIf="meetingHandler">
-                <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
+                <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
                     style="margin-top: 8px;" (change)="updateChatSettings('translate')">
                 </mat-slide-toggle>
                 <img src="assets/img/translator-1.svg" class="translate-img" />
@@ -37,7 +37,7 @@
                     (blur)='(chatTranslationLang.length > 8) ? $event.target.size=1 : ""'
                     (change)='(chatTranslationLang.length > 8) ? $event.target.size=1 : ""; $event.target.blur();' -->
                 <select class="form-control chat-language-dropdown"
-                    [(ngModel)]="this.meetingHandler.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
+                    [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
                     (change)="updateChatSettings('translateLanguage')">
                     <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
                         {{language['name']}} - {{language['nativeName']}}</option>
@@ -65,12 +65,12 @@
             <div class="card-body" style="padding: 0 5px" *ngIf="meetingHandler">
 
                 <div style="display: flex; margin-top: 5px;">
-                    <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="meetingHandler.currentUser.translate"
+                    <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
                         (change)="updateChatSettings('translate')">
                     </mat-slide-toggle>
                     <img src="assets/img/translator-1.svg" class="translate-img" />
                     <select class="form-control chat-language-dropdown" style="width: 33%; padding: 5px;"
-                        [(ngModel)]="this.meetingHandler.currentUser.translateLanguage"
+                        [(ngModel)]="appContext.currentUser.translateLanguage"
                         *ngIf="chatTranslationLang.length" (change)="updateChatSettings('translateLanguage')">
                         <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
                             {{language['name']}}</option>

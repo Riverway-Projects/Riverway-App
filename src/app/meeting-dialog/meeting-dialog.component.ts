@@ -188,7 +188,8 @@ export class MeetingDialogComponent implements OnInit {
     this.participantCards[participantFacade.getUUID()] = participantRef;
 
     if (isSelf) {
-      this.setChatDefaults(participantFacade, participantRef);
+      // this.setChatDefaults(participantFacade, participantRef);
+      participantRef.participant = this.currentUser;
     } else {
       this.chatMembers.push(participantFacade);
     }
@@ -329,7 +330,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  setChatDefaults(participantFacade: any, participantRef: any) {
+  /*setChatDefaults(participantFacade: any, participantRef: any) {
     // if (participantProperties.hasOwnProperty('autoPopup')) {
     //   this.currentUser.autoPopup = (participantProperties.autoPopup === 'true');
     // }
@@ -340,10 +341,10 @@ export class MeetingDialogComponent implements OnInit {
     //   this.currentUser.autoPopupDelay = "5";
     // }
 
-    this.currentUser.translate = 'true';
-    this.currentUser.autoPopupDelay = '5';
+    // this.currentUser.translate = 'false';
+    // this.currentUser.autoPopupDelay = '5';
     participantRef.participant = this.currentUser;
-  }
+  }*/
 
 
   retryJoinMeeting() {
