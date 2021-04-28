@@ -143,7 +143,8 @@ export class ChatComponent implements OnInit {
 
     let isOpened = this.showChatWindow ? 'Opened' : 'Closed';
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-      { meetingData: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser });
+      { meetingData: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser },
+      this.meetingHandler.meetingDetails.meetingUUID);
   }
 
   chatCardToggle() {
@@ -188,18 +189,18 @@ export class ChatComponent implements OnInit {
   updateChatSettings(settings: string) {
     try {
       if (settings == 'autoPopup') {
-        this.chatSettings['autoPopup'] = this.meetingHandler.currentUser.autoPopup;
+        this.chatSettings['autoPopup'] = this.appContext.currentUser.autoPopup;
       }
       if (settings == 'autoPopupDelay') {
-        this.chatSettings['autoPopupDelay'] = this.meetingHandler.currentUser.autoPopupDelay;
+        this.chatSettings['autoPopupDelay'] = this.appContext.currentUser.autoPopupDelay;
       }
       if (settings == 'translate') {
-        this.chatSettings['translate'] = this.meetingHandler.currentUser.translate;
+        this.chatSettings['translate'] = this.appContext.currentUser.translate;
       }
       if (settings == 'translateLanguage') {
-        this.chatSettings['translateLanguage'] = this.meetingHandler.currentUser.translateLanguage;
+        this.chatSettings['translateLanguage'] = this.appContext.currentUser.translateLanguage;
 
-        if (!this.meetingHandler.currentUser.translate) {
+        if (!this.appContext.currentUser.translate) {
           this.chatSettings['translate'] = true;
           this.meetingHandler.currentUser.translate = true;
         }
@@ -213,13 +214,13 @@ export class ChatComponent implements OnInit {
       this.chatSettings['meetingUUID'] = this.meetingUUID;
       // }
 
-      /*this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
+      this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
         this.logger.info("UI", `Update User Details for chat-settings for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
           this.meetingHandler.meetingDetails.meetingUUID);
 
         this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
-      })*/
+      })
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside updateChatSettings( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
@@ -690,10 +691,10 @@ export class ChatComponent implements OnInit {
       };
 
       setTimeout(() => {
-        if (!this.meetingHandler.currentUser['translateLanguage']) {
-          this.chatSettings['translateLanguage'] = 'en';
-          this.meetingHandler.currentUser['translateLanguage'] = "en";
-        }
+        // if (!this.appContext.currentUser['translateLanguage']) {
+        //   this.chatSettings['translateLanguage'] = 'en';
+        //   this.appContext.currentUser['translateLanguage'] = "en";
+        // }
 
         if (this.meetingUUID) {// || this.dialogHandler['eventUUID']
           let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-writing');

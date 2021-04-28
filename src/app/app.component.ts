@@ -99,6 +99,21 @@ export class AppComponent implements OnInit {
             this.appContext.recentMeetings = data['usermeetings'];
             this.appContext.currentUser = data['user'];
 
+            if (!data['user'].hasOwnProperty('translate')) {
+              this.appContext.currentUser['translate'] = "false";
+            }
+            if (!data['user'].hasOwnProperty('translateLanguage')) {
+              this.appContext.currentUser['translateLanguage'] = "en";
+            }
+            if (!data['user'].hasOwnProperty('autoPopup')) {
+              this.appContext.currentUser['autoPopup'] = "false";
+            } else {
+              this.appContext.currentUser['autoPopup'] = (data['user']['autoPopup'] === 'true');
+            }
+            if (!data['user'].hasOwnProperty('autoPopupDelay')) {
+              this.appContext.currentUser['autoPopupDelay'] = "5";
+            }
+
             if (data['usrToken'])
               this.appContext.userToken = data['usrToken'];
             else
