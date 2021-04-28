@@ -22,7 +22,7 @@ export class ChatComponent implements OnInit {
 
   @ViewChild('userRadioBtn') userRadioBtn: ElementRef;
 
-  constructor(private http: HttpClient, private api: ApiService, private appContext: ContextService,
+  constructor(private http: HttpClient, private api: ApiService, public appContext: ContextService,
     private logger: LoggerService, private rtc: RtcService) { }
 
   meetingHandler: any;
