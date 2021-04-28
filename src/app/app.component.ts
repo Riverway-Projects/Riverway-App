@@ -100,7 +100,9 @@ export class AppComponent implements OnInit {
             this.appContext.currentUser = data['user'];
 
             if (!data['user'].hasOwnProperty('translate')) {
-              this.appContext.currentUser['translate'] = "false";
+              this.appContext.currentUser['translate'] = false;
+            } else {
+              this.appContext.currentUser['translate'] = (data['user']['translate'] === 'true');
             }
             if (!data['user'].hasOwnProperty('translateLanguage')) {
               this.appContext.currentUser['translateLanguage'] = "en";

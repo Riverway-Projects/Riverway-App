@@ -94,7 +94,7 @@ export class CreateeventComponent implements OnInit {
       console.log(data);
       if (data['status'] == "success") {
         this.appContext.currentUser = data['userObject']['userObj'];
-        this.appContext.currentUser['translate'] = "false";
+        this.appContext.currentUser['translate'] = false;
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
