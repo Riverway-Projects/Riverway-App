@@ -108,6 +108,12 @@ export class ChatComponent implements OnInit {
       //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
       this.newMeetingMessage(messageData);
     })
+
+    this.meetingHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
+      if (messageData.meetingUUID == this.meetingUUID) {
+        this.deleteMeetingMessage(messageData);
+      }
+    })
   }
 
   fullScreenMode() {
@@ -202,7 +208,7 @@ export class ChatComponent implements OnInit {
 
         if (!this.appContext.currentUser.translate) {
           this.chatSettings['translate'] = true;
-          this.meetingHandler.currentUser.translate = true;
+          this.appContext.currentUser.translate = true;
         }
       }
       this.chatSettings['userUUID'] = this.appContext.currentUser.userUUID;
@@ -304,7 +310,7 @@ export class ChatComponent implements OnInit {
             }))
           }
 
-          this.rtc.deleteChatMessage(chat);
+          this.meetingHandler.meetingFacade.deleteChatMessage(chat);
         }
         let chatRecipient = chat.everyone ? 'everyone' : this.selectedChatUser;
         this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Deleted a self sent chat message which was sent to=>${chatRecipient} who was in Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
@@ -437,7 +443,7 @@ export class ChatComponent implements OnInit {
         this.meetingHandler.autoPopupChatReference.showChatControls = false;
         setTimeout(() => {
           this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-        }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
+        }, this.appContext.currentUser.autoPopupDelay * 1000)
       }
       this.chatMessage = "";
 
@@ -507,7 +513,7 @@ export class ChatComponent implements OnInit {
         // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
       }
 
-      if (this.meetingHandler.currentUser.translate && this.meetingHandler.currentUser.translateLanguage != "en" &&
+      if (this.appContext.currentUser.translate && this.appContext.currentUser.translateLanguage != "en" &&
         !Number.isInteger(parseInt(messageData.message)) && messageData.message.length > 1 && messageData.message.length <= 100 &&
         (this.translationCharCount + messageData.message.length) < this.environment.translatorCharLimit) {
         //  || (messageData.message.charCodeAt(0) < 250 && messageData.message.length == 2)   (condition is to check is it an emoji)
@@ -532,7 +538,7 @@ export class ChatComponent implements OnInit {
 
 
   handleChatCount(messageData: any) {
-    // if (!this.meetingHandler.currentUser.autoPopup) { // Increament chat-counts only if auto-popup chat is off
+    // if (!this.appContext.currentUser.autoPopup) { // Increament chat-counts only if auto-popup chat is off
 
     if ((!this.showChatWindow && messageData.everyone)// everyone == true
       || (this.chatUser != "everyone" && this.showChatWindow && messageData.everyone)) {
@@ -569,7 +575,7 @@ export class ChatComponent implements OnInit {
 
   translateMsg(messageData: any) {
     try {
-      this.http.post(`${environment.translatorApiURL}?api-version=3.0&to=${this.meetingHandler.currentUser.translateLanguage} `,
+      this.http.post(`${environment.translatorApiURL}?api-version=3.0&to=${this.appContext.currentUser.translateLanguage} `,
         [{ 'text': messageData['message'] }], this.headerOptions)
         .subscribe((response) => {
           this.translationCharCount += messageData.message.length;
