@@ -36,6 +36,11 @@ export class JoinMeetingComponent {
 
     this.api.createUser(this.username).subscribe(userData => {
       this.appContext.currentUser = userData['userObject']['userObj'];
+      this.appContext.currentUser['translate'] = false;
+      this.appContext.currentUser['translateLanguage'] = "en";
+      this.appContext.currentUser['autoPopup'] = false;
+      this.appContext.currentUser['autoPopupDelay'] = "5";
+
       this.rtc.init(userData['userObject']['userObj']['token']);
       this.rtc.waitUntilConnected().subscribe((data) => {
         this.hide.next();
