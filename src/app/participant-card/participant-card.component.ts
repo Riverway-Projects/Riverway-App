@@ -14,6 +14,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   listenForView = new BehaviorSubject(HTMLElement);
   viewObserver;
+  meetingHandler: any;
   participantFacade: any;
   participant: any = {};
   localStream = null;
@@ -23,6 +24,10 @@ export class ParticipantCardComponent implements AfterViewInit {
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
+  }
+
+  initMeetingDialogHandler(meetingHandler) {
+    this.meetingHandler = meetingHandler;
   }
 
   ngAfterViewInit() {
@@ -41,8 +46,8 @@ export class ParticipantCardComponent implements AfterViewInit {
           console.log("self user .. setting muted true");
           this.localStream = remoteStream;
         }
-        if(this.participantVideo)
-        this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+        if (this.participantVideo)
+          this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
         console.log(" video set in view...", this.participantVideo, this.participantFacade);
       }
     });
@@ -55,6 +60,11 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retry((response) => {
       console.log(response);
     });
+  }
+
+  openPrivateChat() {
+    this.participant['chatCount'] = 0;
+    this.meetingHandler.privateChat(this.participantFacade['userUUID'])
   }
 
   rename() { }
