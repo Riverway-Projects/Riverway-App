@@ -452,6 +452,11 @@ p-dialog.meeting-dialog .p-dialog-header {
   bottom: 0;
 }
 
+.p-scrollpanel .p-scrollpanel-bar {
+  background: #afacac !important;
+  border: 0 none;
+}
+
 .list-dialog-dialog {
   .mat-dialog-container {
     padding: 10px !important;
@@ -471,7 +476,7 @@ p-dialog.meeting-dialog .p-dialog-header {
 .invites-dialog {
   width: 480px;
   height: 200px;
-  
+
   .p-dialog-content {
     height: inherit;
   }

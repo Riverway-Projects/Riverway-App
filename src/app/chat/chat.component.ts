@@ -27,7 +27,7 @@ export class ChatComponent implements OnInit {
 
   meetingHandler: any;
   // dialogHandler: any;
-  meetingUUID;
+  meetingUUID: string;
   showChatWindow: Boolean = false;
 
   chatMessages = [];
