@@ -129,8 +129,8 @@
                             [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '0px 0px 10px 10px'}">
 
                             <div class="row reply" style="padding: 0; padding-right: 10px;  color: black;"
-                                *ngIf="chat['replyMsg']"
-                                [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
+                                *ngIf="chat['replyMsg']">
+                                <!-- [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}"> -->
                                 <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
                                 <img class="quote-img" src="assets/img/left-quote.svg" />
                                 <div>
@@ -199,7 +199,7 @@
                 (click)="replyPrivately(chat)">Reply Privately</button>
             <!-- && _.some(this.meetingHandler.chatMembers, function(member) { return member.userUUID == chat.from }) -->
             <button mat-menu-item>Forward</button>
-            <button mat-menu-item *ngIf="chat.from == meetingHandler.currentUser.userUUID"
+            <button mat-menu-item *ngIf="chat.from == appContext.currentUser.userUUID"
                 (click)="deleteMsg(chat)">Delete</button>
             <!-- <button mat-menu-item *ngIf="chat.from != meetingHandler.currentUser.userUUID" (click)="editMsg(chat)">Edit</button> -->
             <button mat-menu-item>Star Message</button>

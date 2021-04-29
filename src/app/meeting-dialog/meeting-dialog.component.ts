@@ -127,6 +127,7 @@ export class MeetingDialogComponent implements OnInit {
 
   ngAfterViewInit() {
     try {
+      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
       this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
       this.chatComponentReference.initializeChatHandler(this);
