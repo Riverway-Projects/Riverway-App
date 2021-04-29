@@ -69,6 +69,7 @@ export class Meeting {
   approvalStatusObs = new Subject();
   verifyMeetinTokenObs = new Subject();
   newGlobalMessageObs = new Subject();
+  deleteMessageListener = new Subject();
   selfUser: any;
   meeting: any;
   otum: any;
@@ -696,7 +697,18 @@ export class Meeting {
   }
 
   sendMessage(data) {
-    this.rtc.sendMeetingMessage({ everyone: data.ID === 'global' ? true: false, to: data.ID === 'global' ? this.meeting.meetingUUID: data.ID, ...data })
+    this.rtc.sendMeetingMessage({ everyone: data.ID === 'global' ? true : false, to: data.ID === 'global' ? this.meeting.meetingUUID : data.ID, ...data })
+  }
+
+  deleteChatMessage(data) {
+    this.rtc.deleteChatMessage(data);
+  }
+
+  deleteMessageListen() {
+    this.subscribers.push(this.rtc.deleteMessageListen().subscribe((messageData) => {
+      this.deleteMessageListener.next(messageData);
+    }))
+    return this.deleteMessageListener;
   }
 
   newGlobalMessageListner() {
