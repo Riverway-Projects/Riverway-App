@@ -58,19 +58,17 @@
                     [ngClass]="{'d-none': participant && (participant['state']['micActive'] === true || participant['state']['micActive'] === 'true') ? true : false}">/</span>
                 <img src="assets/img/microphone.png" />
             </span>
+
+            <span (click)="openPrivateChat()" *ngIf="participantFacade['chatCount']">
+                <span class="badge badge-pill badge-danger">{{participantFacade.chatCount}}</span>
+                <img src="assets/img/chat.png" />
+            </span>
             <!--
             <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"
                 *ngIf="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)"
                 title="Toggle participants volume">
                 <span class="mic-slash" [ngClass]="{'d-none': meetingHandler && !meetingHandler.isSpeakerOn }">/</span>
                 <i class="fa fa-volume-up"></i>
-            </span>
-
-            <span (click)="participant['chatCount'] = 0; meetingHandler.privateChat(participant['userUUID'])"
-                *ngIf="meetingHandler && meetingHandler.currentUser.userUUID != participant['userUUID']">
-                <span class="badge badge-pill badge-danger"
-                    *ngIf="participant && participant['chatCount'] > 0">{{participant.chatCount}}</span>
-                <img src="assets/img/chat.png" />
             </span>
 
             <span [hidden]="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)">

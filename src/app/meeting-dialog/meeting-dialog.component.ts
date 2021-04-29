@@ -193,6 +193,7 @@ export class MeetingDialogComponent implements OnInit {
       participantRef.participant = this.currentUser;
     } else {
       this.chatMembers.push(participantFacade);
+      participantRef.initMeetingDialogHandler(this);
     }
 
     if (!participantFacade.isSelf())
@@ -331,21 +332,27 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  /*setChatDefaults(participantFacade: any, participantRef: any) {
-    // if (participantProperties.hasOwnProperty('autoPopup')) {
-    //   this.currentUser.autoPopup = (participantProperties.autoPopup === 'true');
-    // }
-    // if (participantProperties.hasOwnProperty('translate')) {
-    //   this.currentUser.translate = (participantProperties.translate === 'true')
-    // }
-    // if (!participantProperties.hasOwnProperty('autoPopupDelay')) {
-    //   this.currentUser.autoPopupDelay = "5";
-    // }
+  privateChat(chatTo: string) {
+    if (chatTo != this.currentUser['userUUID']) {
+      if (!this.chatComponentReference.showChatWindow) {
+        this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
+        setTimeout(() => {
+          $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+          if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
+            $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+          }
+        }, 300)
 
-    // this.currentUser.translate = 'false';
-    // this.currentUser.autoPopupDelay = '5';
-    participantRef.participant = this.currentUser;
-  }*/
+        setTimeout(() => {
+          $(this.chatComponentReference.chatWindow.nativeElement).find(".separator").not(':first').hide();
+        }, 100)
+      }
+      this.chatComponentReference.chatUser = chatTo;
+      this.chatComponentReference.selectedChatUser = this.participantCards[chatTo].participant.userName;
+      this.chatComponentReference.chatUserselected = null;
+      this.chatComponentReference.loadChatHistory();
+    }
+  }
 
 
   retryJoinMeeting() {

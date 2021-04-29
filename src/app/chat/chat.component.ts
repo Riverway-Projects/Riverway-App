@@ -306,7 +306,8 @@ export class ChatComponent implements OnInit {
 
           this.rtc.deleteChatMessage(chat);
         }
-        this.logger.info("UI", `Delete chat for User=>${this.appContext.currentUser.userName} Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+        let chatRecipient = chat.everyone ? 'everyone' : this.selectedChatUser;
+        this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Deleted a self sent chat message which was sent to=>${chatRecipient} who was in Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: chat },
           this.meetingHandler.meetingDetails.meetingUUID);
 
