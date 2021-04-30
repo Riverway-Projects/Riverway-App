@@ -59,8 +59,9 @@
                 <img src="assets/img/microphone.png" />
             </span>
 
-            <span (click)="openPrivateChat()" *ngIf="participantFacade['chatCount']">
-                <span class="badge badge-pill badge-danger">{{participantFacade.chatCount}}</span>
+            <span (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">
+                <span class="badge badge-pill badge-danger"
+                    *ngIf="participantFacade['chatCount']">{{participantFacade.chatCount}}</span>
                 <img src="assets/img/chat.png" />
             </span>
             <!--
