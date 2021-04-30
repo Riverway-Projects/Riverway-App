@@ -531,7 +531,7 @@ export class MeetingDialogComponent implements OnInit {
 
       let isOpened = this.chatComponentReference.showChatWindow ? 'Opened' : 'Closed';
       this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
-        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser });
+        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails.meetingUUID);
     }
   }
 
