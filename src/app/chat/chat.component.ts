@@ -551,7 +551,7 @@ export class ChatComponent implements OnInit {
       //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
       this.everyoneChatCount++;
-      // this.meetingHandler.totalChatCount++;
+      this.meetingHandler.totalChatCount++;
       // }
     }
     else if (// everyone == false
@@ -562,7 +562,7 @@ export class ChatComponent implements OnInit {
       // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
       //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
-      // this.meetingHandler.totalChatCount++;
+      this.meetingHandler.totalChatCount++;
       this.totalPrivateChatCount++;
       if (!this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].hasOwnProperty('chatCount')) {
         this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount = 1;
@@ -637,39 +637,47 @@ export class ChatComponent implements OnInit {
           });
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside translateMsg( ) in chat.component",
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
+        this.meetingHandler.meetingDetails.meetingUUID);
     }
   }
 
 
   DontTranslateMsg(messageData: any) {
-    if (messageData.everyone) {
-      this.chatCache.get("everyoneChatCache").push(messageData);
+    try {
+      if (messageData.everyone && this.chatCache.get("everyoneChatCache")) {
+          this.chatCache.get("everyoneChatCache").push(messageData);
 
-      if (this.showChatWindow && this.chatUser == "everyone") {
-        this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get("everyoneChatCache")));
-      }
-    } else if (!messageData.everyone && this.chatCache.get(messageData.from)) {
-      this.chatCache.get(messageData.from).push(messageData);
+        if (this.showChatWindow && this.chatUser == "everyone") {
+          this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get("everyoneChatCache")));
+        }
+      } else if (!messageData.everyone && this.chatCache.get(messageData.from)) {
+        this.chatCache.get(messageData.from).push(messageData);
 
-      if (this.showChatWindow && this.chatUser == messageData.from) {
-        this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
+        if (this.showChatWindow && this.chatUser == messageData.from) {
+          this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(messageData.from)));
+        }
       }
+
+      /* =========  Auto-popup-chat ========== */
+      /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
+        messageData['isMyMsg'] = false;
+        // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
+  
+        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
+        this.autoPopupChatTimeout = setTimeout(() => {
+          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
+        }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
+      }*/
+
+      let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+      $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
+
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside DontTranslateMsg( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
+        this.meetingHandler.meetingDetails.meetingUUID);
     }
-
-    /* =========  Auto-popup-chat ========== */
-    /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-      messageData['isMyMsg'] = false;
-      // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-
-      this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-      this.autoPopupChatTimeout = setTimeout(() => {
-        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-      }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-    }*/
-
-    let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
-    $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
   }
 
 
@@ -723,6 +731,10 @@ export class ChatComponent implements OnInit {
       if (this.chatUser != 'everyone') {
         let currentUser = this.chatUser;
 
+        if (this.meetingHandler.totalChatCount && this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
+          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
+        }
+
         if (this.totalPrivateChatCount && this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
           this.totalPrivateChatCount = this.totalPrivateChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
         }
@@ -763,9 +775,9 @@ export class ChatComponent implements OnInit {
         }
       } else {
         // this.selectedChatUser = this.chatUser;
-        // if (this.meetingHandler.totalChatCount) {
-        //   this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
-        // }
+        if (this.meetingHandler.totalChatCount) {
+          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
+        }
 
         if (this.everyoneChatCount) {
           this.everyoneChatCount = 0;
