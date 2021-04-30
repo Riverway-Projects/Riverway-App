@@ -26,7 +26,6 @@ export class ChatComponent implements OnInit {
     private logger: LoggerService, private rtc: RtcService) { }
 
   meetingHandler: any;
-  // dialogHandler: any;
   meetingUUID: string;
   showChatWindow: Boolean = false;
 
@@ -48,6 +47,7 @@ export class ChatComponent implements OnInit {
 
   translationCharCount: number = 0;
   everyoneChatCount: number = 0;
+  totalPrivateChatCount: number = 0;
 
   autoPopupDelay = [];
   autoPopupChatTimeout: any;
@@ -384,6 +384,10 @@ export class ChatComponent implements OnInit {
         return chat.messageID != messageData.messageID;
       }))
     }
+
+    this.logger.info("UI", `Chat message is deleted from UI for user=>${this.appContext.currentUser.userName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: messageData },
+      this.meetingUUID);
   }
 
 
@@ -547,7 +551,7 @@ export class ChatComponent implements OnInit {
       //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
       this.everyoneChatCount++;
-      this.meetingHandler.totalChatCount++;
+      // this.meetingHandler.totalChatCount++;
       // }
     }
     else if (// everyone == false
@@ -558,8 +562,8 @@ export class ChatComponent implements OnInit {
       // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
       //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
-      this.meetingHandler.totalChatCount++;
-
+      // this.meetingHandler.totalChatCount++;
+      this.totalPrivateChatCount++;
       if (!this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].hasOwnProperty('chatCount')) {
         this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount = 1;
         this.meetingHandler.participantCards[messageData.from].chatCount = 1;
@@ -719,8 +723,8 @@ export class ChatComponent implements OnInit {
       if (this.chatUser != 'everyone') {
         let currentUser = this.chatUser;
 
-        if (this.meetingHandler.totalChatCount && this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
-          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
+        if (this.totalPrivateChatCount && this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].hasOwnProperty('chatCount')) {
+          this.totalPrivateChatCount = this.totalPrivateChatCount - this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount;
         }
 
         if (this.meetingHandler.meetingFacade['meeting'].participants[this.chatUser].chatCount) {
@@ -759,9 +763,9 @@ export class ChatComponent implements OnInit {
         }
       } else {
         // this.selectedChatUser = this.chatUser;
-        if (this.meetingHandler.totalChatCount) {
-          this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
-        }
+        // if (this.meetingHandler.totalChatCount) {
+        //   this.meetingHandler.totalChatCount = this.meetingHandler.totalChatCount - this.everyoneChatCount;
+        // }
 
         if (this.everyoneChatCount) {
           this.everyoneChatCount = 0;

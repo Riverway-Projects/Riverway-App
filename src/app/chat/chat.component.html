@@ -125,8 +125,8 @@
                         <span class="box3" [ngClass]="{'chat-to':(chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg),
                     'chat-from':(chat.from != meetingHandler.currentUser.userUUID && !isMyMsg), 
                     'native-msg-margin': chat['nativeMessage']}" style="top: 0;"
-                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '0px 0px 10px 10px' : '0px 10px 10px'}"
-                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '0px 0px 10px 10px'}">
+                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '0px 0px 5px 10px' : '0px 5px 10px'}"
+                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 5px 10px' : '0px 0px 5px 10px'}">
 
                             <div class="row reply" style="padding: 0; padding-right: 10px;  color: black;"
                                 *ngIf="chat['replyMsg']">
@@ -153,8 +153,8 @@
                     <span class="box3" *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg" [ngClass]="{'chat-to':(chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg),
                     'chat-from':(chat.from != meetingHandler.currentUser.userUUID && !isMyMsg), 
                     'native-msg-margin': chat['nativeMessage']}" style="top: 0;"
-                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '0px 10px 10px 20px' : '0px 10px 10px'}"
-                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '0px 10px 10px 20px'}">
+                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '-7px 10px 10px 20px' : '0px 10px 10px'}"
+                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '-7px 10px 10px 20px'}">
 
                         <span *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg">
                             <div class="row reply" style="padding: 0; padding-right: 10px;" *ngIf="chat['replyMsg']"
@@ -209,14 +209,14 @@
     <div class="chat-controls"
         [ngClass]="{'reply-preview-for-fullscreen': isquote && this.isDropup, 'fullscreen': this.isDropup && !isCollapsed }">
         <div class="row m-0" style="padding: 10px 0;">
-            <div class="col-1 to-label">To:</div>
-            <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
+            <div class="col-2 to-label">To:</div>
+            <!-- <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
                 <i class="fa fa-commenting-o">
                     <span class="badge badge-pill badge-totalcount">
                         {{meetingHandler.totalChatCount}}
                     </span>
                 </i>
-            </div>
+            </div> -->
 
             <div class="col-9 chat-user-select">
                 <mat-radio-group aria-label="Select User" [(ngModel)]="chatUserselected">
@@ -258,6 +258,9 @@
                             </li>
                         </ul>
                     </div>
+                    <span class="badge badge-pill badge-totalprivatechatcount" *ngIf="totalPrivateChatCount">
+                        {{totalPrivateChatCount}}
+                    </span>
                 </mat-radio-group>
             </div>
         </div>

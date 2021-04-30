@@ -201,7 +201,7 @@ select + i.fa {
 .box3 {
     color: black;
     font-size: 14px;
-    padding: 6px 8px;
+    padding: 4px 8px;
     border-radius: 7px;
     font-family: arial;
     position: relative;
@@ -338,7 +338,7 @@ select + i.fa {
 
 .to-label {
     padding: 10px;
-    min-width: 12%;
+    // min-width: 12%;
     font-weight: bold;
 }
 
@@ -380,13 +380,14 @@ select + i.fa {
     position: absolute;
 }
 
-.badge-totalcount {
-    font-size: 12px;
+.badge-totalprivatechatcount {
+    z-index: 1;
     color: white;
-    margin-top: -12px;
+    font-size: 12px;
+    margin-top: -5px;
     margin-left: -10px;
     position: absolute;
-    background-color: orange;
+    background-color: #dc3545;
 }
 
 .fa-check-square-o {
