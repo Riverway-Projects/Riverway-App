@@ -138,7 +138,7 @@
                 <div class="join-meeting" *ngIf="meeting.value.started == 'true'" (click)="joinMeeting(meeting.key)">
                   Start
                 </div>
-                <div class="share" (click)="meetingInvite(meeting.key)">
+                <div class="share" (click)="appContext.meetingInviteTrigger.next(meeting.key)">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>

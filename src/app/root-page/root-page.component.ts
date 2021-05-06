@@ -101,14 +101,25 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
+
+    this.appContext.meetingInviteTrigger.subscribe(data => {
+      if (data) {
+        this.meetingInvite(data);
+      }
+    });
+
+    this.appContext.createJoinMeetingDialog.subscribe(data => {
+      if (data['type'] == 'showJoinMeetingDialog') {
+        this.meetingDetails = data;
+        this.showjoinoptions = true;
+      }
+    });
   }
 
   ngAfterViewInit() {
 
-    console.log("root page ... check data", this.appContext.meetingCheckData);
     this.subs.map(sub => sub.unsubscribe());
     this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for *${this.appContext.currentUser.userName}* in ${document.location.host} environment Initiated`), {});
-
 
     // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
     //   if (data === 'connected') {
