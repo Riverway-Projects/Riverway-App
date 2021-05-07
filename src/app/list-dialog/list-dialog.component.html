@@ -6,7 +6,7 @@
 
     <div *ngIf="key == 'meeting' && appContext.meetingCheckData" class="meeting">
       <mat-tab-group>
-        <mat-tab label="All">
+        <mat-tab label="All ({{appContext.meetingCheckData.allMeetings.length}})">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['allMeetings']" class="each-meeting shadow-c mb-1">
               <span>
@@ -22,19 +22,19 @@
               </span>
               <div class="actions">
                 <div class="join-meeting" *ngIf="meeting.createdby !== appContext.currentUser.userUUID"
-                  (click)="callback('join-meeting', meeting)">
+                  (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
                   Join
                 </div>
                 <div class="join-meeting" *ngIf="meeting.createdby === appContext.currentUser.userUUID"
-                  (click)="callback('restart-meeting', meeting)">
+                  (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Restart
                 </div>
                 <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
-                  (click)="callback('restart-meeting', meeting)">
+                  (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Start now
                 </div>
-                <div class="share" (click)="callback('meetingInvite', meeting)">
+                <div class="share" (click)="callback('meetingInvite', meeting, 'All-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
@@ -43,7 +43,7 @@
             !appContext.meetingCheckData['allMeetings'].length">No Meetings</div>
           </div>
         </mat-tab>
-        <mat-tab label="Hosted By Me">
+        <mat-tab label="Hosted By Me ({{appContext.meetingCheckData.usermeetings.length}})">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['usermeetings']" class="each-meeting shadow-c mb-1">
               <span>
@@ -54,13 +54,13 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', meeting)">
+                <div class="join-meeting" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </div>
-                <div style="margin-left: 10px;" class="join-meeting" (click)="callback('restart-meeting', meeting)">
+                <div style="margin-left: 10px;" class="join-meeting" (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
                 </div>
-                <div class="share" (click)="callback('meetingInvite', meeting)">
+                <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
@@ -69,7 +69,7 @@
             !appContext.meetingCheckData['usermeetings'].length">No Hosted Meetings</div>
           </div>
         </mat-tab>
-        <mat-tab label="Ongoing">
+        <mat-tab label="Ongoing (1)">
           <div class="list-container">
             <a *ngIf="appContext.meetingCheckData.ongoing" class="each-meeting shadow-c mb-1">
               <span>
@@ -81,12 +81,12 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', appContext.meetingCheckData.ongoing)">
+                <div class="join-meeting" (click)="callback('join-meeting', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
                   <!-- *ngIf="appContext.meetingCheckData.ongoing.createdby === appContext.currentUser.userUUID" -->
                   Join
                 </div>
 
-                <div class="share" (click)="callback('meetingInvite', appContext.meetingCheckData.ongoing)">
+                <div class="share" (click)="callback('meetingInvite', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
@@ -95,7 +95,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab label="Attended">
+        <mat-tab label="Attended ({{appContext.meetingCheckData.attendedMeetings.length}})">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
@@ -107,10 +107,10 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', meeting)">
+                <div class="join-meeting" (click)="callback('join-meeting', meeting, 'Attended-meetings-tab')">
                   Join
                 </div>
-                <div class="share" (click)="callback('meetingInvite', meeting)">
+                <div class="share" (click)="callback('meetingInvite', meeting, 'Attended-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
@@ -138,15 +138,15 @@
                 </div>
                 <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
-                  (click)="callback('restart-meeting', meeting.key)">
+                  (click)="callback('restart-meeting', meeting.key, 'Scheduled-meetings-tab')">
                   Start now
                 </div>
                 <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && meeting.restart == 'true' && meeting.createdby === appContext.currentUser.userUUID"
-                  (click)="callback('restart-meeting', meeting.key)">
+                  (click)="callback('restart-meeting', meeting.key, 'Scheduled-meetings-tab')">
                   Restart
                 </div>
-                <div class="share" (click)="callback('meetingInvite', meeting.key)">
+                <div class="share" (click)="callback('meetingInvite', meeting.key, 'Scheduled-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>

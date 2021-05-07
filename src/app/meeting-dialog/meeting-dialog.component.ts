@@ -556,7 +556,7 @@ export class MeetingDialogComponent implements OnInit {
         { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     } else {
       this.meetingFacade.leaveMeeting();
-      if (!this.appContext['closedBrowserTabManualy']) {
+      if (this.appContext['closedBrowserTabManualy']) {
         this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the meeting => ${this.meetingDetails.meetingName}`,
           { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
       }
