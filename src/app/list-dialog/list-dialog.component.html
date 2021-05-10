@@ -57,7 +57,8 @@
                 <div class="join-meeting" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </div>
-                <div style="margin-left: 10px;" class="join-meeting" (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <div style="margin-left: 10px;" class="join-meeting"
+                  (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
                 </div>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
@@ -69,7 +70,7 @@
             !appContext.meetingCheckData['usermeetings'].length">No Hosted Meetings</div>
           </div>
         </mat-tab>
-        <mat-tab label="Ongoing (1)">
+        <mat-tab label="Ongoing {{appContext.meetingCheckData.ongoing ? '(1)' : ''}}">
           <div class="list-container">
             <a *ngIf="appContext.meetingCheckData.ongoing" class="each-meeting shadow-c mb-1">
               <span>
@@ -81,12 +82,14 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
+                <div class="join-meeting"
+                  (click)="callback('join-meeting', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
                   <!-- *ngIf="appContext.meetingCheckData.ongoing.createdby === appContext.currentUser.userUUID" -->
                   Join
                 </div>
 
-                <div class="share" (click)="callback('meetingInvite', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
+                <div class="share"
+                  (click)="callback('meetingInvite', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
