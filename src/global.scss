@@ -424,6 +424,15 @@ p-dialog.meeting-dialog .p-dialog-header {
   left: 0 !important;
 }
 
+.p-dialog-resizable {
+  min-width: 400px;
+  min-height: 500px;
+}
+
+.p-dialog-content {
+  min-height: 480px;
+}
+
 .grid-container {
   display: flex;
   flex-wrap: wrap;
