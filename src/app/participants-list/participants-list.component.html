@@ -18,7 +18,7 @@
             <span class="participant-info">
               <span class="participant-name"> {{participant.value.userName}}</span>
               <span *ngIf="participant.value.userUUID == selfUserData.userUUID"> (Me)</span>
-              <span *ngIf="participant.value.isHost"> (Host)</span>
+              <span *ngIf="participant.value.userUUID == appContext.currentMeeting.createdby"> (Host)</span>
             </span>
           </div>
           <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
