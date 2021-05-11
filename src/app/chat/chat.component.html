@@ -108,7 +108,7 @@
                 <!-- <div class="separator" *ngIf="moment(chat['timestamp']).isSame(today, 'day')">
                     Today
                 </div> -->
-                <div>
+                <div [ngStyle]="{'line-height': chat['nativeMessage'] ? '1.2' : 'inherit'}">
                     <!-- <img src="assets/img/default-user.png" class="default-img" /> -->
                     <!-- <span *ngIf="chat.from!=currentUser.userUUID && !isMyMsg" class="profile-icon">Rw</span> -->
                     <!-- {{chat.userName.substr(0,2)}} -->
@@ -181,9 +181,7 @@
                         </span>
                     </span>
 
-                    <span *ngIf="chat['nativeMessage']">
-                        <span class="box3 chat-from-native">{{chat['nativeMessage']}}
-                        </span>
+                    <span *ngIf="chat['nativeMessage']" class="box3 chat-from-native">{{chat['nativeMessage']}}
                     </span>
                 </div>
             </span>
