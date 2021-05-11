@@ -218,9 +218,10 @@ select + i.fa {
 }
 
 .chat-from-native {
-    top: -5px;
-    padding: 0 7px;
+    top: -4px;
+    padding: 4px 7px;
     font-size: 10px;
+    margin: 0px 10px;
 }
 
 .chat-to {
@@ -278,8 +279,7 @@ select + i.fa {
 .reply {
     margin: 0;
     width: inherit;
-    padding: 0 10px;
-    padding: 10px 0px;
+    line-height: 2.5;
     background-color: #e2e2e2;
     border-bottom: 1px solid black;
         
@@ -302,6 +302,7 @@ select + i.fa {
     width: 10px;
     right: 10px;
     cursor: pointer;
+    margin-top: 5px;
     position: absolute;
 }
 
