@@ -747,7 +747,7 @@ export class Meeting {
       let newAudioTrack = stream.getAudioTracks()[0];
 
       if (this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
-        newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
+        // newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
       }
 
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
