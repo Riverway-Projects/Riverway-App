@@ -70,8 +70,8 @@
                     </mat-slide-toggle>
                     <img src="assets/img/translator-1.svg" class="translate-img" />
                     <select class="form-control chat-language-dropdown" style="width: 33%; padding: 5px;"
-                        [(ngModel)]="appContext.currentUser.translateLanguage"
-                        *ngIf="chatTranslationLang.length" (change)="updateChatSettings('translateLanguage')">
+                        [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
+                        (change)="updateChatSettings('translateLanguage')">
                         <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
                             {{language['name']}}</option>
                     </select>
@@ -108,7 +108,7 @@
                 <!-- <div class="separator" *ngIf="moment(chat['timestamp']).isSame(today, 'day')">
                     Today
                 </div> -->
-                <div>
+                <div [ngStyle]="{'line-height': chat['nativeMessage'] ? '1.2' : 'inherit'}">
                     <!-- <img src="assets/img/default-user.png" class="default-img" /> -->
                     <!-- <span *ngIf="chat.from!=currentUser.userUUID && !isMyMsg" class="profile-icon">Rw</span> -->
                     <!-- {{chat.userName.substr(0,2)}} -->
@@ -143,7 +143,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div>{{chat.message}}</div>
+                            <div style="line-height: 1.3;">{{chat.message}}</div>
                         </span>
                         <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="chatMenuOptions"
                             [matMenuTriggerData]="{ data: chat }"
@@ -158,7 +158,7 @@
 
                         <span *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg">
                             <div class="row reply" style="padding: 0; padding-right: 10px;" *ngIf="chat['replyMsg']"
-                                [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
+                                [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? 'inherit' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
                                 <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
                                 <img class="quote-img" src="assets/img/left-quote.svg" />
                                 <div>
@@ -171,7 +171,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div>{{chat.message}}</div>
+                            <div style="line-height: 1.3;">{{chat.message}}</div>
 
                             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="chatMenuOptions"
                                 [matMenuTriggerData]="{ data: chat }" style="top: 5px;"
@@ -181,9 +181,7 @@
                         </span>
                     </span>
 
-                    <span *ngIf="chat['nativeMessage']">
-                        <span class="box3 chat-from-native">{{chat['nativeMessage']}}
-                        </span>
+                    <span *ngIf="chat['nativeMessage']" class="box3 chat-from-native">{{chat['nativeMessage']}}
                     </span>
                 </div>
             </span>
@@ -208,7 +206,7 @@
 
     <div class="chat-controls"
         [ngClass]="{'reply-preview-for-fullscreen': isquote && this.isDropup, 'fullscreen': this.isDropup && !isCollapsed }">
-        <div class="row m-0" style="padding: 10px 0;">
+        <div class="row m-0" style="padding: 5px 0 10px 0;">
             <div class="col-2 to-label">To:</div>
             <!-- <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
                 <i class="fa fa-commenting-o">
@@ -219,7 +217,8 @@
             </div> -->
 
             <div class="col-10 chat-user-select">
-                <mat-radio-group aria-label="Select User" [(ngModel)]="chatUserselected">
+                <mat-radio-group style="display: block; margin-top: 5px;" aria-label="Select User"
+                    [(ngModel)]="chatUserselected">
                     <mat-radio-button value="everyone" (click)="changeUser()">
                         ALL
                         <span class="badge badge-pill badge-danger all-count" *ngIf="everyoneChatCount">
