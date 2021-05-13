@@ -3,9 +3,9 @@
     <!-- <p-selectButton class="participants-switch" [options]="participantsType" [(ngModel)]="selectedParticipantType"
       *ngIf="selfUserData.isHost">
     </p-selectButton> -->
-    <span class="text-center">
+    <span class="text-center" *ngIf="participantObjs">
       Participants
-      <!-- ({{ Object.keys(participantObjs).length }}) -->
+      ({{ Object.keys(participantObjs).length }})
     </span>
     <span class="pull-right fa fa-times" (click)="showParticipantsWindow = false"></span>
   </div>
@@ -22,18 +22,18 @@
             </span>
           </div>
           <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
-            <!-- <i class="fa fa-comments-o" *ngIf="participant.userUUID != selfUserData.userUUID"
-              (click)="privateChat(participant.userUUID)"></i> -->
             <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i> -->
             <i class="fa fa-microphone" (click)="hostMute('audio', participant.value.userUUID)"></i>
-            <i class="participant-list-mic-slash"
-              (click)="hostMute('audio', participant.value.userUUID)"
+            <i class="participant-list-mic-slash" (click)="hostMute('audio', participant.value.userUUID)"
               [ngClass]="{'d-none': (participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}">/</i>
-            <i class="fa fa-video-camera" [ngClass]="{'margin-left-10': !(participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}"
+            <i class="fa fa-video-camera"
+              [ngClass]="{'margin-left-10': !(participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}"
               (click)="hostMute('video', participant.value.userUUID)"></i>
             <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.userUUID)"
               [ngClass]="{'d-none': (participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}">/</i>
+            <!-- <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
+              (click)="privateChat(participant.userUUID)"></i> -->
             <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
               [ngClass]="{'margin-left-10': !(participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}"
               *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
