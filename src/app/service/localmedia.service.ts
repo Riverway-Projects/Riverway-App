@@ -92,11 +92,21 @@ export class LocalmediaService {
 
   getStreamByID(audioId, videoId) {
     const audioSource = audioId;
-    const videoSource = videoId;
+    // const videoSource = videoId;
+
+    let audio_constraint = {
+      sampleRate: 11025,
+      sampleSize: 16,
+      channelCount: 1,
+      volume: 1.0,
+      echoCancellation: true,
+      autoGainControl: true,
+      noiseSuppression: true,
+    };
 
     const constraints = {
-      audio: { deviceId: audioSource ? { exact: audioSource } : undefined },
-      video: { deviceId: videoSource ? { exact: videoSource } : undefined }
+      audio: { ...audio_constraint, deviceId: audioSource ? { exact: audioSource } : undefined },
+      // video: { deviceId: videoSource ? { exact: videoSource } : undefined }
     };
 
     return navigator.mediaDevices.getUserMedia(constraints)

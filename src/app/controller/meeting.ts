@@ -747,17 +747,25 @@ export class Meeting {
       let newAudioTrack = stream.getAudioTracks()[0];
 
       if (this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
-        // newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
+        newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
       }
 
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
-        Object.keys(this.appContext.peermanager.peers).map(userUUID => {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
 
           if (pc) {
             let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
             if (sender) {
-              sender.replaceTrack(newAudioTrack)
+              try {
+                await sender.replaceTrack(newAudioTrack)
+                console.log("++ +TRACK  REPLACED", userUUID, newAudioTrack)
+                this.logger.info("Facade", `[WEBRTC] Track replaced for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
+              } catch (e) {
+                console.log("++ +TRACK ReplaceERROR ", userUUID, newAudioTrack)
+                this.logger.info("Facade", `[WEBRTC] Track replace error for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
+              }
+              
             }
           }
 
