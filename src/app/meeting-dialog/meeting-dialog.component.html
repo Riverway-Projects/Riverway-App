@@ -264,6 +264,31 @@
   </div>
 </p-dialog>
 
+<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
+[modal]="true" [resizable]="false">
+<p-header>
+  Rename
+</p-header>
+<!--  header="Rename Participant" [showHeader]=false -->
+  <br>
+  <div class="row p-3">
+    <div class="col-8">
+      <input class="form-control" [(ngModel)]="rename" maxlength="20" placeholder="Rename Participant"
+        (keydown.enter)="renameParticipant()" />
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameParticipant()">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameBox = false">
+        <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
 <mat-menu #copyOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>

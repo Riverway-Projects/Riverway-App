@@ -13,7 +13,6 @@ export class ParticipantCardComponent implements AfterViewInit {
   @ViewChild("participantVideo") participantVideo;
 
   listenForView = new BehaviorSubject(HTMLElement);
-  viewObserver;
   meetingHandler: any;
   participantFacade: any;
   participant: any = {};
@@ -56,6 +55,7 @@ export class ParticipantCardComponent implements AfterViewInit {
       console.log("received data in participant card ..", data, this.participantFacade);
     });
   }
+
   retryJoining() {
     this.participantFacade.retry((response) => {
       console.log(response);
@@ -67,7 +67,14 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.meetingHandler.privateChat(this.participantFacade['userUUID'])
   }
 
-  rename() { }
+  rename() {
+    if (this.participantFacade.isSelf()) {
+      this.meetingHandler.showRenameBox = true;
+      this.meetingHandler.rename = this.participant.userName;
+      this.meetingHandler.renameUUID = this.participant.userUUID;
+    }
+  }
+
 
   toggleAV(type) { }
 }

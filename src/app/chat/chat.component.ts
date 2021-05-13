@@ -385,9 +385,28 @@ export class ChatComponent implements OnInit {
       }))
     }
 
+    let chatMsgTobeDeleteExistsInLocal = _.some(this.chatMessages, (chat: any) => {
+      return chat.messageID != messageData.messageID;
+    });
+
     this.logger.info("UI", `Chat message is deleted from UI for user=>${this.appContext.currentUser.userName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: messageData },
+      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: messageData, chatMsgTobeDeleteExistsInLocal: chatMsgTobeDeleteExistsInLocal },
       this.meetingUUID);
+
+    if (!chatMsgTobeDeleteExistsInLocal) {
+      if (this.meetingHandler.totalChatCount && messageData['everyone'] && !this.chatCache.get("everyoneChatCache").length) {
+        this.meetingHandler.totalChatCount--;
+      }
+
+      if (this.meetingHandler.totalChatCount && !messageData['everyone'] && !this.chatCache.get(messageData.from)) {
+        this.meetingHandler.totalChatCount--;
+        setTimeout(() => {
+          if (this.meetingHandler.participantCards[messageData.from].chatCount) {
+            this.meetingHandler.participantCards[messageData.from].chatCount--;
+          }
+        }, 2000)
+      }
+    }
   }
 
 
@@ -646,7 +665,7 @@ export class ChatComponent implements OnInit {
   DontTranslateMsg(messageData: any) {
     try {
       if (messageData.everyone && this.chatCache.get("everyoneChatCache")) {
-          this.chatCache.get("everyoneChatCache").push(messageData);
+        this.chatCache.get("everyoneChatCache").push(messageData);
 
         if (this.showChatWindow && this.chatUser == "everyone") {
           this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get("everyoneChatCache")));

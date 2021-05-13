@@ -20,7 +20,7 @@
     </ng-template> -->
 
     <div class="participant-control-options">
-        <span class="participant-name text-capitalize" (click)="rename()">
+        <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
             {{participant.userName}}
             <i class="fa fa-circle" [ngClass]="{'online': participant.isOnline }"></i>
             <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
