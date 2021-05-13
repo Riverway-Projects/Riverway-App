@@ -596,6 +596,7 @@ export class MeetingDialogComponent implements OnInit {
   renameMeetingTitleBox() {
     if (this.appContext.currentUser.userUUID === this.selfUserData['userUUID']) {
       this.showRenameMeetingTitle = true;
+      this.meetingName = this.meetingDetails['meetingName'];
     }
   }
 
