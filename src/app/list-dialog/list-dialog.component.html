@@ -4,7 +4,7 @@
       <h1>{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h1>
     </div>
 
-    <div *ngIf="key == 'meeting' && appContext.meetingCheckData" class="meeting">
+    <div *ngIf="key == 'meeting' && appContext.meetingCheckData.allMeetings" class="meeting">
       <mat-tab-group>
         <mat-tab label="All ({{appContext.meetingCheckData.allMeetings.length}})">
           <div class="list-container">
@@ -12,9 +12,9 @@
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
-                  <div class="font-weight-normal">Hosted By:
+                  <!-- <div class="font-weight-normal">Hosted By:
                     {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
-                  </div>
+                  </div> -->
                   <!-- <div *ngIf="meeting.type == 'scheduled'" class="font-weight-normal">Scheduled For: Date -
                     {{meeting.scheduleMeetDate}}, Time - {{meeting.scheduleMeetStart}}</div> -->
                   <div class="font-weight-normal">{{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
@@ -98,7 +98,8 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab label="Attended ({{appContext.meetingCheckData.attendedMeetings.length}})">
+        <mat-tab
+          label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? '(appContext.meetingCheckData.attendedMeetings.length)' : ''}}">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
@@ -159,6 +160,9 @@
           </div>
         </mat-tab>
       </mat-tab-group>
+    </div>
+    <div class="list-container" *ngIf="!appContext.meetingCheckData.allMeetings">
+      <div class="no-list-data">No Meeting Found</div>
     </div>
     <div *ngIf="key == 'group'" class="list-item">
       <div class="list-container">

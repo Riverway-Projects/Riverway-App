@@ -201,7 +201,7 @@
   [dismissableMask]="true" [modal]="true">
   <p-header>Rename Title</p-header>
   <br>
-  <div class="row">
+  <div class="row pl-3">
     <div class="col-8">
       <input class="form-control" [(ngModel)]="meetingName" maxlength="20" placeholder="Rename Title"
         (keydown.enter)="renameMeetingTitle()" />
@@ -211,7 +211,7 @@
         <i class="fa fa-check" style="font-size: large;"></i>
       </button>
     </div>
-    <div class="col-2 text-center">
+    <div class="col-2 p-0">
       <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameMeetingTitle = false">
         <i class="fa fa-times" style="font-size: large;"></i>
       </button>
@@ -260,6 +260,31 @@
       <div class="cancel ml-2">
         <button (click)="showInvite = false" mat-button color="error">Cancel</button>
       </div>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
+[modal]="true" [resizable]="false">
+<p-header>
+  Rename
+</p-header>
+<!--  header="Rename Participant" [showHeader]=false -->
+  <br>
+  <div class="row p-3">
+    <div class="col-8">
+      <input class="form-control" [(ngModel)]="rename" maxlength="20" placeholder="Rename Participant"
+        (keydown.enter)="renameParticipant()" />
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameParticipant()">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameBox = false">
+        <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
     </div>
   </div>
 </p-dialog>

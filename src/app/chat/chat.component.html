@@ -2,6 +2,7 @@
     *ngIf="meetingHandler">
     <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
     <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
+    <!-- style="transform: translate3d(-71px, 75px, 0px);" -->
     <div style="display: flex; justify-content: center;">
         <mat-slider color="warn" class="chat-opacity" [(ngModel)]="ChatTransparency" (change)="setOpacity()" thumbLabel
             [displayWith]="formatLabel" tickInterval="10" step="10" min="0" max="100"></mat-slider>
