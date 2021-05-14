@@ -136,10 +136,13 @@ export class MeetingDialogComponent implements OnInit {
       this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
       this.chatComponentReference.initializeChatHandler(this);
-      setTimeout(() => {
-        let offset = $(".meeting-dialog-close-icon").offset();
-        this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
-      }, 1000);
+
+      if (window.innerWidth > 1090) {
+        setTimeout(() => {
+          let offset = $(".meeting-dialog-close-icon").offset();
+          this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+        }, 1000);
+      }
 
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
