@@ -94,16 +94,6 @@
     <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
         [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
         <p-scrollPanel [style]="{width: '100%', height: '99%'}" *ngIf="meetingHandler">
-            <ng-template #chatEmoji class="chat-emoji">
-                <!-- <span class="emoji-close" (click)="emojiPopover.hide()">
-                    <img src="assets/img/close_edit.png" />
-                </span> -->
-                <emoji-mart class="emoji-mart" set="facebook" sheetSize="64" (emojiSelect)="addEmoji($event)"
-                    showSingleCategory title="Pick your emoji..." [exclude]='emojiCategoryExclude'
-                    totalFrequentLines="2" enableFrequentEmojiSort="true" emoji="wink">
-                </emoji-mart>
-            </ng-template>
-
 
             <span class="chat-messages" *ngFor="let chat of chatMessages">
                 <!-- <div class="separator" *ngIf="moment(chat['timestamp']).isSame(today, 'day')">
@@ -280,13 +270,23 @@
         </div>
 
         <div style="display: flex; padding: 0 10px;">
-            <span class="fa fa-smile-o input-group-prepend"></span>
-            <!-- [popover]="chatEmoji" placement="top right"
-            [outsideClick]="true" #emojiPopover="bs-popover" -->
+            <span class="fa fa-smile-o input-group-prepend" [popover]="chatEmoji" placement="top right"
+                [outsideClick]="true" #emojiPopover="bs-popover"></span>
+
             <textarea [(ngModel)]="chatMessage" class="form-control chat-writing" placeholder="Type a message here"
                 (keydown.enter)="sendChat($event, this.chatMessage, false)" cols="1" rows="1"></textarea>
             <span class="input-group-append" (click)="sendChat($event, this.chatMessage, false)"><i
                     class="fa fa-paper-plane-o"></i></span>
         </div>
     </div>
+
+    <ng-template #chatEmoji class="chat-emoji">
+        <span class="emoji-close" (click)="emojiPopover.hide()">
+            <img src="assets/img/close_edit.png" />
+        </span>
+        <emoji-mart class="emoji-mart" set="facebook" sheetSize="64" (emojiSelect)="addEmoji($event)" showSingleCategory
+            title="Pick your emoji..." [exclude]='emojiCategoryExclude' totalFrequentLines="2"
+            enableFrequentEmojiSort="true" emoji="wink">
+        </emoji-mart>
+    </ng-template>
 </div>
