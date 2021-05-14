@@ -137,6 +137,13 @@ export class MeetingDialogComponent implements OnInit {
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
       this.chatComponentReference.initializeChatHandler(this);
 
+      if (window.innerWidth > 1090) {
+        setTimeout(() => {
+          let offset = $(".meeting-dialog-close-icon").offset();
+          this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+        }, 1000);
+      }
+
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
@@ -308,22 +315,22 @@ export class MeetingDialogComponent implements OnInit {
               if (data.type == 'leave') {
                 participantFacade.reset();
 
-                this.logger.info("UI", `User=>${participantFacade.participant.userName} disconnected from Meeting=>${this.meetingDetails.meetingName}`,
+                this.logger.info("UI", `User=>${participantFacade.participant.userName} left from Meeting=>${this.meetingDetails.meetingName}`,
                   { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
 
-                this.appContext.addLogsToUI(`Disconnected : ${data.type} ${participantFacade.userUUID}`, true)
+                this.appContext.addLogsToUI(`left : ${data.type} ${participantFacade.userUUID}`, true)
 
                 // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
                 // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
 
-                this.myTime[participantFacade.userUUID] = setTimeout(() => {
-                  document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
-                  delete this.participantCards[participantFacade.userUUID];
-                  this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
-                    return participant.userUUID != participantFacade.userUUID;
-                  });
-                  delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-                }, 10000);
+                // this.myTime[participantFacade.userUUID] = setTimeout(() => {
+                document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+                delete this.participantCards[participantFacade.userUUID];
+                this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
+                  return participant.userUUID != participantFacade.userUUID;
+                });
+                delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
+                // }, 10000);
               }
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
