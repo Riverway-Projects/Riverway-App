@@ -51,7 +51,7 @@ export class Participant {
     if (this.participant.state == undefined) this.participant.state = {};
 
     this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
-    console.log(`[WEBRTC] ICE Handler`);
+      console.log(`[WEBRTC] ICE Handler`);
       this.peermanager.handleICE(this.userUUID, data);
     }))
 
@@ -61,7 +61,7 @@ export class Participant {
     }))
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
-      if(this.peermanager.handleLeave)
+      if (this.peermanager.handleLeave)
         this.peermanager.handleLeave(this.userUUID, data);
     }))
 
@@ -114,6 +114,10 @@ export class Participant {
 
   newMessageListen() {
     return this.newMessageObs
+  }
+
+  onRename() {
+    // Code here
   }
 
   userStateChangeObsListener() {

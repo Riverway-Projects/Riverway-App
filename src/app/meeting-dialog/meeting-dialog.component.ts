@@ -124,7 +124,8 @@ export class MeetingDialogComponent implements OnInit {
         this.appContext.currentMeeting['meetingName'] = meetingData['meetingName'];
         this.meetingDetails['meetingName'] = meetingData['meetingName'];
       }
-    })
+    });
+
     if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
       this.showconfirm = false;
     }
@@ -296,6 +297,10 @@ export class MeetingDialogComponent implements OnInit {
           //   this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
           // }));
 
+          // participantFacade.subscribers.push(participantFacade.onRename().subscribe((data: any) => {
+            // Code here
+          // }));
+      
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
             console.log("+++ USER CONNECTED", data, participantFacade)
             if (this.myTime[participantFacade.userUUID]) {
@@ -626,6 +631,7 @@ export class MeetingDialogComponent implements OnInit {
 
     this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID }).subscribe(resp => {
       this.appContext.showSnackBar('success', `Name updated`, 2000);
+      this.meetingFacade.renameParticipant(this.renameUUID, this.rename);
     })
   }
 

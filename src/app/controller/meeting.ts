@@ -696,6 +696,10 @@ export class Meeting {
     // Code here
   }
 
+  renameParticipant(renameUUID: string, rename: string) {
+    // Code here
+  }
+
   getChatHistory(ID, isGroup = false) {
     if (isGroup) {
       return this.apiService.getGroupChatHistory(ID)
