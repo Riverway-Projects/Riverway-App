@@ -52,6 +52,9 @@
               (click)="participant.makeHost()">
               <i class="fa fa-user-secret"></i>Make host</button>
                -->
+            <!-- <button mat-menu-item (click)="debuggerWindow()">
+                <i class="fa fa-bug"></i>Debug
+            </button> -->
             <button mat-menu-item (click)="participantFacade.removeParticipant()"
                 *ngIf="meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove

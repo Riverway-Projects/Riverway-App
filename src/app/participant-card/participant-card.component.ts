@@ -73,6 +73,9 @@ export class ParticipantCardComponent implements AfterViewInit {
     }
   }
 
+  debuggerWindow() {
+    // Code here
+  }
 
   toggleAV(type) { }
 }
