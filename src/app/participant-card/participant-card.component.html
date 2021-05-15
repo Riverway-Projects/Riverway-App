@@ -52,6 +52,9 @@
               (click)="participant.makeHost()">
               <i class="fa fa-user-secret"></i>Make host</button>
                -->
+            <!-- <button mat-menu-item (click)="debuggerWindow()">
+                <i class="fa fa-bug"></i>Debug
+            </button> -->
             <button mat-menu-item (click)="participantFacade.removeParticipant()"
                 *ngIf="meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove
@@ -103,8 +106,8 @@
     </p-dialog>
 </div> -->
 
-    <video #participantVideo muted autoplay class="participant-video"
-        [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
+    <!-- <video #participantVideo muted autoplay class="participant-video"
+        [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video> -->
 
     <img class="default-user-img" src="assets/img/user.svg"
         [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false" />
