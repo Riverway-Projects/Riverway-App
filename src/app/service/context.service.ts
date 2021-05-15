@@ -60,18 +60,19 @@ export class ContextService {
 
   isOnline = false;
 
-  eventCreatorDetail: any = {};
   otu: "";
   allUsersObj: any = {};
-  usersWithPeerID = {};
+  usersWithPeerID: any = {};
   messagesHistory: any = {};
+  eventCreatorDetail: any = {};
   groupMessagesHistory: any = [];
   currentActivePath;
   currentActivePathIndex;
   filteredEvents = [];
-  joiningLogs = {};
+  joiningLogs: any = {};
 
-  sidebarActive = true;
+
+  sidebarActive: Boolean = true;
 
   eventList: [];
   enumeratedDevices: any = {}
@@ -295,7 +296,7 @@ export class ContextService {
   }
 
   removeJoiningLog(userName) {
-    if(this.joiningLogs[userName])
+    if (this.joiningLogs[userName])
       this.message.remove(this.joiningLogs[userName]);
   }
 

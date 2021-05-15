@@ -9,6 +9,7 @@ import { ContextService } from "../service/context.service";
 export class ParticipantsListComponent implements OnInit {
   @Input('selfUserData') selfUserData: any;
   @Input('meetingFacade') meetingFacade: any;
+  @Input('meetingHandler') meetingHandler: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
 
   participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
@@ -48,7 +49,9 @@ export class ParticipantsListComponent implements OnInit {
     })
   }
 
-  privateChat(uuid: string) { }
+  privateChat(uuid: string) { 
+    this.meetingHandler.privateChat(uuid);
+  }
 
   makeParticipantHost(uuid: string) { }
 

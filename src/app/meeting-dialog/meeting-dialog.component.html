@@ -22,7 +22,9 @@
 
   <div class="sharing-container">
 
-    <div class="chat-icon">
+    <div class="chat-icon" style="transform: translate(0px, 20vh);" cdkDragLockAxis="y" cdkDrag
+      cdkDragBoundary=".sharing-container">
+      <i class="fa fa-arrows-v" style="position: absolute; margin-top: 20px;"></i>
       <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)">{{totalChatCount}}</span>
       <i class="chat-window-icon fa fa-comments-o" (click)="toggleChatWindow()">
         <span class="chat-window-icon">Chat</span>
@@ -42,7 +44,7 @@
 
     <div class="participants-window" *ngIf="meetingFacade && selfUserData">
       <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
-        (showInviteDialog)="showInvite = true;">
+        [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
       </app-participants-list>
     </div>
 
@@ -265,11 +267,11 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
-[modal]="true" [resizable]="false">
-<p-header>
-  Rename
-</p-header>
-<!--  header="Rename Participant" [showHeader]=false -->
+  [modal]="true" [resizable]="false">
+  <p-header>
+    Rename
+  </p-header>
+  <!--  header="Rename Participant" [showHeader]=false -->
   <br>
   <div class="row p-3">
     <div class="col-8">
