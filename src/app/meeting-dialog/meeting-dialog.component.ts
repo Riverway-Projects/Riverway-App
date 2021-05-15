@@ -119,12 +119,12 @@ export class MeetingDialogComponent implements OnInit {
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
 
     this.meetingFacade = new Meeting(this.inject);
-    this.meetingFacade.renameMeetingTitleListen().subscribe((meetingData) => {
+    /*this.meetingFacade.renameMeetingTitleListen().subscribe((meetingData) => {
       if (meetingData.meetingUUID == this.meetingUUID) {
         this.appContext.currentMeeting['meetingName'] = meetingData['meetingName'];
         this.meetingDetails['meetingName'] = meetingData['meetingName'];
       }
-    });
+    });*/
 
     if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
       this.showconfirm = false;
@@ -378,6 +378,9 @@ export class MeetingDialogComponent implements OnInit {
 
   onResizeEnd() {
     console.log("onResizeEnd");
+    // $(".sharing-container").offsetHeight;
+    // let meetingWindowHeight = document.querySelectorAll(".sharing-container")[0].offsetHeight;
+    // this.chatComponentReference.nativeElement.style.transform = `translate(0px, ((${meetingWindowHeight} + 100)/2)px)`;
     const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
     debouncedRecalculateLayout();
   }
