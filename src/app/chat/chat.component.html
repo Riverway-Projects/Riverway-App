@@ -187,11 +187,11 @@
                 *ngIf="chat.from != meetingHandler.currentUser.userUUID && this.meetingHandler.chatMembers.length"
                 (click)="replyPrivately(chat)">Reply Privately</button>
             <!-- && _.some(this.meetingHandler.chatMembers, function(member) { return member.userUUID == chat.from }) -->
-            <button mat-menu-item>Forward</button>
+            <!-- <button mat-menu-item>Forward</button> -->
             <button mat-menu-item *ngIf="chat.from == appContext.currentUser.userUUID"
                 (click)="deleteMsg(chat)">Delete</button>
             <!-- <button mat-menu-item *ngIf="chat.from != meetingHandler.currentUser.userUUID" (click)="editMsg(chat)">Edit</button> -->
-            <button mat-menu-item>Star Message</button>
+            <!-- <button mat-menu-item>Star Message</button> -->
         </ng-template>
     </mat-menu>
 

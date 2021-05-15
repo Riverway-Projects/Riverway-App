@@ -30,8 +30,8 @@
                 [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
             <i class="fa fa-video-camera"></i>
         </span>
-        <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"
-            [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID"></span>
+        <!-- [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID" -->
+        <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"></span>
         <!--
             <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
             (click)="fullScreen()"></span>
@@ -52,11 +52,11 @@
               (click)="participant.makeHost()">
               <i class="fa fa-user-secret"></i>Make host</button>
                -->
-            <!-- <button mat-menu-item (click)="debuggerWindow()">
+            <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
-            </button> -->
+            </button>
             <button mat-menu-item (click)="participantFacade.removeParticipant()"
-                *ngIf="meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
+                *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove
             </button>
         </mat-menu>
