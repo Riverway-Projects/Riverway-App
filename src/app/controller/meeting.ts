@@ -688,6 +688,14 @@ export class Meeting {
     }
   }
 
+  renameMeetingTitle(meetingName: string) {
+    // Code here
+  }
+
+  renameMeetingTitleListen() {
+    // Code here
+  }
+
   getChatHistory(ID, isGroup = false) {
     if (isGroup) {
       return this.apiService.getGroupChatHistory(ID)
@@ -765,7 +773,7 @@ export class Meeting {
                 console.log("++ +TRACK ReplaceERROR ", userUUID, newAudioTrack)
                 this.logger.info("Facade", `[WEBRTC] Track replace error for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
               }
-              
+
             }
           }
 
