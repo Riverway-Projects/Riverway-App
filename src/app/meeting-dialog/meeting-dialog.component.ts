@@ -115,16 +115,16 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log(this.meetingDetails);
-    console.log(this.videoKind);
-    console.log(this.audioKind);
-    console.log(this.newMeeting);
-    console.log(this.token);
-    console.log(this.appContext.currentUser);
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
 
     this.meetingFacade = new Meeting(this.inject);
+    this.meetingFacade.renameMeetingTitleListen().subscribe((meetingData) => {
+      if (meetingData.meetingUUID == this.meetingUUID) {
+        this.appContext.currentMeeting['meetingName'] = meetingData['meetingName'];
+        this.meetingDetails['meetingName'] = meetingData['meetingName'];
+      }
+    })
     if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
       this.showconfirm = false;
     }
@@ -597,6 +597,7 @@ export class MeetingDialogComponent implements OnInit {
     if (this.meetingName && this.meetingName != this.meetingDetails['meetingName']) {
       this.meetingDetails['meetingName'] = this.meetingName;
       this.showRenameMeetingTitle = false;
+      this.meetingFacade.renameMeetingTitle(this.meetingName);
     }
   }
 
