@@ -61,6 +61,11 @@ export class PeertoPeerManager extends Peermanager {
       return this.peers[userId].disconnectedObservable;
   }
 
+  onScreenShare(userId) {
+    if (this.peers[userId])
+      return this.peers[userId].screenshareObservable;
+  }
+
   retryObservable(userId) {
     if (this.peers[userId])
       return this.peers[userId].retryObservable;

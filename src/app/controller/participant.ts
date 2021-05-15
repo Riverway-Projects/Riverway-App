@@ -96,6 +96,10 @@ export class Participant {
     return this.peermanager.disconnectObservable(this.userUUID)
   }
 
+  onScreenShare() {
+    return this.peermanager.onScreenShare(this.userUUID)
+  }
+
   onRetry() {
     return this.peermanager.retryObservable(this.userUUID)
   }
