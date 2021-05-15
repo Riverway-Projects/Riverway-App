@@ -22,8 +22,13 @@
     <!-- <input type="text" [(ngModel)]="username" placeholder="Username" *ngIf="!started"> -->
     <button nz-button nzType="primary" (click)="joinMeeting()" *ngIf="isJoining && !started">Join Meeting</button>
     <button nz-button nzType="primary" (click)="leaveMeeting()" *ngIf="started">Leave Meeting</button>
+    <button nz-button nzType="primary" (click)="screenShare()" [disabled]="isDisableScreenShare" *ngIf="started">{{meetingObj.screenShareStream ? 'Stop Screen Share': 'Start Screen Share'}}</button>
   </div>
   <!-- <button nz-button nzType="primary" (click)="verifyToken()">Verify </button> -->
+
+  <div id="screeshare" style="background: #f1f1f1; width: 300px;">
+    <video #screenEl muted playsinline autoplay width="300"></video>
+  </div>
 
   <div class="iodevices">
     <div>

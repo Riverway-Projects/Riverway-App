@@ -17,6 +17,7 @@ export class PeerConnection {
   disconnectObservable: any = null;
   retryObservable: any = null;
   trackObservable: any = null;
+  screenshareObservable: any = null;
   iceObservable: any;
   offerObserver: any;
   data = {};
@@ -33,6 +34,7 @@ export class PeerConnection {
   makeSuperior = null;
   pendingICECandidates = [];
   isICERestart = false;
+  isScreenShareNego = false;
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -118,6 +120,7 @@ export class PeerConnection {
     this.connectObservable = new Subject();
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
+    this.screenshareObservable = new Subject();
   }
 
   createConnection(makeSuperior) {
@@ -173,7 +176,7 @@ export class PeerConnection {
       this.logger.info("Facade", `ICEConnectionState ${this.userUUID} is ${this.connection.iceConnectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
 
       if (this.connection.iceConnectionState === "disconnected" ||
-        this.connection.iceConnectionState === "closed" || 
+        this.connection.iceConnectionState === "closed" ||
         this.connection.iceConnectionState === "failed") {
         if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
           document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: Restarting Negotitation"
@@ -215,6 +218,18 @@ export class PeerConnection {
 
     this.connection.ontrack = (event: any) => {
       console.log(`[WEBRTC] ontrack - ${this.userUUID}`, event);
+
+      if (event.track.kind == 'video') {
+        event.streams[0].onremovetrack = (e) => {
+          if (e.track.kind == 'video') {
+            // screensharing video removed;
+            this.screenshareObservable.next(null);
+          }
+        }
+        this.screenshareObservable.next(event.streams);
+        return;
+      }
+
       this.logger.info("Facade", `onTrack Peerconnection.ts - ${this.userUUID} - ${event.track.kind}`,
         {
           ...this.getConnectionStates(),
@@ -312,7 +327,7 @@ export class PeerConnection {
 
   async createOffer() {
     try {
-      if (!this.makingOffer && this.makeSuperior) {
+      if (!this.makingOffer && this.makeSuperior || this.isScreenShareNego) {
         this.makingOffer = true;
         const offer = await this.connection.createOffer();
         if (this.connection.signalingState != "stable") return;
@@ -321,6 +336,7 @@ export class PeerConnection {
         console.log(`[WEBRTC] Created offer for ${this.userUUID}`);
         this.logger.info("Facade", `Created and Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
         this.makingOffer = false
+        this.isScreenShareNego = false;
       }
     } catch (e) {
       console.log("Error: ", e);
