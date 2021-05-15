@@ -109,6 +109,7 @@
 }
 
 .video-cam,
+.fa-ellipsis-h,
 .fa-wifi {
   z-index: 1;
   right: 40px;
@@ -117,6 +118,12 @@
   position: absolute;
   height: max-content;
   background-color: initial;
+}
+
+.fa-ellipsis-h {
+  // padding: 5px;
+  // color: skyblue;
+  right: 0px !important;
 }
 
 .fa-wifi {

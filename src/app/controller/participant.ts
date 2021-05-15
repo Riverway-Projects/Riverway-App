@@ -120,6 +120,11 @@ export class Participant {
     // Code here
   }
 
+  removeParticipant() {
+    // Code here
+    console.log("removeParticipant");
+  }
+
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
       if (userStateData['changes']['data'] != undefined)
