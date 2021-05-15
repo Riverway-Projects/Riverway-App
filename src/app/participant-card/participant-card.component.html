@@ -30,28 +30,33 @@
                 [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
             <i class="fa fa-video-camera"></i>
         </span>
-        <!--     <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"
-            [hidden]="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)"></span>
-        <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
+        <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"
+            [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID"></span>
+        <!--
+            <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
             (click)="fullScreen()"></span>
-        <span class="pin-participant" (click)="participant.togglePin()">
-          <i class="fa fa-thumb-tack"></i>
+            <span class="pin-participant" (click)="participant.togglePin()">
+                <i class="fa fa-thumb-tack"></i>
       </span> -->
-        <!-- <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
-            <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
-                (click)="showRenameParticipantBox()"><i class="fa fa-pencil"></i>Rename</button>
-            <button *ngIf="pictureInPictureEnabled" mat-menu-item (click)="popoutVideo()"><i
-                    class="fa fa-external-link"></i>Pop out</button>
-            <button mat-menu-item (click)="participant.waiveHand()"><i class="fa fa-hand-stop-o"></i>Wave hand</button>
-            <button mat-menu-item (click)="participant.togglePin()"><i class="fa fa-thumb-tack"
-                    style="margin-left: -10px;"></i>Pin participant</button>
-            <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
-                (click)="participant.makeHost()">
-                <i class="fa fa-user-secret"></i>Make host</button>
-            <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
-                (click)="participant.removeParticipant()"><i class="fa fa-trash"></i>Remove</button>
-        </mat-menu> -->
 
+        <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
+            <!-- 
+          <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
+              (click)="showRenameParticipantBox()"><i class="fa fa-pencil"></i>Rename</button>
+          <button *ngIf="pictureInPictureEnabled" mat-menu-item (click)="popoutVideo()"><i
+                  class="fa fa-external-link"></i>Pop out</button>
+          <button mat-menu-item (click)="participant.waiveHand()"><i class="fa fa-hand-stop-o"></i>Wave hand</button>
+          <button mat-menu-item (click)="participant.togglePin()"><i class="fa fa-thumb-tack"
+                  style="margin-left: -10px;"></i>Pin participant</button>
+          <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
+              (click)="participant.makeHost()">
+              <i class="fa fa-user-secret"></i>Make host</button>
+               -->
+            <button mat-menu-item (click)="participantFacade.removeParticipant()"
+                *ngIf="meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
+                <i class="fa fa-trash"></i>Remove
+            </button>
+        </mat-menu>
         <div class="participant-controls">
             <span (click)="participantFacade.toggleAV('audio')">
                 <span class="mic-slash"

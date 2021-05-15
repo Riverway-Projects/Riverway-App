@@ -1,7 +1,5 @@
 import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
-// import * as $ from "jquery";
-// import { ContextService } from '../service/context.service';
 
 @Component({
   selector: 'app-participant-card',
