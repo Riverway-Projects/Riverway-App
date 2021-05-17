@@ -19,6 +19,7 @@ import _ from 'lodash'
 export class MeetingtestComponent implements OnInit {
 
   @ViewChild("user1") user1VideoEl;
+  @ViewChild("screenEl") screenEl;
   @ViewChild('userChatSelected') userChatSelected: ElementRef;
   @ViewChild('messageInp') messageInp: ElementRef;
 
@@ -45,6 +46,7 @@ export class MeetingtestComponent implements OnInit {
   username = 'newuser'
   messageList = []
   subscribers = [];
+  isDisableScreenShare = false
 
   constructor(public inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -159,6 +161,7 @@ export class MeetingtestComponent implements OnInit {
           this.appContext.addLogsToUI(`User Connected(meetingtest.comp): ${participant.userUUID}`, true)
           this.updateAVState(participant.participant)
           this.showVideo(participant, null)
+          this.meetingObj.attachScreen(participant);
         }));
 
         participant.subscribers.push(participant.newMessageListen().subscribe((data: any) => {
@@ -166,6 +169,17 @@ export class MeetingtestComponent implements OnInit {
             this.messageList.push(data);
           }
           console.log("+++ GOT NEW MESSGE", data, participant)
+        }));
+
+        participant.subscribers.push(participant.onScreenShare().subscribe((stream: any) => {
+          console.log("+++ GOT SCREEN SHARE", stream);
+          if (stream) {
+            this.screenEl.nativeElement.srcObject = stream[0];
+            this.isDisableScreenShare = true;
+          } else {
+            this.screenEl.nativeElement.srcObject = null;
+            this.isDisableScreenShare = false;
+          }
         }));
       })
 
@@ -270,6 +284,7 @@ export class MeetingtestComponent implements OnInit {
             this.appContext.addLogsToUI(`User Connected(meetingtest.comp): ${participant.userUUID}`, true)
             this.updateAVState(participant.participant)
             this.showVideo(participant, null)
+            this.meetingObj.attachScreen(participant);
           }));
 
           participant.subscribers.push(participant.newMessageListen().subscribe((data: any) => {
@@ -277,6 +292,17 @@ export class MeetingtestComponent implements OnInit {
               this.messageList.push(data);
             }
             console.log("+++ GOT NEW MESSGE", data, participant)
+          }));
+
+          participant.subscribers.push(participant.onScreenShare().subscribe((stream: any) => {
+            console.log("+++ GOT SCREEN SHARE", stream);
+            if (stream) {
+              this.screenEl.nativeElement.srcObject = stream[0];
+              this.isDisableScreenShare = true;
+            } else {
+              this.screenEl.nativeElement.srcObject = null;
+              this.isDisableScreenShare = false;
+            }
           }));
         });
       })
@@ -426,9 +452,13 @@ export class MeetingtestComponent implements OnInit {
     if (message.trim().length == 0)
       return;
 
-    this.meetingObj.sendMessage({message, ID: userUUID});
+    this.meetingObj.sendMessage({ message, ID: userUUID });
     this.messageList.push({ message: message, userUUID, everyone: false })
     this.messageInp.nativeElement.value = ''
     this.messageInp.nativeElement.focus()
+  }
+
+  screenShare() {
+    this.meetingObj.startScreenshare();
   }
 }

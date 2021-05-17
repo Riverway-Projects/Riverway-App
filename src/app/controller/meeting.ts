@@ -78,6 +78,7 @@ export class Meeting {
   receivedPeerRq = {}
   approveList = [];
   connectionCheckInterval = null
+  screenShareStream = null
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -751,6 +752,82 @@ export class Meeting {
       console.error("== got error enumerateDevices devices", e)
       this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
+  }
+
+  async startScreenshare() {
+    if (this.screenShareStream) {
+      this.stopScreenShare();
+      return;
+    }
+
+    try {
+      this.screenShareStream = await this.media.getDisplayMedia();
+      console.log("+++ STREAM", this.screenShareStream)
+
+      this.screenShareStream.addEventListener('ended', () => {
+        this.stopScreenShare();
+      }, false);
+      this.screenShareStream.addEventListener('inactive', () => {
+        this.stopScreenShare();
+      }, false);
+
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.addTracks(this.screenShareStream);
+        });
+      }
+
+    } catch (err) {
+      console.error("Error: " + err);
+    }
+  }
+
+  attachScreen(participant) {
+    if (this.screenShareStream && participant) {
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers && this.appContext.peermanager.peers[participant.userUUID]) {
+        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
+        console.log("+++PART",)
+
+        let isScreenShareExists = false;
+        pc.getSenders().forEach(sender => {
+          if (sender.track && sender.track.kind == 'video') {
+            isScreenShareExists = true;
+            console.log("+++PART exist")
+
+          }
+        });
+
+        if (!isScreenShareExists) {
+          console.log("+++PART adding")
+          this.appContext.peermanager.peers[participant.userUUID].isScreenShareNego = true;
+          this.appContext.peermanager.peers[participant.userUUID].addTracks(this.screenShareStream);
+        }
+      }
+      return;
+    }
+  }
+
+  stopScreenShare() {
+    if (this.screenShareStream) {
+      this.screenShareStream.getTracks().forEach(track => track.stop());
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.connection.getSenders().forEach(sender => {
+            if (sender.track && sender.track.kind == 'video') {
+              pc.connection.removeTrack(sender);
+            }
+          })
+        });
+      }
+      this.screenShareStream = null;
+    }
   }
 
   async handleIO(type, deviceId) {
