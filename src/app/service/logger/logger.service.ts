@@ -143,11 +143,11 @@ export class LoggerService {
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
   }
 
-  warning(module: string, message: string, data: any, meetingUUID?: string) {
+  debug(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
       log: "FE-angular",
-      logType: "warning",
+      logType: "debug",
       logCode: 300,
       app: "Riverway App",
       module: module,
@@ -164,7 +164,7 @@ export class LoggerService {
         data: data,},
     };
     if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.warning", JSON.stringify(item))
+    if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
   }
 
   info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
