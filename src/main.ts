@@ -8,7 +8,7 @@ if (environment.production) {
   enableProdMode();
 }
 
-var mapSrc = `https://maps.googleapis.com/maps/api/js?key=${environment.googleMapKey}&libraries=places,geometry`;
+var mapSrc = `https://maps.googleapis.com/maps/api/js?key=${atob(environment.googleMapKey)}&libraries=places,geometry`;
 const script = document.createElement('script');
 script.src = mapSrc;
 document.body.append(script);
