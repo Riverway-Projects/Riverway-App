@@ -2,10 +2,7 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
-import { PeertestComponent } from './testing/peertest/peertest.component';
-import { RtctestComponent } from './testing/rtctest/rtctest.component';
 import { RootPageComponent } from './root-page/root-page.component';
-import { ScreenshareComponent } from './testing/screenshare/screenshare.component';
 
 const routes: Routes = [
   {
