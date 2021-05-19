@@ -43,6 +43,7 @@ export class Meeting {
   error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
+
   waitInterval;
   meetingDetailsInteval = null;
   subscribers = [];
@@ -53,13 +54,13 @@ export class Meeting {
   media: any;
   meetingData: any;
   host;
+
   requestQueueListObs = new Subject();
   joinReqObservable = new Subject();
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
   endMeetingObs = new Subject();
   leaveMeetingObs = new Subject();
-  peermanager: any;
   connectionActive = new Subject();
   newMeetingObs = new Subject();
   joinMeetingObs = new Subject();
@@ -70,11 +71,14 @@ export class Meeting {
   verifyMeetinTokenObs = new Subject();
   newGlobalMessageObs = new Subject();
   deleteMessageListener = new Subject();
+  otumObs = new Subject();
+  stateChange = new Subject();
+
+  peermanager: any;
   selfUser: any;
   meeting: any;
   otum: any;
-  otumObs = new Subject();
-  stateChange = new Subject();
+  isFirstTime: Boolean = true;
   receivedPeerRq = {}
   approveList = [];
   connectionCheckInterval = null
@@ -558,7 +562,10 @@ export class Meeting {
     this.subscribers.push(this.rtc.requestQueueListListener().subscribe((data) => {
       if (this.meeting.meetingUUID == data['meetingUUID']) {
         console.log("...........user ..", data);
-        new Audio('assets/audio/doorbell.mp3').play();
+        if (!this.isFirstTime) {
+          new Audio('assets/audio/doorbell.mp3').play();
+        }
+        this.isFirstTime = false;
         this.approveList = data.requestQueueWithNames;
         this.requestQueueListObs.next(data);
       }
