@@ -895,4 +895,16 @@ export class Meeting {
     }
   }
 
+  renameUser(name) {
+    this.selfUser.renameUser(name)
+  }
+
+  updateMeetingName(meetingName) {
+    this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName }).subscribe((data) => {
+      this.meeting.meetingName = meetingName;
+      this.meeting.meetingTopic = meetingName;
+      this.rtc.userStateChange({ type: 'meeting-update', data: { meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName } }, function () { })
+    });
+  }
+
 }
