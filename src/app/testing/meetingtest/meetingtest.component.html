@@ -2,7 +2,7 @@
   <div style="background: black; color: #eee; text-align: center;">
     <span>{{appContext.rtcServerConnected ? 'RTC Connected': 'RTC not connected'}}</span>
   </div>
-  <strong>meeting: {{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}</strong>
+  <strong (click)="updateMeetingName()"> {{meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingTopic: ''}} ({{ meetingObj && meetingObj.meeting ? meetingObj.meeting.meetingUUID: ''}}) </strong>
 
   <br>
   <!-- <button (click)="toggleAV('video')" class="video-control">toggle video</button> -->
@@ -26,8 +26,8 @@
   </div>
   <!-- <button nz-button nzType="primary" (click)="verifyToken()">Verify </button> -->
 
-  <div id="screeshare" style="background: #f1f1f1; width: 300px;">
-    <video #screenEl muted playsinline autoplay width="300"></video>
+  <div id="screeshare" style="background: #f1f1f1; width: 500px;">
+    <video #screenEl muted playsinline autoplay width="500"></video>
   </div>
 
   <div class="iodevices">
@@ -63,7 +63,9 @@
         appContext.localStream.getAudioTracks()[0] && appContext.localStream.getAudioTracks()[0].enabled ? 'Audio Mute':
         'Audio Unmute'}}</button>
       <video width="200" #user1 muted playsinline autoplay></video>
-      user1 {{selfUserUUID}}
+      {{appContext.currentUser ? appContext.currentUser.userName: ''}} ({{selfUserUUID}})
+    <button nz-button nzType="primary" (click)="renameParticpant()">Rename</button>
+
     </div>
   </div>
   <span style="background: white; color: black;">{{otum}}</span>

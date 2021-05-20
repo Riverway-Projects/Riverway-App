@@ -331,6 +331,7 @@ export class ApiService {
   }
 
   updateMeetingDetails(data) {
+    console.log("++++ ada", data)
     return this._http.post(
       `${this.util.getMeetingUrl('updateMeetingDetails')}`, { meetingUUID: data.meetingUUID, meetingData: { ...data, timestamp: Date.now() } }, {
       withCredentials: true
