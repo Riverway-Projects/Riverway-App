@@ -14,6 +14,8 @@ export class SelfUser extends Participant {
   constructor(selfUser, meetingUUID, inject: Injector) {
     super(selfUser, meetingUUID, inject);
     this.participant['isSelf'] = true;
+    this.participant['state'] = {};
+    
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);

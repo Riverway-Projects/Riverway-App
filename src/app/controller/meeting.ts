@@ -225,47 +225,76 @@ export class Meeting {
             participantObj.connectionState = pc.connectionState
             participantObj.signalingState = pc.signalingState
             participantObj.iceGatheringState = pc.iceGatheringState
+
+            participantObj.stats.timestamp = new Date().toLocaleString()
+            participantObj.stats.iceConnectionState = pc.iceConnectionState
+            participantObj.stats.connectionState = pc.connectionState
+
+            if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
+              participantObj.stats.state = "Connected"
+            } else {
+              participantObj.stats.state = "Not connected"
+            }
+
+            participantObj.stats.signalingState = pc.signalingState
+            participantObj.stats.iceGatheringState = pc.iceGatheringState
           }
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
+
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + pc.iceConnectionState
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + pc.connectionState
+          }
 
           if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Connected"
+            }
           } else {
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
+            }
           }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: " + pc.signalingState
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather St: " + pc.iceGatheringState
+          }
 
           pc.getStats().then(repo => {
             repo.forEach(report => {
               if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
-                if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`))
+                participantObj.stats.asent = report.bytesSent / 1000
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
                   document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
+                }
               }
               if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
-                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`))
+                participantObj.stats.vsent = report.bytesSent / 1000
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`)) {
                   document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
+                }
               }
               if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
-                if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`))
+                participantObj.stats.areceived = report.bytesReceived / 1000
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
                   document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
+                }
               }
               if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
-                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`))
+                participantObj.stats.vreceived = report.bytesReceived / 1000
+                if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`)) {
                   document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
+                }
               }
             })
           })
@@ -276,30 +305,47 @@ export class Meeting {
             participantObj.connectionState = false
             participantObj.signalingState = false
             participantObj.iceGatheringState = false
+            participantObj.stats.timestamp = new Date().toLocaleString()
+            participantObj.stats.iceGatheringState = "Not connected"
+            participantObj.stats.signalingState = "Not connected"
+            participantObj.stats.connectionState = "Not connected"
+            participantObj.stats.asent = '0'
+            participantObj.stats.iceConnectionState = "Not connected"
+            participantObj.stats.state = 'Not connected'
+            participantObj.stats.areceived = '0'
           }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: Not connected"
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather: Not connected"
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: Not connected"
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: Not connected"
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: 0 KB `
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`))
-            document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: 0 KB `
+          }
 
-          if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
+            document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: 0 KB `
+          }
+
+          if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
             document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
+          }
         }
       }
     }, 1000)
