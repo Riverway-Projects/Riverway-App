@@ -99,7 +99,7 @@
           </div>
         </mat-tab>
         <mat-tab
-          label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? '(appContext.meetingCheckData.attendedMeetings.length)' : ''}}">
+          label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
