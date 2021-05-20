@@ -14,6 +14,8 @@ export class SelfUser extends Participant {
   constructor(selfUser, meetingUUID, inject: Injector) {
     super(selfUser, meetingUUID, inject);
     this.participant['isSelf'] = true;
+    this.participant['state'] = {};
+    
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -87,6 +89,19 @@ export class SelfUser extends Participant {
   }
 
   isSelf() {
+    return true;
+  }
+
+  renameUser(fname) {
+    let userData = { ...this.participant, userName: fname }
+    this.apiService.updateUserMeetingState(this.meetingUUID, userData).subscribe((data) => {
+      if(this.appContext.currentUser) {
+        this.appContext.currentUser.userName = fname
+      }
+      this.participant.userName = fname
+      this.rtc.userStateChange({ type: 'name-change', data: this.participant }, function () { })
+    });
+
     return true;
   }
 }

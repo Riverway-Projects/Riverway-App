@@ -31,6 +31,7 @@ export class Participant {
   isSuperior = null
   iceGatheringState = false
   newMessageObs = new Subject();
+  stats = {}
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -141,7 +142,7 @@ export class Participant {
   dispatchIncoming(userStateData) {
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
     console.log("despatchIncoming .....", userStateData, this.participant);
-    this.userStateChangeObs.next(this.participant);
+    this.userStateChangeObs.next({...this.participant, type: userStateData['changes'].type });
     this.takeAction(); // host mute received by participant.
   }
 

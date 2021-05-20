@@ -9,11 +9,12 @@ import { ContextService } from "./../service/context.service";
 })
 export class ListDialogComponent implements OnInit {
 
-  public list = [];
-  public key;
-  public title;
-  public callback;
-  public meetingList: any = {};
+  list = [];
+  key;
+  title;
+  callback;
+  meetingList: any = {};
+  attendedMeetingsLength: string;
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public dialogRef: MatDialogRef<ListDialogComponent>,
@@ -31,6 +32,7 @@ export class ListDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.attendedMeetingsLength = `(${this.appContext.meetingCheckData.attendedMeetings.length})`;
   }
 
   joinMeeting(meetingUUID) {

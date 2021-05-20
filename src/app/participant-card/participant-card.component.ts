@@ -15,6 +15,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   participantFacade: any;
   participant: any = {};
   localStream = null;
+  showStats = false;
 
   constructor() { }
 
@@ -75,6 +76,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   debuggerWindow() {
     // Code here
+    this.showStats = !this.showStats
   }
 
   toggleAV(type) { }

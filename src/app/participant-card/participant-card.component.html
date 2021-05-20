@@ -11,6 +11,15 @@
         <i class="fa fa-wifi"></i>
         <span class="wifi-slash">/</span>
     </div>
+    <div class="debug-report" *ngIf="showStats">
+        <p>A.Sent - {{participantFacade && participantFacade.stats && participantFacade.stats.asent }}</p>
+        <p>A.Rec - {{participantFacade && participantFacade.stats && participantFacade.stats.areceived }}</p>
+        <p>ICE - {{participantFacade && participantFacade.stats && participantFacade.stats.iceConnectionState }}</p>
+        <p>Conn - {{participantFacade && participantFacade.stats && participantFacade.stats.connectionState }}</p>
+        <p>Signal - {{participantFacade && participantFacade.stats && participantFacade.stats.signalingState }}</p>
+        <p>Gather - {{participantFacade && participantFacade.stats && participantFacade.stats.iceGatheringState }}</p>
+        <p>Overall - {{participantFacade && participantFacade.stats && participantFacade.stats.state }}</p>
+    </div>
     <!-- 
     <ng-template #volumeLevelPopover>
         <div class="pull-right">

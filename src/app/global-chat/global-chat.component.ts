@@ -72,7 +72,7 @@ export class GlobalChatComponent implements OnInit {
   headerOptions = {
     headers: new HttpHeaders({
       'Content-type': 'application/json',
-      'Ocp-Apim-Subscription-Key': environment.translatorKey,
+      'Ocp-Apim-Subscription-Key': atob(environment.translatorKey),
     })
   };
 

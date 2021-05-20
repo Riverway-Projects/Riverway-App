@@ -7,6 +7,12 @@ import { environment } from './environments/environment';
 if (environment.production) {
   enableProdMode();
 }
+
+var mapSrc = `https://maps.googleapis.com/maps/api/js?key=${atob(environment.googleMapKey)}&libraries=places,geometry`;
+const script = document.createElement('script');
+script.src = mapSrc;
+document.body.append(script);
+
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 // Call the element loader after the platform has been bootstrapped

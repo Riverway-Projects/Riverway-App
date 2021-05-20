@@ -103,6 +103,7 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.startMeetingSetup();
+      console.log("++++++++ MMOF", this.meetingObj)
 
       console.log("started meeting", this.meetingObj);
       this.started = true;
@@ -133,6 +134,16 @@ export class MeetingtestComponent implements OnInit {
 
         participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
           console.log("++ got in test", data)
+
+          if (data.type == 'name-change') {
+            this.updateUserData(data);
+            return
+          }
+
+          if (data.type == 'meeting-update') {
+            this.updateMeetingData(data);
+            return
+          }
 
           this.updateAVState(data)
         }))
@@ -218,6 +229,7 @@ export class MeetingtestComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.joinMeetingSetup(otum);
+      console.log("++++++++ MMOF", this.meetingObj)
       this.started = true;
 
       this.subscribers.push(this.meetingObj.verifyMeetinTokenObs.subscribe(data => {
@@ -256,6 +268,16 @@ export class MeetingtestComponent implements OnInit {
 
           participant.subscribers.push(participant.userStateChangeObsListener().subscribe((data: any) => {
             console.log("++ got in test", data)
+            if (data.type == 'name-change') {
+              this.updateUserData(data);
+              return
+            }
+
+            if (data.type == 'meeting-update') {
+              this.updateMeetingData(data);
+              return
+            }
+
             this.updateAVState(data)
           }));
 
@@ -327,6 +349,9 @@ export class MeetingtestComponent implements OnInit {
       let parentEl = document.createElement('div');
       parentEl.id = "user-" + userUUID.replace(":", "");
 
+      let userNameTag = document.createElement('span');
+      userNameTag.id = 'userName'
+
       let spanVideo = document.createElement('span');
       spanVideo.id = 'video-state'
       let spanAudio = document.createElement('span');
@@ -365,7 +390,7 @@ export class MeetingtestComponent implements OnInit {
       spanAudio.innerText = participant.participant.micActive ? 'Mic is active' : 'Mic is inactive'
       spanVideo.innerText = participant.participant.videoActive ? 'Video Active' : 'Video Inactive'
 
-      parentEl.innerText = userUUID
+      userNameTag.innerText = `${participant.participant ? participant.participant.userName : ''} (${userUUID})`;
       parentEl.className = 'video-el';
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
@@ -373,6 +398,7 @@ export class MeetingtestComponent implements OnInit {
       if (remoteStream) {
         remoteVideo.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
       }
+      parentEl.appendChild(userNameTag);
       parentEl.appendChild(remoteVideo);
       parentEl.appendChild(spanAudio);
       parentEl.appendChild(timestamp);
@@ -429,6 +455,23 @@ export class MeetingtestComponent implements OnInit {
     }
   }
 
+  updateUserData(data) {
+    console.log('update data', data);
+    if (data.state && this.meetingObj.meeting && this.meetingObj.meeting.participants[data.userUUID] && this.meetingObj.meeting.participants[data.userUUID].participant) {
+      this.meetingObj.meeting.participants[data.userUUID].participant.userName = data.state.userName
+
+      if (document.querySelector(`#user-${data.userUUID.replace(":", "")} #userName`))
+        document.querySelector(`#user-${data.userUUID.replace(":", "")} #userName`).innerHTML = `${data.state.userName} (${data.userUUID})`;
+    }
+  }
+
+  updateMeetingData(data) {
+    if (data.state && this.meetingObj.meeting && this.meetingObj.meeting) {
+      this.meetingObj.meeting.meetingName = data.state.meetingName;
+      this.meetingObj.meeting.meetingTopic = data.state.meetingName;
+    }
+  }
+
   getChatHistory(userUUID) {
     if (userUUID == 'global') {
       this.meetingObj.getChatHistory(this.meetingObj.meeting.meetingUUID, true).subscribe(data => {
@@ -460,5 +503,18 @@ export class MeetingtestComponent implements OnInit {
 
   screenShare() {
     this.meetingObj.startScreenshare();
+  }
+
+  renameParticpant() {
+    let name = prompt('Enter name?');
+    this.meetingObj.renameUser(name)
+  }
+
+  updateMeetingName() {
+    if (this.appContext.currentUser.userUUID === this.meetingObj.meetingData.createdby) {
+      let name = prompt('Enter meeting name?');
+      if (name && name.trim().length > 0)
+        this.meetingObj.updateMeetingName(name)
+    }
   }
 }
