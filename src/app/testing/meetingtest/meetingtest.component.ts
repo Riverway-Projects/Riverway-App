@@ -272,12 +272,12 @@ export class MeetingtestComponent implements OnInit {
               this.updateUserData(data);
               return
             }
-  
+
             if (data.type == 'meeting-update') {
               this.updateMeetingData(data);
               return
             }
-  
+
             this.updateAVState(data)
           }));
 
@@ -511,7 +511,10 @@ export class MeetingtestComponent implements OnInit {
   }
 
   updateMeetingName() {
-    let name = prompt('Enter meeting name?');
-    this.meetingObj.updateMeetingName(name)
+    if (this.appContext.currentUser.userUUID === this.meetingObj.meetingData.createdby) {
+      let name = prompt('Enter meeting name?');
+      if (name && name.trim().length > 0)
+        this.meetingObj.updateMeetingName(name)
+    }
   }
 }

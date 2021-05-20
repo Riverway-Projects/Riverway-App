@@ -946,11 +946,14 @@ export class Meeting {
   }
 
   updateMeetingName(meetingName) {
-    this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName }).subscribe((data) => {
-      this.meeting.meetingName = meetingName;
-      this.meeting.meetingTopic = meetingName;
-      this.rtc.userStateChange({ type: 'meeting-update', data: { meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName } }, function () { })
-    });
+    if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
+      if (meetingName && meetingName.trim().length > 0) {
+        this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName }).subscribe((data) => {
+          this.meeting.meetingName = meetingName;
+          this.meeting.meetingTopic = meetingName;
+          this.rtc.userStateChange({ type: 'meeting-update', data: { meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName } }, function () { })
+        });
+      }
+    }
   }
-
 }
