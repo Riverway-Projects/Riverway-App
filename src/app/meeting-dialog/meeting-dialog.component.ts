@@ -213,7 +213,8 @@ export class MeetingDialogComponent implements OnInit {
       participantRef.createObservers();
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
 
-    if (Object.keys(this.participantCards).length >= 5 && navigator.appVersion.indexOf("Win") != -1) {
+    if (Object.keys(this.participantCards).length >= 5 && window.innerHeight < 700) {
+      // navigator.appVersion.indexOf("Win") != -1
       $("#meeting-dialog .p-dialog-resizable").css("width", "450px");
     }
   }
