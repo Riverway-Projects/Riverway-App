@@ -213,9 +213,17 @@ export class MeetingDialogComponent implements OnInit {
       participantRef.createObservers();
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
 
-    if (Object.keys(this.participantCards).length >= 5 && window.innerHeight < 700) {
-      // navigator.appVersion.indexOf("Win") != -1
-      $("#meeting-dialog .p-dialog-resizable").css("width", "450px");
+    if (Object.keys(this.participantCards).length == 3 || Object.keys(this.participantCards).length == 4) {
+      $(".sharing-container").css("height", "fit-content");
+    }
+
+    if (Object.keys(this.participantCards).length >= 5) {
+      // $(".sharing-container").removeProp("height");
+      $(".sharing-container").css("height", "calc(100% - 55px)");
+      if (window.innerHeight < 700) {
+        // navigator.appVersion.indexOf("Win") != -1
+        $("#meeting-dialog .p-dialog-resizable").css("width", "450px");
+      }
     }
   }
 
