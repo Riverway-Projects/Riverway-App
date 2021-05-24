@@ -212,6 +212,19 @@ export class MeetingDialogComponent implements OnInit {
     if (!participantFacade.isSelf())
       participantRef.createObservers();
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
+
+    if (Object.keys(this.participantCards).length == 3 || Object.keys(this.participantCards).length == 4) {
+      $(".sharing-container").css("height", "fit-content");
+    }
+
+    if (Object.keys(this.participantCards).length >= 5) {
+      // $(".sharing-container").removeProp("height");
+      $(".sharing-container").css("height", "calc(100% - 55px)");
+      if (window.innerHeight < 700) {
+        // navigator.appVersion.indexOf("Win") != -1
+        $("#meeting-dialog .p-dialog-resizable").css("width", "450px");
+      }
+    }
   }
 
 
@@ -298,9 +311,9 @@ export class MeetingDialogComponent implements OnInit {
           // }));
 
           // participantFacade.subscribers.push(participantFacade.onRename().subscribe((data: any) => {
-            // Code here
+          // Code here
           // }));
-      
+
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
             console.log("+++ USER CONNECTED", data, participantFacade)
             if (this.myTime[participantFacade.userUUID]) {
