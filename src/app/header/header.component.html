@@ -8,35 +8,40 @@
     <span class="badge badge-pill badge-danger">{{appContext.totalChats}}</span>
   </span>
 
-  <div *ngIf="appContext.sidebarActive"></div>
-  <div class="text-white" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
-    <h1 class="mb-0 text-white text-capitalize" style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">{{appContext.currentActiveMeeting.meetingTopic.length
-      > 15 ? appContext.currentActiveMeeting.meetingTopic.substr(0, 15) + "...":
-      appContext.currentActiveMeeting.meetingTopic}}</h1>
+  <!-- <div *ngIf="appContext.sidebarActive"></div> -->
+  <div class="text-white"
+    *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
+    <h1 class="mb-0 text-white text-capitalize" style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">
+      {{ appContext.currentMeeting.meetingName.length > 15 ? appContext.currentMeeting.meetingName.substr(0, 15) + "..." :
+      appContext.currentMeeting.meetingName }}</h1>
   </div>
   <div class="call-actions">
-    <!-- <div class="message" (click)="navigateToMsg()" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+    <!-- <div class="message" (click)="navigateToMsg()" [hidden]="appContext.currentMeeting && appContext.currentMeeting.isMaximised"
       *ngIf="showMsg">
       <i class="fa fa-envelope"></i>
     </div>
-    <div class="call" (click)="showCallingModal('audio')" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+    <div class="call" (click)="showCallingModal('audio')" [hidden]="appContext.currentMeeting && appContext.currentMeeting.isMaximised"
       *ngIf="showAudio">
       <i class="fa fa-phone"></i>
     </div>
-    <div class="video" (click)="showCallingModal('video')" [hidden]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised"
+    <div class="video" (click)="showCallingModal('video')" [hidden]="appContext.currentMeeting && appContext.currentMeeting.isMaximised"
       *ngIf="showVideo">
       <i class="fa fa-video-camera"></i>
     </div> -->
-    <div class="screenshare" (click)="appContext.currentActiveMeeting.toggleScreenSharing()" *ngIf="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isScreenSharing === 2 && appContext.isMobile">
+    <div class="screenshare" (click)="appContext.currentMeeting.toggleScreenSharing()"
+      *ngIf="appContext.currentMeeting && appContext.currentMeeting.isScreenSharing === 2 && appContext.isMobile">
       <i class="fa fa-desktop"></i>
     </div>
-    <div class="video d-none d-md-block" (click)="appContext.currentActiveMeeting.maxMinWindow.click()" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
-      <i class="pi" [class]="appContext.currentActiveMeeting && appContext.currentActiveMeeting.isMaximised ? 'pi-window-minimize' : 'pi-window-maximize'"></i>
+    <div class="video d-none d-md-block" (click)="appContext.currentMeeting.maxMinWindow.click()"
+      *ngIf="appContext.currentMeeting && showMeetingControls || appContext.currentMeeting && appContext.isMobile">
+      <i class="pi"
+        [class]="appContext.currentMeeting && appContext.currentMeeting.isMaximised ? 'pi-window-minimize' : 'pi-window-maximize'"></i>
     </div>
-    <div class="video breath" style="position: relative;" *ngIf="appContext.currentActiveMeeting && appContext.currentActiveMeeting.requestsListLength > 0 && showMeetingControls || appContext.currentActiveMeeting && appContext.currentActiveMeeting.requestsListLength > 0 && appContext.isMobile"
-      (click)="appContext.currentActiveMeeting.showRequest()"> 
+    <div class="video breath" style="position: relative;"
+      *ngIf="appContext.currentMeeting && appContext.currentMeeting.requestsListLength > 0 && showMeetingControls || appContext.currentMeeting && appContext.currentMeeting.requestsListLength > 0 && appContext.isMobile"
+      (click)="appContext.currentMeeting.showRequest()">
       <i class="fa fa-bell"></i>
-      <span class="bell-count">{{appContext.currentActiveMeeting.requestsListLength}}
+      <span class="bell-count">{{appContext.currentMeeting.requestsListLength}}
       </span>
     </div>
     <!-- <p-selectButton *ngIf="appContext.isMobile && appContext.areUsersSpeaking" class="active-speakers-switch" style="margin-top: 3px; margin-left: 10px;" [options]="speakerType" [(ngModel)]="appContext.selectedSpeakerType" (onChange)="appContext.meetingDialogsArray[0].instance.toggleActiveSpeakingUser()">
@@ -44,10 +49,12 @@
           <img src="assets/img/{{item.icon}}" width="20px" />
       </ng-template>
     </p-selectButton> -->
-    <div class="video" (click)="appContext.currentActiveMeeting.dialogClosed()" *ngIf="appContext.currentActiveMeeting && showMeetingControls || appContext.currentActiveMeeting && appContext.isMobile">
+    <div class="video" (click)="appContext.currentMeeting.dialogClosed()"
+      *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
       <i class="fa fa-times"></i>
     </div>
-    <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking" [matMenuTriggerFor]="appMenu">
+    <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
+      [matMenuTriggerFor]="appMenu">
       <i class="fa fa-user"></i>
     </div>
   </div>
@@ -85,7 +92,8 @@
   </button> -->
 </mat-menu>
 
-<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister" (nzOnCancel)="registerCancel()">
+<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"
+  (nzOnCancel)="registerCancel()">
   <div *ngIf="registerFlow == 0">
     <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
   </div>
@@ -106,8 +114,10 @@
   </div>
   <ng-template #modalRegister>
     <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
-    <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()" [nzLoading]="isConfirmLoading">Register</button>
-    <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()" [nzLoading]="isConfirmLoading">Verify</button>
+    <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
+      [nzLoading]="isConfirmLoading">Register</button>
+    <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
+      [nzLoading]="isConfirmLoading">Verify</button>
     <div *ngIf="registerFlow == 1" class="pl-4 mt-2">
       <a (click)="register();">Resend OTP.</a>
     </div>
@@ -150,8 +160,8 @@
           </mat-form-field>
         </div>
         <div class="mt-2">
-            <button nz-button nzType="primary" (click)="verifyOTP()">Verify</button>
-          </div>
+          <button nz-button nzType="primary" (click)="verifyOTP()">Verify</button>
+        </div>
       </div>
     </div>
     <!-- <div *ngIf="loginFlow == 3">
