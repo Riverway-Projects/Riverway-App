@@ -32,6 +32,7 @@ export class Participant {
   iceGatheringState = false
   newMessageObs = new Subject();
   stats = {}
+  speech: any = {}
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);

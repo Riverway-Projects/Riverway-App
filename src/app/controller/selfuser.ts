@@ -39,12 +39,25 @@ export class SelfUser extends Participant {
       // }
     } else {
       console.log("to do toggle  ..", this.participant.state)
-      if (this.appContext.localStream.getAudioTracks().length) {
-        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-        this.participant.state.micActive = this.appContext.localStream.getAudioTracks()[0].enabled;
-        console.log("toggle done ..", this.participant.state)
-        this.logger.info("Facade", `Toggle AV`, { micActive: this.participant.state.micActive }, this.meetingUUID);
+        // this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+        this.participant.state.micActive = !this.participant.state.micActive;
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID].connection;
+          if (pc) {
+            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+            if (sender) {
+              sender.track.enabled = this.participant.state.micActive
+            }
+          }
+          console.log("+++ PEER CONNECTION", pc)
+        })
       }
+
+      console.log("toggle done ..", this.participant.state)
+      this.logger.info("Facade", `Toggle AV`, { micActive: this.participant.state.micActive }, this.meetingUUID);
+
     }
 
 
