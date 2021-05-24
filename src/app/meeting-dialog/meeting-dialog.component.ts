@@ -145,6 +145,15 @@ export class MeetingDialogComponent implements OnInit {
         }, 1000);
       }
 
+      if (window.innerWidth < 800) {
+        setTimeout(() => {
+          $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+          if (window.navigator['userAgentData']['mobile']) {
+            this.appContext.isMobile = true;
+          }
+        }, 0);
+      }
+
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
