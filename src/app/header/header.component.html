@@ -49,7 +49,7 @@
           <img src="assets/img/{{item.icon}}" width="20px" />
       </ng-template>
     </p-selectButton> -->
-    <div class="video" (click)="appContext.currentMeeting.dialogClosed()"
+    <div class="video" (click)="closeMeetingDialog()"
       *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
       <i class="fa fa-times"></i>
     </div>
