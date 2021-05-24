@@ -889,8 +889,9 @@ export class Meeting {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
 
-      if (this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
-        newAudioTrack.enabled = this.appContext.localStream.getAudioTracks()[0].enabled;
+
+      if (this.selfUser && this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
+        newAudioTrack.enabled = this.selfUser.participant.state.micActive;
       }
 
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
