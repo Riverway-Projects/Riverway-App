@@ -21,9 +21,9 @@ export class ContextService {
     iceServers: [
       {
         urls: [
-          "turn:116.202.110.14:3478",
-          "turn:116.202.110.7:3478",
-          "turn:95.216.194.145:3478",
+          "turn:116.203.199.95:3478",
+          "turn:116.203.105.59:3478",
+          "turn:116.203.180.250:3478",
         ],
         username: "riverway",
         credential: "Apollo13",
