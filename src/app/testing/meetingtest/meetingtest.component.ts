@@ -107,7 +107,7 @@ export class MeetingtestComponent implements OnInit {
       let userUUID = this.appContext.currentUser.userUUID;
       this.selfUserUUID = userUUID.replace(":", "");
 
-      this.meetingObj = await test.startMeetingSetup();
+      this.meetingObj = await test.startMeetingSetup(); 
       console.log("++++++++ MMOF", this.meetingObj);
 
       console.log("started meeting", this.meetingObj);

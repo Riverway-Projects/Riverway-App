@@ -26,6 +26,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer: any;
   @ViewChild("createMeeting", { read: ViewContainerRef }) createMeeting: any;
   @ViewChild("inputConferenceCode") inputConferenceCode;
+  @ViewChild("screenShareEl") screenShareEl;
 
   moment = moment;
   Number = Number;
@@ -95,6 +96,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
     });
+
+    this.appContext.screenshareEl = this.screenShareEl;
 
     this.registerForm = this.formBuilder.group({
       otum: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/[0-9]/)]],
