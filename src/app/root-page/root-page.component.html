@@ -166,6 +166,7 @@
 </app-createevent>
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
+<app-screenshare *ngIf="appContext.screenshareStream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"

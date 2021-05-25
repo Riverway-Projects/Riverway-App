@@ -150,6 +150,9 @@ export class ContextService {
     drawingBoardPeers: {}
   };
 
+  screenshareStream = null;
+  screenshareEl = null;
+
   meetingsList = {};
   hostedMeetingsList = {};
   joinedMeetingsList = {};
