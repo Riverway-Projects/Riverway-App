@@ -323,6 +323,18 @@ export class MeetingDialogComponent implements OnInit {
           // Code here
           // }));
 
+          participantFacade.userStateChangeObsListener().subscribe((data: any) => {
+            if (data.type == "name-change") {
+              console.log(data, "name-change");
+            }
+
+            if (data.type == "meeting-update") {
+              this.meetingFacade.meeting.meetingName = data.state.meetingName;
+              this.appContext.currentMeeting.meetingName = data.state.meetingName;
+              // this.appContext.showSnackBar('success', `Host Updated the Meeting Name`, 2000);
+            }
+          });
+
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
             console.log("+++ USER CONNECTED", data, participantFacade)
             if (this.myTime[participantFacade.userUUID]) {
@@ -624,10 +636,10 @@ export class MeetingDialogComponent implements OnInit {
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
 
     let self = this;
-    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function(meeting){
+    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
-    
+
     if (isMeetingNewlyCreated) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
@@ -644,12 +656,12 @@ export class MeetingDialogComponent implements OnInit {
     if (this.meetingName && this.meetingName != this.meetingDetails['meetingName']) {
       this.meetingDetails['meetingName'] = this.meetingName;
       this.showRenameMeetingTitle = false;
-      this.meetingFacade.renameMeetingTitle(this.meetingName);
+      this.meetingFacade.updateMeetingName(this.meetingName);
     }
   }
 
   renameMeetingTitleBox() {
-    if (this.appContext.currentUser.userUUID === this.selfUserData['userUUID']) {
+    if (this.meetingDetails.createdby === this.selfUserData['userUUID']) {// host
       this.showRenameMeetingTitle = true;
       this.meetingName = this.meetingDetails['meetingName'];
     }
@@ -673,7 +685,7 @@ export class MeetingDialogComponent implements OnInit {
 
     this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID }).subscribe(resp => {
       this.appContext.showSnackBar('success', `Name updated`, 2000);
-      this.meetingFacade.renameParticipant(this.renameUUID, this.rename);
+      this.meetingFacade.renameUser(this.rename);
     })
   }
 

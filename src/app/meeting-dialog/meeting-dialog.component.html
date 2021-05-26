@@ -2,7 +2,7 @@
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd()">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
-      <div class="elipse text-left" (click)="renameMeetingTitleBox()">
+      <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">
         &nbsp; {{meetingDetails['meetingName']}}
       </div>
 
