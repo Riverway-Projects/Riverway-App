@@ -78,10 +78,16 @@ export class MeetingtestComponent implements OnInit {
       if (params.otum) {
         this.isJoining = true;
         this.otumNum = params.otum;
-        // this.joinMeeting()
+        if (!this.appContext.currentUser) {
+          this.apiService.createUser(this.username).subscribe((userData) => {
+            location.reload();
+          });
+        }
+        this.joinMeeting()
+
       } else {
         this.isJoining = false;
-        // this.startMeeting()
+        this.startMeeting()
       }
     });
 
@@ -107,7 +113,7 @@ export class MeetingtestComponent implements OnInit {
       let userUUID = this.appContext.currentUser.userUUID;
       this.selfUserUUID = userUUID.replace(":", "");
 
-      this.meetingObj = await test.startMeetingSetup(); 
+      this.meetingObj = await test.startMeetingSetup();
       console.log("++++++++ MMOF", this.meetingObj);
 
       console.log("started meeting", this.meetingObj);
@@ -264,166 +270,159 @@ export class MeetingtestComponent implements OnInit {
     let otum = this.otumNum;
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
+
     await this.media.getMedia(this.isAudioActive, "withoutVideo");
     this.user1VideoEl.nativeElement.muted = true;
     this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
-    if (this.appContext.currentUser) {
-      let userUUID = this.appContext.currentUser.userUUID;
-      this.selfUserUUID = userUUID.replace(":", "");
+    let userUUID = this.appContext.currentUser.userUUID;
+    this.selfUserUUID = userUUID.replace(":", "");
 
-      this.meetingObj = await test.joinMeetingSetup(otum);
-      console.log("++++++++ MMOF", this.meetingObj);
-      this.started = true;
+    this.meetingObj = await test.joinMeetingSetup(otum);
+    console.log("++++++++ MMOF", this.meetingObj);
+    this.started = true;
 
-      this.subscribers.push(
-        this.meetingObj.verifyMeetinTokenObs.subscribe((data) => {
-          if (data.status) {
-            this.meetingObj.makeJoinRequest((data) => {
-              console.log("+++ MAKE JOIN", data);
-            });
-          }
-        })
-      );
-
-      this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
-        console.log("++ got new user", userData);
-      });
-
-      this.subscribers.push(
-        this.meetingObj.leaveMeetingObs.subscribe((e) => {
-          window.location.reload();
-        })
-      );
-
-      this.meetingObj.approvalStatusListener().subscribe((data) => {
-        console.log("[WEBRTC] Approval Status");
-        this.meetingObj.newGlobalMessageListner().subscribe((data) => {
-          if (
-            this.userChatSelected.nativeElement.value == "global" &&
-            data.everyone
-          ) {
-            this.messageList.push(data);
-          }
-        });
-
-        this.meetingObj
-          .addMeetingPeerListener()
-          .subscribe((participant: Participant) => {
-            this.appContext.addLogsToUI(
-              `Got meeting peer (meetingtest.comp): ${participant.userUUID}`,
-              true
-            );
-
-            console.log("++++ add meeting peer", participant);
-            participant.subscribers.push(
-              participant.onTrack().subscribe((rstream) => {
-                console.log("+++= got track", rstream);
-                this.appContext.addLogsToUI(
-                  `Got track (meetingtest.comp): ${participant.userUUID}`
-                );
-
-                participant.speech = hark(rstream.streams[0], {
-                  threshold: -60,
-                });
-                participant.speech.on("speaking", () => {
-                  console.log(`${participant.userUUID} is speaking... `);
-                });
-                participant.speech.on("stopped_speaking", () => {
-                  console.log(`${participant.userUUID} stopped speaking... `);
-                });
-
-                this.showVideo(participant, rstream);
-              })
-            );
-
-            participant.subscribers.push(
-              participant
-                .userStateChangeObsListener()
-                .subscribe((data: any) => {
-                  console.log("++ got in test", data);
-                  if (data.type == "name-change") {
-                    this.updateUserData(data);
-                    return;
-                  }
-
-                  if (data.type == "meeting-update") {
-                    this.updateMeetingData(data);
-                    return;
-                  }
-
-                  this.updateAVState(data);
-                })
-            );
-
-            participant.subscribers.push(
-              participant.onDisConnect().subscribe((data: any) => {
-                // data.type: disconnect, leave, p2pClosed
-                // disconnect: socket.io generated when connection is broken/refreshed/network issue
-                // leave: when uuser leaves explicitly
-                // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
-                this.error.showErrorMessage(
-                  `${data.type}: ${participant.userUUID}`
-                );
-                participant.reset();
-
-                this.appContext.addLogsToUI(
-                  `Disconnected (meetingtest.comp): ${data.type} ${participant.userUUID}`,
-                  true
-                );
-
-                console.log("+++ disconnected", data, participant);
-
-                if (data.type == "leave") {
-                  participant.videoEl.remove();
-                  if (this.videoElements[participant.userUUID])
-                    delete this.videoElements[participant.userUUID];
-                }
-                participant.subscribers.map((sub) => sub && sub.unsubscribe());
-              })
-            );
-
-            participant.subscribers.push(
-              participant.onConnect().subscribe((data: any) => {
-                console.log("+++ USER CONNECTED", data, participant);
-                this.appContext.addLogsToUI(
-                  `User Connected(meetingtest.comp): ${participant.userUUID}`,
-                  true
-                );
-                this.updateAVState(participant.participant);
-                this.showVideo(participant, null);
-                this.meetingObj.attachScreen(participant);
-              })
-            );
-
-            participant.subscribers.push(
-              participant.newMessageListen().subscribe((data: any) => {
-                if (this.userChatSelected.nativeElement.value == data.from) {
-                  this.messageList.push(data);
-                }
-                console.log("+++ GOT NEW MESSGE", data, participant);
-              })
-            );
-
-            participant.subscribers.push(
-              participant.onScreenShare().subscribe((stream: any) => {
-                console.log("+++ GOT SCREEN SHARE", stream);
-                if (stream) {
-                  this.screenEl.nativeElement.srcObject = stream[0];
-                  this.isDisableScreenShare = true;
-                } else {
-                  this.screenEl.nativeElement.srcObject = null;
-                  this.isDisableScreenShare = false;
-                }
-              })
-            );
+    this.subscribers.push(
+      this.meetingObj.verifyMeetinTokenObs.subscribe((data) => {
+        if (data.status) {
+          this.meetingObj.makeJoinRequest((data) => {
+            console.log("+++ MAKE JOIN", data);
           });
+        }
+      })
+    );
+
+    this.meetingObj.newUserJoinedListener().subscribe((userData: any) => {
+      console.log("++ got new user", userData);
+    });
+
+    this.subscribers.push(
+      this.meetingObj.leaveMeetingObs.subscribe((e) => {
+        window.location.reload();
+      })
+    );
+
+    this.meetingObj.approvalStatusListener().subscribe((data) => {
+      console.log("[WEBRTC] Approval Status");
+      this.meetingObj.newGlobalMessageListner().subscribe((data) => {
+        if (
+          this.userChatSelected.nativeElement.value == "global" &&
+          data.everyone
+        ) {
+          this.messageList.push(data);
+        }
       });
-    } else {
-      this.apiService.createUser(this.username).subscribe((userData) => {
-        location.reload();
-      });
-    }
+
+      this.meetingObj
+        .addMeetingPeerListener()
+        .subscribe((participant: Participant) => {
+          this.appContext.addLogsToUI(
+            `Got meeting peer (meetingtest.comp): ${participant.userUUID}`,
+            true
+          );
+
+          console.log("++++ add meeting peer", participant);
+          participant.subscribers.push(
+            participant.onTrack().subscribe((rstream) => {
+              console.log("+++= got track", rstream);
+              this.appContext.addLogsToUI(
+                `Got track (meetingtest.comp): ${participant.userUUID}`
+              );
+
+              participant.speech = hark(rstream.streams[0], {
+                threshold: -60,
+              });
+              participant.speech.on("speaking", () => {
+                console.log(`${participant.userUUID} is speaking... `);
+              });
+              participant.speech.on("stopped_speaking", () => {
+                console.log(`${participant.userUUID} stopped speaking... `);
+              });
+
+              this.showVideo(participant, rstream);
+            })
+          );
+
+          participant.subscribers.push(
+            participant.userStateChangeObsListener().subscribe((data: any) => {
+              console.log("++ got in test", data);
+              if (data.type == "name-change") {
+                this.updateUserData(data);
+                return;
+              }
+
+              if (data.type == "meeting-update") {
+                this.updateMeetingData(data);
+                return;
+              }
+
+              this.updateAVState(data);
+            })
+          );
+
+          participant.subscribers.push(
+            participant.onDisConnect().subscribe((data: any) => {
+              // data.type: disconnect, leave, p2pClosed
+              // disconnect: socket.io generated when connection is broken/refreshed/network issue
+              // leave: when uuser leaves explicitly
+              // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+              this.error.showErrorMessage(
+                `${data.type}: ${participant.userUUID}`
+              );
+              participant.reset();
+
+              this.appContext.addLogsToUI(
+                `Disconnected (meetingtest.comp): ${data.type} ${participant.userUUID}`,
+                true
+              );
+
+              console.log("+++ disconnected", data, participant);
+
+              if (data.type == "leave") {
+                participant.videoEl.remove();
+                if (this.videoElements[participant.userUUID])
+                  delete this.videoElements[participant.userUUID];
+              }
+              participant.subscribers.map((sub) => sub && sub.unsubscribe());
+            })
+          );
+
+          participant.subscribers.push(
+            participant.onConnect().subscribe((data: any) => {
+              console.log("+++ USER CONNECTED", data, participant);
+              this.appContext.addLogsToUI(
+                `User Connected(meetingtest.comp): ${participant.userUUID}`,
+                true
+              );
+              this.updateAVState(participant.participant);
+              this.showVideo(participant, null);
+              this.meetingObj.attachScreen(participant);
+            })
+          );
+
+          participant.subscribers.push(
+            participant.newMessageListen().subscribe((data: any) => {
+              if (this.userChatSelected.nativeElement.value == data.from) {
+                this.messageList.push(data);
+              }
+              console.log("+++ GOT NEW MESSGE", data, participant);
+            })
+          );
+
+          participant.subscribers.push(
+            participant.onScreenShare().subscribe((stream: any) => {
+              console.log("+++ GOT SCREEN SHARE", stream);
+              if (stream) {
+                this.screenEl.nativeElement.srcObject = stream[0];
+                this.isDisableScreenShare = true;
+              } else {
+                this.screenEl.nativeElement.srcObject = null;
+                this.isDisableScreenShare = false;
+              }
+            })
+          );
+        });
+    });
   }
 
   leaveMeeting() {
@@ -482,6 +481,21 @@ export class MeetingtestComponent implements OnInit {
       let state = document.createElement("div");
       state.className = "state";
 
+      let retry = document.createElement("div");
+      retry.className = "retry-btn";
+      retry.innerHTML = "Retry";
+      retry.style.border = "1px solid black";
+      retry.style.padding = "2px";
+      retry.style.cursor = "pointer";
+      retry.style.width = "50px";
+      retry.style.textAlign = "center";
+      retry.style.margin = "5px";
+      retry.onclick = (e) => {
+        participant.retry(ca => {
+          this.appContext.showSnackBar('success', `Retrying ${userUUID}`, 2000)
+        })
+      };
+
       spanAudio.innerText = participant.participant.micActive
         ? "Mic is active"
         : "Mic is inactive";
@@ -515,6 +529,7 @@ export class MeetingtestComponent implements OnInit {
       parentEl.appendChild(vdivBSent);
       parentEl.appendChild(vdivBReceived);
       parentEl.appendChild(state);
+      parentEl.appendChild(retry);
       document.querySelector("#videos").appendChild(parentEl);
       participant.videoEl = parentEl;
       this.videoElements[userUUID] = remoteVideo;
