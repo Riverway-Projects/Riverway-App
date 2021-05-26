@@ -97,7 +97,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.promptEvent = event;
     });
 
-    this.appContext.screenshareEl = this.screenShareEl;
+    this.appContext['screenshareEl'] = this.screenShareEl;
 
     this.registerForm = this.formBuilder.group({
       otum: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/[0-9]/)]],
