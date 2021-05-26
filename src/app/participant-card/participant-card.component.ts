@@ -39,7 +39,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     }
   }
 
-  createObservers() {
+  createObservers(meetingFacade) {
     this.participantFacade.onTrack().subscribe((remoteStream) => {
       if (remoteStream) {
         console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
@@ -70,6 +70,10 @@ export class ParticipantCardComponent implements AfterViewInit {
         this.appContext.screenshareStream = null;
 
       }
+    })
+
+    this.participantFacade.onConnect().subscribe((data: any) => {
+      meetingFacade.attachScreen(this.participant);
     })
   }
 

@@ -44,7 +44,7 @@ export class Meeting {
   rtc: RtcService;
   logger: LoggerService;
 
-  waitInterval;
+  waitInterval;Mee
   meetingDetailsInteval = null;
   subscribers = [];
   localStream;
@@ -531,6 +531,7 @@ export class Meeting {
       this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
       this.subscribers.map(sub => sub.unsubscribe());
       this.appContext.stopLocalStream();
+      this.stopScreenShare();
       this.leaveMeetingObs.next();
     })
   }
@@ -882,6 +883,7 @@ export class Meeting {
       }
       this.screenShareStream = null;
     }
+    this.appContext.screenshareStream = null;
   }
 
   async handleIO(type, deviceId) {
