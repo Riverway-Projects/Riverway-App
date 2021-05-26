@@ -613,6 +613,7 @@ export class MeetingDialogComponent implements OnInit {
     this.leaveMeeting = false;
 
     this.appContext.stopLocalStream();
+    delete this.appContext.currentMeeting;
     $(this.meetingDialog.nativeElement).remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
   }
