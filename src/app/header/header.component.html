@@ -1,4 +1,4 @@
-<div class="header-nav">
+<div class="header-nav" [class.justify-content-end]="appContext.sidebarActive">
   <div class="menu-icon" *ngIf="!appContext.sidebarActive" (click)="toggle()">
     <i class="fa fa-bars"></i>
   </div>
@@ -9,7 +9,7 @@
   </span>
 
   <!-- <div *ngIf="appContext.sidebarActive"></div> -->
-  <div class="text-white"
+  <div class="text-white" style="cursor: pointer;" (click)="renameMeetingTitle()"
     *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
     <h1 class="mb-0 text-white text-capitalize" style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">
       {{ appContext.currentMeeting.meetingName.length > 15 ? appContext.currentMeeting.meetingName.substr(0, 15) + "..." :
@@ -59,6 +59,7 @@
     </div>
   </div>
 </div>
+
 <mat-menu #appMenu="matMenu">
   <!-- <button mat-menu-item>
     <i class="fa fa-cog"></i> Settings

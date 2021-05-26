@@ -134,79 +134,16 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  /* showCallingModal(type) {
-    let isGroup = this.appContext.currentActivePath == "group";
-    const dialogConfig = new MatDialogConfig();
-
-    dialogConfig.autoFocus = true;
-    dialogConfig.closeOnNavigation = true;
-    dialogConfig.disableClose = true;
-    dialogConfig.height = "400px";
-    dialogConfig.width = "400px";
-
-    let currentSelectedUser: any = this.appContext.currentSelectedUser;
-    let name = isGroup ? "Group" : currentSelectedUser.userName;
-    dialogConfig.data = {
-      username: name,
-      type,
-      status: "Initializing . . ."
-    };
-
-    this.dialogRef = this.dialog.open(CallingDialogComponent, dialogConfig);
-    this.dialogRef.afterClosed().subscribe((data) => {
-      if (!isGroup) {
-        if (data && data.status == 'reject') {
-          this.route.navigate([
-            `chat/${this.appContext.getCurrentSelectedUserIndex()}`
-          ]);
-          this.appContext.resetSingleConnection();
+  renameMeetingTitle() {
+    if (this.appContext.currentMeeting.createdby === this.appContext.currentUser['userUUID']) {// Host
+      this.appContext.meetingDialogsArray.filter(meeting => {
+        if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+          meeting.instance.showRenameMeetingTitle = true;
+          meeting.instance.meetingName = this.appContext['currentMeeting']['meetingName'];
         }
-      }
-    });
-
-    this.dialogRef.afterOpened().subscribe(() => {
-      this.appContext.callingDialogRef.componentInstance.status =
-        "Initializing . . .";
-
-      if (isGroup) {
-        this.appContext.groupCallOngoing = true;
-        this.route.navigate([
-          `${type == "audio" ? "group/call" : "group/video"}`
-        ]);
-      }
-
-      if (!isGroup) {
-        if (type == "audio") {
-          this.appContext.singleConnection.audioOnGoing = true;
-          this.appContext.singleConnection.videoOnGoing = false;
-        } else {
-          this.appContext.singleConnection.audioOnGoing = false;
-          this.appContext.singleConnection.videoOnGoing = true;
-        }
-
-        this.route.navigate([
-          `${type == "audio" ? "call" : "video"}/${
-          this.appContext.getCurrentSelectedUserIndex()
-          }`
-        ]);
-      }
-    });
-  }
-
-  joincall() {
-    this.appContext.groupCallOngoing = true;
-    this.route.navigate(["/group/video"]);
-  }
-
-  navigateToMsg() {
-    if (this.appContext.currentActivePath == "group") {
-      this.route.navigate([`group/chat`]);
+      });
     }
-
-    if (this.appContext.currentActivePath == "ind") {
-      this.route.navigate([`chat/${this.appContext.getCurrentSelectedUserIndex()}`]);
-    }
-  } */
+  }
 
   logout() {
     // if(this.appContext.currentActiveMeeting)
