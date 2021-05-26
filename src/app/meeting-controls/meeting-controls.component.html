@@ -45,6 +45,7 @@
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="drawIo()">Draw.io</button>
+  <button mat-menu-item (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">{{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}</button>
   <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>

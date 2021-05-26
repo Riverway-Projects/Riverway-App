@@ -376,6 +376,7 @@ p-dialog.meeting-dialog .p-dialog-content {
   min-height: 480px;
 }
 
+p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
@@ -1003,7 +1004,7 @@ button.custom-button-tiny {
 }
 
 @media screen and (max-width: 800px) {
-  .screenshare-modal .ui-modal {
+  .screenshare-modal .p-modal {
     width: 100vw !important;
   }
 
@@ -1011,17 +1012,17 @@ button.custom-button-tiny {
     padding: 0 !important;
   }
 
-  .meeting-dialog > div > .ui-dialog > .ui-dialog-titlebar {
-    display: none !important;
-  }
-
-  .meeting-dialog .ui-dialog.ui-dialog-maximized {
-    height: calc(100% - 50px);
+  #meeting-dialog > div > .p-dialog {
+    height: calc(100% - 52px);
     position: absolute;
-    // top: 50px !important;
+    top: 52px !important;
+
+    .p-dialog-header {
+      display: none !important;
+    }
   }
 
-  p-dialog.meeting-dialog .ui-dialog-mask {
+  p-dialog.meeting-dialog .p-dialog-mask {
     z-index: 1000 !important;
   }
 

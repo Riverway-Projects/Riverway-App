@@ -145,6 +145,15 @@ export class MeetingDialogComponent implements OnInit {
         }, 1000);
       }
 
+      if (window.innerWidth < 800) {
+        setTimeout(() => {
+          $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+          if (window.navigator['userAgentData']['mobile']) {
+            this.appContext.isMobile = true;
+          }
+        }, 0);
+      }
+
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
         this.startMeeting();
@@ -186,7 +195,7 @@ export class MeetingDialogComponent implements OnInit {
       this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
 
       if (!participantFacade.isSelf())
-        this.participantCards[participantFacade.getUUID()].createObservers()
+        this.participantCards[participantFacade.getUUID()].createObservers(this.meetingFacade)
       return;
     }
 
@@ -210,7 +219,7 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.initMeetingDialogHandler(this);
 
     if (!participantFacade.isSelf())
-      participantRef.createObservers();
+      participantRef.createObservers(this.meetingFacade);
     this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
 
     if (Object.keys(this.participantCards).length == 3 || Object.keys(this.participantCards).length == 4) {
@@ -332,6 +341,12 @@ export class MeetingDialogComponent implements OnInit {
 
               if (data.type == 'leave') {
                 participantFacade.reset();
+                
+                if (this.appContext.screenshareStream && this.appContext.screenshareStream.user) {
+                  if (this.appContext.screenshareStream.user.userUUID == participantFacade.userUUID) {
+                    this.appContext.screenshareStream = null
+                  }
+                }
 
                 this.logger.info("UI", `User=>${participantFacade.participant.userName} left from Meeting=>${this.meetingDetails.meetingName}`,
                   { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
@@ -604,8 +619,19 @@ export class MeetingDialogComponent implements OnInit {
     this.leaveMeeting = false;
 
     this.appContext.stopLocalStream();
+    delete this.appContext.currentMeeting;
     $(this.meetingDialog.nativeElement).remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
+
+    let self = this;
+    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function(meeting){
+      return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
+    });
+    
+    if (isMeetingNewlyCreated) {
+      this.appContext.recentMeetings.unshift(this.meetingDetails);
+      this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
+    }
   }
 
 

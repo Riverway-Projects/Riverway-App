@@ -12,13 +12,11 @@
 }
 
 .invite-icons:not(.dialog) {
+    left: 50%;
     bottom: 120px;
     position: absolute;
     background: #fff;
-    width: 90%;
-    left: 50%;
     border-radius: 30px;
-    padding: 10px;
     flex-direction: column;
     transform: translateX(-50%);
 }

@@ -26,6 +26,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer: any;
   @ViewChild("createMeeting", { read: ViewContainerRef }) createMeeting: any;
   @ViewChild("inputConferenceCode") inputConferenceCode;
+  @ViewChild("screenShareEl") screenShareEl;
 
   moment = moment;
   Number = Number;
@@ -95,6 +96,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
     });
+
+    this.appContext['screenshareEl'] = this.screenShareEl;
 
     this.registerForm = this.formBuilder.group({
       otum: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/[0-9]/)]],
@@ -228,6 +231,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.meetingToken = data['meetingToken'];
     this.newMeeting = true;
     this.showjoinoptions = true;
+
+    let meetingData = data['meetingData'];
+    meetingData['meetingToken'] = data['meetingToken'];
+    this.appContext.newlyCreatedMeetings.push(meetingData);
+
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
   }

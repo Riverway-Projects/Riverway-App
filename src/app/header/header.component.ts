@@ -126,6 +126,14 @@ export class HeaderComponent implements OnInit {
     this.showLogs = true;
   }
 
+  closeMeetingDialog() {
+    this.appContext.meetingDialogsArray.filter(meeting => {
+      if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+        meeting.instance.leaveMeeting = true;
+      }
+    });
+  }
+
   /* showCallingModal(type) {
     let isGroup = this.appContext.currentActivePath == "group";
     const dialogConfig = new MatDialogConfig();

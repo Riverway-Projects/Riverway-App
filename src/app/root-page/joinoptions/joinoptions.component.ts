@@ -5,6 +5,7 @@ import { ApiService } from '../../service/api.service';
 import { ContextService } from "../../service/context.service";
 import { LoggerService } from '../../service/logger/logger.service';
 
+import * as _ from "lodash";
 import * as moment from 'moment';
 
 @Component({
@@ -20,6 +21,7 @@ export class JoinoptionsComponent implements OnInit {
 
   Number = Number;
   moment = moment;
+
   meetingCreator: String;
   display: Boolean = true;
   muteAudio: Boolean = false;
@@ -44,22 +46,6 @@ export class JoinoptionsComponent implements OnInit {
     }
   }
 
-  ngAfterViewInit() {
-    // if (this.checkdata && this.checkdata['ongoing']) {
-    //   this.meetingName = this.checkdata['ongoing']['meetingName'];
-    //   this.userName = this.checkdata['otuOwn']['userName'];
-    //   this.meetingCreatedTS = this.checkdata['ongoing']['meetingCreatedTS'];
-    // } else if (this.checkdata && this.checkdata['meetingData']) {
-    //   this.meetingName = this.checkdata['meetingData']['meetingName'];
-    //   this.userName = 'Self';
-    //   this.meetingCreatedTS = this.checkdata['meetingData']['meetingCreatedTS'];
-    // } else {
-    //   this.meetingName = this.appContext.meetingCheckData['usermeetings'][0]['meetingName'];
-    //   this.userName = 'Self';
-    //   this.meetingCreatedTS = this.appContext.meetingCheckData['usermeetings'][0]['meetingCreatedTS'];
-    // }
-  }
-
   joinMeeting(kind) {
     this.userInput.next({ audioKind: !this.muteAudio, videoKind: kind });
 
@@ -68,6 +54,15 @@ export class JoinoptionsComponent implements OnInit {
   }
 
   close() {
+    let self = this;
+    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function(meeting){
+      return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
+    });
+    
+    if (isMeetingNewlyCreated) {
+      this.appContext.recentMeetings.unshift(this.meetingDetails);
+      this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
+    }
     this.hide.next();
   }
 }

@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
+import { ContextService } from "../service/context.service";
 
 @Component({
   selector: 'app-participant-card',
@@ -17,7 +18,9 @@ export class ParticipantCardComponent implements AfterViewInit {
   localStream = null;
   showStats = false;
 
-  constructor() { }
+  constructor(
+    public appContext: ContextService,
+  ) { }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -36,7 +39,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     }
   }
 
-  createObservers() {
+  createObservers(meetingFacade) {
     this.participantFacade.onTrack().subscribe((remoteStream) => {
       if (remoteStream) {
         console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
@@ -53,6 +56,25 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.userStateChangeObsListener().subscribe((data) => {
       console.log("received data in participant card ..", data, this.participantFacade);
     });
+
+    this.participantFacade.onScreenShare().subscribe((stream: any) => {
+      if (stream) {
+        this.appContext.screenshareStream = {
+          stream: stream[0],
+          user: this.participant
+        };
+        console.log("+++ GOT SCREEN SHARE in peer card");
+      } else {
+        // this.screenEl.nativeElement.srcObject = null;
+        // this.isDisableScreenShare = false;
+        this.appContext.screenshareStream = null;
+
+      }
+    })
+
+    this.participantFacade.onConnect().subscribe((data: any) => {
+      meetingFacade.attachScreen(this.participant);
+    })
   }
 
   retryJoining() {

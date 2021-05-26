@@ -32,11 +32,13 @@ export class ListDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.attendedMeetingsLength = `(${this.appContext.meetingCheckData.attendedMeetings.length})`;
+    if (this.appContext.meetingCheckData.attendedMeetings) {
+      this.attendedMeetingsLength = `(${this.appContext.meetingCheckData.attendedMeetings.length})`;
+    }
   }
 
   joinMeeting(meetingUUID) {
-    this.appContext.createJoinMeetingDialog.next({meetingUUID});
+    this.appContext.createJoinMeetingDialog.next({ meetingUUID });
     this.appContext.sidebarActive = false;
   }
 }

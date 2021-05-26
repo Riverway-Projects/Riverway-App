@@ -70,4 +70,8 @@ export class MeetingControlsComponent implements OnInit {
       drawApp.document.title = "Quickmeet Drawingboard";
     }, 1000)
   }
+
+  screenshare() {
+    this.meetingFacade.startScreenshare();
+  }
 }

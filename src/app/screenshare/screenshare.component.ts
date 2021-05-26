@@ -22,7 +22,7 @@ export class ScreenshareComponent implements OnInit {
   names = [];
   display = true;
   isShowVideos = false;
-  screenSharedBy: any = {};
+  screenSharedBy = '';
 
   dialogHandler: any;
   meetingHandler: any;
@@ -54,6 +54,8 @@ export class ScreenshareComponent implements OnInit {
 
   ngAfterViewInit() {
     this.listenForView.next("viewready");
+    this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+    this.screenSharedBy = this.appContext.screenshareStream.user.userName
   }
 
   showConference(flag) {
