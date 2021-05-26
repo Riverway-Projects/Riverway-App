@@ -171,15 +171,17 @@ export class ContextService {
   });
 
   meetingDialogs = {};
-  meetingDialogsArray = [];
   isMeetingsAvail = false;
   ongoingMeetingsCount = 0;
   previousMeetingsCount = 0;
-
+  
   meetingsArray = [];
   recentMeetings = [];
   ongoingMeetings = [];
+  meetingDialogsArray = [];
+  newlyCreatedMeetings = [];
   scheduledMeetingsArray = [];
+
   isSceenShare = false;
   screenShareContainer;
 

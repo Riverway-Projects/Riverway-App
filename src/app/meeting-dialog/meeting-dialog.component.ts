@@ -622,6 +622,16 @@ export class MeetingDialogComponent implements OnInit {
     delete this.appContext.currentMeeting;
     $(this.meetingDialog.nativeElement).remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
+
+    let self = this;
+    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function(meeting){
+      return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
+    });
+    
+    if (isMeetingNewlyCreated) {
+      this.appContext.recentMeetings.unshift(this.meetingDetails);
+      this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
+    }
   }
 
 
