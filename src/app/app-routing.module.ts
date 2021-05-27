@@ -3,6 +3,7 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { RootPageComponent } from './root-page/root-page.component';
+import { PortalComponent } from './portal/portal.component';
 
 const routes: Routes = [
   {
@@ -13,6 +14,7 @@ const routes: Routes = [
   { path: "", component: RootPageComponent },
   { path: 'testing', component: MeetingtestComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
+  { path: 'portal', component: PortalComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({

@@ -1,0 +1,25 @@
+<div class="meeting-portal-main">
+  <app-user-card
+    *ngFor="let item of meetingObj && meetingObj.meeting && meetingObj.meeting.participants | keyvalue; trackBy: trackChatMessage"
+    [participantObj]="item.value"
+    (updateAVControl)="toggleAV($event, item.value)"
+    (renameParticipant)="renameParticipant($event, item.value)"
+    (stateChangeObs)="stateChangeObs($event, item.value)"
+  ></app-user-card>
+</div>
+
+<div class="self-control-bar" *ngIf="meetingObj && meetingObj.selfUser">
+  <p (click)="updateMeetingName()">{{meetingObj.meeting.meetingTopic}} &nbsp;&nbsp; | &nbsp;</p>
+  <mat-icon (click)="toggleAV('audio', '')">{{meetingObj.selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+  <mat-icon (click)="toggleAV('video', '')">{{meetingObj.selfUser.participant.state.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+  <mat-icon [matMenuTriggerFor]="menu">more_horiz</mat-icon>
+  <mat-menu class="portal-io-menu" #menu="matMenu">
+    <p disableRipple class="disabled" mat-menu-item>Choose Microphone</p>
+    <p mat-menu-item *ngFor="let item of appContext.enumeratedDevices.audioinput" (click)="handleIO('audioinput', item.deviceId)">{{item.label}}</p>
+    <hr>
+    <p disableRipple class="disabled" mat-menu-item>Choose Speaker</p>
+    <p mat-menu-item *ngFor="let item of appContext.enumeratedDevices.audiooutput" (click)="handleIO('audiooutput', item.deviceId)">{{item.label}}</p>
+    <p disableRipple class="disabled" mat-menu-item>Copy Invite Link</p>
+    <p mat-menu-item (click)="copyLink()">Copy Link</p>
+  </mat-menu>
+</div>

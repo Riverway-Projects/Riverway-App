@@ -98,6 +98,8 @@ import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.
 import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
 import { JoinoptionsComponent } from "./root-page/joinoptions/joinoptions.component";
 import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-approval.component";
+import { PortalComponent } from "./portal/portal.component";
+import { UserCardComponent } from "./portal/user-card/user-card.component";
 
 
 
@@ -142,7 +144,9 @@ class MyErrorHandler implements ErrorHandler {
     AwaitconfirmComponent,
     CreatemeetingComponent,
     JoinoptionsComponent,
-    HostApprovalComponent
+    HostApprovalComponent,
+    PortalComponent,
+    UserCardComponent,
   ],
   entryComponents: [],
   imports: [
