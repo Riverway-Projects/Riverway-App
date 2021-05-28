@@ -1092,3 +1092,32 @@ button.custom-button-tiny {
     width: 100%;
   }
 }
+
+.portal-io-menu .mat-menu-item {
+  margin: 0 !important;
+  height: 40px !important;
+  display: flex;
+  align-items: center;
+
+  &.disabled {
+    background: #eee;
+    cursor: default;
+  }
+}
+
+.portal-request-menu .mat-menu-item {
+  .mat-icon-button {
+    border-radius: 0;
+    background: #f1f1f1;
+    margin: 0 10px;
+  }
+
+  .mat-icon {
+    margin: 0;
+  }
+  
+  &.disabled {
+    background: #eee;
+    cursor: default;
+  }
+}

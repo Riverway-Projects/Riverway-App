@@ -35,7 +35,7 @@ export class LocalmediaService {
 
       // var constraints = {
       //   audio: audio_constraint,
-      //   video: { width: 320, height: 240, frameRate: { max: 24 } }
+      //   video: { width: 320, height: 240, frameRate: { max: 15 } }
       // };
 
       var constraints = {

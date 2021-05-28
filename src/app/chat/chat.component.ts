@@ -43,7 +43,7 @@ export class ChatComponent implements OnInit {
 
   chatCache = new Map();
   chatSettings = {};
-  isDropup: Boolean = false;
+  isDropup: Boolean = true;
 
   translationCharCount: number = 0;
   everyoneChatCount: number = 0;
@@ -120,7 +120,7 @@ export class ChatComponent implements OnInit {
     $(this.chatWindow.nativeElement).toggleClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)');
     $(this.chatBody.nativeElement).toggleClass('chat-body-fullscreen');
 
-    this.isDropup = !this.isDropup;
+    // this.isDropup = !this.isDropup;
     let maximizeIcon = $(this.chatWindow.nativeElement).find(".pi-window-maximize");
     let minimizeIcon = $(this.chatWindow.nativeElement).find(".pi-window-minimize");
 

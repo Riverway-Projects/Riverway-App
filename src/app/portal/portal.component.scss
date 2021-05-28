@@ -1,0 +1,69 @@
+.meeting-portal-main {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  height: 100vh;
+  grid-gap: 5px;
+  width: 100vw;
+  padding: 5px;
+  background: #eff1f3;
+  overflow: auto;
+  padding-bottom: 100px;
+}
+
+.self-control-bar {
+  align-items: center;
+  position: fixed;
+  bottom: 20px;
+  width: 50%;
+  background: #fffcff;
+  border-radius: 10px;
+  height: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  user-select: none;
+
+  p.meeting-name {
+    margin: 0;
+    line-height: 0;
+    font-size: 22px;
+    color: #555;
+    cursor: pointer;
+    &:hover {
+      color: #888;
+    }
+  }
+
+  .mat-icon {
+    background: #fff;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 30px;
+    padding: 25px;
+    color: white;
+    cursor: pointer;
+    background: #555;
+    border-radius: 50%;
+    margin: 0 10px;
+
+    &:active {
+      background: #888;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .meeting-portal-main {
+    grid-template-columns: repeat(1, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .self-control-bar {
+    width: 90%;
+  }
+}
