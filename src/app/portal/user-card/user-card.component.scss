@@ -3,11 +3,14 @@
   height: 100%;
   background: #fff;
   text-align: center;
-  border: 1px solid #f1f1f122;
+  border: 1px solid #272727;
   transition: 0.1s;
   user-select: none;
   position: relative;
   overflow: hidden;
+  border-radius: 2px;
+  height: 315px;
+  width: 280px;
 
   p.username {
     margin: 0px;
@@ -15,6 +18,12 @@
     background: #fffe;
     width: 100%;
     z-index: 1;
+      color: #555;
+      font-weight: 500;
+      cursor: pointer;
+    &:hover {
+      color: #888;
+    }
   }
 
   .default-user-img {

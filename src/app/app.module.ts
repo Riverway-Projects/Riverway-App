@@ -100,6 +100,7 @@ import { JoinoptionsComponent } from "./root-page/joinoptions/joinoptions.compon
 import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-approval.component";
 import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
+import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 
 
 
@@ -147,6 +148,7 @@ class MyErrorHandler implements ErrorHandler {
     HostApprovalComponent,
     PortalComponent,
     UserCardComponent,
+    DebugWindowComponent
   ],
   entryComponents: [],
   imports: [
