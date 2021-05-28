@@ -210,7 +210,7 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.participantFacade = participantFacade;
     this.participantCards[participantFacade.getUUID()] = participantRef;
 
-    if (isSelf) {
+    if (participantFacade.participant.userUUID == this.appContext.currentUser.userUUID) {
       // this.setChatDefaults(participantFacade, participantRef);
       participantRef.participant = this.currentUser;
     } else {
