@@ -1,0 +1,28 @@
+.debug-main-window {
+    width: 1250px;
+    height: 1000px;
+
+  .user-debug {
+    background: #f1f1f1;
+    margin-bottom: 10px;
+    padding: 10px;
+    width: 1200px;
+  }
+
+  .debug-columns {
+    display: flex;
+
+    & > div {
+      border: 1px solid #aaa;
+      padding: 6px;
+      margin-right: 5px;
+      margin-bottom: 5px;
+      width: 300px;
+      font-size: 12px;
+
+      p {
+        margin-bottom: 3px;
+      }
+    }
+  }
+}

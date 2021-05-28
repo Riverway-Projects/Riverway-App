@@ -6,12 +6,12 @@ import { RtcService } from "../service/rtc.service";
 import { ActivatedRoute } from "@angular/router";
 import { LocalmediaService } from "../service/localmedia.service";
 import { ErrorService } from "../service/error.service";
-import { Participant } from "../controller/participant";
 import { TestSetup } from "../testing/testsetup";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 import _ from "lodash";
 import hark from "hark";
-
+import { MatDialog } from '@angular/material/dialog';
+import { DebugWindowComponent } from './debug-window/debug-window.component'
 @Component({
   selector: "app-portal",
   templateUrl: "./portal.component.html",
@@ -43,8 +43,9 @@ export class PortalComponent implements OnInit {
   subscribers = [];
   isDisableScreenShare = false;
   isIOOpen = false;
+  isDebugShown = false;
 
-  constructor(public inject: Injector) {
+  constructor(public inject: Injector, public debugDialog: MatDialog) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
@@ -106,7 +107,7 @@ export class PortalComponent implements OnInit {
       let userUUID = this.appContext.currentUser.userUUID;
       this.selfUserUUID = userUUID.replace(":", "");
 
-      this.meetingObj = await test.startMeetingSetup();
+      this.meetingObj = await test.startMeetingSetup("Test Meeting: " + new Date().toLocaleDateString());
       console.log("++++++++ MMOF", this.meetingObj);
 
       console.log("started meeting", this.meetingObj);
@@ -427,5 +428,13 @@ export class PortalComponent implements OnInit {
       this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
     });
     
+  }
+
+  openDialog() {
+    const dialogRef = this.debugDialog.open(DebugWindowComponent);
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log(`Dialog result: ${result}`);
+    });
   }
 }
