@@ -414,12 +414,17 @@ p-dialog.meeting-dialog .p-dialog-header {
   padding: 5px;
 }
 
-// p-dialog.create-user-dialog {
-//   .p-dialog-title {
-//     width: 100%;
-//     display: block;
-//   }
-// }
+p-dialog.participant-list-dialog {
+  .p-dialog-header {
+    padding: 0;
+    cursor: move;
+    background-color: #e42e2e;
+  }
+  .p-dialog-content {
+    height: 450px;
+    width: 350px;
+  }
+}
 
 .p-dialog-maximized {
   top: 0 !important;
