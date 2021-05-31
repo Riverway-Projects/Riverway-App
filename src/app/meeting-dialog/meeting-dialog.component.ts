@@ -377,6 +377,9 @@ export class MeetingDialogComponent implements OnInit {
                 });
                 delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
                 // }, 10000);
+
+                this.updateParticipantCardUI();
+
               }
 
               participantFacade.subscribers.map(sub => sub.unsubscribe())
@@ -464,7 +467,7 @@ export class MeetingDialogComponent implements OnInit {
                 let landscapeControlWidth = $('.landscape-controls').width();
                 let calculatedWidth = `calc(100% - ${landscapeControlWidth}px)`;
                 let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
-                
+
                 $("#meeting-dialog").find(".sharing-container").
                   css({ "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth });
                 // $("#meeting-dialog").find(".autopopup-body").css("height", "100%");
