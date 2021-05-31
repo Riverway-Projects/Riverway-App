@@ -13,6 +13,11 @@
             [outsideClick]="true" *ngIf="meetingHandler && meetingHandler.currentUser">
             <!-- <span>Settings</span> -->
         </span>
+        <span class="chat-mic fa fa-microphone pull-left ml-3" *ngIf="isDropup"
+            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"></span>
+        <span class="slash-mic" *ngIf="isDropup" [ngClass]="{'d-none': appContext.currentUser.state.micActive}"
+            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)">/</span>
+
         <ng-template #chatSettingsOptions class="chat-settings-options">
             <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"
                 (change)="updateChatSettings('autoPopup')">Auto pop-up chat
@@ -220,7 +225,7 @@
                         [hidden]="!showUserlist">
                     </mat-radio-button>
 
-                    <div class="btn-group" dropdown [dropup]="isDropup" [hidden]="!showUserlist">
+                    <div class="btn-group" dropdown dropup="true" [hidden]="!showUserlist">
                         <button id="button-custom-html" dropdownToggle type="button"
                             class="btn dropdown-toggle text-capitalize" aria-controls="dropdown-custom-html"
                             style="border: 1.4px solid #ccc;" #userRadioBtn>

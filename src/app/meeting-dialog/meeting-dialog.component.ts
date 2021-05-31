@@ -353,7 +353,7 @@ export class MeetingDialogComponent implements OnInit {
 
               if (data.type == 'leave') {
                 participantFacade.reset();
-                
+
                 if (this.appContext.screenshareStream && this.appContext.screenshareStream.user) {
                   if (this.appContext.screenshareStream.user.userUUID == participantFacade.userUUID) {
                     this.appContext.screenshareStream = null
@@ -397,6 +397,9 @@ export class MeetingDialogComponent implements OnInit {
           $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
           if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
             $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+          }
+          if (window.innerWidth < 680) {
+            this.chatComponentReference.fullScreenMode();
           }
         }, 300)
 
@@ -577,13 +580,16 @@ export class MeetingDialogComponent implements OnInit {
   toggleChatWindow() {
     if (!this.chatComponentReference.showChatWindow) {
       this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
-      // setTimeout(() => {
-      //   console.log(this.chatComponentReference);
-      //   $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
-      //   if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
-      //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
-      //   }
-      // }, 300)
+      setTimeout(() => {
+        if (window.innerWidth < 680) {
+          this.chatComponentReference.fullScreenMode();
+        }
+        //   console.log(this.chatComponentReference);
+        //   $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+        //   if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
+        //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+        //   }
+      }, 300)
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";
       this.chatComponentReference.selectedChatUser = "Select User";

@@ -42,12 +42,6 @@
         [meetingCreator]="meetingDetails['createdby']"></app-invite>
     </div>
 
-    <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-      <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
-        [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
-      </app-participants-list>
-    </div>
-
     <div class="share-links showRequests p-3"
       *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
       <div class="content">
@@ -138,6 +132,14 @@
   </div> -->
 </p-dialog>
 
+
+<div class="participants-window" *ngIf="meetingFacade && selfUserData">
+  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+    [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
+  </app-participants-list>
+</div>
+
+
 <app-awaitconfirm *ngIf="meetingFacade && showconfirm" (hide)="showconfirm = false"
   (retryJoinMeeting)="retryJoinMeeting()" (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
@@ -177,8 +179,8 @@
 </app-modal> -->
 
 
-<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
-  [modal]="true">
+<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+  [dismissableMask]="true" [modal]="true">
   <p-header>
     Leave Meeting
   </p-header>
@@ -199,7 +201,7 @@
 </p-dialog>
 
 
-<p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [closable]="true"
+<p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
   [dismissableMask]="true" [modal]="true">
   <p-header>Rename Title</p-header>
   <br>
@@ -221,8 +223,8 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
-  [modal]="true">
+<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+  [dismissableMask]="true" [modal]="true">
   <p-header>
     Share invites
   </p-header>
@@ -266,8 +268,8 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
-  [modal]="true" [resizable]="false">
+<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+  [dismissableMask]="true" [modal]="true" [resizable]="false">
   <p-header>
     Rename
   </p-header>
