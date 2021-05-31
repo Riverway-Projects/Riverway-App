@@ -373,7 +373,7 @@ p-dialog.meeting-dialog .p-dialog-content {
   height: 481px;
   display: flex;
   flex-wrap: wrap;
-  min-height: 480px;
+  // min-height: 480px;
 }
 
 p-dialog.screenshare-dialog .p-dialog,
@@ -1006,6 +1006,10 @@ button.custom-button-tiny {
     min-width: 431px;
     min-height: 500px;
   }
+
+  p-dialog.meeting-dialog .p-dialog-content {
+    min-height: 480px;
+  }
 }
 
 @media screen and (max-width: 800px) {
@@ -1120,7 +1124,7 @@ button.custom-button-tiny {
   .mat-icon {
     margin: 0;
   }
-  
+
   &.disabled {
     background: #eee;
     cursor: default;
