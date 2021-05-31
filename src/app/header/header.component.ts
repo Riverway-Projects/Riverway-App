@@ -134,6 +134,14 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  testAddSelfCardUI() {
+    this.appContext.meetingDialogsArray.filter(meeting => {
+      if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+        meeting.instance.testAddSelfCardUI();
+      }
+    });
+  }
+
   renameMeetingTitle() {
     if (this.appContext.currentMeeting.createdby === this.appContext.currentUser['userUUID']) {// Host
       this.appContext.meetingDialogsArray.filter(meeting => {
