@@ -52,7 +52,7 @@
     <div class="video d-flex"
       *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
       <i class="fa fa-times" (click)="closeMeetingDialog()"></i>
-      <i class="fa fa-users meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="margin: 0 10px;"></i>
+      <!-- <i class="fa fa-users meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="margin: 0 10px;"></i> -->
     </div>
     <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
       [matMenuTriggerFor]="appMenu">
