@@ -1,9 +1,9 @@
-<!-- <div class="landscape-controls d-none">
+<div class="landscape-controls" [ngClass]="{'d-none': !isLandscapeMobileView}">
   <div>
-    <i class="fa fa-microphone align" (click)="meetingHandler.micMute()">
-      <span [ngClass]="{'d-none': !currentUser.micActive}">Mute</span>
-      <span [ngClass]="{'d-none': currentUser.micActive}">Unmute</span>
-      <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser.micActive}">/</span>
+    <i class="fa fa-microphone align" (click)="toggleAV('audio')">
+      <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
+      <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
+      <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
     <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
@@ -15,7 +15,7 @@
   </div>
 
   <div>
-    <i class="fa fa-video-camera align" (click)="meetingHandler.videoMute()">
+    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
       <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span>
       <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span>
       <span class="slash-video ladscape-video-slash" [ngClass]="{'d-none': currentUser.videoActive}">/</span>
@@ -23,29 +23,33 @@
     <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
   </div>
 
-  <div (click)="showParticipantsWindow = true">
+  <div (click)="showParticipantListWindow()">
     <span class="badge badge-pill badge-danger"
-      *ngIf="Object.keys(participantObject).length">{{Object.keys(participantObject).length}}</span>
+      *ngIf="Object.keys(meetingFacade['meeting']['participants']).length">{{Object.keys(meetingFacade['meeting']['participants']).length}}</span>
     <i class="fa fa-users inline-grid"><span>Participants</span></i>
   </div>
-</div> -->
+</div>
 
 
 
 <mat-menu #micOptions="matMenu" yPosition="above">
   <button mat-menu-item disabled>Choose microphone:</button>
-   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
-    <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item>{{item.label}}</button>
+  <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
+    <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)"
+      *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item>{{item.label}}</button>
   </div>
 
   <button mat-menu-item disabled>Choose Speaker:</button>
   <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
-   <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</button>
- </div></mat-menu>
+    <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
+      *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</button>
+  </div>
+</mat-menu>
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="drawIo()">Draw.io</button>
-  <button mat-menu-item (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">{{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}</button>
+  <button mat-menu-item (click)="screenshare()"
+    [disabled]="appContext && appContext.screenshareStream">{{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}</button>
   <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
   <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
@@ -66,7 +70,7 @@
     </div> -->
 </mat-menu>
 
-<div class="control-panel row m-0">
+<div class="control-panel row m-0" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="col-2 flex" style="min-width: 16%;">
     <i class="fa fa-microphone align" (click)="toggleAV('audio')">
       <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>

@@ -11,6 +11,7 @@ import { ContextService } from "../service/context.service";
 export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
   @Input('meetingFacade') meetingFacade: Meeting;
+  @Input('isLandscapeMobileView') isLandscapeMobileView: Meeting;
   @Output() showInviteDialog = new EventEmitter<boolean>();
 
   currentUser: any;
