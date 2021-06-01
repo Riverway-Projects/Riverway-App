@@ -15,6 +15,7 @@ import { MockPeer } from './mockpeer';
 import { PeertoPeerManager } from './peertopeermanager';
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
+import { SoundMeter } from "./../portal/soundmeter"
 
 class MeetingState {
   meetingUUID: string;
@@ -44,7 +45,7 @@ export class Meeting {
   rtc: RtcService;
   logger: LoggerService;
 
-  waitInterval;Mee
+  waitInterval; Mee
   meetingDetailsInteval = null;
   subscribers = [];
   localStream;
@@ -226,33 +227,33 @@ export class Meeting {
               participantObj.connectionState = pc.connectionState
               participantObj.signalingState = pc.signalingState
               participantObj.iceGatheringState = pc.iceGatheringState
-  
+
               participantObj.stats.timestamp = new Date().toLocaleString()
               participantObj.stats.iceConnectionState = pc.iceConnectionState
               participantObj.stats.connectionState = pc.connectionState
-  
+
               if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
                 participantObj.stats.state = "Connected"
               } else {
                 participantObj.stats.state = "Not connected"
               }
-  
+
               participantObj.stats.signalingState = pc.signalingState
               participantObj.stats.iceGatheringState = pc.iceGatheringState
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + pc.iceConnectionState
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + pc.connectionState
             }
-  
+
             if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
               if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
                 document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Connected"
@@ -262,15 +263,15 @@ export class Meeting {
                 document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
               }
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: " + pc.signalingState
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather St: " + pc.iceGatheringState
             }
-  
+
             pc.getStats().then(repo => {
               repo.forEach(report => {
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
@@ -300,7 +301,7 @@ export class Meeting {
               })
             })
           } else {
-  
+
             if (participantObj) {
               participantObj.iceConnectionState = false
               participantObj.connectionState = false
@@ -315,35 +316,35 @@ export class Meeting {
               participantObj.stats.state = 'Not connected'
               participantObj.stats.areceived = '0'
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: Not connected"
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather: Not connected"
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: Not connected"
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: Not connected"
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: 0 KB `
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: 0 KB `
             }
-  
+
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
               document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
             }
@@ -895,10 +896,19 @@ export class Meeting {
       let stream = await this.media.getStreamByID(deviceId, null)
       let newAudioTrack = stream.getAudioTracks()[0];
 
-
       if (this.selfUser && this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
         newAudioTrack.enabled = this.selfUser.participant.state.micActive;
       }
+
+      const soundMeter = new SoundMeter(new AudioContext());
+      soundMeter.connectToSource(stream, (e) => {
+        if (e) {
+          alert(e);
+          return;
+        }
+        this.appContext.localStream = stream;
+        this.selfUser.soundMeter = soundMeter
+      });
 
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
@@ -911,6 +921,7 @@ export class Meeting {
                 await sender.replaceTrack(newAudioTrack)
                 console.log("++ +TRACK  REPLACED", userUUID, newAudioTrack)
                 this.logger.info("Facade", `[WEBRTC] Track replaced for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
+
               } catch (e) {
                 console.log("++ +TRACK ReplaceERROR ", userUUID, newAudioTrack)
                 this.logger.info("Facade", `[WEBRTC] Track replace error for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);

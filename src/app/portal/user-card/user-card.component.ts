@@ -8,8 +8,8 @@ import {
   Injector,
 } from "@angular/core";
 import { Participant } from "../../controller/participant";
+import { SoundMeter } from "./../soundmeter"
 import { ContextService } from "../../service/context.service";
-
 @Component({
   selector: "app-user-card",
   templateUrl: "./user-card.component.html",
@@ -42,7 +42,7 @@ export class UserCardComponent implements OnInit {
 
   createListeners() {
     this.participantObj.onTrack().subscribe((rstream) => {
-      console.log("+++= got track in us car", rstream);
+      console.log("+++= got track in us car", rstream, this.participantObj);
 
       // participant.speech = hark(rstream.streams[0], {
       //   threshold: -60,
@@ -54,8 +54,21 @@ export class UserCardComponent implements OnInit {
       //   console.log(`${participant.userUUID} stopped speaking... `);
       // });
 
+      
+
+
       // this.showVideo(participant, rstream);
-      if (rstream.streams) this.stream = rstream.streams[0];
+      if (rstream.streams) {
+        this.stream = rstream.streams[0];
+        const soundMeter = new SoundMeter(new AudioContext());
+        soundMeter.connectToSource(this.stream, (e) => {
+          if (e) {
+            alert(e);
+            return;
+          }
+          this.participantObj.soundMeter = soundMeter
+        });
+      }
     });
 
     this.participantObj.userStateChangeObsListener().subscribe((data: any) => {
