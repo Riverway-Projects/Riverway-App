@@ -18,9 +18,9 @@
     background: #fffe;
     width: 100%;
     z-index: 1;
-      color: #555;
-      font-weight: 500;
-      cursor: pointer;
+    color: #555;
+    font-weight: 500;
+    cursor: pointer;
     &:hover {
       color: #888;
     }
@@ -42,6 +42,23 @@
     }
   }
 
+  .sound-meter {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+
+    .level {
+      font-size: 12px;
+      position: absolute;
+      bottom: 4px;
+      left: 1px;
+    }
+
+    meter {
+      width: 100%;
+    }
+  }
+
   video {
     object-fit: cover;
   }
@@ -54,7 +71,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-gap: 10px;
-    
+
     .mat-icon {
       background: #fff;
       font-size: 15px;

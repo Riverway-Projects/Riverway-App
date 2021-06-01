@@ -1,7 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
 import getStats from "getstats";
-
 @Component({
   selector: "app-debug-window",
   templateUrl: "./debug-window.component.html",

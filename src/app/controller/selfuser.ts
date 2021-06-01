@@ -47,7 +47,7 @@ export class SelfUser extends Participant {
         // }
     } else {
       console.log("to do toggle  ..", this.participant.state)
-        // this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
         this.participant.state.micActive = !this.participant.state.micActive;
 
       if (this.appContext.peermanager && this.appContext.peermanager.peers) {

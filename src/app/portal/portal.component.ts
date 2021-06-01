@@ -11,6 +11,7 @@ import { PeertoPeerManager } from "../controller/peertopeermanager";
 import _ from "lodash";
 import hark from "hark";
 import { MatDialog } from '@angular/material/dialog';
+import { SoundMeter } from "./soundmeter"
 import { DebugWindowComponent } from './debug-window/debug-window.component'
 @Component({
   selector: "app-portal",
@@ -99,15 +100,26 @@ export class PortalComponent implements OnInit {
   async startMeeting() {
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    await this.media.getMedia(this.isAudioActive, "withoutVideo");
+    await this.media.getMedia(true, "withoutVideo");
     // this.user1VideoEl.nativeElement.muted = true;
     // this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
+
+    console.log("+++ SOUND", SoundMeter, this.appContext.localStream.getTracks())
+    const soundMeter = new SoundMeter(new AudioContext());
+    soundMeter.connectToSource(this.appContext.localStream, function (e) {
+      if (e) {
+        alert(e);
+        return;
+      }
+    });
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID;
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.startMeetingSetup("Test Meeting: " + new Date().toLocaleDateString());
+      this.meetingObj.selfUser.soundMeter = soundMeter
+
       console.log("++++++++ MMOF", this.meetingObj);
 
       console.log("started meeting", this.meetingObj);
@@ -284,9 +296,8 @@ export class PortalComponent implements OnInit {
         ? "Video Active"
         : "Video Inactive";
 
-      userNameTag.innerText = `${
-        participant.participant ? participant.participant.userName : ""
-      } (${userUUID})`;
+      userNameTag.innerText = `${participant.participant ? participant.participant.userName : ""
+        } (${userUUID})`;
       parentEl.className = "video-el";
       remoteVideo.autoplay = true;
       remoteVideo.width = 240;
@@ -414,7 +425,7 @@ export class PortalComponent implements OnInit {
         this.meetingObj.updateMeetingName(name);
     }
   }
-  
+
   copyLink() {
     this.meetingObj.getOtum().subscribe((otum) => {
       console.log("received otum in meetintest..", otum);
@@ -427,7 +438,7 @@ export class PortalComponent implements OnInit {
       $temp.remove();
       this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
     });
-    
+
   }
 
   openDialog() {
