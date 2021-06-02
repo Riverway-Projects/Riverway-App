@@ -257,7 +257,7 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      if (type == 'joined' && !isHost) {
+      if (type == 'joined' && this.appContext.currentUser.userUUID != this.meetingDetails.createdby) {
         // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
@@ -436,7 +436,7 @@ export class MeetingDialogComponent implements OnInit {
 
     // const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
     // debouncedRecalculateLayout();
-    
+
     this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} Resized the meeting-dialog => ${this.meetingDetails.meetingName}`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
@@ -624,7 +624,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
-      error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
     }
   }
 
@@ -658,7 +658,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
-      error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
     }
   }
 
@@ -698,7 +698,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
-      error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
     }
   }
 
