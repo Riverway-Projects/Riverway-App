@@ -437,7 +437,7 @@ export class MeetingDialogComponent implements OnInit {
     // const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
     // debouncedRecalculateLayout();
     
-    this.logger.debug("UI", `User=>${this.appContext.currentUser['userName']} Resized the meeting-dialog => ${this.meetingDetails.meetingName}`,
+    this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} Resized the meeting-dialog => ${this.meetingDetails.meetingName}`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
 
@@ -465,7 +465,7 @@ export class MeetingDialogComponent implements OnInit {
           Breakpoints.Handset,
         ]).subscribe(result => {
           if (result.matches) {
-            if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
+            /*if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
               setTimeout(() => {
                 // $("#meeting-dialog").find(".sharing-container").css("height", "calc(100% - 55px)");
                 // $("#meeting-dialog").find(".auto-popup-body").css("height", "calc(100% - 157px)");
@@ -483,7 +483,11 @@ export class MeetingDialogComponent implements OnInit {
                 // $("#meeting-dialog").find(".autopopup-body").css("height", "100%");
                 this.mobileLandscapeCardUI(participants);
               }, 50)
-            }
+            } */
+
+            setTimeout(() => {
+              this.mobilePortraitCardUI(participants);
+            }, 50)
           }
         });
       } else {
@@ -617,7 +621,7 @@ export class MeetingDialogComponent implements OnInit {
       $("#meeting-dialog .pi-window-maximize, #meeting-dialog .pi-window-minimize").one('click', function () {
         self.onResizeEnd();
       });
-      this.logger.debug("UI", `Updated desktopCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
@@ -651,7 +655,7 @@ export class MeetingDialogComponent implements OnInit {
         });
       }
 
-      this.logger.debug("UI", `Updated mobilePortraitCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
@@ -691,7 +695,7 @@ export class MeetingDialogComponent implements OnInit {
         });
       }
 
-      this.logger.debug("UI", `Updated mobileLandscapeCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
