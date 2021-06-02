@@ -505,9 +505,9 @@ export class MeetingDialogComponent implements OnInit {
         let midPosition = (document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2) - 40;
         let translateValue = `translate(0px, ${midPosition}px)`;
         $("#meeting-dialog .chat-icon").css("transform", translateValue);
-      }, 100);
+      }, 300);
     } catch (error) {
-      error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
     }
   }
 

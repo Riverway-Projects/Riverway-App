@@ -3,7 +3,7 @@
       <div class="participants-title text-center">
         <span class="text-center" *ngIf="participantObjs">
           Participants
-          ({{ Object.keys(participantObjs).length }})
+          ({{ Object.keys(meetingFacade['meeting']['participants']).length }})
         </span>
       </div>
   </p-header>
