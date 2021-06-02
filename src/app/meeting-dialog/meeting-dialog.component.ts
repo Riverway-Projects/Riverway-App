@@ -492,10 +492,10 @@ export class MeetingDialogComponent implements OnInit {
         }, 0);
       }
       setTimeout(() => {
-        $("#meeting-dialog").find(".participant-video, .default-user-img").css({
-          'width': document.querySelectorAll('app-participant-card')[0]['offsetWidth'],
-          'height': document.querySelectorAll('app-participant-card')[0]['offsetHeight']
-        });
+        // $("#meeting-dialog").find(".participant-video, .default-user-img").css({
+        //   'width': document.querySelectorAll('app-participant-card')[0]['offsetWidth'],
+        //   'height': document.querySelectorAll('app-participant-card')[0]['offsetHeight']
+        // });
         // `calc(${document.querySelectorAll('app-participant-card')[0]['offsetWidth']} - 10%`
 
         let midPosition = (document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2) - 40;
