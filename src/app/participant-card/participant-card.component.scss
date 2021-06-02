@@ -1,11 +1,14 @@
-// :host {
-//   height: inherit;
-// }
+:host {
+  width: auto;
+  height: auto;
+}
 
 .participant-card {
   user-select: none;
   text-align: center;
   position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .participant-control-options {
@@ -178,17 +181,6 @@
 
 .participant-video,
 .default-user-img {
-  // width: inherit;
-  // height: inherit;
   background-color: black;
   border: 2px solid #8d8d8d;
-}
-
-@media screen and (max-width: 640px) {
-  .participant-video,
-  .default-user-img {
-    // min-width: 179px;
-    // width: 179px;
-    // height: 135px;
-  }
 }
