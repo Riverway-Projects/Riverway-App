@@ -1,7 +1,7 @@
 <p-dialog [(visible)]="showParticipantsWindow" closable="true" class="participant-list-dialog" [maximizable]="false" [resizable]="false">
   <p-header class="dialog-header">
       <div class="participants-title text-center">
-        <span class="text-center" *ngIf="participantObjs">
+        <span class="text-center" *ngIf="meetingFacade">
           Participants
           ({{ Object.keys(meetingFacade['meeting']['participants']).length }})
         </span>
