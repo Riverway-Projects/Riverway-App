@@ -153,14 +153,7 @@ export class MeetingDialogComponent implements OnInit {
         }, 1000);
       }
 
-      if (window.innerWidth < 800) {
-        setTimeout(() => {
-          $("#meeting-dialog .p-dialog-header-maximize-icon").click();
-          if (window.navigator['userAgentData']['mobile']) {
-            this.appContext.isMobile = true;
-          }
-        }, 0);
-      }
+
 
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
@@ -232,6 +225,7 @@ export class MeetingDialogComponent implements OnInit {
 
     this.windowResize = "default";
     this.updateParticipantCardUI();
+
     if (participantFacade.isSelf()) {
       this['selfFacade'] = participantFacade
     }
@@ -257,7 +251,7 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      /*if (type == 'joined' && !isHost) {
+      if (type == 'joined' && !isHost) {
         // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
@@ -273,40 +267,58 @@ export class MeetingDialogComponent implements OnInit {
             this.showconfirm = false;
             this.display = true;
             clearTimeout(this.approvalTimeout);
+
+            if (window.innerWidth < 800) {
+              setTimeout(() => {
+                $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+                if (window.navigator['userAgentData']['mobile']) {
+                  this.appContext.isMobile = true;
+                }
+              }, 0);
+            }
+
+            this.meetingflow(type);
             this.participantOperation();
           }
         })
-      } else {*/
+      } else { // Host case
         this.showconfirm = false;
         this.display = true;
         clearTimeout(this.approvalTimeout);
+        this.meetingflow(type);
         this.participantOperation();
-      // }
-
-      this.approvalTimeout = setTimeout(() => {
-        this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
-          { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
-      }, 1000);
-
-      this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
-
-      this.meetingFacade.requestQueueListListener().subscribe(data => {
-        console.log("...........user ..", data)
-      })
-
-      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
-
-      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
-        this.otum = data['otum'];
-      });
-
-      if (this.selfUserData) {
-        this.addParticipant(this.selfUserData);
       }
+
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error);
     }
+  }
+
+  
+  async meetingflow(type: string) {
+    let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
+
+    this.approvalTimeout = setTimeout(() => {
+      this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
+        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+    }, 1000);
+
+    this.selfUserData = await this.meetingFacade.getSelfUser();
+    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+
+    this.meetingFacade.requestQueueListListener().subscribe(data => {
+      console.log("...........user ..", data)
+    })
+
+    this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+
+    this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
+      this.otum = data['otum'];
+    });
+
+    // if (this.appContext.currentUser.userUUID == this.meetingDetails.createdby) {
+    this.addParticipant(this.selfUserData);
+    // }
   }
 
 
