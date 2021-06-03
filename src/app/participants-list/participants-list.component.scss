@@ -61,7 +61,7 @@
 }
 
 .participant-info {
-  display: block;
+  display: flex;
   font-size: 14px;
   margin-top: -1px;
 }
@@ -81,9 +81,13 @@
   margin-left: 10px;
 }
 
-// .fa-times {
-//   cursor: pointer;
-// }
+.participant-name {
+  width: 180px;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 .participant-host-crtl {
   bottom: 0;

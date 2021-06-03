@@ -7,8 +7,9 @@
       </div>
 
       <div class="dialog-controls d-flex">
-        <div class="close-dialog" (click)="leaveMeeting = true">
-          <i class="fa fa-times meeting-dialog-close-icon"></i>
+        <div class="close-dialog">
+          <i class="fa fa-times meeting-dialog-close-icon" (click)="leaveMeeting = true"></i>
+          <!-- <i class="fa fa-user meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="padding: 0 20px;"></i> -->
         </div>
 
         <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length"
@@ -31,9 +32,9 @@
       </i>
     </div>
 
-    <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
+    <!-- <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
       id="divVideoContainer"></div>
-    <div id="temp" style="display: none;"> </div>
+    <div id="temp" style="display: none;"> </div> -->
 
     <ng-template #participantsContainer></ng-template>
 
@@ -83,9 +84,10 @@
     </div>
   </div>
 
+  <!-- [ngClass]="{'control-panel': isLandscapeMobileView, 'landscape-controls': !isLandscapeMobileView}"> -->
   <div *ngIf="selfUserData" class="control-panel">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
-      (showInviteDialog)="showInvite = true;"></app-meeting-controls>
+      (showInviteDialog)="showInvite = true;" [portraitToLandscapeUI]="isLandscapeMobileView"></app-meeting-controls>
   </div>
 
 
@@ -108,8 +110,6 @@
       </mat-card-actions>
     </div>
   </div> -->
-
-
 
 
 

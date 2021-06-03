@@ -1,10 +1,14 @@
+:host {
+  width: auto;
+  height: auto;
+}
+
 .participant-card {
-  height: inherit;
   user-select: none;
   text-align: center;
-  // border: 2px solid #ccc;
-  // background-color: black;
   position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .participant-control-options {
@@ -18,7 +22,7 @@
 }
 
 .participant-name {
-  left: 0;
+  left: 2px;
   opacity: 0.5;
   color: white;
   max-width: 70%;
@@ -177,17 +181,8 @@
 
 .participant-video,
 .default-user-img {
-  width: 214px;
-  height: 160px;
+  width: 100%;
+  height: 100%;
   background-color: black;
   border: 2px solid #8d8d8d;
-}
-
-@media screen and (max-width: 640px) {
-  .participant-video,
-  .default-user-img {
-    min-width: 179px;
-    width: 179px;
-    height: 135px;
-  }
 }

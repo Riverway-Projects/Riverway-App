@@ -93,8 +93,8 @@ html {
 }
 
 body
-  .ui-accordion
-  .ui-accordion-header:not(.ui-state-disabled).ui-state-active
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active
   a {
   background: white;
   border: 1px solid white;
@@ -102,8 +102,8 @@ body
 }
 
 body
-  .ui-accordion
-  .ui-accordion-header:not(.ui-state-disabled).ui-state-active:hover
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
   a {
   border: 1px solid white;
   background-color: white;
@@ -111,47 +111,47 @@ body
 }
 
 body
-  .ui-accordion
-  .ui-accordion-header:not(.ui-state-disabled).ui-state-active
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active
   a
-  .ui-accordion-toggle-icon {
+  .p-accordion-toggle-icon {
   color: #444444;
 }
 
 body
-  .ui-accordion
-  .ui-accordion-header:not(.ui-state-disabled).ui-state-active:hover
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
   a
-  .ui-accordion-toggle-icon {
+  .p-accordion-toggle-icon {
   color: #444;
   border: none;
 }
 
-body .ui-accordion .ui-accordion-header a:focus {
+body .p-accordion .p-accordion-header a:focus {
   outline: none;
   box-shadow: none;
   border: none;
 }
 
-body .ui-accordion .ui-accordion-header a {
+body .p-accordion .p-accordion-header a {
   background: white;
   border: none;
   padding: 10px;
 }
 
 body
-  .ui-accordion
-  .ui-accordion-header:not(.ui-state-active):not(.ui-state-disabled):hover
+  .p-accordion
+  .p-accordion-header:not(.p-state-active):not(.p-state-disabled):hover
   a {
   background: white;
   border: none;
 }
 
-body .ui-accordion .ui-accordion-content {
+body .p-accordion .p-accordion-content {
   border: none;
 }
 
-body .ui-toast .ui-toast-message.ui-toast-message-success {
+body .p-toast .p-toast-message.p-toast-message-success {
   background: $primary-color;
   color: white;
 }
@@ -190,7 +190,7 @@ body {
 //   border: none;
 // }
 
-body .ui-sidebar .ui-sidebar-close {
+body .p-sidebar .p-sidebar-close {
   position: absolute !important;
   right: 10px;
   top: 10px;
@@ -215,8 +215,6 @@ body .ui-sidebar .ui-sidebar-close {
   }
 }
 
-.ui-calendar.ui-calendar-timeonly {
-}
 
 .canvas_whiteboard,
 .incomplete_shapes_canvas_whiteboard {
@@ -268,25 +266,25 @@ body .ui-sidebar .ui-sidebar-close {
   height: 34px !important;
 }
 
-.ui-scrollpanel-wrapper {
+.p-scrollpanel-wrapper {
   z-index: 0 !important;
 }
 
-.custom .ui-scrollpanel-wrapper {
+.custom .p-scrollpanel-wrapper {
   border-right: 9px solid #f4f4f4;
 }
 
-.custom .ui-scrollpanel-bar {
+.custom .p-scrollpanel-bar {
   background-color: #1976d2;
   opacity: 1;
   transition: background-color 0.3s;
 }
 
-.custom .ui-scrollpanel-bar:hover {
+.custom .p-scrollpanel-bar:hover {
   background-color: #135ba1;
 }
 
-.ui-dialog-wrapper {
+.p-dialog-wrapper {
   z-index: 4 !important;
 }
 
@@ -326,10 +324,10 @@ body .ui-sidebar .ui-sidebar-close {
 }*/
 
 p-selectbutton.participants-switch {
-  .ui-button {
+  .p-button {
     font-size: 12px;
 
-    .ui-button-text {
+    .p-button-text {
       padding: 0.4em;
     }
   }
@@ -339,30 +337,30 @@ p-selectbutton.participants-switch {
   margin: 0;
 }
 
-.ui-toast-message-warn {
+.p-toast-message-warn {
   width: 23em;
   transform: translate(-30px) !important;
 }
 
 p-selectButton.active-speakers-switch {
-  .ui-button {
+  .p-button {
     font-size: 12px;
 
-    .ui-button-text {
+    .p-button-text {
       padding: 0.4em;
     }
 
-    &.ui-state-active {
+    &.p-state-active {
       background-color: #34fd2d;
       border-color: white;
 
-      &.ui-button-text:hover {
+      &.p-button-text:hover {
         background-color: #34fd2d;
         border-color: white;
       }
     }
 
-    &.ui-state-active:not(.ui-state-disabled):hover {
+    &.p-state-active:not(.p-state-disabled):hover {
       background-color: #34fd2d;
       border-color: white;
     }
@@ -373,7 +371,7 @@ p-dialog.meeting-dialog .p-dialog-content {
   height: 481px;
   display: flex;
   flex-wrap: wrap;
-  min-height: 480px;
+  // min-height: 480px;
 }
 
 p-dialog.screenshare-dialog .p-dialog,
@@ -422,7 +420,7 @@ p-dialog.participant-list-dialog {
   }
   .p-dialog-content {
     height: 450px;
-    width: 350px;
+    width: 400px;
   }
 }
 
@@ -600,14 +598,14 @@ body .p-dialog .p-dialog-titlebar {
   }
 }
 
-p-dialog.screenshare-dialog .ui-dialog-content {
+p-dialog.screenshare-dialog .p-dialog-content {
   height: 480px;
 }
 
-.screenshare-modal .ui-modal {
+.screenshare-modal .p-modal {
   width: 50vw;
 
-  .ui-modal-body {
+  .p-modal-body {
     padding: 2px;
     height: 100% !important;
     // screenshare header 40px and 20px speaking list footer
@@ -637,16 +635,16 @@ p-dialog.screenshare-dialog .ui-dialog-content {
     }
   }
 
-  .ui-modal-footer {
+  .p-modal-footer {
     padding: 0 10px;
     height: 20px;
   }
 
-  .ui-controlbar {
+  .p-controlbar {
     display: none;
   }
 
-  .ui-titlebar {
+  .p-titlebar {
     justify-content: space-between;
 
     .controls {
@@ -667,13 +665,13 @@ p-dialog.screenshare-dialog .ui-dialog-content {
     }
   }
 
-  .ui-modal-header {
+  .p-modal-header {
     background: $primary-color-2;
   }
 }
 
-.screenshare-modal .ui-modal-overlay,
-.screenshare-modal .ui-modal {
+.screenshare-modal .p-modal-overlay,
+.screenshare-modal .p-modal {
   z-index: 10000;
 }
 
@@ -1006,6 +1004,10 @@ button.custom-button-tiny {
     min-width: 431px;
     min-height: 500px;
   }
+
+  p-dialog.meeting-dialog .p-dialog-content {
+    min-height: 480px;
+  }
 }
 
 @media screen and (max-width: 800px) {
@@ -1039,7 +1041,7 @@ button.custom-button-tiny {
   button.custom-button.big {
     padding: 15px 20px;
   }
-  body .ui-button.ui-button-icon-only {
+  body .p-button.p-button-icon-only {
     width: 2.357em;
   }
 }
@@ -1055,7 +1057,7 @@ button.custom-button-tiny {
 }
 
 @media (max-width: 640px) {
-  body .ui-buttonset:not(.ui-splitbutton) .ui-button {
+  body .p-buttonset:not(.p-splitbutton) .p-button {
     border-radius: 0;
   }
 }
@@ -1089,11 +1091,11 @@ button.custom-button-tiny {
 }
 
 @media screen and (max-width: 550px) {
-  p-dialog .ui-dialog {
+  p-dialog .p-dialog {
     width: 370px;
   }
 
-  body .ui-dialog .ui-dialog-content {
+  body .p-dialog .p-dialog-content {
     width: 100%;
   }
 }
@@ -1120,7 +1122,7 @@ button.custom-button-tiny {
   .mat-icon {
     margin: 0;
   }
-  
+
   &.disabled {
     background: #eee;
     cursor: default;

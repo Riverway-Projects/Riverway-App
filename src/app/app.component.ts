@@ -97,6 +97,7 @@ export class AppComponent implements OnInit {
           if (data['user']['userUUID']) {
             console.log("use exist case..");
             this.appContext.recentMeetings = data['usermeetings'];
+            delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
 
             if (!data['user'].hasOwnProperty('translate')) {
@@ -227,12 +228,14 @@ export class AppComponent implements OnInit {
           this.appContext.meetingDialogsArray.filter(meeting => {
             if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
               this.appContext['closedBrowserTabManualy'] = true;
+
+              this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+                { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'beforeunload', eventState: '' } },
+                this.appContext['currentMeeting']['meetingUUID']);
+
               meeting.instance.closeDialog('leaveMeeting');
             }
           });
-          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
-            { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'beforeunload', eventState: '' } },
-            this.appContext['currentMeeting']['meetingUUID']);
         } else {
           this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }

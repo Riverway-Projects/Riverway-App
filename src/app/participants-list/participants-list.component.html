@@ -1,9 +1,9 @@
 <p-dialog [(visible)]="showParticipantsWindow" closable="true" class="participant-list-dialog" [maximizable]="false" [resizable]="false">
   <p-header class="dialog-header">
       <div class="participants-title text-center">
-        <span class="text-center" *ngIf="participantObjs">
+        <span class="text-center" *ngIf="meetingFacade">
           Participants
-          ({{ Object.keys(participantObjs).length }})
+          ({{ Object.keys(meetingFacade['meeting']['participants']).length }})
         </span>
       </div>
   </p-header>
@@ -12,7 +12,7 @@
       <div *ngIf="meetingFacade">
         <div *ngFor="let participant of participantObjs | keyvalue">
           <div class="participant-data">
-            <div class="col-7" style="padding: 0; width: 210px;">
+            <div class="col-8" style="padding: 0; width: 210px;">
               <img src="assets/img/default-user.png" class="default-img" />
               <span class="participant-info">
                 <span class="participant-name"> {{participant.value.userName}}</span>
@@ -20,7 +20,7 @@
                 <span *ngIf="participant.value.userUUID == appContext.currentMeeting.createdby"> (Host)</span>
               </span>
             </div>
-            <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
+            <div class="participant-list-controls col-4" style="padding: 0; display: flex;">
               <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i> -->
               <i class="fa fa-microphone" (click)="hostMute('audio', participant.value.userUUID)"></i>
