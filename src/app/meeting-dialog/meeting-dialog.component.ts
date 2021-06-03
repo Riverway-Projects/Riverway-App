@@ -257,7 +257,7 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      if (type == 'joined') {//  && this.appContext.currentUser.userUUID != this.meetingDetails.createdby
+      if (type == 'joined' && !isHost) {
         // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
