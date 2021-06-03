@@ -187,7 +187,7 @@
         <img src="assets/img/twitter.svg">
         Twitter
       </span>
-      <span class="twitter-social" (click)="shareLink('sms')">
+      <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
         <img src="assets/img/sms.png">
         SMS
       </span>
@@ -200,7 +200,7 @@
         <img src="assets/img/gmail.svg">
         Mail
       </span>
-      <span class="gmail-social" (click)="shareLink('iOS')">
+      <span *ngIf="platform.IOS" class="gmail-social" (click)="shareLink('iOS')">
         <img src="assets/img/iOS.png">
         iOS
       </span>

@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
+import { Platform } from '@angular/cdk/platform';
 
 import * as $ from "jquery";
 import * as _ from "lodash";
@@ -16,7 +17,7 @@ export class InviteComponent implements OnInit {
   @Input('meetingCreator') meetingCreator: string;
   hostName: string;
 
-  constructor(private api: ApiService, public appContext: ContextService) { }
+  constructor(private api: ApiService, public appContext: ContextService, private platform: Platform) { }
 
   ngOnInit() {
     if (this.meetingCreator) {
