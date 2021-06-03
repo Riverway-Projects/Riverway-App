@@ -97,6 +97,7 @@ export class AppComponent implements OnInit {
           if (data['user']['userUUID']) {
             console.log("use exist case..");
             this.appContext.recentMeetings = data['usermeetings'];
+            delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
 
             if (!data['user'].hasOwnProperty('translate')) {
