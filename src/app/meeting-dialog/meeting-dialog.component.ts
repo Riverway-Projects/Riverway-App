@@ -283,7 +283,7 @@ export class MeetingDialogComponent implements OnInit {
         this.participantOperation();
       }
 
-      this.approvalTimeout = setTimeout(() => { 
+      this.approvalTimeout = setTimeout(() => {
         this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
           { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
       }, 1000);
@@ -427,7 +427,7 @@ export class MeetingDialogComponent implements OnInit {
     console.log("onResizeEnd");
     this.windowResize = "manual";
     let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-    $("#meeting-dialog .sharing-container").css({ "height": "calculatedHeight" });
+    $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
     this.updateParticipantCardUI();
 
     // $(".sharing-container").offsetHeight;
@@ -486,6 +486,8 @@ export class MeetingDialogComponent implements OnInit {
             } */
 
             setTimeout(() => {
+              let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
+              $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
               this.mobilePortraitCardUI(participants);
             }, 50)
           }
@@ -502,9 +504,11 @@ export class MeetingDialogComponent implements OnInit {
         // });
         // `calc(${document.querySelectorAll('app-participant-card')[0]['offsetWidth']} - 10%`
 
-        let midPosition = (document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2) - 40;
-        let translateValue = `translate(0px, ${midPosition}px)`;
-        $("#meeting-dialog .chat-icon").css("transform", translateValue);
+        if (document.querySelectorAll('.sharing-container').length) {
+          let midPosition = (document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2) - 40;
+          let translateValue = `translate(0px, ${midPosition}px)`;
+          $("#meeting-dialog .chat-icon").css("transform", translateValue);
+        }
       }, 300);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
@@ -632,13 +636,11 @@ export class MeetingDialogComponent implements OnInit {
   mobilePortraitCardUI(participants) {
     try {
       if (participants.length == 1) {
-        // $("#meeting-dialog").find("app-participant-card").css("height", "auto");
         $("#meeting-dialog").find('app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
         });
       } else if (participants.length == 2) {
-        // $("#meeting-dialog").find("app-participant-card").css("height", "auto");
         $("#meeting-dialog").find('app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
