@@ -257,7 +257,7 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      if (type == 'joined' && !isHost) {
+      /*if (type == 'joined' && !isHost) {
         // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
@@ -276,12 +276,12 @@ export class MeetingDialogComponent implements OnInit {
             this.participantOperation();
           }
         })
-      } else {
+      } else {*/
         this.showconfirm = false;
         this.display = true;
         clearTimeout(this.approvalTimeout);
         this.participantOperation();
-      }
+      // }
 
       this.approvalTimeout = setTimeout(() => {
         this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
