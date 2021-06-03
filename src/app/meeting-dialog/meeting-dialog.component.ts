@@ -209,7 +209,7 @@ export class MeetingDialogComponent implements OnInit {
 
     // this.addVideoControls(participantFacade);
 
-    let isSelf = participantFacade.participant.isSelf ? "(Self-card)" : "";
+    let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
     this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to meeting=>"${this.meetingDetails.meetingName}" UI for user=>${this.appContext.currentUser.userName}`,
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     // this.calculateConstraint();
