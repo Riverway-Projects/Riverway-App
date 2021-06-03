@@ -1,6 +1,7 @@
 import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from '@angular/router';
+import { Platform } from '@angular/cdk/platform';
 
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
@@ -78,6 +79,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private router: Router,
     private rtc: RtcService,
     private api: ApiService,
+    private platform: Platform,
     private logger: LoggerService,
     private route: ActivatedRoute,
     private formBuilder: FormBuilder,
