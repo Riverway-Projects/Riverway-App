@@ -467,6 +467,8 @@ label {
 }
 
 .list-dialog-dialog {
+  max-width: 90vw !important;
+
   .mat-dialog-container {
     padding: 10px !important;
 

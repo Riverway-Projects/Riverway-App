@@ -129,8 +129,13 @@ export class SidebarComponent implements OnInit {
       this.appContext.sidebarActive = false;
       const dialogConfig = new MatDialogConfig();
 
-      dialogConfig.height = "400px";
-      dialogConfig.width = "650px";
+      if (window.innerWidth < 800) {
+        dialogConfig.height = "80%";
+        dialogConfig.width = "90%";
+      } else {
+        dialogConfig.height = "400px";
+        dialogConfig.width = "650px";
+      }
       dialogConfig.autoFocus = false;
       dialogConfig.panelClass = "list-dialog-dialog";
 

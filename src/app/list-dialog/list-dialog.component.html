@@ -1,7 +1,7 @@
 <div class="list-dialog-container">
   <div class="list-dialog">
     <div>
-      <h1>{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h1>
+      <h2 class="mb-0">{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h2>
     </div>
 
     <div *ngIf="key == 'meeting' && appContext.meetingCheckData.allMeetings" class="meeting">
