@@ -210,7 +210,7 @@ export class MeetingDialogComponent implements OnInit {
     // this.addVideoControls(participantFacade);
 
     let isSelf = participantFacade.participant.isSelf ? "(Self-card)" : "";
-    this.logger.info("UI", `Participant=>${participantFacade.participant.userName}${isSelf} Added to meeting=>${this.meetingDetails.meetingName} UI for user=>${this.appContext.currentUser.userName}`,
+    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to meeting=>"${this.meetingDetails.meetingName}" UI for user=>${this.appContext.currentUser.userName}`,
       { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     // this.calculateConstraint();
 
@@ -257,7 +257,7 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      if (type == 'joined' && this.appContext.currentUser.userUUID != this.meetingDetails.createdby) {
+      if (type == 'joined') {//  && this.appContext.currentUser.userUUID != this.meetingDetails.createdby
         // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
@@ -283,13 +283,13 @@ export class MeetingDialogComponent implements OnInit {
         this.participantOperation();
       }
 
-      this.approvalTimeout = setTimeout(() => {
-        this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} is awaiting host confiration for meeting=>${this.meetingDetails.meetingName}`,
+      this.approvalTimeout = setTimeout(() => { 
+        this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
           { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
       }, 1000);
 
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.logger.info("UI", `${this.appContext.currentUser.userName}${isHost} ${type} the meeting=>${this.meetingDetails.meetingName}`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+      this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
       this.meetingFacade.requestQueueListListener().subscribe(data => {
         console.log("...........user ..", data)
@@ -361,7 +361,7 @@ export class MeetingDialogComponent implements OnInit {
                   }
                 }
 
-                this.logger.info("UI", `User=>${participantFacade.participant.userName} left from Meeting=>${this.meetingDetails.meetingName}`,
+                this.logger.info("UI", `User=>"${participantFacade.participant.userName}" left from Meeting=>"${this.meetingDetails.meetingName}"`,
                   { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
 
                 this.appContext.addLogsToUI(`left : ${data.type} ${participantFacade.userUUID}`, true)
@@ -437,7 +437,7 @@ export class MeetingDialogComponent implements OnInit {
     // const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
     // debouncedRecalculateLayout();
 
-    this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} Resized the meeting-dialog => ${this.meetingDetails.meetingName}`,
+    this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" Resized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
 
@@ -621,7 +621,7 @@ export class MeetingDialogComponent implements OnInit {
       $("#meeting-dialog .pi-window-maximize, #meeting-dialog .pi-window-minimize").one('click', function () {
         self.onResizeEnd();
       });
-      this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
@@ -655,7 +655,7 @@ export class MeetingDialogComponent implements OnInit {
         });
       }
 
-      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
@@ -695,7 +695,7 @@ export class MeetingDialogComponent implements OnInit {
         });
       }
 
-      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>${this.appContext.currentUser['userName']} for the meeting-dialog => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
@@ -867,7 +867,7 @@ export class MeetingDialogComponent implements OnInit {
       this.chatComponentReference.loadChatHistory();
 
       let isOpened = this.chatComponentReference.showChatWindow ? 'Opened' : 'Closed';
-      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" ${isOpened} Chat-Window for meeting=>"${this.meetingDetails.meetingName}"`,
         { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails.meetingUUID);
     }
   }
@@ -889,12 +889,12 @@ export class MeetingDialogComponent implements OnInit {
   closeDialog(type: string) {
     if (type == 'endMeeting') {// if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
       this.meetingFacade.endMeeting();
-      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ended the meeting => ${this.meetingDetails.meetingName}`,
+      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" ended the meeting => "${this.meetingDetails.meetingName}"`,
         { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
     } else {
       this.meetingFacade.leaveMeeting();
       if (this.appContext['closedBrowserTabManualy']) {
-        this.logger.info("UI", `User=>${this.appContext.currentUser.userName} left the meeting => ${this.meetingDetails.meetingName}`,
+        this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" left the meeting => "${this.meetingDetails.meetingName}"`,
           { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
       }
     }
