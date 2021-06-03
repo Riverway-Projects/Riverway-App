@@ -190,6 +190,12 @@
     .meeting .list-container {
       height: 280px;
     }
+
+    @media (max-width: 800px) {
+      .meeting .list-container {
+        height: 63vh;
+      }
+    }
   }
 }
 
