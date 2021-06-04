@@ -655,10 +655,15 @@ export class MeetingDialogComponent implements OnInit {
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
-      } else if (participants.length >= 5) {
+      } else if (participants.length == 5 || participants.length == 6) {
         $("#meeting-dialog").find('app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 3
+        });
+      } else if (participants.length >= 7) {
+        $("#meeting-dialog").find('app-participant-card').css({
+          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
+          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
         });
       }
 

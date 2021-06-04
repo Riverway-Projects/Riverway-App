@@ -92,10 +92,7 @@ html {
   // font-family: 'Source Sans Pro', 'Montserrat', 'Open Sans', sans-serif;
 }
 
-body
-  .p-accordion
-  .p-accordion-header:not(.p-state-disabled).p-state-active
-  a {
+body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active a {
   background: white;
   border: 1px solid white;
   color: #444444;
@@ -214,7 +211,6 @@ body .p-sidebar .p-sidebar-close {
     }
   }
 }
-
 
 .canvas_whiteboard,
 .incomplete_shapes_canvas_whiteboard {
@@ -390,6 +386,7 @@ p-dialog.rename-meeting-dialog .p-dialog {
     border: none;
     color: white;
     border-radius: 0;
+    height: 40px !important;
     text-transform: capitalize;
     background: $primary-color-2;
   }
@@ -529,6 +526,7 @@ label {
     padding: 8px;
     color: white;
     border-radius: 0;
+    height: 40px !important;
     text-transform: capitalize;
     background: $primary-color-2;
   }

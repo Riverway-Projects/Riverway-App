@@ -1,6 +1,7 @@
 :host {
   width: auto;
   height: auto;
+  border: 2px solid #8d8d8d;
 }
 
 .participant-card {
@@ -181,8 +182,8 @@
 
 .participant-video,
 .default-user-img {
-  width: 100%;
-  height: 100%;
+  width: 70%;
+  height: 70%;
   background-color: black;
-  border: 2px solid #8d8d8d;
+  // border: 2px solid #8d8d8d;
 }
