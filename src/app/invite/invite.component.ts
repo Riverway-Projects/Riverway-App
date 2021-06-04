@@ -17,7 +17,7 @@ export class InviteComponent implements OnInit {
   @Input('meetingCreator') meetingCreator: string;
   hostName: string;
 
-  constructor(private api: ApiService, public appContext: ContextService, private platform: Platform) { }
+  constructor(private api: ApiService, public appContext: ContextService, public platform: Platform) { }
 
   ngOnInit() {
     if (this.meetingCreator) {
