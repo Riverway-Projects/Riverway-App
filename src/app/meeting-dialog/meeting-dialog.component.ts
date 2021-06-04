@@ -114,7 +114,7 @@ export class MeetingDialogComponent implements OnInit {
     private logger: LoggerService,
     private inject: Injector,
     private breakpointObserver: BreakpointObserver,
-    private platform: Platform
+    public platform: Platform
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);

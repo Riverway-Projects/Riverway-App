@@ -79,7 +79,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private router: Router,
     private rtc: RtcService,
     private api: ApiService,
-    private platform: Platform,
+    public platform: Platform,
     private logger: LoggerService,
     private route: ActivatedRoute,
     private formBuilder: FormBuilder,
