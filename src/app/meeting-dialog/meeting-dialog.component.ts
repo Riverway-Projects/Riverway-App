@@ -435,11 +435,12 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   onResizeEnd() {
-    console.log("onResizeEnd");
     this.windowResize = "manual";
-    let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-    $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
-    this.updateParticipantCardUI();
+    setTimeout(() => {
+      let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
+      $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight, "width": $("#meeting-dialog .p-dialog-content").width() });
+      this.updateParticipantCardUI();
+    }, 100)
 
     // $(".sharing-container").offsetHeight;
     // let meetingWindowHeight = document.querySelectorAll(".sharing-container")[0].offsetHeight;
