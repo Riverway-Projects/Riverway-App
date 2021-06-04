@@ -180,7 +180,11 @@
   cursor: pointer;
 }
 
-.participant-video,
+.participant-video {
+  width: 100%;
+  height: 100%;
+}
+
 .default-user-img {
   width: 70%;
   height: 70%;
