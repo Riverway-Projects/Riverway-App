@@ -10,41 +10,41 @@
 
     <div class="participant-body">
       <div *ngIf="meetingFacade">
-        <div *ngFor="let participant of participantObjs | keyvalue">
+        <div *ngFor="let participant of meetingHandler.participantCards | keyvalue">
           <div class="participant-data">
             <div class="col-8" style="padding: 0; width: 210px;">
               <img src="assets/img/default-user.png" class="default-img" />
               <span class="participant-info">
-                <span class="participant-name"> {{participant.value.userName}}</span>
-                <span *ngIf="participant.value.userUUID == selfUserData.userUUID"> (Me)</span>
-                <span *ngIf="participant.value.userUUID == appContext.currentMeeting.createdby"> (Host)</span>
+                <span class="participant-name"> {{participant.value.participant.userName}}</span>
+                <span *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"> (Me)</span>
+                <span *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"> (Host)</span>
               </span>
             </div>
             <div class="participant-list-controls col-4" style="padding: 0; display: flex;">
               <!-- <i class="fa fa-volume-up" [popover]="volumeLevelPopover" placement="bottom" [outsideClick]="true"
               #speakerPopover="bs-popover"></i> -->
-              <i class="fa fa-microphone" (click)="hostMute('audio', participant.value.userUUID)"></i>
-              <i class="participant-list-mic-slash" (click)="hostMute('audio', participant.value.userUUID)"
-                [ngClass]="{'d-none': (participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}">/</i>
+              <i class="fa fa-microphone" (click)="hostMute('audio', participant.value.participant.userUUID)"></i>
+              <i class="participant-list-mic-slash" (click)="hostMute('audio', participant.value.participant.userUUID)"
+                [ngClass]="{'d-none': (participant.value.participant['state']['micActive'] === true || participant.value.participant['state']['micActive'] === 'true') ? true : false}">/</i>
               <i class="fa fa-video-camera"
-                [ngClass]="{'margin-left-10': !(participant.value['state']['micActive'] === true || participant.value['state']['micActive'] === 'true') ? true : false}"
-                (click)="hostMute('video', participant.value.userUUID)"></i>
-              <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.userUUID)"
-                [ngClass]="{'d-none': (participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}">/</i>
-              <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
-                (click)="privateChat(participant.value.userUUID)"></i>
+                [ngClass]="{'margin-left-10': !(participant.value.participant['state']['micActive'] === true || participant.value.participant['state']['micActive'] === 'true') ? true : false}"
+                (click)="hostMute('video', participant.value.participant.userUUID)"></i>
+              <i class="participant-list-video-slash" (click)="hostMute('video', participant.value.participant.userUUID)"
+                [ngClass]="{'d-none': (participant.value.participant['state']['videoActive'] === true || participant.value.participant['state']['videoActive'] === 'true') ? true : false}">/</i>
+              <i class="fa fa-comments-o" *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
+                (click)="privateChat(participant.value.participant.userUUID)"></i>
               <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="participantHostOptions"
-                [ngClass]="{'margin-left-10': !(participant.value['state']['videoActive'] === true || participant.value['state']['videoActive'] === 'true') ? true : false}"
-                *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.userUUID"></i>
+                [ngClass]="{'margin-left-10': !(participant.value.participant['state']['videoActive'] === true || participant.value.participant['state']['videoActive'] === 'true') ? true : false}"
+                *ngIf="selfUserData.isHost && selfUserData.userUUID != participant.value.participant.userUUID"></i>
             </div>
           </div>
 
           <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
             <button mat-menu-item>
-              <!-- (click)="rename = participant.value['userName']; renameUUID = participant.value['userUUID']; showRenameBox = true;" -->
+              <!-- (click)="rename = participant.value.participant['userName']; renameUUID = participant.value.participant['userUUID']; showRenameBox = true;" -->
               <i class="fa fa-pencil"></i>Rename</button>
             <button mat-menu-item><i class="fa fa-trash"></i>Remove</button>
-            <button mat-menu-item (click)="makeParticipantHost(participant.value.userUUID)"><i
+            <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
                 class="fa fa-user-secret"></i>Make Host</button>
           </mat-menu>
 
@@ -70,16 +70,16 @@
       <!-- <div *ngIf="selfUserData.isHost && selectedParticipantType == 'Inactive'">
       <div *ngFor="let participant of meetingHandler.appContext.allUsersObj | keyvalue">
         <div class="participant-data"
-          *ngIf="participant.value.attendedMeetings.includes(meetingHandler.meetingUUID) && !participantObject[participant.value.userUUID]">
+          *ngIf="participant.value.participant.attendedMeetings.includes(meetingHandler.meetingUUID) && !participantObject[participant.value.participant.userUUID]">
           <div class="col-7" style="padding: 0; margin-top: 7px;">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
-              <span class="participant-name"> {{participant.value.userName}}</span>
-              <span *ngIf="participant.value.isHost"> (Host)</span>
+              <span class="participant-name"> {{participant.value.participant.userName}}</span>
+              <span *ngIf="participant.value.participant.isHost"> (Host)</span>
             </span>
           </div>
           <div class="participant-list-controls col-5" style="padding: 0; display: flex;">
-            <i class="fa fa-comments-o" *ngIf="participant.value.userUUID != selfUserData.userUUID"
+            <i class="fa fa-comments-o" *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
               (click)="globalChat(participant.value)" style="font-size: x-large; margin-top: 3px;"></i>
             <div class="save">
               <button nz-button nzType="primary" (click)="ringUser(participant.value)"
