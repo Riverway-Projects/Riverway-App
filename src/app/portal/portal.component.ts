@@ -174,10 +174,6 @@ export class PortalComponent implements OnInit {
         console.log("Stage Change Triggered ..", data);
       });
 
-      if(this.meetingObj.selfUser) {
-        this.meetingObj.selfUser.soundMeter = soundMeter
-      }
-
     } else {
       this.apiService.createUser(this.username).subscribe((userData) => {
         location.reload();
