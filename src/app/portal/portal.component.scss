@@ -15,12 +15,10 @@
   align-items: center;
   position: fixed;
   bottom: 20px;
-  width: 50%;
   background: #fffcff;
   border-radius: 10px;
   height: 80px;
-  left: 50%;
-  transform: translateX(-50%);
+  width: 100%;
   display: flex;
   justify-content: center;
   user-select: none;
@@ -57,13 +55,9 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 500px) {
   .meeting-portal-main {
     grid-template-columns: repeat(1, 1fr);
     grid-template-rows: repeat(3, 1fr);
-  }
-
-  .self-control-bar {
-    width: 90%;
   }
 }
