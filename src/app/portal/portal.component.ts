@@ -14,7 +14,6 @@ import hark from "hark";
 import { SoundMeter } from "./soundmeter"
 import { DebugWindowComponent } from './debug-window/debug-window.component';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ScreenshareComponent } from './screenshare/screenshare.component';
 @Component({
   selector: "app-portal",
   templateUrl: "./portal.component.html",

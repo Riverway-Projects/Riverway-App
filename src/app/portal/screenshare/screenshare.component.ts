@@ -10,7 +10,7 @@ import {TemplatePortal} from '@angular/cdk/portal';
 })
 export class ScreensharePortalComponent implements OnInit {
   @ViewChild(TemplateRef) _dialogTemplate: TemplateRef<any>;
-  @Input inputData;
+  @Input() inputData;
   stream: MediaStream;
   private _overlayRef: OverlayRef;
   private _portal: TemplatePortal;
