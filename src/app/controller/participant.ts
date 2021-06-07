@@ -33,7 +33,7 @@ export class Participant {
   newMessageObs = new Subject();
   stats = {}
   speech: any = {}
-  soundMeter = {}
+  soundMeter:any = {}
 
   constructor(userDetails, meetingUUID, inject: Injector) {
     this.apiService = inject.get(ApiService);
