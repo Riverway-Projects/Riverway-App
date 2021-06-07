@@ -5,6 +5,11 @@
   // border: 2px solid #ccc;
   // background-color: black;
   position: relative;
+  border: 2px solid transparent;
+}
+
+.participant-card.speaking {
+  border: 2px solid greenyellow;
 }
 
 .participant-control-options {

@@ -130,13 +130,7 @@ export class PortalComponent implements OnInit {
     // this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
     console.log("+++ SOUND", SoundMeter, this.appContext.localStream.getTracks())
-    const soundMeter = new SoundMeter(new AudioContext());
-    soundMeter.connectToSource(this.appContext.localStream, function (e) {
-      if (e) {
-        alert(e);
-        return;
-      }
-    });
+    
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID;

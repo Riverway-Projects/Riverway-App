@@ -1,6 +1,7 @@
 import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { ContextService } from "../service/context.service";
+import { SoundMeter } from "./../portal/soundmeter"
 
 @Component({
   selector: 'app-participant-card',
@@ -50,6 +51,17 @@ export class ParticipantCardComponent implements AfterViewInit {
         if (this.participantVideo)
           this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
         console.log(" video set in view...", this.participantVideo, this.participantFacade);
+
+        if (remoteStream.streams) {
+          const soundMeter = new SoundMeter(new AudioContext());
+          soundMeter.connectToSource(remoteStream.streams[0], (e) => {
+            if (e) {
+              alert(e);
+              return;
+            }
+            this.participantFacade.soundMeter = soundMeter
+          });
+        }
       }
     });
 
