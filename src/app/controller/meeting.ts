@@ -76,7 +76,7 @@ export class Meeting {
   stateChange = new Subject();
 
   peermanager: any;
-  selfUser: any;
+  selfUser: any = {};
   meeting: any;
   otum: any;
   isFirstTime: Boolean = true;

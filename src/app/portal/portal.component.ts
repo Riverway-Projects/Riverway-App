@@ -125,7 +125,7 @@ export class PortalComponent implements OnInit {
   async startMeeting() {
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    await this.media.getMedia(true, "withoutVideo");
+    await this.media.getMedia(this.isAudioActive, "withoutVideo");
     // this.user1VideoEl.nativeElement.muted = true;
     // this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
@@ -143,7 +143,6 @@ export class PortalComponent implements OnInit {
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.startMeetingSetup("Test Meeting: " + new Date().toLocaleDateString());
-      this.meetingObj.selfUser.soundMeter = soundMeter
 
       console.log("++++++++ MMOF", this.meetingObj);
 
@@ -180,6 +179,11 @@ export class PortalComponent implements OnInit {
       this.meetingObj.stateChange.subscribe((data) => {
         console.log("Stage Change Triggered ..", data);
       });
+
+      if(this.meetingObj.selfUser) {
+        this.meetingObj.selfUser.soundMeter = soundMeter
+      }
+
     } else {
       this.apiService.createUser(this.username).subscribe((userData) => {
         location.reload();
