@@ -336,8 +336,8 @@ export class MeetingDialogComponent implements OnInit {
           // }));
 
           participantFacade.userStateChangeObsListener().subscribe((data: any) => {
-            if (data.type == "name-change") {
-              console.log(data, "name-change");
+            if (data.type == "name-change" && participantFacade.userUUID == data.userUUID) {
+              participantFacade.participant.userName = data.state.userName;
             }
 
             if (data.type == "meeting-update") {
