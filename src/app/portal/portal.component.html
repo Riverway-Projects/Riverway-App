@@ -19,11 +19,11 @@
 
   <mat-menu class="portal-io-menu" #menu="matMenu">
     <p disableRipple class="disabled" mat-menu-item><b>Choose Microphone</b></p>
-    <p mat-menu-item *ngFor="let item of appContext.enumeratedDevices.audioinput"
+    <p mat-menu-item [title]="item.deviceId" [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" *ngFor="let item of appContext.enumeratedDevices.audioinput"
       (click)="handleIO('audioinput', item.deviceId)">{{item.label}}</p>
     <hr>
     <p disableRipple class="disabled" mat-menu-item><b>Choose Speaker</b></p>
-    <p mat-menu-item *ngFor="let item of appContext.enumeratedDevices.audiooutput"
+    <p mat-menu-item [title]="item.deviceId" *ngFor="let item of appContext.enumeratedDevices.audiooutput"
       (click)="handleIO('audiooutput', item.deviceId)">{{item.label}}</p>
     <p disableRipple class="disabled" mat-menu-item><b>Miscellaneous</b></p>
     <p mat-menu-item (click)="copyLink()">Copy Link</p>
