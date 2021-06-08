@@ -10,6 +10,7 @@ import {
 import { Participant } from "../../controller/participant";
 import { SoundMeter } from "./../soundmeter"
 import { ContextService } from "../../service/context.service";
+import { CommonService } from "../../service/common.service";
 @Component({
   selector: "app-user-card",
   templateUrl: "./user-card.component.html",
@@ -23,10 +24,12 @@ export class UserCardComponent implements OnInit {
   userObj: any = {};
   stream: MediaStream;
   appContext: ContextService;
+  common: CommonService;
   isSelf = false;
 
   constructor(public inject: Injector) {
     this.appContext = inject.get(ContextService);
+    this.common = inject.get(CommonService);
   }
 
   ngOnInit() {
@@ -79,6 +82,11 @@ export class UserCardComponent implements OnInit {
       console.log("+++ USER CONNECTED", data, this.participantObj);
       // this.meetingObj.attachScreen(participant);
     });
+
+    this.participantObj.onScreenShare().subscribe((stream: any) => {
+      console.log("+++ GOT SCREEN SHARE", stream);
+      this.common.screenShareObs.next(stream);
+    })
 
     this.participantObj.onDisConnect().subscribe((data: any) => {
       // data.type: disconnect, leave, p2pClosed

@@ -101,8 +101,7 @@ import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-appro
 import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
-
-
+import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -148,7 +147,8 @@ class MyErrorHandler implements ErrorHandler {
     HostApprovalComponent,
     PortalComponent,
     UserCardComponent,
-    DebugWindowComponent
+    DebugWindowComponent,
+    ScreensharePortalComponent
   ],
   entryComponents: [],
   imports: [

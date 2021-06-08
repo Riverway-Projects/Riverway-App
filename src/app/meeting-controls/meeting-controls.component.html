@@ -74,7 +74,7 @@
     </div> -->
 </mat-menu>
 
-<div class="control-panel row m-0" [ngClass]="{'d-none': isLandscapeMobileView}">
+<div class="control-panel row m-1" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="col-2 flex" style="min-width: 16%;">
     <i class="fa fa-microphone align" (click)="toggleAV('audio')">
       <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>

@@ -76,7 +76,7 @@ export class Meeting {
   stateChange = new Subject();
 
   peermanager: any;
-  selfUser: any;
+  selfUser: any = {};
   meeting: any;
   otum: any;
   isFirstTime: Boolean = true;
@@ -392,6 +392,15 @@ export class Meeting {
     return new Promise((resolve, reject) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       this.selfUser.setasHost();
+
+      const soundMeter = new SoundMeter(new AudioContext());
+      soundMeter.connectToSource(this.appContext.localStream, function (e) {
+        if (e) {
+          alert(e);
+          return;
+        }
+      });
+      this.selfUser.soundMeter = soundMeter
       this.host = new Host(this.inject, this);
       console.log("host ..", this.host);
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
@@ -470,6 +479,14 @@ export class Meeting {
     this.appContext.currentMeeting = meetingData;
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
+      const soundMeter = new SoundMeter(new AudioContext());
+      soundMeter.connectToSource(this.appContext.localStream, function (e) {
+        if (e) {
+          alert(e);
+          return;
+        }
+      });
+      this.selfUser.soundMeter = soundMeter
       this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
         if (joinedData.status == 'success') {
           // await this.createPeerObjects(selfUser, meetingData, joinedData.users);

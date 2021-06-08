@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewContainerRef, TemplateRef, ViewChild } from "@angular/core";
 import { Injector } from "@angular/core";
 import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
@@ -6,13 +6,14 @@ import { RtcService } from "../service/rtc.service";
 import { ActivatedRoute } from "@angular/router";
 import { LocalmediaService } from "../service/localmedia.service";
 import { ErrorService } from "../service/error.service";
+import { CommonService } from "../service/common.service";
 import { TestSetup } from "../testing/testsetup";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 import _ from "lodash";
 import hark from "hark";
-import { MatDialog } from '@angular/material/dialog';
 import { SoundMeter } from "./soundmeter"
-import { DebugWindowComponent } from './debug-window/debug-window.component'
+import { DebugWindowComponent } from './debug-window/debug-window.component';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: "app-portal",
   templateUrl: "./portal.component.html",
@@ -45,14 +46,17 @@ export class PortalComponent implements OnInit {
   isDisableScreenShare = false;
   isIOOpen = false;
   isDebugShown = false;
+  common: CommonService;
+  screenShareStream = null
 
-  constructor(public inject: Injector, public debugDialog: MatDialog) {
+  constructor(public inject: Injector, public debugDialog: MatDialog, public screenShareDialog: MatDialog) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.rtc = inject.get(RtcService);
     this.route = inject.get(ActivatedRoute);
     this.media = inject.get(LocalmediaService);
     this.error = inject.get(ErrorService);
+    this.common = inject.get(CommonService);
   }
 
   updateAVControl(type, item) {
@@ -95,30 +99,44 @@ export class PortalComponent implements OnInit {
         this.appContext.rtcServerConnected = false;
       }
     });
+
+    this.common.screenShareObs.subscribe(stream => {
+      if (stream) {
+        // this.screenEl.nativeElement.srcObject = stream[0];
+        this.isDisableScreenShare = true;
+        // this.screenShareDialogRef = this.screenShareDialog.open(ScreenshareComponent, {
+        //   width: '600px',
+        //   data: { stream }
+        // });
+        this.screenShareStream = stream;
+
+        // this.screenShareDialogRef.afterClosed().subscribe(result => {
+        //   console.log('The dialog was closed');
+        // });
+      } else {
+        // this.screenEl.nativeElement.srcObject = null;
+        // this.screenShareDialogRef.close()
+        this.screenShareStream = null;
+        this.isDisableScreenShare = false;
+      }
+    })
   }
 
   async startMeeting() {
     let test = new TestSetup(this.inject);
     //let meetingc: Meeting;
-    await this.media.getMedia(true, "withoutVideo");
+    await this.media.getMedia(this.isAudioActive, "withoutVideo");
     // this.user1VideoEl.nativeElement.muted = true;
     // this.user1VideoEl.nativeElement.srcObject = this.appContext.localStream;
 
     console.log("+++ SOUND", SoundMeter, this.appContext.localStream.getTracks())
-    const soundMeter = new SoundMeter(new AudioContext());
-    soundMeter.connectToSource(this.appContext.localStream, function (e) {
-      if (e) {
-        alert(e);
-        return;
-      }
-    });
+    
 
     if (this.appContext.currentUser) {
       let userUUID = this.appContext.currentUser.userUUID;
       this.selfUserUUID = userUUID.replace(":", "");
 
       this.meetingObj = await test.startMeetingSetup("Test Meeting: " + new Date().toLocaleDateString());
-      this.meetingObj.selfUser.soundMeter = soundMeter
 
       console.log("++++++++ MMOF", this.meetingObj);
 
@@ -155,6 +173,7 @@ export class PortalComponent implements OnInit {
       this.meetingObj.stateChange.subscribe((data) => {
         console.log("Stage Change Triggered ..", data);
       });
+
     } else {
       this.apiService.createUser(this.username).subscribe((userData) => {
         location.reload();
@@ -219,120 +238,6 @@ export class PortalComponent implements OnInit {
 
   leaveMeeting() {
     this.meetingObj.leaveMeeting();
-  }
-
-  showVideo(participant, remoteStream) {
-    return;
-    let userUUID = participant.getUUID();
-
-    console.log(
-      "showing video..",
-      participant,
-      remoteStream,
-      this.videoElements
-    );
-    if (this.videoElements[userUUID] == undefined) {
-      let remoteVideo = document.createElement("video");
-      let parentEl = document.createElement("div");
-      parentEl.id = "user-" + userUUID.replace(":", "");
-
-      let userNameTag = document.createElement("span");
-      userNameTag.id = "userName";
-
-      let spanVideo = document.createElement("span");
-      spanVideo.id = "video-state";
-      let spanAudio = document.createElement("span");
-      spanAudio.id = "audio-state";
-
-      let divConnectionState = document.createElement("div");
-      divConnectionState.className = "connectionstate";
-
-      let divSignalliState = document.createElement("div");
-      divSignalliState.className = "signallingstate";
-
-      let divIceGatherState = document.createElement("div");
-      divIceGatherState.className = "icegatherstate";
-
-      let divIcestate = document.createElement("div");
-      divIcestate.className = "icestate";
-
-      let adivBSent = document.createElement("div");
-      adivBSent.className = "asent";
-
-      let adivBReceived = document.createElement("div");
-      adivBReceived.className = "areceived";
-
-      let vdivBSent = document.createElement("div");
-      vdivBSent.className = "vsent";
-
-      let vdivBReceived = document.createElement("div");
-      vdivBReceived.className = "vreceived";
-
-      let timestamp = document.createElement("div");
-      timestamp.className = "timestamp";
-
-      let state = document.createElement("div");
-      state.className = "state";
-
-      let retry = document.createElement("div");
-      retry.className = "retry-btn";
-      retry.innerHTML = "Retry";
-      retry.style.border = "1px solid black";
-      retry.style.padding = "2px";
-      retry.style.cursor = "pointer";
-      retry.style.width = "50px";
-      retry.style.textAlign = "center";
-      retry.style.margin = "5px";
-      retry.onclick = (e) => {
-        participant.retry((ca) => {
-          this.appContext.showSnackBar("success", `Retrying ${userUUID}`, 2000);
-        });
-      };
-
-      spanAudio.innerText = participant.participant.micActive
-        ? "Mic is active"
-        : "Mic is inactive";
-      spanVideo.innerText = participant.participant.videoActive
-        ? "Video Active"
-        : "Video Inactive";
-
-      userNameTag.innerText = `${participant.participant ? participant.participant.userName : ""
-        } (${userUUID})`;
-      parentEl.className = "video-el";
-      remoteVideo.autoplay = true;
-      remoteVideo.width = 240;
-      console.log("+++ element", remoteVideo, remoteStream);
-      if (remoteStream) {
-        remoteVideo.srcObject = remoteStream.streams
-          ? remoteStream.streams[0]
-          : remoteStream;
-      }
-      parentEl.appendChild(userNameTag);
-      parentEl.appendChild(remoteVideo);
-      parentEl.appendChild(spanAudio);
-      parentEl.appendChild(timestamp);
-      // parentEl.appendChild(spanVideo);
-      parentEl.appendChild(divConnectionState);
-      parentEl.appendChild(divSignalliState);
-      parentEl.appendChild(divIceGatherState);
-      parentEl.appendChild(divIcestate);
-      parentEl.appendChild(adivBSent);
-      parentEl.appendChild(adivBReceived);
-      parentEl.appendChild(vdivBSent);
-      parentEl.appendChild(vdivBReceived);
-      parentEl.appendChild(state);
-      parentEl.appendChild(retry);
-      document.querySelector("#videos").appendChild(parentEl);
-      participant.videoEl = parentEl;
-      this.videoElements[userUUID] = remoteVideo;
-    } else {
-      if (remoteStream)
-        this.videoElements[userUUID].srcObject = remoteStream.streams
-          ? remoteStream.streams[0]
-          : remoteStream;
-    }
-
-    console.log("after video added ", this.videoElements);
   }
 
   toggleAV(type, user) {
@@ -429,7 +334,7 @@ export class PortalComponent implements OnInit {
   copyLink() {
     this.meetingObj.getOtum().subscribe((otum) => {
       console.log("received otum in meetintest..", otum);
-      let meetingLink = `${location.href}?portal?otum=${otum}`;
+      let meetingLink = `${location.href}?otum=${otum}`;
       var $temp = document.createElement('textarea');
       document.body.append($temp);
       $temp.value = meetingLink

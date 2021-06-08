@@ -1,5 +1,4 @@
-<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID"
-    [style.background-color]='participant["state"]["videoActive"] ? "white" : "black"'>
+<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID" [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
     <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
