@@ -25,9 +25,6 @@ export class LocalmediaService {
     return new Promise((res, rej) => {
       let audio_constraint = {
         sampleRate: 11025,
-        sampleSize: 16,
-        channelCount: 1,
-        volume: 1.0,
         echoCancellation: true,
         autoGainControl: true,
         noiseSuppression: true,
@@ -56,6 +53,7 @@ export class LocalmediaService {
         // }
         
         this.logger.info("Facade", "Got Media", { audioType, videoType, constraints }, '');
+        console.log("+++ +GOT MEDIA", stream, stream.getTracks())
 
         this.mediaAvailable.next(stream);
         this.appContext.localStream = stream
