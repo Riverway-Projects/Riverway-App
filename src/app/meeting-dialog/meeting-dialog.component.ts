@@ -437,8 +437,8 @@ export class MeetingDialogComponent implements OnInit {
   onResizeEnd() {
     this.windowResize = "manual";
     setTimeout(() => {
-      let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-      $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight, "width": $("#meeting-dialog .p-dialog-content").width() });
+      // let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
+      // $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight, "width": $("#meeting-dialog .p-dialog-content").width() });
       this.updateParticipantCardUI();
     }, 100)
 
