@@ -228,18 +228,20 @@ export class Meeting {
               participantObj.signalingState = pc.signalingState
               participantObj.iceGatheringState = pc.iceGatheringState
 
-              participantObj.stats.timestamp = new Date().toLocaleString()
-              participantObj.stats.iceConnectionState = pc.iceConnectionState
-              participantObj.stats.connectionState = pc.connectionState
+              if(participantObj.stats) {
+                participantObj.stats.timestamp = new Date().toLocaleString()
+                participantObj.stats.iceConnectionState = pc.iceConnectionState
+                participantObj.stats.connectionState = pc.connectionState
 
-              if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
-                participantObj.stats.state = "Connected"
-              } else {
-                participantObj.stats.state = "Not connected"
+                if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
+                  participantObj.stats.state = "Connected"
+                } else {
+                  participantObj.stats.state = "Not connected"
+                }
+
+                participantObj.stats.signalingState = pc.signalingState
+                participantObj.stats.iceGatheringState = pc.iceGatheringState
               }
-
-              participantObj.stats.signalingState = pc.signalingState
-              participantObj.stats.iceGatheringState = pc.iceGatheringState
             }
 
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
@@ -275,25 +277,25 @@ export class Meeting {
             pc.getStats().then(repo => {
               repo.forEach(report => {
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
-                  participantObj.stats.asent = report.bytesSent / 1000
+                  if(participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
                   }
                 }
                 if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
-                  participantObj.stats.vsent = report.bytesSent / 1000
+                  if(participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
                   }
                 }
                 if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
-                  participantObj.stats.areceived = report.bytesReceived / 1000
+                  if(participantObj && participantObj.stats) participantObj.stats.areceived = report.bytesReceived / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
                   }
                 }
                 if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
-                  participantObj.stats.vreceived = report.bytesReceived / 1000
+                  if(participantObj && participantObj.stats) participantObj.stats.vreceived = report.bytesReceived / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
                   }
@@ -302,7 +304,7 @@ export class Meeting {
             })
           } else {
 
-            if (participantObj) {
+            if (participantObj && participantObj.stats) {
               participantObj.iceConnectionState = false
               participantObj.connectionState = false
               participantObj.signalingState = false

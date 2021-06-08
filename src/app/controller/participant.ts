@@ -31,7 +31,7 @@ export class Participant {
   isSuperior = null
   iceGatheringState = false
   newMessageObs = new Subject();
-  stats = {}
+  stats:any = {}
   speech: any = {}
   soundMeter:any = {}
 
