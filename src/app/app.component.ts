@@ -94,8 +94,7 @@ export class AppComponent implements OnInit {
               // this.router.navigate([""]);
             }
           }*/
-          if (data['user']['userUUID']) {
-            console.log("use exist case..");
+          if (data['user']['userUUID']) { // user exist case..
             this.appContext.recentMeetings = data['usermeetings'];
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
@@ -275,13 +274,6 @@ export class AppComponent implements OnInit {
   }
 
 
-  showGlobalNotification(data): void {
-    let dataObj = JSON.parse(data);
-    this.notification.template(this.template, { nzKey: dataObj.key, nzData: dataObj })
-  }
-
-
-
   getUsersTrigger(meetingUUID?) {
     this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
       .subscribe(users => {
@@ -321,119 +313,6 @@ export class AppComponent implements OnInit {
   }
 
 
-
-  globalTriggers() {
-    this.appContext.joinEventTrigger.subscribe((data) => {
-      if (data == "") return;
-      //      this.check(null, {});
-    });
-
-    this.appContext.checkTrigger.subscribe((data) => {
-      if (data == '') return;
-
-      if (data.trim() == 'check') {
-        //    this.check(null, null)
-      }
-    })
-
-    this.appContext.getUsersTrigger.subscribe(data => {
-      if (data == '')
-        return
-
-      if (data != '') {
-        this.getUsersTrigger(data);
-      }
-    })
-
-    this.appContext.getMeetingsTrigger.subscribe(data => {
-      if (data == '')
-        return
-
-      if (data != '') {
-        this.getMeetings(data);
-      }
-    })
-
-    this.appContext.showNotification.subscribe(data => {
-      if (data == '')
-        return
-
-      if (data != '') {
-        this.showGlobalNotification(data);
-      }
-    })
-  }
-
-
-  getMeetings(type) {
-    this.api.getAllMeetings().subscribe((meetings: any) => {
-      let currentUserUUID = this.appContext.currentUser.userUUID;
-
-      let meetingsObj = {};
-
-      meetings.data.filter(meeting => !!meeting.meetingUUID).map(meeting => {
-        meetingsObj[meeting.meetingUUID] = meeting;
-      });
-
-      this.appContext.meetingsArray = meetings.data.sort(function (a, b) { return b.timestamp - a.timestamp });
-      this.appContext.recentMeetings = this.appContext.meetingsArray
-        .filter(meeting => meeting.createdby === currentUserUUID && meeting.restart === 'true')
-        .slice(0, 1)
-        .map(m => {
-          return { ...m, meetingCreatedTS: moment(parseInt(m.meetingCreatedTS)).format('MMM DD YYYY, h:mm A') }
-        });
-
-      this.appContext.ongoingMeetings = this.appContext.meetingsArray
-        .filter(meeting => meeting.initiated === 'true')
-        .slice(0, this.appContext.recentMeetings.length === 0 ? 2 : 1)
-        .map(m => {
-          let attendedMeetings = this.appContext.currentUser.attendedMeetings ? JSON.parse(this.appContext.currentUser.attendedMeetings) : [];
-          return { ...m, meetingCreatedTS: moment(parseInt(m.meetingCreatedTS)).format('MMM DD YYYY, h:mm A'), rejoin: attendedMeetings.indexOf(m.meetingUUID) > -1 }
-        });
-
-      this.appContext.scheduledMeetingsArray = this.appContext.meetingsArray
-        .filter(meeting => meeting.initiated === 'false' && meeting.type == "scheduled")
-        .map(m => {
-          return { ...m, meetingCreatedTS: moment(parseInt(m.meetingCreatedTS)).format('MMM DD YYYY, h:mm A') }
-        });
-
-      Object.keys(meetingsObj).map(meetingUUID => {
-        this.appContext.getUsersTrigger.next(meetingUUID);
-        let newObj = { ...meetingsObj[meetingUUID], meetingTopic: meetingsObj[meetingUUID].meetingName, meetingCreatedTS: moment(parseInt(meetingsObj[meetingUUID].meetingCreatedTS)).format('MMM DD YYYY, h:mm A') };
-
-        this.appContext.meetingsList[meetingUUID] = newObj;
-        this.appContext.meetingsList
-
-        if (meetingsObj[meetingUUID].createdby === currentUserUUID) {
-          this.appContext.hostedMeetingsList[meetingUUID] = newObj;
-        }
-
-        if (meetingsObj[meetingUUID].createdby !== currentUserUUID) {
-          this.appContext.joinedMeetingsList[meetingUUID] = newObj;
-        }
-
-        if (meetingsObj[meetingUUID].type === 'scheduled') {
-          this.appContext.scheduledMeetingsList[meetingUUID] = newObj;
-        }
-
-        if (meetingsObj[meetingUUID].initiated === 'true') {
-          this.appContext.ongoingMeetingsList[meetingUUID] = newObj;
-        } else {
-          if (this.appContext.ongoingMeetingsList[meetingUUID]) {
-            delete this.appContext.ongoingMeetingsList[meetingUUID];
-          }
-        }
-
-        this.appContext.isMeetingsAvail = true;
-      })
-
-      if (type !== 'dont-open-dialog' && this.appContext.ongoingMeetings.length > 0) {
-        this.appContext.ongoingMeetings[0].joinAnimation = true;
-        this.handleDialogClicks('join-meeting', this.appContext.ongoingMeetings[0].meetingUUID);
-      }
-    })
-  }
-
   showOnGoingMeetingsDialog() {
     /* const dialogConfig = new MatDialogConfig();
 
@@ -456,6 +335,7 @@ export class AppComponent implements OnInit {
     });*/
   }
 
+  /*
   handleDialogClicks(type, arg1) {
     switch (type) {
       case 'join-meeting':
@@ -468,4 +348,5 @@ export class AppComponent implements OnInit {
         break;
     }
   }
+  */
 }

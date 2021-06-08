@@ -1,4 +1,5 @@
-<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID" [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
+<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID"
+    [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
     <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
 
     <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
@@ -10,14 +11,15 @@
         <i class="fa fa-wifi"></i>
         <span class="wifi-slash">/</span>
     </div>
-    <div class="debug-report" *ngIf="showStats">
-        <p>A.Sent - {{participantFacade && participantFacade.stats && participantFacade.stats.asent }}</p>
-        <p>A.Rec - {{participantFacade && participantFacade.stats && participantFacade.stats.areceived }}</p>
-        <p>ICE - {{participantFacade && participantFacade.stats && participantFacade.stats.iceConnectionState }}</p>
-        <p>Conn - {{participantFacade && participantFacade.stats && participantFacade.stats.connectionState }}</p>
-        <p>Signal - {{participantFacade && participantFacade.stats && participantFacade.stats.signalingState }}</p>
-        <p>Gather - {{participantFacade && participantFacade.stats && participantFacade.stats.iceGatheringState }}</p>
-        <p>Overall - {{participantFacade && participantFacade.stats && participantFacade.stats.state }}</p>
+    <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
+        <p>A.Sent - {{ participantFacade.stats.asent }}</p>
+        <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
+        <p>ICE - {{ participantFacade.stats.iceConnectionState }}</p>
+        <p>Conn - {{ participantFacade.stats.connectionState }}</p>
+        <p>Signal - {{ participantFacade.stats.signalingState }}</p>
+        <p>Gather - {{ participantFacade.stats.iceGatheringState }}</p>
+        <p>Overall - {{ participantFacade.stats.state }}</p>
+        <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
     </div>
     <!-- 
     <ng-template #volumeLevelPopover>

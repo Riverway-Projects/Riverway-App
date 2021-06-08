@@ -1112,6 +1112,11 @@ button.custom-button-tiny {
   }
 }
 
+.portal-io-menu .mat-menu-item.highlight {
+  background: #aaa;
+  font-weight: bold;
+}
+
 .portal-request-menu .mat-menu-item {
   .mat-icon-button {
     border-radius: 0;

@@ -194,10 +194,17 @@ export class ContextService {
   areUsersSpeaking: Boolean = false;
   // selectedSpeakerType= "Active";
   headerComponent;
-
-  // isScreenSharingSupported = DetectWebRTC.isScreenCapturingSupported;
-
   userAVDevices = {};
+  currentSelectedDevice: any = {
+    mic: {
+      deviceId: 'default',
+      label: ''
+    }, 
+    speaker: {
+      deviceId: 'default',
+      label: ''
+    }
+  }
 
   constructor(
     private rtc: RtcService,

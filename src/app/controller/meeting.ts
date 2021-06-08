@@ -106,10 +106,10 @@ export class Meeting {
     this.approveList = [];
 
     navigator.mediaDevices.ondevicechange = (event) => {
-      this.getEnumeratedDevices()
+      this.getEnumeratedDevices(true)
     }
 
-    this.getEnumeratedDevices()
+    this.getEnumeratedDevices(false)
 
     this.rtc.verifyMeetingTokenListener().subscribe((data) => {
       this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
@@ -142,76 +142,6 @@ export class Meeting {
     this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
       console.log("Active users: ", data.activeUsers)
       this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
-
-      // data.activeUsers.map(userUUID => {
-
-      //   if (!this.meeting.participants[userUUID])
-      //     return;
-
-      //   console.log("+++ RETRY FLOW:INIT FLOW", userUUID, this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection)
-
-      //   if (this.meeting.participants[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID] && this.meeting.participants[userUUID].peermanager.peers[userUUID].connection) {
-      //     if (
-      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState !== 'connected' ||
-      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState !== 'connected'
-      //     ) {
-
-      //       if (this.meeting.retryPeers[userUUID].retryInitiated) {
-
-      //         // console.log("+++ RETRY FLOW: RETRY INIT ALREADY", this.meeting.participants[userUUID])
-      //         this.appContext.addLogsToUI(`Retry Already initited : ${userUUID}`, true)
-
-      //         if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-      //           document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + this.meeting.retryPeers[userUUID].retryCount + ")"
-
-      //         if (((Date.now() - this.meeting.retryPeers[userUUID].retryInitiatedAt) / 1000) > 20) {
-      //           this.appContext.addLogsToUI(`Last retry started 20s ago: ${userUUID}`, true)
-      //           // console.log("+++ RETRY FLOW: Last retry started 20s ago", this.meeting.participants[userUUID])
-      //           if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-      //             document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying again"
-      //           this.meeting.retryPeers[userUUID].retryInitiated = false;
-      //         }
-      //       }
-
-      //       if (!this.meeting.retryPeers[userUUID].retryInitiated && this.meeting.retryPeers[userUUID].retryCount < 11) {
-      //         this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
-      //         this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
-      //         // console.log("+++ RETRY FLOW: Last retry again", this.meeting.participants[userUUID])
-      //         this.meeting.retryPeers[userUUID].retryInitiated = true;
-      //         this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
-      //         this.meeting.retryPeers[userUUID].retryCount++;
-      //         this.meeting.participants[userUUID].retry(d => {
-      //           console.log("++++ connection retry sucess", this.meeting.participants[userUUID])
-      //         })
-      //       }
-      //     }
-
-      //     if (this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.connectionState == 'connected' &&
-      //       this.meeting.participants[userUUID].peermanager.peers[userUUID].connection.iceConnectionState == 'connected') {
-      //       // console.log("+++ RETRY FLOW: connected", this.meeting.participants[userUUID])
-      //       this.meeting.retryPeers[userUUID].retryInitiated = false;
-      //       this.meeting.retryPeers[userUUID].retryCount = 0;
-      //       this.appContext.addLogsToUI(`Connected (meeting.ts) : ${userUUID}`)
-      //     }
-      //   } else {
-      //     if (this.meeting.participants[userUUID] && (!this.meeting.retryPeers[userUUID].retryInitiated || this.meeting.retryPeers[userUUID].retryCount < 11)) {
-      //       this.appContext.addLogsToUI(`Peer object not Available : ${userUUID}`)
-      //       this.appContext.addLogsToUI(`Retrying : ${userUUID}`, true)
-
-      //       // console.log("+++ RETRY FLOW: not available", this.meeting.participants[userUUID], this.meeting.retryPeers, this.meeting.retryPeers[userUUID], userUUID)
-      //       if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`))
-      //         document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Retrying (" + 0 + ")"
-
-      //       this.logger.info("Facade", `Retrying to connect : ${userUUID}.`, { ...this.meeting.retryPeers[userUUID] }, this.meeting.meetingUUID);
-      //       this.meeting.retryPeers[userUUID].retryInitiated = true;
-      //       this.meeting.retryPeers[userUUID].retryInitiatedAt = Date.now();
-      //       this.meeting.retryPeers[userUUID].retryCount = 0;
-      //       this.meeting.participants[userUUID].retry(d => {
-      //         console.log("++++ connection retry sucess")
-      //       })
-      //     }
-      //   }
-      // })
     }))
 
     this.connectionCheckInterval = setInterval(() => {
@@ -228,18 +158,20 @@ export class Meeting {
               participantObj.signalingState = pc.signalingState
               participantObj.iceGatheringState = pc.iceGatheringState
 
-              participantObj.stats.timestamp = new Date().toLocaleString()
-              participantObj.stats.iceConnectionState = pc.iceConnectionState
-              participantObj.stats.connectionState = pc.connectionState
+              if (participantObj.stats) {
+                participantObj.stats.timestamp = new Date().toLocaleString()
+                participantObj.stats.iceConnectionState = pc.iceConnectionState
+                participantObj.stats.connectionState = pc.connectionState
 
-              if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
-                participantObj.stats.state = "Connected"
-              } else {
-                participantObj.stats.state = "Not connected"
+                if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
+                  participantObj.stats.state = "Connected"
+                } else {
+                  participantObj.stats.state = "Not connected"
+                }
+
+                participantObj.stats.signalingState = pc.signalingState
+                participantObj.stats.iceGatheringState = pc.iceGatheringState
               }
-
-              participantObj.stats.signalingState = pc.signalingState
-              participantObj.stats.iceGatheringState = pc.iceGatheringState
             }
 
             if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
@@ -275,25 +207,25 @@ export class Meeting {
             pc.getStats().then(repo => {
               repo.forEach(report => {
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
-                  participantObj.stats.asent = report.bytesSent / 1000
+                  if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
                   }
                 }
                 if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
-                  participantObj.stats.vsent = report.bytesSent / 1000
+                  if (participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
                   }
                 }
                 if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
-                  participantObj.stats.areceived = report.bytesReceived / 1000
+                  if (participantObj && participantObj.stats) participantObj.stats.areceived = report.bytesReceived / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
                   }
                 }
                 if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
-                  participantObj.stats.vreceived = report.bytesReceived / 1000
+                  if (participantObj && participantObj.stats) participantObj.stats.vreceived = report.bytesReceived / 1000
                   if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`)) {
                     document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
                   }
@@ -302,7 +234,7 @@ export class Meeting {
             })
           } else {
 
-            if (participantObj) {
+            if (participantObj && participantObj.stats) {
               participantObj.iceConnectionState = false
               participantObj.connectionState = false
               participantObj.signalingState = false
@@ -477,6 +409,8 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     this.appContext.currentMeeting = meetingData;
+
+    this.storeDevices();
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
       const soundMeter = new SoundMeter(new AudioContext());
@@ -507,23 +441,12 @@ export class Meeting {
     })
   }
 
-  // async createPeerObjects(selfUser, meetingData, usersList) {
-  //   return new Promise((resolve, reject) => {
-  //     console.log("++++ users list", usersList)
-  //     usersList.filter(userObj => userObj.userUUID != selfUser.userUUID).map(async userObj => {
-  //       console.log("++++ getAllUsersForMeeting user deatils", userObj)
-  //       var userUUID = userObj.userUUID
-  //       meetingData.joinee = userUUID;
-  //       let p: any = await this.addParticipant(Object.assign({}, meetingData), this.localStream);
-  //       console.log("+ requesting offer : ", userUUID)
-  //       console.log("add participant.", p)
-  //       this.meetingPeerObs.next(p);
-  //       this.stateChange.next(this.getJSON());
-  //     })
-
-  //     resolve(true)
-  //   })
-  // }
+  storeDevices() {
+    if (this.appContext.localStream) {
+      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
+      this.appContext.currentSelectedDevice.mic.deviceId = audioTrack.getCapabilities().deviceId
+    }
+  }
 
   approveRequest(userUUID, status) {
     let confirm = {
@@ -808,7 +731,7 @@ export class Meeting {
     return this.newGlobalMessageObs;
   }
 
-  getEnumeratedDevices() {
+  getEnumeratedDevices(isNeedChange = false) {
     navigator.mediaDevices.enumerateDevices().then((devices) => {
       this.appContext.enumeratedDevices = {}
 
@@ -818,11 +741,18 @@ export class Meeting {
         this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
       }
 
-      this.handleIO('audioinput', 'default');
-      document.querySelectorAll("#videos video").forEach((v: any) => {
-        if (v.setSinkId)
-          v.setSinkId('default')
-      })
+      if(isNeedChange) {
+        if (this.appContext.enumeratedDevices['audioinput'].length) {
+          this.handleIO('audioinput', this.appContext.enumeratedDevices['audioinput'][0].deviceId);
+        }
+  
+        if (this.appContext.enumeratedDevices['audiooutput'].length) {
+          document.querySelectorAll("#videos video").forEach((v: any) => {
+            if (v.setSinkId)
+              v.setSinkId(this.appContext.enumeratedDevices['audiooutput'][0].deviceId)
+          })
+        }
+      }
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
@@ -924,7 +854,9 @@ export class Meeting {
           return;
         }
         this.appContext.localStream = stream;
-        this.selfUser.soundMeter = soundMeter
+        if (this.selfUser)
+          this.selfUser.soundMeter = soundMeter
+        this.storeDevices()
       });
 
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
