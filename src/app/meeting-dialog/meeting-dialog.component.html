@@ -43,7 +43,7 @@
         [meetingCreator]="meetingDetails['createdby']"></app-invite>
     </div>
 
-    <div class="share-links showRequests p-3"
+    <div class="share-links showRequests px-3"
       *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
       <div class="content">
         <h3>Join requests</h3>
@@ -268,14 +268,14 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+<p-dialog [(visible)]="showRenameBox" styleClass="rename-meeting-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [resizable]="false">
   <p-header>
     Rename
   </p-header>
   <!--  header="Rename Participant" [showHeader]=false -->
   <br>
-  <div class="row p-3">
+  <div class="row px-3">
     <div class="col-8">
       <input class="form-control" [(ngModel)]="rename" maxlength="20" placeholder="Rename Participant"
         (keydown.enter)="renameParticipant()" />
