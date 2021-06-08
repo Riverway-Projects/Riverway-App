@@ -478,23 +478,28 @@ export class MeetingDialogComponent implements OnInit {
         ]).subscribe(result => {
           if (result.matches) {
             if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
+              this.isLandscapeMobileView = false;
               setTimeout(() => {
                 let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-                $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
+                let calculatedWidth = $("#meeting-dialog .p-dialog-content").width();
+
+                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
                 this.mobilePortraitCardUI(participants);
               }, 50)
             } else if (result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
               this.isLandscapeMobileView = true;
               setTimeout(() => {
-                // let landscapeControlWidth = $('.landscape-controls').width();
-                // let calculatedWidth = `calc(100% - ${landscapeControlWidth}px)`;
-                // let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
+                let landscapeControlWidth = $('.landscape-controls').width();
+                let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
+                let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
 
-                // $("#meeting-dialog .sharing-container").
-                //   css({ "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth });
+                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                $("#meeting-dialog .sharing-container").
+                  css({ "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth });
 
-                let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-                $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
+                // let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
+                // $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight });
 
                 this.mobileLandscapeCardUI(participants);
               }, 50)
@@ -552,17 +557,19 @@ export class MeetingDialogComponent implements OnInit {
           });
       } else if (participants.length == 5 || participants.length == 6) {
         if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '650px' });
+          $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '650px' });
         }
 
-        $("#meeting-dialog").find("app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-          });
+        setTimeout(() => {
+          $("#meeting-dialog").find("app-participant-card")
+            .css({
+              'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
+              'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
+            });
+        }, 0)
       } else if (participants.length > 6 && participants.length < 10) {
         if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '650px' });
+          $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '650px' });
         }
 
         $("#meeting-dialog").find("app-participant-card")
@@ -572,7 +579,7 @@ export class MeetingDialogComponent implements OnInit {
           });
       } else if (participants.length > 9 && participants.length < 13) {
         if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'min-width': '650px' });
+          $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'min-width': '650px' });
         }
         $("#meeting-dialog").find("app-participant-card")
           .css({
@@ -594,7 +601,7 @@ export class MeetingDialogComponent implements OnInit {
         */
       } else if (participants.length > 12 && participants.length < 17) {
         if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '840px' });
+          $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '840px' });
         }
         $("#meeting-dialog").find("app-participant-card")
           .css({
@@ -603,7 +610,7 @@ export class MeetingDialogComponent implements OnInit {
           });
       } else if (participants.length > 16 && participants.length < 21) {
         if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '960px' });
+          $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '960px' });
         }
         $("#meeting-dialog").find("app-participant-card")
           .css({
@@ -611,14 +618,14 @@ export class MeetingDialogComponent implements OnInit {
             'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
           });
       } else if (participants.length > 20 && participants.length < 24) {
-        $("#meeting-dialog .p-dialog").css({ 'width': '1240px' });
+        $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '1240px' });
         $("#meeting-dialog").find("app-participant-card")
           .css({
             'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 6,
             'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
           });
       } else if (participants.length > 24 && participants.length < 29) {
-        $("#meeting-dialog .p-dialog").css({ 'width': '1240px', 'height': '650px' });
+        $("#meeting-dialog .p-dialog, #meeting-dialog .p-dialog .p-dialog-content").css({ 'width': '1240px', 'height': '650px' });
         $("#meeting-dialog").find("app-participant-card")
           .css({
             'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 7,
@@ -650,27 +657,27 @@ export class MeetingDialogComponent implements OnInit {
   mobilePortraitCardUI(participants) {
     try {
       if (participants.length == 1) {
-        $("#meeting-dialog").find('app-participant-card').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
         });
       } else if (participants.length == 2) {
-        $("#meeting-dialog").find('app-participant-card').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
       } else if (participants.length == 3 || participants.length == 4) {
-        $("#meeting-dialog").find('app-participant-card').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
       } else if (participants.length == 5 || participants.length == 6) {
-        $("#meeting-dialog").find('app-participant-card').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 3
         });
       } else if (participants.length >= 7) {
-        $("#meeting-dialog").find('app-participant-card').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
         });
@@ -695,27 +702,27 @@ export class MeetingDialogComponent implements OnInit {
   mobileLandscapeCardUI(participants) {
     try {
       if (participants.length == 1) {
-        $("#meeting-dialog").find('.participant-video, .default-user-img').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
         });
       } else if (participants.length == 2) {
-        $("#meeting-dialog").find('.participant-video, .default-user-img').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
         });
       } else if (participants.length == 3) {
-        $("#meeting-dialog").find('.participant-video, .default-user-img').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
       } else if (participants.length == 4) {
-        $("#meeting-dialog").find('.participant-video, .default-user-img').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
       } else if (participants.length >= 5) {
-        $("#meeting-dialog").find('.participant-video, .default-user-img').css({
+        $('#meeting-dialog app-participant-card').css({
           'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
           'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
         });
@@ -724,7 +731,7 @@ export class MeetingDialogComponent implements OnInit {
       let widthHeightStats = {
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
-        "meeting-control-panel-height": $(".control-panel").height(),
+        "meeting-control-panel-width": $(".landscape-controls").width(),
         "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
         "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
       };

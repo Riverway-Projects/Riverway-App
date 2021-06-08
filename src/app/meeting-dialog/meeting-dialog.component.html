@@ -84,10 +84,10 @@
     </div>
   </div>
 
-  <!-- [ngClass]="{'control-panel': isLandscapeMobileView, 'landscape-controls': !isLandscapeMobileView}"> -->
-  <div *ngIf="selfUserData" class="control-panel">
+  <div *ngIf="selfUserData"
+    [ngClass]="{'control-panel': !isLandscapeMobileView, 'landscape-controls': isLandscapeMobileView}">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
-      (showInviteDialog)="showInvite = true;" [portraitToLandscapeUI]="isLandscapeMobileView"></app-meeting-controls>
+      (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
 
 
