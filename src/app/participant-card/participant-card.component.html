@@ -19,6 +19,7 @@
         <p>Signal - {{ participantFacade.stats.signalingState }}</p>
         <p>Gather - {{ participantFacade.stats.iceGatheringState }}</p>
         <p>Overall - {{ participantFacade.stats.state }}</p>
+        <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
     </div>
     <!-- 
     <ng-template #volumeLevelPopover>
