@@ -191,7 +191,7 @@
         <img src="assets/img/sms.png">
         SMS
       </span>
-      <span class="document-social" (click)="shareLink('copy')">
+      <span class="document-social" (click)="shareLink('copy-clipboard')">
         <img src="assets/img/document.svg">
         Copy
       </span>
@@ -216,6 +216,6 @@
 </p-dialog>
 
 <mat-menu #copyOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="shareLink('link')">Copy Conference Link</button>
-  <button mat-menu-item (click)="shareLink('code')">Copy Conference Code</button>
+  <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
+  <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>

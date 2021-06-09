@@ -476,10 +476,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         $temp.remove();
 
         this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
-      } 
+      }
       else if (kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
-      } 
+      }
       else if (kind == "twitter") {
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
@@ -516,6 +516,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         $temp.remove();
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
+
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
+        { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate });
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }

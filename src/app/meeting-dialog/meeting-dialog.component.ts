@@ -1099,6 +1099,10 @@ export class MeetingDialogComponent implements OnInit {
         $temp.remove();
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
+
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
+        { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate },
+        this.appContext.currentMeeting['meetingUUID']);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }
