@@ -761,11 +761,11 @@ export class MeetingDialogComponent implements OnInit {
 
     $(window).on('keydown', function (event) {
       if (event.altKey && (event.key == 'a' || event.key == 'A')) {
-        self.meetingFacade.toggleMute();
+        self.selfUserData.toggleAV('audio');
       }
 
       if (event.altKey && (event.key == 'v' || event.key == 'V')) {
-        self.meetingFacade.toggleVideo();
+        self.selfUserData.toggleAV('video');
       }
 
       if (event.altKey && (event.key == 'c' || event.key == 'C')) {
