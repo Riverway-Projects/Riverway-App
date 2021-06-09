@@ -516,6 +516,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         $temp.remove();
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
+
+      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" Shared a invite through ${kind} in the meeting => "${this.meetingName}"`,
+        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate }, this.meetingDetails['meetingUUID']);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }
