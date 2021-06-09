@@ -789,6 +789,16 @@ export class MeetingDialogComponent implements OnInit {
       //     $(".chat-window").toggleClass('chat-fullscreen');
       //     $(".chat-body").toggleClass('chat-body-fullscreen');
       //   }
+
+      if (event.altKey
+        && ((event.key == 'i' || event.key == 'I')
+          || (event.key == 'e' || event.key == 'E')
+          || (event.key == 'c' || event.key == 'C')
+          || (event.key == 'v' || event.key == 'V')
+          || (event.key == 'a' || event.key == 'A'))) {
+        self.logger.info("UI", `User=>"${self.appContext.currentUser['userName']}" entered keyBoardShortcuts for the meeting-dialog => "${self.meetingDetails.meetingName}"`,
+          { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event }, self.meetingDetails.meetingUUID);
+      }
     });
   }
 
