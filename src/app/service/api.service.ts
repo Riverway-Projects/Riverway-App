@@ -135,6 +135,12 @@ export class ApiService {
     })
   }
 
+  getUserDetails() {
+    return this._http.post(`${this.util.getMeetingUrl('getuserdetails')}`, { "Dummy_key": "This is added, as payload for POST is mandatory." }, {
+      withCredentials: true
+    })
+  }
+
   getUserMeetingState(userUUID, meetingUUID) {
     return this._http.post(`${this.util.getMeetingUrl('getUserMeetingState')}`, { userUUID, meetingUUID }, {
       withCredentials: true

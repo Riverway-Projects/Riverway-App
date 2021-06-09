@@ -227,6 +227,8 @@ export class MeetingDialogComponent implements OnInit {
     if (participantFacade.isSelf()) {
       this['selfFacade'] = participantFacade
     }
+
+    this.keyBoardShortcuts();
   }
 
 
@@ -751,6 +753,43 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
     }
+  }
+
+
+  keyBoardShortcuts() {
+    let self = this;
+
+    $(window).on('keydown', function (event) {
+      if (event.altKey && (event.key == 'a' || event.key == 'A')) {
+        self.meetingFacade.toggleMute();
+      }
+
+      if (event.altKey && (event.key == 'v' || event.key == 'V')) {
+        self.meetingFacade.toggleVideo();
+      }
+
+      if (event.altKey && (event.key == 'c' || event.key == 'C')) {
+        self.chatComponentReference.showChatWindow = !self.chatComponentReference.showChatWindow;
+        setTimeout(() => {
+          $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+        }, 300)
+        self.chatComponentReference.chatUser = "everyone";
+        self.chatComponentReference.loadChatHistory();
+      }
+
+      if (event.altKey && (event.key == 'e' || event.key == 'E')) {
+        // event.preventDefault();
+        self.leaveMeeting = true;
+      }
+
+      if (event.altKey && (event.key == 'i' || event.key == 'I')) {
+        self.showInvite = !self.showInvite;
+      }
+      //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
+      //     $(".chat-window").toggleClass('chat-fullscreen');
+      //     $(".chat-body").toggleClass('chat-body-fullscreen');
+      //   }
+    });
   }
 
 
