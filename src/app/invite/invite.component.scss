@@ -13,7 +13,9 @@
 
 .invite-icons:not(.dialog) {
     left: 50%;
-    bottom: 120px;
+    bottom: 12vh;
+    padding: 15px;
+    width: fit-content;
     position: absolute;
     background: #fff;
     border-radius: 30px;

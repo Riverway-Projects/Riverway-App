@@ -43,7 +43,7 @@
         [meetingCreator]="meetingDetails['createdby']"></app-invite>
     </div>
 
-    <div class="share-links showRequests p-3"
+    <div class="share-links showRequests px-3"
       *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
       <div class="content">
         <h3>Join requests</h3>
@@ -84,11 +84,93 @@
     </div>
   </div>
 
-  <!-- [ngClass]="{'control-panel': isLandscapeMobileView, 'landscape-controls': !isLandscapeMobileView}"> -->
-  <div *ngIf="selfUserData" class="control-panel">
+  <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
-      (showInviteDialog)="showInvite = true;" [portraitToLandscapeUI]="isLandscapeMobileView"></app-meeting-controls>
+      (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
+
+  <div class="landscape-controls" *ngIf="currentUser && currentUser.state"
+    [ngClass]="{'d-none': !isLandscapeMobileView}">
+    <div>
+      <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
+        <span [ngClass]="{'d-none': !currentUser['state']['micActive']}">Mute</span>
+        <span [ngClass]="{'d-none': currentUser['state']['micActive']}">Unmute</span>
+        <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser['state'].micActive}">/</span>
+      </i>
+      <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
+    </div>
+
+    <div>
+      <i class="fa fa-user-plus align" (click)="showInvite = true"><span>Invite</span></i>
+    </div>
+    <div>
+      <i class="fa fa-sign-out align" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
+    </div>
+
+    <div>
+      <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
+        <span [ngClass]="{'d-none': !currentUser['state']['videoActive']}">Stop Video</span>
+        <span [ngClass]="{'d-none': currentUser['state']['videoActive']}">Start Video</span>
+        <span class="slash-video ladscape-video-slash"
+          [ngClass]="{'d-none': currentUser['state']['videoActive']}">/</span>
+      </i>
+      <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
+    </div>
+
+    <div (click)="appContext.showParticipantWindow.next('show')">
+      <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
+        *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">
+        {{Object.keys(meetingFacade['meeting']['participants']).length}}
+      </span>
+      <i class="fa fa-users align"><span>Participants</span></i>
+    </div>
+  </div>
+
+
+
+  <mat-menu #micOptions="matMenu" yPosition="above">
+    <button mat-menu-item disabled>Choose microphone:</button>
+    <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
+      <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)"
+        *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item>{{item.label}}</button>
+    </div>
+
+    <button mat-menu-item disabled>Choose Speaker:</button>
+    <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
+      <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
+        *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</button>
+    </div>
+  </mat-menu>
+
+  <mat-menu #shareMenuOptions="matMenu" yPosition="above">
+    <button mat-menu-item (click)="drawIo()">Draw.io</button>
+    <button mat-menu-item (click)="meetingFacade.startScreenshare()"
+      [disabled]="appContext && appContext.screenshareStream">
+      {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
+    </button>
+    <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
+    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
+    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
+    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
+    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
+    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
+  </mat-menu>
+
+  <mat-menu #videoOptions="matMenu" yPosition="above">
+    <button mat-menu-item (click)="flipCamera()">
+      <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
+    <button mat-menu-item (click)="flipCamera()">
+      <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
+
+    <!-- <button mat-menu-item disabled>Choose camera:</button>
+    <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
+        <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" 
+        *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item>
+        <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> 
+        {{item.label.substr(0, 20)}}
+      </button>
+      </div> -->
+  </mat-menu>
 
 
   <!-- <div class="share-links p-3" *ngIf="notStarted">
@@ -268,14 +350,14 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showRenameBox" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+<p-dialog [(visible)]="showRenameBox" styleClass="rename-meeting-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [resizable]="false">
   <p-header>
     Rename
   </p-header>
   <!--  header="Rename Participant" [showHeader]=false -->
   <br>
-  <div class="row p-3">
+  <div class="row px-3">
     <div class="col-8">
       <input class="form-control" [(ngModel)]="rename" maxlength="20" placeholder="Rename Participant"
         (keydown.enter)="renameParticipant()" />

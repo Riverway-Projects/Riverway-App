@@ -1,4 +1,4 @@
-<div class="landscape-controls" [ngClass]="{'d-none': !isLandscapeMobileView}">
+<!-- <div class="landscape-controls" [ngClass]="{'d-none': !isLandscapeMobileView}">
   <div>
     <i class="fa fa-microphone align" (click)="toggleAV('audio')">
       <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
@@ -16,9 +16,9 @@
 
   <div>
     <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-      <span [ngClass]="{'d-none': !currentUser.videoActive}">Stop Video</span>
-      <span [ngClass]="{'d-none': currentUser.videoActive}">Start Video</span>
-      <span class="slash-video ladscape-video-slash" [ngClass]="{'d-none': currentUser.videoActive}">/</span>
+      <span [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</span>
+      <span [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</span>
+      <span class="slash-video ladscape-video-slash" [ngClass]="{'d-none': currentUser.state.videoActive}">/</span>
     </i>
     <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
   </div>
@@ -30,7 +30,7 @@
     </span>
     <i class="fa fa-users inline-grid"><span>Participants</span></i>
   </div>
-</div>
+</div> -->
 
 
 
