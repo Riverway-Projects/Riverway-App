@@ -117,7 +117,7 @@
       <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
     </div>
 
-    <div (click)="showParticipantListWindow()">
+    <div (click)="appContext.showParticipantWindow.next('show')">
       <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
         *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">
         {{Object.keys(meetingFacade['meeting']['participants']).length}}
