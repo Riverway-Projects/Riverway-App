@@ -757,47 +757,53 @@ export class MeetingDialogComponent implements OnInit {
 
 
   keyBoardShortcuts() {
-    let self = this;
+    let self = this, operation;
 
     $(window).on('keydown', function (event) {
-      if (event.altKey && (event.key == 'a' || event.key == 'A')) {
+      if ((event.altKey || event.metaKey) && (event.key == 'a' || event.key == 'A')) {
+        event.preventDefault();
         self.selfUserData.toggleAV('audio');
+        operation = 'Audio toggle';
       }
 
-      if (event.altKey && (event.key == 'v' || event.key == 'V')) {
+      if ((event.altKey || event.metaKey) && (event.key == 'v' || event.key == 'V')) {
         self.selfUserData.toggleAV('video');
+        operation = 'Video toggle';
       }
 
-      if (event.altKey && (event.key == 'c' || event.key == 'C')) {
+      if ((event.altKey || event.metaKey) && (event.key == 'c' || event.key == 'C')) {
         self.chatComponentReference.showChatWindow = !self.chatComponentReference.showChatWindow;
         setTimeout(() => {
           $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
         }, 300)
         self.chatComponentReference.chatUser = "everyone";
         self.chatComponentReference.loadChatHistory();
+        operation = "toggle chat window";
       }
 
-      if (event.altKey && (event.key == 'e' || event.key == 'E')) {
-        // event.preventDefault();
+      if ((event.altKey || event.metaKey) && (event.key == 'e' || event.key == 'E')) {
+        event.preventDefault();
         self.leaveMeeting = true;
+        operation = "Open Leave/End meeting window";
       }
 
-      if (event.altKey && (event.key == 'i' || event.key == 'I')) {
+      if ((event.altKey || event.metaKey) && (event.key == 'i' || event.key == 'I')) {
         self.showInvite = !self.showInvite;
+        operation = "Open Invite window";
       }
       //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
       //     $(".chat-window").toggleClass('chat-fullscreen');
       //     $(".chat-body").toggleClass('chat-body-fullscreen');
       //   }
 
-      if (event.altKey
+      if ((event.altKey || event.metaKey)
         && ((event.key == 'i' || event.key == 'I')
           || (event.key == 'e' || event.key == 'E')
           || (event.key == 'c' || event.key == 'C')
           || (event.key == 'v' || event.key == 'V')
           || (event.key == 'a' || event.key == 'A'))) {
-        self.logger.info("UI", `User=>"${self.appContext.currentUser['userName']}" entered keyBoardShortcuts for the meeting-dialog => "${self.meetingDetails.meetingName}"`,
-          { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event }, self.meetingDetails.meetingUUID);
+        self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
+          { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
       }
     });
   }
