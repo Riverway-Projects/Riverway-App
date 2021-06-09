@@ -300,6 +300,7 @@ export class MeetingDialogComponent implements OnInit {
     })
 
     this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
     this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
       this.otum = data['otum'];
@@ -961,8 +962,13 @@ export class MeetingDialogComponent implements OnInit {
   }
 
 
-  goFullscreen() {
-    // code here
+  drawIo() {
+    let drawApp = window.open('', 'draw.io', 'top=50,left=250,width=900,height=600');
+
+    setTimeout(() => {
+      drawApp.location.href = "https://app.diagrams.net/";
+      drawApp.document.title = "Quickmeet Drawingboard";
+    }, 1000)
   }
 
 
