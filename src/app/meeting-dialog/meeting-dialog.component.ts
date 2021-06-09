@@ -920,9 +920,30 @@ export class MeetingDialogComponent implements OnInit {
     // this.hide.next({hide: "true"});
   }
 
+  flipCamera() {
+    // Code here
+  }
+
   toggleScreenSharing() {
     // code Here
   }
+
+  changeAccessory(type, deviceId) {
+    if (type == 'audiooutput') {
+      // document.querySelectorAll("#videos video").forEach((v: any) => {
+      //   if (v.setSinkId)
+      //     v.setSinkId(deviceId)
+      // })
+
+      // let enumDevices = this.appContext.enumeratedDevices.audioinput;
+      // this.externalAudioAcessories = _.filter(this.appContext.enumeratedDevices.audioinput, function(accessories){
+      //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
+      // });
+    } else {
+      this.meetingFacade.handleIO(type, deviceId)
+    }
+  }
+
 
   closeDialog(type: string) {
     if (type == 'endMeeting') {// if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
