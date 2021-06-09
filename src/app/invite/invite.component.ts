@@ -34,7 +34,7 @@ export class InviteComponent implements OnInit {
       let conferenceTopic = _.capitalize(this.meetingName);
       let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
 
-      if (kind == "copy" || kind == "iOS") {
+      if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -67,14 +67,14 @@ export class InviteComponent implements OnInit {
         window.location.href = `sms:?=&body=${encodeURIComponent(
           shareLinkTemplate
         )}`;
-      } else if (kind == "link") {
+      } else if (kind == "copy-link") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
         document.execCommand("copy");
         $temp.remove();
         this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
-      } else if (kind == "code") {
+      } else if (kind == "copy-code") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(this.otum).select();
@@ -83,7 +83,7 @@ export class InviteComponent implements OnInit {
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
 
-      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" Shared a invite through ${kind} in the meeting => "${this.meetingName}"`,
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
         { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate },
         this.appContext.currentMeeting['meetingUUID']);
     } catch (error) {
