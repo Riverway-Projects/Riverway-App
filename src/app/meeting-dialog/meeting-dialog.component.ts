@@ -645,11 +645,6 @@ export class MeetingDialogComponent implements OnInit {
           });
       }
 
-      let self = this;
-      $("#meeting-dialog .pi-window-maximize, #meeting-dialog .pi-window-minimize").one('click', function () {
-        self.onResizeEnd();
-      });
-
       let widthHeightStats = {
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
