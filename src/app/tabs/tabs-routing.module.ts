@@ -15,8 +15,8 @@ const routes: Routes = [
       },
       {
         path: 'chats',
-        component: HomePageComponent
-        // loadChildren: () => import('../tab2/tab2.module').then(m => m.Tab2PageModule)
+        // component: HomePageComponent
+        loadChildren: () => import('../tab2/tab2.module').then(m => m.Tab2PageModule)
       },
       {
         path: 'teams',

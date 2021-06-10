@@ -11,9 +11,6 @@ export class HomePageComponent implements OnInit {
   constructor(public appContext: ContextService) { }
 
   ngOnInit() {
-    console.log(this.appContext);
-  }
-  show() {
-    console.log(this.appContext.currentUser);
+    this.appContext.sidebarActive = false;
   }
 }
