@@ -237,13 +237,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
 
+    let logMsg;
     let meetingData = data['meetingData'];
     meetingData['meetingToken'] = data['meetingToken'];
     if (data['meetingToken']) {
       this.appContext.newlyCreatedMeetings.push(meetingData);
+      logMsg = 'created new';
+    } else {
+      logMsg = 'is joining the';
     }
 
-    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' created new meeting=>'${data['meetingData']['meetingName']}'`,
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' ${logMsg} meeting=>'${data['meetingData']['meetingName']}' from Root-page`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
   }
 
