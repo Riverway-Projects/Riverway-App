@@ -19,6 +19,8 @@ export class ParticipantCardComponent implements AfterViewInit {
   localStream = null;
   showStats = false;
 
+  Object = Object;
+
   constructor(
     public appContext: ContextService,
   ) { }

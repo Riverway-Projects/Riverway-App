@@ -227,6 +227,8 @@ export class MeetingDialogComponent implements OnInit {
     if (participantFacade.isSelf()) {
       this['selfFacade'] = participantFacade
     }
+
+    this.keyBoardShortcuts();
   }
 
 
@@ -492,15 +494,15 @@ export class MeetingDialogComponent implements OnInit {
               this.isLandscapeMobileView = false;
 
               setTimeout(() => {
-                let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-                let calculatedWidth = $("#meeting-dialog .p-dialog-content").width();
+                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
 
                 $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
                 $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
                 this.mobilePortraitCardUI(participants);
                 this.chatIconRepositionToCenter();
               }, 50)
-            } else if (result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
+            } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
               this.isLandscapeMobileView = true;
 
               setTimeout(() => {
@@ -516,11 +518,24 @@ export class MeetingDialogComponent implements OnInit {
                 this.mobileLandscapeCardUI(participants);
                 this.chatIconRepositionToCenter();
               }, 50)
+            } else {
+              setTimeout(() => {
+                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
+
+                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
+
+                this.isLandscapeMobileView = false;
+                this.desktopCardUI(participants);
+                this.chatIconRepositionToCenter();
+              }, 50);
             }
           }
         });
       } else {
         setTimeout(() => {
+          this.isLandscapeMobileView = false;
           this.desktopCardUI(participants);
           this.chatIconRepositionToCenter();
         }, 0);
@@ -738,6 +753,59 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
     }
+  }
+
+
+  keyBoardShortcuts() {
+    let self = this, operation;
+
+    $(window).on('keydown', function (event) {
+      if ((event.altKey || event.metaKey) && (event.key == 'a' || event.key == 'A')) {
+        event.preventDefault();
+        self.selfUserData.toggleAV('audio');
+        operation = 'Audio toggle';
+      }
+
+      if ((event.altKey || event.metaKey) && (event.key == 'v' || event.key == 'V')) {
+        self.selfUserData.toggleAV('video');
+        operation = 'Video toggle';
+      }
+
+      if ((event.altKey || event.metaKey) && (event.key == 'c' || event.key == 'C')) {
+        self.chatComponentReference.showChatWindow = !self.chatComponentReference.showChatWindow;
+        setTimeout(() => {
+          $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+        }, 300)
+        self.chatComponentReference.chatUser = "everyone";
+        self.chatComponentReference.loadChatHistory();
+        operation = "toggle chat window";
+      }
+
+      if ((event.altKey || event.metaKey) && (event.key == 'e' || event.key == 'E')) {
+        event.preventDefault();
+        self.leaveMeeting = true;
+        operation = "Open Leave/End meeting window";
+      }
+
+      if ((event.altKey || event.metaKey) && (event.key == 'i' || event.key == 'I')) {
+        self.showInvite = !self.showInvite;
+        operation = "Open Invite window";
+      }
+      //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
+      //     $(".chat-window").toggleClass('chat-fullscreen');
+      //     $(".chat-body").toggleClass('chat-body-fullscreen');
+      //   }
+
+      if ((event.altKey || event.metaKey)
+        && ((event.key == 'i' || event.key == 'I')
+          || (event.key == 'e' || event.key == 'E')
+          || (event.key == 'c' || event.key == 'C')
+          || (event.key == 'v' || event.key == 'V')
+          || (event.key == 'a' || event.key == 'A'))) {
+        self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
+          { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
+      }
+    });
   }
 
 
@@ -970,6 +1038,7 @@ export class MeetingDialogComponent implements OnInit {
     delete this.appContext.currentMeeting;
     $("#meeting-dialog").remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
+    $(window).off('keydown');
 
     let self = this;
     let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
@@ -1039,25 +1108,33 @@ export class MeetingDialogComponent implements OnInit {
       let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy" || kind == "iOS") {
-        var $temp = $("<textarea></textarea>");
+        let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
         document.execCommand("copy");
         $temp.remove();
 
         this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
-      } else if (kind == "whatsapp") {
+      }
+      else if (kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
-      } else if (kind == "twitter") {
+      }
+      else if (kind == "twitter") {
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
             shareLinkTemplate
           )}`
         );
       } else if (kind == "gmail") {
-        window.location.href = `mailto:?subject=&body=${encodeURIComponent(
-          shareLinkTemplate
-        )}`;
+        if (!this.platform.ANDROID && !this.platform.IOS) {
+          window.open(`https://mail.google.com/mail/u/0/?fs=1
+          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
+          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+        } else if (this.platform.ANDROID && this.platform.IOS) {
+          window.location.href = `mailto:?subject=&body=${encodeURIComponent(
+            shareLinkTemplate
+          )}`;
+        }
       }
       else if (kind == "sms") {
         window.location.href = `sms:?=&body=${encodeURIComponent(
@@ -1078,6 +1155,10 @@ export class MeetingDialogComponent implements OnInit {
         $temp.remove();
         this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
       }
+
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
+        { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate },
+        this.appContext.currentMeeting['meetingUUID']);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }
