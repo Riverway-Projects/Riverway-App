@@ -1,6 +1,6 @@
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -33,8 +33,8 @@ import { RtcService } from "../service/rtc.service";
 import { LoggerService } from "../service/logger/logger.service";
 import { ContextService } from "../service/context.service";
 
-import { HeaderComponent } from '../header/header.component';
-import { SidebarComponent } from '../sidebar/sidebar.component';
+// import { HeaderComponent } from '../header/header.component';
+// import { SidebarComponent } from '../sidebar/sidebar.component';
 import { HomePageComponent } from '../home-page/home-page.component';
 
 
@@ -70,8 +70,8 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
     Tab2PageRoutingModule
   ],
   declarations: [
-    HeaderComponent,
-    SidebarComponent,
+    // HeaderComponent,
+    // SidebarComponent,
     HomePageComponent
   ],
   providers: [
@@ -80,6 +80,6 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
     LoggerService,
     ContextService
   ],
-  bootstrap: [HeaderComponent],
+  // schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
 export class Tab2PageModule {}
