@@ -4,7 +4,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-// import { Tab2Page } from './tab2.page';
+import { Tab2Page } from './tab2.page';
 // import { AppModule } from '../app.module';
 
 // material imports
@@ -72,6 +72,7 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
   declarations: [
     // HeaderComponent,
     // SidebarComponent,
+    Tab2Page,
     HomePageComponent
   ],
   providers: [

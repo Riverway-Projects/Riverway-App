@@ -1,12 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-// import { Tab2Page } from './tab2.page';
+import { Tab2Page } from './tab2.page';
 
 import { HomePageComponent } from '../home-page/home-page.component';
 
 const routes: Routes = [
-  { path: '', component: HomePageComponent },
-  // { path: '**', redirectTo: '', pathMatch: 'full' }
+  { path: '', component: Tab2Page }, // HomePageComponent
 ];
 
 @NgModule({
