@@ -1034,14 +1034,6 @@ button.custom-button-tiny {
     z-index: 1000 !important;
   }
 
-  button.custom-button {
-    font-size: 16px;
-    padding: 0.5em;
-  }
-
-  button.custom-button.big {
-    padding: 15px 20px;
-  }
   body .p-button.p-button-icon-only {
     width: 2.357em;
   }
@@ -1099,7 +1091,19 @@ button.custom-button-tiny {
   body .p-dialog .p-dialog-content {
     width: 100%;
   }
+
+  button.custom-button {
+    font-size: 13px;
+    padding: 0.5em;
+  }
+
+  button.custom-button.big {
+    padding: 15px 20px;
+  }
 }
+
+
+
 
 .portal-io-menu .mat-menu-item {
   margin: 0 !important;
