@@ -30,7 +30,7 @@
 .slash,
 .slash-mic,
 .slash-video {
-  top: 0;
+  top: -5px;
   color: red;
   font-size: 45px;
   margin-left: 20px;
@@ -68,7 +68,7 @@
 }
 
 .badge-pill {
-  margin-left: 20px;
+  margin-left: 10px;
   position: absolute;
 }
 
@@ -127,8 +127,13 @@
   .fa-angle-up {
     font-size: large;
   }
-  .slash {
-    top: -3px;
+  .slash,
+  .slash-mic,
+  .slash-video {
+    top: 0px;
+  }
+  .badge-pill {
+    margin-left: 20px;
   }
   .fa > span.slash-mic {
     font-size: 35px;
