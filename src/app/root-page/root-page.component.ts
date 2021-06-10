@@ -495,20 +495,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           )}`
         );
       } else if (kind == "gmail") {
-        if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
+        window.open(`https://mail.google.com/mail/u/0/?fs=1
           &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
-          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-        } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.location.href = `mailto:?subject=&body=${encodeURIComponent(
-            shareLinkTemplate
-          )}`;
-        }
       }
       else if (kind == "sms") {
-        window.location.href = `sms:?=&body=${encodeURIComponent(
+        window.open(`sms:?=&body=${encodeURIComponent(
           shareLinkTemplate
-        )}`;
+        )}`);
       } else if (kind == "copy-link") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);

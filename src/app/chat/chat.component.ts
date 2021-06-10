@@ -44,6 +44,7 @@ export class ChatComponent implements OnInit {
   chatCache = new Map();
   chatSettings = {};
   isDropup: Boolean = false;
+  isMobile: Boolean = false;
 
   translationCharCount: number = 0;
   everyoneChatCount: number = 0;
@@ -85,7 +86,7 @@ export class ChatComponent implements OnInit {
     if (window.innerWidth < 680) {
       // this.ChatTransparency = 50;
       // this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)';
-      this.isDropup = true;
+      this.isMobile = true;
     }
     for (let i = 10; i <= 60; i += 5) {
       this.autoPopupDelay.push(i + "");
