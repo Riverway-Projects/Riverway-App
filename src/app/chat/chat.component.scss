@@ -188,6 +188,13 @@
     margin-right: 15px;
 }
 
+.userName {
+    width: 111px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 select::-ms-expand {
     display: none;
 }

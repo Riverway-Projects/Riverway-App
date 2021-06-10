@@ -124,7 +124,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
 
     this.subs.map(sub => sub.unsubscribe());
-    this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for *${this.appContext.currentUser.userName}* in ${document.location.host} environment Initiated`), {});
+    this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for user=>'${this.appContext.currentUser.userName}'`), {});
 
     // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
     //   if (data === 'connected') {
@@ -225,6 +225,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showInvite = true;
       this.otum = data['otum'];
     })
+
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails['meetingName']}'`,
+      { meetingData: meetingDetails, currentUser: this.appContext.currentUser }, meetingDetails['meetingUUID'], true);
   }
 
   meetingDataInput(data: any) {
@@ -234,13 +237,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
 
+    let logMsg;
     let meetingData = data['meetingData'];
     meetingData['meetingToken'] = data['meetingToken'];
     if (data['meetingToken']) {
       this.appContext.newlyCreatedMeetings.push(meetingData);
+      logMsg = 'created new';
+    } else {
+      logMsg = 'is joining the';
     }
 
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' ${logMsg} meeting=>'${data['meetingData']['meetingName']}' from Root-page`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
   }
 
@@ -352,14 +359,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
           // }
 
-          this.logger.info("UI", `User=>${data['user']['userName']} Join meeting=>${this.meetingDetails['meetingName']} via conference code=>${this.registerForm.value.otum}`,
+          this.logger.info("UI", `User=>'${data['user']['userName']}' Joined meeting=>'${this.meetingDetails['meetingName']}' via conference code=>'${this.registerForm.value.otum}'`,
             { currentUser: data['user'], meetingData: this.meetingDetails }, this.meetingUUID);
 
         } else if (data.status == 'failure') {
           this.inputConferenceCode.nativeElement.value = "";
           this.otumEntered = false;
           this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
-          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} trying to join meeting via conference code=>${this.registerForm.value.otum} is invalid`, { currentUser: this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser['userName']}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
+            { currentUser: this.appContext.currentUser });
         }
       });
 
@@ -468,7 +476,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       let conferenceTopic = _.capitalize(meetingTopic);
       let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
 
-      if (kind == "copy" || kind == "iOS") {
+      if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -501,14 +509,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         window.location.href = `sms:?=&body=${encodeURIComponent(
           shareLinkTemplate
         )}`;
-      } else if (kind == "link") {
+      } else if (kind == "copy-link") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
         document.execCommand("copy");
         $temp.remove();
         this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
-      } else if (kind == "code") {
+      } else if (kind == "copy-code") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(this.otum).select();

@@ -31,16 +31,29 @@ export class MeetingControlsComponent implements OnInit {
 
   toggleAV(type: string) {
     let audioStatus = this.currentUser.state.micActive == false ? "ON" : "Off";
+    
     this.meetingFacade.logger.info("UI",
-      `User=>${this.appContext.currentUser['userName']} Toggled ${type}=>${audioStatus} from meeting-control in meeting=>${this.meetingFacade.meetingData['meetingName']}`,
+      `User=>'${this.appContext.currentUser['userName']}' Toggled ${type}=>${audioStatus} from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
-    this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
+    
+      this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
   }
 
   showParticipantListWindow() {
+    this.meetingFacade.logger.info("UI",
+      `User=>'${this.appContext.currentUser['userName']}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
+
     this.appContext.showParticipantWindow.next("show");
   }
 
+  showInvite() {
+    this.meetingFacade.logger.info("UI",
+      `User=>'${this.appContext.currentUser['userName']}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
+
+    this.showInviteDialog.emit();
+  }
 
   changeAccessory(type, deviceId) {
     if (type == 'audiooutput') {
@@ -73,6 +86,10 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   screenshare() {
+    this.meetingFacade.logger.info("UI",
+      `User=>'${this.appContext.currentUser['userName']}' opened screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
+
     this.meetingFacade.startScreenshare();
   }
 }

@@ -82,10 +82,11 @@ export class ChatComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    /* if (window.innerWidth < 680) {
-      this.ChatTransparency = 50;
-      this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)';
-    } */
+    if (window.innerWidth < 680) {
+      // this.ChatTransparency = 50;
+      // this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)';
+      this.isDropup = true;
+    }
     for (let i = 10; i <= 60; i += 5) {
       this.autoPopupDelay.push(i + "");
     }
