@@ -153,7 +153,7 @@ class MyErrorHandler implements ErrorHandler {
   entryComponents: [],
   imports: [
     FormsModule,
-    RouterModule,
+    // RouterModule,
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
