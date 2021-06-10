@@ -220,6 +220,7 @@ class MyErrorHandler implements ErrorHandler {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent],
+  exports: [HeaderComponent, SidebarComponent],
   schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
 export class AppModule { }

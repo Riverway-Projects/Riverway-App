@@ -226,10 +226,11 @@
                     </mat-radio-button>
 
                     <div class="btn-group" dropdown dropup="true" [hidden]="!showUserlist">
-                        <button id="button-custom-html" dropdownToggle type="button"
+                        <button id="button-custom-html" dropdownToggle type="button" style="border: 1.4px solid #ccc;"
                             class="btn dropdown-toggle text-capitalize" aria-controls="dropdown-custom-html"
-                            style="border: 1.4px solid #ccc;" #userRadioBtn>
-                            {{ selectedChatUser }} <span class="caret"></span>
+                            [ngClass]="{'d-flex align-items-center': !isDropup }" #userRadioBtn>
+                            <span [ngClass]="{'userName': !isDropup }"> {{ selectedChatUser }} </span>
+                            <span class="caret"></span>
                         </button>
                         <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu"
                             aria-labelledby="button-custom-html">
