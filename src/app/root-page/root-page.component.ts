@@ -124,7 +124,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
 
     this.subs.map(sub => sub.unsubscribe());
-    this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for *${this.appContext.currentUser.userName}* in ${document.location.host} environment Initiated`), {});
+    this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for user=>'${this.appContext.currentUser.userName}'`), {});
 
     // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
     //   if (data === 'connected') {
@@ -225,6 +225,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showInvite = true;
       this.otum = data['otum'];
     })
+
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails['meetingName']}'`,
+      { meetingData: meetingDetails, currentUser: this.appContext.currentUser }, meetingDetails['meetingUUID'], true);
   }
 
   meetingDataInput(data: any) {
@@ -240,7 +243,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.newlyCreatedMeetings.push(meetingData);
     }
 
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} created new meeting=>${data['meetingData']['meetingName']} in ${document.location.host} environment`,
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' created new meeting=>'${data['meetingData']['meetingName']}'`,
       { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
   }
 
@@ -352,14 +355,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
           // }
 
-          this.logger.info("UI", `User=>${data['user']['userName']} Join meeting=>${this.meetingDetails['meetingName']} via conference code=>${this.registerForm.value.otum}`,
+          this.logger.info("UI", `User=>'${data['user']['userName']}' Joined meeting=>'${this.meetingDetails['meetingName']}' via conference code=>'${this.registerForm.value.otum}'`,
             { currentUser: data['user'], meetingData: this.meetingDetails }, this.meetingUUID);
 
         } else if (data.status == 'failure') {
           this.inputConferenceCode.nativeElement.value = "";
           this.otumEntered = false;
           this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
-          this.logger.info("UI", `User=>${this.appContext.currentUser['userName']} trying to join meeting via conference code=>${this.registerForm.value.otum} is invalid`, { currentUser: this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser['userName']}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
+            { currentUser: this.appContext.currentUser });
         }
       });
 
