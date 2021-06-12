@@ -62,7 +62,7 @@ export class PeerConnection {
     try {
 
       var remote_description = data.session_description;
-      this.logger.info("Facade", `Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${data.userUUID}`, { ...this.getConnectionStates(), session_description: data.session_description }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${data.userUUID}`, { ...this.getConnectionStates(), session_description: data.session_description }, this.appContext.currentMeeting?.meetingUUID);
 
       console.log(`[WEBRTC] Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${data.userUUID}`);
 
@@ -100,7 +100,7 @@ export class PeerConnection {
         }
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
         console.log(`[WEBRTC] Created and Sending answer to ${this.userUUID}`);
-        this.logger.info("Facade", `Created and Sending answer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting.meetingUUID);
+        this.logger.info("Facade", `Created and Sending answer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting?.meetingUUID);
       }
 
     } catch (e) {
@@ -112,7 +112,7 @@ export class PeerConnection {
   handleLeave(data) {
     this.disconnectObservable.next(data);
     this.appContext.removeJoiningLog(this.userUUID);
-    this.logger.info("Facade", `${this.userUUID} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting.meetingUUID);
+    this.logger.info("Facade", `${this.userUUID} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting?.meetingUUID);
   }
 
   createObservers() {
@@ -129,7 +129,7 @@ export class PeerConnection {
       console.log(`[WEBRTC] Create Connection`);
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.connection.connectionID = Math.floor(Math.random() * (100 - 0 + 1)) + 0;
-      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting?.meetingUUID);
       this.createObservers();
       resolve('done')
     })
@@ -151,13 +151,13 @@ export class PeerConnection {
 
     this.connection.onsignalingstatechange = (event) => {
       // console.log("$$$$$$$$$ onsignalingstatechange", this.connection.iceConnectionState)
-      this.logger.info("Facade", `signallingState of ${this.userUUID} is ${this.connection.signalingState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `signallingState of ${this.userUUID} is ${this.connection.signalingState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
     }
 
     this.connection.onicegatheringstatechange = (event) => {
       // console.log("$$$$$$$$$ onicegatheringstatechange", event)
       console.log(`[WEBRTC] ICE Gather State - ${this.userUUID} - ${this.connection.iceGatheringState}`);
-      this.logger.info("Facade", `ICEGatheringState of ${this.userUUID} is ${this.connection.iceGatheringState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `ICEGatheringState of ${this.userUUID} is ${this.connection.iceGatheringState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
 
       // if (this.connection.iceGatheringState == 'complete') {
       //   if (this.connection.connectionState !== 'connected') {
@@ -173,7 +173,7 @@ export class PeerConnection {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + this.connection.iceConnectionState
 
-      this.logger.info("Facade", `ICEConnectionState ${this.userUUID} is ${this.connection.iceConnectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `ICEConnectionState ${this.userUUID} is ${this.connection.iceConnectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
 
       if (this.connection.iceConnectionState === "disconnected" ||
         this.connection.iceConnectionState === "closed" ||
@@ -187,13 +187,13 @@ export class PeerConnection {
       console.log(`[WEBRTC] ICE Error of ${this.userUUID} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, event);
 
       console.log("$$$$$$$/$$ onicecandidateerror", event)
-      this.logger.info("Facade", `ICE Error of ${this.userUUID} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, { ...this.getConnectionStates(), errorEvent: event, errorMsg: event.message, errorCode: event.errorCode, errorText: event.errorText }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `ICE Error of ${this.userUUID} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, { ...this.getConnectionStates(), errorEvent: event, errorMsg: event.message, errorCode: event.errorCode, errorText: event.errorText }, this.appContext.currentMeeting?.meetingUUID);
     }
 
     this.connection.onconnectionstatechange = (event) => {
       if (document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`))
         document.querySelector(`#user-${this.userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + this.connection.connectionState
-      this.logger.info("Facade", `ConnectionState of ${this.userUUID} is ${this.connection.connectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+      this.logger.info("Facade", `ConnectionState of ${this.userUUID} is ${this.connection.connectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
 
       console.log(`[WEBRTC] connection state - ${this.userUUID} - ${this.connection.connectionState}`);
 
@@ -246,11 +246,11 @@ export class PeerConnection {
           settings: event.track.getSettings(),
           capabilities: event.track.getCapabilities()
         },
-        this.appContext.currentMeeting.meetingUUID);
+        this.appContext.currentMeeting?.meetingUUID);
       this.trackObservable.next(event);
 
       // event.streams[0].onactive = (e) => {
-      //   this.logger.info("Facade", `Stream active - ${this.userUUID} - ${event.track.kind}`, {}, this.appContext.currentMeeting.meetingUUID);
+      //   this.logger.info("Facade", `Stream active - ${this.userUUID} - ${event.track.kind}`, {}, this.appContext.currentMeeting?.meetingUUID);
       //   console.log(e);
       // };
 
@@ -274,7 +274,7 @@ export class PeerConnection {
           },
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
-        }, this.appContext.currentMeeting.meetingUUID);
+        }, this.appContext.currentMeeting?.meetingUUID);
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -294,7 +294,7 @@ export class PeerConnection {
           },
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
-        }, this.appContext.currentMeeting.meetingUUID);
+        }, this.appContext.currentMeeting?.meetingUUID);
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -314,7 +314,7 @@ export class PeerConnection {
           },
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
-        }, this.appContext.currentMeeting.meetingUUID);
+        }, this.appContext.currentMeeting?.meetingUUID);
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -334,7 +334,7 @@ export class PeerConnection {
         await this.connection.setLocalDescription(offer);
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
         console.log(`[WEBRTC] Created offer for ${this.userUUID}`);
-        this.logger.info("Facade", `Created and Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting.meetingUUID);
+        this.logger.info("Facade", `Created and Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting?.meetingUUID);
         this.makingOffer = false
         this.isScreenShareNego = false;
       }
@@ -351,7 +351,7 @@ export class PeerConnection {
           .getTracks()
           .forEach((track) => {
             let sender = this.connection.addTrack(track, stream)
-            this.logger.info("Facade", `Added local track to ${this.userUUID} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting.meetingUUID);
+            this.logger.info("Facade", `Added local track to ${this.userUUID} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
             if (track.kind == 'audio') {
               this.audioSender = sender;
             } else if (track.kind == 'video') {
@@ -371,7 +371,7 @@ export class PeerConnection {
         var split = ice_candidate.candidate.split(" ")
         // split[2] = 'tcp'
         // ice_candidate.candidate = split.join(" ")
-        this.logger.info("Facade", `Got ICE from ${this.userUUID} - ${split[4]}:${split[5]} - ${split[7]}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting.meetingUUID);
+        this.logger.info("Facade", `Got ICE from ${this.userUUID} - ${split[4]}:${split[5]} - ${split[7]}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting?.meetingUUID);
         console.log(`[WEBRTC] Adding ICE - ${this.userUUID} - ${split[4]}:${split[5]} - ${split[7]}`, split);
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
       } catch (e) {
@@ -400,18 +400,18 @@ export class PeerConnection {
   reset() {
     try {
       if (this.connection) {
-        // this.connection.ontrack = null;
-        // this.connection.oniceconnectionstatechange = null;
-        // this.connection.onsignalingstatechange = null;
-        // this.connection.onicegatheringstatechange = null;
+        this.connection.ontrack = null;
+        this.connection.oniceconnectionstatechange = null;
+        this.connection.onsignalingstatechange = null;
+        this.connection.onicegatheringstatechange = null;
         this.connection.onnegotiationneeded = null;
-        // this.connection.onconnectionstatechange = null;
-        // this.connection.onicecandidate = null;
+        this.connection.onconnectionstatechange = null;
+        this.connection.onicecandidate = null;
         this.connection.close();
         // this.connection = null
         console.log(`[WEBRTC] RESET `, this.connection);
 
-        this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, {}, this.appContext.currentMeeting.meetingUUID);
+        this.logger.info("Facade", `Resetting peer connection of ${this.userUUID}`, {}, this.appContext.currentMeeting?.meetingUUID);
 
         this.trackObservable.unsubscribe();
         this.connectObservable.unsubscribe();

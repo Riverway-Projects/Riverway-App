@@ -206,6 +206,9 @@ export class ContextService {
     }
   }
 
+  selfUserRef: any = {};
+  isShowScreenShare: Boolean = true;
+  
   constructor(
     private rtc: RtcService,
     private route: Router,

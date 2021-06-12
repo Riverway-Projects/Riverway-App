@@ -51,6 +51,7 @@
     "ng-zorro-antd": "^10.1.1",
     "ng2-canvas-whiteboard": "^4.0.2",
     "ngx-bootstrap": "^6.1.0",
+    "ngx-pinch-zoom": "^2.5.5",
     "pinch-zoom-element": "^1.1.1",
     "popper.js": "^1.16.1",
     "primeicons": "^4.0.0",

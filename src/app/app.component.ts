@@ -22,7 +22,6 @@ import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
 import { environment } from 'src/environments/environment';
-import 'node_modules/pinch-zoom-element/dist/pinch-zoom-min';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
