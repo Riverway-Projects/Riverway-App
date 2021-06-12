@@ -36,11 +36,7 @@ $standalone-accent: mat-palette($custom-accent-color, 0);
 $standalone-warn: mat-palette($error-color, 0);
 
 // Create the theme object (a Sass map containing all of the palettes).
-$standalone-theme: mat-light-theme(
-  $standalone-primary,
-  $standalone-accent,
-  $standalone-warn
-);
+$standalone-theme: mat-light-theme($standalone-primary, $standalone-accent, $standalone-warn);
 
 @import url("https://fonts.googleapis.com/css2?family=Jost&display=swap");
 
@@ -98,28 +94,17 @@ body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active a {
   color: #444444;
 }
 
-body
-  .p-accordion
-  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
-  a {
+body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active:hover a {
   border: 1px solid white;
   background-color: white;
   color: #444444;
 }
 
-body
-  .p-accordion
-  .p-accordion-header:not(.p-state-disabled).p-state-active
-  a
-  .p-accordion-toggle-icon {
+body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active a .p-accordion-toggle-icon {
   color: #444444;
 }
 
-body
-  .p-accordion
-  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
-  a
-  .p-accordion-toggle-icon {
+body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active:hover a .p-accordion-toggle-icon {
   color: #444;
   border: none;
 }
@@ -136,10 +121,7 @@ body .p-accordion .p-accordion-header a {
   padding: 10px;
 }
 
-body
-  .p-accordion
-  .p-accordion-header:not(.p-state-active):not(.p-state-disabled):hover
-  a {
+body .p-accordion .p-accordion-header:not(.p-state-active):not(.p-state-disabled):hover a {
   background: white;
   border: none;
 }
@@ -401,6 +383,51 @@ p-dialog.rename-meeting-dialog .p-dialog {
   .carousel-control-next-icon {
     width: 40px !important;
     height: 25px !important;
+  }
+}
+
+p-dialog.screenshare-dialog {
+  width: 80vw;
+}
+
+p-dialog.screenshare-dialog .p-dialog {
+  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+  border-radius: 0;
+  border: none;
+  width: 80vw;
+
+  &:active {
+    box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14),
+      0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  }
+  .p-dialog-header {
+    background: #38686a;
+    cursor: move;
+    user-select: none;
+
+    & > span {
+      width: 100%;
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+
+  pinch-zoom {
+    width: 100%;
+    height: 100%;
+  }
+  video {
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+  }
+
+  video.rotate {
+    transform: rotate(90deg);
   }
 }
 

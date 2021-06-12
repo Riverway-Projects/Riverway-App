@@ -19,6 +19,7 @@ export class SelfUser extends Participant {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
+    this.appContext.selfUserRef = this;
   }
 
   onTrack() {

@@ -20,9 +20,12 @@
 
 .mat-icon {
   float: right;
-  font-size: 25px;
+  font-size: 22px;
   cursor: pointer;
-  margin-top: -2px;
+
+  &:active {
+    transform: scale(.97);
+  }
 }
 
 .participants-screenshare {
