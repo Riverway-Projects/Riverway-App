@@ -56,6 +56,10 @@
       <i class="fa fa-times" (click)="closeMeetingDialog()"></i>
       <!-- <i class="fa fa-users meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="margin: 0 10px;"></i> -->
     </div>
+    <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
+      <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
+      <!-- <i class="fa fa-user meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="padding: 0 20px;"></i> -->
+    </div>
     <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
       [matMenuTriggerFor]="appMenu">
       <i class="fa fa-user"></i>
