@@ -21,7 +21,7 @@
         <button class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
           Start Meeting
         </button>
-        <button class="custom-button small orange" id="schedule-meet" (click)="scheduleMeeting()">
+        <button (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above" class="custom-button small orange" id="schedule-meet">
           Schedule Meeting
         </button>
       </div>
@@ -167,7 +167,7 @@
 </app-createevent>
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
-<app-screenshare *ngIf="appContext.screenshareStream"></app-screenshare>
+<app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"

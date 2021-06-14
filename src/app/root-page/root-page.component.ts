@@ -6,6 +6,7 @@ import { Platform } from '@angular/cdk/platform';
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
+import { CommonService } from "./../service/common.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from '../service/localmedia.service'
 
@@ -85,6 +86,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private formBuilder: FormBuilder,
     private localMedia: LocalmediaService,
     private resolver: ComponentFactoryResolver,
+    private common: CommonService,
     public appContext?: ContextService
   ) {
 

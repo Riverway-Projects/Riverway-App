@@ -1,14 +1,18 @@
-<p-dialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true" class="screenshare-dialog" style="width: 640px; height: 480px;"
+<p-dialog #screenShareDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true" class="screenshare-dialog" style="width: 640px; height: 480px;"
   [maximizable]="true" [focusOnShow]="false">
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
       <span class="sharer">Screen shared by {{screenSharedBy}}</span>
+      <div>
+        <mat-icon (click)="minimizeScreen()">close</mat-icon>
+        <mat-icon (click)="toggleAV('audio')">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+      </div>
     </div>
   </p-header>
   <div class="participants-screenshare" style="height: 100%;" [class.grid-ele]="isShowVideos">
     <div id="screen-share-videos" [hidden]="!isShowVideos"></div>
-    <pinch-zoom style="height: 100%;">
-      <video #screenShare autoplay class="screenshare-video" style="width: 640px; height: 480px; transform-origin: 0px 0px;"></video>
+    <pinch-zoom limitPan="true" disableZoomControl="disable" backgroundColor="#38686a33" #screenSharePinch>
+      <video #screenShare autoplay class="screenshare-video" [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>
 </p-dialog>

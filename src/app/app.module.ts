@@ -20,7 +20,8 @@ import { PickerModule } from '@ctrl/ngx-emoji-mart';
 import { environment } from '../environments/environment';
 import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 // import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
-
+import { PinchZoomModule } from 'ngx-pinch-zoom';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 // material imports
 import { MatButtonModule } from "@angular/material/button";
@@ -203,7 +204,8 @@ class MyErrorHandler implements ErrorHandler {
     CalendarModule,
     ScrollPanelModule,
     SelectButtonModule,
-
+    PinchZoomModule,
+    MatTooltipModule,
     ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [

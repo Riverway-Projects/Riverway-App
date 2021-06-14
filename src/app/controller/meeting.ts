@@ -5,6 +5,7 @@ import { ApiService } from '../service/api.service';
 import { RtcService } from '../service/rtc.service';
 import { LoggerService } from '../service/logger/logger.service';
 import { ContextService } from "../service/context.service";
+import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from '@angular/core';
 import { tap, map } from 'rxjs/operators';
@@ -44,6 +45,7 @@ export class Meeting {
   error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
+  common: CommonService;
 
   waitInterval; Mee
   meetingDetailsInteval = null;
@@ -93,6 +95,7 @@ export class Meeting {
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
+    this.common = inject.get(CommonService);
 
     if (this.appContext.peermanager == undefined)
       this.appContext.peermanager = new MockPeer(inject);
@@ -139,11 +142,6 @@ export class Meeting {
       }
     }))
 
-    this.subscribers.push(this.rtc.activeUsersListener().subscribe((data) => {
-      console.log("Active users: ", data.activeUsers)
-      this.appContext.addLogsToUI(`Active Users : ${data.activeUsers.toString()}`)
-    }))
-
     this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
@@ -174,61 +172,23 @@ export class Meeting {
               }
             }
 
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: " + pc.iceConnectionState
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: " + pc.connectionState
-            }
-
-            if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
-              if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
-                document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Connected"
-              }
-            } else {
-              if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
-                document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
-              }
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: " + pc.signalingState
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather St: " + pc.iceGatheringState
-            }
-
             pc.getStats().then(repo => {
               repo.forEach(report => {
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
                   if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
-                  if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
-                    document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: ${report.bytesSent / 1000} KB `
-                  }
+
                 }
+
                 if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
                   if (participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
-                  if (document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`)) {
-                    document.querySelector(`#user-${userUUID.replace(":", "")} .vsent`).innerHTML = `Video Sent: ${report.bytesSent / 1000} KB `
-                  }
                 }
+
                 if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
                   if (participantObj && participantObj.stats) participantObj.stats.areceived = report.bytesReceived / 1000
-                  if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
-                    document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: ${report.bytesReceived / 1000} KB `
-                  }
                 }
+
                 if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
                   if (participantObj && participantObj.stats) participantObj.stats.vreceived = report.bytesReceived / 1000
-                  if (document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`)) {
-                    document.querySelector(`#user-${userUUID.replace(":", "")} .vreceived`).innerHTML = `Video Received: ${report.bytesReceived / 1000} KB `
-                  }
                 }
               })
             })
@@ -247,38 +207,6 @@ export class Meeting {
               participantObj.stats.iceConnectionState = "Not connected"
               participantObj.stats.state = 'Not connected'
               participantObj.stats.areceived = '0'
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .timestamp`).innerHTML = new Date().toLocaleString()
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .icestate`).innerHTML = "ICE State: Not connected"
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .icegatherstate`).innerHTML = "ICE Gather: Not connected"
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .connectionstate`).innerHTML = "Conn State: Not connected"
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .signallingstate`).innerHTML = "Signal State: Not connected"
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .asent`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .asent`).innerHTML = `Audio Sent: 0 KB `
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .areceived`).innerHTML = `Audio Received: 0 KB `
-            }
-
-            if (document.querySelector(`#user-${userUUID.replace(":", "")} .state`)) {
-              document.querySelector(`#user-${userUUID.replace(":", "")} .state`).innerHTML = "Peer Status: Not connected"
             }
           }
         } catch (e) {
@@ -469,16 +397,24 @@ export class Meeting {
   }
 
   leaveMeeting() {
-    this.subscribers = [];
+    this.rtc.leaveMeeting()
+    this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
+    this.subscribers.map(sub => sub.unsubscribe());
+    this.appContext.stopLocalStream();
+    this.stopScreenShare();
+    this.leaveMeetingObs.next();
 
-    this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => {
-      this.rtc.leaveMeeting()
-      this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
-      this.subscribers.map(sub => sub.unsubscribe());
-      this.appContext.stopLocalStream();
-      this.stopScreenShare();
-      this.leaveMeetingObs.next();
-    })
+    if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        let pc = this.appContext.peermanager.peers[userUUID];
+        pc.reset();
+        delete this.appContext.peermanager.peers[userUUID]
+        delete this.meeting.participants[userUUID]
+      });
+    }
+
+    this.subscribers = [];
+    this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
   }
 
   addParticipant(meetingData, localStream) {
@@ -680,8 +616,8 @@ export class Meeting {
     return this.meeting.meetingUUID;
   }
 
-  toggleAV(type, userUUID) {
-    if (userUUID == this.selfUser.getUUID()) {
+  toggleAV(type, userUUID = 'self') {
+    if (userUUID == 'self' || userUUID == this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     }
     else if (this.host) {
@@ -741,11 +677,11 @@ export class Meeting {
         this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
       }
 
-      if(isNeedChange) {
+      if (isNeedChange) {
         if (this.appContext.enumeratedDevices['audioinput'].length) {
           this.handleIO('audioinput', this.appContext.enumeratedDevices['audioinput'][0].deviceId);
         }
-  
+
         if (this.appContext.enumeratedDevices['audiooutput'].length) {
           document.querySelectorAll("#videos video").forEach((v: any) => {
             if (v.setSinkId)
