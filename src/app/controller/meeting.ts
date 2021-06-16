@@ -700,8 +700,6 @@ export class Meeting {
       }
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
-      this.getAllStreams();
-
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
       this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
@@ -709,7 +707,15 @@ export class Meeting {
 
   }
 
-  async getAllStreams() {
+  async getAllStreams(flag?) {
+
+    if(!flag) {
+      for (let item in this.appContext.soundMeterObjs) {
+        this.appContext.soundMeterObjs[item]?.stop();
+      }
+      return;
+    }
+
     let streams = {};
     if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { Component, Input, Output, OnInit, EventEmitter, ViewChild} from '@angular/core';
 import { SelfUser } from "../controller/selfuser";
 import { Meeting } from '../controller/meeting';
 import { ContextService } from "../service/context.service";
@@ -13,6 +13,7 @@ export class MeetingControlsComponent implements OnInit {
   @Input('meetingFacade') meetingFacade: Meeting;
   @Input('isLandscapeMobileView') isLandscapeMobileView: Meeting;
   @Output() showInviteDialog = new EventEmitter<boolean>();
+  @ViewChild("micOptions") micOptions;
 
   currentUser: any;
   Object = Object;
@@ -27,6 +28,14 @@ export class MeetingControlsComponent implements OnInit {
       this.currentUser = data;
       console.log("received in meeting controls", data);
     });
+  }
+
+  toggleMicMenu(flag) {
+    if(flag) {
+      this.meetingFacade.getAllStreams(true)
+    } else {
+      this.meetingFacade.getAllStreams(false)
+    }
   }
 
   toggleAV(type: string) {
