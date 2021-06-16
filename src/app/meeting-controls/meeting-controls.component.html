@@ -34,17 +34,19 @@
 
 
 
-<mat-menu #micOptions="matMenu" yPosition="above">
-  <button mat-menu-item disabled>Choose microphone:</button>
+<mat-menu (closed)="toggleMicMenu(false)" #micOptions="matMenu" yPosition="above">
+  <div  mat-menu-item disabled>Choose microphone:</div >
   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
-    <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)"
-      *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item>{{item.label}}</button>
+    <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput" [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" mat-menu-item>
+      {{item.label}}
+      <div class="level-bar" [style.width]="appContext?.soundMeterObjs[item.deviceId]?.instant.toFixed(2) * 100 + '%'"></div>
+    </div>
   </div>
 
-  <button mat-menu-item disabled>Choose Speaker:</button>
+  <div mat-menu-item disabled>Choose Speaker:</div>
   <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
-    <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
-      *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</button>
+    <div title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
+      *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item>{{item.label}}</div>
   </div>
 </mat-menu>
 
@@ -80,7 +82,7 @@
       <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
       <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
-    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i>
+    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" (click)="toggleMicMenu(true)" [matMenuTriggerFor]="micOptions"></i>
   </div>
 
   <div class="col-2 d-flex" style="justify-content: center;">
@@ -89,7 +91,7 @@
   <div class="col-3 text-center grid" style="min-width: 22%;">
     <i class="fa fa-sign-out" [matMenuTriggerFor]="shareMenuOptions"></i>
     <span class="screen-share-span">Share Screen</span>
-  </div>
+  </div> 
 
   <div class="col-2 flex" style="min-width: 18%;" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
     <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">

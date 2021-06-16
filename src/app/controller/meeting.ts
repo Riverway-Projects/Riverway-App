@@ -668,6 +668,7 @@ export class Meeting {
   }
 
   getEnumeratedDevices(isNeedChange = false) {
+    var communicationDevice = null;
     navigator.mediaDevices.enumerateDevices().then((devices) => {
       this.appContext.enumeratedDevices = {}
 
@@ -675,6 +676,10 @@ export class Meeting {
         if (!this.appContext.enumeratedDevices[devices[i].kind])
           this.appContext.enumeratedDevices[devices[i].kind] = []
         this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+
+        if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'communications') {
+          communicationDevice = devices[i]
+        }
       }
 
       if (isNeedChange) {
@@ -690,11 +695,41 @@ export class Meeting {
         }
       }
 
+      if (communicationDevice) {
+        this.handleIO('audioinput', communicationDevice.deviceId);
+      }
+
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
       this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
+
+  }
+
+  async getAllStreams(flag?) {
+
+    if(!flag) {
+      for (let item in this.appContext.soundMeterObjs) {
+        this.appContext.soundMeterObjs[item]?.stop();
+      }
+      return;
+    }
+
+    let streams = {};
+    if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+      for (let item of this.appContext.enumeratedDevices['audioinput']) {
+        streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+        var soundMeter = new SoundMeter(new AudioContext());
+        this.appContext.soundMeterObjs[item.deviceId] = soundMeter
+        soundMeter.connectToSource(streams[item.deviceId], (e) => {
+          if (e) {
+            alert(e);
+            return;
+          }
+        });
+      }
+    }
   }
 
   async startScreenshare() {

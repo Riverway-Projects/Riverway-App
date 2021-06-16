@@ -5,6 +5,13 @@ import { ErrorService } from './error.service';
 import { LoggerService } from './logger/logger.service';
 import { ContextService } from './context.service';
 
+let audio_constraint = {
+  sampleRate: 11025,
+  echoCancellation: true,
+  autoGainControl: true,
+  noiseSuppression: true,
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -23,13 +30,6 @@ export class LocalmediaService {
 
   getMedia(audioType, videoType: string) {
     return new Promise((res, rej) => {
-      let audio_constraint = {
-        sampleRate: 11025,
-        echoCancellation: true,
-        autoGainControl: true,
-        noiseSuppression: true,
-      };
-
       // var constraints = {
       //   audio: audio_constraint,
       //   video: { width: 320, height: 240, frameRate: { max: 15 } }
@@ -91,16 +91,6 @@ export class LocalmediaService {
   getStreamByID(audioId, videoId) {
     const audioSource = audioId;
     // const videoSource = videoId;
-
-    let audio_constraint = {
-      sampleRate: 11025,
-      sampleSize: 16,
-      channelCount: 1,
-      volume: 1.0,
-      echoCancellation: true,
-      autoGainControl: true,
-      noiseSuppression: true,
-    };
 
     const constraints = {
       audio: { ...audio_constraint, deviceId: audioSource ? { exact: audioSource } : undefined },
