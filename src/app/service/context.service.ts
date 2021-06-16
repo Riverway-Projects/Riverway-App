@@ -205,6 +205,7 @@ export class ContextService {
       label: ''
     }
   }
+  soundMeterObjs: any = {}
 
   selfUserRef: any = {};
   isShowScreenShare: Boolean = true;

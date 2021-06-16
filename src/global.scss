@@ -1127,6 +1127,22 @@ button.custom-button-tiny {
   }
 }
 
+.mat-menu-item.highlight {
+  background: #aaa;
+  font-weight: bold;
+}
+
+.mat-menu-item.input-holder {
+  position: relative;
+  .level-bar {
+    position: absolute;
+    height: 2px;
+    bottom: 0px;
+    background: $primary-color-2;
+    left: 0;
+  }
+}
+
 .portal-io-menu .mat-menu-item {
   margin: 0 !important;
   height: 40px !important;
@@ -1137,11 +1153,6 @@ button.custom-button-tiny {
     background: #eee;
     cursor: default;
   }
-}
-
-.portal-io-menu .mat-menu-item.highlight {
-  background: #aaa;
-  font-weight: bold;
 }
 
 .portal-request-menu .mat-menu-item {
