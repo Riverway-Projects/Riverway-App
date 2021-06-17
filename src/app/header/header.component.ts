@@ -17,9 +17,6 @@ import { environment } from './../../environments/environment'
 export class HeaderComponent implements OnInit {
   @ViewChild('qrCanvasss', { read: ElementRef }) qrCanvasss: ElementRef<HTMLCanvasElement>;
 
-  // showMsg = false;
-  // showVideo = false;
-  // showAudio = false;
   promptEvent: any;
 
   showMeetingControls = false;

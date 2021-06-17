@@ -4,9 +4,6 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Tab2Page } from './tab2.page';
-// import { AppModule } from '../app.module';
-
 // material imports
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -33,18 +30,16 @@ import { RtcService } from "../service/rtc.service";
 import { LoggerService } from "../service/logger/logger.service";
 import { ContextService } from "../service/context.service";
 
-// import { HeaderComponent } from '../header/header.component';
-// import { SidebarComponent } from '../sidebar/sidebar.component';
+import { HeaderNsidebarModule } from '../headerNsidebar.module';
 import { HomePageComponent } from '../home-page/home-page.component';
-
 
 import { Tab2PageRoutingModule } from './tab2-routing.module';
 
 @NgModule({
   imports: [
-    // AppModule,
     FormsModule,
     CommonModule,
+    HeaderNsidebarModule,
     IonicModule.forRoot(),
 
     // MatDialogRef,
@@ -70,9 +65,6 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
     Tab2PageRoutingModule
   ],
   declarations: [
-    // HeaderComponent,
-    // SidebarComponent,
-    Tab2Page,
     HomePageComponent
   ],
   providers: [
@@ -81,6 +73,7 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
     LoggerService,
     ContextService
   ],
+  bootstrap: [HomePageComponent]
   // schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
 export class Tab2PageModule {}
