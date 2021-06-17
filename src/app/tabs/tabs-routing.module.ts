@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { RootPageComponent } from '../root-page/root-page.component';
 
 import { TabsPage } from './tabs.page';
 
@@ -10,7 +11,7 @@ const routes: Routes = [
     children: [
       {
         path: 'meetings',
-        loadChildren: () => import('../meeting/meeting.module').then(m => m.MeetingPageModule)
+        component: RootPageComponent
       },
       {
         path: 'chats',
