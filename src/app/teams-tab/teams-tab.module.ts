@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Tab3Page } from './tab3.page';
 
-import { Tab3PageRoutingModule } from './tab3-routing.module'
+import { TeamsRoutingModule } from './teams-routing.module'
 
 @NgModule({
   imports: [
@@ -13,8 +13,8 @@ import { Tab3PageRoutingModule } from './tab3-routing.module'
     CommonModule,
     FormsModule,
     RouterModule.forChild([{ path: '', component: Tab3Page }]),
-    Tab3PageRoutingModule,
+    TeamsRoutingModule,
   ],
   declarations: [Tab3Page]
 })
-export class Tab3PageModule {}
+export class TeamsModule {}

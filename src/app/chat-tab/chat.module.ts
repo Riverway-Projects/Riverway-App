@@ -33,7 +33,7 @@ import { ContextService } from "../service/context.service";
 import { HeaderNsidebarModule } from '../headerNsidebar.module';
 import { HomePageComponent } from '../home-page/home-page.component';
 
-import { Tab2PageRoutingModule } from './tab2-routing.module';
+import { ChatRoutingModule } from './chat-routing.module';
 
 @NgModule({
   imports: [
@@ -62,7 +62,7 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
     MatRadioModule,
 
     NzModalModule,
-    Tab2PageRoutingModule
+    ChatRoutingModule
   ],
   declarations: [
     HomePageComponent
@@ -76,4 +76,4 @@ import { Tab2PageRoutingModule } from './tab2-routing.module';
   bootstrap: [HomePageComponent]
   // schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
 })
-export class Tab2PageModule {}
+export class ChatModule {}
