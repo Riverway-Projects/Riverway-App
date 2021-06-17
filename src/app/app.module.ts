@@ -76,8 +76,6 @@ import { HeaderNsidebarModule } from './headerNsidebar.module';
 import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
-import { MapComponent } from "./map/map.component";
-
 import { MeetingPage } from "./meeting/meeting.page";
 import { InviteComponent } from './invite/invite.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
@@ -118,8 +116,6 @@ class MyErrorHandler implements ErrorHandler {
     AppComponent,
     RootPageComponent,
     CreateeventComponent,
-
-    MapComponent,
 
     MeetingPage,
     InviteComponent,
