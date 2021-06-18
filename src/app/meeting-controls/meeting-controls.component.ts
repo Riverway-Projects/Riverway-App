@@ -31,11 +31,11 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   toggleMicMenu(flag) {
-    if(flag) {
-      this.meetingFacade.getAllStreams(true)
-    } else {
-      this.meetingFacade.getAllStreams(false)
-    }
+    // if(flag) {
+    //   this.meetingFacade.getAllStreams(true)
+    // } else {
+    //   this.meetingFacade.getAllStreams(false)
+    // }
   }
 
   toggleAV(type: string) {

@@ -34,12 +34,12 @@
 
 
 
-<mat-menu (closed)="toggleMicMenu(false)" #micOptions="matMenu" yPosition="above">
+<mat-menu #micOptions="matMenu" yPosition="above">
   <div  mat-menu-item disabled>Choose microphone:</div >
   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
     <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput" [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" mat-menu-item>
       {{item.label}}
-      <div class="level-bar" [style.width]="appContext?.soundMeterObjs[item.deviceId]?.instant.toFixed(2) * 100 + '%'"></div>
+      <!-- <div class="level-bar" [style.width]="appContext?.soundMeterObjs[item.deviceId]?.instant.toFixed(2) * 100 + '%'"></div> -->
     </div>
   </div>
 
@@ -82,7 +82,7 @@
       <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
       <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
-    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" (click)="toggleMicMenu(true)" [matMenuTriggerFor]="micOptions"></i>
+    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" [matMenuTriggerFor]="micOptions"></i>
   </div>
 
   <div class="col-2 d-flex" style="justify-content: center;">
