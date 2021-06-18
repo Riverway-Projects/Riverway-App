@@ -648,11 +648,16 @@ export class MeetingDialogComponent implements OnInit {
       // });
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-height": $(".control-panel").height(),
+
         "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
         "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
+
+        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
+        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
       this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
@@ -693,11 +698,16 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-height": $(".control-panel").height(),
+
         "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
         "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
+
+        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
+        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
       this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
@@ -738,11 +748,16 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-width": $(".landscape-controls").width(),
+
         "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
         "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
+
+        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
+        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
       this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
