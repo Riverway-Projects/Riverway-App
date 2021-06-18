@@ -648,6 +648,7 @@ export class MeetingDialogComponent implements OnInit {
       // });
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-height": $(".control-panel").height(),
@@ -693,6 +694,7 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-height": $(".control-panel").height(),
@@ -738,6 +740,7 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       let widthHeightStats = {
+        "participants-length": participants.length,
         "sharing-container-width": $(".sharing-container").width(),
         "sharing-container-height": $(".sharing-container").height(),
         "meeting-control-panel-width": $(".landscape-controls").width(),
