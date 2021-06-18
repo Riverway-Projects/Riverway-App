@@ -710,6 +710,13 @@ export class MeetingDialogComponent implements OnInit {
         "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
+      if ($("#meeting-dialog .p-dialog").width() > $("#meeting-dialog .p-dialog").height()) {
+        widthHeightStats["p-dialog-height-mismatch"] = true;
+
+        this.windowResize = "default";
+        this.updateParticipantCardUI();
+      }
+
       this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
     } catch (error) {
