@@ -713,6 +713,9 @@ export class MeetingDialogComponent implements OnInit {
       if ($("#meeting-dialog .p-dialog").width() > $("#meeting-dialog .p-dialog").height()) {
         widthHeightStats["p-dialog-height-mismatch"] = true;
 
+        this.logger.info("UI", `p-dialog-height-mismatch during mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+          { widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
+
         this.windowResize = "default";
         this.updateParticipantCardUI();
       }
