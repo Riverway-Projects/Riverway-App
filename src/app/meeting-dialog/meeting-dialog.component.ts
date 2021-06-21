@@ -146,6 +146,11 @@ export class MeetingDialogComponent implements OnInit {
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
       this.chatComponentReference.initializeChatHandler(this);
 
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
+
       if (window.innerWidth > 1090) {
         setTimeout(() => {
           let offset = $(".meeting-dialog-close-icon").offset();
