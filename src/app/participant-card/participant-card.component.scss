@@ -28,6 +28,10 @@
   right: 40px;
 }
 
+.online {
+  color: lime;
+}
+
 .participant-name {
   left: 2px;
   opacity: 0.5;
@@ -124,6 +128,7 @@
 }
 
 .fa-circle {
+  color: red;
   padding: 0;
   font-size: 10px;
   margin-right: 5px;
