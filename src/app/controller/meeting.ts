@@ -718,7 +718,7 @@ export class Meeting {
     }
 
     let streams = {};
-    if (this.appContext.enumeratedDevices ? ['audioinput']?.length > 0) {
+    if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {
         if (item.deviceId) {
           streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
