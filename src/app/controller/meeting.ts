@@ -709,25 +709,28 @@ export class Meeting {
 
   async getAllStreams(flag?) {
 
-    if(!flag) {
+    if (!flag) {
       for (let item in this.appContext.soundMeterObjs) {
-        this.appContext.soundMeterObjs[item]?.stop();
+        if (this.appContext.soundMeterObjs[item])
+          this.appContext.soundMeterObjs[item]?.stop();
       }
       return;
     }
 
     let streams = {};
-    if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+    if (this.appContext.enumeratedDevices ? ['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {
-        streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
-        var soundMeter = new SoundMeter(new AudioContext());
-        this.appContext.soundMeterObjs[item.deviceId] = soundMeter
-        soundMeter.connectToSource(streams[item.deviceId], (e) => {
-          if (e) {
-            alert(e);
-            return;
-          }
-        });
+        if (item.deviceId) {
+          streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+          var soundMeter = new SoundMeter(new AudioContext());
+          this.appContext.soundMeterObjs[item.deviceId] = soundMeter
+          soundMeter.connectToSource(streams[item.deviceId], (e) => {
+            if (e) {
+              alert(e);
+              return;
+            }
+          });
+        }
       }
     }
   }
