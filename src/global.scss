@@ -1064,6 +1064,10 @@ button.custom-button-tiny {
   body .p-button.p-button-icon-only {
     width: 2.357em;
   }
+
+  .list-dialog-dialog {
+    width: 90vw !important;
+  }
 }
 
 .video-el {
@@ -1120,8 +1124,12 @@ button.custom-button-tiny {
   }
 
   button.custom-button {
-    font-size: 13px;
+    font-size: 16px;
     padding: 0.5em;
+  }
+
+  button.custom-button.small {
+    padding: 5px 10px;
   }
 
   button.custom-button.big {

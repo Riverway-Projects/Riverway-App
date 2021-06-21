@@ -170,8 +170,7 @@
 <app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [dismissableMask]="true"
-  [modal]="true">
+<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false">
   <p-header>
     Share invites
   </p-header>

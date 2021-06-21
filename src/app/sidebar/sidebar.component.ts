@@ -194,7 +194,7 @@ export class SidebarComponent implements OnInit {
       // this.listDialogRef.afterOpened().subscribe(() => {
       // });
       if (this.appContext.currentUser) {
-        this.logger.info("UI", `User=>${this.appContext.currentUser.userName} opened ${type}-list dialog from sidebar.`,
+        this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened ${type}-list dialog from sidebar.`,
           { currentUser: this.appContext.currentUser }, this.appContext.currentMeeting ? this.appContext.currentMeeting['meetingUUID'] : '-');
       }
     } catch (error) {
@@ -203,7 +203,7 @@ export class SidebarComponent implements OnInit {
   }
 
   handleListDialogClicks(type, arg1, arg2) {
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} click on ${type} button for meeting=>"${arg1['meetingName']}" from ${arg2} in list-dialog triggered from sidebar.`,
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' click on ${type} button for meeting=>"${arg1['meetingName']}" from ${arg2} in list-dialog triggered from sidebar.`,
       { currentUser: this.appContext.currentUser, clikedMeetingDetails: arg1, tabName: arg2 }, this.appContext.currentMeeting ? this.appContext.currentMeeting['meetingUUID'] : '-');
 
     switch (type) {

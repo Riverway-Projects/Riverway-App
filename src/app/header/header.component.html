@@ -58,7 +58,6 @@
     </div>
     <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
       <mat-icon style="color: white; margin-top: 4px;" (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
-      <!-- <i class="fa fa-user meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="padding: 0 20px;"></i> -->
     </div>
     <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
       [matMenuTriggerFor]="appMenu">

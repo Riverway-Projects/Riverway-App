@@ -1,15 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { Tab2Page } from './tab2.page';
-
-import { HomePageComponent } from '../home-page/home-page.component';
+import { Tab3Page } from './tab3.page';
 
 const routes: Routes = [
-  { path: '', component: Tab2Page }, // HomePageComponent
+  { path: '', component: Tab3Page },
+  { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class Tab2PageRoutingModule {}
+export class TeamsRoutingModule { }

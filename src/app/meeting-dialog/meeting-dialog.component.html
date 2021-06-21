@@ -50,42 +50,7 @@
 
     <div class="share-links showRequests px-3"
       *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
-      <div class="content">
-        <h3>Join requests</h3>
-        <div class="list-of-requests">
-
-          <div *ngIf="meetingFacade.approveList.length == 0">
-            <div class="text-center">No requests</div>
-          </div>
-
-          <div *ngIf="meetingFacade.approveList.length">
-            <div *ngFor="let item of meetingFacade.approveList" class="request">
-              <div class="username pl-2">
-                {{item['userName']}}
-              </div>
-              <div class="actions">
-                <div class="save">
-                  <button nz-button nzType="primary"
-                    (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" nzSize="large">Accept</button>
-                </div>
-                <div class="cancel ml-2">
-                  <button nz-button nzType="primary" nzDanger
-                    (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" nzSize="large">Reject</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <mat-card-actions>
-          <div class="actions pl-2 mt-4 d-flex">
-            <div class="cancel">
-              <button mat-raised-button class="text-white font-weight-bold" (click)="showJoinRequests = false"
-                color="warn">Cancel</button>
-            </div>
-          </div>
-        </mat-card-actions>
-      </div>
+      <app-host-approval [meetingFacade]="meetingFacade" (hide)="showJoinRequests = false;"></app-host-approval>
     </div>
   </div>
 

@@ -1,8 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { RootPageComponent } from '../root-page/root-page.component';
 
 import { TabsPage } from './tabs.page';
-// import { HomePageComponent } from '../home-page/home-page.component';
 
 const routes: Routes = [
   {
@@ -11,16 +11,15 @@ const routes: Routes = [
     children: [
       {
         path: 'meetings',
-        loadChildren: () => import('../meeting/meeting.module').then(m => m.MeetingPageModule)
+        component: RootPageComponent
       },
       {
         path: 'chats',
-        // component: HomePageComponent
-        loadChildren: () => import('../tab2/tab2.module').then(m => m.Tab2PageModule)
+        loadChildren: () => import('../chat-tab/chat.module').then(m => m.ChatModule)
       },
       {
         path: 'teams',
-        loadChildren: () => import('../tab3/tab3.module').then(m => m.Tab3PageModule)
+        loadChildren: () => import('../teams-tab/teams-tab.module').then(m => m.TeamsModule)
       },
       {
         path: 'tracker',

@@ -21,9 +21,9 @@ import { environment } from '../environments/environment';
 import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 // import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
 import { PinchZoomModule } from 'ngx-pinch-zoom';
-import {MatTooltipModule} from '@angular/material/tooltip';
 
 // material imports
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
 import { MatCardModule } from '@angular/material/card';
@@ -72,14 +72,10 @@ import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
-import { HeaderComponent } from './header/header.component';
-import { SidebarComponent } from './sidebar/sidebar.component';
+import { HeaderNsidebarModule } from './headerNsidebar.module';
 import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
-import { MapComponent } from "./map/map.component";
-
-import { MeetingPage } from "./meeting/meeting.page";
 import { InviteComponent } from './invite/invite.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
@@ -117,14 +113,9 @@ class MyErrorHandler implements ErrorHandler {
 @NgModule({
   declarations: [
     AppComponent,
-    HeaderComponent,
-    SidebarComponent,
     RootPageComponent,
     CreateeventComponent,
 
-    MapComponent,
-
-    MeetingPage,
     InviteComponent,
     JoinMeetingComponent,
     MeetingtestComponent,
@@ -154,11 +145,11 @@ class MyErrorHandler implements ErrorHandler {
   entryComponents: [],
   imports: [
     FormsModule,
-    // RouterModule,
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
     ReactiveFormsModule,
+    HeaderNsidebarModule,
     BrowserAnimationsModule,
 
     IonicModule.forRoot(),
@@ -222,7 +213,6 @@ class MyErrorHandler implements ErrorHandler {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent],
-  exports: [HeaderComponent, SidebarComponent],
-  schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AppModule { }

@@ -7,14 +7,18 @@ import { IonicModule } from '@ionic/angular';
 import { TrackerPageRoutingModule } from './tracker-routing.module';
 
 import { TrackerPage } from './tracker.page';
+import { HeaderNsidebarModule } from '../headerNsidebar.module';
+import { MapComponent } from '../map/map.component';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+
+    HeaderNsidebarModule,
     TrackerPageRoutingModule
   ],
-  declarations: [TrackerPage]
+  declarations: [TrackerPage, MapComponent]
 })
 export class TrackerPageModule {}
