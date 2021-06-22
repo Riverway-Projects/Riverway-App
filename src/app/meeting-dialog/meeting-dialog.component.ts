@@ -1071,6 +1071,7 @@ export class MeetingDialogComponent implements OnInit {
     $("#meeting-dialog").remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
     $(window).off('keydown');
+    this.appContext.showParticipantWindow.next("hide");
 
     let self = this;
     let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
