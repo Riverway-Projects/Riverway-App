@@ -114,6 +114,18 @@ export class Meeting {
 
     this.getEnumeratedDevices(false)
 
+    this.common.requestListObs.subscribe(data => {
+      if (data == 'request') {
+        this.common.requestListObs.next(this.approveList)
+      }
+    })
+
+    this.common.approveRequestObs.subscribe((data: any) => {
+      if (data.userUUID) {
+        this.approveRequest(data.userUUID, data.status)
+      }
+    })
+
     this.rtc.verifyMeetingTokenListener().subscribe((data) => {
       this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
         console.log("sending verify token")
@@ -384,6 +396,7 @@ export class Meeting {
     };
     this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
     this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList }, this.meeting.meetingUUID);
+    this.common.requestListObs.next(this.approveList)
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -496,6 +509,7 @@ export class Meeting {
         this.isFirstTime = false;
         this.approveList = data.requestQueueWithNames;
         this.requestQueueListObs.next(data);
+        this.common.requestListObs.next(this.approveList)
       }
     }))
     return this.requestQueueListObs;
