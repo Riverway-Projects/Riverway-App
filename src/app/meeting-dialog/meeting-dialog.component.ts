@@ -146,6 +146,11 @@ export class MeetingDialogComponent implements OnInit {
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
       this.chatComponentReference.initializeChatHandler(this);
 
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
+
       if (window.innerWidth > 1090) {
         setTimeout(() => {
           let offset = $(".meeting-dialog-close-icon").offset();
@@ -202,8 +207,10 @@ export class MeetingDialogComponent implements OnInit {
     // this.addVideoControls(participantFacade);
 
     let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
-    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to meeting=>"${this.meetingDetails.meetingName}" UI for user=>${this.appContext.currentUser.userName}`,
-      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to 
+    meeting=>"${this.meetingDetails.meetingName}" UI for user=>"${this.appContext.currentUser.userName}"`,
+      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser },
+      this.meetingDetails['meetingUUID']);
     // this.calculateConstraint();
 
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
@@ -296,7 +303,8 @@ export class MeetingDialogComponent implements OnInit {
     }, 1000);
 
     this.selfUserData = await this.meetingFacade.getSelfUser();
-    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
+      { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
     this.meetingFacade.requestQueueListListener().subscribe(data => {
       console.log("...........user ..", data)
@@ -480,62 +488,67 @@ export class MeetingDialogComponent implements OnInit {
     try {
       var participants = Object.keys(this.participantCards);
 
-      if (this.platform.ANDROID || this.platform.IOS) {
-        this.deviceLaout.observe([
-          Breakpoints.Web,
-          Breakpoints.Tablet,
-          Breakpoints.Handset,
-        ]).subscribe(result => {
-          if (result.matches) {
-            if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
-              this.isLandscapeMobileView = false;
-
-              setTimeout(() => {
-                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-                this.mobilePortraitCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50)
-            } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
-              this.isLandscapeMobileView = true;
-
-              setTimeout(() => {
-                let landscapeControlWidth = $('.landscape-controls').width();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
-                let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({
-                  "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth
-                });
-
-                this.mobileLandscapeCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50)
-            } else {
-              setTimeout(() => {
-                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-
+      if (participants) {
+        if (this.platform.ANDROID || this.platform.IOS) {
+          this.deviceLaout.observe([
+            Breakpoints.Web,
+            Breakpoints.Tablet,
+            Breakpoints.Handset,
+          ]).subscribe(result => {
+            if (result.matches) {
+              if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
                 this.isLandscapeMobileView = false;
-                this.desktopCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50);
+
+                setTimeout(() => {
+                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
+                  this.mobilePortraitCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50)
+              } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
+                this.isLandscapeMobileView = true;
+
+                setTimeout(() => {
+                  let landscapeControlWidth = $('.landscape-controls').width();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
+                  let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({
+                    "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth
+                  });
+
+                  this.mobileLandscapeCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50)
+              } else {
+                setTimeout(() => {
+                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
+
+                  this.isLandscapeMobileView = false;
+                  this.desktopCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50);
+              }
             }
-          }
-        });
+          });
+        } else {
+          setTimeout(() => {
+            this.isLandscapeMobileView = false;
+            this.desktopCardUI(participants);
+            this.chatIconRepositionToCenter();
+          }, 0);
+        }
       } else {
-        setTimeout(() => {
-          this.isLandscapeMobileView = false;
-          this.desktopCardUI(participants);
-          this.chatIconRepositionToCenter();
-        }, 0);
+        this.logger.error("UI", `Participants Object is null inside updateParticipantCardUI() in meeting-dialog.component for 
+        User=>'${this.appContext.currentUser['userName']}' in meeting => '${this.meetingDetails.meetingName}'`, {}, this.meetingDetails.meetingUUID);
       }
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
@@ -660,7 +673,8 @@ export class MeetingDialogComponent implements OnInit {
         "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
-      this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+      this.logger.info("UI", `Updated desktopCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
@@ -720,8 +734,10 @@ export class MeetingDialogComponent implements OnInit {
         this.updateParticipantCardUI();
       }
 
-      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
+      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
+        this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
     }
@@ -770,8 +786,10 @@ export class MeetingDialogComponent implements OnInit {
         "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
-      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
+      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
+        this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
     }
@@ -1061,6 +1079,7 @@ export class MeetingDialogComponent implements OnInit {
     $("#meeting-dialog").remove();
     $(this.chatComponentReference.chatWindow.nativeElement).remove();
     $(window).off('keydown');
+    this.appContext.showParticipantWindow.next("hide");
 
     let self = this;
     let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
@@ -1127,7 +1146,9 @@ export class MeetingDialogComponent implements OnInit {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingName = this.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\n
+      Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n
+      Join using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");

@@ -2,6 +2,11 @@
   border: 1px solid white;
 }
 
+label {
+  font-size: 12px;
+  font-family: sans-serif;
+}
+
 .landscape-controls {
   z-index: 1;
   width: 12%;
@@ -68,7 +73,7 @@
 }
 
 .badge-pill {
-  margin-left: 10px;
+  margin-left: 20px;
   position: absolute;
 }
 
@@ -78,8 +83,9 @@
 
 .screen-share-span {
   color: white;
-  font-size: 11px;
-  font-weight: bold;
+  margin-top: 4px;
+  font-size: 12px;
+  // font-weight: bold;
 }
 
 .fa {
@@ -90,10 +96,10 @@
   align-items: center;
 }
 
-.fa > span {
-  font-size: 12px;
-  // font-weight: bold;
-}
+// .fa > span {
+//   font-size: 12px;
+// font-weight: bold;
+// }
 
 .fa-sign-out {
   font-size: 27px;
@@ -133,7 +139,7 @@
     top: 0px;
   }
   .badge-pill {
-    margin-left: 20px;
+    margin-left: 10px;
   }
   .fa > span.slash-mic {
     font-size: 35px;
@@ -141,5 +147,21 @@
   }
   .fa > span.slash-video {
     font-size: 40px;
+    margin-top: -3px;
+  }
+  label {
+    font-size: 11px !important;
+  }
+  .col-2,
+  .col-3 {
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 352px) {
+  .badge-pill {
+    padding: 4px;
+    font-size: 10px;
+    margin-left: 6px;
   }
 }

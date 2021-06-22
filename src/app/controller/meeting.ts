@@ -114,6 +114,18 @@ export class Meeting {
 
     this.getEnumeratedDevices(false)
 
+    this.common.requestListObs.subscribe(data => {
+      if (data == 'request') {
+        this.common.requestListObs.next(this.approveList)
+      }
+    })
+
+    this.common.approveRequestObs.subscribe((data: any) => {
+      if (data.userUUID) {
+        this.approveRequest(data.userUUID, data.status)
+      }
+    })
+
     this.rtc.verifyMeetingTokenListener().subscribe((data) => {
       this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
         console.log("sending verify token")
@@ -384,6 +396,7 @@ export class Meeting {
     };
     this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
     this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList }, this.meeting.meetingUUID);
+    this.common.requestListObs.next(this.approveList)
     this.rtc.confirmJoinMeeting(confirm);
   }
 
@@ -496,6 +509,7 @@ export class Meeting {
         this.isFirstTime = false;
         this.approveList = data.requestQueueWithNames;
         this.requestQueueListObs.next(data);
+        this.common.requestListObs.next(this.approveList)
       }
     }))
     return this.requestQueueListObs;
@@ -709,9 +723,10 @@ export class Meeting {
 
   async getAllStreams(flag?) {
 
-    if(!flag) {
+    if (!flag) {
       for (let item in this.appContext.soundMeterObjs) {
-        this.appContext.soundMeterObjs[item]?.stop();
+        if (this.appContext.soundMeterObjs[item])
+          this.appContext.soundMeterObjs[item]?.stop();
       }
       return;
     }
@@ -719,15 +734,17 @@ export class Meeting {
     let streams = {};
     if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {
-        streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
-        var soundMeter = new SoundMeter(new AudioContext());
-        this.appContext.soundMeterObjs[item.deviceId] = soundMeter
-        soundMeter.connectToSource(streams[item.deviceId], (e) => {
-          if (e) {
-            alert(e);
-            return;
-          }
-        });
+        if (item.deviceId) {
+          streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+          var soundMeter = new SoundMeter(new AudioContext());
+          this.appContext.soundMeterObjs[item.deviceId] = soundMeter
+          soundMeter.connectToSource(streams[item.deviceId], (e) => {
+            if (e) {
+              alert(e);
+              return;
+            }
+          });
+        }
       }
     }
   }

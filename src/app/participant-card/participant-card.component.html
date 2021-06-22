@@ -31,13 +31,16 @@
 
     <div class="participant-control-options">
         <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
-            {{participant.userName}}
-            <i class="fa fa-circle" [ngClass]="{'online': participant.isOnline }"></i>
-            <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
+            <label>
+                {{participant.userName}}
+            </label>
+            <i class="fa fa-circle"
+                [ngClass]="{'online': participantFacade.connectionState || participantFacade.isSelf() }"></i>
+            <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">(Host)</span>
         </span>
         <span class="video-cam" (click)="participantFacade.toggleAV('video');">
-            <span class="video-slash"
-                [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
+            <span class="video-slash" [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true 
+                || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
             <i class="fa fa-video-camera"></i>
         </span>
         <!-- [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID" -->
@@ -73,7 +76,8 @@
         <div class="participant-controls">
             <span (click)="participantFacade.toggleAV('audio')">
                 <span class="mic-slash"
-                    [ngClass]="{'d-none': participant && (participant['state']['micActive'] === true || participant['state']['micActive'] === 'true') ? true : false}">/</span>
+                    [ngClass]="{'d-none': participant && 
+                    (participant['state']['micActive'] === true || participant['state']['micActive'] === 'true') ? true : false}">/</span>
                 <img src="assets/img/microphone.png" />
             </span>
 
