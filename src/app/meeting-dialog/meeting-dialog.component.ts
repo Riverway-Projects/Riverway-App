@@ -485,62 +485,67 @@ export class MeetingDialogComponent implements OnInit {
     try {
       var participants = Object.keys(this.participantCards);
 
-      if (this.platform.ANDROID || this.platform.IOS) {
-        this.deviceLaout.observe([
-          Breakpoints.Web,
-          Breakpoints.Tablet,
-          Breakpoints.Handset,
-        ]).subscribe(result => {
-          if (result.matches) {
-            if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
-              this.isLandscapeMobileView = false;
-
-              setTimeout(() => {
-                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-                this.mobilePortraitCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50)
-            } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
-              this.isLandscapeMobileView = true;
-
-              setTimeout(() => {
-                let landscapeControlWidth = $('.landscape-controls').width();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
-                let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({
-                  "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth
-                });
-
-                this.mobileLandscapeCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50)
-            } else {
-              setTimeout(() => {
-                let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-
+      if (participants) {
+        if (this.platform.ANDROID || this.platform.IOS) {
+          this.deviceLaout.observe([
+            Breakpoints.Web,
+            Breakpoints.Tablet,
+            Breakpoints.Handset,
+          ]).subscribe(result => {
+            if (result.matches) {
+              if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
                 this.isLandscapeMobileView = false;
-                this.desktopCardUI(participants);
-                this.chatIconRepositionToCenter();
-              }, 50);
+
+                setTimeout(() => {
+                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
+                  this.mobilePortraitCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50)
+              } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
+                this.isLandscapeMobileView = true;
+
+                setTimeout(() => {
+                  let landscapeControlWidth = $('.landscape-controls').width();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
+                  let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({
+                    "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth
+                  });
+
+                  this.mobileLandscapeCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50)
+              } else {
+                setTimeout(() => {
+                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
+                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
+
+                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
+                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
+
+                  this.isLandscapeMobileView = false;
+                  this.desktopCardUI(participants);
+                  this.chatIconRepositionToCenter();
+                }, 50);
+              }
             }
-          }
-        });
+          });
+        } else {
+          setTimeout(() => {
+            this.isLandscapeMobileView = false;
+            this.desktopCardUI(participants);
+            this.chatIconRepositionToCenter();
+          }, 0);
+        }
       } else {
-        setTimeout(() => {
-          this.isLandscapeMobileView = false;
-          this.desktopCardUI(participants);
-          this.chatIconRepositionToCenter();
-        }, 0);
+        this.logger.error("UI", `Participants Object is null inside updateParticipantCardUI() in meeting-dialog.component for 
+        User=>'${this.appContext.currentUser['userName']}' in meeting => '${this.meetingDetails.meetingName}'`, {}, this.meetingDetails.meetingUUID);
       }
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
