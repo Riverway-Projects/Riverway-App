@@ -412,9 +412,13 @@ select + i.fa {
     margin: 0 3px;
 }
 
-.dropdown-item .fa {
-    color: blue;
-    font-size: inherit;
+.dropdown-item {
+    padding: 0.25rem 0.5rem;
+    
+    .fa {
+        color: blue;
+        font-size: inherit;
+    }
 }
 
 .margin-right-12 {
