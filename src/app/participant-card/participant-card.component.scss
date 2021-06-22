@@ -39,13 +39,15 @@
   line-height: 1;
   overflow: hidden;
   position: absolute;
-  white-space: nowrap;
+  text-align: initial;
+  // white-space: nowrap;
   padding: 0px 10px 1px;
   text-overflow: ellipsis;
   background-color: black;
   
   label {
     opacity: 0.5;
+    cursor: pointer;
   }
 }
 
@@ -191,8 +193,8 @@
 .participant-controls img {
   width: 20px;
   height: 20px;
-  margin: 6px 10px;
   cursor: pointer;
+  margin: 6px 10px;
 }
 
 .participant-video {
