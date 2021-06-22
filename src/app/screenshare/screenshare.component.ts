@@ -33,30 +33,13 @@ export class ScreenshareComponent implements OnInit {
   whiteboardHandler: any;
   isRotate = false;
   selfUser: any = {}
+  requestList: any = []
 
   constructor(public appContext: ContextService, public common: CommonService) {
     this.selfUser = this.appContext.selfUserRef;
   }
 
   ngOnInit(): void {
-    // this.appContext.participantsSpeaking.subscribe(data => {
-    //   $('#screen-share-videos').html('');
-    //   this.names = [];
-    //   data.map(userUUID => {
-    //     this.names.push(this.appContext.allUsersObj[userUUID].userName);
-    //     if (this.appContext.meetings.participants[userUUID] && this.appContext.meetings.participants[userUUID].video) {
-    //       let div = document.createElement('div');
-    //       let video = document.createElement('video');
-    //       video.autoplay = true;
-    //       video.muted = true;
-    //       video.srcObject = this.appContext.meetings.participants[userUUID].video.srcObject;
-    //       div.className = "video-container";
-    //       $(video).appendTo(div)
-    //       $('#screen-share-videos').append(div)
-    //       this.appContext.meetings.participants[userUUID].video
-    //     }
-    //   })
-    // });
   }
 
   ngAfterViewInit() {
@@ -69,16 +52,16 @@ export class ScreenshareComponent implements OnInit {
     }
 
     console.log("++++ dialogRef", this.appContext.selfUserRef)
+    this.common.requestListObs.subscribe(data => {
+      if (data !== 'request') {
+        this.requestList = data;
+        console.log("++++ OBJS", data)
+      }
+    })
+    this.common.requestListObs.next("request")
+
+
   }
-
-  // showConference(flag) {
-  //   this.display = flag;
-  //   this.screenShareMaxMin.next(flag)
-
-  //   if (flag == true) {
-  //     this.screenShareElement.nativeElement.play()
-  //   }
-  // }
 
   reset() {
     this.isRotate = !this.isRotate
@@ -93,31 +76,7 @@ export class ScreenshareComponent implements OnInit {
     this.appContext.isShowScreenShare = false;
   }
 
-  // initializeSharingHandler(dialogHandler, meetingHandler, chatHandler, whiteboardHandler) {
-  //   this.dialogHandler = dialogHandler;
-  //   this.meetingHandler = meetingHandler;
-  //   this.chatHandler = chatHandler;
-  //   this.whiteboardHandler = whiteboardHandler;
-  // }
-
-  // trigger(type) {
-  //   if (type == 'mic' || type == 'mic-off') {
-  //     this.meetingHandler.toggleMute();
-  //     $(this.mic.nativeElement).toggleClass('d-none');
-  //     $(this.micSlash.nativeElement).toggleClass('d-none');
-  //   } else if (type == 'video' || type == 'video-off') {
-  //     this.meetingHandler.toggleVideo();
-  //     $(this.video['_elementRef'].nativeElement).toggleClass('d-none');
-  //     $(this.videoSlash['_elementRef'].nativeElement).toggleClass('d-none');
-  //   }
-  // }
-
-  // addStreamToElement(stream) {
-  //   this.screenShareElement.nativeElement.srcObject = stream;
-  //   $(".screenshare-dialog .ui-dialog-titlebar-maximize").click();
-  // }
-
-  // showVideos() {
-  //   this.isShowVideos = !this.isShowVideos;
-  // }
+  approveUser(userUUID, type) {
+    this.common.approveRequestObs.next({ userUUID, status: type })
+  }
 }

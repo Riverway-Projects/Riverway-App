@@ -6,6 +6,8 @@ import { Observable, Subject } from 'rxjs';
 })
 export class CommonService {
   screenShareObs = new Subject();
+  requestListObs = new Subject();
+  approveRequestObs = new Subject();
 
   constructor() { }
 }
