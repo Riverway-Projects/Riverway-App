@@ -31,7 +31,7 @@
 
     <div class="participant-control-options">
         <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
-            {{participant.userName}}
+            <label>{{participant.userName}}</label>
             <i class="fa fa-circle" [ngClass]="{'online': participantFacade.connectionState }"></i>
             <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
         </span>
