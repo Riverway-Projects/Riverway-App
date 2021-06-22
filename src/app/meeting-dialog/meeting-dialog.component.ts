@@ -207,8 +207,10 @@ export class MeetingDialogComponent implements OnInit {
     // this.addVideoControls(participantFacade);
 
     let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
-    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to meeting=>"${this.meetingDetails.meetingName}" UI for user=>${this.appContext.currentUser.userName}`,
-      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to 
+    meeting=>"${this.meetingDetails.meetingName}" UI for user=>"${this.appContext.currentUser.userName}"`,
+      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser },
+      this.meetingDetails['meetingUUID']);
     // this.calculateConstraint();
 
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
@@ -301,7 +303,8 @@ export class MeetingDialogComponent implements OnInit {
     }, 1000);
 
     this.selfUserData = await this.meetingFacade.getSelfUser();
-    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`, { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
+      { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
     this.meetingFacade.requestQueueListListener().subscribe(data => {
       console.log("...........user ..", data)
@@ -670,7 +673,8 @@ export class MeetingDialogComponent implements OnInit {
         "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
-      this.logger.info("UI", `Updated desktopCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+      this.logger.info("UI", `Updated desktopCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
@@ -730,8 +734,10 @@ export class MeetingDialogComponent implements OnInit {
         this.updateParticipantCardUI();
       }
 
-      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
+      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
+        this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
     }
@@ -780,8 +786,10 @@ export class MeetingDialogComponent implements OnInit {
         "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
       };
 
-      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
+      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI with participants-count=>${participants.length} to 
+      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
+        this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
     }
@@ -1138,7 +1146,9 @@ export class MeetingDialogComponent implements OnInit {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingName = this.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\n
+      Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n
+      Join using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
