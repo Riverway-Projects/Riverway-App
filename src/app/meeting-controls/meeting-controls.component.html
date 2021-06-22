@@ -78,25 +78,25 @@
 <div class="control-panel row m-1" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="col-2 flex" style="min-width: 16%;">
     <i class="fa fa-microphone align" (click)="toggleAV('audio')">
-      <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
-      <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
+      <label [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</label>
+      <label [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</label>
       <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
     </i>
     <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" (click)="toggleMicMenu(true)" [matMenuTriggerFor]="micOptions"></i>
   </div>
 
   <div class="col-2 d-flex" style="justify-content: center;">
-    <i class="fa fa-user-plus grid" (click)="showInvite()"><span>Invite</span></i>
+    <i class="fa fa-user-plus grid" (click)="showInvite()"><label>Invite</label></i>
   </div>
   <div class="col-3 text-center grid" style="min-width: 22%;">
     <i class="fa fa-sign-out" [matMenuTriggerFor]="shareMenuOptions"></i>
-    <span class="screen-share-span">Share Screen</span>
+    <label class="screen-share-span">Share Screen</label>
   </div> 
 
-  <div class="col-2 flex" style="min-width: 18%;" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
+  <div class="col-2 flex" style="min-width: 21%;" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
     <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-      <span [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</span>
-      <span [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</span>
+      <label [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</label>
+      <label [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</label>
       <span class="slash-video" [ngClass]="{'d-none': currentUser.state.videoActive}">/</span>
     </i>
     <!-- <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i> -->
@@ -107,6 +107,6 @@
       *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">
       {{Object.keys(meetingFacade['meeting']['participants']).length}}
     </span>
-    <i class="fa fa-users grid"><span style="margin-top: 5px;">Participants</span></i>
+    <i class="fa fa-users grid"><label style="margin-top: 5px;">Participants</label></i>
   </div>
 </div>
