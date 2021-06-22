@@ -148,11 +148,11 @@ export class AppComponent implements OnInit {
 
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
-          this.logger.info("UI", `The network connection got back for user=>${this.appContext.currentUser.userName} who was in meeting=>${this.appContext['currentMeeting']['meetingName']}`,
+          this.logger.info("UI", `The network connection got back for user=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'`,
             { currentUser: this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'online' } },
             this.appContext['currentMeeting']['meetingUUID']);
         } else {
-          this.logger.info("UI", `The network connection got back for user=>${this.appContext.currentUser.userName}`,
+          this.logger.info("UI", `The network connection got back for user=>'${this.appContext.currentUser.userName}`,
             { currentUser: this.appContext.currentUser, eventData: { eventName: 'online' } });
         }
       }
@@ -164,11 +164,11 @@ export class AppComponent implements OnInit {
 
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
-          this.logger.info("UI", `The network connection has been lost for user=>${this.appContext.currentUser.userName} who was in meeting=>${this.appContext['currentMeeting']['meetingName']}`,
+          this.logger.info("UI", `The network connection has been lost for user=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'`,
             { currentUser: this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'offline' } },
             this.appContext['currentMeeting']['meetingUUID']);
         } else {
-          this.logger.info("UI", `The network connection has been lost for user=>${this.appContext.currentUser.userName}`,
+          this.logger.info("UI", `The network connection has been lost for user=>'${this.appContext.currentUser.userName}`,
             { currentUser: this.appContext.currentUser, eventData: { eventName: 'offline' } });
         }
       }
@@ -180,11 +180,11 @@ export class AppComponent implements OnInit {
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
           if (document.visibilityState === 'visible') {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched back this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' switched back this site who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched away from this site who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' switched away from this site who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'.`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } },
               this.appContext['currentMeeting']['meetingUUID']);
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
@@ -192,10 +192,10 @@ export class AppComponent implements OnInit {
         } else {
           // User not in meeting
           if (document.visibilityState === 'visible') {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched back this site.`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' switched back this site.`,
               { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } });
           } else {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} switched away from this site.`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' switched away from this site.`,
               { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'visibilitychange', eventState: document.visibilityState } });
             // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
           }
@@ -207,12 +207,12 @@ export class AppComponent implements OnInit {
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
           if ((event.metaKey && (event.key == 'r' || event.key == 'R')) || (event.ctrlKey && (event.key == 'r' || event.key == 'R'))) {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} who was in meeting=>${this.appContext['currentMeeting']['meetingName']} Reloaded the browser`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}' Reloaded the browser`,
               { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'keydown', eventDetails: event } });
           }
         } else {
           if ((event.metaKey && (event.key == 'r' || event.key == 'R')) || (event.ctrlKey && (event.key == 'r' || event.key == 'R'))) {
-            this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Reloaded the browser`,
+            this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Reloaded the browser`,
               { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'keydown', eventDetails: event } });
           }
         }
@@ -228,7 +228,7 @@ export class AppComponent implements OnInit {
             if (this.appContext.meetingDialogsArray[i].instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
               this.appContext['closedBrowserTabManualy'] = true;
 
-              this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+              this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'.`,
                 { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'beforeunload', eventState: '' } },
                 this.appContext['currentMeeting']['meetingUUID']);
 
@@ -240,7 +240,7 @@ export class AppComponent implements OnInit {
             if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
               this.appContext['closedBrowserTabManualy'] = true;
 
-              this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually who was in meeting=>${this.appContext['currentMeeting']['meetingName']}.`,
+              this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'.`,
                 { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'beforeunload', eventState: '' } },
                 this.appContext['currentMeeting']['meetingUUID']);
 
@@ -249,13 +249,13 @@ export class AppComponent implements OnInit {
           });*/
 
         } else {
-          this.logger.info("UI", `User=>${this.appContext.currentUser.userName} closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }
       }
     });
 
     window.addEventListener('unload', (event) => {
-      this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Unloaded the browser.`,
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Unloaded the browser.`,
         { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'unload', eventDetails: event } });
     })
 
