@@ -228,8 +228,8 @@
                     <div class="btn-group" dropdown dropup="true" [hidden]="!showUserlist">
                         <button id="button-custom-html" dropdownToggle type="button" style="border: 1.4px solid #ccc;"
                             class="btn dropdown-toggle text-capitalize" aria-controls="dropdown-custom-html"
-                            [ngClass]="{'d-flex align-items-center': isMobile }" #userRadioBtn>
-                            <span [ngClass]="{'userName': isMobile }"> {{ selectedChatUser }} </span>
+                            [ngClass]="{'d-flex align-items-center': isMobile || selectedChatUser.length > 17 }" #userRadioBtn>
+                            <span [ngClass]="{'userName': isMobile || selectedChatUser.length > 17 }"> {{ selectedChatUser }} </span>
                             <span class="caret"></span>
                         </button>
                         <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu"
