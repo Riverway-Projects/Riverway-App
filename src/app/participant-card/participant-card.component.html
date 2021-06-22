@@ -31,9 +31,12 @@
 
     <div class="participant-control-options">
         <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
-            <label>{{participant.userName}}</label>
-            <i class="fa fa-circle" [ngClass]="{'online': participantFacade.connectionState }"></i>
-            <span *ngIf="participant && participant['isHost'] == true">(Host)</span>
+            <label>
+                {{participant.userName}}
+                <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">(Host)</span>
+            </label>
+            <i class="fa fa-circle"
+                [ngClass]="{'online': participantFacade.connectionState || participantFacade.isSelf() }"></i>
         </span>
         <span class="video-cam" (click)="participantFacade.toggleAV('video');">
             <span class="video-slash"
