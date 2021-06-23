@@ -144,6 +144,15 @@ export class ChatComponent implements OnInit {
 
 
   toggleChatWindow() {
+    if (document.activeElement.tagName == "TEXTAREA") {
+      $(this.chatWindow.nativeElement).find('.chat-writing').blur();
+
+      setTimeout(() => {
+        this.meetingHandler.windowResize = "default";
+        this.meetingHandler.updateParticipantCardUI();
+      }, 1000)
+    }
+
     if (!this.showChatWindow) {
       this.loadChatHistory();
     }
@@ -738,7 +747,9 @@ export class ChatComponent implements OnInit {
 
         if (this.meetingUUID) {// || this.dialogHandler['eventUUID']
           let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-writing');
-          $(scrollSelector).focus();
+          if (window.innerWidth > 680) {
+            $(scrollSelector).focus();
+          }
         }
       }, 300)
 
