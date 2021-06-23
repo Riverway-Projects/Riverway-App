@@ -156,7 +156,7 @@ export class AppComponent implements OnInit {
           if (this.platform.ANDROID || this.platform.IOS) {
             // This changes is to set updating Grid UI in chrome on network back
             setTimeout(() => {
-              this.appContext.meetingDialogsArray[0].instance.meetingHandler.windowResize = "default";
+              this.appContext.meetingDialogsArray[0].instance.windowResize = "default";
               this.appContext.meetingDialogsArray[0].instance.updateParticipantCardUI();
             }, 6000)
           }
