@@ -1115,13 +1115,13 @@ button.custom-button-tiny {
 }
 
 @media screen and (max-width: 550px) {
-  p-dialog .p-dialog {
-    width: 370px;
-  }
+  // p-dialog .p-dialog {
+  //   width: 370px;
+  // }
 
-  body .p-dialog .p-dialog-content {
-    width: 100%;
-  }
+  // body .p-dialog .p-dialog-content {
+  //   width: 100%;
+  // }
 
   button.custom-button {
     font-size: 16px;
