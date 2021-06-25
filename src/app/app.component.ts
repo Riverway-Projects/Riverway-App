@@ -2,8 +2,9 @@ import { Component, Injector, OnInit, TemplateRef, ViewChild, ViewContainerRef }
 import { ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
 
 import { filter } from 'rxjs/operators';
+import { Platform } from '@angular/cdk/platform';
 
-import { Platform } from '@ionic/angular';
+// import { Platform } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
@@ -62,10 +63,10 @@ export class AppComponent implements OnInit {
   }
 
   initializeApp() {
-    this.platform.ready().then(() => {
-      this.statusBar.styleDefault();
-      this.splashScreen.hide();
-    });
+    // this.platform.ready().then(() => {
+    //   this.statusBar.styleDefault();
+    //   this.splashScreen.hide();
+    // });
   }
 
   ngOnInit() {
@@ -151,6 +152,14 @@ export class AppComponent implements OnInit {
           this.logger.info("UI", `The network connection got back for user=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'`,
             { currentUser: this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'online' } },
             this.appContext['currentMeeting']['meetingUUID']);
+
+          if (this.platform.ANDROID || this.platform.IOS) {
+            // This changes is to set updating Grid UI in chrome on network back
+            setTimeout(() => {
+              this.appContext.meetingDialogsArray[0].instance.windowResize = "default";
+              this.appContext.meetingDialogsArray[0].instance.updateParticipantCardUI();
+            }, 6000)
+          }
         } else {
           this.logger.info("UI", `The network connection got back for user=>'${this.appContext.currentUser.userName}`,
             { currentUser: this.appContext.currentUser, eventData: { eventName: 'online' } });
@@ -223,7 +232,7 @@ export class AppComponent implements OnInit {
     window.addEventListener('beforeunload', (event) => {
       if (this.appContext.currentUser) {
         if (this.appContext['currentMeeting']) {
-          
+
           for (let i = 0; i < this.appContext.meetingDialogsArray.length; i++) {
             if (this.appContext.meetingDialogsArray[i].instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
               this.appContext['closedBrowserTabManualy'] = true;

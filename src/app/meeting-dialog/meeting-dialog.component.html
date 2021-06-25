@@ -1,6 +1,6 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
-  [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd()" (onDragEnd)="onResizeEnd()"
-  (onMaximize)="onResizeEnd()">
+  [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
+  (onMaximize)="onResizeEnd('Maximized OR Minimized')" [breakpoints]="{'640px': '100vw'}">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">

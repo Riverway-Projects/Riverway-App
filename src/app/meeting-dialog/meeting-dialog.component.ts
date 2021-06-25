@@ -97,13 +97,13 @@ export class MeetingDialogComponent implements OnInit {
     translate: ""
   };
 
-  private videoCount: number = 9;
-  private videoAlignCount: number = 9;
-  private containerName: string = "";
-  private screenWidth: number = 0;
-  private screenHeight: number = 0;
-  private videoIndex: number = 0;
-  private container: any;
+  // private videoCount: number = 9;
+  // private videoAlignCount: number = 9;
+  // private containerName: string = "";
+  // private screenWidth: number = 0;
+  // private screenHeight: number = 0;
+  // private videoIndex: number = 0;
+  // private container: any;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -138,6 +138,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showconfirm = false;
     }
   }
+
 
   ngAfterViewInit() {
     try {
@@ -303,7 +304,7 @@ export class MeetingDialogComponent implements OnInit {
     }, 1000);
 
     this.selfUserData = await this.meetingFacade.getSelfUser();
-    this.logger.info("UI", `"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
+    this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
       { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
     this.meetingFacade.requestQueueListListener().subscribe(data => {
@@ -442,24 +443,20 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
-  onResizeEnd() {
+
+  onResizeEnd(type: string) {
     this.windowResize = "manual";
     setTimeout(() => {
-      // let calculatedHeight = $("#meeting-dialog .p-dialog-content").height() - $("#meeting-dialog .control-panel").height();
-      // $("#meeting-dialog .sharing-container").css({ "height": calculatedHeight, "width": $("#meeting-dialog .p-dialog-content").width() });
       this.updateParticipantCardUI();
     }, 100)
-
-    // $(".sharing-container").offsetHeight;
-    // let meetingWindowHeight = document.querySelectorAll(".sharing-container")[0].offsetHeight;
-    // this.chatComponentReference.nativeElement.style.transform = `translate(0px, ((${meetingWindowHeight} + 100)/2)px)`;
 
     // const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
     // debouncedRecalculateLayout();
 
-    this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" Resized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+    this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" ${type} the meeting-dialog => "${this.meetingDetails.meetingName}"`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
+
 
   testAddSelfCardUI() {
     let participantFacade = this['selfFacade'];
@@ -473,6 +470,7 @@ export class MeetingDialogComponent implements OnInit {
     this.updateParticipantCardUI();
   }
 
+
   chatIconRepositionToCenter() {
     setTimeout(() => {
       if (document.querySelectorAll('.sharing-container').length) {
@@ -483,6 +481,7 @@ export class MeetingDialogComponent implements OnInit {
       }
     }, 0);
   }
+
 
   updateParticipantCardUI() {
     try {
@@ -986,7 +985,8 @@ export class MeetingDialogComponent implements OnInit {
         }
         // document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "block");
         document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "flex");
-        document.getElementById("temp").innerHTML = "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
+        document.getElementById("temp").innerHTML = 
+        "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
         this.calculateConstraint();
       } catch (error) {
         this.logger.error("UI", "Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
