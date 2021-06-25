@@ -280,7 +280,7 @@
                 [outsideClick]="true" #emojiPopover="bs-popover"></span>
 
             <textarea [(ngModel)]="chatMessage" class="form-control chat-writing" placeholder="Type a message here"
-                (keydown.enter)="sendChat($event, this.chatMessage, false)" cols="1" rows="1"></textarea>
+                (keydown.enter)="sendChat($event, this.chatMessage, false)" (blur)="UpdateLandscapeGridUI()" cols="1" rows="1"></textarea>
             <span class="input-group-append" (click)="sendChat($event, this.chatMessage, false)"><i
                     class="fa fa-paper-plane-o"></i></span>
         </div>
