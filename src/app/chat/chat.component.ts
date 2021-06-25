@@ -143,15 +143,27 @@ export class ChatComponent implements OnInit {
   }
 
 
-  toggleChatWindow() {
-    if (document.activeElement.tagName == "TEXTAREA") {
-      $(this.chatWindow.nativeElement).find('.chat-writing').blur();
-
-      setTimeout(() => {
-        this.meetingHandler.windowResize = "default";
-        this.meetingHandler.updateParticipantCardUI();
-      }, 1000)
+  UpdateLandscapeGridUI() {
+    if (this.meetingHandler.platform.ANDROID || this.meetingHandler.platform.IOS) {
+      this.meetingHandler.deviceLaout.observe([
+        this.meetingHandler.Breakpoints.Web,
+        this.meetingHandler.Breakpoints.Tablet,
+        this.meetingHandler.Breakpoints.Handset,
+      ]).subscribe(result => {
+        if (result.matches) {
+          if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
+            setTimeout(() => {
+              this.meetingHandler.windowResize = "default";
+              this.meetingHandler.updateParticipantCardUI();
+            }, 1000)
+          }
+        }
+      });
     }
+  }
+
+
+  toggleChatWindow() {
 
     if (!this.showChatWindow) {
       this.loadChatHistory();
