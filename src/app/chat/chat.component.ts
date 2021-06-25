@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { Platform } from '@angular/cdk/platform';
 
 import * as moment from 'moment';
 import * as _ from "lodash";
@@ -23,7 +25,7 @@ export class ChatComponent implements OnInit {
   @ViewChild('userRadioBtn') userRadioBtn: ElementRef;
 
   constructor(private http: HttpClient, private api: ApiService, public appContext: ContextService,
-    private logger: LoggerService, private rtc: RtcService) { }
+    private logger: LoggerService, private rtc: RtcService, public platform: Platform, private breakpointObserver: BreakpointObserver,) { }
 
   meetingHandler: any;
   meetingUUID: string;
@@ -143,15 +145,27 @@ export class ChatComponent implements OnInit {
   }
 
 
-  toggleChatWindow() {
-    if (document.activeElement.tagName == "TEXTAREA") {
-      $(this.chatWindow.nativeElement).find('.chat-writing').blur();
-
-      setTimeout(() => {
-        this.meetingHandler.windowResize = "default";
-        this.meetingHandler.updateParticipantCardUI();
-      }, 1000)
+  UpdateLandscapeGridUI() {
+    if (this.platform.ANDROID || this.platform.IOS) {
+      this.breakpointObserver.observe([
+        Breakpoints.Web,
+        Breakpoints.Tablet,
+        Breakpoints.Handset,
+      ]).subscribe(result => {
+        if (result.matches) {
+          if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
+            setTimeout(() => {
+              this.meetingHandler.windowResize = "default";
+              this.meetingHandler.updateParticipantCardUI();
+            }, 100)
+          }
+        }
+      });
     }
+  }
+
+
+  toggleChatWindow() {
 
     if (!this.showChatWindow) {
       this.loadChatHistory();

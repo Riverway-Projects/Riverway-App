@@ -31,13 +31,10 @@ export class ParticipantsListComponent implements OnInit {
   ngAfterViewInit() {
    let data = this.meetingFacade.getJSON();
    this.meetingObj = data.meeting;
-  //  this.participantObjs = data.participants;
-  //  console.log("received data ..",data,this.participantObjs);
 
     this.meetingFacade.stateChange.subscribe((data) => {
       console.log("Stage Change Triggered ..", data);
       this.meetingObj = data.meeting;
-      // this.participantObjs = data.participants;
     })
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {

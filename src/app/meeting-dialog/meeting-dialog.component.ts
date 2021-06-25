@@ -82,7 +82,6 @@ export class MeetingDialogComponent implements OnInit {
   windowResize: string;
 
   hostFacade: any;
-  deviceLaout: any;
   approvalTimeout: any;
 
   notStarted: Boolean;
@@ -119,7 +118,6 @@ export class MeetingDialogComponent implements OnInit {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
     // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
-    this.deviceLaout = breakpointObserver;
   }
 
   ngOnInit() {
@@ -197,47 +195,51 @@ export class MeetingDialogComponent implements OnInit {
 
 
   addParticipant(participantFacade: any) {
-    if (this.participantCards[participantFacade.getUUID()]) {
-      this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
+    try {
+      if (this.participantCards[participantFacade.getUUID()]) {
+        this.participantCards[participantFacade.getUUID()].participantFacade = participantFacade;
+
+        if (!participantFacade.isSelf())
+          this.participantCards[participantFacade.getUUID()].createObservers(this.meetingFacade)
+        return;
+      }
+
+      // this.addVideoControls(participantFacade);
+
+      let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
+      this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to 
+    meeting=>"${this.meetingDetails.meetingName}" UI for user=>"${this.appContext.currentUser.userName}"`,
+        { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser },
+        this.meetingDetails['meetingUUID']);
+      // this.calculateConstraint();
+
+      let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+      participantRef.participantFacade = participantFacade;
+      this.participantCards[participantFacade.getUUID()] = participantRef;
+
+      if (participantFacade.participant.userUUID == this.appContext.currentUser.userUUID) {
+        // this.setChatDefaults(participantFacade, participantRef);
+        participantRef.participant = this.currentUser;
+      } else {
+        this.chatMembers.push(participantFacade);
+      }
+      participantRef.initMeetingDialogHandler(this);
 
       if (!participantFacade.isSelf())
-        this.participantCards[participantFacade.getUUID()].createObservers(this.meetingFacade)
-      return;
+        participantRef.createObservers(this.meetingFacade);
+      this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
+
+      this.windowResize = "default";
+      this.updateParticipantCardUI();
+
+      if (participantFacade.isSelf()) {
+        this['selfFacade'] = participantFacade
+      }
+
+      this.keyBoardShortcuts();
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside addParticipant() in meeting-dialog.component", { error: error, participant: participantFacade });
     }
-
-    // this.addVideoControls(participantFacade);
-
-    let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
-    this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to 
-    meeting=>"${this.meetingDetails.meetingName}" UI for user=>"${this.appContext.currentUser.userName}"`,
-      { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser },
-      this.meetingDetails['meetingUUID']);
-    // this.calculateConstraint();
-
-    let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
-    participantRef.participantFacade = participantFacade;
-    this.participantCards[participantFacade.getUUID()] = participantRef;
-
-    if (participantFacade.participant.userUUID == this.appContext.currentUser.userUUID) {
-      // this.setChatDefaults(participantFacade, participantRef);
-      participantRef.participant = this.currentUser;
-    } else {
-      this.chatMembers.push(participantFacade);
-    }
-    participantRef.initMeetingDialogHandler(this);
-
-    if (!participantFacade.isSelf())
-      participantRef.createObservers(this.meetingFacade);
-    this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
-
-    this.windowResize = "default";
-    this.updateParticipantCardUI();
-
-    if (participantFacade.isSelf()) {
-      this['selfFacade'] = participantFacade
-    }
-
-    this.keyBoardShortcuts();
   }
 
 
@@ -489,7 +491,7 @@ export class MeetingDialogComponent implements OnInit {
 
       if (participants) {
         if (this.platform.ANDROID || this.platform.IOS) {
-          this.deviceLaout.observe([
+          this.breakpointObserver.observe([
             Breakpoints.Web,
             Breakpoints.Tablet,
             Breakpoints.Handset,

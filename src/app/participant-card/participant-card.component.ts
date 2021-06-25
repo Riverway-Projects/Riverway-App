@@ -43,52 +43,56 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   createObservers(meetingFacade) {
-    this.participantFacade.onTrack().subscribe((remoteStream) => {
-      if (remoteStream) {
-        console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
-        if (this.participantFacade.isSelf() == true) {
-          console.log("self user .. setting muted true");
-          this.localStream = remoteStream;
+    try {
+      this.participantFacade.onTrack().subscribe((remoteStream) => {
+        if (remoteStream) {
+          console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
+          if (this.participantFacade.isSelf() == true) {
+            console.log("self user .. setting muted true");
+            this.localStream = remoteStream;
+          }
+          if (this.participantVideo)
+            this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+          console.log(" video set in view...", this.participantVideo, this.participantFacade);
+
+          if (remoteStream.streams) {
+            const soundMeter = new SoundMeter(new AudioContext());
+            soundMeter.connectToSource(remoteStream.streams[0], (e) => {
+              if (e) {
+                alert(e);
+                return;
+              }
+              this.participantFacade.soundMeter = soundMeter
+            });
+          }
         }
-        if (this.participantVideo)
-          this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-        console.log(" video set in view...", this.participantVideo, this.participantFacade);
+      });
 
-        if (remoteStream.streams) {
-          const soundMeter = new SoundMeter(new AudioContext());
-          soundMeter.connectToSource(remoteStream.streams[0], (e) => {
-            if (e) {
-              alert(e);
-              return;
-            }
-            this.participantFacade.soundMeter = soundMeter
-          });
+      this.participantFacade.userStateChangeObsListener().subscribe((data) => {
+        console.log("received data in participant card ..", data, this.participantFacade);
+      });
+
+      this.participantFacade.onScreenShare().subscribe((stream: any) => {
+        if (stream) {
+          this.appContext.screenshareStream = {
+            stream: stream[0],
+            user: this.participant
+          };
+          console.log("+++ GOT SCREEN SHARE in peer card");
+        } else {
+          // this.screenEl.nativeElement.srcObject = null;
+          // this.isDisableScreenShare = false;
+          this.appContext.screenshareStream = null;
+
         }
-      }
-    });
+      })
 
-    this.participantFacade.userStateChangeObsListener().subscribe((data) => {
-      console.log("received data in participant card ..", data, this.participantFacade);
-    });
-
-    this.participantFacade.onScreenShare().subscribe((stream: any) => {
-      if (stream) {
-        this.appContext.screenshareStream = {
-          stream: stream[0],
-          user: this.participant
-        };
-        console.log("+++ GOT SCREEN SHARE in peer card");
-      } else {
-        // this.screenEl.nativeElement.srcObject = null;
-        // this.isDisableScreenShare = false;
-        this.appContext.screenshareStream = null;
-
-      }
-    })
-
-    this.participantFacade.onConnect().subscribe((data: any) => {
-      meetingFacade.attachScreen(this.participant);
-    })
+      this.participantFacade.onConnect().subscribe((data: any) => {
+        meetingFacade.attachScreen(this.participant);
+      })
+    } catch (error) {
+      this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component", { error: error, participant: this.participantFacade });
+    }
   }
 
   retryJoining() {

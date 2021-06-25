@@ -1,17 +1,13 @@
 import { Component, Injector, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Event, Router, RoutesRecognized } from '@angular/router';
+import { ActivatedRoute, Event, Router, RoutesRecognized } from '@angular/router';
 
-import { filter } from 'rxjs/operators';
 import { Platform } from '@angular/cdk/platform';
 
 // import { Platform } from '@ionic/angular';
-import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
+// import { SplashScreen } from '@ionic-native/splash-screen/ngx';
+// import { StatusBar } from '@ionic-native/status-bar/ngx';
 
-import { Meeting } from './controller/meeting';
-// import { ShowongoingDialogComponent } from './showongoing-dialog/showongoing-dialog.component';
-
-import * as moment from 'moment';
+// import * as moment from 'moment';
 // import * as DetectWebRTC from 'detectrtc';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
@@ -40,8 +36,8 @@ export class AppComponent implements OnInit {
 
   constructor(
     private platform: Platform,
-    private splashScreen: SplashScreen,
-    private statusBar: StatusBar,
+    // private splashScreen: SplashScreen,
+    // private statusBar: StatusBar,
     public appContext: ContextService,
 
     private api: ApiService,
@@ -49,9 +45,7 @@ export class AppComponent implements OnInit {
     private logger: LoggerService,
     private rtc: RtcService,
 
-    // private dialog: MatDialog,
     private notification: NzNotificationService,
-    // private showOnGoingDialogRef?: MatDialogRef<ShowongoingDialogComponent>,
 
     private injector: Injector,
     private router: Router,
