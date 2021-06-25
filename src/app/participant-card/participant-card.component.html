@@ -35,7 +35,7 @@
                 {{participant.userName}}
             </label>
             <i class="fa fa-circle"
-                [ngClass]="{'online': participantFacade.connectionState || participantFacade.isSelf() }"></i>
+                [ngClass]="{'online': participantFacade.connectionState == 'connected' || participantFacade.isSelf() }"></i>
             <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">(Host)</span>
         </span>
         <span class="video-cam" (click)="participantFacade.toggleAV('video');">
