@@ -1,9 +1,8 @@
-<div class="participant-card" *ngIf="participant" [id]="participantFacade.userUUID"
-    [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
-    <!-- [id]="participant.ID" [class.speaking]="participant.speaking && participant.micActive" -->
+<div class="participant-card" [id]="participantFacade.userUUID" *ngIf="participant"
+[ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
 
     <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
-        *ngIf="participantFacade && !participantFacade['isSelf'] && participantFacade.retryInitiated"
+        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()"
         (click)="retryJoining()"></i>
 
     <div class="connection-lost"
