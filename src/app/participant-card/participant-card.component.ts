@@ -53,9 +53,9 @@ export class ParticipantCardComponent implements AfterViewInit {
             if (this.participantVideo) {
               this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
 
-              this.meetingHandler.logger.info("UI", `Received stream inside onTrack() & attached to video element in participant-card 
-              UI for User=>'${this.participantFacade.participant.userName}' for meeting=>'${this.meetingHandler.meetingDetails.meetingName}'`,
-                { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
+              // this.meetingHandler.logger.info("UI", `Received stream inside onTrack() & attached to video element in participant-card 
+              // UI for User=>'${this.participantFacade.participant.userName}' for meeting=>'${this.meetingHandler.meetingDetails.meetingName}'`,
+              //   { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
             }
           }, 500)
 
