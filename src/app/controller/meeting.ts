@@ -747,6 +747,8 @@ export class Meeting {
         }
       }
     }
+
+    await this.media.getStreamByID(this.appContext.currentSelectedDevice.mic.deviceId, null) // for mobile.
   }
 
   async startScreenshare() {
