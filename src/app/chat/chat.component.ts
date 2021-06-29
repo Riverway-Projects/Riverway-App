@@ -396,41 +396,46 @@ export class ChatComponent implements OnInit {
 
 
   deleteMeetingMessage(messageData: any) {
-    this.chatMessages = _.filter(this.chatMessages, (chat: any) => {
-      return chat.messageID != messageData.messageID;
-    });
-
-    if (messageData['everyone']) {
-      this.chatCache.set("everyoneChatCache", _.filter(this.chatCache.get("everyoneChatCache"), (chat: any) => {
+    try {
+      this.chatMessages = _.filter(this.chatMessages, (chat: any) => {
         return chat.messageID != messageData.messageID;
-      }))
-    } else if (!messageData['everyone'] && this.chatCache.get(messageData.from)) {
-      this.chatCache.set(messageData.from, _.filter(this.chatCache.get(messageData.from), (chat: any) => {
-        return chat.messageID != messageData.messageID;
-      }))
-    }
+      });
 
-    let chatMsgTobeDeleteExistsInLocal = _.some(this.chatMessages, (chat: any) => {
-      return chat.messageID != messageData.messageID;
-    });
-
-    this.logger.info("UI", `Chat message is deleted from UI for user=>${this.appContext.currentUser.userName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: messageData, chatMsgTobeDeleteExistsInLocal: chatMsgTobeDeleteExistsInLocal },
-      this.meetingUUID);
-
-    if (!chatMsgTobeDeleteExistsInLocal) {
-      if (this.meetingHandler.totalChatCount && messageData['everyone'] && !this.chatCache.get("everyoneChatCache").length) {
-        this.meetingHandler.totalChatCount--;
+      if (messageData['everyone']) {
+        this.chatCache.set("everyoneChatCache", _.filter(this.chatCache.get("everyoneChatCache"), (chat: any) => {
+          return chat.messageID != messageData.messageID;
+        }))
+      } else if (!messageData['everyone'] && this.chatCache.get(messageData.from)) {
+        this.chatCache.set(messageData.from, _.filter(this.chatCache.get(messageData.from), (chat: any) => {
+          return chat.messageID != messageData.messageID;
+        }))
       }
 
-      if (this.meetingHandler.totalChatCount && !messageData['everyone'] && !this.chatCache.get(messageData.from)) {
-        this.meetingHandler.totalChatCount--;
-        setTimeout(() => {
-          if (this.meetingHandler.participantCards[messageData.from].chatCount) {
-            this.meetingHandler.participantCards[messageData.from].chatCount--;
-          }
-        }, 2000)
+      let chatMsgTobeDeleteExistsInLocal = _.some(this.chatMessages, (chat: any) => {
+        return chat.messageID != messageData.messageID;
+      });
+
+      this.logger.info("UI", `Chat message is deleted from UI for user=>${this.appContext.currentUser.userName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+        { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, deletedChat: messageData, chatMsgTobeDeleteExistsInLocal: chatMsgTobeDeleteExistsInLocal },
+        this.meetingUUID);
+
+      if (!chatMsgTobeDeleteExistsInLocal) {
+        if (this.meetingHandler.totalChatCount && messageData['everyone'] && !this.chatCache.get("everyoneChatCache").length) {
+          this.meetingHandler.totalChatCount--;
+        }
+
+        if (this.meetingHandler.totalChatCount && !messageData['everyone'] && !this.chatCache.get(messageData.from)) {
+          this.meetingHandler.totalChatCount--;
+          setTimeout(() => {
+            if (this.meetingHandler.participantCards[messageData.from].chatCount) {
+              this.meetingHandler.participantCards[messageData.from].chatCount--;
+            }
+          }, 2000)
+        }
       }
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside deleteMeetingMessage( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
     }
   }
 
@@ -552,72 +557,84 @@ export class ChatComponent implements OnInit {
   */
 
   newMeetingMessage(messageData: any) {
-    if ((messageData.everyone || messageData.to == this.appContext.currentUser.userUUID) && (messageData.hasOwnProperty('meetingUUID') ? messageData.meetingUUID == this.meetingUUID : true)) {
+    try {
+      if ((messageData.everyone || messageData.to == this.appContext.currentUser.userUUID) && (messageData.hasOwnProperty('meetingUUID') ? messageData.meetingUUID == this.meetingUUID : true)) {
 
-      this.handleChatCount(messageData);
+        this.handleChatCount(messageData);
 
-      if ((this.chatUser == "everyone" ? true : false) == messageData.everyone) {
-        messageData['isMyMsg'] = false;
-        // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
+        if ((this.chatUser == "everyone" ? true : false) == messageData.everyone) {
+          messageData['isMyMsg'] = false;
+          // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
+        }
+
+        if (this.appContext.currentUser.translate && this.appContext.currentUser.translateLanguage != "en" &&
+          !Number.isInteger(parseInt(messageData.message)) && messageData.message.length > 1 && messageData.message.length <= 100 &&
+          (this.translationCharCount + messageData.message.length) < this.environment.translatorCharLimit) {
+          //  || (messageData.message.charCodeAt(0) < 250 && messageData.message.length == 2)   (condition is to check is it an emoji)
+
+          this.translateMsg(messageData);
+        } else {
+          this.DontTranslateMsg(messageData);
+        }
+
+        // if (notificationAlert == true)
+        // new Audio('assets/audio/filling-your-inbox.ogg').play();
+
+        this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from sender=>${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
+          { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
+          this.meetingHandler.meetingDetails.meetingUUID);
+
+        setTimeout(() => {
+          $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
+        }, 0)
       }
-
-      if (this.appContext.currentUser.translate && this.appContext.currentUser.translateLanguage != "en" &&
-        !Number.isInteger(parseInt(messageData.message)) && messageData.message.length > 1 && messageData.message.length <= 100 &&
-        (this.translationCharCount + messageData.message.length) < this.environment.translatorCharLimit) {
-        //  || (messageData.message.charCodeAt(0) < 250 && messageData.message.length == 2)   (condition is to check is it an emoji)
-
-        this.translateMsg(messageData);
-      } else {
-        this.DontTranslateMsg(messageData);
-      }
-
-      // if (notificationAlert == true)
-      // new Audio('assets/audio/filling-your-inbox.ogg').play();
-
-      this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from sender=>${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside newMeetingMessage( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
         this.meetingHandler.meetingDetails.meetingUUID);
-
-      setTimeout(() => {
-        $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
-      }, 0)
     }
   }
 
 
   handleChatCount(messageData: any) {
-    // if (!this.appContext.currentUser.autoPopup) { // Increament chat-counts only if auto-popup chat is off
+    try {
+      // if (!this.appContext.currentUser.autoPopup) { // Increament chat-counts only if auto-popup chat is off
 
-    if ((!this.showChatWindow && messageData.everyone)// everyone == true
-      || (this.chatUser != "everyone" && this.showChatWindow && messageData.everyone)) {
+      if ((!this.showChatWindow && messageData.everyone)// everyone == true
+        || (this.chatUser != "everyone" && this.showChatWindow && messageData.everyone)) {
 
-      // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
-      //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
+        // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
+        //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
-      this.everyoneChatCount++;
-      this.meetingHandler.totalChatCount++;
-      // }
-    }
-    else if (// everyone == false
-      (!messageData.everyone && !this.showChatWindow) ||
-      ((this.chatUser == "everyone" && this.showChatWindow && !messageData.everyone) ||
-        (this.chatUser != messageData.from && this.showChatWindow && !messageData.everyone))) {
+        this.everyoneChatCount++;
+        this.meetingHandler.totalChatCount++;
+        // }
+      }
+      else if (// everyone == false
+        (!messageData.everyone && !this.showChatWindow) ||
+        ((this.chatUser == "everyone" && this.showChatWindow && !messageData.everyone) ||
+          (this.chatUser != messageData.from && this.showChatWindow && !messageData.everyone))) {
 
-      // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
-      //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
+        // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
+        //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
 
-      this.meetingHandler.totalChatCount++;
-      this.totalPrivateChatCount++;
-      if (!this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].hasOwnProperty('chatCount')) {
-        this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount = 1;
-        this.meetingHandler.participantCards[messageData.from].chatCount = 1;
-      } else {
-        this.meetingHandler.participantCards[messageData.from].chatCount++;
-        this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount++;
+        this.meetingHandler.totalChatCount++;
+        this.totalPrivateChatCount++;
+        if (!this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].hasOwnProperty('chatCount')) {
+          this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount = 1;
+          this.meetingHandler.participantCards[messageData.from].chatCount = 1;
+        } else {
+          this.meetingHandler.participantCards[messageData.from].chatCount++;
+          this.meetingHandler.meetingFacade['meeting'].participants[messageData.from].chatCount++;
+        }
+        // }
       }
       // }
+    } catch (error) {
+      this.logger.info("UI", "Angular unhandled exception inside handleChatCount( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
+        this.meetingHandler.meetingDetails.meetingUUID);
     }
-    // }
   }
 
 
