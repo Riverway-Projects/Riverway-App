@@ -96,7 +96,7 @@ export class ParticipantCardComponent implements AfterViewInit {
       })
     } catch (error) {
       this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component",
-        { error: error, participant: this.participantFacade }, this.meetingHandler.meetingDetails.meetingUUID);
+        { error: error, participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
     }
   }
 
