@@ -576,6 +576,12 @@ export class MeetingDialogComponent implements OnInit {
             'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
           });
       } else if (participants.length == 3 || participants.length == 4) {
+        if (this.windowResize == "default") {
+          $("#meeting-dialog .p-dialog").css({ 'width': '430px' });
+        }
+
+        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
+
         $("#meeting-dialog app-participant-card")
           .css({
             'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
