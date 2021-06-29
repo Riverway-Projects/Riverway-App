@@ -24,6 +24,16 @@ export class ApiService {
       {
         withCredentials: true
       }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
     );
   }
 
@@ -32,11 +42,31 @@ export class ApiService {
       return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, { otum: otum }, {
         withCredentials: true
       }
+      ).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.appContext.showSnackBar("error", "meetingCheck 1 error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
       );
     } else {
       return this._http.post(`${this.util.getMeetingUrl('meetingcheck')}`, { "Dummy_key": "This is added as payload for POST is mandatory." }, {
         withCredentials: true
       }
+      ).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.appContext.showSnackBar("error", "meetingCheck 2 error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
       );
     }
   }
@@ -45,6 +75,16 @@ export class ApiService {
     return this._http.post(`${this.util.getMeetingUrl('approvalRequest')}`, { meetingUUID: meetingUUID }, {
       withCredentials: true
     }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "approvalRequest error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
     );
   }
 
@@ -52,6 +92,16 @@ export class ApiService {
     return this._http.post(`${this.util.getMeetingUrl('approveRequest')}`, { meetingUUID: meetingUUID, userUUID: userUUID }, {
       withCredentials: true
     }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "approveRequest error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
     );
   }
 
@@ -61,6 +111,16 @@ export class ApiService {
     return this._http.post(`${this.util.getMeetingUrl('checkIfApproved')}`, { meetingUUID: meetingUUID }, {
       withCredentials: true
     }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "checkIfApproved error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
     );
   }
 
@@ -78,6 +138,16 @@ export class ApiService {
       {
         withCredentials: true
       }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "authenticate error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
     );
   }
   getMeetingToken(meetingUUID) {
@@ -90,7 +160,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "Getmeetingtoken error: " + error.message, 2000);
+          this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 2000);
           console.error(error)
         }
       )
@@ -136,43 +206,113 @@ export class ApiService {
   createUser(userName) {
     return this._http.post(`${this.util.getApiUrl('createUser')}`, { userName }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getUser(userUUID) {
     return this._http.post(`${this.util.getIotUrl('getuserdetails')}`, { userUUID }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getUser error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getUserDetails() {
     return this._http.post(`${this.util.getMeetingUrl('getuserdetails')}`, { "Dummy_key": "This is added, as payload for POST is mandatory." }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getUserMeetingState(userUUID, meetingUUID) {
     return this._http.post(`${this.util.getMeetingUrl('getUserMeetingState')}`, { userUUID, meetingUUID }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getUserMeetingState error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   updateUserMeetingState(meetingUUID, userData) { // self user update for meeting state
     return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, { meetingUUID, userData }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   updateUserMeetingStateByOther(meetingUUID, userUUID, userData) {  // used for host updating others state.
     return this._http.post(`${this.util.getMeetingUrl('updateUserMeetingState')}`, { meetingUUID, userUUID, userData }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "updateUserMeetingStateByOther error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   generateOneTimeURL() {
     return this._http.get(`${this.util.getApiUrl('generateotu')}`, {
       withCredentials: true
-    });
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "generateOneTimeURL error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   joinNewUserByLink(username) {
@@ -202,7 +342,17 @@ export class ApiService {
         {
           withCredentials: true
         }
-      )
+      ).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
+      );
   }
 
   updateTranslatedMsg(messageData) {
@@ -212,43 +362,113 @@ export class ApiService {
     },
       {
         withCredentials: true
-      });
+      }).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.appContext.showSnackBar("error", "updateTranslatedMsg error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
+      );
   }
 
   getTranslatedMsg(meetingUUID) {
     return this._http.post(this.util.getMeetingUrl('gettransmsg '), { "meetingUUID": meetingUUID }, {
       withCredentials: true
-    });
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getTranslatedMsg error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   updateUserDetails(userData) {
     return this._http.post(`${this.util.getApiUrl('updateUserDetails')}`, { userData }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "updateUserDetails error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getMultiGroupMessageHistory(multiGroupChatHistoryReqList: string[]) {
     return this._http.post(`${this.util.getApiUrl('getMultiGroupChat')}`, { multiGroupChatHistoryReqList: multiGroupChatHistoryReqList }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getMultiGroupMessageHistory error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getGroupChatHistory(eventUUID) {
     return this._http.post(`${this.util.getApiUrl('getgroupchat')}`, { eventUUID: eventUUID }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getGroupChatHistory error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getChatHistory(userID) {
     return this._http.post(`${this.util.getApiUrl('getuserchat')}`, { peerUser: userID }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getChatHistory error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   deleteChatMessage(data) {
     return this._http.post(`${this.util.getApiUrl('deletechat')}`, { data: data }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "deleteChatMessage error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   leaveEvent() {
@@ -307,7 +527,17 @@ export class ApiService {
   createMeeting(meetingTopic) {
     return this._http.post(
       `${this.util.getMeetingUrl('createMeeting')}`, { meetingName: meetingTopic }, { withCredentials: true }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "createMeeting error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getAllMeetings() {
@@ -315,7 +545,17 @@ export class ApiService {
       `${this.util.getMeetingUrl('getAllMeetings')}`, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getAllMeetings error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getUtcTime() {
@@ -327,7 +567,17 @@ export class ApiService {
       `${this.util.getMeetingUrl('getMyMeetings')}`, {}, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getMyMeetings error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getAllUsersForMeeting(meetingUUID) {
@@ -335,7 +585,17 @@ export class ApiService {
       `${this.util.getMeetingUrl('getAllUsersForMeeting')}`, { meetingUUID }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getAllUsersForMeeting error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getMeetingDetails(meetingUUID) {
@@ -343,16 +603,35 @@ export class ApiService {
       `${this.util.getMeetingUrl('getMeetingDetails')}`, { meetingUUID }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   updateMeetingDetails(data) {
-    console.log("++++ ada", data)
     return this._http.post(
       `${this.util.getMeetingUrl('updateMeetingDetails')}`, { meetingUUID: data.meetingUUID, meetingData: { ...data, timestamp: Date.now() } }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "updateMeetingDetails error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getMeetingOTMU(data) {
@@ -362,7 +641,17 @@ export class ApiService {
     }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getMeetingOTMU error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   joinMeeting(meetingUUID) {
@@ -370,7 +659,17 @@ export class ApiService {
       `${this.util.getMeetingUrl('joinMeeting')}`, { meetingUUID }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "joinMeeting error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   getMeetingUUIDByOTMU(otum) {
@@ -378,7 +677,17 @@ export class ApiService {
       `${this.util.getMeetingUrl('getMeetingIDOTU')}`, { otum }, {
       withCredentials: true
     }
-    )
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "getMeetingUUIDByOTMU error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 
   sendMail(email) {
@@ -408,6 +717,16 @@ export class ApiService {
   leaveMeeting(meetingUUID) {
     return this._http.post(`${this.util.getMeetingUrl('leaveMeeting')}`, { meetingUUID }, {
       withCredentials: true
-    })
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "leaveMeeting error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
   }
 }
