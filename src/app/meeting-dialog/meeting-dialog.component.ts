@@ -323,7 +323,7 @@ export class MeetingDialogComponent implements OnInit {
     if (window.innerWidth < 800) {
       setTimeout(() => {
         $("#meeting-dialog .p-dialog-header-maximize-icon").click();
-        if (window.navigator['userAgentData']['mobile']) {
+        if (this.platform.ANDROID || this.platform.IOS) {
           this.appContext.isMobile = true;
         }
       }, 0);
