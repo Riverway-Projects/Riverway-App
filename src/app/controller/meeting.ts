@@ -388,6 +388,15 @@ export class Meeting {
     }
   }
 
+  getCurrentLocalDeviceId(){
+    if (this.appContext.localStream) {
+      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
+      return audioTrack.getCapabilities().deviceId
+    }
+
+    return 'default'
+  }
+
   approveRequest(userUUID, status) {
     let confirm = {
       userUUID: userUUID,
@@ -683,7 +692,7 @@ export class Meeting {
 
   getEnumeratedDevices(isNeedChange = false) {
     var communicationDevice = null;
-    navigator.mediaDevices.enumerateDevices().then((devices) => {
+    navigator.mediaDevices.enumerateDevices().then(async (devices) => {
       this.appContext.enumeratedDevices = {}
 
       for (let i = 0; i < devices.length; i++) {
@@ -709,10 +718,21 @@ export class Meeting {
         }
       }
 
-      if (communicationDevice) {
-        this.handleIO('audioinput', communicationDevice.deviceId);
+      if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+        for (let item of this.appContext.enumeratedDevices['audioinput']) {
+          if (item.deviceId) {
+            this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+          }
+        }
       }
 
+      if (communicationDevice) {
+        this.handleIO('audioinput', communicationDevice.deviceId);
+        await this.media.getStreamByID(communicationDevice.deviceId)
+      } else {
+        await this.media.getStreamByID(this.getCurrentLocalDeviceId())
+      }
+      
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
@@ -731,14 +751,13 @@ export class Meeting {
       return;
     }
 
-    let streams = {};
     if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {
         if (item.deviceId) {
-          streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+          var stream = this.appContext.allDeviceStreams[item.deviceId]
           var soundMeter = new SoundMeter(new AudioContext());
           this.appContext.soundMeterObjs[item.deviceId] = soundMeter
-          soundMeter.connectToSource(streams[item.deviceId], (e) => {
+          soundMeter.connectToSource(stream, (e) => {
             if (e) {
               alert(e);
               return;
@@ -747,8 +766,6 @@ export class Meeting {
         }
       }
     }
-
-    await this.media.getStreamByID(this.appContext.currentSelectedDevice.mic.deviceId, null) // for mobile.
   }
 
   async startScreenshare() {

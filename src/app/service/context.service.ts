@@ -205,6 +205,7 @@ export class ContextService {
       label: ''
     }
   }
+  allDeviceStreams: any = {}
   soundMeterObjs: any = {}
 
   selfUserRef: any = {};
