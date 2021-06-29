@@ -84,6 +84,16 @@ export class ApiService {
     return this._http.post(`${this.util.getMeetingUrl('getMeetingToken')}`, { meetingUUID: meetingUUID }, {
       withCredentials: true
     }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.appContext.showSnackBar("error", "Getmeetingtoken error: " + error.message, 2000);
+          console.error(error)
+        }
+      )
     );
   }
 
