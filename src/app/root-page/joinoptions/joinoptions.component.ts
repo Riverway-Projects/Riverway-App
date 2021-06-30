@@ -49,7 +49,7 @@ export class JoinoptionsComponent implements OnInit {
   joinMeeting(kind) {
     this.userInput.next({ audioKind: !this.muteAudio, videoKind: kind });
 
-    this.logger.info("UI", `User=>${this.appContext.currentUser.userName} is Joining the meeting=>${this.meetingDetails.meetingName} with audio=>${!this.muteAudio} & video=>${kind}.`,
+    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' is Joining the meeting=>'${this.meetingDetails.meetingName}' with audio=>'${!this.muteAudio}' & video=>'${kind}'.`,
       { currentuser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
 
