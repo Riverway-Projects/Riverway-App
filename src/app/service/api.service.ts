@@ -160,7 +160,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 2000);
+          this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 5000);
           console.error(error)
         }
       )

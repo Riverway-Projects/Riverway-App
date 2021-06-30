@@ -718,19 +718,19 @@ export class Meeting {
         }
       }
 
-      if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
-        for (let item of this.appContext.enumeratedDevices['audioinput']) {
-          if (item.deviceId) {
-            this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
-          }
-        }
-      }
+      // if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+      //   for (let item of this.appContext.enumeratedDevices['audioinput']) {
+      //     if (item.deviceId) {
+      //       this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+      //     }
+      //   }
+      // }
 
       if (communicationDevice) {
         this.handleIO('audioinput', communicationDevice.deviceId);
-        await this.media.getStreamByID(communicationDevice.deviceId)
+        // await this.media.getStreamByID(communicationDevice.deviceId)
       } else {
-        await this.media.getStreamByID(this.getCurrentLocalDeviceId())
+        // await this.media.getStreamByID(this.getCurrentLocalDeviceId())
       }
       
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
@@ -742,6 +742,8 @@ export class Meeting {
   }
 
   async getAllStreams(flag?) {
+
+    return
 
     if (!flag) {
       for (let item in this.appContext.soundMeterObjs) {
