@@ -193,6 +193,10 @@ export class RtcService {
       userUUID
     }, cb);
   };
+  
+  sendConnectionStatus = (data, cb) => {
+    this.socket.emit("connectionStatus", data, cb);
+  };
 
   userStateChangeObsListener(userUUID) {
     if (this.socket.userStateChangeObs[userUUID])
