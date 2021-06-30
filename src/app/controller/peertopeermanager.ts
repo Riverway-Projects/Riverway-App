@@ -21,9 +21,11 @@ export class PeertoPeerManager extends Peermanager {
     console.log("+++ peers manager", this.peers, addPeerData)
     return new Promise(async (res, rej) => {
       if (!this.peers[addPeerData.joinee]) {
+        console.log("Creating new peer connection object", addPeerData, this.peers)
         this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
         await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
       } else {
+        console.log("Using existing peer connection object", addPeerData, this.peers)
         await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior)
       } 
  

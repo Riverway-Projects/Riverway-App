@@ -121,12 +121,14 @@ export class PeerConnection {
     this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
     this.screenshareObservable = new Subject();
+
+    console.log(`[WEBRTC] Observers created`);
   }
 
   createConnection(makeSuperior) {
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior
-      console.log(`[WEBRTC] Create Connection`);
+      console.log(`[WEBRTC] Create Connection, superior: ${makeSuperior}`);
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.connection.connectionID = Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       this.logger.info("Facade", `Create peer connection of ${this.userUUID}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting?.meetingUUID);
@@ -136,10 +138,13 @@ export class PeerConnection {
   }
 
   async startConnection() {
-    if (!this.connection)
+    if (!this.connection) {
+      console.log(`[WEBRTC] Connection not available`);
+      this.logger.info("Facade", `Connection not available of ${this.userUUID}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
       return;
+    }
 
-    console.log("++++ start startConnection peer conecct", this.makeSuperior, this.connection, this.userUUID)
+    console.log(`[WEBRTC] startConnection`, this.makeSuperior, this.connection, this.userUUID);
 
     this.connection.onnegotiationneeded = (event) => {
       // if (this.isICERestart) {
@@ -183,6 +188,7 @@ export class PeerConnection {
         this.connection.restartIce()
       }
     }
+
     this.connection.onicecandidateerror = (event) => {
       console.log(`[WEBRTC] ICE Error of ${this.userUUID} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, event);
 
@@ -200,10 +206,13 @@ export class PeerConnection {
       switch (this.connection.connectionState) {
         case "connected":
           this.connectObservable.next("connected");
+          this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'connected' }, data => {});
           this.appContext.removeJoiningLog(this.userUUID);
           break;
         case "failed":
+          this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'failed' }, data => {});
         case "closed":
+          this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'closed' }, data => {});
           this.connection.restartIce()
           this.retryObservable.next("retry");
           break;
@@ -321,22 +330,37 @@ export class PeerConnection {
       console.log("+++ GOT TRACK", event)
     };
 
-    this.addTracks(this.appContext.localStream)
+    if(this.appContext.localStream) {
+      console.log(`[WEBRTC] Local Stream Exists`, this.appContext.localStream, this.appContext.localStream.getTracks());
+      this.addTracks(this.appContext.localStream)
+    } else {
+      console.log(`[WEBRTC] Local Stream Not available`);
+    }
     // this.createOffer();
   }
 
   async createOffer() {
     try {
+
+      console.log(`[WEBRTC] Create Offer Status ==> makingOffer: ${this.makingOffer}, makeSuperior: ${this.makeSuperior}, isScreenShareNego: ${this.isScreenShareNego} => ${this.userUUID}`);
+
       if (!this.makingOffer && this.makeSuperior || this.isScreenShareNego) {
         this.makingOffer = true;
+        console.log(`[WEBRTC] Trying to create offer`);
         const offer = await this.connection.createOffer();
-        if (this.connection.signalingState != "stable") return;
+        if (this.connection.signalingState != "stable") {
+          console.log(`[WEBRTC] Signalling state is not stable. Not sending offer to ${this.userUUID}`);
+          return;
+        }
+
         await this.connection.setLocalDescription(offer);
         this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
         console.log(`[WEBRTC] Created offer for ${this.userUUID}`);
         this.logger.info("Facade", `Created and Sending offer to ${this.userUUID}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting?.meetingUUID);
         this.makingOffer = false
         this.isScreenShareNego = false;
+      } else {
+        console.log(`[WEBRTC] Offer Can't be created ==> makingOffer: ${this.makingOffer}, makeSuperior: ${this.makeSuperior}, isScreenShareNego: ${this.isScreenShareNego} => ${this.userUUID}`);
       }
     } catch (e) {
       console.log("Error: ", e);
@@ -420,6 +444,14 @@ export class PeerConnection {
 
         this.subscribers.map(sub => sub.unsubscribe())
       }
+
+      this.makingOffer = false
+      this.ignoreOffer = false;
+      this.makeSuperior = null;
+      this.pendingICECandidates = [];
+      this.isICERestart = false;
+      this.isScreenShareNego = false;
+
     } catch (e) {
       this.logger.error("Facade", `Angular exception handler inside reset() in peerconnection.ts Facade - ${this.userUUID}`, e.message);
     }

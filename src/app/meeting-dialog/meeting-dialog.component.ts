@@ -337,7 +337,8 @@ export class MeetingDialogComponent implements OnInit {
 
   participantOperation() {
     try {
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+      this.subscribers.map(s => s && s.unsubscribe())
+      this.subscribers.push(this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
         if (this.meetingFacade?.meetingData?.meetingUUID == participantFacade.meetingUUID) {
           this.addParticipant(participantFacade);
 
@@ -349,7 +350,7 @@ export class MeetingDialogComponent implements OnInit {
           // Code here
           // }));
 
-          participantFacade.userStateChangeObsListener().subscribe((data: any) => {
+          participantFacade.subscribers.push(participantFacade.userStateChangeObsListener().subscribe((data: any) => {
             if (data.type == "name-change" && participantFacade.userUUID == data.userUUID) {
               participantFacade.participant.userName = data.state.userName;
             }
@@ -359,7 +360,7 @@ export class MeetingDialogComponent implements OnInit {
               this.appContext.currentMeeting.meetingName = data.state.meetingName;
               // this.appContext.showSnackBar('success', `Host Updated the Meeting Name`, 2000);
             }
-          });
+          }))
 
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
             console.log("+++ USER CONNECTED", data, participantFacade)
@@ -403,11 +404,11 @@ export class MeetingDialogComponent implements OnInit {
               // }, 10000);
 
               this.updateParticipantCardUI();
-              participantFacade.subscribers.map(sub => sub.unsubscribe())
+              participantFacade.subscribers.map(sub => sub && sub.unsubscribe())
             }
           }));
         }
-      });
+      }))
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside participantOperation() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }

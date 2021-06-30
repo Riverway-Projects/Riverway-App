@@ -104,7 +104,6 @@ export class Meeting {
     this.meeting = new MeetingState();
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
-    this.meeting.retryPeers = {};
     this.receivedPeerRq = {}
     this.approveList = [];
 
@@ -143,7 +142,6 @@ export class Meeting {
       this.appContext.localStream.getTracks().forEach(track => track.stop());
       this.meeting.participants = {};
       this.meeting.gotPeers = {};
-      this.meeting.retryPeers = {};
       this.meeting = null
 
       if (document.querySelector("#videos"))
@@ -226,6 +224,13 @@ export class Meeting {
         }
       }
     }, 1000)
+  }
+
+  vertoken() { // dummy code to test
+    this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+      console.log("sending verify token")
+      this.verifyMeetingToken(tdata['meetingToken'], null, true)
+    });
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -452,7 +457,6 @@ export class Meeting {
 
           participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
           this.meeting.participants[meetingData.joinee] = participantObj;
-          this.meeting.retryPeers[meetingData.joinee] = this.meeting.retryPeers[meetingData.joinee] ? { ...this.meeting.retryPeers[meetingData.joinee] } : {}
           console.log("+++ RETRY FLOW: NEw peer", meetingData.joinee)
 
           this.participantStateChange(participantObj);
@@ -837,7 +841,8 @@ export class Meeting {
           pc.isScreenShareNego = true;
           pc.connection.getSenders().forEach(sender => {
             if (sender.track && sender.track.kind == 'video') {
-              pc.connection.removeTrack(sender);
+              if(pc.connection && pc.connection.connectionState == 'connected')
+                pc.connection.removeTrack(sender);
             }
           })
         });
