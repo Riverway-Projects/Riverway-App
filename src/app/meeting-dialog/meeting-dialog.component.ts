@@ -1093,7 +1093,7 @@ export class MeetingDialogComponent implements OnInit {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
 
-    if (isMeetingNewlyCreated) {
+    if (isMeetingNewlyCreated && this.appContext.recentMeetings.length && this.appContext.meetingCheckData['allMeetings'].length) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
