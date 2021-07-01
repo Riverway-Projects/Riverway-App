@@ -83,40 +83,44 @@ export class LoggerService {
   }
 
   setData(data: any) {
-    if (data.user == undefined) {
-      this.userUUID = "New User";
-      this.userName = "New User";
-    } else {
-      this.userUUID = data.user.userUUID;
-      this.userName = data.user.userName;
-    }
-    if (data.eventData == undefined) {
-      this.eventUUID = "No Event";
-      this.eventName = "New Event";
-    } else {
-      this.eventUUID = data.eventData.eventUUID;
-      this.eventName = data.eventData.eventName;
-      this.data = {
-        eventUUID: this.eventUUID,
-        eventName: this.eventName,
-        userUUID: this.userUUID,
-        userName: this.userName,
-        appName: "Riverway App",
-        env: environment.environment,
-      };
-      console.log(this.data);
-    }
+    try {
+      if (data.user == undefined) {
+        this.userUUID = "New User";
+        this.userName = "New User";
+      } else {
+        this.userUUID = data.user.userUUID;
+        this.userName = data.user.userName;
+      }
+      if (data.eventData == undefined) {
+        this.eventUUID = "No Event";
+        this.eventName = "New Event";
+      } else {
+        this.eventUUID = data.eventData.eventUUID;
+        this.eventName = data.eventData.eventName;
+        this.data = {
+          eventUUID: this.eventUUID,
+          eventName: this.eventName,
+          userUUID: this.userUUID,
+          userName: this.userName,
+          appName: "Riverway App",
+          env: environment.environment,
+        };
+        console.log(this.data);
+      }
 
-    this.browserDetails = {
-      "_ua": Bowser.getParser(window.navigator.userAgent)['_ua'],
-      "os_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['name'],
-      "os_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['version'],
-      "platform_vendor": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['vendor'],
-      "platform_type": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['type'],
-      "engine_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['engine']['name'],
-      "browser_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['name'],
-      "browser_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['version'],
-    };
+      this.browserDetails = {
+        "_ua": Bowser.getParser(window.navigator.userAgent)['_ua'],
+        "os_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['name'],
+        "os_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['version'],
+        "platform_vendor": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['vendor'],
+        "platform_type": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['type'],
+        "engine_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['engine']['name'],
+        "browser_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['name'],
+        "browser_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['version'],
+      };
+    } catch (error) {
+      this.error("UI", "Angular exception handler inside logger.service.ts", { error: error });
+    }
   }
 
   error(module: string, message: string, data: any, meetingUUID?: string) {

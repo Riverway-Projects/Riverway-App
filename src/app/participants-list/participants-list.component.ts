@@ -21,16 +21,16 @@ export class ParticipantsListComponent implements OnInit {
   currentUser: any;
   Object = Object;
 
-  meetingObj:any;
-  participantObjs:any;
+  meetingObj: any;
+  participantObjs: any;
 
   constructor(public appContext: ContextService) { }
 
- ngOnInit() {  }
+  ngOnInit() { }
 
   ngAfterViewInit() {
-   let data = this.meetingFacade.getJSON();
-   this.meetingObj = data.meeting;
+    let data = this.meetingFacade.getJSON();
+    this.meetingObj = data.meeting;
 
     this.meetingFacade.stateChange.subscribe((data) => {
       console.log("Stage Change Triggered ..", data);
@@ -38,20 +38,21 @@ export class ParticipantsListComponent implements OnInit {
     })
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {
-      if(data === "show")
-      this.showParticipantsWindow = true;
+      if (data === "show") {
+        this.showParticipantsWindow = true;
+      }
     })
   }
 
-  privateChat(uuid: string) { 
+  privateChat(uuid: string) {
     this.meetingHandler.privateChat(uuid);
   }
 
   makeParticipantHost(uuid: string) { }
 
   hostMute(type, uuid) {
-    this.meetingFacade.toggleAV(type,uuid);
-   }
+    this.meetingFacade.toggleAV(type, uuid);
+  }
 
   hostMuteAll() { }
 

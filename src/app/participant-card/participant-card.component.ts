@@ -1,5 +1,5 @@
-import { Component, OnInit, AfterViewInit, Injector, ViewChild, ViewContainerRef } from '@angular/core';
-import { Observable, BehaviorSubject, Subject } from 'rxjs';
+import { Component, AfterViewInit, ViewChild } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { ContextService } from "../service/context.service";
 import { SoundMeter } from "./../portal/soundmeter"
 
@@ -21,9 +21,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   Object = Object;
 
-  constructor(
-    public appContext: ContextService,
-  ) { }
+  constructor(public appContext: ContextService) { }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -44,16 +42,22 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   createObservers(meetingFacade) {
     try {
-      this.participantFacade.onTrack().subscribe((remoteStream) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onTrack().subscribe((remoteStream) => {
         if (remoteStream) {
-          console.log("Received stream in participant card UI", remoteStream, this.participantFacade.isSelf())
+
           if (this.participantFacade.isSelf() == true) {
-            console.log("self user .. setting muted true");
             this.localStream = remoteStream;
           }
-          if (this.participantVideo)
-            this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-          console.log(" video set in view...", this.participantVideo, this.participantFacade);
+
+          setTimeout(() => {
+            if (this.participantVideo) {
+              this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+
+              // this.meetingHandler.logger.info("UI", `Received stream inside onTrack() & attached to video element in participant-card 
+              // UI for User=>'${this.participantFacade.participant.userName}' for meeting=>'${this.meetingHandler.meetingDetails.meetingName}'`,
+              //   { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
+            }
+          }, 500)
 
           if (remoteStream.streams) {
             const soundMeter = new SoundMeter(new AudioContext());
@@ -66,13 +70,13 @@ export class ParticipantCardComponent implements AfterViewInit {
             });
           }
         }
-      });
+      }))
 
-      this.participantFacade.userStateChangeObsListener().subscribe((data) => {
+      this.participantFacade.subscribers.push(this.participantFacade.userStateChangeObsListener().subscribe((data) => {
         console.log("received data in participant card ..", data, this.participantFacade);
-      });
+      }))
 
-      this.participantFacade.onScreenShare().subscribe((stream: any) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
         if (stream) {
           this.appContext.screenshareStream = {
             stream: stream[0],
@@ -85,13 +89,14 @@ export class ParticipantCardComponent implements AfterViewInit {
           this.appContext.screenshareStream = null;
 
         }
-      })
+      }))
 
-      this.participantFacade.onConnect().subscribe((data: any) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onConnect().subscribe((data: any) => {
         meetingFacade.attachScreen(this.participant);
-      })
+      }))
     } catch (error) {
-      this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component", { error: error, participant: this.participantFacade });
+      this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component",
+        { error: error, participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
     }
   }
 
@@ -99,6 +104,14 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retry((response) => {
       console.log(response);
     });
+
+    this.participantFacade.retryInitiated = true;
+    setTimeout(() => {
+      this.participantFacade.retryInitiated = false;
+    }, 3000)
+
+    this.meetingHandler.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
+      { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
   }
 
   openPrivateChat() {

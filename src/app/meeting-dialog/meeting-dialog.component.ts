@@ -47,7 +47,6 @@ export class MeetingDialogComponent implements OnInit {
 
   localMedia: any;
   meetingFacade: any;
-  meetingUUID: string;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
   totalChatCount: number = 0;
@@ -70,6 +69,7 @@ export class MeetingDialogComponent implements OnInit {
   renameUUID: string;
 
   participantCards = [];
+  participantDynRefs = {};
   showRenameMeetingTitle: Boolean = false;
 
   otum: string;
@@ -174,7 +174,7 @@ export class MeetingDialogComponent implements OnInit {
       //   document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
       // }, 1000);
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -183,13 +183,13 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
-
+ 
       let isInitiated: any = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
         this.meetingOperation('started');
       }
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside startMeeting() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside startMeeting() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -213,7 +213,9 @@ export class MeetingDialogComponent implements OnInit {
         this.meetingDetails['meetingUUID']);
       // this.calculateConstraint();
 
-      let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+      let participantDyRef = this.participantsContainer.createComponent(this.participantComponentFactory);
+      let participantRef = participantDyRef.instance
+      this.participantDynRefs[participantFacade.getUUID()] = participantDyRef;
       participantRef.participantFacade = participantFacade;
       this.participantCards[participantFacade.getUUID()] = participantRef;
 
@@ -238,7 +240,7 @@ export class MeetingDialogComponent implements OnInit {
 
       this.keyBoardShortcuts();
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside addParticipant() in meeting-dialog.component", { error: error, participant: participantFacade });
+      this.logger.error("UI", "Angular exception handler inside addParticipant() in meeting-dialog.component", { error: error, participant: participantFacade }, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -292,7 +294,7 @@ export class MeetingDialogComponent implements OnInit {
       }
 
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -324,7 +326,7 @@ export class MeetingDialogComponent implements OnInit {
     if (window.innerWidth < 800) {
       setTimeout(() => {
         $("#meeting-dialog .p-dialog-header-maximize-icon").click();
-        if (window.navigator['userAgentData']['mobile']) {
+        if (this.platform.ANDROID || this.platform.IOS) {
           this.appContext.isMobile = true;
         }
       }, 0);
@@ -338,7 +340,9 @@ export class MeetingDialogComponent implements OnInit {
 
   participantOperation() {
     try {
-      this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+      this.subscribers.map(s => s && s.unsubscribe())
+      this.subscribers.push(this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+        console.log(`[peerConnection][${participantFacade.userUUID}][Mdialog] Got new participantFacade of ${participantFacade.userName}`, participantFacade);
         if (this.meetingFacade?.meetingData?.meetingUUID == participantFacade.meetingUUID) {
           this.addParticipant(participantFacade);
 
@@ -350,7 +354,7 @@ export class MeetingDialogComponent implements OnInit {
           // Code here
           // }));
 
-          participantFacade.userStateChangeObsListener().subscribe((data: any) => {
+          participantFacade.subscribers.push(participantFacade.userStateChangeObsListener().subscribe((data: any) => {
             if (data.type == "name-change" && participantFacade.userUUID == data.userUUID) {
               participantFacade.participant.userName = data.state.userName;
             }
@@ -360,10 +364,10 @@ export class MeetingDialogComponent implements OnInit {
               this.appContext.currentMeeting.meetingName = data.state.meetingName;
               // this.appContext.showSnackBar('success', `Host Updated the Meeting Name`, 2000);
             }
-          });
+          }))
 
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
-            console.log("+++ USER CONNECTED", data, participantFacade)
+            console.log(`[peerConnection][${participantFacade.userUUID}][Mdialog] ${participantFacade.userName} connected`, participantFacade);
             if (this.myTime[participantFacade.userUUID]) {
               clearTimeout(this.myTime[participantFacade.userUUID]);
             }
@@ -378,8 +382,6 @@ export class MeetingDialogComponent implements OnInit {
             if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
               this.error.showErrorMessage(`${participantFacade.participant.userName} left !`)
 
-              participantFacade.reset();
-
               if (this.appContext.screenshareStream && this.appContext.screenshareStream.user) {
                 if (this.appContext.screenshareStream.user.userUUID == participantFacade.userUUID) {
                   this.appContext.screenshareStream = null
@@ -391,26 +393,20 @@ export class MeetingDialogComponent implements OnInit {
 
               this.appContext.addLogsToUI(`left : ${data.type} ${participantFacade.userUUID}`, true)
 
-              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
-              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
-
-              // this.myTime[participantFacade.userUUID] = setTimeout(() => {
-              document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+              this.participantDynRefs[participantFacade.userUUID].destroy()
+              delete this.participantDynRefs[participantFacade.userUUID]
               delete this.participantCards[participantFacade.userUUID];
               this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
                 return participant.userUUID != participantFacade.userUUID;
               });
-              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-              // }, 10000);
-
+              this.meetingFacade.cleanUp(participantFacade.userUUID);
               this.updateParticipantCardUI();
-              participantFacade.subscribers.map(sub => sub.unsubscribe())
             }
           }));
         }
-      });
+      }))
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside participantOperation() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside participantOperation() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -552,7 +548,7 @@ export class MeetingDialogComponent implements OnInit {
         User=>'${this.appContext.currentUser['userName']}' in meeting => '${this.meetingDetails.meetingName}'`, {}, this.meetingDetails.meetingUUID);
       }
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -577,6 +573,12 @@ export class MeetingDialogComponent implements OnInit {
             'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
           });
       } else if (participants.length == 3 || participants.length == 4) {
+        if (this.windowResize == "default") {
+          $("#meeting-dialog .p-dialog").css({ 'width': '430px' });
+        }
+
+        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
+
         $("#meeting-dialog app-participant-card")
           .css({
             'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
@@ -678,7 +680,7 @@ export class MeetingDialogComponent implements OnInit {
       User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -740,7 +742,7 @@ export class MeetingDialogComponent implements OnInit {
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
         this.meetingDetails.meetingUUID);
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -792,7 +794,7 @@ export class MeetingDialogComponent implements OnInit {
         { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
         this.meetingDetails.meetingUUID);
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
@@ -1088,7 +1090,7 @@ export class MeetingDialogComponent implements OnInit {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
 
-    if (isMeetingNewlyCreated) {
+    if (isMeetingNewlyCreated && this.appContext.recentMeetings.length && this.appContext.meetingCheckData['allMeetings'].length) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
@@ -1205,7 +1207,7 @@ export class MeetingDialogComponent implements OnInit {
         { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate },
         this.appContext.currentMeeting['meetingUUID']);
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
+      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 }

@@ -86,6 +86,7 @@ export class Meeting {
   approveList = [];
   connectionCheckInterval = null
   screenShareStream = null
+  connectedUsers = [];
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -104,7 +105,6 @@ export class Meeting {
     this.meeting = new MeetingState();
     this.meeting.participants = {};
     this.meeting.gotPeers = {};
-    this.meeting.retryPeers = {};
     this.receivedPeerRq = {}
     this.approveList = [];
 
@@ -143,7 +143,6 @@ export class Meeting {
       this.appContext.localStream.getTracks().forEach(track => track.stop());
       this.meeting.participants = {};
       this.meeting.gotPeers = {};
-      this.meeting.retryPeers = {};
       this.meeting = null
 
       if (document.querySelector("#videos"))
@@ -163,24 +162,14 @@ export class Meeting {
         try {
           if (pc) {
             if (participantObj) {
-              participantObj.iceConnectionState = pc.iceConnectionState
-              participantObj.connectionState = pc.connectionState
-              participantObj.signalingState = pc.signalingState
-              participantObj.iceGatheringState = pc.iceGatheringState
 
               if (participantObj.stats) {
                 participantObj.stats.timestamp = new Date().toLocaleString()
-                participantObj.stats.iceConnectionState = pc.iceConnectionState
-                participantObj.stats.connectionState = pc.connectionState
-
                 if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
                   participantObj.stats.state = "Connected"
                 } else {
                   participantObj.stats.state = "Not connected"
                 }
-
-                participantObj.stats.signalingState = pc.signalingState
-                participantObj.stats.iceGatheringState = pc.iceGatheringState
               }
             }
 
@@ -188,7 +177,6 @@ export class Meeting {
               repo.forEach(report => {
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
                   if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
-
                 }
 
                 if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
@@ -207,14 +195,7 @@ export class Meeting {
           } else {
 
             if (participantObj && participantObj.stats) {
-              participantObj.iceConnectionState = false
-              participantObj.connectionState = false
-              participantObj.signalingState = false
-              participantObj.iceGatheringState = false
               participantObj.stats.timestamp = new Date().toLocaleString()
-              participantObj.stats.iceGatheringState = "Not connected"
-              participantObj.stats.signalingState = "Not connected"
-              participantObj.stats.connectionState = "Not connected"
               participantObj.stats.asent = '0'
               participantObj.stats.iceConnectionState = "Not connected"
               participantObj.stats.state = 'Not connected'
@@ -228,6 +209,13 @@ export class Meeting {
     }, 1000)
   }
 
+  vertoken() { // dummy code to test
+    this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+      console.log("sending verify token")
+      this.verifyMeetingToken(tdata['meetingToken'], null, true)
+    });
+  }
+
   createMeeting(meetingTopic, selfUser) {
     return new Promise((resolve, reject) => {
       this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
@@ -237,7 +225,7 @@ export class Meeting {
           this.meeting.meetingTopic = data.meetingData['meetingName'];
           this.meeting.createdby = data.meetingData['createdby'];
           this.meeting.token = data['meetingToken'];
-          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
+          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
           this.selfUser.setasHost();
           this.host = new Host(this.inject, this);
           this.logger.info("Facade", "create meeting", data, this.meeting.meetingUUID);
@@ -262,7 +250,7 @@ export class Meeting {
     this.meetingData = meetingData;
     this.appContext.currentMeeting = meetingData;
     return new Promise((resolve, reject) => {
-      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
       this.selfUser.setasHost();
 
       const soundMeter = new SoundMeter(new AudioContext());
@@ -337,7 +325,7 @@ export class Meeting {
   restartMeeting(stream, selfUser, meetingId) {
     console.log("Restart Meeting ...")
     this.rtc.sendmeetingRestart(meetingId);
-    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
+    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
     this.meeting.participants[selfUser['userUUID']] = this.selfUser;
     return of(meetingId);
   }
@@ -352,7 +340,7 @@ export class Meeting {
 
     this.storeDevices();
     return new Promise((res, rej) => {
-      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject);
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
@@ -388,6 +376,15 @@ export class Meeting {
     }
   }
 
+  getCurrentLocalDeviceId(){
+    if (this.appContext.localStream) {
+      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
+      return audioTrack.getCapabilities().deviceId
+    }
+
+    return 'default'
+  }
+
   approveRequest(userUUID, status) {
     let confirm = {
       userUUID: userUUID,
@@ -409,6 +406,7 @@ export class Meeting {
     // });
   }
 
+  // called when self user clicks on leave meeting button.
   leaveMeeting() {
     this.rtc.leaveMeeting()
     this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
@@ -441,13 +439,13 @@ export class Meeting {
           //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
           let userDetails = userObj['user'];
 
-          participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject);
+          participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject, this);
           this.meeting.participants[meetingData.joinee] = participantObj;
-          this.meeting.retryPeers[meetingData.joinee] = this.meeting.retryPeers[meetingData.joinee] ? { ...this.meeting.retryPeers[meetingData.joinee] } : {}
-          console.log("+++ RETRY FLOW: NEw peer", meetingData.joinee)
+          this.meeting.participants[meetingData.joinee + '2'] = new Participant(Object.assign({}, userDetails, { userUUID: 'testtest'}), this.meeting.meetingUUID, this.inject, this);
+          console.log(`[peerConnection][${meetingData.joinee}][Connections]`, this.meeting.participants)
 
           this.participantStateChange(participantObj);
-          await participantObj.connect(meetingData, this.meeting.meetingUUID);
+          await participantObj.connect(meetingData, this.meeting.meetingUUID); 
 
           res(participantObj);
         } else {
@@ -467,24 +465,17 @@ export class Meeting {
     })
   }
 
-  onConnect(meetingData) {
-    let userObj = this.appContext.allUsersObj[meetingData.to];
-    this.meeting.participants[meetingData.to].onConnect(meetingData).subscribe((event: any) => {
-      this.rtc.sendOnCall({ meetingUUID: this.meeting.meetingUUID });
-      if (userObj && !userObj.connectionActive) {
-      }
-    })
-    return this.meeting.participants[meetingData.to].connectObservable;
-  }
+  cleanUp(userUUID) {
+    if(userUUID && this.meeting.participants[userUUID]) {
+      this.meeting.participants[userUUID].reset();
+      this.meeting.participants[userUUID].subscribers.map(s => s && s.unsubscribe())
+      delete this.meeting.participants[userUUID];
+    }
 
-  onDisConnect(meetingData) {
-    this.meeting.participants[meetingData.to].onDisConnect(meetingData).subscribe((event: any) => {
-      this.rtc.removeOnCall({ meetingUUID: this.meeting.meetingUUID })
-      this.logger.info("Facade", "On disconnect", meetingData, this.meeting.meetingUUID);
-    });
-    return this.meeting.participants[meetingData.to].disconnectObservable;
+    if(userUUID && this.appContext.peermanager.peers[userUUID]) {
+      delete this.appContext.peermanager.peers[userUUID];
+    }
   }
-
 
   getOtum() {
     console.log("getotum", this.otum);
@@ -683,7 +674,7 @@ export class Meeting {
 
   getEnumeratedDevices(isNeedChange = false) {
     var communicationDevice = null;
-    navigator.mediaDevices.enumerateDevices().then((devices) => {
+    navigator.mediaDevices.enumerateDevices().then(async (devices) => {
       this.appContext.enumeratedDevices = {}
 
       for (let i = 0; i < devices.length; i++) {
@@ -709,10 +700,21 @@ export class Meeting {
         }
       }
 
+      // if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+      //   for (let item of this.appContext.enumeratedDevices['audioinput']) {
+      //     if (item.deviceId) {
+      //       this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+      //     }
+      //   }
+      // }
+
       if (communicationDevice) {
         this.handleIO('audioinput', communicationDevice.deviceId);
+        // await this.media.getStreamByID(communicationDevice.deviceId)
+      } else {
+        // await this.media.getStreamByID(this.getCurrentLocalDeviceId())
       }
-
+      
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
@@ -723,6 +725,8 @@ export class Meeting {
 
   async getAllStreams(flag?) {
 
+    return
+
     if (!flag) {
       for (let item in this.appContext.soundMeterObjs) {
         if (this.appContext.soundMeterObjs[item])
@@ -731,14 +735,13 @@ export class Meeting {
       return;
     }
 
-    let streams = {};
     if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
       for (let item of this.appContext.enumeratedDevices['audioinput']) {
         if (item.deviceId) {
-          streams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+          var stream = this.appContext.allDeviceStreams[item.deviceId]
           var soundMeter = new SoundMeter(new AudioContext());
           this.appContext.soundMeterObjs[item.deviceId] = soundMeter
-          soundMeter.connectToSource(streams[item.deviceId], (e) => {
+          soundMeter.connectToSource(stream, (e) => {
             if (e) {
               alert(e);
               return;
@@ -816,7 +819,8 @@ export class Meeting {
           pc.isScreenShareNego = true;
           pc.connection.getSenders().forEach(sender => {
             if (sender.track && sender.track.kind == 'video') {
-              pc.connection.removeTrack(sender);
+              if(pc.connection && pc.connection.connectionState == 'connected')
+                pc.connection.removeTrack(sender);
             }
           })
         });
