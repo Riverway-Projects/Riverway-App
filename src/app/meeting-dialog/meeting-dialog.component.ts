@@ -69,6 +69,7 @@ export class MeetingDialogComponent implements OnInit {
   renameUUID: string;
 
   participantCards = [];
+  participantDynRefs = {};
   showRenameMeetingTitle: Boolean = false;
 
   otum: string;
@@ -182,7 +183,7 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
-
+ 
       let isInitiated: any = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
         this.meetingOperation('started');
@@ -212,7 +213,9 @@ export class MeetingDialogComponent implements OnInit {
         this.meetingDetails['meetingUUID']);
       // this.calculateConstraint();
 
-      let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
+      let participantDyRef = this.participantsContainer.createComponent(this.participantComponentFactory);
+      let participantRef = participantDyRef.instance
+      this.participantDynRefs[participantFacade.getUUID()] = participantDyRef;
       participantRef.participantFacade = participantFacade;
       this.participantCards[participantFacade.getUUID()] = participantRef;
 
@@ -339,6 +342,7 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.subscribers.map(s => s && s.unsubscribe())
       this.subscribers.push(this.meetingFacade.addMeetingPeerListener().subscribe((participantFacade: Participant) => {
+        console.log(`[peerConnection][${participantFacade.userUUID}][Mdialog] Got new participantFacade of ${participantFacade.userName}`, participantFacade);
         if (this.meetingFacade?.meetingData?.meetingUUID == participantFacade.meetingUUID) {
           this.addParticipant(participantFacade);
 
@@ -363,7 +367,7 @@ export class MeetingDialogComponent implements OnInit {
           }))
 
           participantFacade.subscribers.push(participantFacade.onConnect().subscribe((data: any) => {
-            console.log("+++ USER CONNECTED", data, participantFacade)
+            console.log(`[peerConnection][${participantFacade.userUUID}][Mdialog] ${participantFacade.userName} connected`, participantFacade);
             if (this.myTime[participantFacade.userUUID]) {
               clearTimeout(this.myTime[participantFacade.userUUID]);
             }
@@ -378,8 +382,6 @@ export class MeetingDialogComponent implements OnInit {
             if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
               this.error.showErrorMessage(`${participantFacade.participant.userName} left !`)
 
-              participantFacade.reset();
-
               if (this.appContext.screenshareStream && this.appContext.screenshareStream.user) {
                 if (this.appContext.screenshareStream.user.userUUID == participantFacade.userUUID) {
                   this.appContext.screenshareStream = null
@@ -391,20 +393,14 @@ export class MeetingDialogComponent implements OnInit {
 
               this.appContext.addLogsToUI(`left : ${data.type} ${participantFacade.userUUID}`, true)
 
-              // console.log(this.participantCards[participantFacade.userUUID].participantVideo.nativeElement)
-              // participantFacade.peermanager.peers[participantFacade.userUUID].audioSender.track;
-
-              // this.myTime[participantFacade.userUUID] = setTimeout(() => {
-              document.getElementsByClassName('participant-card')[participantFacade.userUUID].parentElement.remove();
+              this.participantDynRefs[participantFacade.userUUID].destroy()
+              delete this.participantDynRefs[participantFacade.userUUID]
               delete this.participantCards[participantFacade.userUUID];
               this.chatMembers = _.filter(this.chatMembers, function (participant, index) {
                 return participant.userUUID != participantFacade.userUUID;
               });
-              delete this.meetingFacade['meeting']['participants'][participantFacade.userUUID];
-              // }, 10000);
-
+              this.meetingFacade.cleanUp(participantFacade.userUUID);
               this.updateParticipantCardUI();
-              participantFacade.subscribers.map(sub => sub && sub.unsubscribe())
             }
           }));
         }

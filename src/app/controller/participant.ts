@@ -7,6 +7,7 @@ import { Injector } from '@angular/core';
 import { Subject } from 'rxjs';
 // import { Peermanager } from './peermanager';
 import { RtcService } from '../service/rtc.service';
+import { Meeting } from './meeting'
 
 export class Participant {
 
@@ -17,6 +18,7 @@ export class Participant {
   peermanager: any;
   rtc: RtcService;
   userUUID: any;
+  userName: any;
   media: any;
   userStateChangeObs = new Subject();
   meetingUUID: any;
@@ -34,8 +36,9 @@ export class Participant {
   stats:any = {}
   speech: any = {}
   soundMeter:any = {}
+  meetingFacade: Meeting;
 
-  constructor(userDetails, meetingUUID, inject: Injector) {
+  constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
@@ -47,9 +50,11 @@ export class Participant {
     this.peermanager = this.appContext.peermanager;
     console.log("+++ PM ", this.peermanager)
     this.userUUID = this.participant['userUUID'];
+    this.userName = this.participant['userName'];
+    this.meetingFacade = meetingFacade;
     console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
 
-    console.log(`[WEBRTC] Participant Constructor`);
+    console.log(`[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`, this);
 
     if (this.participant.state == undefined) this.participant.state = {};
 
@@ -74,7 +79,7 @@ export class Participant {
   }
 
   connect(addPeerData, meetingUUID) {
-    return this.peermanager.connect(addPeerData, meetingUUID);
+    return this.peermanager.connect(addPeerData, this, meetingUUID);
   }
 
   startConnection(addPeerData, meetingUUID) {

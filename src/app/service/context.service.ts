@@ -22,7 +22,7 @@ export class ContextService {
       {
         urls: [
           "turn:116.203.199.95:3478",
-          "turn:116.203.105.59:3478",
+          "turn:116.203.129.198:3478",
           "turn:116.203.180.250:3478",
         ],
         username: "riverway",

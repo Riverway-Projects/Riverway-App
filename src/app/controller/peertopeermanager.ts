@@ -17,16 +17,16 @@ export class PeertoPeerManager extends Peermanager {
     this.appContext = inject.get(ContextService);
   }
 
-  connect(addPeerData, meetingUUID?) {
-    console.log("+++ peers manager", this.peers, addPeerData)
+  connect(addPeerData, participantRef, meetingUUID?) {
+    console.log("[peerConnection][PeerManager] connect method", this.peers, addPeerData)
     return new Promise(async (res, rej) => {
       if (!this.peers[addPeerData.joinee]) {
         console.log("Creating new peer connection object", addPeerData, this.peers)
         this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
-        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior);
+        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior, participantRef);
       } else {
         console.log("Using existing peer connection object", addPeerData, this.peers)
-        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior)
+        await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior, participantRef)
       } 
  
       res('done')
