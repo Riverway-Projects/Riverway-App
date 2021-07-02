@@ -11,8 +11,8 @@ export class SelfUser extends Participant {
 
   approvalStatusObs = new Subject();
 
-  constructor(selfUser, meetingUUID, inject: Injector) {
-    super(selfUser, meetingUUID, inject);
+  constructor(selfUser, meetingUUID, inject: Injector, meetingFacade) {
+    super(selfUser, meetingUUID, inject, meetingFacade);
     this.participant['isSelf'] = true;
     this.participant['state'] = {};
     

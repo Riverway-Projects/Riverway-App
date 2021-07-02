@@ -42,7 +42,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   createObservers(meetingFacade) {
     try {
-      this.participantFacade.onTrack().subscribe((remoteStream) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onTrack().subscribe((remoteStream) => {
         if (remoteStream) {
 
           if (this.participantFacade.isSelf() == true) {
@@ -70,13 +70,13 @@ export class ParticipantCardComponent implements AfterViewInit {
             });
           }
         }
-      });
+      }))
 
-      this.participantFacade.userStateChangeObsListener().subscribe((data) => {
+      this.participantFacade.subscribers.push(this.participantFacade.userStateChangeObsListener().subscribe((data) => {
         console.log("received data in participant card ..", data, this.participantFacade);
-      });
+      }))
 
-      this.participantFacade.onScreenShare().subscribe((stream: any) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
         if (stream) {
           this.appContext.screenshareStream = {
             stream: stream[0],
@@ -89,11 +89,11 @@ export class ParticipantCardComponent implements AfterViewInit {
           this.appContext.screenshareStream = null;
 
         }
-      })
+      }))
 
-      this.participantFacade.onConnect().subscribe((data: any) => {
+      this.participantFacade.subscribers.push(this.participantFacade.onConnect().subscribe((data: any) => {
         meetingFacade.attachScreen(this.participant);
-      })
+      }))
     } catch (error) {
       this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component",
         { error: error, participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);

@@ -13,11 +13,10 @@
     <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
         <p>A.Sent - {{ participantFacade.stats.asent }}</p>
         <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
-        <p>ICE - {{ participantFacade.stats.iceConnectionState }}</p>
-        <p>Conn - {{ participantFacade.stats.connectionState }}</p>
-        <p>Signal - {{ participantFacade.stats.signalingState }}</p>
-        <p>Gather - {{ participantFacade.stats.iceGatheringState }}</p>
-        <p>Overall - {{ participantFacade.stats.state }}</p>
+        <p>ICE - {{ participantFacade.iceConnectionState }}</p>
+        <p>Conn - {{ participantFacade.connectionState }}</p>
+        <p>Signal - {{ participantFacade.signalingState }}</p>
+        <p>Gather - {{ participantFacade.iceGatheringState }}</p>
         <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
     </div>
     <!-- 
