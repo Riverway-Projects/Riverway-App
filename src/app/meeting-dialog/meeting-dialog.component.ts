@@ -300,41 +300,45 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async meetingflow(type: string) {
-    let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
+    try {
+      let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-    this.approvalTimeout = setTimeout(() => {
-      this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
-    }, 1000);
+      this.approvalTimeout = setTimeout(() => {
+        this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
+          { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+      }, 1000);
 
-    this.selfUserData = await this.meetingFacade.getSelfUser();
-    this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
-      { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+      this.selfUserData = await this.meetingFacade.getSelfUser();
+      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
+        { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
 
-    this.meetingFacade.requestQueueListListener().subscribe(data => {
-      console.log("...........user ..", data)
-    })
+      this.meetingFacade.requestQueueListListener().subscribe(data => {
+        console.log("...........user ..", data)
+      })
 
-    this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
-    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
+      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+      this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
-    this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
-      this.otum = data['otum'];
-    });
+      this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
+        this.otum = data['otum'];
+      });
 
 
-    if (window.innerWidth < 800) {
-      setTimeout(() => {
-        $("#meeting-dialog .p-dialog-header-maximize-icon").click();
-        if (this.platform.ANDROID || this.platform.IOS) {
-          this.appContext.isMobile = true;
-        }
-      }, 0);
+      if (window.innerWidth < 800) {
+        setTimeout(() => {
+          $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+          if (this.platform.ANDROID || this.platform.IOS) {
+            this.appContext.isMobile = true;
+          }
+        }, 0);
+      }
+
+      // if (this.appContext.currentUser.userUUID == this.meetingDetails.createdby) {
+      this.addParticipant(this.selfUserData);
+      // }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside meetingflow() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
-
-    // if (this.appContext.currentUser.userUUID == this.meetingDetails.createdby) {
-    this.addParticipant(this.selfUserData);
-    // }
   }
 
 
@@ -800,55 +804,59 @@ export class MeetingDialogComponent implements OnInit {
 
 
   keyBoardShortcuts() {
-    let self = this, operation;
+    try {
+      let self = this, operation;
 
-    $(window).on('keydown', function (event) {
-      if ((event.altKey || event.metaKey) && (event.key == 'a' || event.key == 'A')) {
-        event.preventDefault();
-        self.selfUserData.toggleAV('audio');
-        operation = 'Audio toggle';
-      }
+      $(window).on('keydown', function (event) {
+        if ((event.altKey || event.metaKey) && (event.key == 'a' || event.key == 'A')) {
+          event.preventDefault();
+          self.selfUserData.toggleAV('audio');
+          operation = 'Audio toggle';
+        }
 
-      if ((event.altKey || event.metaKey) && (event.key == 'v' || event.key == 'V')) {
-        self.selfUserData.toggleAV('video');
-        operation = 'Video toggle';
-      }
+        if ((event.altKey || event.metaKey) && (event.key == 'v' || event.key == 'V')) {
+          self.selfUserData.toggleAV('video');
+          operation = 'Video toggle';
+        }
 
-      if ((event.altKey || event.metaKey) && (event.key == 'c' || event.key == 'C')) {
-        self.chatComponentReference.showChatWindow = !self.chatComponentReference.showChatWindow;
-        setTimeout(() => {
-          $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
-        }, 300)
-        self.chatComponentReference.chatUser = "everyone";
-        self.chatComponentReference.loadChatHistory();
-        operation = "toggle chat window";
-      }
+        if ((event.altKey || event.metaKey) && (event.key == 'c' || event.key == 'C')) {
+          self.chatComponentReference.showChatWindow = !self.chatComponentReference.showChatWindow;
+          setTimeout(() => {
+            $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+          }, 300)
+          self.chatComponentReference.chatUser = "everyone";
+          self.chatComponentReference.loadChatHistory();
+          operation = "toggle chat window";
+        }
 
-      if ((event.altKey || event.metaKey) && (event.key == 'e' || event.key == 'E')) {
-        event.preventDefault();
-        self.leaveMeeting = true;
-        operation = "Open Leave/End meeting window";
-      }
+        if ((event.altKey || event.metaKey) && (event.key == 'e' || event.key == 'E')) {
+          event.preventDefault();
+          self.leaveMeeting = true;
+          operation = "Open Leave/End meeting window";
+        }
 
-      if ((event.altKey || event.metaKey) && (event.key == 'i' || event.key == 'I')) {
-        self.showInvite = !self.showInvite;
-        operation = "Open Invite window";
-      }
-      //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
-      //     $(".chat-window").toggleClass('chat-fullscreen');
-      //     $(".chat-body").toggleClass('chat-body-fullscreen');
-      //   }
+        if ((event.altKey || event.metaKey) && (event.key == 'i' || event.key == 'I')) {
+          self.showInvite = !self.showInvite;
+          operation = "Open Invite window";
+        }
+        //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
+        //     $(".chat-window").toggleClass('chat-fullscreen');
+        //     $(".chat-body").toggleClass('chat-body-fullscreen');
+        //   }
 
-      if ((event.altKey || event.metaKey)
-        && ((event.key == 'i' || event.key == 'I')
-          || (event.key == 'e' || event.key == 'E')
-          || (event.key == 'c' || event.key == 'C')
-          || (event.key == 'v' || event.key == 'V')
-          || (event.key == 'a' || event.key == 'A'))) {
-        self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
-          { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
-      }
-    });
+        if ((event.altKey || event.metaKey)
+          && ((event.key == 'i' || event.key == 'I')
+            || (event.key == 'e' || event.key == 'E')
+            || (event.key == 'c' || event.key == 'C')
+            || (event.key == 'v' || event.key == 'V')
+            || (event.key == 'a' || event.key == 'A'))) {
+          self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
+            { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
+        }
+      });
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside keyBoardShortcuts() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
+    }
   }
 
 
@@ -1058,41 +1066,45 @@ export class MeetingDialogComponent implements OnInit {
 
 
   closeDialog(type: string) {
-    if (type == 'endMeeting') {// if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
-      this.meetingFacade.endMeeting();
-      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" ended the meeting => "${this.meetingDetails.meetingName}"`,
-        { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
-    } else {
-      this.meetingFacade.leaveMeeting();
-      if (this.appContext['closedBrowserTabManualy']) {
-        this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" left the meeting => "${this.meetingDetails.meetingName}"`,
+    try {
+      if (type == 'endMeeting') {// if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
+        this.meetingFacade.endMeeting();
+        this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" ended the meeting => "${this.meetingDetails.meetingName}"`,
           { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+      } else {
+        this.meetingFacade.leaveMeeting();
+        if (this.appContext['closedBrowserTabManualy']) {
+          this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}" left the meeting => "${this.meetingDetails.meetingName}"`,
+            { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID']);
+        }
       }
-    }
-    this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
-      meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID
-    });
-    delete this.meetingFacade;
+      this.appContext.meetingDialogsArray = this.appContext.meetingDialogsArray.filter(meeting => {
+        meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID
+      });
+      delete this.meetingFacade;
 
-    // hide dialogs
-    this.display = false;
-    this.leaveMeeting = false;
+      // hide dialogs
+      this.display = false;
+      this.leaveMeeting = false;
 
-    this.appContext.stopLocalStream();
-    delete this.appContext.currentMeeting;
-    $("#meeting-dialog").remove();
-    $(this.chatComponentReference.chatWindow.nativeElement).remove();
-    $(window).off('keydown');
-    this.appContext.showParticipantWindow.next("hide");
+      this.appContext.stopLocalStream();
+      delete this.appContext.currentMeeting;
+      $("#meeting-dialog").remove();
+      $(this.chatComponentReference.chatWindow.nativeElement).remove();
+      $(window).off('keydown');
+      this.appContext.showParticipantWindow.next("hide");
 
-    let self = this;
-    let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
-      return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
-    });
+      let self = this;
+      let isMeetingNewlyCreated = _.some(this.appContext.newlyCreatedMeetings, function (meeting) {
+        return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
+      });
 
-    if (isMeetingNewlyCreated && this.appContext.recentMeetings.length && this.appContext.meetingCheckData['allMeetings'].length) {
-      this.appContext.recentMeetings.unshift(this.meetingDetails);
-      this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
+      if (isMeetingNewlyCreated && this.appContext.recentMeetings.length && this.appContext.meetingCheckData['allMeetings'].length) {
+        this.appContext.recentMeetings.unshift(this.meetingDetails);
+        this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
+      }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside closeDialog() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
   }
 
