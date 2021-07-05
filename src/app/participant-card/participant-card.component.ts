@@ -72,10 +72,6 @@ export class ParticipantCardComponent implements AfterViewInit {
         }
       }))
 
-      this.participantFacade.subscribers.push(this.participantFacade.userStateChangeObsListener().subscribe((data) => {
-        console.log("received data in participant card ..", data, this.participantFacade);
-      }))
-
       this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
         if (stream) {
           this.appContext.screenshareStream = {
