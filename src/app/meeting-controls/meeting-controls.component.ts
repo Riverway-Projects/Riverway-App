@@ -12,6 +12,7 @@ export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
   @Input('meetingFacade') meetingFacade: Meeting;
   @Input('isLandscapeMobileView') isLandscapeMobileView: Meeting;
+  @Input('participantCards') participantCards: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
   @ViewChild("micOptions") micOptions;
 
