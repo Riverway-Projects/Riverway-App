@@ -54,7 +54,7 @@
   </div>
 
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
-    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" [participantCards]="participantCards"
       (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
 
@@ -185,7 +185,7 @@
 
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" [participantCards]="participantCards"
     [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
   </app-participants-list>
 </div>
