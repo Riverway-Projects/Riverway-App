@@ -147,18 +147,15 @@ export class Participant {
   }
 
   dispatchIncoming(userStateData) {
+    console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
+    if(userStateData.changes.type == 'toggle-av' && userStateData.userUUID == this.appContext.currentMeeting.createdby) {
+      this.meetingFacade.selfUser.toggleAV(userStateData.changes.data.toggleType);
+      return;
+    }
+    
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
-    console.log("despatchIncoming .....", userStateData, this.participant);
     this.userStateChangeObs.next({...this.participant, type: userStateData['changes'].type });
-    this.takeAction(); // host mute received by participant.
   }
-
-  takeAction() {
-    console.log("Received state change ... checking videoActive or ..micActive to be changed");
-    // this.appContext.localStream.getVideoTracks()[0].enabled = this.participant.state.videoActive;
-    // this.appContext.localStream.getAudioTracks()[0].enabled = this.participant.state.micActive;
-  }
-
 
   reset() {
     this.peermanager.reset(this.userUUID);
@@ -166,23 +163,25 @@ export class Participant {
   }
 
   toggleAV(type) {
-    console.log("toggle AV participant", this.userUUID, type);
-    if (type == 'video') {
-      this.participant.state.videoActive = !this.participant.state.videoActive
-    } else {
-      this.participant.state.micActive = !this.participant.state.micActive
+    // self user can't mute others. host can
+    if(this.appContext.currentMeeting.createdby == this.meetingFacade.selfUser.userUUID) {
+      console.log("[ToggleAV] toggle AV participant", this.userUUID, type);
+      // if (type == 'video') {
+      //   this.participant.state.videoActive = !this.participant.state.videoActive
+      // } else {
+      //   this.participant.state.micActive = !this.participant.state.micActive
+      // } 
+      // this.dispatchOutgoing('toggleAV');
+      this.rtc.userStateChange({ type: 'toggle-av', data: { ...this.participant.state, toggleType: type } }, function () { })
+      this.userStateChangeObs.next(this.participant);
     }
-    this.dispatchOutgoing();
   }
 
   dispatchOutgoing() {
-    this.rtc.userStateChange({ userUUID: this.userUUID, data: this.participant.state }, function () { })
     console.log(this.meetingUUID, this.participant);
-    this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
-      // By other means host. only host can call this function.
-
-    });
-    this.userStateChangeObs.next(this.participant);
+    // this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
+    //   // By other means host. only host can call this function.
+    // });
   }
 
   isSelf() {

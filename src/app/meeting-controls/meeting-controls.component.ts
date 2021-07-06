@@ -12,6 +12,7 @@ export class MeetingControlsComponent implements OnInit {
   @Input('selfUserData') selfUserData: SelfUser;
   @Input('meetingFacade') meetingFacade: Meeting;
   @Input('isLandscapeMobileView') isLandscapeMobileView: Meeting;
+  @Input('participantCards') participantCards: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
   @ViewChild("micOptions") micOptions;
 
@@ -96,7 +97,7 @@ export class MeetingControlsComponent implements OnInit {
 
   screenshare() {
     this.meetingFacade.logger.info("UI",
-      `User=>'${this.appContext.currentUser['userName']}' opened screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      `User=>'${this.appContext.currentUser['userName']}' started screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
     this.meetingFacade.startScreenshare();

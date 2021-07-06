@@ -9,6 +9,7 @@ import { ContextService } from "../service/context.service";
 export class ParticipantsListComponent implements OnInit {
   @Input('selfUserData') selfUserData: any;
   @Input('meetingFacade') meetingFacade: any;
+  @Input('participantCards') participantCards: any;
   @Input('meetingHandler') meetingHandler: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
 
