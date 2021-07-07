@@ -36,6 +36,7 @@ export class RtcService {
     this.socket.sdpObservers = {};
     this.socket.addMeetingPeerObservers = {};
     this.socket.userStateChangeObs = {};
+    this.socket.hostChangeStateObs = {};
     this.socket.leaveMeetingObs = {};
     this.socket.meetingMessageObs = {};
 
@@ -216,6 +217,26 @@ export class RtcService {
 
   userStateChange(data, cb) {
     this.socket.emit("userStateChange", data, cb);
+  }
+
+  hostChangeStateObsListener(userUUID) {
+    if (this.socket.hostChangeStateObs[userUUID])
+      return this.socket.hostChangeStateObs[userUUID];
+
+    let sub = new Subject();
+    this.socket.hostChangeStateObs[userUUID] = sub;
+    console.log("[RTC_SERVICE] hostChangeStateObsListener listener added ", userUUID)
+    this.socket.on("hostChangeState", (data) => {
+      if (userUUID === data.userUUID && this.socket.hostChangeStateObs[data.userUUID]) {
+        this.socket.hostChangeStateObs[data.userUUID].next(data);
+      }
+    });
+
+    return sub
+  }
+
+  hostChangeState(data, cb) {
+    this.socket.emit("hostChangeState", data, cb);
   }
 
   sendStateChangeToUser(data, cb) {

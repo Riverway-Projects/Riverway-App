@@ -105,7 +105,6 @@
   <div class="col-2" style="align-self: center;" (click)="showParticipantListWindow()">
     <span class="badge badge-pill badge-danger"
       *ngIf="participantCards">
-      <!-- +1 because of self user -->
       {{Object.keys(participantCards).length}}
     </span>
     <i class="fa fa-users grid"><label style="margin-top: 5px;">Participants</label></i>
