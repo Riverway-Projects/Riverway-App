@@ -278,9 +278,9 @@ export class Meeting {
             videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
           };
 
-          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(this.meeting.token, resolve, false)
-          });
+          // });
 
         });
         // need to add error case for gettoken and verify token ..
@@ -359,9 +359,9 @@ export class Meeting {
           };
 
           this.logger.info("Facade", `Join meeting ${this.meeting.meetingUUID}`, this.selfUser.participant, this.meeting.meetingUUID);
-          this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(meetingToken, res);
-          });
+          // });
         } else {
           rej("Couldn't join meeting.")
         }
@@ -376,7 +376,7 @@ export class Meeting {
     }
   }
 
-  getCurrentLocalDeviceId(){
+  getCurrentLocalDeviceId() {
     if (this.appContext.localStream) {
       let audioTrack = this.appContext.localStream.getAudioTracks()[0];
       return audioTrack.getCapabilities().deviceId
@@ -428,31 +428,24 @@ export class Meeting {
     this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
   }
 
-  addParticipant(meetingData, localStream) {
-    return new Promise((res, rej) => {
+  addParticipant(meetingData) {
+    return new Promise(async (res, rej) => {
       let participantObj: Participant;
+      let userObj = meetingData.userObj
 
-      this.apiService.getUserMeetingState(meetingData.joinee, this.meeting.meetingUUID).subscribe(async (userObj: any) => {
-
-        if (userObj.user != undefined && meetingData.joinee) {
-          console.log("fetched user Details..", userObj)
-          //  let userDetails = { userUUID: meetingData.joinee, userName: userObj.user.userName };
-          let userDetails = userObj['user'];
-
-          participantObj = new Participant(Object.assign({}, userDetails), this.meeting.meetingUUID, this.inject, this);
-          this.meeting.participants[meetingData.joinee] = participantObj;
-          this.meeting.participants[meetingData.joinee + '2'] = new Participant(Object.assign({}, userDetails, { userUUID: 'testtest'}), this.meeting.meetingUUID, this.inject, this);
-          console.log(`[peerConnection][${meetingData.joinee}][Connections]`, this.meeting.participants)
-
-          this.participantStateChange(participantObj);
+      if (userObj != undefined && meetingData.joinee) {
+        participantObj = new Participant(userObj, this.meeting.meetingUUID, this.inject, this);
+        this.meeting.participants[meetingData.joinee] = participantObj;
+        await participantObj.connect(meetingData, this.meeting.meetingUUID);
           await participantObj.connect(meetingData, this.meeting.meetingUUID); 
-
-          res(participantObj);
-        } else {
-          console.log("User not found: ", meetingData, userObj)
-          rej("User not found.")
-        }
-      });
+        await participantObj.connect(meetingData, this.meeting.meetingUUID);
+        res(participantObj);
+      } else {
+        console.log("User not found: ", meetingData, userObj)
+        this.logger.info("Facade", `User not found: ${userObj.userName || userObj.userUUID}`, meetingData, this.meeting.meetingUUID);
+        this.appContext.showSnackBar("error", `User not found: ${userObj.userName || userObj.userUUID}`, 2000);
+        rej("User not found.")
+      }
     })
   }
 
@@ -466,13 +459,13 @@ export class Meeting {
   }
 
   cleanUp(userUUID) {
-    if(userUUID && this.meeting.participants[userUUID]) {
+    if (userUUID && this.meeting.participants[userUUID]) {
       this.meeting.participants[userUUID].reset();
       this.meeting.participants[userUUID].subscribers.map(s => s && s.unsubscribe())
       delete this.meeting.participants[userUUID];
     }
 
-    if(userUUID && this.appContext.peermanager.peers[userUUID]) {
+    if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
     }
   }
@@ -562,7 +555,7 @@ export class Meeting {
         delete this.meeting.participants[meetingData.joinee];
       }
 
-      await this.addParticipant(Object.assign({}, meetingData), this.localStream);
+      await this.addParticipant(Object.assign({}, meetingData));
       this.logger.info("Facade", `Participant Object created - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
 
       console.log("particcipants ==", this.meeting.participants);
@@ -713,7 +706,7 @@ export class Meeting {
       } else {
         // await this.media.getStreamByID(this.getCurrentLocalDeviceId())
       }
-      
+
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
       console.error("== got error enumerateDevices devices", e)
@@ -818,7 +811,7 @@ export class Meeting {
           pc.isScreenShareNego = true;
           pc.connection.getSenders().forEach(sender => {
             if (sender.track && sender.track.kind == 'video') {
-              if(pc.connection && pc.connection.connectionState == 'connected')
+              if (pc.connection && pc.connection.connectionState == 'connected')
                 pc.connection.removeTrack(sender);
             }
           })

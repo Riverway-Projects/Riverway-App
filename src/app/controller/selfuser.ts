@@ -76,8 +76,8 @@ export class SelfUser extends Participant {
   dispatchOutgoing() {
     this.rtc.userStateChange({ data: this.participant.state }, function () { })
     console.log(this.meetingUUID, this.participant);
-    this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
-    });
+    // this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
+    // });
     this.userStateChangeObs.next(this.participant);
   }
 
@@ -90,9 +90,9 @@ export class SelfUser extends Participant {
     this.participant.state.approval = "awaiting";
     //this.rtc.app({ data: this.participant.state }, function () { })
     console.log(this.meetingUUID, this.participant);
-    this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
+    // this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
 
-    });
+    // });
   }
 
   //work in progress
