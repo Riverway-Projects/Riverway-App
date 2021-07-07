@@ -33,9 +33,9 @@ export class Participant {
   isSuperior = null
   iceGatheringState = false
   newMessageObs = new Subject();
-  stats:any = {}
+  stats: any = {}
   speech: any = {}
-  soundMeter:any = {}
+  soundMeter: any = {}
   meetingFacade: Meeting;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
@@ -75,6 +75,14 @@ export class Participant {
 
     this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
       this.newMessageObs.next(data);
+    }))
+
+    this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
+      if (hostChangeData.type == 'toggle-av') {
+        this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        return;
+      }
+
     }))
   }
 
@@ -148,13 +156,8 @@ export class Participant {
 
   dispatchIncoming(userStateData) {
     console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
-    if(userStateData.changes.type == 'toggle-av' && userStateData.userUUID == this.appContext.currentMeeting.createdby) {
-      this.meetingFacade.selfUser.toggleAV(userStateData.changes.data.toggleType);
-      return;
-    }
-    
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
-    this.userStateChangeObs.next({...this.participant, type: userStateData['changes'].type });
+    this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
   }
 
   reset() {
@@ -164,7 +167,7 @@ export class Participant {
 
   toggleAV(type) {
     // self user can't mute others. host can
-    if(this.appContext.currentMeeting.createdby == this.meetingFacade.selfUser.userUUID) {
+    if (this.appContext.currentMeeting.createdby == this.meetingFacade.selfUser.userUUID) {
       console.log("[ToggleAV] toggle AV participant", this.userUUID, type);
       // if (type == 'video') {
       //   this.participant.state.videoActive = !this.participant.state.videoActive
@@ -172,7 +175,7 @@ export class Participant {
       //   this.participant.state.micActive = !this.participant.state.micActive
       // } 
       // this.dispatchOutgoing('toggleAV');
-      this.rtc.userStateChange({ type: 'toggle-av', data: { ...this.participant.state, toggleType: type } }, function () { })
+      this.rtc.hostChangeState({ type: 'toggle-av', userUUID: this.userUUID, toggleType: type }, function () { })
       this.userStateChangeObs.next(this.participant);
     }
   }
