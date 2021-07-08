@@ -98,8 +98,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab
-          label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
+        <mat-tab label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
@@ -168,23 +167,30 @@
       <div class="list-container">
         <a *ngFor="let event of list; index as i" class="each-group shadow-c mb-1">
           <span title="{{event.eventUUID}}">
-            {{event.eventName}}<br />
-            <!-- <span style="font-size: 11px;"></span> -->
+            {{event.eventName}}
+            <!-- <br> -->
+            <span class="font-weight-normal ml-3">{{event.eventCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</span>
           </span>
           <div class="actions">
-            <div class="message" (click)="callback('navigateToMsg', $event, 'chat')">
+            <!-- <div class="message" (click)="callback('navigateToMsg', $event, 'chat')">
               <i class="fa fa-comment"></i>
               <span class="badge badge-pill badge-danger"
                 *ngIf="appContext[event.eventUUID]">{{appContext[event.eventUUID]}}</span>
             </div>
-            <div class="call" (click)="callback('navigateToMsg', $event, 'group')">
+            <div class="call" (click)="callback('group-call', $event, 'group')">
               <i class="fa fa-phone"></i>
             </div>
-            <div class="video" (click)="callback('navigateToMsg', $event, 'group')">
+            <div class="video" (click)="callback('group-video', $event, 'group')">
               <i class="fa fa-video-camera"></i>
             </div>
-            <div class="createMeeting" (click)="callback('navigateToMsg', $event, 'group')">
+            <div class="share-group" (click)="callback('share-group', $event, 'group')">
               <i class="fa fa-share-alt"></i>
+            </div> -->
+            <div class="edit-group" (click)="callback('edit-group', event, 'group')">
+              <i class="fa fa-pencil"></i>
+            </div>
+            <div class="delete-group" (click)="callback('delete-group', event, 'group')">
+              <i class="fa fa-trash"></i>
             </div>
           </div>
         </a>
@@ -222,3 +228,25 @@
     </div>
   </div>
 </div> -->
+
+<p-dialog [(visible)]="showRenameGroup" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
+  [dismissableMask]="true" [modal]="true" [autoZIndex]="false" style="z-index: 1000000;">
+  <p-header>Rename Group</p-header>
+  <br>
+  <div class="row pl-3">
+    <div class="col-8">
+      <input class="form-control" [(ngModel)]="appContext.eventData.eventName" maxlength="20" placeholder="Rename Group"
+        (keydown.enter)="renameGroup()" />
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameGroup()">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div>
+    <div class="col-2 p-0">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameGroup = false">
+        <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
+    </div>
+  </div>
+</p-dialog>

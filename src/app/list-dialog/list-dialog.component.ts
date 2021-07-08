@@ -1,5 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+
+import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 
 @Component({
@@ -14,10 +16,12 @@ export class ListDialogComponent implements OnInit {
   title;
   callback;
   meetingList: any = {};
+  showRenameGroup: boolean = false;
   attendedMeetingsLength: string;
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public dialogRef: MatDialogRef<ListDialogComponent>,
+    private api: ApiService,
     public appContext: ContextService) {
 
     this.title = data.title;
@@ -35,10 +39,24 @@ export class ListDialogComponent implements OnInit {
     if (this.appContext.meetingCheckData.attendedMeetings) {
       this.attendedMeetingsLength = `(${this.appContext.meetingCheckData.attendedMeetings.length})`;
     }
+
+    this.appContext.groupEditTrigger.subscribe(data => {
+      if (data == "show")
+        this.showRenameGroup = true;
+    });
   }
 
   joinMeeting(meetingUUID) {
     this.appContext.createJoinMeetingDialog.next({ meetingUUID });
     this.appContext.sidebarActive = false;
+  }
+
+  renameGroup() {
+    this.api.updateEventDetails(this.appContext.eventData).subscribe((data) => { 
+      if(data['status'] == "success") {
+        this.showRenameGroup = false;
+      this.appContext.showSnackBar('success', `Group Renamed sucessfully`, 2000);
+      }
+    });
   }
 }

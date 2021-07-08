@@ -78,17 +78,13 @@ export class AppComponent implements OnInit {
             this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
             this.router.navigate([""]);
           }
-          /*if (!data['user']['userUUID']) {
-            if (params.otum) {
-              console.log("Navigating to create ...with params otum", otum);
-              // this.router.navigate([""]);
-              //  this.router.navigate(["joinconference"], { queryParams: { otum: otum } });
-              // this case moved to root component ... design issue .. to be corrected.
-            } else {
-              // this.router.navigate([""]);
-            }
-          }*/
+
           if (data['user']['userUUID']) { // user exist case..
+
+            this.api.getEvent().subscribe((data: any) => {
+              this.appContext.eventData = data['data']['eventData'];
+            });
+
             this.appContext.recentMeetings = data['usermeetings'];
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
@@ -274,9 +270,9 @@ export class AppComponent implements OnInit {
 
 
   ngAfterViewInit() {
-
     this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
     this.appContext.screenShareContainer = this.screenShareContainer;
+
     if (window.innerWidth < 800) {
       this.appContext.isMobile = true;
       this.appContext.sidebarActive = false;
@@ -289,44 +285,44 @@ export class AppComponent implements OnInit {
     }
   }
 
-
-  getUsersTrigger(meetingUUID?) {
-    this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
-      .subscribe(users => {
-        let userList = users[meetingUUID ? "usersdata" : "usersData"];
-        let filteredUsersObj = {};
-
-        for (let user in userList) {
-          // add any default data
-          if (!this.appContext.allUsersObj[userList[user]["userUUID"]]) {
-            filteredUsersObj[userList[user]["userUUID"]] = {
-              ...userList[user],
-              isHost: false,
-              micActive: true,
-              videoActive: true,
-              isSelf: false,
-              pinned: false,
-              connectionActive: false,
-              currentVolume: 100
+  /*
+    getUsersTrigger(meetingUUID?) {
+      this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
+        .subscribe(users => {
+          let userList = users[meetingUUID ? "usersdata" : "usersData"];
+          let filteredUsersObj = {};
+  
+          for (let user in userList) {
+            // add any default data
+            if (!this.appContext.allUsersObj[userList[user]["userUUID"]]) {
+              filteredUsersObj[userList[user]["userUUID"]] = {
+                ...userList[user],
+                isHost: false,
+                micActive: true,
+                videoActive: true,
+                isSelf: false,
+                pinned: false,
+                connectionActive: false,
+                currentVolume: 100
+              };
+            }
+  
+            var sdata = {
+              eventId: this.appContext.eventData["eventUUID"],
+              userUUID: userList[user]["userUUID"],
+              eventName: this.appContext.eventData["eventName"],
+              userName: userList[user]["userName"],
+              source: "web"
             };
+  
+            this.event.userEventsSubscribe(sdata);
           }
-
-          var sdata = {
-            eventId: this.appContext.eventData["eventUUID"],
-            userUUID: userList[user]["userUUID"],
-            eventName: this.appContext.eventData["eventName"],
-            userName: userList[user]["userName"],
-            source: "web"
-          };
-
-          this.event.userEventsSubscribe(sdata);
-        }
-
-        this.appContext.allUsersObj = { ...this.appContext.allUsersObj, ...filteredUsersObj };
-        if (this.appContext.currentUser && this.appContext.currentUser.userUUID)
-          this.appContext.currentUser = this.appContext.allUsersObj[this.appContext.currentUser.userUUID];
-      });
-  }
+  
+          this.appContext.allUsersObj = { ...this.appContext.allUsersObj, ...filteredUsersObj };
+          if (this.appContext.currentUser && this.appContext.currentUser.userUUID)
+            this.appContext.currentUser = this.appContext.allUsersObj[this.appContext.currentUser.userUUID];
+        });
+    }*/
 
 
   showOnGoingMeetingsDialog() {
@@ -351,18 +347,4 @@ export class AppComponent implements OnInit {
     });*/
   }
 
-  /*
-  handleDialogClicks(type, arg1) {
-    switch (type) {
-      case 'join-meeting':
-        this.appContext.createJoinMeetingDialog.next({ meetingUUID: arg1, kind: 'refresh' });
-        this.appContext.sidebarActive = false;
-        break;
-      case 'join-meeting-notification':
-        this.appContext.createJoinMeetingDialog.next({ meetingUUID: arg1, kind: 'notification-join' });
-        this.appContext.sidebarActive = false;
-        break;
-    }
-  }
-  */
 }
