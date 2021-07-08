@@ -17,6 +17,7 @@ export class ListDialogComponent implements OnInit {
   callback;
   meetingList: any = {};
   showRenameGroup: boolean = false;
+  groupName: string;
   attendedMeetingsLength: string;
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
@@ -41,8 +42,10 @@ export class ListDialogComponent implements OnInit {
     }
 
     this.appContext.groupEditTrigger.subscribe(data => {
-      if (data == "show")
+      if (data == "show") {
         this.showRenameGroup = true;
+        this.groupName = this.appContext.eventData['eventName'];
+      }
     });
   }
 
@@ -52,10 +55,11 @@ export class ListDialogComponent implements OnInit {
   }
 
   renameGroup() {
-    this.api.updateEventDetails(this.appContext.eventData).subscribe((data) => { 
-      if(data['status'] == "success") {
+    this.appContext.eventData['eventName'] = this.groupName;
+    this.api.updateEventDetails(this.appContext.eventData).subscribe((data) => {
+      if (data['status'] == "success") {
         this.showRenameGroup = false;
-      this.appContext.showSnackBar('success', `Group Renamed sucessfully`, 2000);
+        this.appContext.showSnackBar('success', `Group Renamed sucessfully`, 2000);
       }
     });
   }
