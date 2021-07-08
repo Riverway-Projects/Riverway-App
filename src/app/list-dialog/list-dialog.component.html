@@ -160,17 +160,19 @@
         </mat-tab>
       </mat-tab-group>
     </div>
-    <div class="list-container" *ngIf="!appContext.meetingCheckData.allMeetings">
+    <div class="list-container" *ngIf="key == 'meeting' && !appContext.meetingCheckData.allMeetings">
       <div class="no-list-data">No Meeting Found</div>
     </div>
+
+
     <div *ngIf="key == 'group'" class="list-item">
-      <div class="list-container">
+      <div class="list-container" *ngIf="appContext.eventData">
         <a *ngFor="let event of list; index as i" class="each-group shadow-c mb-1">
-          <span title="{{event.eventUUID}}">
-            {{event.eventName}}
-            <!-- <br> -->
-            <span class="font-weight-normal ml-3">{{event.eventCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</span>
-          </span>
+          <div style="display: grid;">
+            <span title="{{event.eventUUID}}">{{event.eventName}}</span>
+            <span class="font-10">Created By: {{event.eventCreatorName}}</span>
+            <span class="font-10">Created On: {{event.eventCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</span>
+          </div>
           <div class="actions">
             <!-- <div class="message" (click)="callback('navigateToMsg', $event, 'chat')">
               <i class="fa fa-comment"></i>
@@ -196,6 +198,11 @@
         </a>
       </div>
     </div>
+    <div class="list-container" *ngIf="key == 'group' && !appContext.eventData">
+      <div class="no-list-data">No Groups Found</div>
+    </div>
+
+
     <div *ngIf="key == 'chat'">
       <div class="list-container">
         <a title="{{user.key}}" class="each-individual" *ngFor="let user of list | keyvalue" title="{{user.key}}">
@@ -213,6 +220,8 @@
         </a>
       </div>
     </div>
+
+
     <div *ngIf="key == 'settings'">
       <h1 class="text-center">Work-in Progress</h1>
     </div>
