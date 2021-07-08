@@ -44,6 +44,15 @@
   }
 }
 
+button {
+  cursor: pointer;
+}
+
+button[disabled] {
+  cursor: not-allowed;
+  background: #6eafd1;
+}
+
 .dialog-header .dialog-controls {
   top: 9px;
   right: 40px;
