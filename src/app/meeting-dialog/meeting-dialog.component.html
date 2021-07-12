@@ -88,8 +88,8 @@
 
     <div (click)="appContext.showParticipantWindow.next('show')">
       <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
-        *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">
-        {{Object.keys(meetingFacade['meeting']['participants']).length}}
+        *ngIf="participantCards">
+        {{Object.keys(participantCards).length}}
       </span>
       <i class="fa fa-users align"><span>Participants</span></i>
     </div>

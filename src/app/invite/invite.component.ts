@@ -21,11 +21,6 @@ export class InviteComponent implements OnInit {
   constructor(private api: ApiService, public appContext: ContextService, public platform: Platform, private logger: LoggerService) { }
 
   ngOnInit() {
-    if (this.meetingCreator) {
-      this.api.getUser(this.meetingCreator).subscribe((data) => {
-        this.hostName = data['userDetails']['userName'];
-      });
-    }
   }
 
   shareLink(kind: string) {
