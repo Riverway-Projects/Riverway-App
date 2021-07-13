@@ -210,6 +210,7 @@ export class ContextService {
 
   selfUserRef: any = {};
   isShowScreenShare: Boolean = true;
+  debugWindowRef = null
   
   constructor(
     private rtc: RtcService,
