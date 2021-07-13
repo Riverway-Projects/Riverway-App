@@ -98,8 +98,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab
-          label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
+        <mat-tab label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
@@ -161,35 +160,38 @@
         </mat-tab>
       </mat-tab-group>
     </div>
-    <div class="list-container" *ngIf="!appContext.meetingCheckData.allMeetings">
+    <div class="list-container" *ngIf="key == 'meeting' && !appContext.meetingCheckData.allMeetings">
       <div class="no-list-data">No Meeting Found</div>
     </div>
+
+
     <div *ngIf="key == 'group'" class="list-item">
-      <div class="list-container">
+      <div class="list-container" *ngIf="appContext.eventData">
         <a *ngFor="let event of list; index as i" class="each-group shadow-c mb-1">
-          <span title="{{event.eventUUID}}">
-            {{event.eventName}}<br />
-            <!-- <span style="font-size: 11px;"></span> -->
-          </span>
-          <div class="actions">
-            <div class="message" (click)="callback('navigateToMsg', $event, 'chat')">
-              <i class="fa fa-comment"></i>
-              <span class="badge badge-pill badge-danger"
-                *ngIf="appContext[event.eventUUID]">{{appContext[event.eventUUID]}}</span>
+          <div style="display: grid;">
+            <span title="{{event.eventUUID}}">{{event.eventName}}</span>
+            <span class="font-10">Created By: {{event.eventCreatorName}}</span>
+            <span class="font-10">Created On: {{event.eventCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</span>
+          </div>
+          <div class="actions" *ngIf="event.eventCreator == appContext.currentUser.userUUID">
+            <div class="update-group-members" (click)="callback('update-group-members', event, 'group')">
+              <i class="fa fa-users"></i>
             </div>
-            <div class="call" (click)="callback('navigateToMsg', $event, 'group')">
-              <i class="fa fa-phone"></i>
+            <div class="edit-group" (click)="callback('edit-group', event, 'group')">
+              <i class="fa fa-pencil"></i>
             </div>
-            <div class="video" (click)="callback('navigateToMsg', $event, 'group')">
-              <i class="fa fa-video-camera"></i>
-            </div>
-            <div class="createMeeting" (click)="callback('navigateToMsg', $event, 'group')">
-              <i class="fa fa-share-alt"></i>
+            <div class="delete-group" (click)="callback('delete-group', event, 'group')">
+              <i class="fa fa-trash"></i>
             </div>
           </div>
         </a>
       </div>
     </div>
+    <div class="list-container" *ngIf="key == 'group' && !appContext.eventData">
+      <div class="no-list-data">No Groups Found</div>
+    </div>
+
+
     <div *ngIf="key == 'chat'">
       <div class="list-container">
         <a title="{{user.key}}" class="each-individual" *ngFor="let user of list | keyvalue" title="{{user.key}}">
@@ -207,6 +209,8 @@
         </a>
       </div>
     </div>
+
+
     <div *ngIf="key == 'settings'">
       <h1 class="text-center">Work-in Progress</h1>
     </div>
@@ -222,3 +226,25 @@
     </div>
   </div>
 </div> -->
+
+<p-dialog [(visible)]="showRenameGroup" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
+  [dismissableMask]="true" [modal]="true" [autoZIndex]="false" style="z-index: 1000000;">
+  <p-header>Rename Group</p-header>
+  <br>
+  <div class="row pl-3">
+    <div class="col-8">
+      <input class="form-control" [(ngModel)]="groupName" maxlength="20" placeholder="Rename Group"
+        (keydown.enter)="renameGroup()" />
+    </div>
+    <div class="col-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameGroup()">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div>
+    <div class="col-2 p-0">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameGroup = false">
+        <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
+    </div>
+  </div>
+</p-dialog>

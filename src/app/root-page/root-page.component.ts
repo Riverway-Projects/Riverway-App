@@ -137,9 +137,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs.map(sub => sub.unsubscribe());
     this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for user=>'${this.appContext.currentUser.userName}'`), {});
 
-    // let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-    //   if (data === 'connected') {
-    //     waitsubscribe.unsubscribe();
     this.route.queryParams.subscribe(params => {
       if (params.otum) {
         //no user case otum case
@@ -166,8 +163,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       //   }
       // }
     });
-    //   }
-    // })
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
       console.log("waitFor connection Trigger 2.")
@@ -473,10 +468,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showCreateUser = true;
       this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
     }
-  }
-
-  openListofMeetings() {
-
   }
 
 
