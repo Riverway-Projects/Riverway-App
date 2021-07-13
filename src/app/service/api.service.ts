@@ -170,7 +170,8 @@ export class ApiService {
   createEvent(list) {
     let obj: any = this.appContext.newEvent;
     return this._http.post(
-      `${this.util.getApiUrl(list > 0 ? 'createEventWU' : 'createeum')}`,
+      // `${this.util.getApiUrl(list > 0 ? 'createEventWU' : 'createeum')}`,
+      `${this.util.getApiUrl('createeum')}`,
       {
         userName: obj.username,
         eventName: obj.roomname

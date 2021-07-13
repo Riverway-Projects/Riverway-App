@@ -9,7 +9,7 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { ListDialogComponent } from "./../list-dialog/list-dialog.component";
 // import { ScheduleConferenceComponent } from './../schedule-conference/schedule-conference.component';
 
-import * as _ from "lodash";
+// import * as _ from "lodash";
 
 @Component({
   selector: "app-sidebar",
@@ -73,12 +73,6 @@ export class SidebarComponent implements OnInit {
     // })
   }
 
-  /*invite() {
-    this.api.generateOneTimeURL().subscribe((otu: any) => {
-      let link = otu.OneTimeURL.replace(/\/app\?/, "/join?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
-      this.scheduleMeeting(null, link, true)
-    });
-  }*/
 
   scheduleMeeting(event?, link?, invite?, topic?, creator?, meetingUUID?) {
     if (event) {
@@ -228,8 +222,14 @@ export class SidebarComponent implements OnInit {
           this.appContext['globalChatType'] = 'group';
           this.appContext.globalChatTrigger.next("show");
         }
-        // this.router.navigate(['/group']);
-        // this.navigateToMsg(arg1, arg2);
+        break;
+      case 'edit-group':
+        // this.listDialogRef.close();
+        this.appContext.groupEditTrigger.next("show");
+        break;
+      case 'delete-group':
+        this.listDialogRef.close();
+        this.appContext.groupDeleteTrigger.next(arg1);
         break;
     }
   }

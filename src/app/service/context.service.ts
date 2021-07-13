@@ -91,6 +91,8 @@ export class ContextService {
   showNotification = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
   meetingInviteTrigger = new BehaviorSubject("");
+  groupEditTrigger = new BehaviorSubject("");
+  groupDeleteTrigger = new BehaviorSubject("");
   restartMeetingDialog = new BehaviorSubject("");
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
