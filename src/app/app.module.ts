@@ -99,6 +99,7 @@ import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -151,6 +152,7 @@ class MyErrorHandler implements ErrorHandler {
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
+    MatButtonToggleModule,
 
     IonicModule.forRoot(),
 

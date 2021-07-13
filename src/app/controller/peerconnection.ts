@@ -117,6 +117,7 @@ export class PeerConnection {
   handleLeave(data) {
     this.disconnectObservable.next(data);
     this.appContext.removeJoiningLog(this.userUUID);
+    this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'notConnected' }, data => { });
     this.participantRef.meetingFacade.connectedUsers = this.participantRef.meetingFacade.connectedUsers.filter(u => u !== this.userUUID)
     this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting?.meetingUUID);
     console.log(`[peerConnection][${this.userUUID}] handleLeave ${this.userName}`, data);

@@ -1,5 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
+import { RtcService } from "src/app/service/rtc.service";
 import getStats from "getstats";
 @Component({
   selector: "app-debug-window",
@@ -7,11 +8,18 @@ import getStats from "getstats";
   styleUrls: ["./debug-window.component.scss"],
 })
 export class DebugWindowComponent implements OnInit {
-  constructor(public appContext: ContextService) {}
+  constructor(public appContext: ContextService, public rtc: RtcService) {
+    this.rtc.statusListener().subscribe((data) => {
+      this.rtcDebug = data
+      // console.log(this.rtcDebug.connectionStates[this.appContext.selfUserRef?.participant?.userUUID], this.appContext.selfUserRef?.participant?.userUUID)
+    })
+  }
 
   connectionCheckInterval = null;
   isDestoryed = false;
   debugData = {}
+  isShowRTC = true
+  rtcDebug: any = {}
 
   ngOnInit() {
     console.log("++ APP", this.appContext.peermanager);
@@ -20,9 +28,14 @@ export class DebugWindowComponent implements OnInit {
   ngOnDestroy() {
     this.isDestoryed = true
   }
+
+  close() {
+    if(this.appContext.debugWindowRef)
+      this.appContext.debugWindowRef.close();
+  }
   
   ngAfterViewInit() {
-    for (let userUUID in this.appContext.peermanager.peers) {
+    for (let userUUID in this.appContext.peermanager?.peers) {
       var pco = this.appContext.peermanager.peers[userUUID];
       var pc = pco.connection;
       getStats(
@@ -36,7 +49,6 @@ export class DebugWindowComponent implements OnInit {
           result.connectionType.remote.candidateType;
           result.connectionType.transport;
           result.bandwidth.speed; // bandwidth download speed (bytes per second)
-          console.log("SendRecv type", result, userUUID);
 
           result.user = pco
           result.connection = pc
@@ -54,5 +66,9 @@ export class DebugWindowComponent implements OnInit {
         1000
       );
     }
+
+    setInterval(() => {
+      this.rtc.getStats();
+    }, 1000);
   }
 }

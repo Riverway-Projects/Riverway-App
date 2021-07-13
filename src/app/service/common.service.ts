@@ -8,6 +8,7 @@ export class CommonService {
   screenShareObs = new Subject();
   requestListObs = new Subject();
   approveRequestObs = new Subject();
+  debugOpen = new Subject();
 
   constructor() { }
 }

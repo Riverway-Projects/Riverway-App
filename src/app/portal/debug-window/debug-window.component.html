@@ -1,149 +1,98 @@
 <div class="debug-main-window">
-  <div id="meters">
-    <div id="instant">
-        <div class="label">Instant:</div>
-        <meter high="0.25" max="1" value="0"></meter>
-        <div class="value"></div>
-    </div>
-    <div id="slow">
-        <div class="label">Slow:</div>
-        <meter high="0.25" max="1" value="0"></meter>
-        <div class="value"></div>
-    </div>
-    <div id="clip">
-        <div class="label">Clip:</div>
-        <meter max="1" value="0"></meter>
-        <div class="value"></div>
-    </div>
-</div>
-  <div *ngIf="appContext.peermanager">
-    <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
-      <b>Debug for {{debug.key}} - {{debug.value.isOfferer == 'true' ? 'Created Offer': 'Created Answer'}}</b>
-      <div class="debug-columns">
-     
-        <div style="width: 100%; display: flex;">
-          <div>
-            <b>Sender - {{debug.value.custom.senders.length}} Nos</b>
-            <div *ngFor="let item of debug.value.custom.senders" style="border: 1px solid #444;margin: 1px;">
-              <b>&nbsp;&nbsp;&nbsp; Track - {{item.track.kind}} - {{item.track.label}}</b>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; id: {{item.track.id}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; muted: {{item.track.muted}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
-              <b>&nbsp;&nbsp;&nbsp; Transport:</b>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; state: {{item.transport.state}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ICE gatheringState: {{item.transport.iceTransport.gatheringState}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
-            </div>
-          </div>
-          <div>
-            <b>Receiver - {{debug.value.custom.receivers.length}} Nos</b>
-            <div *ngFor="let item of debug.value.custom.receivers" style="border: 1px solid #444;margin: 1px;">
-              <b>&nbsp;&nbsp;&nbsp; Track - {{item.track.kind}} - {{item.track.label}}</b>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; id: {{item.track.id}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; muted: {{item.track.muted}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
-              <b>&nbsp;&nbsp;&nbsp; Transport:</b>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; state: {{item.transport.state}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ICE gatheringState: {{item.transport.iceTransport.gatheringState}}</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
-            </div>
-          </div>
-          <div>
-            <b>Transceivers - {{debug.value.custom.transivers.length}} Nos</b>
-            <div *ngFor="let item of debug.value.custom.transivers" style="border: 1px solid #444;margin: 1px;">
-              <p>&nbsp;&nbsp;&nbsp; direction: {{item.direction}}</p>
-              <p>&nbsp;&nbsp;&nbsp; stopped: {{item.stopped}}</p>
-              <p>&nbsp;&nbsp;&nbsp; Sender - {{item.sender.track.kind}} - Enabled: {{item.sender.track.enabled}} - Muted: {{item.sender.track.muted}}</p>
-              <p>&nbsp;&nbsp;&nbsp; Receiver - {{item.receiver.track.kind}} - Enabled: {{item.receiver.track.enabled}} - Muted: {{item.receiver.track.muted}}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="debug-columns">
-        <div>
-          <b>GENERAL</b>
-          <p>Bandwidth: {{debug.value.bandwidth.speed / 1000}} KB</p>
-          <p>audioBytesSent: {{debug.value.bandwidth.helper.audioBytesSent/ 1000}} KB</p>
-          <p>videoBytesSent: {{debug.value.bandwidth.helper.videoBytesSent/ 1000}} KB</p>
-          <p>Encryption: {{debug.value.encryption}}</p>
-          <p>ICE State: {{debug.value.connection.iceConnectionState}}</p>
-          <p>Connection State: {{debug.value.connection.connectionState}}</p>
-          <p>Signalling State: {{debug.value.connection.signalingState}}</p>
-          <p>Gathering State: {{debug.value.connection.iceGatheringState}}</p>
-          <p>Local Desc: {{debug.value.connection.localDescription ? 'Exists - ' +
-            debug.value.connection.localDescription.type: 'Not Exists'}}</p>
-          <p>Remote Desc: {{debug.value.connection.remoteDescription ? 'Exists - ' +
-            debug.value.connection.remoteDescription.type: 'Not Exists'}}</p>
-          <p>ICE Servers:</p>
-          <p *ngFor="let item of debug.value.custom.config.iceServers">
-            &nbsp;&nbsp;&nbsp;{{item.urls}}
-          </p>
-        </div>
-        <div>
-          <b>CONNECTION LOCAL</b>
-          <p>systemNetworkType: {{debug.value.connectionType.systemNetworkType}}</p>
-          <p>systemIpAddress: {{debug.value.connectionType.systemIpAddress}}</p>
-          <p>candidateType: {{debug.value.connectionType.local.candidateType}}</p>
-          <p>transport: {{debug.value.connectionType.local.transport}}</p>
-          <p>ipAddress: {{debug.value.connectionType.local.ipAddress}}</p>
-          <p>networkType: {{debug.value.connectionType.local.networkType}}</p>
-        </div>
-        <div>
-          <b>CONNECTION REMOTE</b>
-          <p>candidateType: {{debug.value.connectionType.remote.candidateType}}</p>
-          <p>transport: {{debug.value.connectionType.remote.transport}}</p>
-          <p>ipAddress: {{debug.value.connectionType.remote.ipAddress}}</p>
-          <p>networkType: {{debug.value.connectionType.remote.networkType}}</p>
-        </div>
-        <div>
-          <b>RESOLUTIONS</b>
-          <p>SEND WIDTH: {{debug.value.resolutions.send.width}}</p>
-          <p>SEND HEIGHT: {{debug.value.resolutions.send.height}}</p>
-          <p>RECEIVE WIDTH: {{debug.value.resolutions.recv.width}}</p>
-          <p>RECEIVE HEIGHT: {{debug.value.resolutions.recv.height}}</p>
-        </div>
-      </div>
-      <div class="debug-columns">
-        <div>
-          <b>AUDIO SEND</b>
-          <p>Tracks: {{debug.value.audio.send.tracks}}</p>
-          <p>Codecs: {{debug.value.audio.send.codecs}}</p>
-          <p>avail B/W: {{debug.value.audio.send.availableBandwidth}}</p>
-          <p>streams: {{debug.value.audio.send.streams}}</p>
-          <p>Bytes Sent: {{debug.value.audio.bytesSent/ 1000}} KB</p>
-          <p>Latency: {{debug.value.audio.latency}}</p>
-          <p>Packet Lost: {{debug.value.audio.packetsLost}}</p>
-        </div>
-        <div>
-          <b>AUDIO RECEIVE</b>
-          <p>Tracks: {{debug.value.audio.recv.tracks}}</p>
-          <p>Codecs: {{debug.value.audio.recv.codecs}}</p>
-          <p>avail B/W: {{debug.value.audio.recv.availableBandwidth}}</p>
-          <p>streams: {{debug.value.audio.recv.streams}}</p>
-          <p>Bytes Received: {{debug.value.audio.bytesReceived/ 1000}} KB</p>
-        </div>
-        <div>
-          <b>VIDEO SEND</b>
-          <p>Tracks: {{debug.value.video.send.tracks}}</p>
-          <p>Codecs: {{debug.value.video.send.codecs}}</p>
-          <p>avail B/W: {{debug.value.video.send.availableBandwidth}}</p>
-          <p>streams: {{debug.value.video.send.streams}}</p>
-          <p>Bytes Sent: {{debug.value.video.bytesSent/ 1000}} KB</p>
-          <p>Latency: {{debug.value.video.latency}}</p>
-          <p>Packet Lost: {{debug.value.video.packetsLost}}</p>
-        </div>
-        <div>
-          <b>VIDEO RECEIVE</b>
-          <p>Tracks: {{debug.value.video.recv.tracks}}</p>
-          <p>Codecs: {{debug.value.video.recv.codecs}}</p>
-          <p>avail B/W: {{debug.value.video.recv.availableBandwidth}}</p>
-          <p>streams: {{debug.value.video.recv.streams}}</p>
-          <p>Bytes Received: {{debug.value.video.bytesReceived/ 1000}} KB</p>
-        </div>
+    <button style="color: white; background: red; padding: 2px 6px;" (click)="close()">close</button>
+    <button style="color: white; background: red; padding: 2px 6px; margin-left: 5px;" (click)="isShowRTC = !isShowRTC">{{ isShowRTC ? 'Show Debug': 'Show RTC'}}</button>
+    <div *ngIf="appContext.peermanager && !isShowRTC">
+      <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
+        <b>Debug for {{debug.value.user.userName}} - {{debug.value.isOfferer !== 'true' ? 'Created Offer': 'Created Answer'}}</b>
+        <div class="debug-columns">
 
+          <div style="width: 100%; display: flex; flex-wrap: wrap;">
+            <div>
+              <b>Sender - {{debug.value.custom.senders.length}} Nos</b>
+              <div *ngFor="let item of debug.value.custom.senders"
+                style="border: 1px solid #444;margin: 1px; width: 200px">
+                <b>&nbsp; Track - {{item.track.kind}}</b>
+                <p class="items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
+                <p class="items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
+                <b>&nbsp; Transport:</b>
+                <p class="items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
+                <p class="items">&nbsp;&nbsp; ICE gatheringState:
+                  {{item.transport.iceTransport.gatheringState}}</p>
+                <p class="items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
+                <span style="
+                font-size: 10px;
+                font-weight: bold;
+                line-height: 4px;">{{item.track.label}}</span>
+              </div>
+            </div>
+            <div>
+              <b>Receiver - {{debug.value.custom.receivers.length}} Nos</b>
+              <div *ngFor="let item of debug.value.custom.receivers"
+                style="border: 1px solid #444;margin: 1px; width: 200px">
+                <b>&nbsp; Track - {{item.track.kind}}</b>
+                <p class="items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
+                <p class="items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
+                <b>&nbsp; Transport:</b>
+                <p class="items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
+                <p class="items">&nbsp;&nbsp; ICE gatheringState:
+                  {{item.transport.iceTransport.gatheringState}}</p>
+                <p class="items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
+                <span style="
+                font-size: 10px;
+                font-weight: bold;
+                line-height: 4px;">{{item.track.label}}</span>
+              </div>
+            </div>
+            <div>
+              <b>&nbsp;GENERAL</b>
+              <div style="border: 1px solid #444;margin: 1px; width: 200px">
+                <p class="items">&nbsp;&nbsp;Bandwidth: {{debug.value.bandwidth.speed / 1000}} KB</p>
+                <p class="items">&nbsp;&nbsp;audioBytesSent: {{debug.value.bandwidth.helper.audioBytesSent/ 1000}} KB</p>
+                <p class="items">&nbsp;&nbsp;videoBytesSent: {{debug.value.bandwidth.helper.videoBytesSent/ 1000}} KB</p>
+                <!-- <p class="items">Encryption: {{debug.value.encryption}}</p> -->
+                <p class="items">&nbsp;&nbsp;ICE State: {{debug.value.connection.iceConnectionState}}</p>
+                <p class="items">&nbsp;&nbsp;Connection State: {{debug.value.connection.connectionState}}</p>
+                <p class="items">&nbsp;&nbsp;Signalling State: {{debug.value.connection.signalingState}}</p>
+                <p class="items">&nbsp;&nbsp;Gathering State: {{debug.value.connection.iceGatheringState}}</p>
+                <p class="items">&nbsp;&nbsp;Local Desc: {{debug.value.connection.localDescription ? 'Exists - ' +
+                  debug.value.connection.localDescription.type: 'Not Exists'}}</p>
+                <p class="items">&nbsp;&nbsp;Remote Desc: {{debug.value.connection.remoteDescription ? 'Exists - ' +
+                  debug.value.connection.remoteDescription.type: 'Not Exists'}}</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+    <div *ngIf="isShowRTC" class="rtc-debug">
+      <div class="rtc-group">
+        <b>Users connected to RTC server</b>
+        <div>
+          <span *ngFor="let cUser of rtcDebug.connectedUsers">{{cUser.userName || cUser.userUUID}} ({{cUser.userUUID}})</span>
+        </div>
+      </div>
+      <div class="rtc-group">
+        <b>Users Left / not joined meeting </b>
+        <div>
+          <span *ngFor="let cUser of rtcDebug.leftUsers">{{cUser.userName || cUser.userUUID}} ({{cUser.userUUID}})</span>
+        </div>
+      </div>
+      <div class="rtc-group">
+        <b>Currently in queue to establish connection(not approval queue)</b>
+        <div>
+          <span *ngFor="let cUser of rtcDebug.currentQueue">{{cUser.user1}} <=> {{cUser.user2}} </span>
+        </div>
+      </div>
+      <div class="rtc-group">
+        <b>Connection Status</b>
+        <div *ngIf="appContext.selfUserRef && rtcDebug.connectionStates">
+          <span *ngFor="let cUser of rtcDebug.connectionStates[appContext.selfUserRef?.participant?.userUUID] | keyvalue">
+            {{cUser.value.selfUserName || cUser.key}} is <b>{{cUser.value.status}}</b> with {{cUser.value.userName || cUser.value.userUUID}}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!appContext.peermanager && !isShowRTC">
+      No users connected
+    </div>
 </div>
