@@ -9,13 +9,17 @@ import getStats from "getstats";
 })
 export class DebugWindowComponent implements OnInit {
   constructor(public appContext: ContextService, public rtc: RtcService) {
-    this.rtc.statusListener().subscribe((data) => {
-      this.rtcDebug = data
-      // console.log(this.rtcDebug.connectionStates[this.appContext.selfUserRef?.participant?.userUUID], this.appContext.selfUserRef?.participant?.userUUID)
-    })
+
+    if(this.rtc.connected) {
+      this.debugStatusSub = this.rtc.statusListener().subscribe((data) => {
+        this.rtcDebug = data
+      })
+    }
   }
 
   connectionCheckInterval = null;
+  debugStatusInterval = null;
+  debugStatusSub = null;
   isDestoryed = false;
   debugData = {}
   isShowRTC = true
@@ -27,6 +31,13 @@ export class DebugWindowComponent implements OnInit {
 
   ngOnDestroy() {
     this.isDestoryed = true
+
+    if(this.debugStatusInterval)
+      clearInterval(this.debugStatusInterval)
+    
+    if(this.debugStatusSub) {
+      this.debugStatusSub.unsubscribe()
+    }
   }
 
   close() {
@@ -67,8 +78,9 @@ export class DebugWindowComponent implements OnInit {
       );
     }
 
-    setInterval(() => {
-      this.rtc.getStats();
+    this.debugStatusInterval = setInterval(() => {
+      if(this.rtc.connected)
+        this.rtc.getStats();
     }, 1000);
   }
 }
