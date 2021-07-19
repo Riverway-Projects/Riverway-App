@@ -373,6 +373,7 @@ export class Meeting {
     if (this.appContext.localStream) {
       let audioTrack = this.appContext.localStream.getAudioTracks()[0];
       this.appContext.currentSelectedDevice.mic.deviceId = audioTrack.getCapabilities().deviceId
+      console.log("+++ device selected", this.appContext.currentSelectedDevice.mic.deviceId, audioTrack.getCapabilities())
     }
   }
 
@@ -687,7 +688,7 @@ export class Meeting {
     return this.newGlobalMessageObs;
   }
 
-  getEnumeratedDevices(isNeedChange = false) {
+  getEnumeratedDevices(isNeedChange = false, isComm = true) {
     var communicationDevice = null;
     navigator.mediaDevices.enumerateDevices().then(async (devices) => {
       this.appContext.enumeratedDevices = {}
@@ -723,7 +724,7 @@ export class Meeting {
       //   }
       // }
 
-      if (communicationDevice) {
+      if (communicationDevice && isComm) {
         this.handleIO('audioinput', communicationDevice.deviceId);
         // await this.media.getStreamByID(communicationDevice.deviceId)
       } else {
@@ -893,6 +894,7 @@ export class Meeting {
 
       console.log("+++ audioinput", deviceId)
       this.storeDevices()
+      this.getEnumeratedDevices(false, false)
     } else if (type == 'videoinput') {
       let stream = await this.media.getStreamByID(null, deviceId)
       let newVideoTrack = stream.getVideoTracks()[0];

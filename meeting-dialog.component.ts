@@ -187,7 +187,6 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.participantProp = JSON.parse(JSON.stringify(participantProperties.participant));
 
     setTimeout(() => {
-      participantRef.participantVideo.nativeElement.muted = true;
       participantRef.participantVideo.nativeElement.srcObject = RemoteStream.streams[0];
     }, 0)
   }
