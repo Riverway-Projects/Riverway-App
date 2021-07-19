@@ -147,7 +147,7 @@ export class RtctestComponent implements OnInit {
   }
 
   endMeeting(data) {
-    this.rtc.endMeeting(data)
+    // this.rtc.endMeeting(data)
   }
 
   screenShare(data) {
