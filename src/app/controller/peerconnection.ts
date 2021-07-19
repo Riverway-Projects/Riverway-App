@@ -230,9 +230,11 @@ export class PeerConnection {
       console.log(`[peerConnection][${this.userUUID}] ontrack - ${this.userName}`, event);
 
       if (event.track.kind == 'video') {
+      this.logger.info("Facade", `Got Screenshare from ${this.userName}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
         event.streams[0].onremovetrack = (e) => {
           if (e.track.kind == 'video') {
             // screensharing video removed;
+            this.logger.info("Facade", `${this.userName} ended screenshare`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
             this.screenshareObservable.next(null);
           }
         }

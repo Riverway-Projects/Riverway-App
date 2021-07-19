@@ -85,7 +85,7 @@ export class MeetingControlsComponent implements OnInit {
   flipCamera() {
     // Code here
   }
-
+ 
   drawIo() {
     let drawApp = window.open('', 'draw.io', 'top=50,left=250,width=900,height=600');
 
@@ -97,7 +97,7 @@ export class MeetingControlsComponent implements OnInit {
 
   screenshare() {
     this.meetingFacade.logger.info("UI",
-      `User=>'${this.appContext.currentUser['userName']}' opened screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped': 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
     this.meetingFacade.startScreenshare();
