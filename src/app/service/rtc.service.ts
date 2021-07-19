@@ -38,6 +38,7 @@ export class RtcService {
     this.socket.userStateChangeObs = {};
     this.socket.hostChangeStateObs = {};
     this.socket.leaveMeetingObs = {};
+    this.socket.endMeetingObs = {};
     this.socket.meetingMessageObs = {};
 
     this.socket.on("disconnect", (msg) => {
@@ -131,6 +132,23 @@ export class RtcService {
       console.log("[RTC_SERVICE] leaveMeeting listener got ", data.userUUID, userUUID)
       if (userUUID === data.userUUID && this.socket.leaveMeetingObs[data.userUUID]) {
         this.socket.leaveMeetingObs[data.userUUID].next(data);
+      }
+    });
+
+    return sub
+  }
+
+  endMeetingListener (userUUID) {
+    if (this.socket.endMeetingObs[userUUID])
+      return this.socket.endMeetingObs[userUUID];
+
+    let sub = new Subject();
+    this.socket.endMeetingObs[userUUID] = sub;
+    console.log("[RTC_SERVICE] endMeeting listener added ", userUUID)
+    this.socket.on("endMeeting", (data) => {
+      console.log("[RTC_SERVICE] endMeeting listener got ", data.userUUID, userUUID)
+      if (userUUID === data.userUUID && this.socket.endMeetingObs[data.userUUID]) {
+        this.socket.endMeetingObs[data.userUUID].next(data);
       }
     });
 
@@ -639,17 +657,9 @@ export class RtcService {
     this.socket.emit("leaveMeeting")
   }
 
-  endMeeting(data) {
-    console.log("listening to End Meeting", data);
-    this.socket.emit("endMeeting", data)
-  }
-
-  endMeetingListener() {
-    return Observable.create((observer) => {
-      this.socket.on("endMeeting", (data) => {
-        observer.next(data);
-      });
-    });
+  endMeeting() {
+    console.log("End Meeting");
+    this.socket.emit("endMeeting")
   }
 
   screenShare(data) {
