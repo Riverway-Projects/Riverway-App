@@ -776,12 +776,13 @@ export class Meeting {
     try {
       this.screenShareStream = await this.media.getDisplayMedia();
       console.log("+++ STREAM", this.screenShareStream)
+      this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 
       this.screenShareStream.addEventListener('ended', () => {
-        this.stopScreenShare();
+      this.stopScreenShare();
       }, false);
       this.screenShareStream.addEventListener('inactive', () => {
-        this.stopScreenShare();
+      this.stopScreenShare();
       }, false);
 
 
@@ -827,6 +828,7 @@ export class Meeting {
   stopScreenShare() {
     if (this.screenShareStream) {
       this.screenShareStream.getTracks().forEach(track => track.stop());
+      this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 
       if (this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
