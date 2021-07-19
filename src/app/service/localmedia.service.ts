@@ -10,6 +10,7 @@ let audio_constraint = {
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
+  channelCount: 2
 };
 
 @Injectable({
