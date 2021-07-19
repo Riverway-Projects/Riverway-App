@@ -398,22 +398,25 @@ export class Meeting {
   }
 
   endMeeting() {
-    // this.subscribers.map(sub => sub.unsubscribe());
-    // this.subscribers = [];
-    // this.endMeetingObs.next();
-    // this.meeting.participants.forEach(p => {
-    //   p.disconnect();
-    // });
+    this.endMeetingObs.next();
+    this.leaveMeeting(true)
   }
 
   // called when self user clicks on leave meeting button.
-  leaveMeeting() {
-    this.rtc.leaveMeeting()
-    this.logger.info("Facade", "Leave meeting called", {}, this.meeting.meetingUUID);
+  leaveMeeting(isEnd = false) {
+    if (!isEnd) {
+      this.rtc.leaveMeeting()
+    } else {
+      this.rtc.endMeeting()
+    }
+
+    this.logger.info("Facade", `${isEnd ? 'End': 'Leave'} meeting called`, {}, this.meeting.meetingUUID);
     this.subscribers.map(sub => sub.unsubscribe());
     this.appContext.stopLocalStream();
     this.stopScreenShare();
-    this.leaveMeetingObs.next();
+    if (!isEnd) {
+      this.leaveMeetingObs.next();
+    }
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
@@ -425,7 +428,12 @@ export class Meeting {
     }
 
     this.subscribers = [];
-    this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
+
+    if (!isEnd) {
+      this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
+    } else {
+
+    }
   }
 
   addParticipant(meetingData) {
@@ -467,6 +475,21 @@ export class Meeting {
 
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
+    }
+  }
+
+  fullCleanUp() {
+    this.subscribers.map(sub => sub.unsubscribe());
+    this.appContext.stopLocalStream();
+    this.stopScreenShare();
+
+    if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        let pc = this.appContext.peermanager.peers[userUUID];
+        pc.reset();
+        delete this.appContext.peermanager.peers[userUUID]
+        delete this.meeting.participants[userUUID]
+      });
     }
   }
 
