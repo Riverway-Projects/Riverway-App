@@ -71,10 +71,10 @@ export class RtctestComponent implements OnInit {
       console.log("leave meeting triggered", data);
       this.appContext.addToUIRTCTest('leaveMeeting', data)
     })
-    this.rtc.endMeetingListener().subscribe((data) => {
-      console.log("end meeting triggered", data);
-      this.appContext.addToUIRTCTest('endMeeting', data)
-    })
+    // this.rtc.endMeetingListener().subscribe((data) => {
+    //   console.log("end meeting triggered", data);
+    //   this.appContext.addToUIRTCTest('endMeeting', data)
+    // })
     this.rtc.screenShareListener().subscribe((data) => {
       console.log("screen share triggered", data);
       this.appContext.addToUIRTCTest('screenShare', data)
@@ -116,10 +116,10 @@ export class RtctestComponent implements OnInit {
       console.log("leave meeting triggered", data);
       this.appContext.addToUIRTCTest('leaveMeeeting', data)
     })
-    this.rtc.endMeetingListener().subscribe((data) => {
-      console.log("end meeting triggered", data);
-      this.appContext.addToUIRTCTest('endMeeting', data)
-    })
+    // this.rtc.endMeetingListener().subscribe((data) => {
+    //   console.log("end meeting triggered", data);
+    //   this.appContext.addToUIRTCTest('endMeeting', data)
+    // })
     this.rtc.screenShareListener().subscribe((data) => {
       console.log("screen share triggered", data);
       this.appContext.addToUIRTCTest('screenShare', data)
@@ -147,7 +147,7 @@ export class RtctestComponent implements OnInit {
   }
 
   endMeeting(data) {
-    this.rtc.endMeeting(data)
+    // this.rtc.endMeeting(data)
   }
 
   screenShare(data) {

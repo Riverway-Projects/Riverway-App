@@ -33,6 +33,7 @@ export class Participant {
   isSuperior = null
   iceGatheringState = false
   newMessageObs = new Subject();
+  onMeetingEnd = new Subject();
   stats: any = {}
   speech: any = {}
   soundMeter: any = {}
@@ -73,6 +74,10 @@ export class Participant {
         this.peermanager.handleLeave(this.userUUID, data);
     }))
 
+    this.subscribers.push(this.rtc.endMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.onMeetingEnd.next(data)
+    }))
+
     this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
       this.newMessageObs.next(data);
     }))
@@ -110,6 +115,10 @@ export class Participant {
 
   onDisConnect() {
     return this.peermanager.disconnectObservable(this.userUUID)
+  }
+
+  onMeetingEndObs() {
+    return this.onMeetingEnd
   }
 
   onScreenShare() {

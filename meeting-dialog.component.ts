@@ -41,7 +41,6 @@ export class MeetingDialogComponent implements OnInit {
 
   meetingFacade: any;
   localMedia: any;
-  myLocalStream: MediaStream;
 
   meetingName: string = '';
   muteAudio: Boolean = false;
@@ -136,12 +135,12 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
 
     this.meetingData = await this.meetingFacade.createMeeting(this.meetingName, this.appContext.currentUser);
     let isInitiated: any = await this.meetingFacade.initMeeting();
 
-    if (isInitiated && this.myLocalStream['active']) {
+    if (isInitiated && this.appContext.localStream['active']) {
       this.selfUserData = this.meetingFacade.getSelfUser();
 
       // if (!this.muteAudio) {
@@ -170,7 +169,7 @@ export class MeetingDialogComponent implements OnInit {
     //   participantRef.waitForView().subscribe(e => {
     setTimeout(() => {
       participantRef.participantVideo.nativeElement.muted = true;
-      participantRef.participantVideo.nativeElement.srcObject = this.myLocalStream;
+      participantRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
 
       this.showJoinMeetingBox = false;
       this.showCreateMeetingTopic = false;
@@ -188,7 +187,6 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.participantProp = JSON.parse(JSON.stringify(participantProperties.participant));
 
     setTimeout(() => {
-      participantRef.participantVideo.nativeElement.muted = true;
       participantRef.participantVideo.nativeElement.srcObject = RemoteStream.streams[0];
     }, 0)
   }
@@ -197,7 +195,7 @@ export class MeetingDialogComponent implements OnInit {
   async joinMeeting(videoKind: string) {
     this.meetingFacade = new Meeting(this.inject);
 
-    this.myLocalStream = this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(true, videoKind);
 
     this['myData'] = await this.meetingFacade.joinMeeting(this.meetingData['meetingToken'], this.appContext.currentUser, this.meetingData['ongoing']);
 
@@ -211,7 +209,7 @@ export class MeetingDialogComponent implements OnInit {
       this.meetingData.otum = data['otum'];
     });
 
-    if (this.selfUserData && this.myLocalStream['active']) {
+    if (this.selfUserData && this.appContext.localStream['active']) {
 
       this.createSelfCard(this.selfUserData);
 

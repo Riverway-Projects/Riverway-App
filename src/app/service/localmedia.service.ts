@@ -10,6 +10,7 @@ let audio_constraint = {
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
+  channelCount: 2
 };
 
 @Injectable({
@@ -36,7 +37,7 @@ export class LocalmediaService {
       // };
 
       var constraints = {
-        audio: audio_constraint,
+        audio: true,
         video: false
       };
 
@@ -93,8 +94,8 @@ export class LocalmediaService {
     // const videoSource = videoId;
 
     const constraints = {
-      audio: { ...audio_constraint, deviceId: audioSource ? { exact: audioSource } : undefined },
-      // video: { deviceId: videoSource ? { exact: videoSource } : undefined }
+      audio: { deviceId: audioSource ? { exact: audioSource } : undefined },
+      video: false
     };
 
     return navigator.mediaDevices.getUserMedia(constraints)

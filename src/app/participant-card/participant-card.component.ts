@@ -1,6 +1,7 @@
 import { Component, AfterViewInit, ViewChild } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ContextService } from "../service/context.service";
+import { RtcService } from "../service/rtc.service";
 import { SoundMeter } from "./../portal/soundmeter"
 
 @Component({
@@ -21,7 +22,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   Object = Object;
 
-  constructor(public appContext: ContextService) { }
+  constructor(public appContext: ContextService, public rtc: RtcService) { }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -52,10 +53,7 @@ export class ParticipantCardComponent implements AfterViewInit {
           setTimeout(() => {
             if (this.participantVideo) {
               this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-
-              // this.meetingHandler.logger.info("UI", `Received stream inside onTrack() & attached to video element in participant-card 
-              // UI for User=>'${this.participantFacade.participant.userName}' for meeting=>'${this.meetingHandler.meetingDetails.meetingName}'`,
-              //   { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
+              this.rtc.userStateChange({ data: meetingFacade.selfUser.participant.state }, function () { })
             }
           }, 500)
 

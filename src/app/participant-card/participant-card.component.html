@@ -119,7 +119,7 @@
 </div> -->
     <div class="d-flex justify-content-center h-100"
         [ngClass]="{'align-items-center': (Object.keys(meetingHandler.participantCards).length < 7), 'align-items-end': (Object.keys(meetingHandler.participantCards).length > 6)  }">
-        <video #participantVideo muted autoplay class="participant-video"
+        <video #participantVideo autoplay class="participant-video"
             [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
 
         <img class="default-user-img" src="assets/img/user.svg"

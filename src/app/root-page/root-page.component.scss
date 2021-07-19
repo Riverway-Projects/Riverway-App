@@ -1,6 +1,7 @@
 @import "./../../variables";
 
 .homepage-container {
+  overflow: auto;
   &.sidebar-active {
     & .sidebar-holder {
       display: block;
