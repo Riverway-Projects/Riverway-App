@@ -849,26 +849,24 @@ export class Meeting {
 
   async handleIO(type, deviceId) {
     if (type == 'audioinput') {
-      let stream = await this.media.getStreamByID(deviceId, null)
-      let newAudioTrack = stream.getAudioTracks()[0];
+      this.appContext.stopLocalStream()
+      this.appContext.localStream = await this.media.getStreamByID(deviceId, null)
+      let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
-      if (this.selfUser && this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0]) {
+      if (this.selfUser) {
         newAudioTrack.enabled = this.selfUser.participant.state.micActive;
       }
 
       const soundMeter = new SoundMeter(new AudioContext());
-      soundMeter.connectToSource(stream, (e) => {
+      soundMeter.connectToSource(this.appContext.localStream, (e) => {
         if (e) {
           alert(e);
           return;
         }
         if (this.selfUser)
           this.selfUser.soundMeter = soundMeter
-        this.storeDevices()
       });
 
-      this.appContext.stopLocalStream()
-      this.appContext.localStream = stream;
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
@@ -893,7 +891,8 @@ export class Meeting {
         })
       }
 
-      console.log("+++ audioinput", deviceId, stream)
+      console.log("+++ audioinput", deviceId)
+      this.storeDevices()
     } else if (type == 'videoinput') {
       let stream = await this.media.getStreamByID(null, deviceId)
       let newVideoTrack = stream.getVideoTracks()[0];
