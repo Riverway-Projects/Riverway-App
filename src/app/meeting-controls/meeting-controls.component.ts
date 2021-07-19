@@ -1,4 +1,4 @@
-import { Component, Input, Output, OnInit, EventEmitter, ViewChild} from '@angular/core';
+import { Component, Input, Output, OnInit, EventEmitter, ViewChild } from '@angular/core';
 import { SelfUser } from "../controller/selfuser";
 import { Meeting } from '../controller/meeting';
 import { ContextService } from "../service/context.service";
@@ -32,7 +32,7 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   toggleMicMenu(flag) {
-    if(flag) {
+    if (flag) {
       this.meetingFacade.getAllStreams(true)
     } else {
       this.meetingFacade.getAllStreams(false)
@@ -41,12 +41,12 @@ export class MeetingControlsComponent implements OnInit {
 
   toggleAV(type: string) {
     let audioStatus = this.currentUser.state.micActive == false ? "ON" : "Off";
-    
+
     this.meetingFacade.logger.info("UI",
       `User=>'${this.appContext.currentUser['userName']}' Toggled ${type}=>${audioStatus} from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
-    
-      this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
+
+    this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
   }
 
   showParticipantListWindow() {
@@ -65,7 +65,7 @@ export class MeetingControlsComponent implements OnInit {
     this.showInviteDialog.emit();
   }
 
-  changeAccessory(type, deviceId) {
+  async changeAccessory(type, deviceId) {
     if (type == 'audiooutput') {
       // document.querySelectorAll("#videos video").forEach((v: any) => {
       //   if (v.setSinkId)
@@ -77,7 +77,13 @@ export class MeetingControlsComponent implements OnInit {
       //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
       // });
     } else {
-      this.meetingFacade.handleIO(type, deviceId)
+      await this.meetingFacade.handleIO(type, deviceId)
+      console.log(" Current Handle IO", this.meetingFacade.selfUser.userUUID, this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement)
+      if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
+        this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.srcObject = this.appContext.localStream;
+        this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.muted = true
+        this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
+      }
     }
   }
 
@@ -85,7 +91,7 @@ export class MeetingControlsComponent implements OnInit {
   flipCamera() {
     // Code here
   }
- 
+
   drawIo() {
     let drawApp = window.open('', 'draw.io', 'top=50,left=250,width=900,height=600');
 
@@ -97,7 +103,7 @@ export class MeetingControlsComponent implements OnInit {
 
   screenshare() {
     this.meetingFacade.logger.info("UI",
-      `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped': 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped' : 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
     this.meetingFacade.startScreenshare();
