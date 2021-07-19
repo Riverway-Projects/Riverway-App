@@ -1,5 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
+import { RtcService } from "src/app/service/rtc.service";
 import getStats from "getstats";
 @Component({
   selector: "app-debug-window",
@@ -7,11 +8,22 @@ import getStats from "getstats";
   styleUrls: ["./debug-window.component.scss"],
 })
 export class DebugWindowComponent implements OnInit {
-  constructor(public appContext: ContextService) {}
+  constructor(public appContext: ContextService, public rtc: RtcService) {
+
+    if(this.rtc.connected) {
+      this.debugStatusSub = this.rtc.statusListener().subscribe((data) => {
+        this.rtcDebug = data
+      })
+    }
+  }
 
   connectionCheckInterval = null;
+  debugStatusInterval = null;
+  debugStatusSub = null;
   isDestoryed = false;
   debugData = {}
+  isShowRTC = true
+  rtcDebug: any = {}
 
   ngOnInit() {
     console.log("++ APP", this.appContext.peermanager);
@@ -19,10 +31,22 @@ export class DebugWindowComponent implements OnInit {
 
   ngOnDestroy() {
     this.isDestoryed = true
+
+    if(this.debugStatusInterval)
+      clearInterval(this.debugStatusInterval)
+    
+    if(this.debugStatusSub) {
+      this.debugStatusSub.unsubscribe()
+    }
+  }
+
+  close() {
+    if(this.appContext.debugWindowRef)
+      this.appContext.debugWindowRef.close();
   }
   
   ngAfterViewInit() {
-    for (let userUUID in this.appContext.peermanager.peers) {
+    for (let userUUID in this.appContext.peermanager?.peers) {
       var pco = this.appContext.peermanager.peers[userUUID];
       var pc = pco.connection;
       getStats(
@@ -36,7 +60,6 @@ export class DebugWindowComponent implements OnInit {
           result.connectionType.remote.candidateType;
           result.connectionType.transport;
           result.bandwidth.speed; // bandwidth download speed (bytes per second)
-          console.log("SendRecv type", result, userUUID);
 
           result.user = pco
           result.connection = pc
@@ -54,5 +77,10 @@ export class DebugWindowComponent implements OnInit {
         1000
       );
     }
+
+    this.debugStatusInterval = setInterval(() => {
+      if(this.rtc.connected)
+        this.rtc.getStats();
+    }, 1000);
   }
 }

@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
+import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
 
 @Component({
@@ -46,7 +47,8 @@ export class HeaderComponent implements OnInit {
     // private dialog: MatDialog,
     private route: Router,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
-    private api: ApiService
+    private api: ApiService,
+    private common: CommonService
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -76,6 +78,10 @@ export class HeaderComponent implements OnInit {
 
   installPwa(): void {
     this.promptEvent.prompt();
+  }
+
+  openDebug() {
+    this.common.debugOpen.next(true);
   }
 
   ngOnInit() {

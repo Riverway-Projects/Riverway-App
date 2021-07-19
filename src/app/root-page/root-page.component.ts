@@ -9,6 +9,8 @@ import { ApiService } from "./../service/api.service";
 import { CommonService } from "./../service/common.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from '../service/localmedia.service'
+import { DebugWindowComponent } from './../portal/debug-window/debug-window.component';
+import { MatDialog } from '@angular/material/dialog';
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
@@ -87,6 +89,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private localMedia: LocalmediaService,
     private resolver: ComponentFactoryResolver,
     private common: CommonService,
+    public debugDialog: MatDialog,
     public appContext?: ContextService
   ) {
 
@@ -121,6 +124,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showjoinoptions = true;
       }
     });
+
+    this.common.debugOpen.subscribe(data => {
+      if(data) {
+        this.openDialog();
+      }
+    })
   }
 
   ngAfterViewInit() {
@@ -523,6 +532,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
     }
+  }
+
+  openDialog() {
+    this.appContext.debugWindowRef = this.debugDialog.open(DebugWindowComponent, { width: '100vw', maxWidth: '100vw' });
+
+    this.appContext.debugWindowRef.afterClosed().subscribe(result => {
+      console.log(`Dialog result: ${result}`);
+    });
   }
 
 

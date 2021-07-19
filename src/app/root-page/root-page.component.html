@@ -10,139 +10,174 @@
 
     <app-header></app-header>
 
-    <div class="root-page">
+    <div class="root-page align-items-center">
       <!-- *ngIf="appContext.currentUser" -->
-      <div class="text-center">
-        <img src="assets/img/2.webp" alt="">
-        <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
-      </div>
-
-      <div class="actions fadeInUp" style="margin-bottom: 10px;">
-        <button class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
-          Start Meeting
-        </button>
-        <button (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above" class="custom-button small orange" id="schedule-meet">
-          Schedule Meeting
-        </button>
-      </div>
-
-      <div class="actions" style="display:flex; justify-content: center;">
-        <button class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
-          Join Meeting
-        </button>
-      </div>
-
-      <div class="list-container">
-        <div *ngFor="let meeting of appContext.recentMeetings">
-          <a class="each-meeting shadow-c mb-1"
-            *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
-            <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
-            <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
-            <span>
-              <div class="meeting-topic">
-                {{meeting.meetingName}}
-              </div>
-              <span style="font-size: 11px;">
-                <div class="created-by">Hosted By:
-                  {{ (meeting.createdby == appContext.currentUser.userUUID) ? appContext.currentUser.userName : '' }}
-                </div>
-                <div class="created-on">Started Time:
-                  {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
-              </span>
-            </span>
-            <div class="actions-card">
-              <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
-                *ngIf="meeting.createdby == appContext.currentUser.userUUID" (click)="joinMeeting(meeting.meetingUUID)">
-                {{ meeting.rejoin ? 'Rejoin': 'Join' }}
-              </div>
-              <div class="share" (click)="meetingInvite(meeting)">
-                <i class="fa fa-share-alt"></i>
-              </div>
-            </div>
-          </a>
+      <div class="meeting-handles">
+        <div class="text-center">
+          <img src="assets/img/2.webp" alt="Riverway Logo">
+          <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
         </div>
-      </div>
 
-      <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
-        <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
-          <a class="each-meeting shadow-c mb-1">
-            <!-- *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']" -->
-            <span>
-              <div class="meeting-topic">
-                {{meeting.meetingName}}
-              </div><span style="font-size: 11px;">
-                <div class="created-by">Hosted By:
-                  <!-- {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}} -->
+        <div class="actions fadeInUp" style="margin-bottom: 10px;">
+          <button class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
+            Start Meeting
+          </button>
+          <button (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!"
+            matTooltipPosition="above" class="custom-button small orange" id="schedule-meet">
+            Schedule Meeting
+          </button>
+        </div>
+
+        <div class="actions" style="display:flex; justify-content: center;">
+          <button class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
+            Join Meeting
+          </button>
+        </div>
+
+        <div class="list-container">
+          <div *ngFor="let meeting of appContext.recentMeetings">
+            <a class="each-meeting shadow-c mb-1"
+              *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
+              <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
+              <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
+              <span>
+                <div class="meeting-topic">
+                  {{meeting.meetingName}}
                 </div>
-                <div class="created-on">Started Time:
-                  {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
+                <span style="font-size: 11px;">
+                  <div class="created-by">Hosted By:
+                    {{ (meeting.createdby == appContext.currentUser.userUUID) ? appContext.currentUser.userName : '' }}
+                  </div>
+                  <div class="created-on">Started Time:
+                    {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                </span>
               </span>
-            </span>
-            <div class="actions-card">
-              <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
-                *ngIf="meeting.createdby == appContext.currentUser.userUUID" (click)="joinMeeting(meeting.meetingUUID)">
-                {{ meeting.rejoin ? 'Rejoin': 'Join' }}
+              <div class="actions-card">
+                <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
+                  *ngIf="meeting.createdby == appContext.currentUser.userUUID"
+                  (click)="joinMeeting(meeting.meetingUUID)">
+                  {{ meeting.rejoin ? 'Rejoin': 'Join' }}
+                </div>
+                <div class="share" (click)="meetingInvite(meeting)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
               </div>
-              <div class="share" (click)="meetingInvite(meeting)">
-                <i class="fa fa-share-alt"></i>
-              </div>
-            </div>
-          </a>
-        </ng-container>
-      </div>
+            </a>
+          </div>
+        </div>
 
-      <!-- <button class="custom-button-tiny primary"
+        <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
+          <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
+            <a class="each-meeting shadow-c mb-1">
+              <!-- *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']" -->
+              <span>
+                <div class="meeting-topic">
+                  {{meeting.meetingName}}
+                </div><span style="font-size: 11px;">
+                  <div class="created-by">Hosted By:
+                    <!-- {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}} -->
+                  </div>
+                  <div class="created-on">Started Time:
+                    {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
+                </span>
+              </span>
+              <div class="actions-card">
+                <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
+                  *ngIf="meeting.createdby == appContext.currentUser.userUUID"
+                  (click)="joinMeeting(meeting.meetingUUID)">
+                  {{ meeting.rejoin ? 'Rejoin': 'Join' }}
+                </div>
+                <div class="share" (click)="meetingInvite(meeting)">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a>
+          </ng-container>
+        </div>
+
+        <!-- <button class="custom-button-tiny primary"
         *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openListofMeetings()">
         More
       </button> -->
 
-      <div class="pwa-container mt-2" *ngIf="promptEvent">
-        <button class="text-white custom-button font-weight-normal green small" (click)="installPwa()">Install
-          QuickMeet</button>
-      </div>
-
-      <div class="pwa-container-2 mt-2 text-center" *ngIf="promptEvent && showInstallBanner">
-        <div>
-          <h1 class="font-weight-bold mb-0">Install QuickMeet</h1>
-          <p class="mb-0">Click on <b>Install</b> to add app to your homescreen.</p>
+        <div class="pwa-container mt-2" *ngIf="promptEvent">
+          <button class="text-white custom-button font-weight-normal green small" (click)="installPwa()">Install
+            QuickMeet</button>
         </div>
-        <button class="text-white custom-button-tiny font-weight-normal primary" (click)="installPwa()">Install</button>
-        <div (click)="showInstallBanner = false" class="close"><i class="fa fa-times"></i></div>
-      </div>
 
-      <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
-        [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
-        <form [formGroup]="registerForm">
-          <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large" formControlName="otum"
-            maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
-          <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
-            Enter Valid Meeting Code</label>
-        </form>
-        <ng-template #modalFooter>
-          <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
-          <button nz-button nzType="primary" (click)="otmuJoin()" [nzLoading]="isConfirmLoading">Join Meeting</button>
-        </ng-template>
-      </nz-modal>
-
-      <nz-modal [(nzVisible)]="showRegister" nzTitle="Register to QuickMeet" [nzFooter]="modalRegister"
-        [nzOkLoading]="isOkLoading" (nzOnCancel)="registerCancel()">
-        <div *ngIf="registerFlow == 0">
-          <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
-        </div>
-        <div *ngIf="registerFlow == 1">
-          <input nz-input placeholder="Enter OTP" nzSize="large" [(ngModel)]="otp" />
-        </div>
-        <ng-template #modalRegister>
-          <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
-          <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
-            [nzLoading]="isConfirmLoading">Register</button>
-          <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
-            [nzLoading]="isConfirmLoading">Verify</button>
-          <div *ngIf="registerFlow == 1" class="pl-4 mt-2">
-            <a (click)="register();">Resend OTP.</a>
+        <div class="pwa-container-2 mt-2 text-center" *ngIf="promptEvent && showInstallBanner">
+          <div>
+            <h1 class="font-weight-bold mb-0">Install QuickMeet</h1>
+            <p class="mb-0">Click on <b>Install</b> to add app to your homescreen.</p>
           </div>
-        </ng-template>
-      </nz-modal>
+          <button class="text-white custom-button-tiny font-weight-normal primary"
+            (click)="installPwa()">Install</button>
+          <div (click)="showInstallBanner = false" class="close"><i class="fa fa-times"></i></div>
+        </div>
+
+        <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
+          [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
+          <form [formGroup]="registerForm">
+            <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large" formControlName="otum"
+              maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
+            <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
+              Enter Valid Meeting Code</label>
+          </form>
+          <ng-template #modalFooter>
+            <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
+            <button nz-button nzType="primary" (click)="otmuJoin()" [nzLoading]="isConfirmLoading">Join Meeting</button>
+          </ng-template>
+        </nz-modal>
+
+        <nz-modal [(nzVisible)]="showRegister" nzTitle="Register to QuickMeet" [nzFooter]="modalRegister"
+          [nzOkLoading]="isOkLoading" (nzOnCancel)="registerCancel()">
+          <div *ngIf="registerFlow == 0">
+            <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
+          </div>
+          <div *ngIf="registerFlow == 1">
+            <input nz-input placeholder="Enter OTP" nzSize="large" [(ngModel)]="otp" />
+          </div>
+          <ng-template #modalRegister>
+            <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
+            <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
+              [nzLoading]="isConfirmLoading">Register</button>
+            <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
+              [nzLoading]="isConfirmLoading">Verify</button>
+            <div *ngIf="registerFlow == 1" class="pl-4 mt-2">
+              <a (click)="register();">Resend OTP.</a>
+            </div>
+          </ng-template>
+        </nz-modal>
+      </div>
+
+      <!-- <div class="tracker-handles">
+        <div class="text-center">
+          <img src="assets/img/tracker-logo.png" alt="Riverway Logo">
+          <div class="welcome-sub">Keep track of whi is where when in a group, and only for as long as you and others
+            in group want - and connect with them</div>
+        </div>
+
+        <div class="btn-handles">
+          <div class="actions fadeInUp" style="margin: 10px auto;">
+            <button class="tracker-deliveries-btn" id="TrackDeliveries" #track_deliveries_tooltip="matTooltip"
+              matTooltip="This feature is under contruction!" (click)="track_deliveries_tooltip.show()">
+              Track deliveries
+            </button>
+            <button (click)="where_Im_tooltip.show()" #where_Im_tooltip="matTooltip"
+              matTooltip="This feature is under contruction!" matTooltipPosition="above"
+              class="custom-button small orange" id="letOthersKnowWhereUR" style="font-size: 1em;">
+              Let others know where I'm
+            </button>
+          </div>
+
+          <div class="d-flex justify-content-center">
+            <button class="custom-button small primary-2" style="width: 30%">
+              Track team
+            </button>
+          </div>
+        </div>
+
+      </div> -->
 
     </div>
 

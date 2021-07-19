@@ -521,13 +521,13 @@ export class RtcService {
     });
   }
 
-  sendStatus(statusObj) {
-    this.socket.emit("peerStatus", statusObj)
+  getStats() {
+    this.socket.emit("getStats")
   }
 
-  peerStatusListener() {
+  statusListener() {
     return Observable.create((observer) => {
-      this.socket.on("peerStatus", (data) => {
+      this.socket.on("getStats", (data) => {
         observer.next(data);
       });
     });
