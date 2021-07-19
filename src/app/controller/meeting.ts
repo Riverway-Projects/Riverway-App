@@ -862,12 +862,13 @@ export class Meeting {
           alert(e);
           return;
         }
-        this.appContext.localStream = stream;
         if (this.selfUser)
           this.selfUser.soundMeter = soundMeter
         this.storeDevices()
       });
 
+      this.appContext.stopLocalStream()
+      this.appContext.localStream = stream;
       if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
           let pc = this.appContext.peermanager.peers[userUUID].connection;
