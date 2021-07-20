@@ -775,7 +775,14 @@ export class Meeting {
     }
 
     try {
-      this.screenShareStream = await this.media.getDisplayMedia();
+      this.screenShareStream = await this.media.getDisplayMedia({
+        video: {
+          width: 1280,
+          height: 720,
+          frameRate: 24
+        },
+        audio: false
+      });
       console.log("+++ STREAM", this.screenShareStream)
       this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 

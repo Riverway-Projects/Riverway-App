@@ -137,6 +137,18 @@ export class MeetingDialogComponent implements OnInit {
     if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
       this.showconfirm = false;
     }
+
+    // let max = 10;
+    // let i = 1;
+
+    // let interval = setInterval(() => {
+    //   if(i == max) {
+    //     clearInterval(interval)
+    //     return;
+    //   }
+    //   this.testAddSelfCardUI();
+    //   i++
+    // }, 500)
   }
 
 
@@ -517,6 +529,7 @@ export class MeetingDialogComponent implements OnInit {
 
 
   updateParticipantCardUI() {
+    return
     try {
       var participants = Object.keys(this.participantCards);
 
@@ -692,11 +705,6 @@ export class MeetingDialogComponent implements OnInit {
             'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
           });
       }
-
-      // let self = this;
-      // $("#meeting-dialog .pi-window-maximize, #meeting-dialog .pi-window-minimize").one('click', function () {
-      //   self.onResizeEnd();
-      // });
 
       let widthHeightStats = {
         "participants-length": participants.length,

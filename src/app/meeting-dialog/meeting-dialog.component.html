@@ -26,7 +26,6 @@
   </p-header>
 
   <div class="sharing-container">
-
     <div class="chat-icon" style="transform: translate(0px, 20vh);" cdkDragLockAxis="y" cdkDrag
       cdkDragBoundary=".sharing-container">
       <!-- <i class="fa fa-arrows-v" style="position: absolute; margin-top: 20px;"></i> -->
@@ -40,7 +39,51 @@
       id="divVideoContainer"></div>
     <div id="temp" style="display: none;"> </div> -->
 
-    <ng-template #participantsContainer></ng-template>
+    <div class="controls-cards">
+      <div class="landscape-controls" *ngIf="currentUser && currentUser.state">
+        <div>
+          <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
+            <span [ngClass]="{'d-none': !currentUser['state']['micActive']}">Mute</span>
+            <span [ngClass]="{'d-none': currentUser['state']['micActive']}">Unmute</span>
+            <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser['state'].micActive}">/</span>
+          </i>
+          <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
+        </div>
+    
+        <div>
+          <i class="fa fa-user-plus align" (click)="showInvite = true"><span>Invite</span></i>
+        </div>
+        <div>
+          <i class="fa fa-sign-out align" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
+        </div>
+    
+        <div>
+          <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
+            <span [ngClass]="{'d-none': !currentUser['state']['videoActive']}">Stop Video</span>
+            <span [ngClass]="{'d-none': currentUser['state']['videoActive']}">Start Video</span>
+            <span class="slash-video ladscape-video-slash"
+              [ngClass]="{'d-none': currentUser['state']['videoActive']}">/</span>
+          </i>
+          <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
+        </div>
+    
+        <div (click)="appContext.showParticipantWindow.next('show')">
+          <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
+            *ngIf="participantCards">
+            {{Object.keys(participantCards).length}}
+          </span>
+          <i class="fa fa-users align"><span>Participants</span></i>
+        </div>
+      </div>
+      
+      <div class="participant-cards-container"
+        [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+          'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
+          'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5}"
+      >
+        <ng-template #participantsContainer></ng-template>
+      </div>
+    </div>
 
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
       <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
@@ -57,45 +100,6 @@
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" [participantCards]="participantCards"
       (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
-
-  <div class="landscape-controls" *ngIf="currentUser && currentUser.state"
-    [ngClass]="{'d-none': !isLandscapeMobileView}">
-    <div>
-      <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
-        <span [ngClass]="{'d-none': !currentUser['state']['micActive']}">Mute</span>
-        <span [ngClass]="{'d-none': currentUser['state']['micActive']}">Unmute</span>
-        <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser['state'].micActive}">/</span>
-      </i>
-      <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
-    </div>
-
-    <div>
-      <i class="fa fa-user-plus align" (click)="showInvite = true"><span>Invite</span></i>
-    </div>
-    <div>
-      <i class="fa fa-sign-out align" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
-    </div>
-
-    <div>
-      <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-        <span [ngClass]="{'d-none': !currentUser['state']['videoActive']}">Stop Video</span>
-        <span [ngClass]="{'d-none': currentUser['state']['videoActive']}">Start Video</span>
-        <span class="slash-video ladscape-video-slash"
-          [ngClass]="{'d-none': currentUser['state']['videoActive']}">/</span>
-      </i>
-      <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
-    </div>
-
-    <div (click)="appContext.showParticipantWindow.next('show')">
-      <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
-        *ngIf="participantCards">
-        {{Object.keys(participantCards).length}}
-      </span>
-      <i class="fa fa-users align"><span>Participants</span></i>
-    </div>
-  </div>
-
-
 
   <mat-menu #micOptions="matMenu" yPosition="above">
     <button mat-menu-item disabled>Choose microphone:</button>
