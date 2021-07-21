@@ -150,18 +150,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
         }
       }
-      // if (params.otum != undefined) {
-      //   this.otum = params.otum;
-      //   this.otmuJoin();
-      // }
-      // if (params.otum == undefined) {
-      //   let currentMeeting = this.appContext.meetingCheckData['usermeetings'][0];
-      //   let user = this.appContext.meetingCheckData['user'];
-      //   if (currentMeeting['initiated'] == "true" && currentMeeting['createdby'].trim() == user['userUUID'].trim()) {
-      //     this.hostrefreshmeeting = currentMeeting;
-      //     this.showjoinoptionsrefresh = true;
-      //   }
-      // }
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -180,27 +168,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs.map(sub => sub.complete());
     this.subs = []
   }
-  /*
-    userCreated(event) {
-      //usercreation done. connect to rtc and join with otum;
-      this.showjoinmeeting = false;
-      console.log(event);
-      this.rtc.init(event['token']);
-      let waitsubscribe = this.rtc.waitForConnectionTrigger.subscribe((data) => {
-        if (data === 'connected') {
-          waitsubscribe.unsubscribe();
-          this.route.queryParams.subscribe(params => {
-            console.log("params root page..", params);
-            // existing user otum case
-            if (params.otum != undefined) {
-              this.otum = params.otum;
-              this.otmuJoin();
-            }
-          });
-        }
-      });
-    }
-  */
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);

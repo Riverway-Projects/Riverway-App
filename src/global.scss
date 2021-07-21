@@ -1028,13 +1028,14 @@ button.custom-button-tiny {
 
 @media screen and (min-width: 800px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
-    min-width: 431px;
+    min-width: 500px;
     min-height: 500px;
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    min-height: 480px;
-    height: 480px;
+    min-height: 500px;
+    height: 500px;
+    padding-bottom: 55px;
   }
 }
 
@@ -1048,8 +1049,10 @@ button.custom-button-tiny {
   }
 
   #meeting-dialog > div > .p-dialog {
-    height: calc(100% - 52px);
-    max-height: 100%;
+    height: calc(100vh - 52px);
+    max-height: 100vh;
+    width: 100vw !important;
+    max-width: 100vw !important;
     position: absolute;
     top: 52px !important;
     background: white;
@@ -1061,6 +1064,10 @@ button.custom-button-tiny {
 
   p-dialog.meeting-dialog .p-dialog-mask {
     z-index: 1000 !important;
+  }
+
+  p-dialog.meeting-dialog .p-dialog-content {
+    height: calc(100% - 55px) !important;
   }
 
   body .p-button.p-button-icon-only {
@@ -1182,4 +1189,15 @@ button.custom-button-tiny {
     background: #eee;
     cursor: default;
   }
+}
+.cdk-overlay-pane{
+  width: unset !important;
+  height: unset !important;
+  max-width: 100% !important;
+}
+
+.mat-dialog-container{
+  max-width: 100%;
+  max-height: 100% !important;
+  resize: both;
 }

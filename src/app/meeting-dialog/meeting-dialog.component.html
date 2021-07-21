@@ -1,6 +1,6 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
-  (onMaximize)="onResizeEnd('Maximized OR Minimized')" (onMaximize)="updateParticipantCardUI()" [breakpoints]="{'640px': '100vw'}">
+  (onMaximize)="onResizeEnd('Maximized OR Minimized')" [breakpoints]="{'640px': '100vw'}">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">
@@ -79,7 +79,8 @@
       <div class="participant-cards-container"
         [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
-          'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5}"
+          'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
+          'parts-maximized': isMaximized}"
       >
         <ng-template #participantsContainer></ng-template>
       </div>
@@ -121,12 +122,6 @@
       [disabled]="appContext && appContext.screenshareStream">
       {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
     </button>
-    <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
   </mat-menu>
 
   <mat-menu #videoOptions="matMenu" yPosition="above">
@@ -134,57 +129,7 @@
       <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
     <button mat-menu-item (click)="flipCamera()">
       <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
-
-    <!-- <button mat-menu-item disabled>Choose camera:</button>
-    <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
-        <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" 
-        *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item>
-        <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> 
-        {{item.label.substr(0, 20)}}
-      </button>
-      </div> -->
   </mat-menu>
-
-
-  <!-- <div class="share-links p-3" *ngIf="notStarted">
-    <div class="content">
-      <div class="invite-text text-center">
-        <h1>Meeting not started</h1>
-        <div class="lds-ripple text-center">
-          <div></div>
-          <div></div>
-        </div>
-        <p>Host has not initiated the meeting yet.</p>
-      </div>
-      <mat-card-actions>
-        <div class="actions pl-2 d-flex">
-          <div class="cancel">
-            <button mat-button color="error">Reject</button>
-          </div>
-        </div>
-      </mat-card-actions>
-    </div>
-  </div> -->
-
-
-
-  <!-- <div class="share-links p-3" *ngIf="isConfirmUnmute">
-    <div class="content">
-      <div class="invite-text px-3 text-center">
-        <h1>Host wants to unmute your {{typeOfUnmute}}</h1>
-      </div>
-      <mat-card-actions>
-        <div class="actions pl-2 mt-3 d-flex" style="flex-direction: column;">
-          <div class="create grid-two-col">
-            <button mat-raised-button class="text-white font-weight-bold mr-1 mb-1" color="accent"
-              (click)="confirmUnmute('allow')">Allow</button>
-            <button mat-raised-button class="text-white font-weight-bold mb-1" color="warn"
-              (click)="confirmUnmute('deny')">Deny</button>
-          </div>
-        </div>
-      </mat-card-actions>
-    </div>
-  </div> -->
 </p-dialog>
 
 
@@ -199,40 +144,6 @@
   (retryJoinMeeting)="retryJoinMeeting()" (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
-
-<!-- <app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
-  <ng-container class="app-modal-header">
-    <div class="title elipse" style="width: 50%;">
-      {{screenSharedBy.userName}} sharing
-    </div>
-    <div class="controls">
-
-      <i class="fa" *ngIf="currentUserRef" (click)="micMute()"
-        [ngClass]="{'fa-microphone': currentUserRef.micActive, 'fa-microphone-slash': !currentUserRef.micActive}"></i>
-      <mat-icon (click)="goFullscreen()">{{isFullScreen ? 'fullscreen_exit': 'fullscreen'}}</mat-icon>
-      <div class="notification-bell breath" style="position: relative; color:white; width: 10px; "
-        *ngIf="requestsListLength > 0" (click)="sharescreen_showJoinRequest()">
-        <i class="fa fa-bell"></i>
-        <span class="bell-count">{{requestsListLength}}
-        </span>
-      </div>
-      <mat-icon (click)="modalRoot.hide(); showToolTipScreenShare = showToolTipScreenShare == 0 ? 1: 2;">close
-      </mat-icon>
-    </div>
-
-    <pinch-zoom style="height: 100%;">
-      <video #screenShareEl autoplay class="screenshare-video"
-      style="width: 100%; height: 100%; transform-origin: 0px 0px;"></video>
-    </pinch-zoom>
-  </ng-container>
-    
-    <ng-container class="app-modal-footer">
-    <div class="speakers" *ngIf="isScreenSharing == 1">{{participantsSpeakings.length > 0 ? 'Speaking: ' +
-      participantsSpeakings.toString(): 'No one
-      speaking.'}}</div>
-  </ng-container>
-</app-modal> -->
-
 
 <p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true">
@@ -352,6 +263,3 @@
   <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
-
-<!-- <app-host-approval *ngIf="showHostApproval" [host]="hostFacade" [meeting]="meetingFacade"
-  (hide)="showHostApproval=false"></app-host-approval> -->

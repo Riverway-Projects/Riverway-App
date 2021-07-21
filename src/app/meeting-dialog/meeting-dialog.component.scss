@@ -109,12 +109,13 @@
   width: 100%;
   display: flex;
   flex-flow: wrap;
-  height: calc(100% - 55px);
+  height: 100%;
 }
 
 .control-panel {
   bottom: 0;
   width: 100%;
+  z-index: 1;
   height: 55px;
   user-select: none;
   position: absolute;
@@ -299,12 +300,17 @@
   grid-template-columns: 1fr 1fr 1fr;
 }
 
+.parts-maximized  {
+  grid-template-columns: repeat(10,  1fr);
+  grid-template-rows: repeat(100,  33.3%);
+}
+
 .landscape-controls {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-around;
-  height: 100vh;
+  height: calc(100vh - 52px);
   z-index: 1;
   user-select: none;
   text-align: center;
@@ -356,7 +362,7 @@
 
 @media screen and (max-width: 800px) {
   .participant-cards-container {
-    height: calc(100vh - 97px);
+    height: calc(100% - 55px);
   }
   
   .sharing-container {
@@ -393,7 +399,7 @@
   }
 
   .participant-cards-container {
-    height: calc(100vh - 45px)
+    height: calc(100vh - 52px)
   }
 
   .control-panel {

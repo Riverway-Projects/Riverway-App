@@ -89,6 +89,7 @@ export class MeetingDialogComponent implements OnInit {
   showconfirm: Boolean = true;
   isLandscapeMobileView: Boolean = false;
 
+  isMaximized = false;
   myTime = {};
   chatMembers = [];
   subscribers = [];
@@ -138,7 +139,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showconfirm = false;
     }
 
-    // let max = 10;
+    // let max = 100;
     // let i = 1;
 
     // let interval = setInterval(() => {
@@ -148,9 +149,8 @@ export class MeetingDialogComponent implements OnInit {
     //   }
     //   this.testAddSelfCardUI();
     //   i++
-    // }, 500)
+    // }, 100)
   }
-
 
   ngAfterViewInit() {
     try {
@@ -190,6 +190,14 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
+
+    $(document).delegate(".p-dialog-header-maximize", 'click', (event) => {
+      if ($(event.currentTarget).find('.pi-window-maximize').length) {
+        this.isMaximized = false
+      } else {
+        this.isMaximized = true;
+      }
+    })
   }
 
 
@@ -197,7 +205,7 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
- 
+
       let isInitiated: any = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
         this.meetingOperation('started');
@@ -445,7 +453,7 @@ export class MeetingDialogComponent implements OnInit {
                 delete this.participantDynRefs[userUUID]
                 delete this.participantCards[userUUID];
               })
-              
+
               this.meetingFacade.fullCleanUp();
               this.display = false;
             }
