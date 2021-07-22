@@ -337,6 +337,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     this.appContext.currentMeeting = meetingData;
+    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => {});
 
     this.storeDevices();
     return new Promise((res, rej) => {
@@ -366,6 +367,8 @@ export class Meeting {
           rej("Couldn't join meeting.")
         }
       });
+
+      this.updateMeetingsList(false);
     })
   }
 
@@ -432,9 +435,15 @@ export class Meeting {
 
     if (!isEnd) {
       this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
+      this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), leftMeeting: true }).subscribe((data) => {
+        this.updateMeetingsList(true);
+      });
     } else {
-
+      this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingEnded: true }).subscribe((data) => {
+        this.updateMeetingsList(true);
+      });
     }
+
   }
 
   addParticipant(meetingData) {
@@ -944,5 +953,15 @@ export class Meeting {
         });
       }
     }
+  }
+
+  updateMeetingsList(showAll) {
+    this.apiService.meetingCheck(this.otum).subscribe((data: any) => {
+      if(!showAll)
+        this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
+      else
+        this.appContext.recentMeetings = data['allMeetings']
+  
+    });
   }
 }

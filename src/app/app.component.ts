@@ -85,7 +85,7 @@ export class AppComponent implements OnInit {
               this.appContext.eventData = data['data']['eventData'];
             });
 
-            this.appContext.recentMeetings = data['usermeetings'];
+            this.appContext.recentMeetings = data['allMeetings'];
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
 

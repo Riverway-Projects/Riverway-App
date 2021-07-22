@@ -54,9 +54,8 @@
               </span>
               <div class="actions-card">
                 <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
-                  *ngIf="meeting.createdby == appContext.currentUser.userUUID"
                   (click)="joinMeeting(meeting.meetingUUID)">
-                  {{ meeting.rejoin ? 'Rejoin': 'Join' }}
+                  {{ meeting.meetingEnded == 'true' && meeting.createdby == appContext.currentUser.userUUID ? 'Restart': 'Join' }}
                 </div>
                 <div class="share" (click)="meetingInvite(meeting)">
                   <i class="fa fa-share-alt"></i>
