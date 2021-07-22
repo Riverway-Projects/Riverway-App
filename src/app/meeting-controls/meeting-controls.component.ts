@@ -2,6 +2,7 @@ import { Component, Input, Output, OnInit, EventEmitter, ViewChild } from '@angu
 import { SelfUser } from "../controller/selfuser";
 import { Meeting } from '../controller/meeting';
 import { ContextService } from "../service/context.service";
+import { CommonService } from "../service/common.service";
 
 @Component({
   selector: 'app-meeting-controls',
@@ -18,8 +19,9 @@ export class MeetingControlsComponent implements OnInit {
 
   currentUser: any;
   Object = Object;
+  visible = false
 
-  constructor(public appContext: ContextService) { }
+  constructor(public appContext: ContextService, public common: CommonService) { }
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
@@ -29,6 +31,19 @@ export class MeetingControlsComponent implements OnInit {
       this.currentUser = data;
       console.log("received in meeting controls", data);
     });
+
+    this.common.hostWantsTounMuteObs.subscribe((data: any) => {
+      if(data.fromRTC && !data.state.micActive) {
+        this.visible = true
+      }
+    })
+  }
+
+  allowHost(type) {
+    if(type == 'allow')
+      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: 'audio' })
+    
+    this.visible = false
   }
 
   toggleMicMenu(flag) {
