@@ -19,12 +19,6 @@
   <button mat-menu-item (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
     {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
   </button>
-  <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
 </mat-menu>
 
 <mat-menu #videoOptions="matMenu" yPosition="above">
@@ -32,14 +26,9 @@
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
   <button mat-menu-item (click)="flipCamera()">
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
-
-  <!-- <button mat-menu-item disabled>Choose camera:</button>
-  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
-      <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> {{item.label.substr(0, 20)}}</button>
-    </div> -->
 </mat-menu>
 
-<div class="control-panel row m-1" [ngClass]="{'d-none': isLandscapeMobileView}">
+<div class="bottom-control-panel row m-1" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="col-2 flex" style="min-width: 16%;">
     <i class="fa fa-microphone align" (click)="toggleAV('audio')">
       <label [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</label>
