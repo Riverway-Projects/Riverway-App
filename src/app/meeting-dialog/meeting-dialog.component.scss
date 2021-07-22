@@ -109,17 +109,16 @@
   width: 100%;
   display: flex;
   flex-flow: wrap;
-  height: 100%;
+  height: calc(100% - 55px);
 }
 
 .control-panel {
-  bottom: 0;
   width: 100%;
   z-index: 1;
   height: 55px;
   user-select: none;
-  position: absolute;
   text-align: center;
+  position: relative;
   background-color: #535353;
 }
 
@@ -362,7 +361,7 @@
 
 @media screen and (max-width: 800px) {
   .participant-cards-container {
-    height: calc(100% - 55px);
+    height: calc(100vh - 109px);
   }
   
   .sharing-container {
@@ -399,7 +398,9 @@
   }
 
   .participant-cards-container {
-    height: calc(100vh - 52px)
+    height: calc(100vh - 52px);
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
   }
 
   .control-panel {
@@ -416,11 +417,11 @@
   
   .parts-desk-3-4 {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 50vh 50vh;
+    grid-template-rows: 50% 50%;
   }
   
   .parts-desk-5-rest {
     grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: repeat(100, 33.3%);
+    grid-template-rows: repeat(100, 33.33%);
   }
 }
