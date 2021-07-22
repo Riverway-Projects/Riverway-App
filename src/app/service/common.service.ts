@@ -9,6 +9,7 @@ export class CommonService {
   requestListObs = new Subject();
   approveRequestObs = new Subject();
   debugOpen = new Subject();
+  hostWantsTounMuteObs = new Subject();
 
   constructor() { }
 }
