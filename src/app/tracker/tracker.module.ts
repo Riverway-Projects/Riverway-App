@@ -19,6 +19,6 @@ import { HeaderNsidebarModule } from '../headerNsidebar.module';
     HeaderNsidebarModule,
     TrackerPageRoutingModule
   ],
-  // declarations: [TrackerPage, MapComponent]
+  declarations: [TrackerPage, ]// MapComponent
 })
 export class TrackerPageModule {}
