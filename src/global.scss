@@ -1048,8 +1048,8 @@ button.custom-button-tiny {
   }
 
   #meeting-dialog > div > .p-dialog {
-    height: calc(100vh - 52px  - 55px);
-    max-height: calc(100vh - 52px  - 55px);
+    height: calc(100% - 52px);
+    max-height: calc(100% - 52px);
     width: 100vw !important;
     max-width: 100vw !important;
     position: absolute;
