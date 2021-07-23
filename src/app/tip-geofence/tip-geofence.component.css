@@ -1,0 +1,396 @@
+.geo-tip {
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    position: absolute;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+    overflow-y: auto;
+    display: none;
+}
+
+.geo-tip img.preview-image{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top:20%;
+    margin: 0 auto;
+    max-width: 300px;
+}
+
+.geo-tip button{
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    margin: 0 auto;
+    transform: translateX(-50%);
+}
+
+/* Name */
+.title_name {
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+    width: 70px;
+    top: 21px;
+}
+.title_name img {
+    transform: rotate(210deg);
+    display: block;
+}
+.title_name span {
+    position: absolute;
+    color: #fff;
+    top: 0;
+    left: 58px;
+}
+
+/* DELETE */
+.delete_of {
+    width: 100px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: -472px;
+    top: 16%;
+}
+.delete_of img {
+    transform: rotate(-85deg);
+    display: block;
+}
+.delete_of span {
+    position: absolute;
+    top: 60px;
+    color: #fff;
+}
+
+/* selected-user */
+.selected-user {
+    width: 100px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: -472px;
+    top: 27%;
+}
+.selected-user img {
+    transform: rotate(-85deg);
+    display: block;
+}
+.selected-user span {
+    position: absolute;
+    top: 65px;
+    color: #fff;
+}
+
+/* selected-user */
+.notification-mode {
+    width: 150px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: -396px;
+    top: 36%;
+}
+.notification-mode img {
+    transform: rotate(-85deg);
+    display: block;
+    width: 50px;
+}
+.notification-mode span {
+    position: absolute;
+    top: 85px;
+    color: #fff;
+    width: auto;
+    left: 42px;
+}
+
+/* setting */
+.setting {
+    width: 150px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: -235px;
+    top: 41%;
+}
+.setting img {
+    display: block;
+    width: 37px;
+    height: 170px;
+}
+.setting span {
+    position: absolute;
+    bottom: -42px;
+    color: #fff;
+    width: auto;
+    left: 10px;
+}
+
+/* ringtone */
+.ringtone {
+    width: 150px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: -178px;
+    top: 41%;
+}
+.ringtone img {
+    display: block;
+    width: 37px;
+    height: 170px;
+}
+.ringtone span {
+    position: absolute;
+    bottom: -43px;
+    color: #fff;
+    width: 130px;
+    left: -115px;
+}
+
+/* geofence-data */
+.geofence-data {
+    width: 100px;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: 338px;
+    top: 49%;
+}
+.geofence-data img {
+    transform: rotate(-215deg);
+    display: block;
+}
+.geofence-data span {
+    position: absolute;
+    top: -20px;
+    color: #fff;
+}
+
+/* Media Query */
+@media only screen and (max-width: 414px) {
+    .geo-tip{
+        overflow-x: hidden;
+    }
+    .geo-tip img.preview-image {
+        max-width: 250px;
+        top: 96px;
+    }
+    .title_name {
+        top: 46px;
+    }
+    .title_name img {
+        width: 16px;
+    }
+    .title_name span {
+        left: 30px;
+        font-size: 12px;
+        width: 88px;
+    }
+    /* DELET */
+    .delete_of img {
+        width: 15px;
+    }
+    .delete_of span {
+        top: 34px;
+        font-size: 12px;
+        left: -18px;
+    }
+    .delete_of {
+        right: -391px;
+        top: 96px;
+    }
+    /* SELECT ALL */
+    .selected-user img {
+        width: 13px;
+    }
+    .selected-user span {
+        top: 26px;
+        font-size: 10px;
+        width: 61px;
+        left: -11px;
+    }
+    .selected-user {
+        right: -384px;
+    top: 155px;
+    }
+    /* Notification */
+    .notification-mode {
+        right: -334px;
+    top: 186px;
+    }
+    .notification-mode img {
+        transform: rotate(-69deg);
+        width: 30px;
+    }
+    .notification-mode span {
+        top: 55px;
+    width: 50px;
+    left: 39px;
+    font-size: 11px;
+    }
+    /* SETTINGS */
+    .setting {
+        left: 0;
+        right: -242px;
+    top: 193px;
+    }
+    .setting img {
+        width: 18px;
+    height: 142px;
+    }
+    .setting span {
+        bottom: -25px;
+        width: 117px;
+        left: 7px;
+        font-size: 11px;
+    }
+    /* RINGTONE */
+    .ringtone {
+        right: -202px;
+    top: 196px;
+    }
+    .ringtone img {
+        width: 17px;
+    height: 139px;
+    }
+    .ringtone span {
+        bottom: -21px;
+    width: 113px;
+    left: -114px;
+    font-size: 11px;
+    }
+    /* Geofence */
+    .geofence-data img {
+        width: 15px;
+    }
+    .geofence-data span {
+        top: -20px;
+        font-size: 11px;
+        left: -33px;
+    }
+    .geofence-data {
+        right: 206px;
+    top: 262px;
+    }
+}
+
+@media only screen and (max-width:375px){
+    .geo-tip-inner {
+        transform: scale(0.95);
+    }
+}
+@media only screen and (max-width:375px){
+    .geo-tip-inner {
+        transform: scale(0.90);
+    }
+}
+@media only screen and (max-width: 320px) {
+    .geo-tip-inner {
+        transform: scale(1);
+    }
+    .geo-tip img.preview-image {
+        max-width: 160px;
+        top: 96px;
+    }
+    .title_name {
+        top: 46px;
+    }
+    .title_name img {
+        width: 16px;
+    }
+    .title_name span {
+        left: 30px;
+        font-size: 12px;
+        width: 88px;
+    }
+    /* DELET */
+    .delete_of img {
+        width: 15px;
+    }
+    .delete_of span {
+        top: 34px;
+        font-size: 12px;
+        left: -18px;
+    }
+    .delete_of {
+        right: -301px;
+        top: 82px;
+    }
+    /* SELECT ALL */
+    .selected-user img {
+        width: 13px;
+    }
+    .selected-user span {
+        top: 26px;
+        font-size: 10px;
+        width: 61px;
+        left: -11px;
+    }
+    .selected-user {
+        right: -288px;
+        top: 125px;
+    }
+    /* Notification */
+    .notification-mode {
+        right: -273px;
+        top: 150px;
+    }
+    .notification-mode img {
+        transform: rotate(-69deg);
+        width: 30px;
+    }
+    .notification-mode span {
+        top: 58px;
+        width: 50px;
+        left: 25px;
+        font-size: 11px;
+    }
+    /* SETTINGS */
+    .setting {
+        left: 0;
+        right: -190px;
+        top: 157px;
+    }
+    .setting img {
+        width: 22px;
+        height: 88px;
+    }
+    .setting span {
+        bottom: -35px;
+        width: 117px;
+        left: 14px;
+        font-size: 11px;
+    }
+    /* RINGTONE */
+    .ringtone {
+        right: -172px;
+        top: 160px;
+    }
+    .ringtone img {
+        width: 17px;
+        height: 87px;
+    }
+    .ringtone span {
+        bottom: -33px;
+        width: 130px;
+        left: -106px;
+        font-size: 11px;
+    }
+    /* Geofence */
+    .geofence-data img {
+        width: 15px;
+    }
+    .geofence-data span {
+        top: -20px;
+        font-size: 11px;
+        left: -33px;
+    }
+    .geofence-data {
+        right: 116px;
+        top: 191px;
+    }
+}
