@@ -90,4 +90,7 @@ export class MapComponent implements OnInit {
     }, 2000)
   }
 
+  close() {
+    this.hide.next(true);
+  }
 }
