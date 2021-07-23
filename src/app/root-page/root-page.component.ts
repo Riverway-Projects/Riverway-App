@@ -126,7 +126,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
-    this.common.debugOpen.subscribe(data => {
+    this.common['debugOpen'].subscribe(data => {
       if (data) {
         this.openDialog();
       }
@@ -274,6 +274,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
+  hideTrackerDialog() {
+    this.showTrackerDialog = false;
+  }
 
   hideCreateMeeting(event) {
     this.showCreateMeetingTopic = false;

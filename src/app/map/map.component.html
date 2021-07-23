@@ -1,1 +1,17 @@
-<div #map class="my-google-map"></div>
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true" [resizable]="true">
+    <p-header class="tracker-header">
+        <div class="dialog-header d-flex">
+            <div class="elipse text-left">
+                &nbsp; Tracker
+            </div>
+
+            <div class="dialog-controls d-flex">
+                <div class="close-dialog" (click)="close()">
+                    <i class="fa fa-times"></i>
+                </div>
+            </div>
+        </div>
+    </p-header>
+
+    <div #map class="my-google-map"></div>
+</p-dialog>

@@ -101,6 +101,7 @@ import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 
+import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 
@@ -146,6 +147,7 @@ class MyErrorHandler implements ErrorHandler {
     DebugWindowComponent,
     ScreensharePortalComponent,
 
+    MapComponent,
     TipComponent,
     TipGeofenceComponent,
   ],
