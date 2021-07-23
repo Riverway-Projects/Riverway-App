@@ -163,8 +163,8 @@
               Track deliveries
             </button>
             <button (click)="where_Im_tooltip.show()" #where_Im_tooltip="matTooltip"
-              matTooltip="This feature is under contruction!" matTooltipPosition="above"
-              class="custom-button small" id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
+              matTooltip="This feature is under contruction!" matTooltipPosition="above" class="custom-button small"
+              id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
               Let others know where I'm
             </button>
           </div>
@@ -192,17 +192,28 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
+
+
 <app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
+
 <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
   (userInput)="createMeetingDialogAVInput($event)" (hide)="hideJoinMeeting()">
 </app-joinoptions>
+
 <app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (startMeeting)="showStartMeetingDialog()">
 </app-createevent>
+
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
+
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
+
 <app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
+
+<app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
+
+
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false">
   <p-header>

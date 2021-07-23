@@ -1020,6 +1020,10 @@ button.custom-button-tiny {
   }
 }
 
+p-dialog.tracker-dialog .p-dialog-content {
+  min-height: 500px;
+}
+
 @media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
