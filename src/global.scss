@@ -1026,7 +1026,7 @@ button.custom-button-tiny {
   }
 }
 
-@media screen and (min-width: 800px) {
+@media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
     min-height: 500px;
@@ -1038,7 +1038,7 @@ button.custom-button-tiny {
   }
 }
 
-@media screen and (max-width: 800px) {
+@media screen and (max-width: 992px) {
   .screenshare-modal .p-modal {
     width: 100vw !important;
   }
