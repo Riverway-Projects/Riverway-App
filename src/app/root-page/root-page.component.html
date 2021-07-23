@@ -116,12 +116,14 @@
 
         <nz-modal [(nzVisible)]="showJoinOtumMeet" nzTitle="Join Meeting with Code" [nzFooter]="modalFooter"
           [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
-          <form [formGroup]="registerForm">
-            <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large" formControlName="otum"
-              maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
-            <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
-              Enter Valid Meeting Code</label>
-          </form>
+          <ng-container *nzModalContent>
+            <form [formGroup]="registerForm">
+              <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large" formControlName="otum"
+                maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
+              <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
+                Enter Valid Meeting Code</label>
+            </form>
+          </ng-container>
           <ng-template #modalFooter>
             <button nz-button nzType="default" (click)="otmuJoinCancel()">Cancel</button>
             <button nz-button nzType="primary" (click)="otmuJoin()" [nzLoading]="isConfirmLoading">Join Meeting</button>

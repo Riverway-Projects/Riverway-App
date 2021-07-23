@@ -361,6 +361,10 @@
   height: 100%;
 }
 
+.badge-danger {
+  background-color: red;
+}
+
 @media screen and (max-width: 992px) {
   .participant-cards-container {
     height: 100%;
@@ -426,8 +430,12 @@
     grid-template-rows: 50% 50%;
   }
   
-  .parts-desk-5-rest {
+  .parts-desk-5-6 {
     grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: repeat(100, 33.33%);
+    grid-template-rows: 50% 50%;
+  }
+  .parts-desk-7-rest {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: repeat(100, 33.3%);
   }
 }

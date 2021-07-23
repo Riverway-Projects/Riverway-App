@@ -29,7 +29,7 @@
     <div class="chat-icon" style="transform: translate(0px, 20vh);" cdkDragLockAxis="y" cdkDrag
       cdkDragBoundary=".sharing-container">
       <!-- <i class="fa fa-arrows-v" style="position: absolute; margin-top: 20px;"></i> -->
-      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)">{{totalChatCount}}</span>
+      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)" style="margin-left: 30px;">{{totalChatCount}}</span>
       <i class="chat-window-icon fa fa-comments-o" (click)="toggleChatWindow()">
         <span class="chat-window-icon">Chat</span>
       </i>
@@ -80,6 +80,8 @@
         [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
+          'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
+          'parts-desk-7-rest': Object.keys(this.participantCards).length >= 7,
           'parts-maximized': isMaximized}"
       >
         <ng-template #participantsContainer></ng-template>
