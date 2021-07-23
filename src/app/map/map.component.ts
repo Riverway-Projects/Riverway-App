@@ -14,7 +14,7 @@ declare var google: any;
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
-  styleUrls: ['./map.component.css']
+  styleUrls: ['./map.component.scss']
 })
 export class MapComponent implements OnInit {
   // @HostListener("window:beforeunload", ["$event"]) unloadHandler(event: Event) {
