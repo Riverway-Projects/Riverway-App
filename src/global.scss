@@ -345,12 +345,6 @@ p-selectButton.active-speakers-switch {
   }
 }
 
-p-dialog.meeting-dialog .p-dialog-content {
-  display: flex;
-  flex-wrap: wrap;
-  min-height: 481px;
-}
-
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
@@ -1034,6 +1028,8 @@ button.custom-button-tiny {
 
   p-dialog.meeting-dialog .p-dialog-content {
     min-height: 500px;
+    display: flex;
+    flex-wrap: wrap;
     height: 500px;
   }
 }
@@ -1066,7 +1062,7 @@ button.custom-button-tiny {
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    height: calc(100vh - 52px) !important;
+    height: 100%;
   }
 
   body .p-button.p-button-icon-only {

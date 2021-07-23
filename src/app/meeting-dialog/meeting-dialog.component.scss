@@ -300,8 +300,11 @@
 }
 
 .parts-maximized  {
-  grid-template-columns: repeat(10,  1fr);
-  grid-template-rows: repeat(100,  33.3%);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  // align-content: flex-start;
+  overflow-x: auto;
 }
 
 .landscape-controls {
@@ -309,7 +312,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-around;
-  height: calc(100vh - 52px);
+  height: 100%;
   z-index: 1;
   user-select: none;
   text-align: center;
@@ -391,6 +394,10 @@
 
 @media screen and (max-width: 992px) and  (orientation:landscape) {
 
+  .sharing-container {
+    height: 100%;
+  }
+
   .controls-cards {
     display: grid;
     grid-template-columns: 12% 88%;
@@ -398,7 +405,7 @@
   }
 
   .participant-cards-container {
-    height: calc(100vh - 52px);
+    height: 100%;
     grid-template-columns: 100%;
     grid-template-rows: 100%;
   }

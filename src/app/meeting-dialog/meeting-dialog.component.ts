@@ -139,7 +139,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showconfirm = false;
     }
 
-    // let max = 5;
+    // let max = 7;
     // let i = 1;
 
     // let interval = setInterval(() => {
@@ -149,7 +149,7 @@ export class MeetingDialogComponent implements OnInit {
     //   }
     //   this.testAddSelfCardUI();
     //   i++
-    // }, 100)
+    // }, 500)
   }
 
   ngAfterViewInit() {
