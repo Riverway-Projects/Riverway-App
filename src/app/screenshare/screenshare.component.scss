@@ -2,14 +2,6 @@
   position: relative;
 }
 
-.dialog-header span {
-  position: absolute;
-
-  &.sharer {
-    left: 0;
-  }
-}
-
 .fa {
   float: right;
   padding: 0 7px;
@@ -28,9 +20,12 @@
 
 .mat-icon {
   float: right;
-  font-size: 25px;
+  font-size: 22px;
   cursor: pointer;
-  margin-top: -2px;
+
+  &:active {
+    transform: scale(.97);
+  }
 }
 
 .participants-screenshare {

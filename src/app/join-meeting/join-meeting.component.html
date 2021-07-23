@@ -1,0 +1,64 @@
+<p-dialog [visible]="true" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="true"
+  #meetingDialog>
+
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        &nbsp; Join Meeting
+      </div>
+
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
+      </div>
+    </div>
+  </p-header>
+
+  <div class="joinConference-holder">
+    <div class="event-card">
+      <mat-card class="card py-5">
+        <div class="joinconference-form" *ngIf="meetingData">
+
+          <mat-card-header>
+            <mat-card-title class="mb-5">Join Meeting</mat-card-title>
+            <mat-card-subtitle><b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>
+              , is inviting you to join conference. Click Join to be part of meeting</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content class="w-100 px-3">
+            <div class="host-name">
+              Host Name: <b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>
+            </div>
+            <div class="meeting-topic mb-3" *ngIf="meetingData">
+              Meeting Topic: <b class="text-capitalize">{{meetingData.ongoing.meetingName}}</b>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div class="username">
+                  <form>
+                    <mat-form-field class="username w-100">
+                      <!-- <mat-label>Username</mat-label> -->
+                      <input autofocus matInput placeholder="Enter Name" (keyup.enter)="joinConference()"
+                        [(ngModel)]="username" name="username" autofocus maxlength="18" required /><!-- required -->
+                    </mat-form-field>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <mat-card-actions>
+              <div class="actions pl-2 d-flex">
+                <div class="save">
+                  <button (click)="joinConference();" class="text-white custom-button primary"
+                    color="accent">Let's Go</button>
+                </div>
+              </div>
+            </mat-card-actions>
+
+          </mat-card-content>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</p-dialog>

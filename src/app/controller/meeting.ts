@@ -1,0 +1,941 @@
+import { Participant } from "./participant";
+import { SelfUser } from "./selfuser";
+import { of } from 'rxjs';
+import { ApiService } from '../service/api.service';
+import { RtcService } from '../service/rtc.service';
+import { LoggerService } from '../service/logger/logger.service';
+import { ContextService } from "../service/context.service";
+import { CommonService } from "../service/common.service";
+import { LocalmediaService } from "../service/localmedia.service";
+import { Injector } from '@angular/core';
+import { tap, map } from 'rxjs/operators';
+import { Observable, BehaviorSubject, Subject } from 'rxjs';
+import { Peermanager } from './peermanager';
+import { Backendpeer } from './backendpeer';
+import { MockPeer } from './mockpeer';
+import { PeertoPeerManager } from './peertopeermanager';
+import { ErrorService } from './../service/error.service';
+import { Host } from './host'
+import { SoundMeter } from "./../portal/soundmeter"
+
+class MeetingState {
+  meetingUUID: string;
+  meetingTopic: string;
+  meetingCreatedTS;
+  createdby;
+  link: string;
+  participants;
+  isScreenSharing: boolean;
+  isWhiteBoardSharing: boolean;
+  screenSharedBy: string;
+  requestsList: any[];
+  started;
+  requestor;
+  awaitConfirmation = false;
+  isConfirmUnmute = false;
+  participantsSpeakings = [];
+  token;
+};
+
+export class Meeting {
+  // Concept: Update State in this object and inform GUI
+  //  meeting:MeetingState;
+  apiService: ApiService;
+  appContext: ContextService;
+  error: ErrorService;
+  rtc: RtcService;
+  logger: LoggerService;
+  common: CommonService;
+
+  waitInterval; Mee
+  meetingDetailsInteval = null;
+  subscribers = [];
+  localStream;
+  localVideo;
+  screenSharedBy: any = {};
+  meetingUsersList;
+  media: any;
+  meetingData: any;
+  host;
+
+  requestQueueListObs = new Subject();
+  joinReqObservable = new Subject();
+  meetingJoiningObs = new Subject();
+  meetingPeerObs = new Subject();
+  endMeetingObs = new Subject();
+  leaveMeetingObs = new Subject();
+  connectionActive = new Subject();
+  newMeetingObs = new Subject();
+  joinMeetingObs = new Subject();
+  restartMeetingObs = new Subject();
+  addMeetingPeerObs = new Subject();
+  newUserJoinedObs = new Subject();
+  approvalStatusObs = new Subject();
+  verifyMeetinTokenObs = new Subject();
+  newGlobalMessageObs = new Subject();
+  deleteMessageListener = new Subject();
+  otumObs = new Subject();
+  stateChange = new Subject();
+
+  peermanager: any;
+  selfUser: any = {};
+  meeting: any;
+  otum: any;
+  isFirstTime: Boolean = true;
+  receivedPeerRq = {}
+  approveList = [];
+  connectionCheckInterval = null
+  screenShareStream = null
+  connectedUsers = [];
+
+  constructor(private inject: Injector) {
+    this.apiService = inject.get(ApiService);
+    this.appContext = inject.get(ContextService);
+    this.rtc = inject.get(RtcService);
+    this.media = inject.get(LocalmediaService);
+    //  this.participant = new Participant(inject);
+    this.logger = inject.get(LoggerService);
+    this.error = inject.get(ErrorService);
+    this.common = inject.get(CommonService);
+
+    if (this.appContext.peermanager == undefined)
+      this.appContext.peermanager = new MockPeer(inject);
+    //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    //  this.peermanager = new Backendpeer(inject);
+    this.meeting = new MeetingState();
+    this.meeting.participants = {};
+    this.meeting.gotPeers = {};
+    this.receivedPeerRq = {}
+    this.approveList = [];
+
+    navigator.mediaDevices.ondevicechange = (event) => {
+      this.getEnumeratedDevices(true)
+    }
+
+    this.getEnumeratedDevices(false)
+
+    this.common.requestListObs.subscribe(data => {
+      if (data == 'request') {
+        this.common.requestListObs.next(this.approveList)
+      }
+    })
+
+    this.common.approveRequestObs.subscribe((data: any) => {
+      if (data.userUUID) {
+        this.approveRequest(data.userUUID, data.status)
+      }
+    })
+
+    this.rtc.verifyMeetingTokenListener().subscribe((data) => {
+      this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+        console.log("sending verify token")
+        this.verifyMeetingToken(tdata['meetingToken'], null, true)
+      });
+    })
+
+    this.subscribers.push(this.rtc.newConnectionOpened().subscribe((data) => {
+      if (this.connectionCheckInterval) {
+        clearInterval(this.connectionCheckInterval);
+      }
+
+      this.subscribers.map(sub => sub && sub.unsubscribe());
+      this.appContext.peermanager = null;
+      this.appContext.localStream.getTracks().forEach(track => track.stop());
+      this.meeting.participants = {};
+      this.meeting.gotPeers = {};
+      this.meeting = null
+
+      if (document.querySelector("#videos"))
+        document.querySelector("#videos").innerHTML = '';
+
+      if (document.querySelector('.new-session')) {
+        document.querySelector('.new-session').classList.add('show')
+      }
+    }))
+
+    this.connectionCheckInterval = setInterval(() => {
+      for (let userUUID in this.appContext.peermanager.peers) {
+        var pco = this.appContext.peermanager.peers[userUUID];
+        var pc = pco.connection
+        var participantObj = this.meeting.participants[userUUID]
+
+        try {
+          if (pc) {
+            if (participantObj) {
+
+              if (participantObj.stats) {
+                participantObj.stats.timestamp = new Date().toLocaleString()
+                if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
+                  participantObj.stats.state = "Connected"
+                } else {
+                  participantObj.stats.state = "Not connected"
+                }
+              }
+            }
+
+            pc.getStats().then(repo => {
+              repo.forEach(report => {
+                if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
+                  if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
+                }
+
+                if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
+                  if (participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
+                }
+
+                if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
+                  if (participantObj && participantObj.stats) participantObj.stats.areceived = report.bytesReceived / 1000
+                }
+
+                if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
+                  if (participantObj && participantObj.stats) participantObj.stats.vreceived = report.bytesReceived / 1000
+                }
+              })
+            })
+          } else {
+
+            if (participantObj && participantObj.stats) {
+              participantObj.stats.timestamp = new Date().toLocaleString()
+              participantObj.stats.asent = '0'
+              participantObj.stats.iceConnectionState = "Not connected"
+              participantObj.stats.state = 'Not connected'
+              participantObj.stats.areceived = '0'
+            }
+          }
+        } catch (e) {
+          console.log("Eerror: ", e.message)
+        }
+      }
+    }, 1000)
+  }
+
+  vertoken() { // dummy code to test
+    this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+      console.log("sending verify token")
+      this.verifyMeetingToken(tdata['meetingToken'], null, true)
+    });
+  }
+
+  createMeeting(meetingTopic, selfUser) {
+    return new Promise((resolve, reject) => {
+      this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+        if (data.meetingData && data.meetingData['meetingUUID']) {
+          this.appContext.currentMeeting = data.meetingData;
+          this.meeting.meetingUUID = data.meetingData['meetingUUID']
+          this.meeting.meetingTopic = data.meetingData['meetingName'];
+          this.meeting.createdby = data.meetingData['createdby'];
+          this.meeting.token = data['meetingToken'];
+          this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
+          this.selfUser.setasHost();
+          this.host = new Host(this.inject, this);
+          this.logger.info("Facade", "create meeting", data, this.meeting.meetingUUID);
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
+          // need to error case for verify token ..
+        } else {
+          reject("Couldn't create meeting.")
+        }
+      });
+    })
+  }
+
+  getSelfUser() {
+    return this.selfUser;
+  }
+
+  getHost() {
+    return this.host;
+  }
+
+  startMeeting(meetingData, selfUser) {
+    this.meetingData = meetingData;
+    this.appContext.currentMeeting = meetingData;
+    return new Promise((resolve, reject) => {
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
+      this.selfUser.setasHost();
+
+      const soundMeter = new SoundMeter(new AudioContext());
+      soundMeter.connectToSource(this.appContext.localStream, function (e) {
+        if (e) {
+          alert(e);
+          return;
+        }
+      });
+      this.selfUser.soundMeter = soundMeter
+      this.host = new Host(this.inject, this);
+      console.log("host ..", this.host);
+      //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+      if (meetingData && meetingData['meetingUUID']) {
+        this.meeting.meetingUUID = meetingData['meetingUUID']
+        this.meeting.meetingTopic = meetingData['meetingName'];
+        this.meeting.createdby = meetingData['createdby'];
+        this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+        this.apiService.getMeetingToken(this.meeting.meetingUUID).subscribe(async (tdata: any) => {
+          this.meeting.token = tdata['meetingToken'];
+          // await this.createPeerObjects(selfUser, meetingData, []);
+          console.log("sending verify token")
+          this.selfUser.participant.state = {
+            micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+            videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+          };
+
+          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+          this.verifyMeetingToken(this.meeting.token, resolve, false)
+          // });
+
+        });
+        // need to add error case for gettoken and verify token ..
+      } else {
+        reject("Couldn't create meeting.")
+      }
+      //    });
+    })
+  }
+
+  verifyMeetingToken(token, resolve?, reVerify = false) {
+    this.rtc.verifyMeetingToken(token, reVerify, async cb => {
+      console.log('verifying token complete .. now joining..', cb);
+      this.appContext.addLogsToUI(`Verify Token Complete`)
+      this.meeting.participants[this.selfUser['userUUID']] = this.selfUser;
+      this.stateChange.next(this.getJSON());
+      this.verifyMeetinTokenObs.next(cb)
+      this.logger.info("Facade", `Meeting token verification complete.`, this.selfUser.participant, this.meeting.meetingUUID);
+      if (resolve)
+        resolve(this.meeting);
+    });
+  }
+
+  async initMeeting() {
+    console.log("initmeeting ..", this.meeting);
+    return new Promise((resolve, reject) => {
+      this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, initiated: true })
+        .subscribe((data: any) => {
+          if (data.status == 'success') {
+            // this.rtc.startTheMeeting({ meetingUUID: this.meeting.meetingUUID }, function (startedData) {
+            //   console.log("[RTC] Meeting inititated.. true..");
+            // })
+            resolve(true)
+
+          } else {
+            reject("Couldn't initiate the meeting")
+          }
+        })
+    })
+  }
+
+  restartMeeting(stream, selfUser, meetingId) {
+    console.log("Restart Meeting ...")
+    this.rtc.sendmeetingRestart(meetingId);
+    let self = this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
+    this.meeting.participants[selfUser['userUUID']] = this.selfUser;
+    return of(meetingId);
+  }
+
+
+  joinMeeting(meetingToken, selfUser, meetingData) {
+    this.meetingData = meetingData;
+    console.log("join meeting", selfUser, meetingData);
+    this.meeting.meetingUUID = meetingData['meetingUUID']
+    this.meeting.meetingTopic = meetingData['meetingName'];
+    this.appContext.currentMeeting = meetingData;
+
+    this.storeDevices();
+    return new Promise((res, rej) => {
+      this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
+      const soundMeter = new SoundMeter(new AudioContext());
+      soundMeter.connectToSource(this.appContext.localStream, function (e) {
+        if (e) {
+          alert(e);
+          return;
+        }
+      });
+      this.selfUser.soundMeter = soundMeter
+      this.apiService.joinMeeting(meetingData['meetingUUID']).subscribe(async (joinedData: any) => {
+        if (joinedData.status == 'success') {
+          // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
+          console.log("sending verify token ++++ ", this.selfUser)
+          this.selfUser.participant.state = {
+            micActive: this.appContext.localStream && this.appContext.localStream.getAudioTracks()[0] ? this.appContext.localStream.getAudioTracks()[0].enabled : false,
+            videoActive: this.appContext.localStream && this.appContext.localStream.getVideoTracks()[0] ? this.appContext.localStream.getVideoTracks()[0].enabled : false
+          };
+
+          this.logger.info("Facade", `Join meeting ${this.meeting.meetingUUID}`, this.selfUser.participant, this.meeting.meetingUUID);
+          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+          this.verifyMeetingToken(meetingToken, res);
+          // });
+        } else {
+          rej("Couldn't join meeting.")
+        }
+      });
+    })
+  }
+
+  storeDevices() {
+    if (this.appContext.localStream) {
+      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
+      this.appContext.currentSelectedDevice.mic.deviceId = audioTrack.getCapabilities().deviceId
+      console.log("+++ device selected", this.appContext.currentSelectedDevice.mic.deviceId, audioTrack.getCapabilities())
+    }
+  }
+
+  getCurrentLocalDeviceId() {
+    if (this.appContext.localStream) {
+      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
+      return audioTrack.getCapabilities().deviceId
+    }
+
+    return 'default'
+  }
+
+  approveRequest(userUUID, status) {
+    let confirm = {
+      userUUID: userUUID,
+      status: status,
+      meetingUUID: this.meeting.meetingUUID
+    };
+    this.approveList = this.approveList.filter(o => o.userUUID != userUUID);
+    this.logger.info("Facade", `Host ${status} => ${userUUID}`, { cstatus: status, userUUID, currentList: this.approveList }, this.meeting.meetingUUID);
+    this.common.requestListObs.next(this.approveList)
+    this.rtc.confirmJoinMeeting(confirm);
+  }
+
+  endMeeting() {
+    this.endMeetingObs.next();
+    this.leaveMeeting(true)
+  }
+
+  // called when self user clicks on leave meeting button.
+  leaveMeeting(isEnd = false) {
+    if (!isEnd) {
+      this.rtc.leaveMeeting()
+    } else {
+      this.rtc.endMeeting()
+    }
+
+    this.logger.info("Facade", `${isEnd ? 'End' : 'Leave'} meeting called`, {}, this.meeting.meetingUUID);
+    this.subscribers.map(sub => sub.unsubscribe());
+    this.appContext.stopLocalStream();
+    this.stopScreenShare();
+    if (!isEnd) {
+      this.leaveMeetingObs.next();
+    }
+
+    if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        let pc = this.appContext.peermanager.peers[userUUID];
+        pc.reset();
+        delete this.appContext.peermanager.peers[userUUID]
+        delete this.meeting.participants[userUUID]
+      });
+    }
+
+    this.subscribers = [];
+
+    if (!isEnd) {
+      this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
+    } else {
+
+    }
+  }
+
+  addParticipant(meetingData) {
+    return new Promise(async (res, rej) => {
+      let participantObj: Participant;
+      let userObj = meetingData.userObj
+
+      if (userObj != undefined && meetingData.joinee) {
+        participantObj = new Participant(userObj, this.meeting.meetingUUID, this.inject, this);
+        this.meeting.participants[meetingData.joinee] = participantObj;
+        await participantObj.connect(meetingData, this.meeting.meetingUUID);
+        await participantObj.connect(meetingData, this.meeting.meetingUUID);
+        await participantObj.connect(meetingData, this.meeting.meetingUUID);
+        res(participantObj);
+      } else {
+        console.log("User not found: ", meetingData, userObj)
+        this.logger.info("Facade", `User not found: ${userObj.userName || userObj.userUUID}`, meetingData, this.meeting.meetingUUID);
+        this.appContext.showSnackBar("error", `User not found: ${userObj.userName || userObj.userUUID}`, 2000);
+        rej("User not found.")
+      }
+    })
+  }
+
+  // meeting state change shall emit changes in participant too. subscribe to all participants.
+  // to make UI subscriptions easier, and avoid repeat code in UI.
+  participantStateChange(participantObj) {
+    participantObj.userStateChangeObs.subscribe((data) => {
+      console.log("received user state change ... reemitting as meeting data changed");
+      this.stateChange.next(this.getJSON());
+    })
+  }
+
+  cleanUp(userUUID) {
+    if (userUUID && this.meeting.participants[userUUID]) {
+      this.meeting.participants[userUUID].reset();
+      this.meeting.participants[userUUID].subscribers.map(s => s && s.unsubscribe())
+      delete this.meeting.participants[userUUID];
+    }
+
+    if (userUUID && this.appContext.peermanager.peers[userUUID]) {
+      delete this.appContext.peermanager.peers[userUUID];
+    }
+  }
+
+  fullCleanUp() {
+    this.subscribers.map(sub => sub.unsubscribe());
+    this.appContext.stopLocalStream();
+    this.stopScreenShare();
+
+    if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        let pc = this.appContext.peermanager.peers[userUUID];
+        pc.reset();
+        delete this.appContext.peermanager.peers[userUUID]
+        delete this.meeting.participants[userUUID]
+      });
+    }
+  }
+
+  getOtum() {
+    console.log("getotum", this.otum);
+    if (this.otum != undefined) return of(this.otum);
+    console.log("fetching otum..for:", this.meeting.meetingUUID)
+    this.apiService.getMeetingOTMU({ meetingUUID: this.meeting.meetingUUID }).subscribe((data) => {
+      console.log("Received otum ..", data);
+      this.otumObs.next(data['otum']);
+      this.otum = data['otum'];
+    });
+    return this.otumObs;
+  }
+
+
+  requestQueueListListener() {
+    this.subscribers.push(this.rtc.requestQueueListListener().subscribe((data) => {
+      if (this.meeting.meetingUUID == data['meetingUUID']) {
+        console.log("...........user ..", data);
+        if (!this.isFirstTime) {
+          new Audio('assets/audio/doorbell.mp3').play();
+        }
+        this.isFirstTime = false;
+        this.approveList = data.requestQueueWithNames;
+        this.requestQueueListObs.next(data);
+        this.common.requestListObs.next(this.approveList)
+      }
+    }))
+    return this.requestQueueListObs;
+  }
+
+  approvalStatusListener() {
+    this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
+      this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
+      this.approvalStatusObs.next(data);
+    }))
+    return this.approvalStatusObs;
+  }
+
+  makeJoinRequest(cb, meetingUUID?: string) {
+    this.logger.info("Facade", `Making join request to ${this.meeting.meetingUUID}`, {}, this.meeting.meetingUUID);
+    this.rtc.makeJoinRequest(meetingUUID ? meetingUUID : this.meeting.meetingUUID, cb);
+  }
+
+  cancelJoinMeetingReq() {
+    this.logger.info("Facade", "Cancel join meeting request", {}, this.meeting.meetingUUID);
+    this.rtc.cancelJoinMeetingReq(this.meeting.meetingUUID);
+  }
+
+  meetingJoiningStatus() {
+    this.subscribers.push(this.rtc.meetingJoiningStatusListener().subscribe((data) => {
+      this.meeting.awaitConfirmation = false;
+      if (this.waitInterval)
+        clearTimeout(this.waitInterval);
+      this.meetingJoiningObs.next(data);
+    }))
+    return this.meetingJoiningObs;
+  }
+
+  addMeetingPeerListener() {
+    this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
+      console.log(`[WEBRTC] Add Peer`);
+
+      if (this.receivedPeerRq[meetingData.joinee]) {
+        console.log("Already Received Peer request from ", meetingData.joinee)
+        console.log(`[WEBRTC] Already Add Peer`);
+        this.logger.info("Facade", `Already Received Peer request for ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+        // this.receivedPeerRq[meetingData.joinee] = false;
+        cb();
+        return;
+      }
+
+      // this.appContext.removeJoiningLog(meetingData.joinee);
+      // this.appContext.showJoiningLog(meetingData.joinee);
+      // if (meetingData.retrying && !meetingData.makeSuperior) {
+      //   this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      //   return
+      // }
+
+      this.logger.info("Facade", `addMeetingPeer listener for ${meetingData.joinee} - ${meetingData.retrying ? 'Retry' : 'Normal'}`, meetingData, this.meeting.meetingUUID);
+      this.receivedPeerRq[meetingData.joinee] = true;
+
+      if (this.meeting.participants[meetingData.joinee]) {
+        this.meeting.participants[meetingData.joinee].reset();
+        delete this.meeting.participants[meetingData.joinee];
+      }
+
+      await this.addParticipant(Object.assign({}, meetingData));
+      this.logger.info("Facade", `Participant Object created - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+
+      console.log("particcipants ==", this.meeting.participants);
+      this.meeting.participants[meetingData.joinee].startConnection(meetingData, meetingData.meetingUUID)
+      this.stateChange.next(this.getJSON());
+      this.meetingPeerObs.next(this.meeting.participants[meetingData.joinee]);
+      this.receivedPeerRq[meetingData.joinee] = false;
+      this.meeting.participants[meetingData.joinee].isSuperior = meetingData.makeSuperior
+
+      if (cb) {
+        cb();
+        this.logger.info("Facade", `Acknowledging Peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
+      }
+    }));
+
+    return this.meetingPeerObs;
+  }
+
+  removePeer() {
+  }
+
+
+  meetingNotAvailableListner() { }
+  hostNotAvailableListner() { }
+  newMeetingMessageListner() { }
+
+  newUserJoinedListener() {
+    this.rtc.userAdded().subscribe(async (userData) => {
+      console.log("userAdded.. ", userData);
+      this.newUserJoinedObs.next(userData);
+    })
+    return this.newUserJoinedObs;
+  }
+
+  getJSON() {
+    let pdata = [];
+    //  console.log("participants array length::",this.meeting.participants.length);
+    //  this.meeting.participants.forEach(p => {
+    for (var key in this.meeting.participants) {
+      let p = this.meeting.participants[key];
+      pdata[p.getUUID()] = p.getJSON();
+      console.log("get json data for participant", p.getUUID(), pdata[p.getUUID()]);
+    }
+    return { meeting: this.meeting, participants: pdata };
+  }
+
+  getParticipant(user) {
+    return this.meeting.participants[user];
+  }
+
+  getParticipants() {
+    return this.meeting.participants;
+  }
+
+  getMeetingUUID() {
+    return this.meeting.meetingUUID;
+  }
+
+  toggleAV(type, userUUID = 'self') {
+    if (userUUID == 'self' || userUUID == this.selfUser.getUUID()) {
+      this.selfUser.toggleAV(type);
+    } else {
+      this.meeting.participants[userUUID]?.toggleAV(type);
+    }
+  }
+
+  renameMeetingTitle(meetingName: string) {
+    // Code here
+  }
+
+  renameMeetingTitleListen() {
+    // Code here
+  }
+
+  renameParticipant(renameUUID: string, rename: string) {
+    // Code here
+  }
+
+  getChatHistory(ID, isGroup = false) {
+    if (isGroup) {
+      return this.apiService.getGroupChatHistory(ID)
+    } else {
+      return this.apiService.getChatHistory(ID)
+    }
+  }
+
+  sendMessage(data) {
+    this.rtc.sendMeetingMessage({ everyone: data.ID === 'global' ? true : false, to: data.ID === 'global' ? this.meeting.meetingUUID : data.ID, ...data })
+  }
+
+  deleteChatMessage(data) {
+    this.rtc.deleteChatMessage(data);
+  }
+
+  deleteMessageListen() {
+    this.subscribers.push(this.rtc.deleteMessageListen().subscribe((messageData) => {
+      this.deleteMessageListener.next(messageData);
+    }))
+    return this.deleteMessageListener;
+  }
+
+  newGlobalMessageListner() {
+    this.subscribers.push(this.rtc.newGlobalMessageListner().subscribe((data) => {
+      this.newGlobalMessageObs.next(data);
+    }))
+    return this.newGlobalMessageObs;
+  }
+
+  getEnumeratedDevices(isNeedChange = false, isComm = true) {
+    var communicationDevice = null;
+    navigator.mediaDevices.enumerateDevices().then(async (devices) => {
+      this.appContext.enumeratedDevices = {}
+
+      for (let i = 0; i < devices.length; i++) {
+        if (!this.appContext.enumeratedDevices[devices[i].kind])
+          this.appContext.enumeratedDevices[devices[i].kind] = []
+        this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
+
+        if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'communications') {
+          communicationDevice = devices[i]
+        }
+      }
+
+      if (isNeedChange) {
+        if (this.appContext.enumeratedDevices['audioinput'].length) {
+          this.handleIO('audioinput', this.appContext.enumeratedDevices['audioinput'][0].deviceId);
+        }
+
+        if (this.appContext.enumeratedDevices['audiooutput'].length) {
+          document.querySelectorAll("#videos video").forEach((v: any) => {
+            if (v.setSinkId)
+              v.setSinkId(this.appContext.enumeratedDevices['audiooutput'][0].deviceId)
+          })
+        }
+      }
+
+      // if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+      //   for (let item of this.appContext.enumeratedDevices['audioinput']) {
+      //     if (item.deviceId) {
+      //       this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
+      //     }
+      //   }
+      // }
+
+      if (communicationDevice && isComm) {
+        this.handleIO('audioinput', communicationDevice.deviceId);
+        // await this.media.getStreamByID(communicationDevice.deviceId)
+      } else {
+        // await this.media.getStreamByID(this.getCurrentLocalDeviceId())
+      }
+
+      console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
+    }).catch(e => {
+      console.error("== got error enumerateDevices devices", e)
+      this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
+    });
+
+  }
+
+  async getAllStreams(flag?) {
+
+    return
+
+    if (!flag) {
+      for (let item in this.appContext.soundMeterObjs) {
+        if (this.appContext.soundMeterObjs[item])
+          this.appContext.soundMeterObjs[item]?.stop();
+      }
+      return;
+    }
+
+    if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
+      for (let item of this.appContext.enumeratedDevices['audioinput']) {
+        if (item.deviceId) {
+          var stream = this.appContext.allDeviceStreams[item.deviceId]
+          var soundMeter = new SoundMeter(new AudioContext());
+          this.appContext.soundMeterObjs[item.deviceId] = soundMeter
+          soundMeter.connectToSource(stream, (e) => {
+            if (e) {
+              alert(e);
+              return;
+            }
+          });
+        }
+      }
+    }
+  }
+
+  async startScreenshare() {
+    if (this.screenShareStream) {
+      this.stopScreenShare();
+      return;
+    }
+
+    try {
+      this.screenShareStream = await this.media.getDisplayMedia();
+      console.log("+++ STREAM", this.screenShareStream)
+      this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
+
+      this.screenShareStream.addEventListener('ended', () => {
+        this.stopScreenShare();
+      }, false);
+      this.screenShareStream.addEventListener('inactive', () => {
+        this.stopScreenShare();
+      }, false);
+
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.addTracks(this.screenShareStream);
+        });
+      }
+
+    } catch (err) {
+      console.error("Error: " + err);
+    }
+  }
+
+  attachScreen(participant) {
+    if (this.screenShareStream && participant) {
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers && this.appContext.peermanager.peers[participant.userUUID]) {
+        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
+        console.log("+++PART",)
+
+        let isScreenShareExists = false;
+        pc.getSenders().forEach(sender => {
+          if (sender.track && sender.track.kind == 'video') {
+            isScreenShareExists = true;
+            console.log("+++PART exist")
+
+          }
+        });
+
+        if (!isScreenShareExists) {
+          console.log("+++PART adding")
+          this.appContext.peermanager.peers[participant.userUUID].isScreenShareNego = true;
+          this.appContext.peermanager.peers[participant.userUUID].addTracks(this.screenShareStream);
+        }
+      }
+      return;
+    }
+  }
+
+  stopScreenShare() {
+    if (this.screenShareStream) {
+      this.screenShareStream.getTracks().forEach(track => track.stop());
+      this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.connection.getSenders().forEach(sender => {
+            if (sender.track && sender.track.kind == 'video') {
+              if (pc.connection && pc.connection.connectionState == 'connected')
+                pc.connection.removeTrack(sender);
+            }
+          })
+        });
+      }
+      this.screenShareStream = null;
+    }
+    this.appContext.screenshareStream = null;
+  }
+
+  async handleIO(type, deviceId) {
+    return new Promise(async (resolve, reject) => {
+      if (type == 'audioinput') {
+        this.appContext.stopLocalStream()
+        this.appContext.localStream = await this.media.getStreamByID(deviceId, null)
+        let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
+
+        if (this.selfUser) {
+          newAudioTrack.enabled = this.selfUser.participant.state.micActive;
+        }
+
+        const soundMeter = new SoundMeter(new AudioContext());
+        soundMeter.connectToSource(this.appContext.localStream, (e) => {
+          if (e) {
+            alert(e);
+            return;
+          }
+          if (this.selfUser)
+            this.selfUser.soundMeter = soundMeter
+        });
+
+        if (newAudioTrack && this.appContext.peermanager && this.appContext.peermanager.peers) {
+          Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+            let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+            if (pc) {
+              let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+              if (sender) {
+                try {
+                  await sender.replaceTrack(newAudioTrack)
+                  console.log("++ +TRACK  REPLACED", userUUID, newAudioTrack)
+                  this.logger.info("Facade", `[WEBRTC] Track replaced for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
+                  resolve('done')
+                } catch (e) {
+                  console.log("++ +TRACK ReplaceERROR ", userUUID, newAudioTrack)
+                  this.logger.info("Facade", `[WEBRTC] Track replace error for ${userUUID}`, newAudioTrack, this.meeting.meetingUUID);
+                  reject(e)
+                }
+              }
+            }
+
+            console.log("+++ PEER CONNECTION", pc)
+          })
+        }
+
+        console.log("+++ audioinput", deviceId)
+        this.storeDevices()
+        this.getEnumeratedDevices(false, false)
+      } else if (type == 'videoinput') {
+        let stream = await this.media.getStreamByID(null, deviceId)
+        let newVideoTrack = stream.getVideoTracks()[0];
+
+        if (newVideoTrack) {
+          Object.keys(this.appContext.peermanager.peers).map(userUUID => {
+            let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+            if (pc) {
+              let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+              if (sender) {
+                sender.replaceTrack(newVideoTrack)
+              }
+            }
+
+            console.log("+++ PEER CONNECTION", pc)
+          })
+        }
+
+        resolve('done')
+        console.log("+++ audioinput", deviceId, stream)
+        console.log("+++ videoinput", deviceId)
+      }
+    })
+
+  }
+
+  renameUser(name) {
+    this.selfUser.renameUser(name)
+  }
+
+  updateMeetingName(meetingName) {
+    if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
+      if (meetingName && meetingName.trim().length > 0) {
+        this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName }).subscribe((data) => {
+          this.meeting.meetingName = meetingName;
+          this.meeting.meetingTopic = meetingName;
+          this.rtc.userStateChange({ type: 'meeting-update', data: { meetingUUID: this.getMeetingUUID(), meetingName, meetingTopic: meetingName } }, function () { })
+        });
+      }
+    }
+  }
+}

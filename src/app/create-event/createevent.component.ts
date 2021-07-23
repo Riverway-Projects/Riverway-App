@@ -1,11 +1,13 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, EventEmitter, OnInit, Output } from "@angular/core";
 import { Router, ActivatedRoute } from '@angular/router';
 
-import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
 import { EventService } from "../service/event.service";
+import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
+
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: "app-createevent",
@@ -13,15 +15,21 @@ import { LoggerService } from "../service/logger/logger.service";
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
-  joinExisting = false;
-  createLoginFlow = 0;
-  emailAddress = '';
-  otp;
-  showScanner = false;
-  scannerEnabled = true;
-  textFound = ''
-  conferenceCode;
-  otumUserName = '';
+  @Output() hide = new EventEmitter<any>();
+  @Output() startMeeting = new EventEmitter<any>();
+
+  otp: string;
+  display = true;
+  createLoginFlow: number = 0;
+
+  textFound: string = '';
+  conferenceCode: string;
+  emailAddress: string = '';
+  otumUserName: string = '';
+
+  showScanner: Boolean = false;
+  joinExisting: Boolean = false;
+  scannerEnabled: Boolean = true;
 
   constructor(
     public appContext: ContextService,
@@ -59,35 +67,72 @@ export class CreateeventComponent implements OnInit {
           }
         })
       }
+
+      if (params['otum']) {
+        this.createLoginFlow = 4;
+        this.conferenceCode = params['otum'];
+      }
+      console.log("createevent..params", this.createLoginFlow);
     });
+    console.log("creat ng after view init ..", this);
   }
 
   create() {
 
-    if (this.appContext.newEvent.username.trim().length == 0 || this.appContext.newEvent.roomname.trim().length == 0) {
-      this.appContext.newEvent.username = "";
-      this.appContext.newEvent.roomname = "";
-      return;
-    }
+    if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
+      this.appContext.showLoader = true;
 
-    this.appContext.showLoader = true;
-    // fake timeout
-    setTimeout(() => {
-      this.api.createEvent((this.appContext.eventList && this.appContext.eventList.length) || 0).subscribe((data: any) => {
-        this.appContext.showLoader = false;
-        this.appContext.currentUser = data.data.userData;
-        this.appContext.eventData = data.data.eventData;
-        this.appContext.socketToken = data.data.token;
+      /*this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
+        if (data['status'] == "success") {
+          this.appContext.currentUser = data['userObject']['userObj'];
+          this.appContext.currentUser['translate'] = false;
+          this.appContext.currentUser['translateLanguage'] = "en";
+          this.appContext.currentUser['autoPopup'] = false;
+          this.appContext.currentUser['autoPopupDelay'] = "5";
 
-        this.rtc.init(this.appContext.socketToken);
-        this.event.init(this.appContext.socketToken);
-        this.logger.loggerinit(this.appContext.token, this.appContext)
-        this.api.updateEventDetails(this.appContext.eventData).subscribe(e => { })
-        this.router.navigate(["/"]);
-        this.appContext.sendLogs('info', 1000, 'Created event', { component: 'createevent', method: 'create', data: {} });
+          this.rtc.init(data['userObject']['userObj']['token']);
+          this.rtc.waitUntilConnected().subscribe((data) => {
+            this.hide.next();
+            this.startMeeting.next();
+          });
 
+          if (environment.environment == 'production' || environment.environment == 'testing')
+            this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+
+          this.logger.connectionObserver.subscribe(mydata => {
+            this.logger.info("UI", "New User Created", data['userObject']['userObj']);
+          });
+        }
+      });*/
+
+      this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
+        if (data['status'] == "success") {
+          if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
+          this.appContext.showLoader = false;
+          this.appContext.eventData = data.data.eventData;
+          this.appContext.socketToken = data.data.token;
+
+          this.appContext.currentUser = data['data']['userData'];
+          this.appContext.currentUser['translate'] = false;
+          this.appContext.currentUser['translateLanguage'] = "en";
+          this.appContext.currentUser['autoPopup'] = false;
+          this.appContext.currentUser['autoPopupDelay'] = "5";
+
+          this.rtc.init(data['data']['userData']['token']);
+          this.rtc.waitUntilConnected().subscribe((data) => {
+            this.hide.next();
+            this.startMeeting.next();
+          });
+
+          if (environment.environment == 'production' || environment.environment == 'testing')
+            this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
+
+          this.logger.connectionObserver.subscribe(mydata => {
+            this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
+          });
+        }
       });
-    }, 1000);
+    }
   }
 
   joinEvent(eventUUID) {
@@ -100,6 +145,10 @@ export class CreateeventComponent implements OnInit {
 
   joinSwitch() {
     this.joinExisting = !this.joinExisting;
+  }
+
+  close() {
+    this.hide.next();
   }
 
   login() {
@@ -126,20 +175,9 @@ export class CreateeventComponent implements OnInit {
 
   joinOTUM() {
     if (this.conferenceCode.trim().length > 0 && this.otumUserName.trim().length > 0) {
-      this.api.getMeetingUUIDByOTMU("otum:" + this.conferenceCode).subscribe((data: any) => {
-        this.appContext.eventData = data["data"]["eventData"];
-        this.appContext.meetingData = data["data"]["meetingData"];
-        this.appContext.meetingHost = data["data"]["otuOwn"];
-
-        this.api.createUser(this.otumUserName).subscribe((userData: any) => {
-          this.api.joinEvent(this.appContext.eventData.eventUUID).subscribe((data: any) => {
-            this.api.joinMeeting(this.appContext.meetingData.meetingUUID).subscribe(joinedData => {
-              this.api.updateUserDetails({ ...userData.userObject.userObj, meetings: JSON.stringify([this.appContext.meetingData.meetingUUID]) })
-                .subscribe(e => {
-                  location.reload();
-                })
-            })
-          });
+      this.api.createUser(this.otumUserName).subscribe((userData: any) => {
+        this.api.meetingCheck(this.conferenceCode.trim()).subscribe((data: any) => {
+          this.router.navigate(["/"]);
         });
       });
     }

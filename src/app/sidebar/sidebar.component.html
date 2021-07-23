@@ -7,6 +7,7 @@
       <img src="../../assets/img/Riverway-Logo.png" alt="" style="width:100px; height:100px; padding: 10px">
     </a>
   </div>
+
   <!-- <div class="chat-group-container">
     <div class="meetings">
       <div class="meeting-header">
@@ -138,7 +139,7 @@
                 <div class="join-meeting" *ngIf="meeting.value.started == 'true'" (click)="joinMeeting(meeting.key)">
                   Start
                 </div>
-                <div class="share" (click)="meetingInvite($event, meeting.key)">
+                <div class="share" (click)="appContext.meetingInviteTrigger.next(meeting.key)">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
@@ -156,6 +157,8 @@
         </div>
       </div>
     </div>
+
+
     <div class="groups">
       <div class="group-button" (click)="handleButtonClick('group')">
         Groups
@@ -165,7 +168,9 @@
         </span>
       </div>
     </div>
-    <div class="chats">
+
+
+    <!-- <div class="chats">
       <div class="chat-button" (click)="handleButtonClick('chat')">
         Chats
         <span *ngIf="appContext.individualChats">
@@ -173,7 +178,8 @@
           <span class="badge badge-pill badge-danger">{{appContext.individualChats}}</span>
         </span>
       </div>
-    </div>
+    </div> -->
+
 
     <div *ngIf="appContext.isMobile && appContext.areUsersSpeaking" style="border-top: 1px solid grey;">
       <div class="settings">
@@ -182,6 +188,7 @@
           Settings
         </div>
       </div>
+
       <div class="verify-email"
         *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && !appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail">
         <div class="verify-email-button" (click)="appContext.headerComponent.showRegister = true">
@@ -189,36 +196,42 @@
           Verify Email
         </div>
       </div>
+
       <button mat-menu-item (click)="appContext.headerComponent.showqr()"
         title="Continue the meeting on different device."
         *ngIf="appContext.currentUser && appContext.allUsersObj[appContext.currentUser.userUUID] && appContext.allUsersObj[appContext.currentUser.userUUID].verifiedemail">
         <img src="assets/img/qr_code-24px.svg" alt="">
         <span>Scan QR</span>
       </button>
+
       <div class="switch-user-device">
         <div class="switch-user-device-button" (click)="appContext.headerComponent.showLogin = true">
           <i class="fa fa-mobile" style="font-size: 2em;"></i>
           Switch User/Device
         </div>
       </div>
+
       <div class="stats">
         <div class="stats-button" (click)="appContext.headerComponent.showLogsDialog()">
           <i class="fa fa-area-chart"></i>
           Stats for nerds
         </div>
       </div>
+
       <div class="version">
         <div class="version-button">
           <i class="fa fa-code-fork" style="font-weight: bold;"></i>
           Version - {{appContext['version']}}
         </div>
       </div>
+
       <div class="logout">
         <div class="logout-button" (click)="logout()">
           <i class="fa fa-power-off"></i>
           Logout
         </div>
       </div>
+
     </div>
   </div>
 </div>

@@ -1,16 +1,24 @@
-@import './../../variables';
+@import "./../../variables";
+
+.mat-card-content {
+  margin-bottom: 0px;
+}
 
 .createevent-holder {
-  display: grid;
-  place-items: center;
-  height: 100vh;
-  background:#ffffff;
-  grid-template-columns: 1fr 1fr;
-  padding: 0 200px;
-  justify-content: center;
+  width: 100%;
+  display: flex;
   align-items: center;
-  grid-gap: 30px;
+  justify-content: center;
+  flex-direction: column;
+
+  padding: 0 200px;
+  place-items: center;
+  align-items: center;
   align-content: center;
+  background: #ffffff;
+  justify-content: center;
+  grid-template-columns: 1fr 1fr;
+  height: -webkit-fill-available;
 
   .title {
     font-size: 40px;
@@ -36,10 +44,33 @@
   }
 }
 
-.list-of-events, .list-of-events-mobile {
+button {
+  cursor: pointer;
+}
+
+button[disabled] {
+  cursor: not-allowed;
+  background: #6eafd1;
+}
+
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    position: relative;
+    cursor: pointer;
+    color: #ffffff;
+  }
+}
+
+.list-of-events,
+.list-of-events-mobile {
   width: 300px;
   box-sizing: border-box;
-  
+
   .events-container {
     overflow-y: auto;
     height: 260px;
@@ -52,7 +83,7 @@
     align-items: center;
     background: #fafafa;
     padding: 10px 20px;
-    transition: .3s;
+    transition: 0.3s;
     border-radius: 5px;
     box-shadow: 0 0 1px #0001;
     font-weight: bold;
@@ -79,7 +110,8 @@
 
   .createevent-holder {
     grid-template-columns: 1fr;
-    padding: 20px;
+    padding: 0 20px;
+    overflow-y: auto;
 
     .riverway-intro {
       margin-bottom: 15px;
@@ -91,17 +123,34 @@
       margin-bottom: 10px;
       text-align: center;
     }
-  
+
     .sub-title {
       text-align: center;
-      font-size: 16px;
+      font-size: 12px;
       line-height: 25px;
     }
-  
+
+    .mb-4 {
+      margin-bottom: 0.5rem !important;
+    }
   }
 }
 
 @media screen and (min-width: 800px) {
-  .join-existing {
+  .sub-title {
+    font-size: 16px;
+  }
+
+  // .createevent-holder {
+  //   display: grid;
+  //   height: 100vh;
+  // }
+
+  .mat-card {
+    padding: 30px;
+  }
+
+  img {
+    height: 150px !important;
   }
 }

@@ -1,0 +1,78 @@
+.content {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  .invite-text h1 {
+    font-size: 28px !important;
+  }
+
+  .join-meeting {
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: "Jost";
+  }
+
+  .meeting-topic {
+    font-size: 26px;
+    font-weight: bolder;
+    text-transform: capitalize;
+    margin-bottom: 10px;
+  }
+
+  .host-name {
+    font-size: 14px;
+    margin-bottom: 5px;
+    padding-left: 6px;
+
+    i {
+      font-size: 15px;
+      margin-right: 4px;
+    }
+  }
+
+  .created-on {
+    display: flex;
+    align-items: center;
+    mat-icon {
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.dialog-header {
+  .dialog-controls {
+    div {
+      margin: 0 5px;
+      transition: 0.2s;
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+
+    top: 9px;
+    right: 40px;
+    position: absolute;
+
+    i {
+      font-size: 23px;
+      position: relative;
+      color: #ffffff;
+    }
+  }
+}
+
+.grid-two-col {
+  display: flex;
+  grid-gap: 5px;
+  padding: 0 20px;
+  font-size: 0.85em;
+}

@@ -1,0 +1,108 @@
+@import './../../variables';
+
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    cursor: pointer;
+    color: #ffffff;
+    position: relative;
+  }
+}
+
+.joinConference-holder {
+  display: grid;
+  align-content: center;
+
+  .title {
+    font-size: 40px;
+    font-weight: bold;
+    color: #000;
+    line-height: 40px;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .sub-title {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .mat-card {
+    border: 2px solid $primary-color-2;
+    box-shadow: 0px 0px 8px #0004;
+    border-radius: 20px;
+    background: #ffffff;
+  }
+
+  .joinconference-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  // .card {
+  //   padding: 0 30px;
+  //   height: 350px;
+  // }
+
+  .userimage {
+    height: 60px;
+    width: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f1f1f1;
+    padding: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-left: auto;
+
+    img {
+      height: 80%;
+    }
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .joinConference-holder {
+    grid-template-columns: 1fr;
+    padding: 20px;
+
+    .card {
+      padding: 0 25px;
+      height: 350px;
+      margin-left: 0 !important;
+    }
+
+    .riverway-intro {
+      margin-bottom: 15px;
+    }
+
+    .title {
+      font-size: 25px;
+      line-height: 30px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+  
+    .sub-title {
+      text-align: center;
+      font-size: 16px;
+      line-height: 25px;
+    }
+  
+  }
+}
+
+@media screen and (max-width: 1440px) {
+  .joinConference-holder {
+    padding: 0 15px;
+  }
+}

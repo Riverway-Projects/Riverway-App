@@ -1,0 +1,128 @@
+<div class="participant-card" [id]="participantFacade.userUUID" *ngIf="participant"
+    [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
+
+    <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
+        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()"
+        (click)="retryJoining()"></i>
+
+    <div class="connection-lost"
+        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">
+        <i class="fa fa-wifi"></i>
+        <span class="wifi-slash">/</span>
+    </div>
+    <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
+        <p>A.Sent - {{ participantFacade.stats.asent }}</p>
+        <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
+        <p>ICE - {{ participantFacade.iceConnectionState }}</p>
+        <p>Conn - {{ participantFacade.connectionState }}</p>
+        <p>Signal - {{ participantFacade.signalingState }}</p>
+        <p>Gather - {{ participantFacade.iceGatheringState }}</p>
+        <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
+    </div>
+    <!-- 
+    <ng-template #volumeLevelPopover>
+        <div class="pull-right">
+        </div>
+        <mat-slider class="volume-leveling" [(ngModel)]="participant.currentVolume" (change)="participant.setVolume()"
+            tickInterval="10" step="10" min="0" max="200"></mat-slider>
+    </ng-template> -->
+
+    <div class="participant-control-options">
+        <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
+            <label>
+                {{participant.userName}}
+            </label>
+            <i class="fa fa-circle"
+                [ngClass]="{'online': participantFacade.connectionState == 'connected' || participantFacade.isSelf() }"></i>
+            <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">(Host)</span>
+        </span>
+        <span class="video-cam" (click)="participantFacade.toggleAV('video');">
+            <span class="video-slash" [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true 
+                || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
+            <i class="fa fa-video-camera"></i>
+        </span>
+        <!-- [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID" -->
+        <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"></span>
+        <!--
+            <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
+            (click)="fullScreen()"></span>
+            <span class="pin-participant" (click)="participant.togglePin()">
+                <i class="fa fa-thumb-tack"></i>
+      </span> -->
+
+        <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
+            <!-- 
+          <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
+              (click)="showRenameParticipantBox()"><i class="fa fa-pencil"></i>Rename</button>
+          <button *ngIf="pictureInPictureEnabled" mat-menu-item (click)="popoutVideo()"><i
+                  class="fa fa-external-link"></i>Pop out</button>
+          <button mat-menu-item (click)="participant.waiveHand()"><i class="fa fa-hand-stop-o"></i>Wave hand</button>
+          <button mat-menu-item (click)="participant.togglePin()"><i class="fa fa-thumb-tack"
+                  style="margin-left: -10px;"></i>Pin participant</button>
+          <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
+              (click)="participant.makeHost()">
+              <i class="fa fa-user-secret"></i>Make host</button>
+               -->
+            <button mat-menu-item (click)="debuggerWindow()">
+                <i class="fa fa-bug"></i>Debug
+            </button>
+            <button mat-menu-item (click)="participantFacade.removeParticipant()"
+                *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
+                <i class="fa fa-trash"></i>Remove
+            </button>
+        </mat-menu>
+        <div class="participant-controls">
+            <span (click)="participantFacade.toggleAV('audio')">
+                <span class="mic-slash"
+                    [ngClass]="{'d-none': participant && 
+                    (participant['state']['micActive'] === true || participant['state']['micActive'] === 'true') ? true : false}">/</span>
+                <img src="assets/img/microphone.png" />
+            </span>
+
+            <span (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">
+                <span class="badge badge-pill badge-danger"
+                    *ngIf="participantFacade['chatCount']">{{participantFacade.chatCount}}</span>
+                <img src="assets/img/chat.png" />
+            </span>
+            <!--
+            <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"
+                *ngIf="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)"
+                title="Toggle participants volume">
+                <span class="mic-slash" [ngClass]="{'d-none': meetingHandler && !meetingHandler.isSpeakerOn }">/</span>
+                <i class="fa fa-volume-up"></i>
+            </span>
+
+            <span [hidden]="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)">
+                <span class="speaker-slash"
+                    [ngClass]="{'d-none': participant && participant.currentVolume !== 0}">/</span>
+                <i class="fa fa-volume-up" (click)="showVolumeMeter=true"></i>
+            </span> -->
+        </div>
+    </div>
+    <!--
+    <video #participantVideo autoplay class="participant-video"
+        [hidden]="participant && !participant['videoActive']"></video>
+
+    <img [hidden]="participant && participant['videoActive']" class="default-user-img"
+        src="assets/img/default-user.png" />
+
+
+    <p-dialog [(visible)]="showVolumeMeter" [closable]="true" class="volume-meter-dialog" styleClass="volume-dialog"
+        [maximizable]="false" [focusOnShow]="false" [modal]="true" [blockScroll]="true" [dismissableMask]="true">
+        <p-header class="volume-meter-header">
+            Volume Level - <span class="volume-name">{{participant.userName}}</span>
+        </p-header>
+        <mat-slider class="volume-leveling" [(ngModel)]="participant.currentVolume" (change)="participant.setVolume()"
+            tickInterval="10" step="5" min="0" max="200"></mat-slider>
+        {{participant.currentVolume}}%
+    </p-dialog>
+</div> -->
+    <div class="d-flex justify-content-center h-100"
+        [ngClass]="{'align-items-center': (Object.keys(meetingHandler.participantCards).length < 7), 'align-items-end': (Object.keys(meetingHandler.participantCards).length > 6)  }">
+        <video #participantVideo autoplay class="participant-video"
+            [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
+
+        <img class="default-user-img" src="assets/img/user.svg"
+            [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false" />
+    </div>
+</div>

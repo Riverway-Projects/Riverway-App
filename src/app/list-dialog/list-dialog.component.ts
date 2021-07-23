@@ -1,5 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+
+import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 
 @Component({
@@ -9,13 +11,20 @@ import { ContextService } from "./../service/context.service";
 })
 export class ListDialogComponent implements OnInit {
 
-  public list = [];
-  public key;
-  public title;
-  public callback;
-  public meetingList:any = {};
+  list = [];
+  key;
+  title;
+  callback;
+  meetingList: any = {};
+  showRenameGroup: boolean = false;
+  groupName: string;
+  attendedMeetingsLength: string;
 
-  constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ListDialogComponent>,public appContext: ContextService) {
+  constructor(@Inject(MAT_DIALOG_DATA) public data: any,
+    public dialogRef: MatDialogRef<ListDialogComponent>,
+    private api: ApiService,
+    public appContext: ContextService) {
+
     this.title = data.title;
     this.key = data.key;
     this.list = data.list || [];
@@ -28,6 +37,30 @@ export class ListDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.appContext.meetingCheckData.attendedMeetings) {
+      this.attendedMeetingsLength = `(${this.appContext.meetingCheckData.attendedMeetings.length})`;
+    }
+
+    this.appContext.groupEditTrigger.subscribe(data => {
+      if (data == "show") {
+        this.showRenameGroup = true;
+        this.groupName = this.appContext.eventData['eventName'];
+      }
+    });
   }
 
+  joinMeeting(meetingUUID) {
+    this.appContext.createJoinMeetingDialog.next({ meetingUUID });
+    this.appContext.sidebarActive = false;
+  }
+
+  renameGroup() {
+    this.appContext.eventData['eventName'] = this.groupName;
+    this.api.updateEventDetails(this.appContext.eventData).subscribe((data) => {
+      if (data['status'] == "success") {
+        this.showRenameGroup = false;
+        this.appContext.showSnackBar('success', `Group Renamed sucessfully`, 2000);
+      }
+    });
+  }
 }

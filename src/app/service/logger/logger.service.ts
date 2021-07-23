@@ -1,11 +1,12 @@
 import { Injectable } from "@angular/core";
+import { Platform } from '@angular/cdk/platform';
 
-import { Observable } from "rxjs";
+import { BehaviorSubject, Observable } from "rxjs";
 import { Utility } from "src/assets/util";
 
 import * as Bowser from "bowser";
 import * as io from "socket.io-client";
-import * as DetectWebRTC from 'detectrtc';
+// import * as DetectWebRTC from 'detectrtc';
 
 import { environment } from "../../../environments/environment";
 
@@ -24,12 +25,13 @@ export class LoggerService {
   eventName: string;
   data: any;
   connected = false;
-  connectionObserver;
+  browserDetails: any;
+  connectionObserver = new BehaviorSubject("");;
 
-  constructor() {
+  constructor(private platform: Platform) {
     this.url = new Utility().getLoggerURL();
-    this.userName = "NewUser";
-    this.eventName = "NewEvent";
+    this.userName = "New User";
+    this.eventName = "New Event";
   }
 
   loggerinit(token, data) {
@@ -42,7 +44,7 @@ export class LoggerService {
         this.setData(data);
         this.loggersubscribe();
         this.connected = true;
-        // this.connectionObserver.next();
+        this.connectionObserver.next('');
       });
 
       this.socket.on("disconnect", (msg) => {
@@ -80,139 +82,120 @@ export class LoggerService {
     if (this.liveTrace == true && this.socket) this.socket.emit("subscribe", this.data);
   }
 
-  setData(data:any) {
-    if (data.currentUser == undefined) {
-      this.userUUID = "NewUser";
-      this.userName = "NewUser";
-    } else {
-      this.userUUID = data.currentUser.userUUID;
-      this.userName = data.currentUser.userName;
-    }
-    if (data.eventData == undefined) {
-      this.eventUUID = "NoEvent";
-      this.eventName = "NewEvent";
-    } else {
-      this.eventUUID = data.eventData.eventUUID;
-      this.eventName = data.eventData.eventName;
-      this.data = {
-        eventUUID: this.eventUUID,
-        eventName: this.eventName,
-        userUUID: this.userUUID,
-        userName: this.userName,
-        appName: "Conference App",
-        env: environment.environment,
+  setData(data: any) {
+    try {
+      if (data.user == undefined) {
+        this.userUUID = "New User";
+        this.userName = "New User";
+      } else {
+        this.userUUID = data.user.userUUID;
+        this.userName = data.user.userName;
+      }
+      if (data.eventData == undefined) {
+        this.eventUUID = "No Event";
+        this.eventName = "New Event";
+      } else {
+        this.eventUUID = data.eventData.eventUUID;
+        this.eventName = data.eventData.eventName;
+        this.data = {
+          eventUUID: this.eventUUID,
+          eventName: this.eventName,
+          userUUID: this.userUUID,
+          userName: this.userName,
+          appName: "Riverway App",
+          env: environment.environment,
+        };
+        console.log(this.data);
+      }
+
+      this.browserDetails = {
+        "_ua": Bowser.getParser(window.navigator.userAgent)['_ua'],
+        "os_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['name'],
+        "os_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['version'],
+        "platform_vendor": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['vendor'],
+        "platform_type": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['type'],
+        "engine_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['engine']['name'],
+        "browser_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['name'],
+        "browser_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['version'],
       };
-      console.log(this.data);
+    } catch (error) {
+      this.error("UI", "Angular exception handler inside logger.service.ts", { error: error });
     }
   }
 
-  error(errorcode, message1, data) {
+  error(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
-      logMessage: message1,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
-      webRTC: DetectWebRTC,
-      app: "Conference App",
-      log: "conferenceapp",
+      logMessage: message,
+      app: "Riverway App",
+      log: "FE-angular",
       logType: "error",
-      Appversion: "1.1",
-      logCode: errorcode,
+      module: module,
+      Appversion: "1.12",//environment.version,
+      logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
+      meetingUUID: meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      timestamp: new Date(),
+      hostURL: document.location.host,
+      data: {
+        data: data
+      },
     };
-    if (this.TRACE) console.log(item);
+    if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
   }
 
-  warning(errorcode, message1, data) {
+  debug(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
-      logMessage: message1,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
-      webRTC: DetectWebRTC,
-      log: "conferenceapp",
-      logType: "warning",
-      logCode: errorcode,
-      app: "Conference App",
-      Appversion: "1.1",
-      userUUID: this.userUUID,
-      eventUUID: this.eventUUID,
-      userName: this.userName,
-      eventName: this.eventName,
-      environment: environment.environment,
-      data: data,
-    };
-    if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.warning", JSON.stringify(item))
-  }
-
-  info(errorcode, message1, data) {
-    var item = {
-      logMessage: message1,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
-      webRTC: DetectWebRTC,
-      log: "conferenceapp",
-      logType: "info",
-      app: "Conference App",
-      Appversion: 1.1,
-      logCode: errorcode,
-      userUUID: this.userUUID,
-      eventUUID: this.eventUUID,
-      userName: this.userName,
-      eventName: this.eventName,
-      environment: environment.environment,
-      data: data,
-    };
-    if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
-  }
-
-  debug(errorcode, message1, data) {
-    var item = {
-      logMessage: message1,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
-      webRTC: DetectWebRTC,
-      log: "conferenceapp",
+      logMessage: message,
+      log: "FE-angular",
       logType: "debug",
-      app: "Conference App",
-      Appversion: "1.1",
-      logCode: errorcode,
+      logCode: 300,
+      app: "Riverway App",
+      module: module,
+      Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
+      meetingUUID: meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      timestamp: new Date(),
+      hostURL: document.location.host,
+      data: {
+        data: data
+      },
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
   }
 
-  ingest(errorcode, message1, data) {
+  info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
     var item = {
-      logMessage: message1,
-      clientDetails: Bowser.getParser(window.navigator.userAgent),
-      hostURL: document.location.host,
-      webRTC: DetectWebRTC,
-      log: "conferenceapp",
-      app: "Conference App",
-      Appversion: "1.1",
-      logType: "ingest",
-      logCode: errorcode,
+      logMessage: message,
+      log: "FE-angular",
+      logType: "info",
+      app: "Riverway App",
+      module: module,
+      Appversion: "1.12",//environment.version,
+      logCode: 100,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
+      meetingUUID: meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
-      data: data,
+      timestamp: new Date(),
+      hostURL: document.location.host,
+      data: {
+        data: data
+      },
     };
+    if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
     if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.ingest", JSON.stringify(item))
+    if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
   }
 }

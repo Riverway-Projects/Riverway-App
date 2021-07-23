@@ -1,0 +1,202 @@
+
+import { LocalmediaService } from '../service/localmedia.service';
+import { ApiService } from '../service/api.service';
+import { ContextService } from "../service/context.service";
+import { LoggerService } from '../service/logger/logger.service';
+import { Injector } from '@angular/core';
+import { Subject } from 'rxjs';
+// import { Peermanager } from './peermanager';
+import { RtcService } from '../service/rtc.service';
+import { Meeting } from './meeting'
+
+export class Participant {
+
+  participant: any = {};
+  apiService: ApiService;
+  appContext: ContextService;
+  logger: LoggerService;
+  peermanager: any;
+  rtc: RtcService;
+  userUUID: any;
+  userName: any;
+  media: any;
+  userStateChangeObs = new Subject();
+  meetingUUID: any;
+  subscribers = [];
+  videoEl: HTMLElement;
+  retryInitiated = false;
+  retryCount = 0
+  retryInitiatedAt = 0
+  iceConnectionState = false
+  connectionState = false
+  signalingState = false
+  isSuperior = null
+  iceGatheringState = false
+  newMessageObs = new Subject();
+  onMeetingEnd = new Subject();
+  stats: any = {}
+  speech: any = {}
+  soundMeter: any = {}
+  meetingFacade: Meeting;
+
+  constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
+    this.apiService = inject.get(ApiService);
+    this.appContext = inject.get(ContextService);
+    this.logger = inject.get(LoggerService);
+    this.rtc = inject.get(RtcService);
+    this.media = inject.get(LocalmediaService);
+
+    this.participant = userDetails;
+    this.meetingUUID = meetingUUID;
+    this.peermanager = this.appContext.peermanager;
+    console.log("+++ PM ", this.peermanager)
+    this.userUUID = this.participant['userUUID'];
+    this.userName = this.participant['userName'];
+    this.meetingFacade = meetingFacade;
+    console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
+
+    console.log(`[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`, this);
+
+    if (this.participant.state == undefined) this.participant.state = {};
+
+    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+      console.log(`[WEBRTC] ICE Handler`);
+      this.peermanager.handleICE(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
+      console.log(`[WEBRTC] SDP Handler`);
+      this.peermanager.handleSDP(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      if (this.peermanager.handleLeave)
+        this.peermanager.handleLeave(this.userUUID, data);
+    }))
+
+    this.subscribers.push(this.rtc.endMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.onMeetingEnd.next(data)
+    }))
+
+    this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
+      this.newMessageObs.next(data);
+    }))
+
+    this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
+      if (hostChangeData.type == 'toggle-av') {
+        this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        return;
+      }
+
+    }))
+  }
+
+  connect(addPeerData, meetingUUID) {
+    return this.peermanager.connect(addPeerData, this, meetingUUID);
+  }
+
+  startConnection(addPeerData, meetingUUID) {
+    this.peermanager.startConnection(addPeerData, meetingUUID);
+  }
+
+  addAnswer(addPeerData) {
+    this.peermanager.addAnswer(addPeerData);
+  }
+
+  onTrack() {
+    console.log("Track Received in participant .... manager", this.peermanager);
+    return this.peermanager.onTrack(this.userUUID)
+  }
+
+  onConnect() {
+    return this.peermanager.connectObservable(this.userUUID)
+  }
+
+
+  onDisConnect() {
+    return this.peermanager.disconnectObservable(this.userUUID)
+  }
+
+  onMeetingEndObs() {
+    return this.onMeetingEnd
+  }
+
+  onScreenShare() {
+    return this.peermanager.onScreenShare(this.userUUID)
+  }
+
+  onRetry() {
+    return this.peermanager.retryObservable(this.userUUID)
+  }
+
+  retry(cb) {
+    this.rtc.retryConnection(this.userUUID, cb)
+  }
+
+  getUUID() {
+    return this.userUUID;
+  }
+
+  getJSON() {
+    return this.participant;
+  }
+
+  newMessageListen() {
+    return this.newMessageObs
+  }
+
+  onRename() {
+    // Code here
+  }
+
+  removeParticipant() {
+    // Code here
+    console.log("removeParticipant");
+  }
+
+  userStateChangeObsListener() {
+    this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
+      if (userStateData['changes']['data'] != undefined)
+        this.dispatchIncoming(userStateData);
+    })
+
+    return this.userStateChangeObs;
+  }
+
+  dispatchIncoming(userStateData) {
+    console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
+    this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+    this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
+  }
+
+  reset() {
+    this.peermanager.reset(this.userUUID);
+    this.subscribers.map(sub => sub && sub.unsubscribe())
+  }
+
+  toggleAV(type) {
+    // self user can't mute others. host can
+    if (this.appContext.currentMeeting.createdby == this.meetingFacade.selfUser.userUUID) {
+      console.log("[ToggleAV] toggle AV participant", this.userUUID, type);
+      // if (type == 'video') {
+      //   this.participant.state.videoActive = !this.participant.state.videoActive
+      // } else {
+      //   this.participant.state.micActive = !this.participant.state.micActive
+      // } 
+      // this.dispatchOutgoing('toggleAV');
+      this.rtc.hostChangeState({ type: 'toggle-av', userUUID: this.userUUID, toggleType: type }, function () { })
+      this.userStateChangeObs.next(this.participant);
+    }
+  }
+
+  dispatchOutgoing() {
+    console.log(this.meetingUUID, this.participant);
+    // this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
+    //   // By other means host. only host can call this function.
+    // });
+  }
+
+  isSelf() {
+    return false;
+  }
+}

@@ -41,7 +41,7 @@
     cursor: pointer;
     margin-top: 3px;
     margin-right: 10px;
-    font-size: x-large;
+    font-size: large;
 }
 
 .chat-body {
@@ -55,7 +55,7 @@
 
     .fa-ellipsis-v {
         width: 20px;
-		color: initial;
+		color: inherit;
         font-size: large;
         position: absolute;
         margin-left: -10px;
@@ -103,6 +103,16 @@
     font-size: 15px;
     position: absolute;
     margin: 5px 0px 0px 5px;
+}
+
+.slash-mic {
+    top: -5px;
+    left: 58px;
+    color: red;
+    font-size: 30px;
+    cursor: pointer;
+    position: absolute;
+    transform: rotate(20deg);
 }
 
 .chat-opacity {
@@ -178,6 +188,13 @@
     margin-right: 15px;
 }
 
+.userName {
+    width: 111px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 select::-ms-expand {
     display: none;
 }
@@ -188,7 +205,7 @@ select {
 }
 
 select + i.fa {
-    color: initial;
+    color: black;
     font-size: large;
     margin-top: 10px;
     pointer-events: none;
@@ -199,8 +216,9 @@ select + i.fa {
 }
 
 .box3 {
-    padding: 6px 8px;
     color: black;
+    font-size: 14px;
+    padding: 4px 8px;
     border-radius: 7px;
     font-family: arial;
     position: relative;
@@ -217,9 +235,10 @@ select + i.fa {
 }
 
 .chat-from-native {
-    top: -5px;
-    padding: 0 7px;
+    top: -4px;
+    padding: 4px 7px;
     font-size: 10px;
+    margin: 0px 10px;
 }
 
 .chat-to {
@@ -271,12 +290,13 @@ select + i.fa {
 }
 
 .fullscreen {
-    margin-top: -5px;
+    margin-top: -10px;
 }
 
 .reply {
-    padding: 0 10px;
-    padding: 10px 0px;
+    margin: 0;
+    width: inherit;
+    line-height: 2.5;
     background-color: #e2e2e2;
     border-bottom: 1px solid black;
         
@@ -299,6 +319,7 @@ select + i.fa {
     width: 10px;
     right: 10px;
     cursor: pointer;
+    margin-top: 5px;
     position: absolute;
 }
 
@@ -327,14 +348,20 @@ select + i.fa {
 }
 
 .input-group-prepend {
-    color: initial;
+    color: black;
     padding: 5px 10px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
+.to-label {
+    padding: 13px 10px 0px;
+    // min-width: 12%;
+    font-weight: bold;
+}
+
 .chat-writing {
-    border-radius: initial;
+    border-radius: inherit;
     height: 38px;
 }
 
@@ -366,39 +393,47 @@ select + i.fa {
 }
 
 .all-count {
-    margin-top: 18px;
-    margin-left: -20px;
+    margin-top: -5px;
+    // margin-left: -20px;
     position: absolute;
 }
 
-.badge-totalcount {
-    font-size: 12px;
+.badge-totalprivatechatcount {
+    z-index: 1;
     color: white;
-    margin-top: -12px;
+    font-size: 12px;
+    margin-top: -5px;
     margin-left: -10px;
     position: absolute;
-    background-color: orange;
+    background-color: #dc3545;
 }
 
 .fa-check-square-o {
     margin: 0 3px;
 }
 
-.dropdown-item .fa {
-    color: inherit;
-    font-size: initial;
+.dropdown-item {
+    padding: 0.25rem 0.5rem;
+    
+    .fa {
+        color: blue;
+        font-size: inherit;
+    }
 }
 
 .margin-right-12 {
     margin-right: 12px;
 }
 
-@media (min-width: 576px) {
-    .chat-window {
-        right: 80px;
-    }
-}
+// @media (min-width: 576px) {
+//     .chat-window {
+//         right: 80px;
+//     }
+// }
 @media (max-width: 575.9px) {
+    .box3 {
+        font-size: 12px;
+    }
     .input-group-prepend {
         display: none;
     }

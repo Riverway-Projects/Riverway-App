@@ -1,0 +1,334 @@
+.share-links {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  right: 0;
+  background: white;
+
+  .content {
+    height: 95%;
+    display: flex;
+    margin-top: 30px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    .invite-text h1 {
+      font-size: 28px !important;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: space-around;
+      width: 200px;
+      align-items: center;
+
+      img {
+        width: 30px;
+        cursor: pointer;
+      }
+    }
+
+    .join-meeting {
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: "Jost";
+    }
+
+    .meeting-topic {
+      font-size: 26px;
+      font-weight: bolder;
+      text-transform: capitalize;
+      margin-bottom: 10px;
+    }
+
+    .host-name {
+      font-size: 14px;
+      margin-bottom: 5px;
+      padding-left: 6px;
+
+      i {
+        font-size: 15px;
+        margin-right: 4px;
+      }
+    }
+
+    .created-on {
+      display: flex;
+      align-items: center;
+      mat-icon {
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
+  &.showRequests {
+    height: calc(100% - 55px);
+  }
+}
+
+.chat-icon {
+  right: 0;
+  z-index: 1;
+  height: 60px;
+  cursor: pointer;
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: 0px 3px 5px;
+  border: 1px solid #ccc;
+  background-color: #c6c3be;
+}
+
+.chat-icon .fa-comments-o {
+  color: blue;
+  padding: 5px;
+  margin-top: 7px;
+  margin-left: 5px;
+  display: inline-grid;
+}
+
+.chat-icon .badge-pill {
+  right: 5px;
+  position: absolute;
+}
+
+.fa-comments-o:before {
+  margin-left: 5px;
+}
+
+.sharing-container {
+  width: 100%;
+  display: flex;
+  flex-flow: wrap;
+  height: calc(100% - 55px);
+}
+
+.landscape-controls {
+  z-index: 1;
+  width: 12%;
+  display: grid;
+  user-select: none;
+  text-align: center;
+  position: absolute;
+  height: fit-content;
+  background-color: #535353;
+
+  .fa-sign-out::before {
+    transform: rotate(270deg);
+  }
+
+  .fa {
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: x-large;
+  }
+
+  span {
+    font-size: 12px;
+  }
+
+  .align {
+    display: inline-grid;
+  }
+
+  .ladscape-video-slash {
+    color: red;
+    margin-left: 0px;
+    margin-top: -50px;
+    position: inherit;
+    font-weight: bolder;
+    transform: rotate(25deg);
+    font-size: 50px !important;
+  }
+
+  .ladscape-mic-slash {
+    color: red;
+    position: inherit;
+    margin-top: -48px;
+    font-weight: bolder;
+    transform: rotate(25deg);
+    font-size: 45px !important;
+    margin-left: 0px !important;
+  }
+}
+
+.control-panel {
+  bottom: 0;
+  width: 100%;
+  height: 55px;
+  user-select: none;
+  position: absolute;
+  text-align: center;
+  background-color: #535353;
+}
+
+.dialog-header {
+  .dialog-controls {
+    div {
+      margin: 0 5px;
+      transition: 0.2s;
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+
+    top: 9px;
+    right: 40px;
+    position: absolute;
+    cursor: pointer;
+
+    i {
+      font-size: 23px;
+      position: relative;
+      color: #ffffff;
+    }
+
+    .active-speakers-switch {
+      top: -5px;
+      position: absolute;
+    }
+
+    .screen-toggle {
+      .fa-desktop {
+        font-size: 16px;
+        padding-top: 3px;
+      }
+    }
+
+    .notification-bell {
+      span {
+        position: absolute;
+        top: 0%;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-5%);
+        right: 0;
+        padding: 1px;
+        border-radius: 50%;
+        display: -ms-flexbox;
+        display: flex;
+        -ms-flex-pack: center;
+        justify-content: center;
+        -ms-flex-align: center;
+        align-items: center;
+        font-size: 10px;
+        background: #fa2a2d;
+        color: white;
+        right: 0;
+      }
+    }
+  }
+}
+
+.dialog-header span {
+  padding: 10px;
+  cursor: pointer;
+  color: white;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  // background: #fa2a2d;
+  display: flex;
+  place-items: center;
+  justify-content: center;
+  position: absolute;
+  // top: 50%;
+  transform: translateY(-50%);
+}
+
+/////////////  START INVITE DIALOG CSS   /////////
+.social-icons img {
+  cursor: pointer;
+  margin: 0 12px;
+  height: 30px;
+  width: 30px;
+}
+
+.social-icons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.invite-icons:not(.dialog) {
+  bottom: 120px;
+  position: absolute;
+  background: #fff;
+  width: 90%;
+  left: 50%;
+  border-radius: 30px;
+  padding: 10px;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.invite-icons.dialog {
+  flex-direction: column;
+  margin: 15px 0;
+}
+
+.invite-icons h2 {
+  font-size: 18px !important;
+  text-align: center;
+  margin-bottom: 15px;
+  text-transform: capitalize;
+}
+
+.invite-icons .icons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.invite-icons .icons span {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+
+.button-controllers {
+  width: 100%;
+}
+
+/////////////  END INVITE DIALOG CSS   /////////
+
+.grid-two-col {
+  display: flex;
+  grid-gap: 5px;
+  padding: 0 20px;
+  font-size: 0.85em;
+}
+
+.bell-count {
+  background: red;
+  height: 15px;
+  width: 15px;
+  display: inline-block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 100px;
+  color: white;
+  font-size: 10px;
+  position: absolute;
+  top: 0;
+}
+
+@media screen and (max-width: 800px) {
+  .sharing-container {
+    overflow: hidden auto;
+  }
+}

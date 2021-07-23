@@ -1,0 +1,41 @@
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [resizable]="false">
+
+  <p-header class="meeting-dialog-header">
+    <div class="dialog-header d-flex">
+      <div class="elipse text-left">
+        &nbsp; Create Meeting
+      </div>
+
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
+        </div>
+      </div>
+    </div>
+  </p-header>
+
+  <div class="content">
+    <div class="invite-text">
+      <h1>Create Meeting</h1>
+    </div>
+    <form [formGroup]="registerForm">
+      <mat-form-field class="meetingTopic w-100">
+        <mat-label>Enter Meeting Topic</mat-label>
+        <input style="height: 25px;" matInput placeholder="Enter Meeting Topic" formControlName="meetingName" autofocus>
+      </mat-form-field>
+      <label style="color: red; font-size: 12px;" *ngIf="isSubmitted && form.meetingName.errors">Enter Valid Meeting
+        Topic</label>
+      <mat-card-actions class="w-100">
+        <div class="actions mt-3" style="flex-direction: column;">
+          <div class="text-center">
+            <button class="text-white mt-2 primary custom-button-small" style="width: 150px; margin-right: 10px"
+              (click)="createMeeting()" [ngClass]="{'btn-disabled': form.meetingName.errors}">Create</button>
+            <!-- [disabled]="form.meetingName.errors" -->
+            <button class="text-white mt-2 error custom-button-small" style="width: 150px;"
+              (click)="close()">Cancel</button>
+          </div>
+        </div>
+      </mat-card-actions>
+    </form>
+  </div>
+</p-dialog>

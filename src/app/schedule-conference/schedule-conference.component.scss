@@ -19,8 +19,23 @@
   }
 }
 
+.dialog-header .dialog-controls {
+  top: 9px;
+  right: 40px;
+  position: absolute;
+
+  i {
+    font-size: 23px;
+    position: relative;
+    cursor: pointer;
+    color: #ffffff;
+  }
+}
+
 .schedule-conference {
   height: 100%;
+  width: 100%;
+  padding: 0 20px;
 
   .share-links {
     height: 100%;
@@ -54,7 +69,7 @@
       cursor: pointer;
 
       &:active {
-        transform: scale(.95);
+        transform: scale(0.95);
       }
     }
 
@@ -70,7 +85,7 @@
       align-items: center;
       width: 500px;
       box-shadow: 0 0px 2px #0002;
-      transition: .3s;
+      transition: 0.3s;
 
       .meeting-topic {
         font-size: 18px;
@@ -82,7 +97,6 @@
       .created-on {
         font-size: 14px;
       }
-
 
       .actions-card {
         display: flex;
@@ -104,7 +118,7 @@
           cursor: pointer;
 
           &:active {
-            transform: scale(.95);
+            transform: scale(0.95);
           }
         }
       }
@@ -125,7 +139,6 @@
 }
 
 @media screen and (max-width: 800px) {
-
   .list-container {
     .each-meeting {
       width: 100%;

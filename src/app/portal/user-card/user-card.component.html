@@ -1,0 +1,20 @@
+<div class="user-widget-card">
+  <p class="username" (click)="isSelf ? renameUser(): false">
+    {{userObj.userName}} {{isSelf ? '(Self)': ''}}
+  </p>
+
+  <video autoplay playsinline muted [srcObject]="stream" style="width: 100%; height: 100%"></video>
+  <div class="default-user-img" *ngIf="!participantObj.participant.state.videoActive">
+    <img src="assets/img/user-silhouette.svg" />
+  </div>
+  <div class="sound-meter" *ngIf="participantObj.soundMeter && participantObj.soundMeter.instant" style="background: #ccc; width: 100%; height: 5px;">
+    <div class="level">{{participantObj.soundMeter.instant.toFixed(2)}}</div>
+    <div [style.width]="participantObj.soundMeter.instant.toFixed(2) * 100 + '%'" style="background: #ce1f99; height: 100%;">
+    </div>
+  </div>
+  <div class="widget-controls" *ngIf="!isSelf">
+    <mat-icon (click)="isSelf ? toggleAV('audio'): false">{{participantObj.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+    <mat-icon (click)="isSelf ? toggleAV('video'): false">{{participantObj.participant.state.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+    <mat-icon>more_horiz</mat-icon>
+  </div>
+</div>

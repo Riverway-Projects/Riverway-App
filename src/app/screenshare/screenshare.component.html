@@ -1,32 +1,22 @@
-<p-dialog [(visible)]="display" cdkDragHandle [closable]="false" [draggable]="true" [resizable]="true" cdkDrag cdkDragBoundary=".mat-typography" class="screenshare-dialog" style="width: 640px; height: 480px;"
+<p-dialog #screenShareDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true" class="screenshare-dialog" style="width: 640px; height: 480px;"
   [maximizable]="true" [focusOnShow]="false">
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
-      <span class="sharer">{{screenSharedBy.userName}} sharing screen</span>
-
-      <i class="fa fa-comments-o" (click)="this.chatHandler.showChatWindow=true;"></i>
-      <i class="fa fa-microphone" [ngClass]="{'d-none': !this.meetingHandler.currentUser.micActive}" #mic (click)="trigger('mic')"></i>
-      <i class="fa fa-microphone-slash" [ngClass]="{'d-none': this.meetingHandler.currentUser.micActive}" #micSlash (click)="trigger('mic-off')"></i>
-
-      <mat-icon #video class="mat-icon" [ngClass]="{'d-none': !this.meetingHandler.currentUser.videoActive}" (click)="trigger('video')">videocam</mat-icon>
-      <mat-icon #videoSlash class="mat-icon" [ngClass]="{'d-none': this.meetingHandler.currentUser.videoActive}" (click)="trigger('video-off')">videocam_off</mat-icon>
-
-      <p class="share-toggle" (click)="showConference(false)">
-        <i class="fa fa-desktop"></i>
-      </p>
+      <span class="sharer">Screen shared by {{screenSharedBy}}</span>
+      <div>
+        <mat-icon (click)="minimizeScreen()">close</mat-icon>
+        <mat-icon (click)="toggleAV('audio')">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+        <mat-icon [matMenuTriggerFor]="request" class="bell-icon" *ngIf="requestList.length">notifications</mat-icon>
+      </div>
     </div>
   </p-header>
-
-  <div style="background: #eee; position: relative; height: 20px;">
-    <div class="p-1" style="position: absolute; top: 50%; transform: translateY(-50%); text-transform: capitalize;">
-      {{names.length > 0 ? 'Speaking: ' + names.toString(): 'No one speaking.'}}
-    </div>
-    <div style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%);">
-      <mat-icon class="mat-icon" (click)="showVideos()">{{!isShowVideos ? 'videocam': 'videocam_off'}}</mat-icon>
-    </div>
-  </div>
   <div class="participants-screenshare" style="height: 100%;" [class.grid-ele]="isShowVideos">
     <div id="screen-share-videos" [hidden]="!isShowVideos"></div>
-    <video #screenShare autoplay class="screenshare-video" style="width: 100%; height: calc(100% - 20px);"></video>
+    <pinch-zoom limitPan="true" disableZoomControl="disable" backgroundColor="#38686a33" #screenSharePinch>
+      <video #screenShare autoplay class="screenshare-video" [class.rotate]="isRotate"></video>
+    </pinch-zoom>
   </div>
+  <mat-menu class="screenshare-request-menu" #request="matMenu">
+    <div disableRipple mat-menu-item *ngFor="let item of requestList"> {{item.userName}} <button mat-icon-button (click)="approveUser(item.userUUID, 'accepted')" color="accent"><mat-icon>done</mat-icon></button> <button (click)="approveUser(item.userUUID, 'rejected')" mat-icon-button color="warn"><mat-icon>block</mat-icon></button></div>
+  </mat-menu>
 </p-dialog>

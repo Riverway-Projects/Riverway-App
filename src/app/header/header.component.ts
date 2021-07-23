@@ -2,10 +2,11 @@ import { Router } from "@angular/router";
 import { Component, OnInit, ElementRef, ViewChild } from "@angular/core";
 
 import QRCode from 'qrcode';
-import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+// import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
+import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
 
 @Component({
@@ -17,12 +18,8 @@ import { environment } from './../../environments/environment'
 export class HeaderComponent implements OnInit {
   @ViewChild('qrCanvasss', { read: ElementRef }) qrCanvasss: ElementRef<HTMLCanvasElement>;
 
-  // showMsg = false;
-  // showVideo = false;
-  // promptEvent: any;
-  // showAudio = false;
-  // showProfile = true;
-  // status = "Calling . . .";
+  promptEvent: any;
+
   showMeetingControls = false;
   emailAddress = "";
   showRegister = false;
@@ -32,7 +29,7 @@ export class HeaderComponent implements OnInit {
   loginOtp = "";
   textFound = "";
   registerFlow = 0;
-  // scannerEnabled = true;
+  scannerEnabled = true;
   otp;
   verifyTitle = 'Verify Your Email';
   showLogs = false;
@@ -40,17 +37,18 @@ export class HeaderComponent implements OnInit {
   createURL = `${location.protocol}//${location.host}/create`
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
-  
+
   isConfirmLoading = false;
   registerErrorMessage = '';
   registerError = false;
 
   constructor(
     public appContext: ContextService,
-    private dialog: MatDialog,
+    // private dialog: MatDialog,
     private route: Router,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
-    private api: ApiService
+    private api: ApiService,
+    private common: CommonService
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -78,21 +76,18 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  ngOnInit() {
-    /*this.appContext.changeRouteTrigger.subscribe((url) => {
-      if (url == "") return;
-      let routeData = this.appContext.parseURL(url);
+  installPwa(): void {
+    this.promptEvent.prompt();
+  }
 
-      if (routeData.currentPath == 'group' || routeData.currentPath == 'ind') {
-        this.showMsg = true;
-        this.showAudio = true;
-        this.showVideo = true;
-      } else if (routeData.currentPath == '/') {
-        this.showMsg = false;
-        this.showAudio = false;
-        this.showVideo = false;
-      }
-    });*/
+  openDebug() {
+    this.common.debugOpen.next(true);
+  }
+
+  ngOnInit() {
+    window.addEventListener('beforeinstallprompt', event => {
+      this.promptEvent = event;
+    });
 
     this.appContext.verifyEmailTrigger.subscribe((data) => {
       if (data == "") return;
@@ -134,87 +129,40 @@ export class HeaderComponent implements OnInit {
     this.showLogs = true;
   }
 
-  /* showCallingModal(type) {
-    let isGroup = this.appContext.currentActivePath == "group";
-    const dialogConfig = new MatDialogConfig();
-
-    dialogConfig.autoFocus = true;
-    dialogConfig.closeOnNavigation = true;
-    dialogConfig.disableClose = true;
-    dialogConfig.height = "400px";
-    dialogConfig.width = "400px";
-
-    let currentSelectedUser: any = this.appContext.currentSelectedUser;
-    let name = isGroup ? "Group" : currentSelectedUser.userName;
-    dialogConfig.data = {
-      username: name,
-      type,
-      status: "Initializing . . ."
-    };
-
-    this.dialogRef = this.dialog.open(CallingDialogComponent, dialogConfig);
-    this.dialogRef.afterClosed().subscribe((data) => {
-      if (!isGroup) {
-        if (data && data.status == 'reject') {
-          this.route.navigate([
-            `chat/${this.appContext.getCurrentSelectedUserIndex()}`
-          ]);
-          this.appContext.resetSingleConnection();
-        }
-      }
-    });
-
-    this.dialogRef.afterOpened().subscribe(() => {
-      this.appContext.callingDialogRef.componentInstance.status =
-        "Initializing . . .";
-
-      if (isGroup) {
-        this.appContext.groupCallOngoing = true;
-        this.route.navigate([
-          `${type == "audio" ? "group/call" : "group/video"}`
-        ]);
-      }
-
-      if (!isGroup) {
-        if (type == "audio") {
-          this.appContext.singleConnection.audioOnGoing = true;
-          this.appContext.singleConnection.videoOnGoing = false;
-        } else {
-          this.appContext.singleConnection.audioOnGoing = false;
-          this.appContext.singleConnection.videoOnGoing = true;
-        }
-
-        this.route.navigate([
-          `${type == "audio" ? "call" : "video"}/${
-          this.appContext.getCurrentSelectedUserIndex()
-          }`
-        ]);
+  closeMeetingDialog() {
+    this.appContext.meetingDialogsArray.filter(meeting => {
+      if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+        meeting.instance.leaveMeeting = true;
       }
     });
   }
 
-  joincall() {
-    this.appContext.groupCallOngoing = true;
-    this.route.navigate(["/group/video"]);
+  testAddSelfCardUI() {
+    this.appContext.meetingDialogsArray.filter(meeting => {
+      if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+        meeting.instance.testAddSelfCardUI();
+      }
+    });
   }
 
-  navigateToMsg() {
-    if (this.appContext.currentActivePath == "group") {
-      this.route.navigate([`group/chat`]);
+  renameMeetingTitle() {
+    if (this.appContext.currentMeeting.createdby === this.appContext.currentUser['userUUID']) {// Host
+      this.appContext.meetingDialogsArray.filter(meeting => {
+        if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
+          meeting.instance.showRenameMeetingTitle = true;
+          meeting.instance.meetingName = this.appContext['currentMeeting']['meetingName'];
+        }
+      });
     }
-
-    if (this.appContext.currentActivePath == "ind") {
-      this.route.navigate([`chat/${this.appContext.getCurrentSelectedUserIndex()}`]);
-    }
-  } */
+  }
 
   logout() {
     // if(this.appContext.currentActiveMeeting)
     //   this.appContext.currentActiveMeeting.disconnectUser();
 
-    this.api.leaveEvent().subscribe(e => {
-      location.reload();
-    })
+    // this.api.leaveEvent().subscribe(e => {
+    //   location.reload();
+    // })
   }
 
   closeLogs() {
