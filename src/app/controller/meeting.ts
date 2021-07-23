@@ -402,7 +402,7 @@ export class Meeting {
   }
 
   endMeeting() {
-    this.endMeetingObs.next();
+    this.endMeetingObs.next(true);
     this.leaveMeeting(true)
   }
 
@@ -419,7 +419,7 @@ export class Meeting {
     this.appContext.stopLocalStream();
     this.stopScreenShare();
     if (!isEnd) {
-      this.leaveMeetingObs.next();
+      this.leaveMeetingObs.next(true);
     }
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {

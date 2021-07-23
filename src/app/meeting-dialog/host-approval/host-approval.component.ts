@@ -14,7 +14,7 @@ export class HostApprovalComponent {
   constructor() { }
 
   close() {
-    this.hide.next();
+    this.hide.next(true);
   }
 
 }

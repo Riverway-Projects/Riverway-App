@@ -63,6 +63,6 @@ export class JoinoptionsComponent implements OnInit {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
-    this.hide.next();
+    this.hide.next(true);
   }
 }

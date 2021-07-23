@@ -49,12 +49,12 @@ export class AwaitconfirmComponent implements OnInit {
   }
 
   retryJoin() {
-    this.retryJoinMeeting.next();
+    this.retryJoinMeeting.next(true);
   }
 
   close() {
-    this.hide.next();
-    this.cancelJoinRequest.next();
+    this.hide.next(true);
+    this.cancelJoinRequest.next(true);
   }
 
   // approvalStatusListener() {

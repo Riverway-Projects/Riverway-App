@@ -63,7 +63,7 @@ $custom-typography: mat-typography-config(
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
 // Import Bootstrap Reboot
-@import "~bootstrap/scss/reboot";
+// @import "~bootstrap/scss/reboot";
 @import "~bootstrap/scss/utilities";
 @import "~bootstrap/scss/grid"; // add the grid
 
@@ -1199,4 +1199,8 @@ button.custom-button-tiny {
   max-width: 100%;
   max-height: 100% !important;
   resize: both;
+}
+
+button:focus {
+  outline: none !important
 }

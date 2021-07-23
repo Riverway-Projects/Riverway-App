@@ -52,7 +52,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
 import { ModalModule } from 'ng-modal-lib';
-import { ZXingScannerModule } from '@zxing/ngx-scanner';
+// import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
@@ -189,7 +189,7 @@ class MyErrorHandler implements ErrorHandler {
     BsDropdownModule.forRoot(),
 
     PickerModule,
-    ZXingScannerModule,
+    // ZXingScannerModule,
     CanvasWhiteboardModule,
 
     // ToastModule,

@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable } from "rxjs";
 import { Utility } from "src/assets/util";
 
 import * as Bowser from "bowser";
-import * as io from "socket.io-client";
+import { io } from "socket.io-client";
 // import * as DetectWebRTC from 'detectrtc';
 
 import { environment } from "../../../environments/environment";

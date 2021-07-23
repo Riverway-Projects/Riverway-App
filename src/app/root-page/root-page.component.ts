@@ -92,7 +92,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public debugDialog: MatDialog,
     public appContext?: ContextService
   ) {
-
   }
 
   installPwa(): void {
