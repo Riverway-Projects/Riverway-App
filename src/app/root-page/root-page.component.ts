@@ -48,21 +48,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ongoingMeetings: number = 0
   previousMeetings: number = 0
 
-  showJoinOtumMeet: Boolean = false;
-  showInvite: Boolean = false;
   isOkLoading: Boolean = false;
+  isConfirmLoading: Boolean = false;
+
+  showInvite: Boolean = false;
   showRegister: Boolean = false;
   showLoggedIn: Boolean = false;
   scannerEnabled: Boolean = true;
-  isConfirmLoading: Boolean = false;
-  showInstallBanner: Boolean = false;
   showconfirm: Boolean = false;
+  showJoinOtumMeet: Boolean = false;
+  showInstallBanner: Boolean = false;
   showCreateUser: Boolean = false;
   showjoinoptions: Boolean = false;
   showjoinmeeting: Boolean = false;
   showScheduleMeeting: Boolean = false;
   showCreateMeetingTopic: Boolean = false;
   showjoinoptionsrefresh: Boolean = true;
+  showTrackerDialog: Boolean = false;
 
   otum: string;
   checkdata: any;
@@ -125,7 +127,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.common.debugOpen.subscribe(data => {
-      if(data) {
+      if (data) {
         this.openDialog();
       }
     })
@@ -238,6 +240,41 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
+
+  scheduleMeeting() {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+      this.showScheduleMeeting = true;
+      this.logger.info("UI", "show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
+    } else {
+      this.showCreateUser = true;
+      this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
+    }
+  }
+
+  showStartMeetingDialog() {
+    this.showCreateMeetingTopic = true;
+  }
+
+  showJoinOTMUModal(): void {
+    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+      this.showJoinOtumMeet = true;
+      this.logger.info("UI", "Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser));
+      setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+    } else {
+      this.showCreateUser = true;
+    }
+  }
+
+
+  showTrackTeamDialog() {
+    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+      this.showTrackerDialog = true;
+    } else {
+      this.showCreateUser = true;
+    }
+  }
+
+
   hideCreateMeeting(event) {
     this.showCreateMeetingTopic = false;
   }
@@ -259,21 +296,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showjoinoptions = true;
     // this.showconfirm = true;
   }
-
-  showStartMeetingDialog() {
-    this.showCreateMeetingTopic = true;
-  }
-
-  showJoinOTMUModal(): void {
-    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
-      this.showJoinOtumMeet = true;
-      this.logger.info("UI", "Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser));
-      setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
-    } else {
-      this.showCreateUser = true;
-    }
-  }
-
 
   // convenience getter for easy access to form fields
   get form() { return this.registerForm.controls; }
@@ -425,17 +447,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.registerFlow = 0;
     }, 100);
   }
-
-  scheduleMeeting() {
-    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
-      this.showScheduleMeeting = true;
-      this.logger.info("UI", "show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
-    } else {
-      this.showCreateUser = true;
-      this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
-    }
-  }
-
 
   shareLink(kind: string) {
     try {

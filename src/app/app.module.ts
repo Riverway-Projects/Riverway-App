@@ -41,6 +41,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
 // antd imports
 import { NzNotificationModule } from 'ng-zorro-antd/notification';
@@ -99,7 +100,9 @@ import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
+
+import { TipComponent } from './tip/tip.component';
+import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -141,7 +144,10 @@ class MyErrorHandler implements ErrorHandler {
     PortalComponent,
     UserCardComponent,
     DebugWindowComponent,
-    ScreensharePortalComponent
+    ScreensharePortalComponent,
+
+    TipComponent,
+    TipGeofenceComponent,
   ],
   entryComponents: [],
   imports: [
@@ -152,7 +158,6 @@ class MyErrorHandler implements ErrorHandler {
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
-    MatButtonToggleModule,
 
     IonicModule.forRoot(),
 
@@ -169,6 +174,7 @@ class MyErrorHandler implements ErrorHandler {
     MatMenuModule,
     MatSlideToggleModule,
     MatDatepickerModule,
+    MatButtonToggleModule,
     MatMomentDateModule,
     MatSelectModule,
     MatTabsModule,
