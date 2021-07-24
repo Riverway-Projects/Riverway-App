@@ -307,8 +307,8 @@
 }
 
 .landscape-controls {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  justify-content: center;
   align-items: center;
   justify-content: space-around;
   height: 100%;
@@ -316,15 +316,51 @@
   user-select: none;
   text-align: center;
   background-color: #535353;
+  width: 100%;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, 1fr);
 
-  .fa-sign-out::before {
-    transform: rotate(270deg);
+  .mic-inactive, .video-inactive {
+    color: #ea4335 !important;
   }
 
-  .fa {
+  .bg-white {
+    background: #aaa;
+  }
+  
+  .control-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .control-item span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     color: white;
-    cursor: pointer;
-    font-size: x-large;
+    position: relative;
+    height: 100%;
+    width: 100%;
+
+    .fa-angle-up {
+      position: absolute;
+      top: 10px;
+      right: -17px;
+      font-size: 20px;
+      color: white;
+      transform: rotate(90deg);
+    }
+
+    &.round-icon {
+      color: #333;
+      background: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      margin: 0 auto;
+    }
   }
 
   span {
@@ -334,26 +370,6 @@
   .align {
     display: inline-grid;
   }
-
-  .ladscape-video-slash {
-    color: red;
-    margin-left: 0px;
-    margin-top: -50px;
-    position: inherit;
-    font-weight: bolder;
-    transform: rotate(25deg);
-    font-size: 50px !important;
-  }
-
-  .ladscape-mic-slash {
-    color: red;
-    position: inherit;
-    margin-top: -48px;
-    font-weight: bolder;
-    transform: rotate(25deg);
-    font-size: 45px !important;
-    margin-left: 0px !important;
-  }
 }
 
 .controls-cards {
@@ -361,11 +377,20 @@
   height: 100%;
 }
 
+.badge-pill {
+  position: absolute;
+  right: 5px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .badge-danger {
   background-color: red;
-  margin-left: 30px;
-  padding: .35em;
-  border-radius: 20px;
 }
 
 @media screen and (max-width: 992px) {
@@ -421,7 +446,7 @@
   }
 
   .landscape-controls {
-    display: flex !important;
+    display: grid !important;
   }
 
   .parts-desk-2 {

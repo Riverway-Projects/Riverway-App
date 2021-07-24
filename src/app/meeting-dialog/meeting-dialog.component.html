@@ -40,42 +40,55 @@
     <div id="temp" style="display: none;"> </div> -->
 
     <div class="controls-cards">
-      <div class="landscape-controls" *ngIf="currentUser && currentUser.state">
-        <div>
-          <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
-            <span [ngClass]="{'d-none': !currentUser['state']['micActive']}">Mute</span>
-            <span [ngClass]="{'d-none': currentUser['state']['micActive']}">Unmute</span>
-            <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser['state'].micActive}">/</span>
-          </i>
-          <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
-        </div>
-    
-        <div>
-          <i class="fa fa-user-plus align" (click)="showInvite = true"><span>Invite</span></i>
-        </div>
-        <div>
-          <i class="fa fa-sign-out align" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
-        </div>
-    
-        <div>
-          <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-            <span [ngClass]="{'d-none': !currentUser['state']['videoActive']}">Stop Video</span>
-            <span [ngClass]="{'d-none': currentUser['state']['videoActive']}">Start Video</span>
-            <span class="slash-video ladscape-video-slash"
-              [ngClass]="{'d-none': currentUser['state']['videoActive']}">/</span>
-          </i>
-          <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
-        </div>
-    
-        <div (click)="appContext.showParticipantWindow.next('show')">
-          <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
-            *ngIf="participantCards">
-            {{Object.keys(participantCards).length}}
+      <div class="landscape-controls" [ngClass]="{'d-none': isLandscapeMobileView}">
+        <div class="control-item">
+          <div class="host-wants-mute" *ngIf="visible">
+            Host wants to unmute your mic.
+            <p>
+              <button (click)="allowHost('allow')">allow</button>
+              <button (click)="allowHost('reject')">reject</button>
+            </p>
+          </div>
+          <span class="round-icon">
+            <mat-icon (click)="selfUserData.toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+            <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive ? 'Mute': 'Unmute'}}</label> -->
+            <i class="fa fa-angle-up" (click)="toggleMicMenu(true)"
+            [matMenuTriggerFor]="micOptions"></i>
           </span>
-          <i class="fa fa-users align"><span>Participants</span></i>
+        </div>
+        <div class="control-item">
+          <span>
+            <mat-icon (click)="showInvite = true">group_add</mat-icon>
+            <label>Invite</label>
+          </span>
+        </div>
+        
+        <div class="control-item">
+          <span>
+            <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
+            <label class="screen-share-span">Share</label>
+          </span>
+        </div>
+      
+        <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
+          <span class="round-icon">
+            <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}" >{{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+            <!-- <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive ? 'Stop Video': 'Start Video'}}</label> -->
+          </span>
+        </div>
+      
+        <div class="control-item" (click)="appContext.showParticipantWindow.next('show')">
+          <span>
+            <mat-icon>group</mat-icon>
+            <label style="margin-top: 5px;">Participants</label>
+            <b class="badge badge-pill badge-danger" *ngIf="participantCards">
+              {{Object.keys(participantCards).length}}
+            </b>
+          </span>
         </div>
       </div>
-      
+
+
       <div class="participant-cards-container"
         [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,

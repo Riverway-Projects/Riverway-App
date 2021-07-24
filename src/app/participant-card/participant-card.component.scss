@@ -21,31 +21,34 @@
   position: relative;
 }
 
-.video-cam {
-  position: absolute;
-  right: 40px;
-}
-
 .online {
   color: lime !important;
 }
 
 .participant-name {
   left: 2px;
+  top: 2px;
   color: white;
   max-width: 70%;
-  line-height: 1;
+  line-height: 0;
   font-size: 13px;
   overflow: hidden;
   position: absolute;
+  text-align: left;
   text-align: initial;
-  // white-space: nowrap;
-  padding: 0px 10px 1px;
+  padding: 3px 10px;
   text-overflow: ellipsis;
-  background-color: black;
+  background-color: #222;
+  border-radius: 3px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  span {
+    opacity: .6;
+  }
 
   label {
-    opacity: 0.5;
     cursor: pointer;
   }
 }
@@ -92,39 +95,6 @@
   position: absolute;
 }
 
-.speaker-slash {
-  color: red;
-  cursor: pointer;
-  font-size: 35px;
-  margin-top: 10px;
-  margin-left: 15px;
-  user-select: none;
-  position: absolute;
-  transform: rotate(20deg);
-}
-
-.mic-slash {
-  color: red;
-  cursor: pointer;
-  font-size: 35px;
-  margin-top: -15px;
-  margin-left: 15px;
-  user-select: none;
-  position: absolute;
-  transform: rotate(20deg);
-}
-
-.video-slash {
-  color: red;
-  cursor: pointer;
-  font-size: 30px;
-  margin-top: -12px;
-  margin-left: 9px;
-  user-select: none;
-  position: absolute;
-  transform: rotate(20deg);
-}
-
 .fa-volume-up {
   color: skyblue;
   font-size: x-large;
@@ -143,8 +113,6 @@
   color: skyblue;
 }
 
-.video-cam,
-.fa-ellipsis-h,
 .fa-wifi {
   z-index: 1;
   right: 40px;
@@ -153,12 +121,6 @@
   position: absolute;
   height: max-content;
   background-color: initial;
-}
-
-.fa-ellipsis-h {
-  // padding: 5px;
-  // color: skyblue;
-  right: 0px !important;
 }
 
 .fa-wifi {
@@ -183,10 +145,32 @@
 
 .participant-controls {
   display: grid;
-  height: 100px;
-  // margin-top: 54px;
   position: absolute;
-  align-content: flex-end;
+  align-content: center;
+  top: 40px;
+  grid-gap: 8px;
+  left: 5px;
+}
+
+mat-icon {
+  color: white;
+  font-size: 20px;
+
+  &.mic-inactive, &.video-inactive {
+    color: red;
+  }
+
+  &.video-cam {
+    top: 5px;
+    position: absolute;
+    right: 40px;
+  }
+
+  &.more {
+    position: absolute;
+    right: 10px;
+    top: 5px;
+  }
 }
 
 .participant-controls img {
