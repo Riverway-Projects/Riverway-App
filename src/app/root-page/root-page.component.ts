@@ -170,6 +170,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs = []
   }
 
+  openMeetingsListDialog() {
+    this.appContext.sidebarEvents.next('open-list')
+  }
+
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingTopic = false;

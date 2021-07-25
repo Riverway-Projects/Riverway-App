@@ -1,15 +1,9 @@
-<div class="participant-card" [id]="participantFacade.userUUID" *ngIf="participant"
+<div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
     [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
 
-    <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
-        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()"
-        (click)="retryJoining()"></i>
+    <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()" class="retry-connection">refresh</mat-icon>
+    <mat-icon class="connection-lost" *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">wifi_off</mat-icon>
 
-    <div class="connection-lost"
-        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">
-        <i class="fa fa-wifi"></i>
-        <span class="wifi-slash">/</span>
-    </div>
     <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
         <p>A.Sent - {{ participantFacade.stats.asent }}</p>
         <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
@@ -70,10 +64,9 @@
         </mat-menu>
         <div class="participant-controls">
             <mat-icon (click)="participantFacade.toggleAV('audio')" [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}" >{{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-            <span>
+            <span class="chat-icon-part">
                 <mat-icon (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">chat</mat-icon>
-                <span class="badge badge-pill badge-danger"
-                    *ngIf="participantFacade['chatCount']">{{participantFacade.chatCount}}</span>
+                <span class="badge badge-pill badge-danger">{{participantFacade.chatCount}}</span>
             </span>
             <!--
             <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"

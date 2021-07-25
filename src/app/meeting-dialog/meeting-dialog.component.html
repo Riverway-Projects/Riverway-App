@@ -26,13 +26,20 @@
   </p-header>
 
   <div class="sharing-container">
-    <div class="chat-icon" style="transform: translate(0px, 20vh);" cdkDragLockAxis="y" cdkDrag
-      cdkDragBoundary=".sharing-container">
-      <!-- <i class="fa fa-arrows-v" style="position: absolute; margin-top: 20px;"></i> -->
+
+    <div class="host-wants-mute" *ngIf="hostUnmuteVisible">
+      <mat-icon>mic</mat-icon>
+      <h3>Host wants to unmute your mic.</h3>
+      <div class="dialog-controls d-flex">
+        <button (click)="allowHost('allow')" style="margin-right: 10px;" class="text-white custom-button tiny primary">Allow</button>
+        <button (click)="allowHost('reject')" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+      </div>
+    </div>
+
+    <div class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
       <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)" style="margin-left: 30px;">{{totalChatCount}}</span>
-      <i class="chat-window-icon fa fa-comments-o" (click)="toggleChatWindow()">
-        <span class="chat-window-icon">Chat</span>
-      </i>
+      <mat-icon (click)="toggleChatWindow()">chat</mat-icon>
+      <span class="chat-window-icon">Chats</span>
     </div>
 
     <!-- <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
@@ -94,6 +101,14 @@
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
           'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
           'parts-desk-7-rest': Object.keys(this.participantCards).length >= 7,
+          'parts-desk-7-8': Object.keys(this.participantCards).length >= 7 && Object.keys(this.participantCards).length <= 8,
+          'parts-desk-9-10': Object.keys(this.participantCards).length >= 9 && Object.keys(this.participantCards).length <= 10,
+          'parts-desk-11-12': Object.keys(this.participantCards).length >= 11 && Object.keys(this.participantCards).length <= 12,
+          'parts-desk-13-14': Object.keys(this.participantCards).length >= 13 && Object.keys(this.participantCards).length <= 14,
+          'parts-desk-15-16': Object.keys(this.participantCards).length >= 15 && Object.keys(this.participantCards).length <= 16,
+          'parts-desk-17-18': Object.keys(this.participantCards).length >= 17 && Object.keys(this.participantCards).length <= 18,
+          'parts-desk-19-20': Object.keys(this.participantCards).length >= 19 && Object.keys(this.participantCards).length <= 20,
+          'parts-desk-21-rest': Object.keys(this.participantCards).length >= 21,
           'parts-maximized': isMaximized}"
       >
         <ng-template #participantsContainer></ng-template>

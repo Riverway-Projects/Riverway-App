@@ -50,7 +50,8 @@ label {
     position: relative;
     height: 100%;
     width: 100%;
-    
+    cursor: pointer;
+
     .fa-angle-up {
       position: absolute;
       top: -10px;
@@ -73,7 +74,7 @@ label {
 .badge-pill {
   position: absolute;
   right: 5px;
-  top: 2px;
+  top: -32px;
   width: 20px;
   height: 20px;
   border-radius: 10px;
@@ -91,28 +92,4 @@ label {
   margin-top: 4px;
   font-size: 12px;
   // font-weight: bold;
-}
-
-.host-wants-mute {
-  position: absolute;
-  background: white;
-  padding: 10px;
-  width: 200px;
-  border-radius: 2px;
-  bottom: 60px;
-  left: -10px;
-  box-shadow: 0 0 5px 0px #0003;
-
-  p {
-    margin: 0;
-    margin-top: 5px;
-
-    button {
-      margin: 0 5px;
-      padding: 0px 15px;
-      margin: 0 5px;
-      border-radius: 2px;
-      cursor: pointer;
-    }
-  }
 }

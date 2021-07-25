@@ -21,13 +21,12 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.createdby !== appContext.currentUser.userUUID"
-                  (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
                   Join
                 </div>
-                <div class="join-meeting" *ngIf="meeting.createdby === appContext.currentUser.userUUID"
+                <div class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
-                  Restart
+                  Restart 
                 </div>
                 <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
@@ -54,10 +53,11 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </div>
                 <div style="margin-left: 10px;" class="join-meeting"
+                  *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
                 </div>

@@ -10,6 +10,7 @@ import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { ErrorService } from "../service/error.service";
+import { CommonService } from "../service/common.service";
 
 import { Meeting } from '../controller/meeting';
 import { SelfUser } from '../controller/selfuser';
@@ -96,6 +97,7 @@ export class MeetingDialogComponent implements OnInit {
   currentUser: any = {
     translate: ""
   };
+  hostUnmuteVisible: Boolean = false
 
   // private videoCount: number = 9;
   // private videoAlignCount: number = 9;
@@ -110,6 +112,7 @@ export class MeetingDialogComponent implements OnInit {
     public appContext: ContextService,
     private error: ErrorService,
     private api: ApiService,
+    private common: CommonService,
     private app: ApplicationRef,
     private logger: LoggerService,
     private inject: Injector,
@@ -139,7 +142,13 @@ export class MeetingDialogComponent implements OnInit {
       this.showconfirm = false;
     }
 
-    // let max = 25;
+    this.common.hostWantsTounMuteObs.subscribe((data: any) => {
+      if(data.fromRTC && !data.state.micActive) {
+        this.hostUnmuteVisible = true
+      }
+    })
+
+    // let max = 4;
     // let i = 1;
 
     // let interval = setInterval(() => {
@@ -200,6 +209,12 @@ export class MeetingDialogComponent implements OnInit {
     })
   }
 
+  allowHost(type) {
+    if(type == 'allow')
+      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: 'audio' })
+    
+    this.hostUnmuteVisible = false
+  }
 
   async startMeeting() {
     try {

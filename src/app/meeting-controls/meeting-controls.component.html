@@ -33,13 +33,6 @@
 
 <div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="control-item">
-    <div class="host-wants-mute" *ngIf="visible">
-      Host wants to unmute your mic.
-      <p>
-        <button (click)="allowHost('allow')">allow</button>
-        <button (click)="allowHost('reject')">reject</button>
-      </p>
-    </div>
     <span  class="round-icon">
       <mat-icon (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
       <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser.state.micActive ? 'Mute': 'Unmute'}}</label> -->
@@ -71,10 +64,11 @@
   <div class="control-item" (click)="showParticipantListWindow()">
     <span>
       <mat-icon>group</mat-icon>
-      <label style="margin-top: 5px;">Participants</label>
-      <b class="badge badge-pill badge-danger" *ngIf="participantCards">
-        {{Object.keys(participantCards).length}}
-      </b>
+      <label style="margin-top: 5px; position: relative;">Participants
+        <b class="badge badge-pill badge-danger" *ngIf="participantCards">
+          {{Object.keys(participantCards).length}}
+        </b>
+      </label>
     </span>
   </div>
 </div>
