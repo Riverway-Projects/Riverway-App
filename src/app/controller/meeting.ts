@@ -961,7 +961,6 @@ export class Meeting {
         this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
       else
         this.appContext.recentMeetings = data['allMeetings']
-  
     });
   }
 }

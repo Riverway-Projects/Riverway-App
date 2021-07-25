@@ -82,29 +82,6 @@ export class SidebarComponent implements OnInit {
 
     document.getElementById('schedule-meet').click();
     this.appContext.sidebarActive = false;
-
-    // const dialogConfig = new MatDialogConfig();
-
-    // dialogConfig.height = "450px";
-    // dialogConfig.width = "450px";
-    // dialogConfig.autoFocus = false;
-
-    // dialogConfig.data = {
-    //   ref: this.dialogRef,
-    //   openShare: invite ? true : false,
-    //   link: link,
-    //   meetingName: topic || '',
-    //   meetingHost: creator || '',
-    //   meetingUUID: meetingUUID || null
-    // }
-
-    // this.dialogRef = this.dialog.open(ScheduleConferenceComponent, dialogConfig);
-    // this.dialogRef.afterClosed().subscribe((data) => {
-    // });
-
-    // this.dialogRef.afterOpened().subscribe(() => {
-
-    // });
   }
 
   createMeeting(event?) {
