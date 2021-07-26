@@ -206,3 +206,13 @@
     padding-left: 20px;
   }
 }
+
+.leave-meeting-header {
+  display: none !important;
+}
+
+@media screen and (max-width: 992px) {
+  .leave-meeting-header {
+    display: flex !important;
+  }
+}

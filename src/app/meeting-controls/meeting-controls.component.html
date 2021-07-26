@@ -1,45 +1,12 @@
-<!-- <div class="landscape-controls" [ngClass]="{'d-none': !isLandscapeMobileView}">
-  <div>
-    <i class="fa fa-microphone align" (click)="toggleAV('audio')">
-      <span [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</span>
-      <span [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</span>
-      <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
-    </i>
-    <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
-  </div>
-  <div>
-    <i class="fa fa-user-plus inline-grid" (click)="showInviteDialog.emit()"><span>Invite</span></i>
-  </div>
-  <div>
-    <i class="fa fa-sign-out inline-grid" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
-  </div>
-
-  <div>
-    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-      <span [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</span>
-      <span [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</span>
-      <span class="slash-video ladscape-video-slash" [ngClass]="{'d-none': currentUser.state.videoActive}">/</span>
-    </i>
-    <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
-  </div>
-
-  <div (click)="showParticipantListWindow()">
-    <span class="badge badge-pill badge-danger"
-      *ngIf="meetingFacade && Object.keys(meetingFacade['meeting']['participants']).length">
-      {{Object.keys(meetingFacade['meeting']['participants']).length}}
-    </span>
-    <i class="fa fa-users inline-grid"><span>Participants</span></i>
-  </div>
-</div> -->
-
-
-
 <mat-menu (closed)="toggleMicMenu(false)" #micOptions="matMenu" yPosition="above">
-  <div  mat-menu-item disabled>Choose microphone:</div >
+  <div mat-menu-item disabled>Choose microphone:</div>
   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
-    <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput" [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" mat-menu-item>
+    <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId)"
+      *ngFor="let item of appContext.enumeratedDevices.audioinput"
+      [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" mat-menu-item>
       {{item.label}}
-      <div class="level-bar" [style.width]="appContext?.soundMeterObjs[item.deviceId]?.instant.toFixed(2) * 100 + '%'"></div>
+      <div class="level-bar" [style.width]="appContext?.soundMeterObjs[item.deviceId]?.instant.toFixed(2) * 100 + '%'">
+      </div>
     </div>
   </div>
 
@@ -55,12 +22,6 @@
   <button mat-menu-item (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
     {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
   </button>
-  <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
-  <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
 </mat-menu>
 
 <mat-menu #videoOptions="matMenu" yPosition="above">
@@ -68,45 +29,46 @@
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
   <button mat-menu-item (click)="flipCamera()">
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
-
-  <!-- <button mat-menu-item disabled>Choose camera:</button>
-  <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
-      <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item><img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> {{item.label.substr(0, 20)}}</button>
-    </div> -->
 </mat-menu>
 
-<div class="control-panel row m-1" [ngClass]="{'d-none': isLandscapeMobileView}">
-  <div class="col-2 flex" style="min-width: 16%;">
-    <i class="fa fa-microphone align" (click)="toggleAV('audio')">
-      <label [ngClass]="{'d-none': !currentUser.state.micActive}">Mute</label>
-      <label [ngClass]="{'d-none': currentUser.state.micActive}">Unmute</label>
-      <span class="slash-mic" [ngClass]="{'d-none': currentUser.state.micActive}">/</span>
-    </i>
-    <i class="fa fa-angle-up" style="padding: 0 5px; margin-top: 5px;" (click)="toggleMicMenu(true)" [matMenuTriggerFor]="micOptions"></i>
-  </div>
-
-  <div class="col-2 d-flex" style="justify-content: center;">
-    <i class="fa fa-user-plus grid" (click)="showInvite()"><label>Invite</label></i>
-  </div>
-  <div class="col-3 text-center grid" style="min-width: 22%;">
-    <i class="fa fa-sign-out" [matMenuTriggerFor]="shareMenuOptions"></i>
-    <label class="screen-share-span">Share Screen</label>
-  </div> 
-
-  <div class="col-2 flex" style="min-width: 21%;" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
-    <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-      <label [ngClass]="{'d-none': !currentUser.state.videoActive}">Stop Video</label>
-      <label [ngClass]="{'d-none': currentUser.state.videoActive}">Start Video</label>
-      <span class="slash-video" [ngClass]="{'d-none': currentUser.state.videoActive}">/</span>
-    </i>
-    <!-- <i class="fa fa-angle-up" style="padding: 0 7px; margin-top: 5px;" [matMenuTriggerFor]="videoOptions"></i> -->
-  </div>
-
-  <div class="col-2" style="align-self: center;" (click)="showParticipantListWindow()">
-    <span class="badge badge-pill badge-danger"
-      *ngIf="participantCards">
-      {{Object.keys(participantCards).length}}
+<div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView}">
+  <div class="control-item">
+    <span  class="round-icon">
+      <mat-icon (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+      <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser.state.micActive ? 'Mute': 'Unmute'}}</label> -->
+      <i class="fa fa-angle-up" (click)="toggleMicMenu(true)"
+      [matMenuTriggerFor]="micOptions"></i>
     </span>
-    <i class="fa fa-users grid"><label style="margin-top: 5px;">Participants</label></i>
+  </div>
+  <div class="control-item">
+    <span>
+      <mat-icon  (click)="showInvite()">group_add</mat-icon>
+      <label>Invite</label>
+    </span>
+  </div>
+  
+  <div class="control-item">
+    <span>
+      <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
+      <label class="screen-share-span">Share</label>
+    </span>
+  </div>
+
+  <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
+    <span  class="round-icon">
+      <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}" >{{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+      <!-- <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser.state.videoActive ? 'Stop Video': 'Start Video'}}</label> -->
+    </span>
+  </div>
+
+  <div class="control-item" (click)="showParticipantListWindow()">
+    <span>
+      <mat-icon>group</mat-icon>
+      <label style="margin-top: 5px; position: relative;">Participants
+        <b class="badge badge-pill badge-danger" *ngIf="participantCards">
+          {{Object.keys(participantCards).length}}
+        </b>
+      </label>
+    </span>
   </div>
 </div>

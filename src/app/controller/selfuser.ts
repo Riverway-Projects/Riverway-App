@@ -6,9 +6,11 @@ import { Injector } from '@angular/core';
 import { PeerConnection } from "./peerconnection";
 import { Subject, of } from 'rxjs';
 import { Peermanager } from './peermanager';
+import { CommonService } from '../service/common.service';
 
 export class SelfUser extends Participant {
 
+  common: CommonService;
   approvalStatusObs = new Subject();
 
   constructor(selfUser, meetingUUID, inject: Injector, meetingFacade) {
@@ -20,6 +22,13 @@ export class SelfUser extends Participant {
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
     this.appContext.selfUserRef = this;
+    this.common = inject.get(CommonService);
+
+    this.common.hostWantsTounMuteObs.subscribe((data:any) => {
+      if(data.stats && !data.fromRTC) {
+        this.toggleAV(data.toggleType);
+      }
+  })
   }
 
   onTrack() {

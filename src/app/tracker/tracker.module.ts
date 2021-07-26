@@ -8,7 +8,7 @@ import { TrackerPageRoutingModule } from './tracker-routing.module';
 
 import { TrackerPage } from './tracker.page';
 import { HeaderNsidebarModule } from '../headerNsidebar.module';
-import { MapComponent } from '../map/map.component';
+// import { MapComponent } from '../map/map.component';
 
 @NgModule({
   imports: [
@@ -19,6 +19,6 @@ import { MapComponent } from '../map/map.component';
     HeaderNsidebarModule,
     TrackerPageRoutingModule
   ],
-  declarations: [TrackerPage, MapComponent]
+  declarations: [TrackerPage, ]// MapComponent
 })
 export class TrackerPageModule {}

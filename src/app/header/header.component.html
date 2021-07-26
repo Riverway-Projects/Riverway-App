@@ -51,8 +51,7 @@
           <img src="assets/img/{{item.icon}}" width="20px" />
       </ng-template>
     </p-selectButton> -->
-    <div class="video d-flex"
-      *ngIf="(appContext.currentMeeting && showMeetingControls) || (appContext.currentMeeting && appContext.isMobile)">
+    <div class="leave-meeting-header d-flex" *ngIf="appContext.currentMeeting">
       <i class="fa fa-times" (click)="closeMeetingDialog()"></i>
       <!-- <i class="fa fa-users meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="margin: 0 10px;"></i> -->
     </div>

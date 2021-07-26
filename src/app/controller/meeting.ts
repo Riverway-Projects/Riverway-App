@@ -337,6 +337,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     this.appContext.currentMeeting = meetingData;
+    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => {});
 
     this.storeDevices();
     return new Promise((res, rej) => {
@@ -366,6 +367,8 @@ export class Meeting {
           rej("Couldn't join meeting.")
         }
       });
+
+      this.updateMeetingsList(false);
     })
   }
 
@@ -399,7 +402,7 @@ export class Meeting {
   }
 
   endMeeting() {
-    this.endMeetingObs.next();
+    this.endMeetingObs.next(true);
     this.leaveMeeting(true)
   }
 
@@ -416,7 +419,7 @@ export class Meeting {
     this.appContext.stopLocalStream();
     this.stopScreenShare();
     if (!isEnd) {
-      this.leaveMeetingObs.next();
+      this.leaveMeetingObs.next(true);
     }
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
@@ -432,9 +435,15 @@ export class Meeting {
 
     if (!isEnd) {
       this.apiService.leaveMeeting(this.meeting.meetingUUID).subscribe(data => { })
+      this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), leftMeeting: true }).subscribe((data) => {
+        this.updateMeetingsList(true);
+      });
     } else {
-
+      this.apiService.updateMeetingDetails({ meetingUUID: this.getMeetingUUID(), meetingEnded: true }).subscribe((data) => {
+        this.updateMeetingsList(true);
+      });
     }
+
   }
 
   addParticipant(meetingData) {
@@ -477,21 +486,27 @@ export class Meeting {
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
     }
+
+    this.updateMeetingsList(true);
   }
 
   fullCleanUp() {
+    this.rtc.leaveMeeting()
     this.subscribers.map(sub => sub.unsubscribe());
     this.appContext.stopLocalStream();
     this.stopScreenShare();
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        this.meeting.participants[userUUID]?.subscribers?.map(s => s && s.unsubscribe())
         let pc = this.appContext.peermanager.peers[userUUID];
         pc.reset();
         delete this.appContext.peermanager.peers[userUUID]
         delete this.meeting.participants[userUUID]
       });
     }
+
+    this.updateMeetingsList(true);
   }
 
   getOtum() {
@@ -775,7 +790,14 @@ export class Meeting {
     }
 
     try {
-      this.screenShareStream = await this.media.getDisplayMedia();
+      this.screenShareStream = await this.media.getDisplayMedia({
+        video: {
+          width: 1280,
+          height: 720,
+          frameRate: 24
+        },
+        audio: false
+      });
       console.log("+++ STREAM", this.screenShareStream)
       this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 
@@ -937,5 +959,17 @@ export class Meeting {
         });
       }
     }
+  }
+
+  updateMeetingsList(showAll) {
+    this.apiService.meetingCheck(this.otum).subscribe((data: any) => {
+      if(!showAll)
+        this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
+      else
+        this.appContext.recentMeetings = data['allMeetings']
+
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == this.selfUser.participant.userUUID);
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+    });
   }
 }

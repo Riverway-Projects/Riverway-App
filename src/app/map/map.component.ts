@@ -1,4 +1,4 @@
-import { Component, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver, Injector, HostListener, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver, Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 // import { DomSanitizer } from '@angular/platform-browser';
 
 // import { ApiService } from '../service/api.service';
@@ -14,7 +14,7 @@ declare var google: any;
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
-  styleUrls: ['./map.component.css']
+  styleUrls: ['./map.component.scss']
 })
 export class MapComponent implements OnInit {
   // @HostListener("window:beforeunload", ["$event"]) unloadHandler(event: Event) {
@@ -25,6 +25,8 @@ export class MapComponent implements OnInit {
   map: any;
   marker: any;
   zoom: number;
+  display: Boolean = true;
+  @Output() hide = new EventEmitter<any>();
 
   constructor(private logger: LoggerService, public appContext: ContextService) {
     this.logger.debug("UI", 'Initialize Map Component', { component: "Map" });
@@ -90,4 +92,7 @@ export class MapComponent implements OnInit {
     }, 2000)
   }
 
+  close() {
+    this.hide.next(true);
+  }
 }

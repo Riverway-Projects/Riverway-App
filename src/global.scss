@@ -63,7 +63,7 @@ $custom-typography: mat-typography-config(
 @import "~bootstrap/scss/variables";
 @import "~bootstrap/scss/mixins";
 // Import Bootstrap Reboot
-@import "~bootstrap/scss/reboot";
+// @import "~bootstrap/scss/reboot";
 @import "~bootstrap/scss/utilities";
 @import "~bootstrap/scss/grid"; // add the grid
 
@@ -345,12 +345,6 @@ p-selectButton.active-speakers-switch {
   }
 }
 
-p-dialog.meeting-dialog .p-dialog-content {
-  display: flex;
-  flex-wrap: wrap;
-  min-height: 481px;
-}
-
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
@@ -358,7 +352,7 @@ p-dialog.rename-meeting-dialog .p-dialog {
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
   border-radius: 0;
   box-shadow: none;
-  border-radius: 6px;
+  border-radius: 0px;
   overflow: hidden;
 
   .p-dialog-header {
@@ -565,6 +559,10 @@ label {
 
 .hand-cursor {
   cursor: pointer !important;
+}
+
+.mat-card-header-text {
+  margin: 0 !important;
 }
 
 .list-of-events {
@@ -847,7 +845,6 @@ app-participant {
 
 button.custom-button {
   border: none;
-  padding: 10px 25px;
   border-radius: 50px;
   color: white;
   transition: 0.3s;
@@ -856,11 +853,15 @@ button.custom-button {
   align-items: center;
   width: 100%;
   font-family: "Jost";
-  font-weight: bolder;
-  font-size: 20px;
+  padding: 5px 25px;
+  font-weight: 500;
+  justify-content: center;
+  font-size: 18px;
 
-  &.small {
-    padding: 8px 24px;
+  &.tiny {
+    border-radius: 5px;
+    padding: 5px 0px;
+    width: 130px;
   }
 
   &.big {
@@ -906,9 +907,8 @@ button.custom-button-small {
   border-radius: 30px;
   color: white;
   transition: 0.3s;
-  // display: flex;
-  // justify-content: center;
-  // align-items: center;
+  justify-content: center;
+  align-items: center;
   width: 100%;
   font-family: "Jost";
 
@@ -1026,19 +1026,25 @@ button.custom-button-tiny {
   }
 }
 
-@media screen and (min-width: 800px) {
+p-dialog.tracker-dialog .p-dialog-content {
+  min-height: 500px;
+}
+
+@media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
-    min-width: 431px;
+    min-width: 500px;
     min-height: 500px;
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    min-height: 480px;
-    height: 480px;
+    min-height: 500px;
+    display: flex;
+    flex-wrap: wrap;
+    height: 500px;
   }
 }
 
-@media screen and (max-width: 800px) {
+@media screen and (max-width: 992px) {
   .screenshare-modal .p-modal {
     width: 100vw !important;
   }
@@ -1047,11 +1053,19 @@ button.custom-button-tiny {
     padding: 0 !important;
   }
 
-  #meeting-dialog > div > .p-dialog {
-    height: calc(100vh - 108px);
-    max-height: 100vh;
+  #meeting-dialog > div > .p-dialog,
+  .create-meeting-dialog > div > .p-dialog,
+  .join-options-dialog > div > .p-dialog,
+  .awaiting-dialog > div > .p-dialog,
+  .join-conference-dialog > div > .p-dialog,
+  .create-event-dialog > div > .p-dialog {
+    height: calc(100% - 52px);
+    max-height: calc(100% - 52px);
+    width: 100vw !important;
+    max-width: 100vw !important;
     position: absolute;
     top: 52px !important;
+    left: 0 !important;
     background: white;
 
     .p-dialog-header {
@@ -1061,6 +1075,10 @@ button.custom-button-tiny {
 
   p-dialog.meeting-dialog .p-dialog-mask {
     z-index: 1000 !important;
+  }
+
+  p-dialog.meeting-dialog .p-dialog-content {
+    height: 100%;
   }
 
   body .p-button.p-button-icon-only {
@@ -1182,4 +1200,44 @@ button.custom-button-tiny {
     background: #eee;
     cursor: default;
   }
+}
+.cdk-overlay-pane{
+  width: unset !important;
+  height: unset !important;
+  max-width: 100% !important;
+}
+
+.mat-dialog-container{
+  max-width: 100%;
+  max-height: 100% !important;
+  resize: both;
+}
+
+button:focus {
+  outline: none !important
+}
+
+// .parts-maximized app-participant-card {
+//   border: 2px solid #8d8d8d;
+//   background-color: black;
+//   width: auto;
+//   min-width: 10% !important;
+//   height: 33.3% !important;
+//   flex-grow: 1
+// }
+
+p-dialog.create-meeting-dialog .p-dialog-content,
+p-dialog.join-options-dialog .p-dialog-content,
+p-dialog.create-event-dialog .p-dialog-content,
+p-dialog.awaiting-dialog .p-dialog-content,
+p-dialog.join-conference-dialog .p-dialog-content,
+p-dialog.create-meeting-dialog .p-dialog-content {
+  height: 500px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 15px;
 }

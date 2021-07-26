@@ -25,7 +25,7 @@ export class JoinMeetingComponent {
   }
 
   close() {
-    this.hide.next();
+    this.hide.next(true);
   }
 
   joinConference() {
@@ -43,7 +43,7 @@ export class JoinMeetingComponent {
 
       this.rtc.init(userData['userObject']['userObj']['token']);
       this.rtc.waitUntilConnected().subscribe((data) => {
-        this.hide.next();
+        this.hide.next(true);
       });
 
       if (environment.environment == 'production' || environment.environment == 'testing')

@@ -51,7 +51,7 @@ export class ScheduleConferenceComponent {
   }
 
   close() {
-    this.hide.next();
+    this.hide.next(true);
   }
 
   schedule() {
@@ -93,7 +93,7 @@ export class ScheduleConferenceComponent {
         this.endTime = endTime;
 
         this.hide.next(data);
-        this.meetingData.next();
+        this.meetingData.next(true);
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
         // this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })

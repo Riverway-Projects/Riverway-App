@@ -92,8 +92,8 @@ export class CreateeventComponent implements OnInit {
 
           this.rtc.init(data['userObject']['userObj']['token']);
           this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next();
-            this.startMeeting.next();
+            this.hide.next(true);
+            this.startMeeting.next(true);
           });
 
           if (environment.environment == 'production' || environment.environment == 'testing')
@@ -120,8 +120,8 @@ export class CreateeventComponent implements OnInit {
 
           this.rtc.init(data['data']['userData']['token']);
           this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next();
-            this.startMeeting.next();
+            this.hide.next(true);
+            this.startMeeting.next(true);
           });
 
           if (environment.environment == 'production' || environment.environment == 'testing')
@@ -148,7 +148,7 @@ export class CreateeventComponent implements OnInit {
   }
 
   close() {
-    this.hide.next();
+    this.hide.next(true);
   }
 
   login() {
