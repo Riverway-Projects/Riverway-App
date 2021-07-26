@@ -486,21 +486,27 @@ export class Meeting {
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
     }
+
+    this.updateMeetingsList(true);
   }
 
   fullCleanUp() {
+    this.rtc.leaveMeeting()
     this.subscribers.map(sub => sub.unsubscribe());
     this.appContext.stopLocalStream();
     this.stopScreenShare();
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+        this.meeting.participants[userUUID]?.subscribers?.map(s => s && s.unsubscribe())
         let pc = this.appContext.peermanager.peers[userUUID];
         pc.reset();
         delete this.appContext.peermanager.peers[userUUID]
         delete this.meeting.participants[userUUID]
       });
     }
+
+    this.updateMeetingsList(true);
   }
 
   getOtum() {

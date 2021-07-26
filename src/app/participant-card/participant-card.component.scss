@@ -160,10 +160,21 @@ mat-icon {
   position: relative;
 
   .badge {
-    left: 15px;
+    left: 25px;
     top: -2px;
     margin-left: 0;
     position: absolute;
+
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .badge-danger {
+    background-color: red;
   }
 }
 

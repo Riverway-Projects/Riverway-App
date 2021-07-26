@@ -66,7 +66,7 @@
             <mat-icon (click)="participantFacade.toggleAV('audio')" [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}" >{{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
             <span class="chat-icon-part">
                 <mat-icon (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">chat</mat-icon>
-                <span class="badge badge-pill badge-danger">{{participantFacade.chatCount}}</span>
+                <span class="badge badge-pill badge-danger" *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
             </span>
             <!--
             <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"
