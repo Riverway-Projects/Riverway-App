@@ -967,6 +967,9 @@ export class Meeting {
         this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
       else
         this.appContext.recentMeetings = data['allMeetings']
+
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == this.selfUser.participant.userUUID);
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
     });
   }
 }

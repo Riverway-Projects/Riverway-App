@@ -65,16 +65,14 @@
           </div>
         </div>
 
-        <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
+        <!-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
           <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
             <a class="each-meeting shadow-c mb-1">
-              <!-- *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID) && meeting['meetingName']" -->
               <span>
                 <div class="meeting-topic">
                   {{meeting.meetingName}}
                 </div><span style="font-size: 11px;">
                   <div class="created-by">Hosted By:
-                    <!-- {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}} -->
                   </div>
                   <div class="created-on">Started Time:
                     {{moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}}</div>
@@ -92,7 +90,7 @@
               </div>
             </a>
           </ng-container>
-        </div>
+        </div> -->
 
         <button class="custom-button-tiny primary"
         *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openMeetingsListDialog()">

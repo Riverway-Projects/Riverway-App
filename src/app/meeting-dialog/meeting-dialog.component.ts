@@ -436,6 +436,7 @@ export class MeetingDialogComponent implements OnInit {
                 delete this.participantCards[userUUID];
               })
 
+              delete this.appContext.currentMeeting;
               this.meetingFacade.fullCleanUp();
               this.display = false;
             }

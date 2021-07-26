@@ -182,6 +182,7 @@ export class ContextService {
   meetingsArray = [];
   recentMeetings = [];
   ongoingMeetings = [];
+  hostedMeetings = [];
   meetingDialogsArray = [];
   newlyCreatedMeetings = [];
   scheduledMeetingsArray = [];
