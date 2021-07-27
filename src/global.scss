@@ -1024,6 +1024,10 @@ p-dialog.tracker-dialog .p-dialog-content {
   min-height: 500px;
 }
 
+  .my-google-map .gm-fullscreen-control {
+    top: 35px !important;
+  }
+
 @media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
