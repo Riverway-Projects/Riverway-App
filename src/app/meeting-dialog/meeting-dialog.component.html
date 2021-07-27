@@ -2,6 +2,7 @@
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
   (onMaximize)="onResizeEnd('Maximized OR Minimized')" [breakpoints]="{'640px': '100vw'}"
   [baseZIndex]="10000" (click)="meetingDialog.moveOnTop()">
+
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">
