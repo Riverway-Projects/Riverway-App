@@ -579,6 +579,10 @@ export class MeetingDialogComponent implements OnInit {
         //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
         //   }
       }, 300)
+
+      setTimeout(() => {
+        this.chatComponentReference.moveOnTop();
+      }, 0)
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";
       this.chatComponentReference.selectedChatUser = "Select User";

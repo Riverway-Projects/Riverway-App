@@ -1,4 +1,5 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog join-options-dialog" [resizable]="false">
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog join-options-dialog" [resizable]="false"
+  [baseZIndex]="10000" #joinOptionsDialog (click)="joinOptionsDialog.moveOnTop()">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left">
