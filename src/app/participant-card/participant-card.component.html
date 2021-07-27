@@ -28,7 +28,8 @@
             </label>
             <i class="fa fa-circle"
                 [ngClass]="{'online': participantFacade.connectionState == 'connected' || participantFacade.isSelf() }"></i>
-            <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">&nbsp;(Host)</span>
+            <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
+
         </span>
 
 
