@@ -1,15 +1,9 @@
-<div class="participant-card" [id]="participantFacade.userUUID" *ngIf="participant"
+<div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
     [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
 
-    <i class="fa fa-refresh" [ngClass]="{'rotate': participantFacade.retryInitiated}" style="z-index: 1;"
-        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()"
-        (click)="retryJoining()"></i>
+    <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()" class="retry-connection">refresh</mat-icon>
+    <mat-icon class="connection-lost" *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">wifi_off</mat-icon>
 
-    <div class="connection-lost"
-        *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">
-        <i class="fa fa-wifi"></i>
-        <span class="wifi-slash">/</span>
-    </div>
     <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
         <p>A.Sent - {{ participantFacade.stats.asent }}</p>
         <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
@@ -34,15 +28,12 @@
             </label>
             <i class="fa fa-circle"
                 [ngClass]="{'online': participantFacade.connectionState == 'connected' || participantFacade.isSelf() }"></i>
-            <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">(Host)</span>
+            <span *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID">&nbsp;(Host)</span>
         </span>
-        <span class="video-cam" (click)="participantFacade.toggleAV('video');">
-            <span class="video-slash" [ngClass]="{'d-none': participant && (participant['state']['videoActive'] === true 
-                || participant['state']['videoActive'] === 'true') ? true : false}">/</span>
-            <i class="fa fa-video-camera"></i>
-        </span>
-        <!-- [hidden]="participantFacade.isSelf() || meetingHandler.meetingDetails.createdby != meetingHandler.appContext.currentUser.userUUID" -->
-        <span class="participant-menu fa fa-ellipsis-h" [matMenuTriggerFor]="participantMenuOption"></span>
+
+
+        <mat-icon class="video-cam" [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}" (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}</mat-icon>
+        <mat-icon class="more" [matMenuTriggerFor]="participantMenuOption">more_horiz</mat-icon>
         <!--
             <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
             (click)="fullScreen()"></span>
@@ -72,17 +63,10 @@
             </button>
         </mat-menu>
         <div class="participant-controls">
-            <span (click)="participantFacade.toggleAV('audio')">
-                <span class="mic-slash"
-                    [ngClass]="{'d-none': participant && 
-                    (participant['state']['micActive'] === true || participant['state']['micActive'] === 'true') ? true : false}">/</span>
-                <img src="assets/img/microphone.png" />
-            </span>
-
-            <span (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">
-                <span class="badge badge-pill badge-danger"
-                    *ngIf="participantFacade['chatCount']">{{participantFacade.chatCount}}</span>
-                <img src="assets/img/chat.png" />
+            <mat-icon (click)="participantFacade.toggleAV('audio')" [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}" >{{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+            <span class="chat-icon-part">
+                <mat-icon (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">chat</mat-icon>
+                <span class="badge badge-pill badge-danger" *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
             </span>
             <!--
             <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"
@@ -118,10 +102,7 @@
     </p-dialog>
 </div> -->
     <div class="d-flex justify-content-center align-items-center h-100">
-        <video #participantVideo autoplay class="participant-video"
-            [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
-
-        <img class="default-user-img" src="assets/img/user.svg"
-            [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false" />
+        <video #participantVideo autoplay class="participant-video" [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
+        <img class="default-user-img" src="assets/img/user.svg" [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false" />
     </div>
 </div>

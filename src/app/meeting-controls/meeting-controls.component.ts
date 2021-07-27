@@ -31,19 +31,6 @@ export class MeetingControlsComponent implements OnInit {
       this.currentUser = data;
       console.log("received in meeting controls", data);
     });
-
-    this.common.hostWantsTounMuteObs.subscribe((data: any) => {
-      if(data.fromRTC && !data.state.micActive) {
-        this.visible = true
-      }
-    })
-  }
-
-  allowHost(type) {
-    if(type == 'allow')
-      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: 'audio' })
-    
-    this.visible = false
   }
 
   toggleMicMenu(flag) {

@@ -86,6 +86,9 @@ export class AppComponent implements OnInit {
             });
 
             this.appContext.recentMeetings = data['allMeetings'];
+            this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+            this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
 

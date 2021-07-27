@@ -36,7 +36,11 @@ $standalone-accent: mat-palette($custom-accent-color, 0);
 $standalone-warn: mat-palette($error-color, 0);
 
 // Create the theme object (a Sass map containing all of the palettes).
-$standalone-theme: mat-light-theme($standalone-primary, $standalone-accent, $standalone-warn);
+$standalone-theme: mat-light-theme(
+  $standalone-primary,
+  $standalone-accent,
+  $standalone-warn
+);
 
 @import url("https://fonts.googleapis.com/css2?family=Jost&display=swap");
 
@@ -94,17 +98,28 @@ body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active a {
   color: #444444;
 }
 
-body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active:hover a {
+body
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
+  a {
   border: 1px solid white;
   background-color: white;
   color: #444444;
 }
 
-body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active a .p-accordion-toggle-icon {
+body
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active
+  a
+  .p-accordion-toggle-icon {
   color: #444444;
 }
 
-body .p-accordion .p-accordion-header:not(.p-state-disabled).p-state-active:hover a .p-accordion-toggle-icon {
+body
+  .p-accordion
+  .p-accordion-header:not(.p-state-disabled).p-state-active:hover
+  a
+  .p-accordion-toggle-icon {
   color: #444;
   border: none;
 }
@@ -121,7 +136,10 @@ body .p-accordion .p-accordion-header a {
   padding: 10px;
 }
 
-body .p-accordion .p-accordion-header:not(.p-state-active):not(.p-state-disabled):hover a {
+body
+  .p-accordion
+  .p-accordion-header:not(.p-state-active):not(.p-state-disabled):hover
+  a {
   background: white;
   border: none;
 }
@@ -352,7 +370,7 @@ p-dialog.rename-meeting-dialog .p-dialog {
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
   border-radius: 0;
   box-shadow: none;
-  border-radius: 6px;
+  border-radius: 0px;
   overflow: hidden;
 
   .p-dialog-header {
@@ -384,14 +402,15 @@ p-dialog.screenshare-dialog {
 }
 
 p-dialog.screenshare-dialog .p-dialog {
-  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 1px 5px 0 rgba(0, 0, 0, 0.12);
   border-radius: 0;
   border: none;
   width: 80vw;
 
   &:active {
-    box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14),
-      0 3px 14px 2px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+      0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
   }
   .p-dialog-header {
     background: #38686a;
@@ -433,12 +452,21 @@ p-dialog.participant-list-dialog {
   .p-dialog-header {
     padding: 0;
     cursor: move;
-    background-color: #e42e2e;
+    border-radius: 0;
+    background-color: #ea4335;
   }
   .p-dialog-content {
     height: 450px;
-    width: 400px;
+    width: 100%;
   }
+
+  .p-dialog {
+    border: none;
+    width: 90%;
+  }
+
+  border: none;
+  border-radius: 0;
 }
 
 .p-dialog-maximized {
@@ -559,6 +587,10 @@ label {
 
 .hand-cursor {
   cursor: pointer !important;
+}
+
+.mat-card-header-text {
+  margin: 0 !important;
 }
 
 .list-of-events {
@@ -841,7 +873,6 @@ app-participant {
 
 button.custom-button {
   border: none;
-  padding: 10px 25px;
   border-radius: 50px;
   color: white;
   transition: 0.3s;
@@ -850,11 +881,15 @@ button.custom-button {
   align-items: center;
   width: 100%;
   font-family: "Jost";
-  font-weight: bolder;
-  font-size: 20px;
+  padding: 5px 25px;
+  font-weight: 500;
+  justify-content: center;
+  font-size: 18px;
 
-  &.small {
-    padding: 8px 24px;
+  &.tiny {
+    border-radius: 5px;
+    padding: 5px 0px;
+    width: 130px;
   }
 
   &.big {
@@ -900,9 +935,8 @@ button.custom-button-small {
   border-radius: 30px;
   color: white;
   transition: 0.3s;
-  // display: flex;
-  // justify-content: center;
-  // align-items: center;
+  justify-content: center;
+  align-items: center;
   width: 100%;
   font-family: "Jost";
 
@@ -1024,9 +1058,13 @@ p-dialog.tracker-dialog .p-dialog-content {
   min-height: 500px;
 }
 
-  .my-google-map .gm-fullscreen-control {
-    top: 35px !important;
-  }
+.my-google-map .gm-fullscreen-control {
+  top: 35px !important;
+}
+
+.mat-form-field-label-wrapper {
+  overflow: unset;
+}
 
 @media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
@@ -1051,13 +1089,19 @@ p-dialog.tracker-dialog .p-dialog-content {
     padding: 0 !important;
   }
 
-  #meeting-dialog > div > .p-dialog {
+  #meeting-dialog > div > .p-dialog,
+  .create-meeting-dialog > div > .p-dialog,
+  .join-options-dialog > div > .p-dialog,
+  .awaiting-dialog > div > .p-dialog,
+  .join-conference-dialog > div > .p-dialog,
+  .create-event-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
     width: 100vw !important;
     max-width: 100vw !important;
     position: absolute;
     top: 52px !important;
+    left: 0 !important;
     background: white;
 
     .p-dialog-header {
@@ -1105,7 +1149,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   top: 50%;
   transform: translateY(-50%);
   padding: 2px;
-  
+
   &::after {
     display: block;
     position: absolute;
@@ -1177,7 +1221,8 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 }
 
-.portal-request-menu .mat-menu-item, .screenshare-request-menu .mat-menu-item {
+.portal-request-menu .mat-menu-item,
+.screenshare-request-menu .mat-menu-item {
   .mat-icon-button {
     border-radius: 0;
     background: #f1f1f1;
@@ -1193,27 +1238,43 @@ p-dialog.tracker-dialog .p-dialog-content {
     cursor: default;
   }
 }
-.cdk-overlay-pane{
+.cdk-overlay-pane {
   width: unset !important;
   height: unset !important;
   max-width: 100% !important;
 }
 
-.mat-dialog-container{
+.mat-dialog-container {
   max-width: 100%;
   max-height: 100% !important;
   resize: both;
 }
 
 button:focus {
-  outline: none !important
+  outline: none !important;
 }
 
-.parts-maximized app-participant-card {
-  border: 2px solid #8d8d8d;
-  background-color: black;
-  width: auto;
-  min-width: 10% !important;
-  height: 33.3% !important;
-  flex-grow: 1
+// .parts-maximized app-participant-card {
+//   border: 2px solid #8d8d8d;
+//   background-color: black;
+//   width: auto;
+//   min-width: 10% !important;
+//   height: 33.3% !important;
+//   flex-grow: 1
+// }
+
+p-dialog.create-meeting-dialog .p-dialog-content,
+p-dialog.join-options-dialog .p-dialog-content,
+p-dialog.create-event-dialog .p-dialog-content,
+p-dialog.awaiting-dialog .p-dialog-content,
+p-dialog.join-conference-dialog .p-dialog-content,
+p-dialog.create-meeting-dialog .p-dialog-content {
+  height: 500px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 15px;
 }

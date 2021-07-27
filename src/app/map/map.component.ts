@@ -130,6 +130,6 @@ export class MapComponent implements OnInit {
   }
 
   close() {
-    this.hide.next();
+    this.hide.next(true);
   }
 }
