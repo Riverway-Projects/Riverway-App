@@ -43,6 +43,12 @@
   left: 0;
   justify-content: center;
 
+  b {
+    vertical-align: sub;
+    margin-left: 5px;
+    font-size: 8px;
+  }
+
   span {
     opacity: .6;
   }
@@ -160,21 +166,21 @@ mat-icon {
   position: relative;
 
   .badge {
-    left: 25px;
-    top: -2px;
+    left: 14px;
+    top: -5px;
     margin-left: 0;
     position: absolute;
-
-    width: 20px;
-    height: 20px;
+    width: 15px;
+    height: 15px;
     border-radius: 10px;
     display: flex;
     justify-content: center;
     align-items: center;
+    font-size: 9px;
   }
 
   .badge-danger {
-    background-color: red;
+    background-color: #ea4335;
   }
 }
 

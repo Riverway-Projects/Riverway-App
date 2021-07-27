@@ -26,7 +26,7 @@
               <mat-icon (click)="hostMute('audio', participant.value.participant.userUUID)" [ngClass]="{'mic-active': participant.value.participant?.state?.micActive, 'mic-inactive': !participant.value.participant?.state?.micActive}" >{{participant.value.participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
               <mat-icon (click)="hostMute('video', participant.value.participant.userUUID)" [ngClass]="{'video-active': participant.value.participant?.state?.videoActive, 'video-inactive': !participant.value.participant?.state?.videoActive}" >{{participant.value.participant?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
               <mat-icon *ngIf="participant.value.participant.userUUID != selfUserData.userUUID" (click)="privateChat(participant.value.participant.userUUID)">chat</mat-icon>
-              <mat-icon class="more" *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.value.participant.userUUID" [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
+              <!-- <mat-icon class="more" *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.value.participant.userUUID" [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon> -->
             </div>
           </div>
 
