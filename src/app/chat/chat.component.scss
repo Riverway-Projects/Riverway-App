@@ -107,7 +107,7 @@
 
 .slash-mic {
     top: -5px;
-    left: 58px;
+    left: 40px;
     color: red;
     font-size: 30px;
     cursor: pointer;
@@ -406,6 +406,14 @@ select + i.fa {
     margin-left: -10px;
     position: absolute;
     background-color: #dc3545;
+}
+
+.badge {
+font-size: 9px;
+}
+
+.badge-danger {
+background-color: #ea4335;
 }
 
 .fa-check-square-o {
