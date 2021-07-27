@@ -438,11 +438,12 @@ p-dialog.participant-list-dialog {
   }
   .p-dialog-content {
     height: 450px;
-    width: 400px;
+    width: 100%;
   }
 
   .p-dialog {
     border: none;
+    width: 90%;
   }
 
   border: none;
