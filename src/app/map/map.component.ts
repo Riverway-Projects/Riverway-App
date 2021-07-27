@@ -80,16 +80,53 @@ export class MapComponent implements OnInit {
   location: Object = { lat: 13.0827, lng: 80.2707 };
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      this.map = new google.maps.Map(this.mapRef.nativeElement, {
-        zoom: 12,
-        center: this.location
-      });
-      this.marker = new google.maps.Marker({
-        position: this.location,
-        map: this.map
-      });
-    }, 2000)
+    // setTimeout(() => {
+    this.map = new google.maps.Map(this.mapRef.nativeElement, {
+      zoom: 17,
+      streetViewControl: false,
+      mapTypeControl: false,
+
+      // zoom,
+      // minZoom: zoom - 3,
+      // maxZoom: zoom + 3,
+      // restriction: {
+      //   latLngBounds: {
+      //     north: -10,
+      //     south: -40,
+      //     east: 160,
+      //     west: 100,
+      //   },
+      // },
+
+      // heading: 90,
+      // center: this.location,
+      // mapTypeId: 'terrain' // 'satellite', 'hybrid', 'terrain', 'roadmap'(Default)
+    });
+    // this.marker = new google.maps.Marker({
+    //   position: this.location,
+    //   map: this.map
+    // });
+
+    // var src = 'https://developers.google.com/maps/documentation/javascript/examples/kml/westcampus.kml';
+    var src = 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL';
+    var kmlLayer = new google.maps.KmlLayer(src, {
+      suppressInfoWindows: false,
+      preserveViewport: true,
+      map: this.map
+    });
+
+    // var kmlLayer = new google.maps.KmlLayer({
+    //   url: 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL'
+    // });
+    // kmlLayer.setMap(this.map);
+
+
+    google.maps.event.addListener(kmlLayer, 'defaultviewport_changed', function () {
+      var bounds = kmlLayer.getDefaultViewport();
+      this.map.setCenter(bounds.getCenter());
+    });
+
+    // }, 2000)
   }
 
   close() {
