@@ -13,24 +13,19 @@
         </div>
         <div class="actions">
           <div class="save">
-            <button nz-button nzType="primary"
-              (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" nzSize="large">Accept</button>
+            <button mat-raised-button class="text-white custom-button tiny primary" (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" color="warn">Approve</button>
           </div>
-          <div class="cancel ml-2">
-            <button nz-button nzType="primary" nzDanger
-              (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" nzSize="large">Reject</button>
+          <div class="cancel">
+            <button mat-raised-button class="text-white custom-button tiny error" (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" color="warn">Cancel</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <mat-card-actions>
-    <div class="actions pl-2 mt-4 d-flex">
-      <div class="cancel">
-        <button mat-raised-button class="text-white font-weight-bold" (click)="close()"
-          color="warn">Cancel</button>
-      </div>
+  <div class="bottom-actions pl-2 d-flex">
+    <div class="cancel">
+      <button mat-raised-button class="text-white custom-button tiny error" (click)="close()" color="warn">Cancel</button>
     </div>
-  </mat-card-actions>
+  </div>
 </div>

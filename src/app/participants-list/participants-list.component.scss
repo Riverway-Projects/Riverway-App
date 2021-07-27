@@ -21,79 +21,73 @@
   }
 }
 
-// .participants-window {
-//   right: 0;
-//   top: 1%;
-//   z-index: 3;
-//   height: 70%;
-//   width: 370px;
-//   position: absolute;
-//   border-radius: 10px;
-//   border: 1px solid #ccc;
-//   background-color: white;
-
-//   animation-name: slideinAnimation;
-//   animation-duration: 1s;
-//   animation-iteration-count: 1;
-//   animation-timing-function: ease;
-// }
-
 .participant-data {
-  padding: 10px;
   display: flex;
-  border-bottom: 1px solid #ccc;
-}
-
-.participant-list-controls .fa {
-  padding: 0 7px;
-  display: block;
-  cursor: pointer;
-  font-size: large;
-  color: #007bff;
-}
-
-// .participant-name {
-//     width: 110px;
-// }
-
-.fa-comments-o {
-  margin-left: 5px;
+  border-bottom: 1px solid #0002;
+  justify-content: space-between;
+  align-items: center;
+  height: 45px;
+  padding: 5px 10px;
 }
 
 .participant-info {
   display: flex;
   font-size: 14px;
-  margin-top: -1px;
-}
 
-.participant-list-mic-slash,
-.participant-list-video-slash {
-  color: red;
-  cursor: pointer;
-  margin-top: -12px;
-  font-weight: bold;
-  font-size: x-large;
-  margin-left: -18px;
-  user-select: none;
-}
-
-.margin-left-10 {
-  margin-left: 10px;
+  b {
+    vertical-align: sub;
+    margin-left: 5px;
+    font-size: 8px;
+  }
 }
 
 .participant-name {
-  width: 180px;
+  max-width: 70%;
   display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  margin-left: 5px;
+  text-transform: capitalize;
+}
+
+.participant-img-info {
+  width: 100%;
+}
+
+.participant-list-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  .mic-inactive, .video-inactive {
+    color: #ea4335 !important;
+  }
+
+  mat-icon {
+    color: #444;
+    font-size: 24px;
+    cursor: pointer;
+
+    &:hover {
+      color: #000;
+    }
+  }
 }
 
 .participant-host-crtl {
   bottom: 0;
   width: 100%;
   padding: 5px 10px;
+  border-top: 1px solid #0001;
   position: absolute;
+  display: flex;
+  justify-content: space-between;
+
+  button {
+    width: 70px !important;
+  }
 }
 
 .participant-host-crtl button {
