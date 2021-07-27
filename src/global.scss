@@ -1072,6 +1072,10 @@ p-dialog.tracker-dialog .p-dialog-content {
     min-height: 500px;
   }
 
+  p-dialog.participant-list-dialog .p-dialog {
+    width: 450px;
+  }
+
   p-dialog.meeting-dialog .p-dialog-content {
     min-height: 500px;
     display: flex;
