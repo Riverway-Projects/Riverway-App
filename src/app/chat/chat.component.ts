@@ -120,6 +120,13 @@ export class ChatComponent implements OnInit {
     })
   }
 
+  moveOnTop() {
+    let zIndex: string = $(".p-dialog").css("z-index");
+    if (zIndex) {
+      this.chatWindow.nativeElement.style.zIndex = Number(zIndex) - 1;
+    }
+  }
+
   fullScreenMode() {
     $(this.chatWindow.nativeElement).toggleClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)');
     $(this.chatBody.nativeElement).toggleClass('chat-body-fullscreen');
@@ -176,6 +183,8 @@ export class ChatComponent implements OnInit {
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
       { meetingData: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser },
       this.meetingHandler.meetingDetails.meetingUUID);
+
+    this.moveOnTop();
   }
 
   chatCardToggle() {
