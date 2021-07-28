@@ -1,6 +1,8 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
-  (onMaximize)="onResizeEnd('Maximized OR Minimized')" [breakpoints]="{'640px': '100vw'}">
+  (onMaximize)="onResizeEnd('Maximized OR Minimized')" [breakpoints]="{'640px': '100vw'}"
+  [baseZIndex]="10000" (click)="meetingDialog.moveOnTop()">
+
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">
@@ -31,13 +33,15 @@
       <mat-icon>mic</mat-icon>
       <h3>Host wants to unmute your mic.</h3>
       <div class="dialog-controls d-flex">
-        <button (click)="allowHost('allow')" style="margin-right: 10px;" class="text-white custom-button tiny primary">Allow</button>
+        <button (click)="allowHost('allow')" style="margin-right: 10px;"
+          class="text-white custom-button tiny primary">Allow</button>
         <button (click)="allowHost('reject')" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
       </div>
     </div>
 
     <div class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
-      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)" style="margin-left: 30px;">{{totalChatCount}}</span>
+      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)"
+        style="margin-left: 30px;">{{totalChatCount}}</span>
       <mat-icon (click)="toggleChatWindow()">chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
@@ -56,8 +60,10 @@
               <button (click)="allowHost('reject')">reject</button>
             </p>
           </div> -->
-          <span class="round-icon"> 
-            <mat-icon (click)="selfUserData.toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+          <span class="round-icon">
+            <mat-icon (click)="selfUserData.toggleAV('audio')"
+              [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
+              {{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
             <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive ? 'Mute': 'Unmute'}}</label> -->
             <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
           </span>
@@ -68,21 +74,24 @@
             <label>Invite</label>
           </span>
         </div>
-        
+
         <div class="control-item">
           <span>
             <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
             <label class="screen-share-span">Share</label>
           </span>
         </div>
-      
-        <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
+
+        <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip"
+          matTooltip="This feature is under contruction!" matTooltipPosition="above">
           <span class="round-icon">
-            <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}" >{{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+            <mat-icon
+              [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
+              {{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
             <!-- <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive ? 'Stop Video': 'Start Video'}}</label> -->
           </span>
         </div>
-      
+
         <div class="control-item" (click)="appContext.showParticipantWindow.next('show')">
           <span>
             <mat-icon>group</mat-icon>
@@ -95,8 +104,7 @@
       </div>
 
 
-      <div class="participant-cards-container"
-        [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+      <div class="participant-cards-container" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
           'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
@@ -109,8 +117,7 @@
           'parts-desk-17-18': Object.keys(this.participantCards).length >= 17 && Object.keys(this.participantCards).length <= 18,
           'parts-desk-19-20': Object.keys(this.participantCards).length >= 19 && Object.keys(this.participantCards).length <= 20,
           'parts-desk-21-rest': Object.keys(this.participantCards).length >= 21,
-          'parts-maximized': isMaximized}"
-      >
+          'parts-maximized': isMaximized}">
         <ng-template #participantsContainer></ng-template>
       </div>
     </div>
@@ -127,8 +134,9 @@
   </div>
 
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
-    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" [participantCards]="participantCards"
-      (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+      [participantCards]="participantCards" (showInviteDialog)="showInvite = true;"
+      [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
 
   <mat-menu #micOptions="matMenu" yPosition="above">
@@ -163,8 +171,8 @@
 
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" [participantCards]="participantCards"
-    [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
+  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+    [participantCards]="participantCards" [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
   </app-participants-list>
 </div>
 
@@ -175,7 +183,7 @@
 <ng-template #whiteBoardContainer></ng-template>
 
 <p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Leave Meeting
   </p-header>
@@ -197,7 +205,7 @@
 
 
 <p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>Rename Title</p-header>
   <br>
   <div class="row pl-3">
@@ -219,7 +227,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Share invites
   </p-header>
@@ -264,7 +272,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showRenameBox" styleClass="rename-meeting-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true" [resizable]="false">
+  [dismissableMask]="true" [modal]="true" [resizable]="false" [baseZIndex]="12000">
   <p-header>
     Rename
   </p-header>

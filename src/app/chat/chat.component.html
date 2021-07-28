@@ -1,5 +1,5 @@
 <div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".main-container-holder"
-    *ngIf="meetingHandler">
+    *ngIf="meetingHandler" (click)="moveOnTop()">
     <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
     <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
     <!-- style="transform: translate3d(-71px, 75px, 0px);" -->
