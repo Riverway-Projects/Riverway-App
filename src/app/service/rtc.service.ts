@@ -572,6 +572,18 @@ export class RtcService {
     this.socket.emit("startShare", data)
   }
 
+  sendPing(data) {
+    this.socket.emit("ping-c", data)
+  }
+
+  pongListener() {
+    return Observable.create((observer) => {
+      this.socket.on("pong-c", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
   addSharePeerListener() {
     return Observable.create((observer) => {
       this.socket.on("addSharePeer", (data) => {
@@ -622,18 +634,6 @@ export class RtcService {
   joinToMeetingListener() {
     return Observable.create((observer) => {
       this.socket.on("joinToMeetingServ", (data) => {
-        observer.next(data);
-      });
-    });
-  }
-
-  ping() {
-    this.socket.emit('ping2', {})
-  }
-
-  pongListener() {
-    return Observable.create((observer) => {
-      this.socket.on("pong2", (data) => {
         observer.next(data);
       });
     });
