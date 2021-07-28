@@ -153,6 +153,21 @@ export class Meeting {
       }
     }))
 
+    this.subscribers.push(this.rtc.pongListener().subscribe((data) => {
+      let currentTime = Date.now();
+      Object.keys(data).map(userUUID => {
+        var difference = Math.abs((data[userUUID].timestamp - currentTime)/1000)
+
+        if(this.meeting.participants[userUUID]) {
+          if(difference > 5) {
+            this.meeting.participants[userUUID].isOnline = false
+          } else {
+            this.meeting.participants[userUUID].isOnline = true
+          }
+        }
+      })
+    }))
+
     this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
         var pco = this.appContext.peermanager.peers[userUUID];
@@ -455,8 +470,6 @@ export class Meeting {
         participantObj = new Participant(userObj, this.meeting.meetingUUID, this.inject, this);
         this.meeting.participants[meetingData.joinee] = participantObj;
         await participantObj.connect(meetingData, this.meeting.meetingUUID);
-        await participantObj.connect(meetingData, this.meeting.meetingUUID);
-        await participantObj.connect(meetingData, this.meeting.meetingUUID);
         res(participantObj);
       } else {
         console.log("User not found: ", meetingData, userObj)
@@ -568,7 +581,6 @@ export class Meeting {
 
   addMeetingPeerListener() {
     this.subscribers.push(this.rtc.addMeetingPeerListener().subscribe(async ({ meetingData, cb }) => {
-      console.log(`[WEBRTC] Add Peer`);
 
       if (this.receivedPeerRq[meetingData.joinee]) {
         console.log("Already Received Peer request from ", meetingData.joinee)

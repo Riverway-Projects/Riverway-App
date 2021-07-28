@@ -26,8 +26,7 @@
             <label>
                 {{participant.userName}}
             </label>
-            <i class="fa fa-circle"
-                [ngClass]="{'online': participantFacade.connectionState == 'connected' || participantFacade.isSelf() }"></i>
+            <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
             <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
 
         </span>

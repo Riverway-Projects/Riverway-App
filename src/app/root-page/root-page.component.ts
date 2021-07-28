@@ -131,6 +131,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.openDialog();
       }
     })
+
+    setInterval(() => {
+      if(this.rtc.connected) {
+        this.rtc.sendPing({ timestamp: Date.now() })
+      }
+    }, 2000)
   }
 
   ngAfterViewInit() {
