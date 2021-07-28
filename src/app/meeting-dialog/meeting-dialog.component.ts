@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef, ChangeDetectorRef } from "@angular/core";
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
 
@@ -107,7 +107,8 @@ export class MeetingDialogComponent implements OnInit {
     private app: ApplicationRef,
     private logger: LoggerService,
     private inject: Injector,
-    public platform: Platform
+    public platform: Platform,
+    private cd: ChangeDetectorRef
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
@@ -171,13 +172,6 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
 
-    $(document).delegate(".p-dialog-header-maximize", 'click', (event) => {
-      if ($(event.currentTarget).find('.pi-window-maximize').length) {
-        this.isMaximized = false
-      } else {
-        this.isMaximized = true;
-      }
-    })
   }
 
   allowHost(type) {
@@ -298,6 +292,7 @@ export class MeetingDialogComponent implements OnInit {
         this.participantOperation();
       }
 
+      this.cd.detectChanges();
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
@@ -479,6 +474,11 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
+  dialogMaximized($event) {
+    this.isMaximized = $event.maximized
+    this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" Maximized/Minimized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
+  }
 
   onResizeEnd(type: string) {
     this.windowResize = "manual";
