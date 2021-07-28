@@ -201,7 +201,17 @@ export class ApiService {
   getEvent() {
     return this._http.get(`${this.util.getApiUrl('geteudet')}`, {
       withCredentials: true
-    });
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          // this.appContext.showSnackBar("error", "getEvent error: " + error.message, 5000);
+          // console.error(error)
+        }
+      )
+    );
   }
 
   createUser(userName) {
