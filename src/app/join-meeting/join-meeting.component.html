@@ -1,5 +1,5 @@
-<p-dialog [visible]="true" [closable]="false" class="meeting-dialog join-conference-dialog" [resizable]="false" [maximizable]="false" [focusOnShow]="true"
-  #meetingDialog>
+<p-dialog [visible]="true" [closable]="false" class="meeting-dialog join-conference-dialog" [resizable]="false"
+  [maximizable]="false" [focusOnShow]="true" #joinConferenceDialog>
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -22,7 +22,8 @@
 
           <mat-card-header>
             <mat-card-title>Join Meeting</mat-card-title>
-            <mat-card-subtitle><b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>, is inviting you to join conference. Click Join Meeting to be part of meeting</mat-card-subtitle>
+            <mat-card-subtitle><b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>, is inviting you to join
+              conference. Click Join Meeting to be part of meeting</mat-card-subtitle>
           </mat-card-header>
 
           <form *ngIf="meetingData">
@@ -46,15 +47,15 @@
                   </div>
                 </div>
               </div>
-  
+
               <div class="dialog-actions">
-                  <button (click)="joinConference();" class="text-white custom-button tiny primary"
-                    color="accent">Join Meeting</button>
-                    <button (click)="close()"
-                  class="text-white ml-3 mr-1 custom-button tiny error">Cancel
+                <button (click)="joinConference();" class="text-white custom-button tiny primary" color="accent">
+                  Join Meeting
+                </button>
+                <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel
                   <!-- Group -->
                 </button>
-                </div>
+              </div>
             </mat-card-content>
           </form>
         </mat-card>

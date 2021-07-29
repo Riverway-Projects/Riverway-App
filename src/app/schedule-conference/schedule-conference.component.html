@@ -1,5 +1,7 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [resizable]="false">
-  <p-header class="meeting-dialog-header"> 
+<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="true" [resizable]="false"
+  [baseZIndex]="10000" #sheduleDialog (click)="sheduleDialog.moveOnTop()">
+
+  <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left">
         &nbsp; Schedule Meeting
@@ -30,7 +32,8 @@
         <div>
           <mat-form-field class="w-100">
             <mat-label>Choose a start date</mat-label>
-            <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)" required />
+            <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)"
+              required />
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
           </mat-form-field>
@@ -38,8 +41,10 @@
         <div>
           <div class="text-muted mb-2">Choose start and end time</div>
           <div class="time-holder">
-            <p-calendar class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
-            <p-calendar class="w-100" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24"></p-calendar>
+            <p-calendar class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true"
+              hourFormat="24"></p-calendar>
+            <p-calendar class="w-100" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24">
+            </p-calendar>
           </div>
         </div>
       </form>
