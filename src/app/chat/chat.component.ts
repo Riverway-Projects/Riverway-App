@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
@@ -25,7 +25,7 @@ export class ChatComponent implements OnInit {
   @ViewChild('userRadioBtn') userRadioBtn: ElementRef;
 
   constructor(private http: HttpClient, private api: ApiService, public appContext: ContextService,
-    private logger: LoggerService, private rtc: RtcService, public platform: Platform, private breakpointObserver: BreakpointObserver,) { }
+    private logger: LoggerService, private rtc: RtcService, public platform: Platform, private breakpointObserver: BreakpointObserver, private cd: ChangeDetectorRef) { }
 
   meetingHandler: any;
   meetingUUID: string;
@@ -118,6 +118,8 @@ export class ChatComponent implements OnInit {
         this.deleteMeetingMessage(messageData);
       }
     })
+
+    this.cd.detectChanges()
   }
 
   moveOnTop() {

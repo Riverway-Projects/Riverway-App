@@ -93,9 +93,10 @@
         </div> -->
 
         <button class="custom-button-tiny primary"
-        *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length" (click)="openMeetingsListDialog()">
-        More
-      </button>
+          *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length"
+          (click)="openMeetingsListDialog()">
+          More
+        </button>
 
         <div class="pwa-container mt-2" *ngIf="promptEvent">
           <button class="text-white custom-button font-weight-normal green small" (click)="installPwa()">Install
@@ -116,8 +117,8 @@
           [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
           <ng-container *nzModalContent>
             <form [formGroup]="registerForm">
-              <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large" formControlName="otum"
-                maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
+              <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large"
+                formControlName="otum" maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
               <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
                 Enter Valid Meeting Code</label>
             </form>
@@ -149,7 +150,7 @@
         </nz-modal>
       </div>
 
-      <!-- <div class="tracker-handles">
+      <div class="tracker-handles">
         <div class="text-center">
           <img src="assets/img/tracker-logo.png" alt="Riverway Logo">
           <div class="welcome-sub">Keep track of which is where when in a group, and only for as long as you and others
@@ -176,7 +177,7 @@
           </div>
         </div>
 
-      </div> -->
+      </div>
 
     </div>
 
@@ -215,7 +216,8 @@
 
 
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false">
+<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Share invites
   </p-header>
