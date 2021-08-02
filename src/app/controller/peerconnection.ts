@@ -115,7 +115,9 @@ export class PeerConnection {
   }
 
   handleLeave(data) {
-    this.disconnectObservable.next(data);
+    if (this.disconnectObservable && !this.disconnectObservable.closed) {
+      this.disconnectObservable.next(data);
+    }
     this.appContext.removeJoiningLog(this.userUUID);
     this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'notConnected' }, data => { });
     this.participantRef.meetingFacade.connectedUsers = this.participantRef.meetingFacade.connectedUsers.filter(u => u !== this.userUUID)
@@ -202,10 +204,12 @@ export class PeerConnection {
 
       switch (this.connection.connectionState) {
         case "connected":
-          this.connectObservable.next("connected");
+          if (this.connectObservable && !this.connectObservable.closed) {
+            this.connectObservable.next("connected");
+          }
           this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'connected' }, data => { });
           this.appContext.removeJoiningLog(this.userUUID);
-          if(this.participantRef.meetingFacade.connectedUsers.indexOf(this.userUUID) == -1) {
+          if (this.participantRef.meetingFacade.connectedUsers.indexOf(this.userUUID) == -1) {
             this.participantRef.meetingFacade.connectedUsers.push(this.userUUID)
           }
           break;
@@ -230,15 +234,21 @@ export class PeerConnection {
       console.log(`[peerConnection][${this.userUUID}] ontrack - ${this.userName}`, event);
 
       if (event.track.kind == 'video') {
-      this.logger.info("Facade", `Got Screenshare from ${this.userName}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
+        this.logger.info("Facade", `Got Screenshare from ${this.userName}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
         event.streams[0].onremovetrack = (e) => {
           if (e.track.kind == 'video') {
             // screensharing video removed;
             this.logger.info("Facade", `${this.userName} ended screenshare`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
-            this.screenshareObservable.next(null);
+
+            if (this.screenshareObservable && !this.screenshareObservable.closed) {
+              this.screenshareObservable.next(null);
+            }
+
           }
         }
-        this.screenshareObservable.next(event.streams);
+        if (this.screenshareObservable && !this.screenshareObservable.closed) {
+          this.screenshareObservable.next(event.streams);
+        }
         return;
       }
 
@@ -259,7 +269,10 @@ export class PeerConnection {
           capabilities: event.track.getCapabilities()
         },
         this.appContext.currentMeeting?.meetingUUID);
-      this.trackObservable.next(event);
+      if (this.trackObservable && !this.trackObservable.closed) {
+        this.trackObservable.next(event);
+      }
+
 
       // event.streams[0].onactive = (e) => {
       //   this.logger.info("Facade", `Stream active - ${this.userUUID} - ${event.track.kind}`, {}, this.appContext.currentMeeting?.meetingUUID);
@@ -447,7 +460,7 @@ export class PeerConnection {
         this.connectObservable.unsubscribe();
         this.disconnectObservable.unsubscribe();
         this.retryObservable.unsubscribe();
-
+        this.screenshareObservable.unsubscribe();
         this.subscribers.map(sub => sub.unsubscribe())
       }
 

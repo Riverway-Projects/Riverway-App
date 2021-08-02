@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Input, ChangeDetectorRef } from '@angular/core';
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
@@ -35,7 +35,7 @@ export class ScreenshareComponent implements OnInit {
   selfUser: any = {}
   requestList: any = []
 
-  constructor(public appContext: ContextService, public common: CommonService) {
+  constructor(public appContext: ContextService, public common: CommonService, public cd: ChangeDetectorRef) {
     this.selfUser = this.appContext.selfUserRef;
   }
 
@@ -59,8 +59,7 @@ export class ScreenshareComponent implements OnInit {
       }
     })
     this.common.requestListObs.next("request")
-
-
+    this.cd.detectChanges();
   }
 
   reset() {

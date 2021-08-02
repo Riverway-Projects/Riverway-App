@@ -40,6 +40,7 @@ export class Participant {
   speech: any = {}
   soundMeter: any = {}
   meetingFacade: Meeting;
+  isOnline: Boolean = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
