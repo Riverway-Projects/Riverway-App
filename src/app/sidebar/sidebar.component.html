@@ -180,6 +180,16 @@
       </div>
     </div> -->
 
+    <div class="tracker">
+      <div class="tracker-button" (click)="openTrackerDialog()">
+        Tracker
+        <!-- <span *ngIf="appContext.individualChats">
+          <i class="fa fa-comment-o"></i>
+          <span class="badge badge-pill badge-danger">{{appContext.individualChats}}</span>
+        </span> -->
+      </div>
+    </div>
+
 
     <div *ngIf="appContext.isMobile && appContext.areUsersSpeaking" style="border-top: 1px solid grey;">
       <div class="settings">
