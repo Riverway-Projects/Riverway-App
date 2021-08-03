@@ -1,13 +1,17 @@
 import config from './../config/config';
 
 export const environment = {
+  app: "mutrack",
   production: false,
   environment: 'local',
   apiURL: '//localhost:3000',
-  eventSocketURL: '//localhost:9899',
   rtcSocketURL: '//localhost:3100',
+  iotURL: "https://iot.riverway.in",
+  eventSocketURL: '//localhost:9899',
   loggerSocketURL: 'https://logger.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
+  trackerEventSocketURL: 'https://socket.riverway.in',
+
 
   translatorCharLimit: 5000,  // ==>  chars/user/session
   translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
