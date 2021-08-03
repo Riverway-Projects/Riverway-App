@@ -33,38 +33,41 @@
 
 <div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView}">
   <div class="control-item">
-    <span  class="round-icon">
-      <mat-icon (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-      <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser.state.micActive ? 'Mute': 'Unmute'}}</label> -->
-      <i class="fa fa-angle-up" (click)="toggleMicMenu(true)"
-      [matMenuTriggerFor]="micOptions"></i>
+    <span>
+      <p class="mic-icon">
+        <mat-icon (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+        <i class="fa fa-angle-up" (click)="toggleMicMenu(true)"
+        [matMenuTriggerFor]="micOptions"></i>
+      </p>
+      <label  (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser.state.micActive ? 'Mute': 'Unmute'}}
+      </label>
     </span>
   </div>
   <div class="control-item">
-    <span>
-      <mat-icon  (click)="showInvite()">group_add</mat-icon>
-      <label>Invite</label>
+    <span >
+      <mat-icon (click)="showInvite()">group_add</mat-icon>
+      <label (click)="showInvite()">Invite</label>
     </span>
   </div>
   
   <div class="control-item">
-    <span>
+    <span >
       <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
-      <label class="screen-share-span">Share</label>
+      <label [matMenuTriggerFor]="shareMenuOptions">Share</label>
     </span>
   </div>
 
   <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!" matTooltipPosition="above">
-    <span  class="round-icon">
+    <span>
       <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}" >{{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
-      <!-- <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser.state.videoActive ? 'Stop Video': 'Start Video'}}</label> -->
+      <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser.state.videoActive ? 'Stop Video': 'Start Video'}}</label>
     </span>
   </div>
 
-  <div class="control-item" (click)="showParticipantListWindow()">
+  <div class="control-item" >
     <span>
-      <mat-icon>group</mat-icon>
-      <label style="margin-top: 5px; position: relative;">Participants
+      <mat-icon (click)="showParticipantListWindow()">group</mat-icon>
+      <label (click)="showParticipantListWindow()" style="position: relative;">Participants
         <b class="badge badge-pill badge-danger" *ngIf="participantCards">
           {{Object.keys(participantCards).length}}
         </b>
