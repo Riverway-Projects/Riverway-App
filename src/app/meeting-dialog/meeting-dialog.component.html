@@ -39,10 +39,10 @@
       </div>
     </div>
 
-    <div class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
+    <div (click)="toggleChatWindow()" class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
       <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)"
         style="margin-left: 30px;">{{totalChatCount}}</span>
-      <mat-icon (click)="toggleChatWindow()">chat</mat-icon>
+      <mat-icon>chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
 
@@ -60,11 +60,11 @@
               <button (click)="allowHost('reject')">reject</button>
             </p>
           </div> -->
-          <span class="round-icon">
+          <span>
             <mat-icon (click)="selfUserData.toggleAV('audio')"
               [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
               {{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-            <!-- <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive ? 'Mute': 'Unmute'}}</label> -->
+            <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive ? 'Mute': 'Unmute'}}</label>
             <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
           </span>
         </div>
@@ -84,18 +84,18 @@
 
         <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip"
           matTooltip="This feature is under contruction!" matTooltipPosition="above">
-          <span class="round-icon">
+          <span>
             <mat-icon
               [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
               {{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
-            <!-- <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive ? 'Stop Video': 'Start Video'}}</label> -->
+            <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive ? 'Stop Video': 'Start Video'}}</label>
           </span>
         </div>
 
         <div class="control-item" (click)="appContext.showParticipantWindow.next('show')">
           <span>
             <mat-icon>group</mat-icon>
-            <label style="margin-top: 5px;">Participants</label>
+            <label>Participants</label>
             <b class="badge badge-pill badge-danger" *ngIf="participantCards">
               {{Object.keys(participantCards).length}}
             </b>
