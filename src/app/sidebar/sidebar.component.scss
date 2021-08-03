@@ -272,7 +272,7 @@
       }
     }
   
-    .sidebar-buttons .meetings, .sidebar-buttons .groups, .sidebar-buttons .chats, 
+    .sidebar-buttons .meetings, .sidebar-buttons .groups, .sidebar-buttons .chats, .sidebar-buttons .tracker,
     .sidebar-buttons .settings, .sidebar-buttons .logout, .sidebar-buttons .verify-email, 
     .sidebar-buttons .switch-user-device, .sidebar-buttons .stats, .sidebar-buttons .version {
       overflow: hidden;
@@ -358,7 +358,7 @@
         }
       }
   
-      .meeting-button, .group-button, .chat-button, 
+      .meeting-button, .group-button, .chat-button, .tracker-button, 
       .settings-button, .logout-button, .stats-button, .verify-email-button, 
       .switch-user-device-button, .version-button {
         background: #fff;

@@ -95,6 +95,12 @@ export class SidebarComponent implements OnInit {
     // this.appContext.createMeetingDialogTrigger.next('create');
   }
 
+  openTrackerDialog() {
+    document.getElementById('track-btn').click();
+    this.appContext.sidebarActive = false;
+  }
+
+
   handleButtonClick(type) {
     try {
       this.appContext.sidebarActive = false;
