@@ -16,7 +16,7 @@ import { environment } from 'src/environments/environment';
 })
 export class CreateeventComponent implements OnInit {
   @Output() hide = new EventEmitter<any>();
-  @Output() startMeeting = new EventEmitter<any>();
+  @Output() nextDialog = new EventEmitter<any>();
 
   otp: string;
   display = true;
@@ -121,7 +121,11 @@ export class CreateeventComponent implements OnInit {
           this.rtc.init(data['data']['userData']['token']);
           this.rtc.waitUntilConnected().subscribe((data) => {
             this.hide.next(true);
-            this.startMeeting.next(true);
+            this.nextDialog.next(true);
+          });
+
+          this.api.generateOneTimeURL().subscribe((otu) => {
+            this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
           });
 
           if (environment.environment == 'production' || environment.environment == 'testing')
