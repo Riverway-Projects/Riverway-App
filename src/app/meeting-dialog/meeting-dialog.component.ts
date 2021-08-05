@@ -316,7 +316,7 @@ export class MeetingDialogComponent implements OnInit {
         console.log("...........user ..", data)
       })
 
-      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+      // this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
       this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {

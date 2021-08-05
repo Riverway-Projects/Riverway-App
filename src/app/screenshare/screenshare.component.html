@@ -1,5 +1,8 @@
-<p-dialog #screenShareDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true" class="screenshare-dialog" [maximizable]="true" [focusOnShow]="false">
-  <p-header class="sharing-dialog-header">
+<p-dialog #screenShareDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true"
+  class="screenshare-dialog" [maximizable]="true" [focusOnShow]="false"
+  [baseZIndex]="12000" (click)="screenShareDialog.moveOnTop()">
+
+<p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
       <span class="sharer">Screen shared by {{screenSharedBy}}</span>
       <div>
@@ -9,13 +12,22 @@
       </div>
     </div>
   </p-header>
+
   <div class="participants-screenshare" style="height: 100%;" [class.grid-ele]="isShowVideos">
     <div id="screen-share-videos" [hidden]="!isShowVideos"></div>
     <pinch-zoom limitPan="true" disableZoomControl="disable" backgroundColor="#38686a33" #screenSharePinch>
       <video #screenShare autoplay class="screenshare-video" [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>
+
   <mat-menu class="screenshare-request-menu" #request="matMenu">
-    <div disableRipple mat-menu-item *ngFor="let item of requestList"> {{item.userName}} <button mat-icon-button (click)="approveUser(item.userUUID, 'accepted')" color="accent"><mat-icon>done</mat-icon></button> <button (click)="approveUser(item.userUUID, 'rejected')" mat-icon-button color="warn"><mat-icon>block</mat-icon></button></div>
+    <div disableRipple mat-menu-item *ngFor="let item of requestList"> {{item.userName}} <button mat-icon-button
+        (click)="approveUser(item.userUUID, 'accepted')" color="accent">
+        <mat-icon>done</mat-icon>
+      </button> <button (click)="approveUser(item.userUUID, 'rejected')" mat-icon-button color="warn">
+        <mat-icon>block</mat-icon>
+      </button>
+    </div>
   </mat-menu>
+
 </p-dialog>

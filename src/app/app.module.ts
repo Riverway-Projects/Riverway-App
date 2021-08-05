@@ -14,6 +14,7 @@ import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+import { TrackerEventService } from "./service/tracker-event.service";
 import { NumberDirective } from './service/numbers-only.directive';
 
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
@@ -214,6 +215,7 @@ class MyErrorHandler implements ErrorHandler {
     RtcService,
     LoggerService,
     ContextService,
+    TrackerEventService,
 
     StatusBar,
     SplashScreen,
@@ -225,4 +227,5 @@ class MyErrorHandler implements ErrorHandler {
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
+
 export class AppModule { }
