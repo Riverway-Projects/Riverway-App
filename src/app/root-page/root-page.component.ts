@@ -133,7 +133,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     })
 
     setInterval(() => {
-      if(this.rtc.connected) {
+      if (this.rtc.connected) {
         this.rtc.sendPing({ timestamp: Date.now() })
       }
     }, 2000)
@@ -246,6 +246,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'meeting';
       this.logger.info("UI", "show create-user dialog", {});
     }
   }
@@ -257,12 +258,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'schedule-meeting';
       this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
     }
   }
 
-  showStartMeetingDialog() {
-    this.showCreateMeetingTopic = true;
+  showNextDialog() {
+    if (this.appContext['nextDialog'] == 'meeting') {
+      this.showCreateMeetingTopic = true;
+    } else if (this.appContext['nextDialog'] == 'schedule-meeting') {
+      this.showScheduleMeeting = true;
+    } else if (this.appContext['nextDialog'] == 'tracker') {
+      this.showTrackerDialog = true;
+    }
+    delete this.appContext['nextDialog'];
   }
 
   showJoinOTMUModal(): void {
@@ -281,6 +290,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showTrackerDialog = true;
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'tracker';
+      this.logger.info("UI", "show tracker dialog", {});
     }
   }
 
