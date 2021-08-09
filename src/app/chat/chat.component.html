@@ -13,9 +13,9 @@
             [outsideClick]="true" *ngIf="meetingHandler && meetingHandler.currentUser">
             <!-- <span>Settings</span> -->
         </span>
-        <span class="chat-mic fa fa-microphone pull-left ml-3" *ngIf="isDropup"
+        <span class="chat-mic fa fa-microphone pull-left ml-3" *ngIf="isDropup || isMobile"
             (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"></span>
-        <span class="slash-mic" *ngIf="isDropup" [ngClass]="{'d-none': appContext.currentUser.state.micActive}"
+        <span class="slash-mic" *ngIf="isDropup || isMobile" [ngClass]="{'d-none': appContext.currentUser.state.micActive}"
             (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)">/</span>
 
         <ng-template #chatSettingsOptions class="chat-settings-options">
