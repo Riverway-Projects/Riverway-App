@@ -15,6 +15,7 @@
   .main-container-holder {
     height: 100%;
     background: $main-container-bg;
+    width: 100%;
     // grid-template-rows: $header-height 0 calc(100vh - #{$header-height});
   }
 
