@@ -11,6 +11,7 @@ import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
 import { ApiService } from "./service/api.service";
+import { TrackerApiService } from "./service/tracker-api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
@@ -212,6 +213,7 @@ class MyErrorHandler implements ErrorHandler {
   ],
   providers: [
     ApiService,
+    TrackerApiService,
     RtcService,
     LoggerService,
     ContextService,
