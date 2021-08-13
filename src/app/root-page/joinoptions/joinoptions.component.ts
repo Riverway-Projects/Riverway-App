@@ -46,6 +46,11 @@ export class JoinoptionsComponent implements OnInit {
     }
   }
 
+  // ngAfterViewInit() {
+  //   setTimeout(() => {
+  //     this.joinMeeting('withoutVideo')
+  //   }, 0);
+  // }
   joinMeeting(kind) {
     this.userInput.next({ audioKind: this.muteAudio, videoKind: kind });
 

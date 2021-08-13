@@ -96,10 +96,10 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   screenshare() {
-    // this.meetingFacade.logger.info("UI",
-    //   `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped' : 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
-    //   { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
+    this.meetingFacade.logger.info("UI",
+      `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped' : 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
-    // this.meetingFacade.startScreenshare();
+    this.meetingFacade.startScreenshare();
   }
 }
