@@ -31,7 +31,7 @@
 
     <div class="host-wants-mute" *ngIf="hostUnmuteVisible">
       <mat-icon>mic</mat-icon>
-      <h3>Host wants to unmute your mic.</h3>
+      <h3>Host wants to activate your {{hostUnmuting == 'audio' ? 'Microphone': 'Camera'}}.</h3>
       <div class="dialog-controls d-flex">
         <button (click)="allowHost('allow')" style="margin-right: 10px;"
           class="text-white custom-button tiny primary">Allow</button>

@@ -716,7 +716,6 @@ export class Meeting {
   }
 
   getEnumeratedDevices(isNeedChange = false, isComm = true) {
-    var communicationDevice = null;
     navigator.mediaDevices.enumerateDevices().then(async (devices) => {
       this.appContext.enumeratedDevices = {}
 
@@ -724,10 +723,6 @@ export class Meeting {
         if (!this.appContext.enumeratedDevices[devices[i].kind])
           this.appContext.enumeratedDevices[devices[i].kind] = []
         this.appContext.enumeratedDevices[devices[i].kind].push(devices[i])
-
-        if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'communications') {
-          communicationDevice = devices[i]
-        }
       }
 
       if (isNeedChange) {
@@ -741,22 +736,7 @@ export class Meeting {
               v.setSinkId(this.appContext.enumeratedDevices['audiooutput'][0].deviceId)
           })
         }
-      }
-
-      // if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
-      //   for (let item of this.appContext.enumeratedDevices['audioinput']) {
-      //     if (item.deviceId) {
-      //       this.appContext.allDeviceStreams[item.deviceId] = await this.media.getStreamByID(item.deviceId)
-      //     }
-      //   }
-      // }
-
-      if (communicationDevice && isComm) {
-        this.handleIO('audioinput', communicationDevice.deviceId);
-        // await this.media.getStreamByID(communicationDevice.deviceId)
-      } else {
-        // await this.media.getStreamByID(this.getCurrentLocalDeviceId())
-      }
+      } 
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
@@ -764,35 +744,6 @@ export class Meeting {
       this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
     });
 
-  }
-
-  async getAllStreams(flag?) {
-
-    return
-
-    if (!flag) {
-      for (let item in this.appContext.soundMeterObjs) {
-        if (this.appContext.soundMeterObjs[item])
-          this.appContext.soundMeterObjs[item]?.stop();
-      }
-      return;
-    }
-
-    if (this.appContext.enumeratedDevices['audioinput']?.length > 0) {
-      for (let item of this.appContext.enumeratedDevices['audioinput']) {
-        if (item.deviceId) {
-          var stream = this.appContext.allDeviceStreams[item.deviceId]
-          var soundMeter = new SoundMeter(new AudioContext());
-          this.appContext.soundMeterObjs[item.deviceId] = soundMeter
-          soundMeter.connectToSource(stream, (e) => {
-            if (e) {
-              alert(e);
-              return;
-            }
-          });
-        }
-      }
-    }
   }
 
   async startScreenshare() {
@@ -885,14 +836,21 @@ export class Meeting {
   async handleIO(type, deviceId) {
     return new Promise(async (resolve, reject) => {
       if (type == 'audioinput') {
-        this.appContext.stopLocalStream()
+        let oldAudioTrack = this.appContext.localStream.getAudioTracks()[0];
+        oldAudioTrack.stop();
         this.appContext.localStream = await this.media.getStreamByID(deviceId, null)
+        
+        if(this.selfUser.cardRef.participantVideo?.nativeElement)
+          this.selfUser.cardRef.participantVideo.nativeElement = this.appContext.localStream
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
         if (this.selfUser) {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
+        if(this.selfUser?.soundMeter) {
+          this.selfUser.soundMeter.stop();
+        }
         const soundMeter = new SoundMeter(new AudioContext());
         soundMeter.connectToSource(this.appContext.localStream, (e) => {
           if (e) {

@@ -33,14 +33,6 @@ export class MeetingControlsComponent implements OnInit {
     });
   }
 
-  toggleMicMenu(flag) {
-    if (flag) {
-      this.meetingFacade.getAllStreams(true)
-    } else {
-      this.meetingFacade.getAllStreams(false)
-    }
-  }
-
   toggleAV(type: string) {
     let audioStatus = this.currentUser.state.micActive == false ? "ON" : "Off";
 
@@ -48,7 +40,7 @@ export class MeetingControlsComponent implements OnInit {
       `User=>'${this.appContext.currentUser['userName']}' Toggled ${type}=>${audioStatus} from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
-    this.meetingFacade.toggleAV('audio', this.selfUserData.getUUID());
+    this.meetingFacade.toggleAV(type, this.selfUserData.getUUID());
   }
 
   showParticipantListWindow() {
@@ -84,7 +76,7 @@ export class MeetingControlsComponent implements OnInit {
       if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
         this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.srcObject = this.appContext.localStream;
         this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.muted = true
-        this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
+        // this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
       }
     }
   }
@@ -104,10 +96,10 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   screenshare() {
-    this.meetingFacade.logger.info("UI",
-      `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped' : 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
-      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
+    // this.meetingFacade.logger.info("UI",
+    //   `User=>'${this.appContext.currentUser['userName']}' ${this.meetingFacade.screenShareStream ? 'Stopped' : 'Started'} screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData['meetingName']}'`,
+    //   { currentUser: this.appContext.currentUser, meetingDetails: this.meetingFacade.meetingData }, this.meetingFacade.meetingData['meetingUUID']);
 
-    this.meetingFacade.startScreenshare();
+    // this.meetingFacade.startScreenshare();
   }
 }

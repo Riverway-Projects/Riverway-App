@@ -28,15 +28,12 @@
     </mat-card-content>
     <mat-card-actions class="w-100">
       <div class="text-center">
-        <mat-checkbox [checked]="muteAudio" [(ngModel)]="muteAudio" color="warn">
-          <i *ngIf="!muteAudio" class="fa fa-microphone"></i>
-          <i *ngIf="muteAudio" class="fa fa-microphone-slash"></i>
-          &nbsp; {{muteAudio ? 'Unmute': 'Mute'}} Audio</mat-checkbox>
+          <mat-slide-toggle [(ngModel)]="muteAudio">{{muteAudio ? 'Mic is On' : 'Mic is Off'}}</mat-slide-toggle>
       </div>
       <div class="actions mt-3 d-flex" style="flex-direction: column;">
         <div class="create grid-two-col">
           <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
-            (click)="joinMeeting('withoutVideo')">
+            (click)="joinMeeting('withVideo')">
             <mat-icon>videocam</mat-icon> &nbsp; Join With Video
           </button>
           <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"

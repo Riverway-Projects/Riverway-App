@@ -165,19 +165,13 @@ export class MeetingDialogComponent implements OnInit {
     let participantRef = this.participantsContainer.createComponent(this.participantComponentFactory).instance;
     participantRef.participantProp = JSON.parse(JSON.stringify(selfUserData.participant));
 
-    // participantRef.listenForView.subscribe(e => {
-    //   participantRef.waitForView().subscribe(e => {
     setTimeout(() => {
       participantRef.participantVideo.nativeElement.muted = true;
       participantRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
 
       this.showJoinMeetingBox = false;
       this.showCreateMeetingTopic = false;
-
-      // $(participantRef.participantVideo.nativeElement).wrap('<div style="width:200px; border: 1px solid black;"></div>').before(selfUserData.participant['userUUID']);
       $('.p-dialog-content').append(`<br><div style="align-self: flex-end;">${location.origin}/testing?otum=${this.meetingData.otum}</div>`);
-      //   });
-      // });
     }, 0)
   }
 

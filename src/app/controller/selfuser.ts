@@ -17,18 +17,18 @@ export class SelfUser extends Participant {
     super(selfUser, meetingUUID, inject, meetingFacade);
     this.participant['isSelf'] = true;
     this.participant['state'] = {};
-    
+
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
     this.appContext.selfUserRef = this;
     this.common = inject.get(CommonService);
 
-    this.common.hostWantsTounMuteObs.subscribe((data:any) => {
-      if(data.stats && !data.fromRTC) {
+    this.common.hostWantsTounMuteObs.subscribe((data: any) => {
+      if (data.stats && !data.fromRTC) {
         this.toggleAV(data.toggleType);
       }
-  })
+    })
   }
 
   onTrack() {
@@ -40,25 +40,31 @@ export class SelfUser extends Participant {
   }
 
   async toggleAV(type) {
-    console.log("toggle Av self user..", this.peermanager.peers)
-    if (type == 'video') {
-        // this.participant.state.videoActive = !this.participant.state.videoActive;
-        // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-        //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-        //     let pc = this.appContext.peermanager.peers[userUUID].connection;
-        //     if (pc) {
-        //       let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
-        //       if (sender) {
-        //         sender.track.enabled = this.participant.state.videoActive
-        //       }
-        //     }
-        //     console.log("+++ PEER CONNECTION", pc)
-        //   })
-        // }
-    } else {
+    console.log("toggle Av self user..", this.peermanager.peers, this.appContext.localStream.getVideoTracks(), type)
+    if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
       console.log("to do toggle  ..", this.participant.state)
-        this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-        this.participant.state.micActive = !this.participant.state.micActive;
+      this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
+      this.participant.state.videoActive = !this.participant.state.videoActive;
+
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID].connection;
+          if (pc) {
+            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+            if (sender) {
+              sender.track.enabled = this.participant.state.videoActive
+            }
+          }
+          console.log("+++ PEER CONNECTION", pc)
+        })
+      }
+
+      console.log("toggle done ..", this.participant.state)
+      this.logger.info("Facade", `Toggle AV`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
+    } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
+      console.log("to do toggle  ..", this.participant.state)
+      this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+      this.participant.state.micActive = !this.participant.state.micActive;
 
       if (this.appContext.peermanager && this.appContext.peermanager.peers) {
         Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
@@ -126,7 +132,7 @@ export class SelfUser extends Participant {
   renameUser(fname) {
     let userData = { ...this.participant, userName: fname }
     this.apiService.updateUserMeetingState(this.meetingUUID, userData).subscribe((data) => {
-      if(this.appContext.currentUser) {
+      if (this.appContext.currentUser) {
         this.appContext.currentUser.userName = fname
       }
       this.participant.userName = fname
