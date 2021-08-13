@@ -1,0 +1,457 @@
+/*.tips_popup*/
+.tips_popup{width: 100%;height: calc(100vh - 93px);top: 93px;left: 0;position: absolute;background: rgba(0, 0, 0, 0.4);z-index: 999;overflow-y: auto;}
+.tips_popup .info_middle{max-width: 80%;margin: 0px auto 0;position: relative;height: calc(100% - 100px);}
+.tips_popup .info_middle .editable_name{color: #f5f5f5;font-family: 'Courgette';font-size: 20px;text-align: center;margin: 20px 0;}
+.tips_popup .info_middle .editable_name .arow{display: inline-block;margin-left: -80px;}
+.tips_popup .info_middle ul{list-style: none;padding: 0;margin: 50px 0 0;display: flex;display: -webkit-flex;flex-direction: row;flex-wrap: wrap;align-items: center;justify-content: space-between;}
+.tips_popup .info_middle ul li{display: table;align-items: center; font-family: 'Courgette';color: #f5f5f5;font-size: 20px;width: 30.33%;margin: 30px 0;}
+.tips_popup .info_middle ul li span{display: table-cell;vertical-align: middle;padding-right: 40px;}
+.tips_popup .info_middle ul li .icon{height: 40px;width: 55px;padding-right: 10px;text-align: center;}
+.tips_popup .info_middle ul li .icon img{max-height: 100%;}
+.tips_popup .title_mobi{font-size: 60px;color: #fff;display: none;font-family: 'Courgette';text-align: center;}
+.got_it_btn {
+    text-align: center;
+    display: block;
+    margin: 40px 0 0;
+    clear: both;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+}
+.got_it{padding: 20px 20px;font-size: 0;font-size: 28px;color: #f5f5f5;border: 1px solid #f5f5f5;border-radius: 10px;font-family: 'Courgette';min-width: 196px;display: inline-block;text-align: center;}
+.got_it:hover{background: #fff;color: #fb8417;}
+
+
+.tips_popup .tang_name{color: #f5f5f5;font-family: 'Courgette';font-size: 20px;display: inline-block;}
+.tips_popup .arow{display: block;}
+.tips_popup .edit_team_name{display: inline-block;float: left;text-align: right;margin: 0px 0 20px 100px;}
+.tips_popup .add_team_memb{display: inline-block;margin-left: 175px;vertical-align: top;}
+.tips_popup .view_team_map{vertical-align: top; margin: 0px 0 0 -87px;}
+.tips_popup .view_team_map .arow{text-align: right;margin: 0;}
+.view_team_map.tang_name img {
+    height: 160px;
+}
+.geo_fencing_map.tang_name p {
+    position: relative;
+    left: -80px;
+}
+.view_team_map p {
+    position: relative;
+    left: 24px;
+}
+.get_map p {
+    position: relative;
+    right: -100px;
+    top: -10px;
+}
+.share_link_memb img {
+    transform: scaleX(-1);
+}
+.get_map.tang_name img{
+    transform: scaleX(-1);
+}
+.tips_popup .get_map{vertical-align: top; margin: 0px 0 0 -77px;}
+.tips_popup .get_map .arow{text-align: right;margin:0;}
+
+.tips_popup .share_link_memb{width: 130px;margin: 0px 0 0 0px;vertical-align: top; position: relative;}
+.share_link_memb p {
+    position: absolute;
+    width: 150px;
+    left: 105px;
+    top: 71px;
+}
+.tips_popup .you_click_locat{position: absolute;left: 30px;top: 190px;}
+.tips_popup .you_click_locat .arow{margin: -55px 0 -5px -10px;}
+.tips_popup .user_click_team {display: block;
+    text-align: right;
+    clear: both;
+    margin-top: 0;
+    position: absolute;
+    top: 110px;
+    right: 0;}
+.tips_popup .user_click_team .pin{display: inline-block;}
+.tips_popup .user_click_team .arow{margin: -30px -20px 0;}
+.tips_popup .map_pin{align-items: center; display: flex;display: -webkit-flex; justify-content: flex-end;text-align: right;margin: 20px 0;
+    position: absolute;
+    bottom: 60px;
+    right: 0;
+    display: none;
+}
+
+.tips_popup .map_pin .arow{margin: 0 10px;max-width: 110px;}
+.tips_popup .map_pin .map_icon{max-width: 90px;}
+.tips_popup .geo_fencing_map.tang_name {
+    margin-left: 25px;
+}
+/* .tips_popup .geo_fencing_map.tang_name{
+    display: none;
+} */
+.show_hide {
+    display: none !important;
+  }
+  .tip_got_it {
+    background: none;
+    color: white;
+    display: inline-block;
+    border: 1px solid white;
+    border-radius: 15px;
+    padding: 5px 30px;
+    text-decoration: none;
+    font-size: 30px;
+  }
+
+  /* Feedback arrow */
+  .tips_popup .feedback_link {
+    vertical-align: top;
+    position: relative;
+    right: 76px;
+}
+.feedback_link img {
+    width: 14px;
+    top: 0;
+}
+.feedback_link p {
+    position: absolute;
+    top: 0;
+    left: 25px;
+    width: 92px;
+}
+/*.tips_popup*/
+@media only screen and (max-width: 1600px) {
+    .tips_popup .info_middle {
+        max-width: 83%;
+    }
+}
+@media only screen and (max-width: 1400px) {
+    .tips_popup .info_middle {
+        max-width: 85%;
+    }
+}
+@media only screen and (max-width: 1199px) {
+     /*.tips_popup*/
+     .tips_popup .info_middle{max-width: 95%;}
+     .tips_popup .info_middle ul li{width: 33.33%;}
+     .got_it{padding: 15px; min-width: 176px;}
+
+     .tips_popup .add_team_memb{margin-left: 152px;}
+     /*.tips_popup*/
+}
+@media only screen and (max-width: 1100px) {
+    .tips_popup .info_middle {
+        max-width: 98%;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .tips_popup .info_middle {
+        max-width: 86%;
+    }
+    /*.tips_popup*/
+    .tips_popup .info_middle ul li{width: 50%; margin: 20px 0;font-size: 18px;}
+    .got_it{min-width: 156px;padding: 10px;font-size: 24px;}
+    .tips_popup .info_middle ul li .icon{ height: 35px;width: 50px;}
+    .tips_popup .info_middle .editable_name{font-size: 18px;}
+    .tips_popup .title_mobi{display: block;margin: 30px 0 20px 0;}
+    .tips_popup .info_middle ul{ margin: 10px 0 0;}
+
+    .tips_popup .edit_team_name{margin: 0 0 0 50px;}
+    .tips_popup .edit_team_name img{max-width: 60px;}
+    .tips_popup .tang_name{font-size: 16px;}
+    .tips_popup .view_team_map .arow img{max-width: 40px;}
+    .tips_popup .get_map .arow img{max-width: 50px;}
+    .tips_popup .add_team_memb img{max-width: 60px;}
+    .tips_popup .share_link_memb img{}
+    .tips_popup .share_link_memb{position: absolute;right: 0;max-width: 50px;top: 0;margin: 0;}
+    .share_link_memb p {
+        position: absolute;
+        width: 49px;
+        left: 5px;
+        top: 40px;
+        right: inherit;
+    }
+    .view_team_map p {
+        position: absolute;
+    left: -20px;
+    top: 192px;
+    }
+    .tips_popup .share_link_memb .arow{text-align: right;}
+    .tips_popup .add_team_memb{position: absolute;right: 220px;margin: 0;top: 0;}
+    .tips_popup .view_team_map{
+        position: absolute;
+    right: 110px;
+    margin: 0;
+    top: 0px;
+    }
+    .tips_popup .get_map{
+        position: absolute;
+    right: 57px;
+    margin: 0;
+    top: 0;
+    }
+    .view_team_map.tang_name img {
+        height: 200px;
+    }
+    .tips_popup .view_team_map .arow, .tips_popup .get_map .arow{margin: 0;}
+    .get_map p {
+        right: -52px;
+    top: 15px;
+    }
+    .tips_popup .you_cli.view_team_map .arow{margin: 0;}ck_locat .pin,.tips_popup .user_click_team .pin{max-width: 40px;display: inline-block;}
+    .tips_popup .you_click_locat .arow img,.tips_popup .user_click_team .arow img{max-width: 30px;}
+    .tips_popup .you_click_locat .arow{margin: -25px 0 -5px -20px;}
+    .tips_popup .you_click_locat{top: 130px;}
+    .tips_popup .user_click_team{top: 250px;display: inline-block;width: 100%;padding-right: 30px;}
+    .tips_popup .map_pin .map_icon{max-width: 60px;}
+    .tips_popup .map_pin .arow{max-width: 60px;}
+    .geo_fencing_map.tang_name {
+        position: absolute;
+        right: 117px;
+    }
+    .tips_popup {
+        height: calc(100vh - 80px);
+        top: 80px;
+    }
+    .tips_popup .feedback_link {
+        vertical-align: top;
+        position: absolute;
+        right: -15px;
+    }
+    .feedback_link p {
+        position: absolute;
+        top: 33px;
+        left: 14px;
+        width: 48px;
+        font-size: 12px;
+    }
+    /*.tips_popup*/
+
+
+}
+
+@media only screen and (max-width: 767px) {
+
+    /*.tips_popup*/
+    .tips_popup .add_team_memb{right: 160px; top: 0px; font-size: 13px;}
+    .tips_popup .info_middle{margin: 40px auto;}
+    .tips_popup .view_team_map{right: 75px;}
+    .view_team_map.tang_name img {
+        height: 170px;
+    }
+    .tips_popup .share_link_memb img{}
+    .tips_popup .you_click_locat .arow img, .tips_popup .user_click_team .arow img{max-width: 16px;}
+    .tips_popup .share_link_memb{
+        right: -10px;
+    top: 0;
+    }
+        .tips_popup .get_map{
+            right: 37px;
+        }
+        .get_map p {
+            right: -40px;
+            top: 0px;
+            font-size: 12px;
+        }
+        .tips_popup .map_pin {
+            bottom: -30px;
+            font-size: 13px;
+        }
+        .tips_popup .map_pin .arow {
+            max-width: 40px;
+        }
+        .tips_popup .user_click_team {
+            top: 230px;
+            position: absolute;
+            font-size: 13px;
+        }
+        .tips_popup .tang_name {
+            font-size: 14px;
+        }
+        .tips_popup .you_click_locat {
+            top: 80px;
+            font-size: 13px;
+        }
+        .pin img {
+            width: 51px;
+        }
+        .tips_popup .you_click_locat {
+            top: 110px;
+            font-size: 13px;
+        }
+
+        .tips_popup .info_middle {
+            margin: 0px auto 0;
+            height: calc(100% - 0px);
+        }
+        .share_link_memb p {
+            position: absolute;
+            right: -70px;
+            font-size: 12px;
+        }
+        .view_team_map p {
+            position: absolute;
+    left: -5px;
+    top: 166px;
+    font-size: 13px;
+        }
+        .tips_popup {
+            height: calc(100vh - 65px);
+            top: 65px;
+        }
+        .tips_popup .geo_fencing_map.tang_name {
+            margin-left: 0;
+            position: absolute;
+            right: 77px;
+        }
+    /*.tips_popup*/
+    .tips_popup .feedback_link {
+        vertical-align: top;
+        position: absolute;
+        right: -15px;
+    }
+    .feedback_link p {
+        position: absolute;
+    top: 42px;
+    left: 5px;
+    width: 30px;
+    font-size: 9px;
+    }
+}
+
+@media only screen and (max-width: 639px) {
+    .tips_popup .info_middle {
+        max-width: 83%;
+    }
+    .call_msg{
+        right: 0;
+    }
+        /*.tips_popup*/
+        .tips_popup .info_middle .editable_name .arow{max-width: 50px;margin-left: -30px;}
+        .tips_popup .info_middle .editable_name{font-size: 16px;}
+        .tips_popup .info_middle ul li{ width: 100%;font-size: 16px;margin: 15px 0;}
+        /*    .tips_popup .info_middle{max-width: 300px;}*/
+        .tips_popup .title_mobi{font-size: 42px;}
+        .tips_popup .tang_name{font-size: 14px;}
+        .tips_popup .add_team_memb img{max-width: 50px;}
+        .tips_popup .view_team_map .arow img{max-width: 24px; height: 120px}
+        .tips_popup .share_link_memb{margin: 0;}
+        .tips_popup .share_link_memb .arow{text-align: left;}
+        .tips_popup .add_team_memb .arow{text-align: right;}
+        .tips_popup .edit_team_name {
+            margin: 0 0 0 0px;
+        }
+        .tips_popup .share_link_memb {
+            right: -13px;
+        }
+        .tips_popup .view_team_map {
+            right: 45px;
+        }
+        .tips_popup .add_team_memb {
+            right: 123px;
+        }
+        .tips_popup .map_pin{
+            margin: 5px 0;
+        }
+        .got_it_btn{
+            bottom: 50px;
+            margin: 10px 0;
+        }
+        .tips_popup .get_map.tang_name {
+            display: none;
+        }
+        .tips_popup .map_pin.tang_name {
+            display: none;
+        }
+        .share_link_memb p {
+            right: 0;
+            left: 10px;
+            font-size: 12px;
+        }
+        .tips_popup .share_link_memb img {
+            
+        }
+        .geo_fencing_map.tang_name {
+            display: block;
+            position: absolute;
+            right: 0;
+            width: 30px;
+            font-size: 11px;
+        }
+        .view_team_map p {
+            top: 118px;
+        }
+        .geo_fencing_map.tang_name p {
+            position: relative;
+            left: -27px;
+        }
+        
+        /*.tips_popup*/
+}
+
+@media only screen and (max-width: 414px) {
+    .got_it_btn{
+     bottom:75px;
+    }
+    .tips_popup .info_middle {
+        max-width: 91%;
+    }
+    .tips_popup {
+     position: fixed;
+    }
+        /*.tips_popup*/
+        .tips_popup .edit_team_name{margin: 0px 0 0;;max-width: 100px;text-align: center;}
+        .tips_popup .user_click_team{margin: 0px 0 20px;}
+        .tips_popup .map_pin {
+            bottom: 100px;
+            font-size: 13px;
+        }
+        .tips_popup .user_click_team {
+            top: 40%;
+        }
+        .tips_popup .you_click_locat {
+            top: 40%;
+        }
+        .share_link_memb p {
+            right: 0;
+
+        }
+        .tips_popup .share_link_memb {
+            right: 0;
+        }
+        .tips_popup .get_map {
+            right: 60px;
+            top: 21px;
+        }
+        .tips_popup .share_link_memb img {
+            margin-left: 7px;
+            width: 38px;
+        }
+        .feedback_link img{
+            width: 18px;
+            top: 0;
+            height: 126px;
+        }
+        .feedback_link p {
+            position: absolute;
+            top: 131px;
+            left: -19px;
+            width: 30px;
+            font-size: 9px;
+            text-align: right;
+        }
+        /*.tips_popup*/
+}
+@media only screen and (max-width: 320px) {
+.tips_popup .info_middle {
+    max-width: 92%;
+}
+.tips_popup .feedback_link {
+    right: -10px;
+}
+.share_link_memb p {
+    right: 0;
+    left: 10px;
+    font-size: 10px;
+    width: 33px;
+}
+}

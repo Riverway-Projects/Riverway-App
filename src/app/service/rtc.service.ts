@@ -1,12 +1,12 @@
 import { Injectable } from "@angular/core";
-import * as io from "socket.io-client";
+import { io } from "socket.io-client";
 import { Observable, Subject, of, BehaviorSubject } from "rxjs";
 import { Utility } from "src/assets/util";
 
 @Injectable()
 export class RtcService {
   private url;
-  private socket: io;
+  private socket;
 
   connected = false;
   gotSocketIDTrigger;
@@ -45,13 +45,13 @@ export class RtcService {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
       //if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
-      this.disconnectedObs.next();
+      this.disconnectedObs.next(true);
       this.connected = false;
     });
 
     this.socket.on("reconnecting", () => {
       console.log("RTC Socket Reconnecting .... ");
-      this.disconnectedObs.next();
+      this.disconnectedObs.next(true);
       this.connected = false;
     });
 
@@ -68,11 +68,11 @@ export class RtcService {
       this.connected = true;
       if (this.firstTimeConnect) {
         this.waitForConnectionTrigger.next("reconnected");
-        this.reconnectedObs.next();
+        this.reconnectedObs.next(true);
       } else {
         this.firstTimeConnect = true
         this.waitForConnectionTrigger.next("connected");
-        this.connectedObs.next();
+        this.connectedObs.next(true);
       }
     });
 
@@ -572,6 +572,18 @@ export class RtcService {
     this.socket.emit("startShare", data)
   }
 
+  sendPing(data) {
+    this.socket.emit("ping-c", data)
+  }
+
+  pongListener() {
+    return Observable.create((observer) => {
+      this.socket.on("pong-c", (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
   addSharePeerListener() {
     return Observable.create((observer) => {
       this.socket.on("addSharePeer", (data) => {
@@ -622,18 +634,6 @@ export class RtcService {
   joinToMeetingListener() {
     return Observable.create((observer) => {
       this.socket.on("joinToMeetingServ", (data) => {
-        observer.next(data);
-      });
-    });
-  }
-
-  ping() {
-    this.socket.emit('ping2', {})
-  }
-
-  pongListener() {
-    return Observable.create((observer) => {
-      this.socket.on("pong2", (data) => {
         observer.next(data);
       });
     });

@@ -1,4 +1,4 @@
-import { Component, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver, Injector, HostListener, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver, Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 // import { DomSanitizer } from '@angular/platform-browser';
 
 // import { ApiService } from '../service/api.service';
@@ -14,7 +14,7 @@ declare var google: any;
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
-  styleUrls: ['./map.component.css']
+  styleUrls: ['./map.component.scss']
 })
 export class MapComponent implements OnInit {
   // @HostListener("window:beforeunload", ["$event"]) unloadHandler(event: Event) {
@@ -25,6 +25,8 @@ export class MapComponent implements OnInit {
   map: any;
   marker: any;
   zoom: number;
+  display: Boolean = true;
+  @Output() hide = new EventEmitter<any>();
 
   constructor(private logger: LoggerService, public appContext: ContextService) {
     this.logger.debug("UI", 'Initialize Map Component', { component: "Map" });
@@ -78,16 +80,56 @@ export class MapComponent implements OnInit {
   location: Object = { lat: 13.0827, lng: 80.2707 };
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      this.map = new google.maps.Map(this.mapRef.nativeElement, {
-        zoom: 12,
-        center: this.location
-      });
-      this.marker = new google.maps.Marker({
-        position: this.location,
-        map: this.map
-      });
-    }, 2000)
+    // setTimeout(() => {
+    this.map = new google.maps.Map(this.mapRef.nativeElement, {
+      zoom: 17,
+      streetViewControl: false,
+      mapTypeControl: false,
+
+      // zoom,
+      // minZoom: zoom - 3,
+      // maxZoom: zoom + 3,
+      // restriction: {
+      //   latLngBounds: {
+      //     north: -10,
+      //     south: -40,
+      //     east: 160,
+      //     west: 100,
+      //   },
+      // },
+
+      // heading: 90,
+      // center: this.location,
+      // mapTypeId: 'terrain' // 'satellite', 'hybrid', 'terrain', 'roadmap'(Default)
+    });
+    // this.marker = new google.maps.Marker({
+    //   position: this.location,
+    //   map: this.map
+    // });
+
+    // var src = 'https://developers.google.com/maps/documentation/javascript/examples/kml/westcampus.kml';
+    var src = 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL';
+    var kmlLayer = new google.maps.KmlLayer(src, {
+      suppressInfoWindows: false,
+      preserveViewport: true,
+      map: this.map
+    });
+
+    // var kmlLayer = new google.maps.KmlLayer({
+    //   url: 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL'
+    // });
+    // kmlLayer.setMap(this.map);
+
+
+    google.maps.event.addListener(kmlLayer, 'defaultviewport_changed', function () {
+      var bounds = kmlLayer.getDefaultViewport();
+      this.map.setCenter(bounds.getCenter());
+    });
+
+    // }, 2000)
   }
 
+  close() {
+    this.hide.next(true);
+  }
 }

@@ -4,6 +4,15 @@
   margin-bottom: 0px;
 }
 
+.content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
 .createevent-holder {
   width: 100%;
   display: flex;
@@ -37,10 +46,15 @@
   }
 
   .mat-card {
-    border: 2px solid $primary-color-2;
-    box-shadow: 0px 0px 8px #0004;
-    border-radius: 20px;
+    border: none;
+    box-shadow: none;
+    border-radius: none;
     background: #ffffff;
+    padding: 0 !important;
+  }
+
+  .mat-card-header-text {
+    margin: 0 !important;
   }
 }
 
@@ -55,7 +69,7 @@ button[disabled] {
 
 .dialog-header .dialog-controls {
   top: 9px;
-  right: 40px;
+  right: 10px;
   position: absolute;
 
   i {

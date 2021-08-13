@@ -159,7 +159,7 @@
   }
 
   .welcome-sub {
-    font-size: 25px;
+    font-size: 22px;
     font-weight: 400;
     line-height: 30px;
     margin: 15px 0;
@@ -175,6 +175,7 @@
   .meeting-handles {
     width: 100%;
     display: flex;
+    padding: 50px 0;
     position: relative;
     align-items: center;
     background: #ffffff;
@@ -328,6 +329,11 @@
       justify-content: center;
       background-color: rebeccapurple;
     }
+  }
+
+  .track-btn {
+    width: 30%;
+    background-color: turquoise;
   }
 }
 

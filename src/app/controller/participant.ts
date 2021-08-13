@@ -3,6 +3,7 @@ import { LocalmediaService } from '../service/localmedia.service';
 import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
+import { CommonService } from '../service/common.service';
 import { Injector } from '@angular/core';
 import { Subject } from 'rxjs';
 // import { Peermanager } from './peermanager';
@@ -17,6 +18,7 @@ export class Participant {
   logger: LoggerService;
   peermanager: any;
   rtc: RtcService;
+  common: CommonService;
   userUUID: any;
   userName: any;
   media: any;
@@ -38,6 +40,7 @@ export class Participant {
   speech: any = {}
   soundMeter: any = {}
   meetingFacade: Meeting;
+  isOnline: Boolean = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -45,6 +48,7 @@ export class Participant {
     this.logger = inject.get(LoggerService);
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
+    this.common = inject.get(CommonService);
 
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
@@ -84,10 +88,12 @@ export class Participant {
 
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
-        this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        if(!this.meetingFacade.selfUser.participant.state.micActive)
+          this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
+        else
+          this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
         return;
       }
-
     }))
   }
 

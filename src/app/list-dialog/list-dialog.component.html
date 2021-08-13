@@ -6,9 +6,9 @@
 
     <div *ngIf="key == 'meeting' && appContext.meetingCheckData.allMeetings" class="meeting">
       <mat-tab-group>
-        <mat-tab label="All ({{appContext.meetingCheckData.allMeetings.length}})">
+        <mat-tab label="All">
           <div class="list-container">
-            <a *ngFor="let meeting of appContext.meetingCheckData['allMeetings']" class="each-meeting shadow-c mb-1">
+            <a *ngFor="let meeting of appContext.recentMeetings" class="each-meeting shadow-c mb-1">
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
@@ -21,31 +21,29 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.createdby !== appContext.currentUser.userUUID"
-                  (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
                   Join
                 </div>
-                <div class="join-meeting" *ngIf="meeting.createdby === appContext.currentUser.userUUID"
+                <div class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
-                  Restart
+                  Restart 
                 </div>
-                <div class="join-meeting"
+                <!-- <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Start now
-                </div>
+                </div> -->
                 <div class="share" (click)="callback('meetingInvite', meeting, 'All-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
               </div>
             </a>
-            <div class="no-list-data" *ngIf="!appContext.meetingCheckData.hasOwnProperty('allMeetings') || 
-            !appContext.meetingCheckData['allMeetings'].length">No Meetings</div>
+            <div class="no-list-data" *ngIf="appContext.recentMeetings.length == 0">No Meetings</div>
           </div>
         </mat-tab>
-        <mat-tab label="Hosted By Me ({{appContext.meetingCheckData.usermeetings.length}})">
+        <mat-tab label="Hosted By Me">
           <div class="list-container">
-            <a *ngFor="let meeting of appContext.meetingCheckData['usermeetings']" class="each-meeting shadow-c mb-1">
+            <a *ngFor="let meeting of appContext.hostedMeetings" class="each-meeting shadow-c mb-1">
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
@@ -54,10 +52,11 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </div>
                 <div style="margin-left: 10px;" class="join-meeting"
+                  *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
                 </div>
@@ -66,17 +65,37 @@
                 </div>
               </div>
             </a>
-            <div class="no-list-data" *ngIf="!appContext.meetingCheckData['usermeetings'] || 
-            !appContext.meetingCheckData['usermeetings'].length">No Hosted Meetings</div>
+            <div class="no-list-data" *ngIf="appContext.hostedMeetings.length == 0">No Hosted Meetings</div>
           </div>
         </mat-tab>
-        <mat-tab label="Ongoing {{appContext.meetingCheckData.ongoing ? '(1)' : ''}}">
+        <mat-tab label="Ongoing">
+          <div class="list-container">
+            <a *ngFor="let meeting of appContext.ongoingMeetings" class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.meetingName}} <br />
+                <span style="font-size: 11px;">
+                  <!-- {{meeting.key}} -->
+                  <div class="font-weight-normal">{{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
+                </span>
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                  Join
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a>
+            <div class="no-list-data" *ngIf="appContext.ongoingMeetings.length == 0">No Ongoing Meetings</div>
+          </div>
+        </mat-tab>
+        <!-- <mat-tab label="Ongoing">
           <div class="list-container">
             <a *ngIf="appContext.meetingCheckData.ongoing" class="each-meeting shadow-c mb-1">
               <span>
                 {{appContext.meetingCheckData.ongoing.meetingName}} <br />
                 <span style="font-size: 11px;">
-                  <!-- {{meeting.key}} -->
                   <div class="font-weight-normal">
                     {{appContext.meetingCheckData.ongoing.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
                 </span>
@@ -84,7 +103,6 @@
               <div class="actions">
                 <div class="join-meeting"
                   (click)="callback('join-meeting', appContext.meetingCheckData.ongoing, 'ongoing-meetings-tab')">
-                  <!-- *ngIf="appContext.meetingCheckData.ongoing.createdby === appContext.currentUser.userUUID" -->
                   Join
                 </div>
 
@@ -97,15 +115,14 @@
             <div class="no-list-data" *ngIf="!appContext.meetingCheckData.hasOwnProperty('ongoing')">No Ongoing Meetings
             </div>
           </div>
-        </mat-tab>
-        <mat-tab label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
+        </mat-tab> -->
+        <!-- <mat-tab label="Attended {{appContext.meetingCheckData.attendedMeetings.length ? attendedMeetingsLength : ''}}">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.meetingCheckData['attendedMeetings']"
               class="each-meeting shadow-c mb-1">
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
-                  <!-- {{meeting.key}} -->
                   <div class="font-weight-normal">{{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
                 </span>
               </span>
@@ -157,7 +174,7 @@
             <div class="no-list-data" *ngIf="!appContext.meetingCheckData['scheduledMeetings'] || 
             !appContext.meetingCheckData['scheduledMeetings'].length">No Scheduled Meetings</div>
           </div>
-        </mat-tab>
+        </mat-tab> -->
       </mat-tab-group>
     </div>
     <div class="list-container" *ngIf="key == 'meeting' && !appContext.meetingCheckData.allMeetings">
@@ -228,7 +245,7 @@
 </div> -->
 
 <p-dialog [(visible)]="showRenameGroup" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
-  [dismissableMask]="true" [modal]="true" [autoZIndex]="false" style="z-index: 1000000;">
+  [dismissableMask]="true" [modal]="true" [autoZIndex]="false">
   <p-header>Rename Group</p-header>
   <br>
   <div class="row pl-3">

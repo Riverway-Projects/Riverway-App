@@ -1,5 +1,5 @@
-<p-dialog [visible]="true" [closable]="false" class="meeting-dialog" [maximizable]="true" [focusOnShow]="true"
-  #meetingDialog>
+<p-dialog [visible]="true" [closable]="false" class="meeting-dialog join-conference-dialog" [resizable]="false"
+  [maximizable]="false" [focusOnShow]="true" #joinConferenceDialog>
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -15,50 +15,51 @@
     </div>
   </p-header>
 
-  <div class="joinConference-holder">
-    <div class="event-card">
-      <mat-card class="card py-5">
-        <div class="joinconference-form" *ngIf="meetingData">
+  <div class="content">
+    <div class="createevent-holder">
+      <div class="event-card">
+        <mat-card class="card">
 
           <mat-card-header>
-            <mat-card-title class="mb-5">Join Meeting</mat-card-title>
-            <mat-card-subtitle><b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>
-              , is inviting you to join conference. Click Join to be part of meeting</mat-card-subtitle>
+            <mat-card-title>Join Meeting</mat-card-title>
+            <mat-card-subtitle><b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>, is inviting you to join
+              conference. Click Join Meeting to be part of meeting</mat-card-subtitle>
           </mat-card-header>
 
-          <mat-card-content class="w-100 px-3">
-            <div class="host-name">
-              Host Name: <b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>
-            </div>
-            <div class="meeting-topic mb-3" *ngIf="meetingData">
-              Meeting Topic: <b class="text-capitalize">{{meetingData.ongoing.meetingName}}</b>
-            </div>
-            <div class="row">
-              <div class="col-12">
-                <div class="username">
-                  <form>
-                    <mat-form-field class="username w-100">
-                      <!-- <mat-label>Username</mat-label> -->
-                      <input autofocus matInput placeholder="Enter Name" (keyup.enter)="joinConference()"
-                        [(ngModel)]="username" name="username" autofocus maxlength="18" required /><!-- required -->
-                    </mat-form-field>
-                  </form>
+          <form *ngIf="meetingData">
+            <mat-card-content class="w-100">
+              <div class="host-name">
+                Host Name: <b class="text-capitalize">{{meetingData.otuOwn.userName}}</b>
+              </div>
+              <div class="meeting-topic mb-3" *ngIf="meetingData">
+                Meeting Topic: <b class="text-capitalize">{{meetingData.ongoing.meetingName}}</b>
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="username">
+                    <form>
+                      <mat-form-field class="username w-100">
+                        <!-- <mat-label>Username</mat-label> -->
+                        <input autofocus matInput placeholder="Enter Name" (keyup.enter)="joinConference()"
+                          [(ngModel)]="username" name="username" autofocus maxlength="18" required /><!-- required -->
+                      </mat-form-field>
+                    </form>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <mat-card-actions>
-              <div class="actions pl-2 d-flex">
-                <div class="save">
-                  <button (click)="joinConference();" class="text-white custom-button primary"
-                    color="accent">Let's Go</button>
-                </div>
+              <div class="dialog-actions">
+                <button (click)="joinConference();" class="text-white custom-button tiny primary" color="accent">
+                  Join Meeting
+                </button>
+                <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel
+                  <!-- Group -->
+                </button>
               </div>
-            </mat-card-actions>
-
-          </mat-card-content>
-        </div>
-      </mat-card>
+            </mat-card-content>
+          </form>
+        </mat-card>
+      </div>
     </div>
   </div>
 </p-dialog>

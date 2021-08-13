@@ -3,33 +3,41 @@ import { environment } from '../environments/environment';
 export class Utility {
 
   apiURL: string;
-  eventSocketURL: string;
+  iotUrl: string;
+  locationUrl: string;
   rtcSocketURL: string;
+  eventSocketURL: string;
+  trackerEventSocketUrl: string;
 
   constructor() {
     this.apiURL = environment.apiURL;
-    this.eventSocketURL = environment.eventSocketURL;
     this.rtcSocketURL = environment.rtcSocketURL;
+    this.eventSocketURL = environment.eventSocketURL;
+    this.trackerEventSocketUrl = environment.trackerEventSocketURL;
+  }
+
+  getSocketUrl(socketNameSpace) {
+    return this.trackerEventSocketUrl;
   }
 
   getApiUrl(apiName) {
-    return this.apiURL+'/api/tracker/'+apiName;
+    return this.apiURL + '/api/tracker/' + apiName;
   }
 
-  getEventSocketURL(socketNameSpace){
-    return this.eventSocketURL+'/'+socketNameSpace;
+  getEventSocketURL(socketNameSpace) {
+    return this.eventSocketURL + '/' + socketNameSpace;
   }
 
   getAuthUrl(apiName) {
-    return this.apiURL+'/api/auth/'+apiName;
-  }
-  
-  getMeetingUrl(apiName) {
-    return this.apiURL+'/meeting/'+apiName;
+    return this.apiURL + '/api/auth/' + apiName;
   }
 
-  getRTCSocketURL(socketNameSpace){
-    return this.rtcSocketURL+'/'+socketNameSpace;
+  getMeetingUrl(apiName) {
+    return this.apiURL + '/meeting/' + apiName;
+  }
+
+  getRTCSocketURL(socketNameSpace) {
+    return this.rtcSocketURL + '/' + socketNameSpace;
   }
 
   getLoggerURL() {
@@ -37,6 +45,6 @@ export class Utility {
   }
 
   getIotUrl(apiName) {
-    return this.apiURL+'/iot/'+apiName;
+    return this.apiURL + '/iot/' + apiName;
   }
 }

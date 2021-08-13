@@ -1,6 +1,8 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
-  (onMaximize)="onResizeEnd('Maximized OR Minimized')" (onMaximize)="updateParticipantCardUI()" [breakpoints]="{'640px': '100vw'}">
+  (onMaximize)="dialogMaximized($event)" [breakpoints]="{'640px': '100vw'}"
+  [baseZIndex]="10000" (click)="meetingDialog.moveOnTop()">
+
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left" style="cursor: pointer;" (click)="renameMeetingTitleBox()">
@@ -27,75 +29,115 @@
 
   <div class="sharing-container">
 
-    <div class="chat-icon" style="transform: translate(0px, 20vh);" cdkDragLockAxis="y" cdkDrag
-      cdkDragBoundary=".sharing-container">
-      <!-- <i class="fa fa-arrows-v" style="position: absolute; margin-top: 20px;"></i> -->
-      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)">{{totalChatCount}}</span>
-      <i class="chat-window-icon fa fa-comments-o" (click)="toggleChatWindow()">
-        <span class="chat-window-icon">Chat</span>
-      </i>
+    <div class="host-wants-mute" *ngIf="hostUnmuteVisible">
+      <mat-icon>mic</mat-icon>
+      <h3>Host wants to unmute your mic.</h3>
+      <div class="dialog-controls d-flex">
+        <button (click)="allowHost('allow')" style="margin-right: 10px;"
+          class="text-white custom-button tiny primary">Allow</button>
+        <button (click)="allowHost('reject')" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+      </div>
+    </div>
+
+    <div (click)="toggleChatWindow()" class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
+      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)"
+        style="margin-left: 30px;">{{totalChatCount}}</span>
+      <mat-icon>chat</mat-icon>
+      <span class="chat-window-icon">Chats</span>
     </div>
 
     <!-- <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
       id="divVideoContainer"></div>
     <div id="temp" style="display: none;"> </div> -->
 
-    <ng-template #participantsContainer></ng-template>
+    <div class="controls-cards">
+      <div class="landscape-controls" [ngClass]="{'d-none': isLandscapeMobileView}">
+        <div class="control-item">
+          <!-- <div class="host-wants-mute" *ngIf="visible">
+            Host wants to unmute your mic.
+            <p>
+              <button (click)="allowHost('allow')">allow</button>
+              <button (click)="allowHost('reject')">reject</button>
+            </p>
+          </div> -->
+          <span>
+            <mat-icon (click)="selfUserData.toggleAV('audio')"
+              [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
+              {{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+            <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive ? 'Mute': 'Unmute'}}</label>
+            <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
+          </span>
+        </div>
+        <div class="control-item">
+          <span>
+            <mat-icon (click)="showInvite = true">group_add</mat-icon>
+            <label>Invite</label>
+          </span>
+        </div>
+
+        <div class="control-item">
+          <span>
+            <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
+            <label class="screen-share-span">Share</label>
+          </span>
+        </div>
+
+        <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip"
+          matTooltip="This feature is under contruction!" matTooltipPosition="above">
+          <span>
+            <mat-icon
+              [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
+              {{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+            <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive ? 'Stop Video': 'Start Video'}}</label>
+          </span>
+        </div>
+
+        <div class="control-item" (click)="appContext.showParticipantWindow.next('show')">
+          <span>
+            <mat-icon>group</mat-icon>
+            <label>Participants</label>
+            <b class="badge badge-pill badge-danger" *ngIf="participantCards">
+              {{Object.keys(participantCards).length}}
+            </b>
+          </span>
+        </div>
+      </div>
+
+
+      <div class="participant-cards-container" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+          'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
+          'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
+          'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
+          'parts-desk-7-rest': Object.keys(this.participantCards).length >= 7,
+          'parts-desk-7-8': Object.keys(this.participantCards).length >= 7 && Object.keys(this.participantCards).length <= 8,
+          'parts-desk-9-10': Object.keys(this.participantCards).length >= 9 && Object.keys(this.participantCards).length <= 10,
+          'parts-desk-11-12': Object.keys(this.participantCards).length >= 11 && Object.keys(this.participantCards).length <= 12,
+          'parts-desk-13-14': Object.keys(this.participantCards).length >= 13 && Object.keys(this.participantCards).length <= 14,
+          'parts-desk-15-16': Object.keys(this.participantCards).length >= 15 && Object.keys(this.participantCards).length <= 16,
+          'parts-desk-17-18': Object.keys(this.participantCards).length >= 17 && Object.keys(this.participantCards).length <= 18,
+          'parts-desk-19-20': Object.keys(this.participantCards).length >= 19 && Object.keys(this.participantCards).length <= 20,
+          'parts-desk-21-rest': Object.keys(this.participantCards).length >= 21,
+          'parts-maximized': isMaximized}">
+        <ng-template #participantsContainer></ng-template>
+      </div>
+    </div>
 
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
       <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
         [meetingCreator]="meetingDetails['createdby']"></app-invite>
     </div>
 
-    <div class="share-links showRequests px-3"
+    <div class="share-links showRequests"
       *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
       <app-host-approval [meetingFacade]="meetingFacade" (hide)="showJoinRequests = false;"></app-host-approval>
     </div>
   </div>
 
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
-    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" [participantCards]="participantCards"
-      (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+      [participantCards]="participantCards" (showInviteDialog)="showInvite = true;"
+      [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
-
-  <div class="landscape-controls" *ngIf="currentUser && currentUser.state"
-    [ngClass]="{'d-none': !isLandscapeMobileView}">
-    <div>
-      <i class="fa fa-microphone align" (click)="selfUserData.toggleAV('audio')">
-        <span [ngClass]="{'d-none': !currentUser['state']['micActive']}">Mute</span>
-        <span [ngClass]="{'d-none': currentUser['state']['micActive']}">Unmute</span>
-        <span class="slash-mic ladscape-mic-slash" [ngClass]="{'d-none': currentUser['state'].micActive}">/</span>
-      </i>
-      <i class="fa fa-angle-up" style="top: -5px;" [matMenuTriggerFor]="micOptions"></i>
-    </div>
-
-    <div>
-      <i class="fa fa-user-plus align" (click)="showInvite = true"><span>Invite</span></i>
-    </div>
-    <div>
-      <i class="fa fa-sign-out align" [matMenuTriggerFor]="shareMenuOptions"><span>Share Screen</span></i>
-    </div>
-
-    <div>
-      <i class="fa fa-video-camera align" (click)="selfUserData.toggleAV('video');">
-        <span [ngClass]="{'d-none': !currentUser['state']['videoActive']}">Stop Video</span>
-        <span [ngClass]="{'d-none': currentUser['state']['videoActive']}">Start Video</span>
-        <span class="slash-video ladscape-video-slash"
-          [ngClass]="{'d-none': currentUser['state']['videoActive']}">/</span>
-      </i>
-      <i class="fa fa-angle-up" style="top: -5px" [matMenuTriggerFor]="videoOptions"></i>
-    </div>
-
-    <div (click)="appContext.showParticipantWindow.next('show')">
-      <span class="badge badge-pill badge-danger position-absolute" style="margin-left: 40px;"
-        *ngIf="participantCards">
-        {{Object.keys(participantCards).length}}
-      </span>
-      <i class="fa fa-users align"><span>Participants</span></i>
-    </div>
-  </div>
-
-
 
   <mat-menu #micOptions="matMenu" yPosition="above">
     <button mat-menu-item disabled>Choose microphone:</button>
@@ -117,12 +159,6 @@
       [disabled]="appContext && appContext.screenshareStream">
       {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
     </button>
-    <!-- <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 0" (click)="shareScreen('start')">Share Screen</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 1" (click)="shareScreen('stop')">Stop Screen Share</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.appContext.isScreenSharingSupported && meetingHandler.isScreenSharing === 2" disabled> Screen Share</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 0" [disabled]="meetingHandler.isWhiteBoardSharing === 2" (click)="shareWhiteboard('start')">Share Whiteboard</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 1" (click)="shareWhiteboard('stop')">Stop Whiteboard</button>
-    <button mat-menu-item *ngIf="meetingHandler && meetingHandler.isWhiteBoardSharing === 2" disabled>Share Whiteboard</button> -->
   </mat-menu>
 
   <mat-menu #videoOptions="matMenu" yPosition="above">
@@ -130,63 +166,13 @@
       <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Front Camera</button>
     <button mat-menu-item (click)="flipCamera()">
       <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
-
-    <!-- <button mat-menu-item disabled>Choose camera:</button>
-    <div *ngIf="meetingHandler && meetingHandler.appContext.userAVDevices">
-        <button title="{{item.label}}" (click)="changeTrack(item.kind, item.deviceId)" 
-        *ngFor="let item of  meetingHandler.appContext.userAVDevices.videoinput" mat-menu-item>
-        <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" /> 
-        {{item.label.substr(0, 20)}}
-      </button>
-      </div> -->
   </mat-menu>
-
-
-  <!-- <div class="share-links p-3" *ngIf="notStarted">
-    <div class="content">
-      <div class="invite-text text-center">
-        <h1>Meeting not started</h1>
-        <div class="lds-ripple text-center">
-          <div></div>
-          <div></div>
-        </div>
-        <p>Host has not initiated the meeting yet.</p>
-      </div>
-      <mat-card-actions>
-        <div class="actions pl-2 d-flex">
-          <div class="cancel">
-            <button mat-button color="error">Reject</button>
-          </div>
-        </div>
-      </mat-card-actions>
-    </div>
-  </div> -->
-
-
-
-  <!-- <div class="share-links p-3" *ngIf="isConfirmUnmute">
-    <div class="content">
-      <div class="invite-text px-3 text-center">
-        <h1>Host wants to unmute your {{typeOfUnmute}}</h1>
-      </div>
-      <mat-card-actions>
-        <div class="actions pl-2 mt-3 d-flex" style="flex-direction: column;">
-          <div class="create grid-two-col">
-            <button mat-raised-button class="text-white font-weight-bold mr-1 mb-1" color="accent"
-              (click)="confirmUnmute('allow')">Allow</button>
-            <button mat-raised-button class="text-white font-weight-bold mb-1" color="warn"
-              (click)="confirmUnmute('deny')">Deny</button>
-          </div>
-        </div>
-      </mat-card-actions>
-    </div>
-  </div> -->
 </p-dialog>
 
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" [participantCards]="participantCards"
-    [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
+  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+    [participantCards]="participantCards" [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
   </app-participants-list>
 </div>
 
@@ -196,42 +182,8 @@
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
-<!-- <app-modal #modalRoot class="screenshare-modal" [maximizable]="true" [backdrop]="false">
-  <ng-container class="app-modal-header">
-    <div class="title elipse" style="width: 50%;">
-      {{screenSharedBy.userName}} sharing
-    </div>
-    <div class="controls">
-
-      <i class="fa" *ngIf="currentUserRef" (click)="micMute()"
-        [ngClass]="{'fa-microphone': currentUserRef.micActive, 'fa-microphone-slash': !currentUserRef.micActive}"></i>
-      <mat-icon (click)="goFullscreen()">{{isFullScreen ? 'fullscreen_exit': 'fullscreen'}}</mat-icon>
-      <div class="notification-bell breath" style="position: relative; color:white; width: 10px; "
-        *ngIf="requestsListLength > 0" (click)="sharescreen_showJoinRequest()">
-        <i class="fa fa-bell"></i>
-        <span class="bell-count">{{requestsListLength}}
-        </span>
-      </div>
-      <mat-icon (click)="modalRoot.hide(); showToolTipScreenShare = showToolTipScreenShare == 0 ? 1: 2;">close
-      </mat-icon>
-    </div>
-
-    <pinch-zoom style="height: 100%;">
-      <video #screenShareEl autoplay class="screenshare-video"
-      style="width: 100%; height: 100%; transform-origin: 0px 0px;"></video>
-    </pinch-zoom>
-  </ng-container>
-    
-    <ng-container class="app-modal-footer">
-    <div class="speakers" *ngIf="isScreenSharing == 1">{{participantsSpeakings.length > 0 ? 'Speaking: ' +
-      participantsSpeakings.toString(): 'No one
-      speaking.'}}</div>
-  </ng-container>
-</app-modal> -->
-
-
 <p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Leave Meeting
   </p-header>
@@ -253,7 +205,7 @@
 
 
 <p-dialog [(visible)]="showRenameMeetingTitle" styleClass="rename-meeting-dialog" [resizable]="false" [closable]="true"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>Rename Title</p-header>
   <br>
   <div class="row pl-3">
@@ -275,7 +227,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Share invites
   </p-header>
@@ -320,7 +272,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="showRenameBox" styleClass="rename-meeting-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true" [resizable]="false">
+  [dismissableMask]="true" [modal]="true" [resizable]="false" [baseZIndex]="12000">
   <p-header>
     Rename
   </p-header>
@@ -348,6 +300,3 @@
   <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
-
-<!-- <app-host-approval *ngIf="showHostApproval" [host]="hostFacade" [meeting]="meetingFacade"
-  (hide)="showHostApproval=false"></app-host-approval> -->

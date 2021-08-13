@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import * as io from "socket.io-client";
+import { io } from "socket.io-client";
 import { Observable } from "rxjs";
 import { ContextService } from "./context.service";
 import { Utility } from "src/assets/util";
@@ -9,7 +9,7 @@ import { Utility } from "src/assets/util";
 })
 export class EventService {
   private url;
-  private socket: io;
+  private socket;
   subscribedata: any;
   connected = false;
   waitForConnectionTrigger;

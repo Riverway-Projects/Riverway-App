@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef } from "@angular/core";
+import { Component, OnInit, ComponentFactoryResolver, ViewChild, ViewContainerRef, ElementRef, Injector, ApplicationRef, ChangeDetectorRef } from "@angular/core";
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Platform } from '@angular/cdk/platform';
 
@@ -10,6 +10,7 @@ import { ContextService } from "../service/context.service";
 import { ApiService } from "../service/api.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { ErrorService } from "../service/error.service";
+import { CommonService } from "../service/common.service";
 
 import { Meeting } from '../controller/meeting';
 import { SelfUser } from '../controller/selfuser';
@@ -19,7 +20,6 @@ import { PeertoPeerManager } from '../controller/peertopeermanager';
 import { LocalmediaService } from '../service/localmedia.service';
 
 import * as _ from 'lodash';
-// import debounce from "lodash/debounce";
 import * as $ from "jquery";
 import * as moment from 'moment';
 
@@ -89,37 +89,29 @@ export class MeetingDialogComponent implements OnInit {
   showconfirm: Boolean = true;
   isLandscapeMobileView: Boolean = false;
 
+  isMaximized = false;
   myTime = {};
   chatMembers = [];
   subscribers = [];
   currentUser: any = {
     translate: ""
   };
-
-  // private videoCount: number = 9;
-  // private videoAlignCount: number = 9;
-  // private containerName: string = "";
-  // private screenWidth: number = 0;
-  // private screenHeight: number = 0;
-  // private videoIndex: number = 0;
-  // private container: any;
+  hostUnmuteVisible: Boolean = false
 
   constructor(
     public resolver: ComponentFactoryResolver,
     public appContext: ContextService,
     private error: ErrorService,
     private api: ApiService,
+    private common: CommonService,
     private app: ApplicationRef,
     private logger: LoggerService,
     private inject: Injector,
-    private breakpointObserver: BreakpointObserver,
-    public platform: Platform
+    public platform: Platform,
+    private cd: ChangeDetectorRef
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(ParticipantCardComponent);
-    // this.whiteBoardComponentFactory = this.resolver.resolveComponentFactory(WhiteboardComponent);
-
-
   }
 
   ngOnInit() {
@@ -127,18 +119,28 @@ export class MeetingDialogComponent implements OnInit {
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
 
     this.meetingFacade = new Meeting(this.inject);
-    /*this.meetingFacade.renameMeetingTitleListen().subscribe((meetingData) => {
-      if (meetingData.meetingUUID == this.meetingUUID) {
-        this.appContext.currentMeeting['meetingName'] = meetingData['meetingName'];
-        this.meetingDetails['meetingName'] = meetingData['meetingName'];
-      }
-    });*/
-
     if (this.appContext.currentUser['userUUID'] == this.meetingDetails['createdby']) {
       this.showconfirm = false;
     }
-  }
 
+    this.common.hostWantsTounMuteObs.subscribe((data: any) => {
+      if(data.fromRTC && !data.state.micActive) {
+        this.hostUnmuteVisible = true
+      }
+    })
+
+    // let max = 4;
+    // let i = 1;
+
+    // let interval = setInterval(() => {
+    //   if(i == max) {
+    //     clearInterval(interval)
+    //     return;
+    //   }
+    //   this.testAddSelfCardUI();
+    //   i++
+    // }, 1000)
+  }
 
   ngAfterViewInit() {
     try {
@@ -166,26 +168,24 @@ export class MeetingDialogComponent implements OnInit {
       } else {
         this.joinMeeting();
       }
-
-      // setTimeout(() => {
-      //   let dialog = this.meetingDialog._lContainer[0][0].children[0].children[0];
-      //   this.screenWidth = dialog.clientWidth;
-      //   this.screenHeight = dialog.clientHeight;
-      //   let videoCnt = this.videoCount > this.videoAlignCount ? this.videoAlignCount : this.videoCount;
-
-      //   document.getElementById("temp").innerHTML = "divContainer1" + "," + videoCnt + "," + this.screenWidth + "," + this.screenHeight;
-      // }, 1000);
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
+
   }
 
+  allowHost(type) {
+    if(type == 'allow')
+      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: 'audio' })
+    
+    this.hostUnmuteVisible = false
+  }
 
   async startMeeting() {
     try {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
- 
+
       let isInitiated: any = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
       if (isInitiated) {
         this.meetingOperation('started');
@@ -234,8 +234,6 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext.addLogsToUI(`Got meeting peer: ${participantFacade.userUUID}`)
 
       this.windowResize = "default";
-      this.updateParticipantCardUI();
-
       if (participantFacade.isSelf()) {
         this['selfFacade'] = participantFacade
       }
@@ -265,9 +263,8 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
-
-      if (type == 'joined' && !isHost) {
-        // this.subscribers.push(
+      if ((type == 'joined' || type == 'started') && !isHost) {
+          // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
           if (data['status']) {
             this.meetingFacade.makeJoinRequest(data => {
@@ -295,6 +292,7 @@ export class MeetingDialogComponent implements OnInit {
         this.participantOperation();
       }
 
+      this.cd.detectChanges();
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside meetingOperation() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
@@ -318,7 +316,7 @@ export class MeetingDialogComponent implements OnInit {
         console.log("...........user ..", data)
       })
 
-      this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
+      // this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
       this.api.getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID }).subscribe((data) => {
@@ -328,7 +326,7 @@ export class MeetingDialogComponent implements OnInit {
 
       if (window.innerWidth < 800) {
         setTimeout(() => {
-          $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+          // $("#meeting-dialog .p-dialog-header-maximize-icon").click();
           if (this.platform.ANDROID || this.platform.IOS) {
             this.appContext.isMobile = true;
           }
@@ -406,7 +404,6 @@ export class MeetingDialogComponent implements OnInit {
                 return participant.userUUID != participantFacade.userUUID;
               });
               this.meetingFacade.cleanUp(participantFacade.userUUID);
-              this.updateParticipantCardUI();
             }
           }));
 
@@ -416,7 +413,7 @@ export class MeetingDialogComponent implements OnInit {
             // leave: when uuser leaves explicitly
             // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
 
-            if (this.meetingFacade.meetingData.meetingUUID == data.meetingUUID) {
+            if (this.meetingFacade?.meetingData?.meetingUUID == data.meetingUUID) {
               this.error.showErrorMessage(`${participantFacade.participant.userName} ended meeting !`)
 
               if (this.appContext.screenshareStream && this.appContext.screenshareStream.user) {
@@ -433,7 +430,8 @@ export class MeetingDialogComponent implements OnInit {
                 delete this.participantDynRefs[userUUID]
                 delete this.participantCards[userUUID];
               })
-              
+
+              delete this.appContext.currentMeeting;
               this.meetingFacade.fullCleanUp();
               this.display = false;
             }
@@ -476,16 +474,14 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
+  dialogMaximized($event) {
+    this.isMaximized = $event.maximized
+    this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" Maximized/Minimized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+      { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
+  }
 
   onResizeEnd(type: string) {
     this.windowResize = "manual";
-    setTimeout(() => {
-      this.updateParticipantCardUI();
-    }, 100)
-
-    // const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
-    // debouncedRecalculateLayout();
-
     this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" ${type} the meeting-dialog => "${this.meetingDetails.meetingName}"`,
       { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
@@ -500,7 +496,6 @@ export class MeetingDialogComponent implements OnInit {
     participantRef.initMeetingDialogHandler(this);
 
     this.windowResize = "default";
-    this.updateParticipantCardUI();
   }
 
 
@@ -514,325 +509,6 @@ export class MeetingDialogComponent implements OnInit {
       }
     }, 0);
   }
-
-
-  updateParticipantCardUI() {
-    try {
-      var participants = Object.keys(this.participantCards);
-
-      if (participants) {
-        if (this.platform.ANDROID || this.platform.IOS) {
-          this.breakpointObserver.observe([
-            Breakpoints.Web,
-            Breakpoints.Tablet,
-            Breakpoints.Handset,
-          ]).subscribe(result => {
-            if (result.matches) {
-              if (result.breakpoints["(max-width: 599.99px) and (orientation: portrait)"]) {
-                this.isLandscapeMobileView = false;
-
-                setTimeout(() => {
-                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-                  this.mobilePortraitCardUI(participants);
-                  this.chatIconRepositionToCenter();
-                }, 50)
-              } else if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
-                this.isLandscapeMobileView = true;
-
-                setTimeout(() => {
-                  let landscapeControlWidth = $('.landscape-controls').width();
-                  let calculatedWidth = $("#meeting-dialog .p-dialog").width() - landscapeControlWidth;
-                  let containerHeigth = $("#meeting-dialog .p-dialog-resizable").height();
-
-                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                  $("#meeting-dialog .sharing-container").css({
-                    "margin-left": landscapeControlWidth, "width": calculatedWidth, "height": containerHeigth
-                  });
-
-                  this.mobileLandscapeCardUI(participants);
-                  this.chatIconRepositionToCenter();
-                }, 50)
-              } else {
-                setTimeout(() => {
-                  let calculatedHeight = $("#meeting-dialog .p-dialog").height() - $("#meeting-dialog .control-panel").height();
-                  let calculatedWidth = $("#meeting-dialog .p-dialog").width();
-
-                  $("#meeting-dialog .p-dialog-content").width($("#meeting-dialog .p-dialog").width());
-                  $("#meeting-dialog .sharing-container").css({ "margin-left": "initial", "width": calculatedWidth, "height": calculatedHeight });
-
-                  this.isLandscapeMobileView = false;
-                  this.desktopCardUI(participants);
-                  this.chatIconRepositionToCenter();
-                }, 50);
-              }
-            }
-          });
-        } else {
-          setTimeout(() => {
-            this.isLandscapeMobileView = false;
-            this.desktopCardUI(participants);
-            this.chatIconRepositionToCenter();
-          }, 0);
-        }
-      } else {
-        this.logger.error("UI", `Participants Object is null inside updateParticipantCardUI() in meeting-dialog.component for 
-        User=>'${this.appContext.currentUser['userName']}' in meeting => '${this.meetingDetails.meetingName}'`, {}, this.meetingDetails.meetingUUID);
-      }
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside updateParticipantCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
-    }
-  }
-
-
-  desktopCardUI(participants) {
-    try {
-      if (participants.length == 1) {
-        $("#meeting-dialog").find('app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
-        });
-        /*setTimeout(() => {
-          $("#meeting-dialog .participant-video, .default-user-img").css({
-            'width': "40%",
-            'height': "40%"
-          });
-        }, 0)*/
-      } else if (participants.length == 2) {
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-          });
-      } else if (participants.length == 3 || participants.length == 4) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '430px' });
-        }
-
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-          });
-      } else if (participants.length == 5 || participants.length == 6) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '650px' });
-        }
-
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-          });
-      } else if (participants.length > 6 && participants.length < 10) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '650px' });
-        }
-
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 3
-          });
-      } else if (participants.length > 9 && participants.length < 13) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '650px' });
-        }
-
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 3,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-          });
-      } else if (participants.length > 12 && participants.length < 17) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '840px' });
-        }
-
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 4,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-          });
-      } else if (participants.length > 16 && participants.length < 21) {
-        if (this.windowResize == "default") {
-          $("#meeting-dialog .p-dialog").css({ 'width': '960px' });
-        }
-
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 5,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-          });
-      } else if (participants.length > 20 && participants.length < 24) {
-        $("#meeting-dialog .p-dialog").css({ 'width': '1240px' });
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 6,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-          });
-      } else if (participants.length > 24 && participants.length < 29) {
-        $("#meeting-dialog .p-dialog").css({ 'width': '1240px', 'height': '650px' });
-        $("#meeting-dialog .p-dialog .p-dialog-content, .sharing-container").width($("#meeting-dialog .p-dialog").width());
-
-        $("#meeting-dialog app-participant-card")
-          .css({
-            'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 7,
-            'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-          });
-      }
-
-      // let self = this;
-      // $("#meeting-dialog .pi-window-maximize, #meeting-dialog .pi-window-minimize").one('click', function () {
-      //   self.onResizeEnd();
-      // });
-
-      let widthHeightStats = {
-        "participants-length": participants.length,
-        "sharing-container-width": $(".sharing-container").width(),
-        "sharing-container-height": $(".sharing-container").height(),
-        "meeting-control-panel-height": $(".control-panel").height(),
-
-        "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
-        "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
-
-        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
-        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
-      };
-
-      this.logger.info("UI", `Updated desktopCardUI Grid UI with participants-count=>${participants.length} to 
-      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside desktopCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
-    }
-  }
-
-
-  mobilePortraitCardUI(participants) {
-    try {
-      if (participants.length == 1) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
-        });
-      } else if (participants.length == 2) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'],
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-        });
-      } else if (participants.length == 3 || participants.length == 4) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-        });
-      } else if (participants.length == 5 || participants.length == 6) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 3
-        });
-      } else if (participants.length >= 7) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 4
-        });
-      }
-
-      let widthHeightStats = {
-        "participants-length": participants.length,
-        "sharing-container-width": $(".sharing-container").width(),
-        "sharing-container-height": $(".sharing-container").height(),
-        "meeting-control-panel-height": $(".control-panel").height(),
-
-        "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
-        "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
-
-        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
-        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
-      };
-
-      if ($("#meeting-dialog .p-dialog").width() > $("#meeting-dialog .p-dialog").height() || $("#meeting-dialog .p-dialog").height() < 400) {
-        widthHeightStats["p-dialog-height-mismatch"] = true;
-
-        this.logger.info("UI", `p-dialog-height-mismatch during mobilePortraitCardUI Grid UI to User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-          { widthHeightStats: widthHeightStats }, this.meetingDetails.meetingUUID);
-
-        this.windowResize = "default";
-        this.updateParticipantCardUI();
-      }
-
-      this.logger.info("UI", `Updated mobilePortraitCardUI Grid UI with participants-count=>${participants.length} to 
-      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
-        this.meetingDetails.meetingUUID);
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside mobilePortraitCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
-    }
-  }
-
-
-  mobileLandscapeCardUI(participants) {
-    try {
-      if (participants.length == 1) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': document.querySelectorAll('.sharing-container')[0]['offsetWidth'] - 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
-        });
-      } else if (participants.length == 2) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': (document.querySelectorAll('.sharing-container')[0]['offsetWidth'] - 2) / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight']
-        });
-      } else if (participants.length == 3) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': (document.querySelectorAll('.sharing-container')[0]['offsetWidth'] - 2) / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-        });
-      } else if (participants.length == 4) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': (document.querySelectorAll('.sharing-container')[0]['offsetWidth'] - 2) / 2,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-        });
-      } else if (participants.length >= 5) {
-        $('#meeting-dialog app-participant-card').css({
-          'width': (document.querySelectorAll('.sharing-container')[0]['offsetWidth'] - 2) / 3,
-          'height': document.querySelectorAll('.sharing-container')[0]['offsetHeight'] / 2
-        });
-      }
-
-      let widthHeightStats = {
-        "participants-length": participants.length,
-        "sharing-container-width": $(".sharing-container").width(),
-        "sharing-container-height": $(".sharing-container").height(),
-        "meeting-control-panel-width": $(".landscape-controls").width(),
-
-        "meeting-dialog .p-dialog width": $("#meeting-dialog .p-dialog").width(),
-        "meeting-dialog .p-dialog height": $("#meeting-dialog .p-dialog").height(),
-
-        "app-participant-card-width": $('#meeting-dialog app-participant-card').width(),
-        "app-participant-card-height": $('#meeting-dialog app-participant-card').height(),
-      };
-
-      this.logger.info("UI", `Updated mobileLandscapeCardUI Grid UI with participants-count=>${participants.length} to 
-      User=>"${this.appContext.currentUser['userName']}" for the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-        { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails, widthHeightStats: widthHeightStats },
-        this.meetingDetails.meetingUUID);
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside mobileLandscapeCardUI() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
-    }
-  }
-
 
   keyBoardShortcuts() {
     try {
@@ -890,153 +566,6 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-
-
-  /*
-    private calculateConstraint() {
-      const debouncedRecalculateLayout = debounce(this.recalculateLayout, 50);
-      window.addEventListener("resize", debouncedRecalculateLayout);
-      debouncedRecalculateLayout();
-    }
-  
-  
-    private recalculateLayout() {
-      let tempvalue;
-  
-      if (document.getElementById("temp")) {
-        tempvalue = document.getElementById("temp").innerHTML;
-  
-        let containerName = tempvalue.split(',')[0];
-        let videoCount = parseInt(tempvalue.split(',')[1]);
-        let gallery = document.getElementById(containerName);
-        let aspectRatio = 16 / 9;
-        // document.getElementById("divContainer1").getBoundingClientRect().width = document.body.getBoundingClientRect().width;
-        // document.getElementById("divContainer1").getBoundingClientRect().height = document.body.getBoundingClientRect().height;
-        let screenWidth = parseFloat(tempvalue.split(',')[2]);
-        let screenHeight = parseFloat(tempvalue.split(',')[3]);
-  
-        // or use this nice lib: https://github.com/fzembow/rect-scaler
-  
-  
-        let layout = calculateLayout(
-          screenWidth,
-          screenHeight,
-          videoCount,
-          aspectRatio
-        );
-  
-        if (gallery) {
-          gallery["style"].setProperty("--width", (layout.width - 2) + "px");
-          gallery["style"].setProperty("--height", layout.height + "px");
-          gallery["style"].setProperty("--cols", layout.cols + "");
-        }
-      }
-    }
-  
-  
-    private addVideoControls(participantFacade) {
-  
-      try {
-        const gallery = document.getElementById("divVideoContainer");
-        let containerIndex = 0;
-        let isReadytoAppend: boolean = false;
-        // let sliderRight: any;
-        // let sliderLeft: any;
-  
-        // for (let index = 0; index < this.videoCount; index++) {
-  
-        this.videoIndex++;
-        let vidElement = document.createElement('div').setAttribute('id', 'card_' + this.videoIndex);
-  
-        const ref = this.participantComponentFactory.create(this.inject, [], vidElement);
-        ref.instance.participantFacade = participantFacade;
-        this.app.attachView(ref.hostView);
-  
-        this.participantCards[participantFacade.getUUID()] = ref.instance;
-        this.participantCards[participantFacade.getUUID()]['domVideoIndex'] = this.videoIndex;
-  
-        //Creating video container div
-        var vidContainer = document.createElement('div');
-        vidContainer.setAttribute('id', 'video' + this.videoIndex);
-        vidContainer.setAttribute('class', 'video-container');
-        // vidContainer.style.border = "1px solid grey";
-        // this.meetingDialog._lContainer[0][0].children[0].children[0].style.width;
-  
-        if (vidContainer)
-          vidContainer.appendChild(ref.location.nativeElement);
-        // vidContainer.appendChild(this.makeLabel("user" + index));
-        let currentObect = this;
-  
-        // vidContainer.addEventListener("click", function () {
-        //   currentObect.deleteFrame(index)
-        // });
-  
-        // if (index == 0 || (index >= this.videoAlignCount && index % this.videoAlignCount === 0)) {
-        if (this.videoIndex == 1) {
-          containerIndex = containerIndex + 1
-          isReadytoAppend = true;
-          this.container = document.createElement('div');
-          this.container.setAttribute('id', 'divContainer' + containerIndex);
-          this.container.setAttribute('class', 'grid-container');
-        }
-        if (this.container)
-          this.container.appendChild(vidContainer);
-        
-        // sliderRight = document.createElement('div');
-        // sliderRight.setAttribute('id', 'sliderRight' + containerIndex);
-        // sliderRight.setAttribute('class', 'divsliderRight');
-        // // sliderRight.html('>');
-        // sliderRight.addEventListener("click", function () {
-        //   currentObect.toggleContainer(containerIndex, videoCount)
-        // });
-   
-        // sliderLeft = document.createElement('div');
-        // sliderLeft.setAttribute('id', 'sliderLeft' + containerIndex);
-        // sliderLeft.setAttribute('class', 'divsliderLeft');
-        // sliderLeft.addEventListener("click", function () {
-        //   currentObect.toggleContainer(containerIndex - 1, videoCount)
-        // });
-        // if (index != 0) {
-        //   container["style"].setProperty("display", "none");
-        //   sliderRight["style"].setProperty("display", "none");
-        //   sliderLeft["style"].setProperty("display", "none");
-   
-        // }
-        //  }
-  
-        
-        if (isReadytoAppend && gallery) {
-          gallery.appendChild(this.container);
-          // gallery.appendChild(sliderRight);
-          // gallery.appendChild(sliderLeft);
-        }
-        // }
-      } catch (error) {
-        this.logger.error("UI", "Angular exception handler inside addVideoControls() in meeting-dialog.component", error);
-      }
-    }
-  
-  
-    toggleContainer(containerIndex: number, videoCount: any) {
-      try {
-        let getContainerCount = Math.ceil(videoCount / this.videoAlignCount);
-        for (let index = 1; index <= containerIndex; index++) {
-  
-          if (index != containerIndex)
-            document.getElementById("divContainer" + index)["style"].setProperty("display", "none");
-          // $('#divContainer' + index).remove();
-        }
-        // document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "block");
-        document.getElementById("divContainer" + containerIndex)["style"].setProperty("display", "flex");
-        document.getElementById("temp").innerHTML = 
-        "divContainer" + containerIndex + "," + (this.videoCount - this.videoAlignCount) + "," + this.screenWidth + "," + this.screenHeight;
-        this.calculateConstraint();
-      } catch (error) {
-        this.logger.error("UI", "Angular exception handler inside toggleContainer() in meeting-dialog.component", error);
-      }
-    }
-  */
-
   toggleChatWindow() {
     if (!this.chatComponentReference.showChatWindow) {
       this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
@@ -1050,6 +579,10 @@ export class MeetingDialogComponent implements OnInit {
         //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
         //   }
       }, 300)
+
+      setTimeout(() => {
+        this.chatComponentReference.moveOnTop();
+      }, 0)
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";
       this.chatComponentReference.selectedChatUser = "Select User";
@@ -1254,52 +787,3 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 }
-
-
-/*
-function calculateLayout(
-  containerWidth: number,
-  containerHeight: number,
-  videoCount: number,
-  aspectRatio: number
-): { width: number; height: number; cols: number } {
-  try {
-    let bestLayout = {
-      area: 0,
-      cols: 0,
-      rows: 0,
-      width: 0,
-      height: 0
-    };
-
-    // brute-force search layout where video occupy the largest area of the container
-    for (let cols = 1; cols <= videoCount; cols++) {
-      const rows = Math.ceil(videoCount / cols);
-      const hScale = containerWidth / (cols * aspectRatio);
-      const vScale = containerHeight / rows;
-      let width;
-      let height;
-      if (hScale <= vScale) {
-        width = Math.floor(containerWidth / cols);
-        height = Math.floor(width / aspectRatio);
-      } else {
-        height = Math.floor(containerHeight / rows);
-        width = Math.floor(height * aspectRatio);
-      }
-      let area = width * height;
-      if (area > bestLayout.area) {
-        bestLayout = {
-          area,
-          width,
-          height,
-          rows,
-          cols
-        };
-      }
-    }
-    return bestLayout;
-  } catch (error) {
-    this.logger.error("UI", "Angular exception handler inside calculateLayout() in meeting-dialog.component", error);
-  }
-}
-*/

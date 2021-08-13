@@ -14,6 +14,7 @@ import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+import { TrackerEventService } from "./service/tracker-event.service";
 import { NumberDirective } from './service/numbers-only.directive';
 
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
@@ -41,6 +42,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
 // antd imports
 import { NzNotificationModule } from 'ng-zorro-antd/notification';
@@ -52,7 +54,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
 import { ModalModule } from 'ng-modal-lib';
-import { ZXingScannerModule } from '@zxing/ngx-scanner';
+// import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
@@ -99,7 +101,10 @@ import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
+
+import { MapComponent } from './map/map.component';
+import { TipComponent } from './tip/tip.component';
+import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -141,7 +146,11 @@ class MyErrorHandler implements ErrorHandler {
     PortalComponent,
     UserCardComponent,
     DebugWindowComponent,
-    ScreensharePortalComponent
+    ScreensharePortalComponent,
+
+    MapComponent,
+    TipComponent,
+    TipGeofenceComponent,
   ],
   entryComponents: [],
   imports: [
@@ -152,7 +161,6 @@ class MyErrorHandler implements ErrorHandler {
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
-    MatButtonToggleModule,
 
     IonicModule.forRoot(),
 
@@ -169,6 +177,7 @@ class MyErrorHandler implements ErrorHandler {
     MatMenuModule,
     MatSlideToggleModule,
     MatDatepickerModule,
+    MatButtonToggleModule,
     MatMomentDateModule,
     MatSelectModule,
     MatTabsModule,
@@ -189,7 +198,7 @@ class MyErrorHandler implements ErrorHandler {
     BsDropdownModule.forRoot(),
 
     PickerModule,
-    ZXingScannerModule,
+    // ZXingScannerModule,
     CanvasWhiteboardModule,
 
     // ToastModule,
@@ -206,6 +215,7 @@ class MyErrorHandler implements ErrorHandler {
     RtcService,
     LoggerService,
     ContextService,
+    TrackerEventService,
 
     StatusBar,
     SplashScreen,
@@ -217,4 +227,5 @@ class MyErrorHandler implements ErrorHandler {
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
+
 export class AppModule { }

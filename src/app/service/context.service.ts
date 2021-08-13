@@ -96,6 +96,8 @@ export class ContextService {
   restartMeetingDialog = new BehaviorSubject("");
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
+  tipScreenTrigger = new BehaviorSubject("");
+
 
   // current selected user (friend)
   currentSelectedUser = null;
@@ -176,10 +178,11 @@ export class ContextService {
   isMeetingsAvail = false;
   ongoingMeetingsCount = 0;
   previousMeetingsCount = 0;
-  
+
   meetingsArray = [];
   recentMeetings = [];
   ongoingMeetings = [];
+  hostedMeetings = [];
   meetingDialogsArray = [];
   newlyCreatedMeetings = [];
   scheduledMeetingsArray = [];
@@ -201,7 +204,7 @@ export class ContextService {
     mic: {
       deviceId: 'default',
       label: ''
-    }, 
+    },
     speaker: {
       deviceId: 'default',
       label: ''
@@ -213,7 +216,7 @@ export class ContextService {
   selfUserRef: any = {};
   isShowScreenShare: Boolean = true;
   debugWindowRef = null
-  
+
   constructor(
     private rtc: RtcService,
     private route: Router,
