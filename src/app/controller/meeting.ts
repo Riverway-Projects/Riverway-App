@@ -183,7 +183,7 @@ export class Meeting {
       if(!data.isJoinee && !data.isConfirmation) {
         if (this.appContext.peermanager && this.appContext.peermanager.peers) {
           for (let userUUID in this.screenSharePeers) {
-            this.screenSharePeers[userUUID].reset();
+            this.screenSharePeers[userUUID]?.reset();
             this.screenSharePeers[userUUID] = null;
           }
 
@@ -199,7 +199,7 @@ export class Meeting {
       // when receiver is ready to receive.
       if(data.isJoinee && !data.isConfirmation) {
         for (let userUUID in this.screenSharePeers) {
-          this.screenSharePeers[userUUID].reset();
+          this.screenSharePeers[userUUID]?.reset();
           this.screenSharePeers[userUUID] = null;
         }
 
