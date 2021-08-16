@@ -34,6 +34,8 @@ export class RtcService {
 
     this.socket.iceCandidateObservers = {};
     this.socket.sdpObservers = {};
+    this.socket.screenshareiceCandidateObservers = {};
+    this.socket.screensharesdpObservers = {};
     this.socket.addMeetingPeerObservers = {};
     this.socket.userStateChangeObs = {};
     this.socket.hostChangeStateObs = {};
@@ -121,22 +123,38 @@ export class RtcService {
     return sub
   }
 
-  screenshareICECandidateListener() {
-    return Observable.create((observer) => {
-      this.socket.on("screenshareIceCandidate", (screenShareData) => {
-        console.log("screenshareIceCandidate");
-        observer.next(screenShareData);
-      });
+  screenshareICECandidateListener(userUUID) {
+    if (this.socket.screenshareiceCandidateObservers[userUUID])
+      return this.socket.screenshareiceCandidateObservers[userUUID];
+
+    let sub = new Subject();
+    this.socket.screenshareiceCandidateObservers[userUUID] = sub;
+    console.log("[RTC_SERVICE] screenshareIceCandidate listener added ", userUUID)
+    this.socket.on("screenshareIceCandidate", (data) => {
+      if (data.userUUID === userUUID && this.socket.screenshareiceCandidateObservers[data.userUUID]) {
+        console.log("[RTC_SERVICE] got screenshareIceCandidate", data.userUUID)
+        this.socket.screenshareiceCandidateObservers[data.userUUID].next(data);
+      }
     });
+
+    return sub
   }
 
-  screenshareSDPListener() {
-    return Observable.create((observer) => {
-      this.socket.on("screenshareSDP", (screenShareData) => {
-        console.log("screenshareSDP");
-        observer.next(screenShareData);
-      });
+  screenshareSDPListener(userUUID) {
+    if (this.socket.screensharesdpObservers[userUUID])
+      return this.socket.screensharesdpObservers[userUUID];
+
+    let sub = new Subject();
+    this.socket.screensharesdpObservers[userUUID] = sub;
+    console.log("[RTC_SERVICE] screenshareSDP listener added ", userUUID)
+    this.socket.on("screenshareSDP", (data) => {
+      if (userUUID === data.userUUID && this.socket.screensharesdpObservers[data.userUUID]) {
+        console.log("[RTC_SERVICE] screenshareSDP listener got ", userUUID, data)
+        this.socket.screensharesdpObservers[data.userUUID].next(data);
+      }
     });
+
+    return sub
   }
 
   leaveMeetingListener(userUUID) {

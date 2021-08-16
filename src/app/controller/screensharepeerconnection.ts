@@ -52,12 +52,12 @@ export class ScreenSharePeerConnection {
     this.createObservers();
     this.prepareConnection();
 
-    this.subscribers.push(this.rtc.screenshareICECandidateListener().subscribe((data) => {
+    this.subscribers.push(this.rtc.screenshareICECandidateListener(this.userUUID).subscribe((data) => {
       console.log(`[WEBRTC] ICE Handler`);
       this.handleICE(data);
     }))
 
-    this.subscribers.push(this.rtc.screenshareSDPListener().subscribe(async (data: any) => {
+    this.subscribers.push(this.rtc.screenshareSDPListener(this.userUUID).subscribe(async (data: any) => {
       console.log(`[WEBRTC] SDP Handler`);
       this.handleSDP(data);
     }))
