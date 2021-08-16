@@ -121,6 +121,24 @@ export class RtcService {
     return sub
   }
 
+  screenshareICECandidateListener() {
+    return Observable.create((observer) => {
+      this.socket.on("screenshareIceCandidate", (screenShareData) => {
+        console.log("screenshareIceCandidate");
+        observer.next(screenShareData);
+      });
+    });
+  }
+
+  screenshareSDPListener() {
+    return Observable.create((observer) => {
+      this.socket.on("screenshareSDP", (screenShareData) => {
+        console.log("screenshareSDP");
+        observer.next(screenShareData);
+      });
+    });
+  }
+
   leaveMeetingListener(userUUID) {
     if (this.socket.leaveMeetingObs[userUUID])
       return this.socket.leaveMeetingObs[userUUID];
@@ -372,6 +390,23 @@ export class RtcService {
 
   sendMeetingSDP(userUUID, sdp) {
     this.socket.emit("sendMeetingSDP", {
+      userUUID: userUUID,
+      session_description: sdp,
+    });
+  }
+
+  sendScreenShareICE(userUUID, event) {
+    this.socket.emit("sendScreenShareICE", {
+      userUUID: userUUID,
+      ice_candidate: {
+        sdpMLineIndex: event.sdpMLineIndex,
+        candidate: event.candidate,
+      },
+    });
+  }
+
+  sendScreenShareSDP(userUUID, sdp) {
+    this.socket.emit("sendScreenShareSDP", {
       userUUID: userUUID,
       session_description: sdp,
     });
@@ -669,8 +704,8 @@ export class RtcService {
 
   screenShareListener() {
     return Observable.create((observer) => {
-      this.socket.on("screenShare", (data) => {
-        observer.next(data)
+      this.socket.on("screenShare", (data, cb) => {
+        observer.next({ data, cb })
       })
     })
   }

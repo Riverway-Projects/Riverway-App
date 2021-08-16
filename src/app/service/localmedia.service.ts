@@ -32,16 +32,19 @@ export class LocalmediaService {
   }
 
   getMedia(audioType, videoType: string) {
-    return new Promise((res, rej) => {
-      // var constraints = {
-      //   audio: audio_constraint,
-      //   video: { width: 320, height: 240, frameRate: { max: 15 } }
-      // };
+    return new Promise(async (res, rej) => {
+      let defaultInputDevice: any = await this.getEnumeratedDevices()
 
       var constraints = {
-        audio: audio_constraint,
-        video: false
+        audio: { ...audio_constraint, deviceId: defaultInputDevice ? { exact: defaultInputDevice } : undefined },
+        video: { width: 320, height: 240, frameRate: { max: 15 } }
       };
+
+      // var constraints = {
+      //   audio: audio_constraint,
+      //   video: false
+      // };
+
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         this.logger.info("Fascade", "Self stream in getUserMedia( ) inside localmedia.service.ts",
@@ -51,10 +54,10 @@ export class LocalmediaService {
           stream.getAudioTracks()[0].enabled = false;
         }
 
-        // if (videoType == 'withoutVideo') {
-        //   stream.getVideoTracks()[0].enabled = false;
-        // }
-        
+        if (videoType == 'withoutVideo') {
+          stream.getVideoTracks()[0].enabled = false;
+        }
+
         this.logger.info("Facade", "Got Media", { audioType, videoType, constraints }, '');
         console.log("+++ +GOT MEDIA", stream, stream.getTracks())
 
@@ -93,11 +96,10 @@ export class LocalmediaService {
 
   getStreamByID(audioId, videoId) {
     const audioSource = audioId;
-    // const videoSource = videoId;
+    const videoSource = videoId;
 
     const constraints = {
-      audio: { ...audio_constraint, deviceId: audioSource ? { exact: audioSource } : undefined },
-      video: false
+      audio: { ...audio_constraint, deviceId: audioSource ? { exact: audioSource } : undefined }
     };
 
     return navigator.mediaDevices.getUserMedia(constraints)
@@ -184,5 +186,31 @@ export class LocalmediaService {
           }
         })
     })
+  }
+
+  async getEnumeratedDevices() {
+    var communicationDevice = null;
+
+    return new Promise((resolve, reject) => {
+      navigator.mediaDevices.enumerateDevices().then(async (devices) => {
+
+        for (let i = 0; i < devices.length; i++) {
+          if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'communications') {
+            communicationDevice = devices[i]
+          }
+        }
+
+        if (communicationDevice) {
+          resolve(communicationDevice.deviceId)
+        } else {
+          resolve('default')
+        }
+      }).catch(e => {
+        console.error("== got error enumerateDevices devices", e)
+        this.logger.error("Facade", "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade", e);
+        reject(e);
+      });
+    })
+
   }
 }

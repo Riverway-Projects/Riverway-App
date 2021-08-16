@@ -27,6 +27,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
+    this.participantFacade.cardRef = this;
   }
 
   initMeetingDialogHandler(meetingHandler) {
@@ -34,10 +35,9 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if (this.participantFacade.isSelf() == true && this.localStream) {
-      console.log("self user .. setting muted true");
+    if (this.participantFacade.isSelf() == true && this.appContext.localStream) {
       this.participantVideo.nativeElement.muted = true;
-      this.participantVideo.nativeElement.srcObject = this.localStream;
+      this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
     }
   }
 
