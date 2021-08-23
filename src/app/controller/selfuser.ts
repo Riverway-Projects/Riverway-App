@@ -60,7 +60,7 @@ export class SelfUser extends Participant {
       }
 
       console.log("toggle done ..", this.participant.state)
-      this.logger.info("Facade", `Toggle AV`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
+      this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
@@ -80,7 +80,7 @@ export class SelfUser extends Participant {
       }
 
       console.log("toggle done ..", this.participant.state)
-      this.logger.info("Facade", `Toggle AV`, { micActive: this.participant.state.micActive }, this.meetingUUID);
+      this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
 
     }
 
