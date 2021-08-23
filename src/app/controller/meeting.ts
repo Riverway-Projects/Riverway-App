@@ -176,6 +176,14 @@ export class Meeting {
       if(data.isJoinee && data.isStop) {
         this.appContext.screenshareStream?.stream?.getTracks().forEach(t => t.stop())
         this.appContext.screenshareStream = null
+
+        for (let userUUID in this.screenSharePeers) {
+          this.screenSharePeers[userUUID]?.reset();
+          this.screenSharePeers[userUUID] = null;
+          delete this.screenSharePeers[userUUID];
+        }
+
+        console.log(`[screenSharePeer][meeting.ts] screenShare stopping`, data, this.screenSharePeers);
         return;
       }
 
@@ -194,6 +202,7 @@ export class Meeting {
             console.log("++S+FS", this.screenSharePeers)
           });
         }
+        console.log(`[screenSharePeer][meeting.ts] screenShare host created peers`, data, this.screenSharePeers);
       }
 
       // when receiver is ready to receive.
@@ -215,13 +224,17 @@ export class Meeting {
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
         })
         this.screenSharePeers[data.userUUID] = screenPC;
+        console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
       
       // initial confirmation to check if receiver is ready. & receiver will confirm by invoking cb
       if(data.isJoinee && data.isConfirmation && cb){
+        console.log(`[screenSharePeer][meeting.ts] screenShare Acknowledging`, data, this.screenSharePeers);
         this.appContext.showSnackBar("success", `Acknowledging screenshare`, 1000);
         cb();
       }
+
+      console.log(`[screenSharePeer][meeting.ts] screenShareListener`, data, this.screenSharePeers);
     }))
 
     this.connectionCheckInterval = setInterval(() => {
@@ -867,6 +880,12 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach(track => track.stop());
       this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
       this.screenShareStream = null;
+
+      for (let userUUID in this.screenSharePeers) {
+        this.screenSharePeers[userUUID]?.reset();
+        this.screenSharePeers[userUUID] = null;
+        delete this.screenSharePeers[userUUID];
+      }
     }
 
     this.rtc.screenShare({ type: 'stop' })

@@ -53,16 +53,16 @@ export class ScreenSharePeerConnection {
     this.prepareConnection();
 
     this.subscribers.push(this.rtc.screenshareICECandidateListener(this.userUUID).subscribe((data) => {
-      console.log(`[WEBRTC] ICE Handler`);
+      console.log(`[screenSharePeer][WEBRTC] Screen ICE Handler`);
       this.handleICE(data);
     }))
 
     this.subscribers.push(this.rtc.screenshareSDPListener(this.userUUID).subscribe(async (data: any) => {
-      console.log(`[WEBRTC] SDP Handler`);
+      console.log(`[screenSharePeer][WEBRTC] Screen SDP Handler`);
       this.handleSDP(data);
     }))
 
-    console.log("+++++ screenshare peers", this)
+    console.log("[screenSharePeer] +++++ screenshare peers", this)
 
   }
 
@@ -363,7 +363,7 @@ export class ScreenSharePeerConnection {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
           this.logger.error("Facade", `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`, e.message);
-        console.error("++Error ", e)
+        console.error("[screenSharePeer]++Error ", e)
       }
     }
   }
@@ -389,6 +389,7 @@ export class ScreenSharePeerConnection {
         this.retryObservable.unsubscribe();
         this.screenshareObservable.unsubscribe();
         this.subscribers.map(sub => sub.unsubscribe())
+        console.log(`[screenSharePeer][${this.userUUID}] resetting`, this);
       }
 
       this.makingOffer = false
