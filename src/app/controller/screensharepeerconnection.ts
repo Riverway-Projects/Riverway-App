@@ -53,12 +53,12 @@ export class ScreenSharePeerConnection {
     this.prepareConnection();
 
     this.subscribers.push(this.rtc.screenshareICECandidateListener(this.userUUID).subscribe((data) => {
-      console.log(`[screenSharePeer][WEBRTC] Screen ICE Handler`);
+      console.log(`[screenSharePeer][WEBRTC] Screen ICE Handler`, data, this.userUUID);
       this.handleICE(data);
     }))
 
     this.subscribers.push(this.rtc.screenshareSDPListener(this.userUUID).subscribe(async (data: any) => {
-      console.log(`[screenSharePeer][WEBRTC] Screen SDP Handler`);
+      console.log(`[screenSharePeer][WEBRTC] Screen SDP Handler`, data, this.userUUID);
       this.handleSDP(data);
     }))
 
@@ -125,7 +125,7 @@ export class ScreenSharePeerConnection {
 
     } catch (e) {
       console.log(`[screenSharePeer][${this.userUUID}] SDP error`, e);
-      // console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
+      // console.error("Angular exception handler inside handleSDP() in screensharepeer.js Facade", e);
     }
   }
 
@@ -133,7 +133,7 @@ export class ScreenSharePeerConnection {
     if (this.disconnectObservable && !this.disconnectObservable.closed) {
       this.disconnectObservable.next(data);
     }
-    this.appContext.removeJoiningLog(this.userUUID);
+    // this.appContext.removeJoiningLog(this.userUUID);
     // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'notConnected' }, data => { });
     this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting?.meetingUUID);
     console.log(`[screenSharePeer][${this.userUUID}] handleLeave ${this.userName}`, data);
@@ -191,7 +191,7 @@ export class ScreenSharePeerConnection {
             this.connectObservable.next("connected");
           }
           // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'connected' }, data => { });
-          this.appContext.removeJoiningLog(this.userUUID);
+          // this.appContext.removeJoiningLog(this.userUUID);
           break;
         case "failed":
           // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'failed' }, data => { });
@@ -212,7 +212,7 @@ export class ScreenSharePeerConnection {
 
     this.connection.ontrack = (event: any) => {
       console.log(`[screenSharePeer][${this.userUUID}] ontrack - ${this.userName}`, event);
-      this.logger.info("Facade", `onTrack Peerconnection.ts - ${this.userName} - ${event.track.kind}`,
+      this.logger.info("Facade", `onTrack screensharepeer.js - ${this.userName} - ${event.track.kind}`,
         {
           ...this.getConnectionStates(),
           kind: event.track.kind,
@@ -269,7 +269,7 @@ export class ScreenSharePeerConnection {
           settings: e.target.getSettings(),
           capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting?.meetingUUID);
-        this.trackObservable.next('stop')
+        // this.trackObservable.next('stop')
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -324,7 +324,7 @@ export class ScreenSharePeerConnection {
       }
     } catch (e) {
       console.log(`[screenSharePeer][${this.userUUID}] Error: `, e);
-      this.logger.error("Facade", `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userName}`, e.message);
+      this.logger.error("Facade", `Angular exception handler inside startConnection() in screensharepeer.ts - ${this.userName}`, e.message);
     }
   }
 
@@ -334,19 +334,14 @@ export class ScreenSharePeerConnection {
         stream
           .getTracks()
           .forEach((track) => {
-            let sender = this.connection.addTrack(track, stream)
+            this.connection.addTrack(track, stream)
             console.log(`[screenSharePeer][${this.userUUID}] Added local track to ${this.userName} - ${track.kind}`, track);
-            this.logger.info("Facade", `Added local track to ${this.userName} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
-            if (track.kind == 'audio') {
-              this.audioSender = sender;
-            } else if (track.kind == 'video') {
-              this.videoSender = sender;
-            }
+            this.logger.info("Facade", `Added screenshare track to ${this.userName} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
           }
           );
       }
     } catch (e) {
-      this.logger.error("Facade", `Angular exception handler inside addTracks() in peerconnection.ts Facade - ${this.userName}`, e.message);
+      this.logger.error("Facade", `Angular exception handler inside addTracks() in screensharepeer.ts Facade - ${this.userName}`, e.message);
     }
   }
 
@@ -362,7 +357,7 @@ export class ScreenSharePeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-          this.logger.error("Facade", `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`, e.message);
+          this.logger.error("Facade", `Angular exception handler inside addIceCandidate() in screensharepeer.js Facade - ${this.userName}`, e.message);
         console.error("[screenSharePeer]++Error ", e)
       }
     }
@@ -399,7 +394,7 @@ export class ScreenSharePeerConnection {
       this.isICERestart = false;
       this.isScreenShareNego = false;
     } catch (e) {
-      this.logger.error("Facade", `Angular exception handler inside reset() in peerconnection.ts Facade - ${this.userName}`, e.message);
+      this.logger.error("Facade", `Angular exception handler inside reset() in screensharepeer.js Facade - ${this.userName}`, e.message);
     }
   }
 

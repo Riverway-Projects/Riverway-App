@@ -190,40 +190,37 @@ export class Meeting {
       // who is sharing
       if(!data.isJoinee && !data.isConfirmation) {
         if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-          for (let userUUID in this.screenSharePeers) {
-            this.screenSharePeers[userUUID]?.reset();
-            this.screenSharePeers[userUUID] = null;
+          if(this.screenSharePeers[data.userUUID]) {
+            this.screenSharePeers[data.userUUID]?.reset();
+            this.screenSharePeers[data.userUUID] = null;
+            delete this.screenSharePeers[data.userUUID]
           }
 
-          Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-            let screenPC = new ScreenSharePeerConnection(userUUID, true, this.inject);
-            screenPC.addTracks(this.screenShareStream);
-            this.screenSharePeers[userUUID] = screenPC;
-            console.log("++S+FS", this.screenSharePeers)
-          });
+          this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, true, this.inject);;
+          this.screenSharePeers[data.userUUID].addTracks(this.screenShareStream);
+          console.log("++S+FS", this.screenSharePeers)
         }
         console.log(`[screenSharePeer][meeting.ts] screenShare host created peers`, data, this.screenSharePeers);
       }
 
       // when receiver is ready to receive.
       if(data.isJoinee && !data.isConfirmation) {
-        for (let userUUID in this.screenSharePeers) {
-          this.screenSharePeers[userUUID]?.reset();
-          this.screenSharePeers[userUUID] = null;
+        if(this.screenSharePeers[data.userUUID]) {
+          this.screenSharePeers[data.userUUID]?.reset();
+          this.screenSharePeers[data.userUUID] = null;
+          delete this.screenSharePeers[data.userUUID]
         }
 
-        let screenPC = new ScreenSharePeerConnection(data.userUUID, false, this.inject);
-        screenPC.trackObservable.subscribe(track => {
-
-          if(track == 'stop') {
-            this.appContext.screenshareStream.stream.getTracks().forEach(t => t.stop())
-            this.appContext.screenshareStream = null
-            return;
-          }
+        this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
+        this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
+          // if(track == 'stop') {
+          //   this.appContext.screenshareStream.stream.getTracks().forEach(t => t.stop())
+          //   this.appContext.screenshareStream = null
+          //   return;
+          // }
 
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
         })
-        this.screenSharePeers[data.userUUID] = screenPC;
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
       
