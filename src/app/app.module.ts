@@ -11,11 +11,17 @@ import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
 import { ApiService } from "./service/api.service";
-import { TrackerApiService } from "./service/tracker-api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+
+// Tracker specific services
+import { TrackerApiService } from "./service/tracker-api.service";
 import { TrackerEventService } from "./service/tracker-event.service";
+import { LocationService } from "./service/location.service";
+import { LocationemitService } from "./service/locationemit.service";
+import { LocationingestService } from "./service/locationingest.service";
+
 import { NumberDirective } from './service/numbers-only.directive';
 
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
@@ -103,6 +109,7 @@ import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 
+// Tracker specific components
 import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
@@ -213,11 +220,15 @@ class MyErrorHandler implements ErrorHandler {
   ],
   providers: [
     ApiService,
-    TrackerApiService,
     RtcService,
     LoggerService,
     ContextService,
+
+    TrackerApiService,
     TrackerEventService,
+    LocationService,
+    LocationemitService,
+    LocationingestService,
 
     StatusBar,
     SplashScreen,

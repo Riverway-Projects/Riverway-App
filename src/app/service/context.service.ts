@@ -60,7 +60,9 @@ export class ContextService {
 
   isOnline = false;
 
-  otu: "";
+  // otu: "";
+  joinEventLink: string;
+
   allUsersObj: any = {};
   usersWithPeerID: any = {};
   messagesHistory: any = {};
@@ -97,6 +99,16 @@ export class ContextService {
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
+
+
+  // tracker related observables
+  currentlocation = new BehaviorSubject<any>(null);
+  stopEmitLocation = new BehaviorSubject<string>("");
+
+  hmark = {};
+  iotadmin = false;
+  selfUserCurLoc;
+  lastandroidUpdatedTime: any;
 
 
   // current selected user (friend)
