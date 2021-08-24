@@ -11,16 +11,16 @@ export class LocationService {
     this.observable = new Observable(this.getCurrentPosition);
   }
 
-  getObservable(): Observable<Position> {
+  getObservable(): Observable<any> {
     return this.observable;
   }
 
   getCurrentPosition(observer) {
     navigator.geolocation.getCurrentPosition(
-      (position: Position) => {
+      (position) => {
         observer.next(position);
       },
-      (error: PositionError) => {
+      (error) => {
         observer.error(error);
       }
     );
