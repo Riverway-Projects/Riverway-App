@@ -495,7 +495,7 @@
   background-color: #ea4335;
 }
 
-@media screen and (max-width: 992px) {
+@media screen and (max-width: 768px) {
   .participant-cards-container {
     height: 100%;
   }
@@ -525,7 +525,7 @@
 }
 
 
-@media screen and (max-width: 992px) and  (orientation:landscape) {
+@media screen and (max-width: 768px) and  (orientation:landscape) {
 
   .share-links {
     height: 100%;

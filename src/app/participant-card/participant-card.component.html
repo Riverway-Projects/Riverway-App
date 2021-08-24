@@ -102,7 +102,7 @@
     </p-dialog>
 </div> -->
     <div class="d-flex justify-content-center align-items-center h-100">
-        <video #participantVideo autoplay class="participant-video" [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? false : true"></video>
-        <img class="default-user-img" src="assets/img/user.svg" [hidden]="participant && (participant['state']['videoActive'] === true || participant['state']['videoActive'] === 'true') ? true : false" />
+        <video #participantVideo autoplay class="participant-video" [hidden]="!participant?.state?.videoActive == true"></video>
+        <img class="default-user-img" src="assets/img/user.svg" [hidden]="participant?.state?.videoActive == true" />
     </div>
 </div>

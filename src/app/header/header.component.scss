@@ -75,24 +75,17 @@
 
   .call-actions {
     display: flex;
-    padding-right: 20px;
+    padding-right: 10px;
 
-    .fa-times {
-      color: white;
-      background: none;
-      font-size: x-large;
-    }
-
-    i {
+    i, mat-icon {
       background: #f9f9f9;
       border-radius: 50%;
       height: 28px;
       width: 28px;
       display: flex;
-      margin-left: 10px;
+      margin-left: 4px;
       justify-content: center;
       align-items: center;
-      // box-shadow: 0 0 5px #0002;
       color: #333333;
       font-size: 14px;
       cursor: pointer;
@@ -211,7 +204,7 @@
   display: none !important;
 }
 
-@media screen and (max-width: 992px) {
+@media screen and (max-width: 768px) {
   .leave-meeting-header {
     display: flex !important;
   }
