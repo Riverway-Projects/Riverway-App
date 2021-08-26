@@ -213,12 +213,6 @@ export class Meeting {
 
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
-          // if(track == 'stop') {
-          //   this.appContext.screenshareStream.stream.getTracks().forEach(t => t.stop())
-          //   this.appContext.screenshareStream = null
-          //   return;
-          // }
-
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
@@ -420,7 +414,6 @@ export class Meeting {
     this.appContext.currentMeeting = meetingData;
     this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => {});
 
-    this.storeDevices();
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
       const soundMeter = new SoundMeter(new AudioContext());
@@ -453,21 +446,10 @@ export class Meeting {
     })
   }
 
-  storeDevices() {
+  storeDevices(deviceID?) {
     if (this.appContext.localStream) {
-      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
-      this.appContext.currentSelectedDevice.mic.deviceId = audioTrack.getCapabilities().deviceId
-      console.log("+++ device selected", this.appContext.currentSelectedDevice.mic.deviceId, audioTrack.getCapabilities())
+      this.appContext.currentSelectedDevice.mic.deviceId = deviceID
     }
-  }
-
-  getCurrentLocalDeviceId() {
-    if (this.appContext.localStream) {
-      let audioTrack = this.appContext.localStream.getAudioTracks()[0];
-      return audioTrack.getCapabilities().deviceId
-    }
-
-    return 'default'
   }
 
   approveRequest(userUUID, status) {
@@ -942,7 +924,7 @@ export class Meeting {
         }
 
         console.log("+++ audioinput", deviceId)
-        this.storeDevices()
+        this.storeDevices(deviceId)
         this.getEnumeratedDevices(false, false)
       } else if (type == 'videoinput') {
         let stream = await this.media.getStreamByID(null, deviceId)

@@ -5,7 +5,7 @@ import { ErrorService } from './error.service';
 import { LoggerService } from './logger/logger.service';
 import { ContextService } from './context.service';
 
-let audio_constraint = {
+let audio_constraint: any = {
   sampleRate: 11025,
   echoCancellation: true,
   autoGainControl: true,
@@ -33,18 +33,24 @@ export class LocalmediaService {
 
   getMedia(audioType, videoType: string) {
     return new Promise(async (res, rej) => {
+
       let defaultInputDevice: any = await this.getEnumeratedDevices()
+      this.appContext.currentSelectedDevice.mic.deviceId = defaultInputDevice
+
+      if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
+        audio_constraint.deviceId = defaultInputDevice ? { exact: defaultInputDevice } : undefined
+      }
 
       var constraints = {
-        audio: { ...audio_constraint, deviceId: defaultInputDevice ? { exact: defaultInputDevice } : undefined },
-        video: { width: 320, height: 240, frameRate: { max: 15 } }
+        audio: { ...audio_constraint },
+        video: { width: 320, height: 240 }
       };
 
+      console.log("+++ CONSTRAINTS", constraints, defaultInputDevice)
       // var constraints = {
       //   audio: audio_constraint,
       //   video: false
       // };
-
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         this.logger.info("Fascade", "Self stream in getUserMedia( ) inside localmedia.service.ts",
@@ -190,20 +196,36 @@ export class LocalmediaService {
 
   async getEnumeratedDevices() {
     var communicationDevice = null;
+    var defaultDevice = null;
+    var allDevices = {};
 
     return new Promise((resolve, reject) => {
       navigator.mediaDevices.enumerateDevices().then(async (devices) => {
 
         for (let i = 0; i < devices.length; i++) {
+          if (!allDevices[devices[i].kind])
+            allDevices[devices[i].kind] = [];
+          
+          allDevices[devices[i].kind].push(devices[i])
+          
           if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'communications') {
             communicationDevice = devices[i]
+          }
+
+          if (devices[i].kind == 'audioinput' && devices[i].deviceId == 'default') {
+            defaultDevice = devices[i]
           }
         }
 
         if (communicationDevice) {
           resolve(communicationDevice.deviceId)
         } else {
-          resolve('default')
+          if (defaultDevice) {
+            resolve('default')
+          } else {
+            console.log("allDevices", allDevices)
+            resolve(allDevices['audioinput'][0].deviceId)
+          }
         }
       }).catch(e => {
         console.error("== got error enumerateDevices devices", e)
