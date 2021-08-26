@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
-import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+// import { JoinEventComponent } from './join-event/join-event.component';
 import { RootPageComponent } from './root-page/root-page.component';
 import { PortalComponent } from './portal/portal.component';
 
@@ -12,7 +12,7 @@ const routes: Routes = [
   },
   // { path: "create", component: CreateeventComponent },
   { path: "", component: RootPageComponent },
-  { path: 'testing', component: MeetingtestComponent },
+  // { path: 'join-group', component: JoinEventComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'portal', component: PortalComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }

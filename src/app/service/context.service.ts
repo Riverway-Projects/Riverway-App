@@ -109,11 +109,24 @@ export class ContextService {
   // tracker related observables
   currentlocation = new BehaviorSubject<any>(null);
   stopEmitLocation = new BehaviorSubject<string>("");
+  panAllUsers = new BehaviorSubject<string>("");
+  userListUpdated = new BehaviorSubject("");
+  eventName = new BehaviorSubject<string>("EVENT NAME");
+  selfuserupdated =new BehaviorSubject(null);
 
   hmark = {};
+  userDict = {};
+  isAndroid = false;
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
+  groupCallCount = 0;
+  groupCallMode: any;
+  groupCallTimeout:any;
+
+  map;
+  mapCenter = [];
+  viewUser:any;
 
 
   // current selected user (friend)

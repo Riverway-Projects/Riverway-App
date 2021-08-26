@@ -89,6 +89,7 @@ import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
 import { InviteComponent } from './invite/invite.component';
+// import { JoinEventComponent } from './join-event/join-event.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
@@ -114,6 +115,9 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
+import { MapUserviewComponent } from './map-userview/map-userview.component';
+// import { MarkeriwComponent } from './markeriw/markeriw.component';
+
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
@@ -137,6 +141,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     CreateeventComponent,
 
     InviteComponent,
+    // JoinEventComponent,
     JoinMeetingComponent,
     MeetingtestComponent,
     MeetingDialogComponent,
@@ -163,6 +168,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ScreensharePortalComponent,
 
     MapComponent,
+    MapUserviewComponent,
+    // MarkeriwComponent,
     TipComponent,
     TipGeofenceComponent,
     MyFilterPipe

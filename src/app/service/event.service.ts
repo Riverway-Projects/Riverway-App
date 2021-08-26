@@ -142,7 +142,7 @@ export class EventService {
 
   userDetailUpdated = () => {
     return Observable.create(observer => {
-      this.socket.on("UserUpdated", userObj => {
+      this.socket.on("UserUpdated", userObj => { 
         observer.next(userObj);
       });
     });
