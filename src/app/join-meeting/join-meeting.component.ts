@@ -34,7 +34,7 @@ export class JoinMeetingComponent {
       return;
     }
 
-    this.api.createUser(this.username).subscribe(userData => {
+    this.api.createUser(this.username).subscribe(userData => { //  joinNewUserByLink
       this.appContext.currentUser = userData['userObject']['userObj'];
       this.appContext.currentUser['translate'] = false;
       this.appContext.currentUser['translateLanguage'] = "en";

@@ -124,6 +124,8 @@ export class CreateeventComponent implements OnInit {
             this.nextDialog.next(true);
           });
 
+          this.event.init(data['data']['userData']['token']);
+
           this.api.generateOneTimeURL().subscribe((otu) => {
             this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
           });
