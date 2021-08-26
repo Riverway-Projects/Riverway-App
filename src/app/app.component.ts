@@ -251,13 +251,13 @@ export class AppComponent implements OnInit {
           });*/
 
         } else {
-          this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }
       }
     });
 
     window.addEventListener('unload', (event) => {
-      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Unloaded the browser.`,
+      this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' Unloaded the browser.`,
         { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'unload', eventDetails: event } });
     })
 
