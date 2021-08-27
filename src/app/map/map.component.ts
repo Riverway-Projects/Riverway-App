@@ -61,7 +61,7 @@ export class MapComponent {
   @Input('device') device: boolean = false;
   @Output() hide = new EventEmitter<any>();
 
-  map: any;
+  // map: any;
   marker: any;
   zoom: number;
   display: Boolean = true;
@@ -83,7 +83,7 @@ export class MapComponent {
   alertDict = {};
   showTip = false;
   androidloc = false;
-  // public map: google.maps.Map;
+  public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
 
