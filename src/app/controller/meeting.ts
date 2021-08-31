@@ -14,7 +14,7 @@ import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
 // import { PeertoPeerManager } from './peertopeermanager';
-import { ScreenSharePeerConnection } from './screensharepeerconnection';
+// import { ScreenSharePeerConnection } from './screensharepeerconnection';
 
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
@@ -171,62 +171,62 @@ export class Meeting {
       })
     }))
 
-    this.subscribers.push(this.rtc.screenShareListener().subscribe(({data, cb}) => {
+    // this.subscribers.push(this.rtc.screenShareListener().subscribe(({data, cb}) => {
 
-      if(data.isJoinee && data.isStop) {
-        this.appContext.screenshareStream?.stream?.getTracks().forEach(t => t.stop())
-        this.appContext.screenshareStream = null
+    //   if(data.isJoinee && data.isStop) {
+    //     this.appContext.screenshareStream?.stream?.getTracks().forEach(t => t.stop())
+    //     this.appContext.screenshareStream = null
 
-        for (let userUUID in this.screenSharePeers) {
-          this.screenSharePeers[userUUID]?.reset();
-          this.screenSharePeers[userUUID] = null;
-          delete this.screenSharePeers[userUUID];
-        }
+    //     for (let userUUID in this.screenSharePeers) {
+    //       this.screenSharePeers[userUUID]?.reset();
+    //       this.screenSharePeers[userUUID] = null;
+    //       delete this.screenSharePeers[userUUID];
+    //     }
 
-        console.log(`[screenSharePeer][meeting.ts] screenShare stopping`, data, this.screenSharePeers);
-        return;
-      }
+    //     console.log(`[screenSharePeer][meeting.ts] screenShare stopping`, data, this.screenSharePeers);
+    //     return;
+    //   }
 
-      // who is sharing
-      if(!data.isJoinee && !data.isConfirmation) {
-        if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-          if(this.screenSharePeers[data.userUUID]) {
-            this.screenSharePeers[data.userUUID]?.reset();
-            this.screenSharePeers[data.userUUID] = null;
-            delete this.screenSharePeers[data.userUUID]
-          }
+    //   // who is sharing
+    //   if(!data.isJoinee && !data.isConfirmation) {
+    //     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+    //       if(this.screenSharePeers[data.userUUID]) {
+    //         this.screenSharePeers[data.userUUID]?.reset();
+    //         this.screenSharePeers[data.userUUID] = null;
+    //         delete this.screenSharePeers[data.userUUID]
+    //       }
 
-          this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, true, this.inject);;
-          this.screenSharePeers[data.userUUID].addTracks(this.screenShareStream);
-          console.log("++S+FS", this.screenSharePeers)
-        }
-        console.log(`[screenSharePeer][meeting.ts] screenShare host created peers`, data, this.screenSharePeers);
-      }
+    //       this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, true, this.inject);;
+    //       this.screenSharePeers[data.userUUID].addTracks(this.screenShareStream);
+    //       console.log("++S+FS", this.screenSharePeers)
+    //     }
+    //     console.log(`[screenSharePeer][meeting.ts] screenShare host created peers`, data, this.screenSharePeers);
+    //   }
 
-      // when receiver is ready to receive.
-      if(data.isJoinee && !data.isConfirmation) {
-        if(this.screenSharePeers[data.userUUID]) {
-          this.screenSharePeers[data.userUUID]?.reset();
-          this.screenSharePeers[data.userUUID] = null;
-          delete this.screenSharePeers[data.userUUID]
-        }
+    //   // when receiver is ready to receive.
+    //   if(data.isJoinee && !data.isConfirmation) {
+    //     if(this.screenSharePeers[data.userUUID]) {
+    //       this.screenSharePeers[data.userUUID]?.reset();
+    //       this.screenSharePeers[data.userUUID] = null;
+    //       delete this.screenSharePeers[data.userUUID]
+    //     }
 
-        this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
-        this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
-          this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
-        })
-        console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
-      }
+    //     this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
+    //     this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
+    //       this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
+    //     })
+    //     console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
+    //   }
       
-      // initial confirmation to check if receiver is ready. & receiver will confirm by invoking cb
-      if(data.isJoinee && data.isConfirmation && cb){
-        console.log(`[screenSharePeer][meeting.ts] screenShare Acknowledging`, data, this.screenSharePeers);
-        this.appContext.showSnackBar("success", `Acknowledging screenshare`, 1000);
-        cb();
-      }
+    //   // initial confirmation to check if receiver is ready. & receiver will confirm by invoking cb
+    //   if(data.isJoinee && data.isConfirmation && cb){
+    //     console.log(`[screenSharePeer][meeting.ts] screenShare Acknowledging`, data, this.screenSharePeers);
+    //     this.appContext.showSnackBar("success", `Acknowledging screenshare`, 1000);
+    //     cb();
+    //   }
 
-      console.log(`[screenSharePeer][meeting.ts] screenShareListener`, data, this.screenSharePeers);
-    }))
+    //   console.log(`[screenSharePeer][meeting.ts] screenShareListener`, data, this.screenSharePeers);
+    // }))
 
     this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
@@ -809,9 +809,8 @@ export class Meeting {
         },
         audio: false
       });
-      this.rtc.screenShare({ type: 'start' });
-
-      console.log("+++ STREAM", this.screenShareStream)
+      // this.rtc.screenShare({ type: 'start' });
+      // console.log("+++ STREAM", this.screenShareStream)
       this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 
       this.screenShareStream.addEventListener('ended', () => {
@@ -821,7 +820,13 @@ export class Meeting {
         this.stopScreenShare();
       }, false);
 
-
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.addTracks(this.screenShareStream);
+        });
+      }
 
     } catch (err) {
       console.error("Error: " + err);
@@ -854,20 +859,42 @@ export class Meeting {
     }
   }
 
+  // stopScreenShare() {
+  //   if (this.screenShareStream) {
+  //     this.screenShareStream.getTracks().forEach(track => track.stop());
+  //     this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
+  //     this.screenShareStream = null;
+
+  //     for (let userUUID in this.screenSharePeers) {
+  //       this.screenSharePeers[userUUID]?.reset();
+  //       this.screenSharePeers[userUUID] = null;
+  //       delete this.screenSharePeers[userUUID];
+  //     }
+  //   }
+
+  //   // this.rtc.screenShare({ type: 'stop' })
+  //   this.appContext.screenshareStream = null;
+  // }
+  
   stopScreenShare() {
     if (this.screenShareStream) {
       this.screenShareStream.getTracks().forEach(track => track.stop());
       this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
-      this.screenShareStream = null;
 
-      for (let userUUID in this.screenSharePeers) {
-        this.screenSharePeers[userUUID]?.reset();
-        this.screenSharePeers[userUUID] = null;
-        delete this.screenSharePeers[userUUID];
+      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+          let pc = this.appContext.peermanager.peers[userUUID];
+          pc.isScreenShareNego = true;
+          pc.connection.getSenders().forEach(sender => {
+            if (sender.track && sender.track.kind == 'video') {
+              if (pc.connection && pc.connection.connectionState == 'connected')
+                pc.connection.removeTrack(sender);
+            }
+          })
+        });
       }
+      this.screenShareStream = null;
     }
-
-    this.rtc.screenShare({ type: 'stop' })
     this.appContext.screenshareStream = null;
   }
 

@@ -43,7 +43,7 @@ export class LocalmediaService {
 
       var constraints = {
         audio: { ...audio_constraint },
-        video: { width: 320, height: 240 }
+        video: false
       };
 
       console.log("+++ CONSTRAINTS", constraints, defaultInputDevice)
@@ -60,9 +60,9 @@ export class LocalmediaService {
           stream.getAudioTracks()[0].enabled = false;
         }
 
-        if (videoType == 'withoutVideo') {
-          stream.getVideoTracks()[0].enabled = false;
-        }
+        // if (videoType == 'withoutVideo') {
+        //   stream.getVideoTracks()[0].enabled = false;
+        // }
 
         this.logger.info("Facade", "Got Media", { audioType, videoType, constraints }, '');
         console.log("+++ +GOT MEDIA", stream, stream.getTracks())
