@@ -114,6 +114,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { MapComponent } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 // import { MarkeriwComponent } from './markeriw/markeriw.component';
+import { createGroupService } from './map/map.component';
 
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
@@ -236,6 +237,7 @@ class MyErrorHandler implements ErrorHandler {
     LocationService,
     LocationemitService,
     LocationingestService,
+    createGroupService,
 
     StatusBar,
     SplashScreen,

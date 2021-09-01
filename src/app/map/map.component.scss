@@ -10,7 +10,83 @@
     color: #ffffff;
   }
 }
-  
-.my-google-map{
+
+.my-google-map {
   position: initial !important;
 }
+
+.floating__map__pin {
+  position: absolute;
+  right: 60px;
+  bottom: 54px;
+  border-radius: 50%;
+  box-shadow: 3px 4px 4px #888888;
+}
+
+.floating__map__pin .pinicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.floating__map__pin .pinicon img {
+  width: 100%;
+}
+
+/*************************************/
+/* floating msg start */
+/*************************************/
+.global-notifications {
+  position: fixed;
+  left: 260px;
+  bottom: 0px;
+  right: 0;
+}
+
+.floating_msg_wrapper {
+  padding: 25px 50px 25px 40px;
+  background: #59d690;
+  max-width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 9999;
+  margin-bottom: 0;
+}
+
+.floating_msg_button {
+  cursor: pointer;
+  padding: 15px 30px;
+  background: #fff;
+  color: #59d690;
+  font-size: 14px;
+  font-weight: 600;
+  width: 140px;
+  text-align: center;
+}
+.floating_msg_text {
+  color: #fff;
+  font-size: 14px;
+  padding-right: 15px;
+}
+.floating_msg_close {
+  position: absolute;
+  right: 10px;
+  top: 0px;
+  font-size: 30px;
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+.close_notification_message {
+  user-select: none !important;
+}
+/*************************************/
+/* floating msg end */

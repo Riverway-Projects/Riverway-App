@@ -18,6 +18,7 @@ import { RtcService } from './service/rtc.service';
 import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
+import { TrackerEventService } from './service/tracker-event.service';
 import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-root',
@@ -42,6 +43,7 @@ export class AppComponent implements OnInit {
 
     private api: ApiService,
     private event: EventService,
+    private trackerEvent: TrackerEventService,
     private logger: LoggerService,
     private rtc: RtcService,
 
@@ -115,6 +117,7 @@ export class AppComponent implements OnInit {
               this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
 
             this.rtc.init(this.appContext.userToken);
+            this.trackerEvent.eventInit(this.appContext.userToken);
 
             this.appContext.meetingCheckData = data;
             this.rtc.waitUntilConnected().subscribe((data) => {

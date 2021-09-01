@@ -37,7 +37,7 @@
             "styles": [
               "src/global.scss"
             ],
-            "scripts": ["src/assets/map/googlemaps.js"]
+            "scripts": []
           },
           "configurations": {
             "production": {

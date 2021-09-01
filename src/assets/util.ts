@@ -47,4 +47,8 @@ export class Utility {
   getIotUrl(apiName) {
     return this.apiURL + '/iot/' + apiName;
   }
+
+  getGfUrl(apiName) {
+    return this.apiURL+'/api/gf/'+apiName;
+  }
 }
