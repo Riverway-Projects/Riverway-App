@@ -1,4 +1,3 @@
-<<<<<<< HEAD:src/app/markeriw/markeriw.component.css
 /*************************************/
 /* Chat Buzz start */
 /*************************************/
@@ -248,13 +247,23 @@
   color: #fff;
   vertical-align: middle;
   font-size: 18px;
-}
 
-.chat_box .title_top_chat .profile_name
+  border: none;
+  width: 150px;
+  background: transparent;
+  text-transform: capitalize;
+}
 
 .chat_box .profile_head {
   flex-grow: 1;
   height: 40px;
+}
+
+.profile_name_audio {
+  color: white;
+  font-size: 18px;
+  padding-left: 10px;
+  text-transform: capitalize; 
 }
 
 .chat_box .profile_head a{display: inline-block;max-width: 16px;}

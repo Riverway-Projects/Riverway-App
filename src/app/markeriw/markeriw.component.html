@@ -3,17 +3,11 @@
     <div class="title_top_chat user_profile_top blue_c_bg">
       <div class="chat_profile_top_inner">
         <div class="profile_head" style="margin-top: 10px;width:100px;">
-          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20" style="
-          color: white;
-          border: none;
-          width: 150px;
-          background: transparent;
-          text-transform: capitalize;
-          ">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
         </div>
         <div class="teambox_edit_close">
           <a href="javascript:void(0)">
-            <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+            <img class="btn_close" src="assets/img/close_edit.png" alt="close icon" />
           </a>
         </div>
         <div class="call_action" style="margin-top:20px;padding-right: 15px;">
@@ -45,7 +39,7 @@
 
     <div class="sub_bottom_bx user_profile_bot">
       <div class="profile_user">
-        <img src="assets/images/user_img6.png" alt="" />
+        <img src="assets/img/default-user.png" alt="user icon" />
       </div>
 
       <!-- <div class="team_info_list">
@@ -152,35 +146,29 @@
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <a href="javascript:void(0)" class="team_user_profile_back">
-            <img src="assets/images/left_arrow.png" alt="" />
+            <img src="assets/img/left_arrow.png" alt="Left arrow icon" />
           </a>
-          <span class="profile_name_audio" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">
+          <span class="profile_name_audio">
           </span>
         </div>
         <div class="profile_head" style="margin-top: 10px;">
-          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20" style="
-        color: white;
-        border: none;
-        width: 150px;
-        background: transparent;
-        text-transform: capitalize;
-        ">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
         </div>
         <div class="call_action">
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
-                <img src="assets/images/chat_blue.png" alt="" />
+                <img src="assets/img/chat_blue.png" alt="chat icon" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_call">
-                <img src="assets/images/call_blue.png" alt="" />
+                <img src="assets/img/call_blue.png" alt="phone icon" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_video_call">
-                <img src="assets/images/video_blue.png" alt="" />
+                <img src="assets/img/video_blue.png" alt="video icon" />
               </a>
             </li>
           </ul>
@@ -189,7 +177,7 @@
     </div>
     <div class="sub_bottom_bx user_profile_bot calling_run">
       <div class="profile_user">
-        <img class="audioImg" src="assets/images/user_img6.png" alt="" />
+        <img class="audioImg" src="assets/img/default-user.png" alt="User Icon" />
       </div>
       <div class="calling">
         <span class="audioStatus">Calling</span> <span class="time">00 : 00</span>
@@ -206,13 +194,13 @@
           display: inline-block;"></i>
         </div>
         <div class="audioStop" href="javascript:void(0)">
-          <img width="100%" src="assets/images/audio_call_cut.png" alt="voice_blue" style="position: absolute; width: 45px; left: 140px;" />
+          <img width="100%" src="assets/img/audio_call_cut.png" alt="voice_blue" style="position: absolute; width: 45px; left: 140px;" />
         </div>
       </div>
 
       <span class="zoom_icon" style="display: none;">
         <a href="javascript:void(0)">
-          <img src="assets/images/zoom_icon_blue.png" alt="" />
+          <img src="assets/img/zoom_icon_blue.png" alt="" />
         </a>
       </span>
     </div>
@@ -232,13 +220,13 @@
     <div class="title_top_chat blue_c_bg">
       <div class="teambox_edit_close">
         <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+          <img class="btn_close" src="assets/img/close_edit.png" alt="" />
         </a>
       </div>
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <a href="javascript:void(0)" class="team_user_profile_back">
-            <img src="assets/images/left_arrow.png" alt="" />
+            <img src="assets/img/left_arrow.png" alt="" />
           </a>
           <span class="profile_name_video" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
         </div>
@@ -256,17 +244,17 @@
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
-                <img src="assets/images/chat_blue.png" alt="" />
+                <img src="assets/img/chat_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_call">
-                <img src="assets/images/call_blue.png" alt="" />
+                <img src="assets/img/call_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_video_call">
-                <img src="assets/images/video_blue.png" alt="" />
+                <img src="assets/img/video_blue.png" alt="" />
               </a>
             </li>
           </ul>
@@ -276,11 +264,11 @@
 
     <div class="sub_bottom_bx team_video_call" style="background: #000">
       <video class="video_ref" playsinline autoplay loop muted>
-        <!-- <source src="assets/images/sample_video.mp4" type="video/mp4"> -->
+        <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
       </video>
 
       <video class="video_ref1" width="100%" height="100%" playsinline autoplay loop>
-        <!-- <source src="assets/images/sample_video.mp4" type="video/mp4"> -->
+        <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
       </video>
 
       <audio tabindex="0" class="receiver_ring" preload="auto">
@@ -300,9 +288,9 @@
         </span>
         <!-- <span class="btns full_screen"><div><i class="fas fa-expand fa-lg blue"></i></div></span> -->
       </div>
-      <span class="call_cut"><a href="javascript:void(0)"><img style="width: 100%" src="assets/images/audio_call_cut.png"
+      <span class="call_cut"><a href="javascript:void(0)"><img style="width: 100%" src="assets/img/audio_call_cut.png"
             alt=""></a></span>
-      <span class="zoom_icon zoom_video"><a href="javascript:void(0)"><img src="assets/images/zoom_icon_white.png" alt=""></a></span>
+      <span class="zoom_icon zoom_video"><a href="javascript:void(0)"><img src="assets/img/zoom_icon_white.png" alt=""></a></span>
     </div>
   </div>
 
@@ -311,15 +299,15 @@
     <p style="font-size: 20px; text-align: center; padding-top: 20px;" class="callType"></p>
     <div class="sub_bottom_bx user_profile_bot calling_run" style="margin-top: 100px">
       <div class="profile_user">
-        <img class="callImg" src="assets/images/user-prof-pic.png" alt="" />
+        <img class="callImg" src="assets/img/user-prof-pic.png" alt="" />
       </div>
       <h3 class="callerName"></h3>
       <div class="call_btn" style="letter-spacing: 90px;">
         <span class="call-accept">
-          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/images/audio_call.png" alt=""></a>
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call.png" alt=""></a>
         </span>
         <span class="call-reject">
-          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/images/audio_call_cut.png" alt=""></a>
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call_cut.png" alt=""></a>
         </span>
       </div>
     </div>
@@ -330,22 +318,22 @@
     <div class="title_top_chat blue_c_bg">
       <div class="teambox_edit_close">
         <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+          <img class="btn_close" src="assets/img/close_edit.png" alt="" />
         </a>
       </div>
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <div class="back_name_holder">
-            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/images/left_arrow.png" alt=""></a>
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png" alt=""></a>
             <span class="profile_name_chat" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
           </div>
           <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
         </div>
         <div class="call_action">
           <ul>
-            <li><a href="javascript:void(0)" class="team_chat_view"><img src="assets/images/chat_blue.png" alt=""></a></li>
-            <li><a href="javascript:void(0)" class="team_user_call"><img src="assets/images/call_blue.png" alt=""></a></li>
-            <li><a href="javascript:void(0)" class="team_user_video_call"><img src="assets/images/video_blue.png" alt=""></a></li>
+            <li><a href="javascript:void(0)" class="team_chat_view"><img src="assets/img/chat_blue.png" alt=""></a></li>
+            <li><a href="javascript:void(0)" class="team_user_call"><img src="assets/img/call_blue.png" alt=""></a></li>
+            <li><a href="javascript:void(0)" class="team_user_video_call"><img src="assets/img/video_blue.png" alt=""></a></li>
           </ul>
         </div>
       </div>
@@ -353,12 +341,12 @@
     <div class="sub_bottom_bx chat_view_sub">
       <div class="in_view_middel">
       </div>
-      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)"><img src="assets/images/zoom_icon_blue.png"
+      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)"><img src="assets/img/zoom_icon_blue.png"
             alt=""></a></span>
       <div class="write_message">
-        <span class="smiler"><img src="assets/images/smile_icon.png" alt=""></span>
+        <span class="smiler"><img src="assets/img/smile_icon.png" alt=""></span>
         <input class="message" type="text" placeholder="Write a message" name="">
-        <span class="send"><img src="assets/images/send_icon.png" alt=""></span>
+        <span class="send"><img src="assets/img/send_icon.png" alt=""></span>
       </div>
     </div>
   </div>
@@ -368,13 +356,13 @@
     <div class="title_top_chat">
       <div class="teambox_edit_close">
         <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+          <img class="btn_close" src="assets/img/close_edit.png" alt="" />
         </a>
       </div>
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <div class="back_name_holder">
-            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/images/left_arrow.png" alt=""></a>
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png" alt=""></a>
             <span class="profile_name_chat" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
           </div>
           <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
@@ -384,12 +372,12 @@
     <div class="sub_bottom_bx chat_view_sub">
       <div class="in_view_middel in_view_middel_group">
       </div>
-      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)"><img src="assets/images/zoom_icon_blue.png"
+      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)"><img src="assets/img/zoom_icon_blue.png"
             alt=""></a></span>
       <div class="write_message">
-        <span class="smiler"><img src="assets/images/smile_icon.png" alt=""></span>
+        <span class="smiler"><img src="assets/img/smile_icon.png" alt=""></span>
         <input class="message message_group" type="text" placeholder="Write a message" name="">
-        <span class="send send_group"><img src="assets/images/send_icon.png" alt=""></span>
+        <span class="send send_group"><img src="assets/img/send_icon.png" alt=""></span>
       </div>
     </div>
   </div>
@@ -400,7 +388,7 @@
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <a href="javascript:void(0)" class="team_user_profile_back">
-            <img src="assets/images/left_arrow.png" alt="" />
+            <img src="assets/img/left_arrow.png" alt="" />
           </a>
           <span class="profile_name_audio" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">
           </span>
@@ -418,17 +406,17 @@
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
-                <img src="assets/images/chat_blue.png" alt="" />
+                <img src="assets/img/chat_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_call">
-                <img src="assets/images/call_blue.png" alt="" />
+                <img src="assets/img/call_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_video_call">
-                <img src="assets/images/video_blue.png" alt="" />
+                <img src="assets/img/video_blue.png" alt="" />
               </a>
             </li>
           </ul>
@@ -437,7 +425,7 @@
     </div>
     <div class="sub_bottom_bx user_profile_bot calling_run">
       <div class="profile_user">
-        <img class="audioImg" src="assets/images/user_img6.png" alt="" />
+        <img class="audioImg" src="assets/img/default-user.png" alt="" />
       </div>
       <div class="calling">
         <span class="audioStatusGroup">Calling</span>
@@ -451,7 +439,7 @@
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <a href="javascript:void(0)" class="team_user_profile_back">
-            <img src="assets/images/left_arrow.png" alt="" />
+            <img src="assets/img/left_arrow.png" alt="" />
           </a>
           <span class="profile_name_audio" style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">
           </span>
@@ -469,17 +457,17 @@
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
-                <img src="assets/images/chat_blue.png" alt="" />
+                <img src="assets/img/chat_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_call">
-                <img src="assets/images/call_blue.png" alt="" />
+                <img src="assets/img/call_blue.png" alt="" />
               </a>
             </li>
             <li>
               <a href="javascript:void(0)" class="team_user_video_call">
-                <img src="assets/images/video_blue.png" alt="" />
+                <img src="assets/img/video_blue.png" alt="" />
               </a>
             </li>
           </ul>
@@ -488,7 +476,7 @@
     </div>
     <div class="sub_bottom_bx user_profile_bot calling_run">
       <div class="profile_user">
-        <img class="audioImg" src="assets/images/user_img6.png" alt="" />
+        <img class="audioImg" src="assets/img/default-user.png" alt="" />
       </div>
       <div class="calling">
         <span class="videoStatusGroup">Calling</span>
@@ -501,13 +489,13 @@
     <div class="title_top_chat">
       <div class="teambox_edit_close">
         <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+          <img class="btn_close" src="assets/img/close_edit.png" alt="" />
         </a>
       </div>
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <div class="back_name_holder">
-            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/images/left_arrow.png" alt=""></a>
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png" alt=""></a>
             <span style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">On Going Group
               Call</span>
           </div>
@@ -522,7 +510,7 @@
       <span class="btns audio_mute">
         <div><i class="fas fa-microphone fa-lg"></i></div>
       </span>
-      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/images/audio_call_cut.png" alt=""></a></span>
+      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/img/audio_call_cut.png" alt=""></a></span>
       <span class="btns audiopage_msg">
         <div><i class="fas fa-envelope"></i></div>
       </span>
@@ -552,13 +540,13 @@
     <div class="title_top_chat">
       <div class="teambox_edit_close">
         <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/images/close_edit.png" alt="" />
+          <img class="btn_close" src="assets/img/close_edit.png" alt="" />
         </a>
       </div>
       <div class="chat_profile_top_inner">
         <div class="profile_head">
           <div class="back_name_holder">
-            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/images/left_arrow.png" alt=""></a>
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png" alt=""></a>
             <span style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">On Going Group
               Call</span>
           </div>
@@ -573,7 +561,7 @@
       <span class="btns audio_mute">
         <div><i class="fas fa-microphone fa-lg"></i></div>
       </span>
-      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/images/audio_call_cut.png" alt=""></a></span>
+      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/img/audio_call_cut.png" alt=""></a></span>
       <span class="btns video_mute">
         <div><i class="fas fa-video fa-lg"></i></div>
       </span>
@@ -607,15 +595,15 @@
     <p style="font-size: 20px; text-align: center; padding-top: 20px;" class="callType"></p>
     <div class="sub_bottom_bx user_profile_bot calling_run" style="margin-top: 100px">
       <div class="profile_user">
-        <img class="callImg" src="assets/images/user-prof-pic.png" alt="" />
+        <img class="callImg" src="assets/img/user-prof-pic.png" alt="user icon" />
       </div>
       <h3 class="callerName"></h3>
       <div class="call_btn" style="letter-spacing: 90px;">
         <span class="call-accept">
-          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/images/audio_call.png" alt=""></a>
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call.png" alt=""></a>
         </span>
         <span class="call-reject">
-          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/images/audio_call_cut.png" alt=""></a>
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call_cut.png" alt=""></a>
         </span>
       </div>
     </div>

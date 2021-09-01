@@ -117,6 +117,7 @@ export class AppComponent implements OnInit {
               this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
 
             this.rtc.init(this.appContext.userToken);
+            this.event.init(this.appContext.userToken);
             this.trackerEvent.eventInit(this.appContext.userToken);
 
             this.appContext.meetingCheckData = data;

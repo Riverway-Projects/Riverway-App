@@ -61,12 +61,20 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
     this.eventData_ = userData['eventObject'];
     this.isSelf = userData['isSelf'];
     this.peers = {};
+
     this.servers = {
       iceServers: [
-        { urls: "turn:18.220.153.122:3478", username: "riverway", credential: "Apollo13" }
+        {
+          urls: [
+            "turn:116.203.199.95:3478",
+            "turn:116.203.129.198:3478",
+            "turn:116.203.180.250:3478",
+          ],
+          username: "riverway",
+          credential: "Apollo13",
+        },
       ]
     };
-
     // this.peer_connection = new RTCPeerConnection(this.servers);
 
     this.globalModal = {
@@ -79,17 +87,17 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       displayPictureChangeSizeErr: document.getElementById('profilePicSizeErr'),
       loaderModal: document.getElementsByClassName("screen_loder_wrapper")[0]
     }
-    console.log(this.globalModal);
-    this.globalModal.displayPictureDelete.addEventListener('click', function (e) {
-      this.globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
-      this.apiService.deleteDP().subscribe((data) => {
-        console.log(data);
-        this.onUpdate(data['userDetails']);
 
-        this._appContext.selfuserupdated.next(data['userDetails']);
+    // this.globalModal.displayPictureDelete.addEventListener('click', function (e) {
+    //   this.globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
+    //   this.apiService.deleteDP().subscribe((data) => {
+    //     console.log(data);
+    //     this.onUpdate(data['userDetails']);
 
-      });
-    }.bind(this));
+    //     this._appContext.selfuserupdated.next(data['userDetails']);
+
+    //   });
+    // }.bind(this));
 
     this._appContext.userListUpdated.subscribe((userList: any) => {
       // this._logger.info(1002, 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
@@ -622,7 +630,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
   }
 
   handleKeyUp(event: any) {
-
+    // Code here
   }
 
   getTtexUserInfowindowContent() {
