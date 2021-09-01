@@ -18,12 +18,9 @@ import * as $ from 'jquery';
 import { MarkerComponent } from '../marker/marker.component';
 
 import { environment } from '../../environments/environment';
-// import { MarkerComponent } from '../marker/marker.component';
 
 
 
-
-declare var google: any;
 
 
 
@@ -105,10 +102,12 @@ export class MapComponent {
     this.userObj = this._appContext.currentUser;
     this.token = this._appContext.socketToken;
     this.apiURL = environment.apiURL;
+
     if (this.eventObj && !this.eventObj['eventName']) {
       $('#map').css('display', 'none');
       this.showCreate = true;
     }
+
     this._appContext.tipScreenTrigger.subscribe((data) => {
       if (data == "hide") {
         this.showTip = false;
@@ -177,7 +176,7 @@ export class MapComponent {
 
   ngAfterViewInit() {
     // setTimeout(() => {
-    this.map = new google.maps.Map(this.mapRef.nativeElement, {
+    /*this.map = new google.maps.Map(this.mapRef.nativeElement, {
       zoom: 17,
       streetViewControl: false,
       mapTypeControl: false,
@@ -197,7 +196,7 @@ export class MapComponent {
       // heading: 90,
       // center: this.location,
       // mapTypeId: 'terrain' // 'satellite', 'hybrid', 'terrain', 'roadmap'(Default)
-    });
+    });*/
     // this.marker = new google.maps.Marker({
     //   position: this.location,
     //   map: this.map
@@ -206,11 +205,11 @@ export class MapComponent {
     // var src = 'https://developers.google.com/maps/documentation/javascript/examples/kml/westcampus.kml';
     var src = 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL';
 
-    var kmlLayer = new google.maps.KmlLayer(src, {
-      suppressInfoWindows: false,
-      preserveViewport: true,
-      map: this.map
-    });
+    // var kmlLayer = new google.maps.KmlLayer(src, {
+    //   suppressInfoWindows: false,
+    //   preserveViewport: true,
+    //   map: this.map
+    // });
 
     // var kmlLayer = new google.maps.KmlLayer({
     //   url: 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL'
@@ -218,21 +217,21 @@ export class MapComponent {
     // kmlLayer.setMap(this.map);
 
 
-    google.maps.event.addListener(kmlLayer, 'defaultviewport_changed', function () {
-      var bounds = kmlLayer.getDefaultViewport();
-      this.map.setCenter(bounds.getCenter());
-    });
+    // google.maps.event.addListener(kmlLayer, 'defaultviewport_changed', function () {
+    //   var bounds = kmlLayer.getDefaultViewport();
+    //   this.map.setCenter(bounds.getCenter());
+    // });
 
     // }, 2000)
-  // }
-
-  
+    // }
 
 
 
 
 
-  // ngOnInit() {
+
+
+    // ngOnInit() {
     this._logger.debug("UI", "Initialize Map Component", { component: "Map", });
 
     this.createGroupService.change.subscribe(isOpen => {
@@ -246,13 +245,13 @@ export class MapComponent {
       document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
     });
 
-    document.getElementById('join_team_modal').addEventListener('click', function (e) {
-      $("#join_team_modal").css("display", "none");
-    }.bind(this));
+    // document.getElementById('join_team_modal').addEventListener('click', function (e) {
+    //   $("#join_team_modal").css("display", "none");
+    // }.bind(this));
 
     let zoom = localStorage.getItem('cZoom'); // store the current zoom level in LS.
     var mapOptions = {
-      zoom: parseInt(zoom) || 12,
+      zoom: parseInt(zoom) || 15,
       enableHighAccuracy: false,
       timeout: 10000,
       maximumAge: 0,
@@ -267,7 +266,7 @@ export class MapComponent {
     };
     //      this._logger.debug(2002, "Google Map Options", { component: "Map", googleMapsOptions: mapOptions, clientFunction: "ngOnInit" });
 
-    this.map = new google.maps.Map(document.getElementById('map'), mapOptions);
+    this.map = new google.maps.Map(this.mapRef.nativeElement, mapOptions);
     this._appContext.map = this.map;
 
     google.maps.event.addListener(this.map, 'zoom_changed', (event) => {

@@ -15,4 +15,55 @@
     </p-header>
 
     <div #map class="my-google-map"></div>
+
+    <div class="floating__map__pin">
+        <a class="pinicon">
+            <img src="../../assets/map/map-pin2.png" alt="mappin" />
+        </a>
+    </div>
+
+    <!-- Floating msg start -->
+    <div class="floating_msg_bg" style="display:none; z-index: 2;">
+        <div class="floating_msg_wrapper">
+            <div class="floating_msg_text">
+                Please enable location service in your browser settings to continue
+            </div>
+            <a (click)="enableGPSMsg()" class="floating_msg_button">
+                GOT IT
+            </a>
+        </div>
+    </div>
+
+    <div class="floating_msg_bg android_notify" style="display:none; z-index: 3;">
+        <div class="floating_msg_wrapper">
+            <div class="floating_msg_text">
+                To stream locations continiously, please click on the "OPEN APP" button.
+            </div>
+            <a id="appsrc" (click)="closeAndroidMessage()" href="" class="floating_msg_button">
+                OPEN APP
+            </a>
+        </div>
+    </div>
+
+    <div class="global-notifications">
+        <div class="floating_msg_bg geofence_notify" id="geofence_not" style="display:none; z-index: 1;">
+            <div class="floating_msg_wrapper">
+                <div class="floating_msg_text" id="geofence_text">
+                </div>
+                <a class="floating_msg_button close_notification_message">
+                    CLOSE
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- <app-userverify></app-userverify>
+
+    <app-geofence></app-geofence>
+
+    <app-tip *ngIf="showTip"></app-tip>
+
+    <app-grouphistorypage></app-grouphistorypage> -->
+
 </p-dialog>
