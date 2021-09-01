@@ -21,6 +21,7 @@ import { TrackerEventService } from "./service/tracker-event.service";
 import { LocationService } from "./service/location.service";
 import { LocationemitService } from "./service/locationemit.service";
 import { LocationingestService } from "./service/locationingest.service";
+import { globalNotification } from './service/globalnotification.service';
 
 import { NumberDirective } from './service/numbers-only.directive';
 
@@ -246,6 +247,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationemitService,
     LocationingestService,
     createGroupService,
+    globalNotification,
 
     StatusBar,
     SplashScreen,
