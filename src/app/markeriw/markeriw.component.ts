@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { EventService } from '../service/event.service';
 import { ApiService } from '../service/api.service';
 import { RtcService } from "../service/rtc.service";
@@ -35,9 +35,9 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
   usersList = [];
   disableVideoNotification = false;
 
-  @ViewChild('ttexUserInfowindow') ttexUserInfowindow;
-  @ViewChild('team_info_list') team_info_list;
-  @ViewChild('other_users_part') other_users_part;
+  @ViewChild('ttexUserInfowindow') ttexUserInfowindow: ElementRef;
+  @ViewChild('team_info_list') team_info_list: ElementRef;
+  @ViewChild('other_users_part') other_users_part: ElementRef;
 
   constructor(private eventService: EventService, private apiService: ApiService, private rtcService: RtcService,
     private _logger: LoggerService, private _appContext: ContextService, private globalNotification: globalNotification) {
@@ -48,11 +48,6 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
 
     //  this._logger.debug(7000, "Marker InfoWindow Constructor", {component: "Markeriw"});
   }
-
-  callme() {
-    alert('called')
-  }
-
 
   initIW(userData) {
     this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
@@ -105,7 +100,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
 
     });
 
-    this.apiService.getChatHistory(userData['userObject']['userUUID']).subscribe(data => {
+    /* this.apiService.getChatHistory(userData['userObject']['userUUID']).subscribe(data => {
       if (data['chatHistory']) {
         var chatHistory = data['chatHistory'];
         if (chatHistory.length > 0) {
@@ -124,7 +119,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           }
         }
       }
-    });
+    }); */
 
     this.setContent(this.getTtexUserInfowindowContent());
 
@@ -138,6 +133,13 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       }
     });
 
+    this.socketServices();
+
+    this._logger.debug("UI", "Marker InfoWindow Initialize Ended.", { component: "Markeriw", userData: userData });
+  }
+
+
+  socketServices() {
     /*
     this.rtcService.newMessageListen(userData['userObject']['userUUID']).subscribe((newMessage) => {
       let hour = (new Date(newMessage['timestamp']).getHours()).toString();
@@ -516,8 +518,8 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       }
     });
     */
-    this._logger.debug("UI", "Marker InfoWindow Initialize Ended.", { component: "Markeriw", userData: userData });
   }
+
 
   hangUpGroup({ self, to, remove, peer_id }) {
     if (this.peer_connection) {
@@ -624,9 +626,9 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
     model.mobileLabel.innerHTML = this.userData_.usermobile || "";
     model.emailLabel_o.innerHTML = this.userData_.useremail || "";
     model.mobileLabel_o.innerHTML = this.userData_.usermobile || "";
-    model.profilePic.getElementsByTagName('img')[0].src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/images/user-prof-pic.png";
-    model.audioImg.src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/images/user-prof-pic.png";
-    model.callImg.src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/images/user-prof-pic.png";
+    model.profilePic.getElementsByTagName('img')[0].src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/img/user-prof-pic.png";
+    model.audioImg.src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/img/user-prof-pic.png";
+    model.callImg.src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/img/user-prof-pic.png";
   }
 
   handleKeyUp(event: any) {
@@ -634,338 +636,303 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
   }
 
   getTtexUserInfowindowContent() {
-    var content = document.createElement('div');
-    var selfUserPart = document.createElement('div');
-    var otherUserPart = document.createElement('div');
-    content.innerHTML = this.ttexUserInfowindow.nativeElement.innerHTML;
-    selfUserPart.innerHTML = this.team_info_list.nativeElement.innerHTML;
-    otherUserPart.innerHTML = this.other_users_part.nativeElement.innerHTML;
+    try {
+      // content.innerHTML = document.getElementById('ttexUserInfowindow').innerHTML;
 
-    var userName = content.getElementsByClassName('profile_name')[0];
-    var infoWinColor = content.getElementsByClassName('title_top_chat')[0];
-    var emailEditField = content.getElementsByClassName('email_edit_field')[0];
-    var otpEditField = content.getElementsByClassName('otp_edit_field')[0];
-    var mobileEditField = content.getElementsByClassName('mobile_edit_field')[0];
+      var content = document.createElement('div');
+      var selfUserPart = document.createElement('div');
+      var otherUserPart = document.createElement('div');
+      content.innerHTML = this.ttexUserInfowindow.nativeElement.innerHTML;
+      selfUserPart.innerHTML = this.team_info_list.nativeElement.innerHTML;
+      otherUserPart.innerHTML = this.other_users_part.nativeElement.innerHTML;
 
-    var mobileLabel = selfUserPart.getElementsByClassName('mobile_label')[0];
-    var emailLabel = selfUserPart.getElementsByClassName('email_label')[0];
-    var emailSubmit = selfUserPart.getElementsByClassName('email_submit')[0];
-    var otpSubmit = selfUserPart.getElementsByClassName('otp_submit')[0];
-    var mobileSubmit = selfUserPart.getElementsByClassName('mobile_submit')[0]
-    var editEmail = selfUserPart.getElementsByClassName('editEmail')[0];
-    var editOtp = selfUserPart.getElementsByClassName('editOtp')[0];
-    var editMobile = selfUserPart.getElementsByClassName('editMobile')[0];
-    var email_holder = selfUserPart.getElementsByClassName('email_holder_new')[0];
-    var phone_holder = selfUserPart.getElementsByClassName('phone_holder')[0];
-    var email_edit_input = selfUserPart.getElementsByClassName('email_edit_input')[0];
-    var otp_edit_input = selfUserPart.getElementsByClassName('otp_edit_input')[0];
-    var mobile_edit_input = selfUserPart.getElementsByClassName('mobile_edit_input')[0];
-    var email_edit_field = selfUserPart.getElementsByClassName('email_edit_field')[0];
-    var mobile_edit_field = selfUserPart.getElementsByClassName('mobile_edit_field')[0];
-    var re_edit_email = selfUserPart.getElementsByClassName('re_edit_email')[0];
-    var re_edit_phone = selfUserPart.getElementsByClassName('re_edit_phone')[0];
-    var email_cancel = selfUserPart.getElementsByClassName('email_cancel')[0];
-    var mobile_cancel = selfUserPart.getElementsByClassName('mobile_cancel')[0];
-    var mobile_error_message = selfUserPart.getElementsByClassName('mobile_error_message')[0];
-    var email_error_message = selfUserPart.getElementsByClassName('email_error_message')[0];
+      var userName = content.getElementsByClassName('profile_name')[0];
+      var infoWinColor = content.getElementsByClassName('title_top_chat')[0];
+      var emailEditField = content.getElementsByClassName('email_edit_field')[0];
+      var otpEditField = content.getElementsByClassName('otp_edit_field')[0];
+      var mobileEditField = content.getElementsByClassName('mobile_edit_field')[0];
 
-    var chatBtn = content.getElementsByClassName('team_chat_view')[0];
-    var audioBtn = content.getElementsByClassName('team_user_call')[0];
-    var videoBtn = content.getElementsByClassName('team_user_video_call')[0];
-    var joinGroupBtn = content.getElementsByClassName('team_chat_join')[0];
-    var chatBtnGroup: HTMLCollection;
-    var videoBtnGroup: HTMLCollection;
-    var videoBtnGroup: HTMLCollection;
+      var mobileLabel = selfUserPart.getElementsByClassName('mobile_label')[0];
+      var emailLabel = selfUserPart.getElementsByClassName('email_label')[0];
+      var emailSubmit = selfUserPart.getElementsByClassName('email_submit')[0];
+      var otpSubmit = selfUserPart.getElementsByClassName('otp_submit')[0];
+      var mobileSubmit = selfUserPart.getElementsByClassName('mobile_submit')[0]
+      var editEmail = selfUserPart.getElementsByClassName('editEmail')[0];
+      var editOtp = selfUserPart.getElementsByClassName('editOtp')[0];
+      var editMobile = selfUserPart.getElementsByClassName('editMobile')[0];
+      var email_holder = selfUserPart.getElementsByClassName('email_holder_new')[0];
+      var phone_holder = selfUserPart.getElementsByClassName('phone_holder')[0];
+      var email_edit_input = selfUserPart.getElementsByClassName('email_edit_input')[0];
+      var otp_edit_input = selfUserPart.getElementsByClassName('otp_edit_input')[0];
+      var mobile_edit_input = selfUserPart.getElementsByClassName('mobile_edit_input')[0];
+      var email_edit_field = selfUserPart.getElementsByClassName('email_edit_field')[0];
+      var mobile_edit_field = selfUserPart.getElementsByClassName('mobile_edit_field')[0];
+      var re_edit_email = selfUserPart.getElementsByClassName('re_edit_email')[0];
+      var re_edit_phone = selfUserPart.getElementsByClassName('re_edit_phone')[0];
+      var email_cancel = selfUserPart.getElementsByClassName('email_cancel')[0];
+      var mobile_cancel = selfUserPart.getElementsByClassName('mobile_cancel')[0];
+      var mobile_error_message = selfUserPart.getElementsByClassName('mobile_error_message')[0];
+      var email_error_message = selfUserPart.getElementsByClassName('email_error_message')[0];
 
-    // let videoPageGroup = content.getElementsByClassName("chat_box groupbox user_video")[0];
-    let videoPageGroup = content.getElementsByClassName("chat_box groupbox group_video")[0];
-    let audioPageGroup = content.getElementsByClassName("chat_box groupbox user_audio")[0];
-    let audiopage_list_row = content.getElementsByClassName("audiopage_list_row")[0];
-    let videopage_list_row = content.getElementsByClassName("videopage_list_row")[0];
-    let chatPageGroup = content.getElementsByClassName("chat_box groupbox chatwindow")[0];
-    let audioOngoingGroupPage = content.getElementsByClassName("chat_box groupbox user_ongoing_audio")[0];
-    let videoOngoingGroupPage = content.getElementsByClassName("chat_box groupbox user_ongoing_video")[0];
-    let call_accept_group_rejectPage = content.getElementsByClassName("chat_box groupbox accept_reject_call")[0];
-    let audio_team_call_list_section = audioOngoingGroupPage.getElementsByClassName("team_call_list")[0];
-    let video_team_call_list_section = videoOngoingGroupPage.getElementsByClassName("team_call_list")[0];
-    let audioStatusGroup = audioPageGroup.getElementsByClassName("audioStatusGroup")[0];
-    let videoStatusGroup = videoPageGroup.getElementsByClassName("videoStatusGroup")[0];
-    let videoPageMicGroupMute = videoOngoingGroupPage.getElementsByClassName("audio_mute")[0];
-    let audioPageMicGroupMute = audioOngoingGroupPage.getElementsByClassName("audio_mute")[0];
+      var chatBtn = content.getElementsByClassName('team_chat_view')[0];
+      var audioBtn = content.getElementsByClassName('team_user_call')[0];
+      var videoBtn = content.getElementsByClassName('team_user_video_call')[0];
+      var joinGroupBtn = content.getElementsByClassName('team_chat_join')[0];
+      var chatBtnGroup: HTMLCollection;
+      var videoBtnGroup: HTMLCollection;
+      var videoBtnGroup: HTMLCollection;
 
-    let videoPageVideoGroupMute = videoOngoingGroupPage.getElementsByClassName("video_mute")[0];
-    let videoPageDisconnectCall = videoOngoingGroupPage.getElementsByClassName("call_cut")[0];
-    let audioPageDisconnectCall = audioOngoingGroupPage.getElementsByClassName("call_cut")[0];
-    let audioPageMessage = audioOngoingGroupPage.getElementsByClassName("audiopage_msg")[0];
-    let videoPageMessage = videoOngoingGroupPage.getElementsByClassName("videopage_msg")[0];
-    let close_audio_userlist = audioOngoingGroupPage.getElementsByClassName("close_audio_userlist")[0];
-    let close_video_userlist = videoOngoingGroupPage.getElementsByClassName("close_video_userlist")[0];
-    let audiomsg_btn_close = audioOngoingGroupPage.getElementsByClassName("audiomsg_btn_close")[0];
-    let videomsg_btn_close = videoOngoingGroupPage.getElementsByClassName("videomsg_btn_close")[0];
+      // let videoPageGroup = content.getElementsByClassName("chat_box groupbox user_video")[0];
+      let videoPageGroup = content.getElementsByClassName("chat_box groupbox group_video")[0];
+      let audioPageGroup = content.getElementsByClassName("chat_box groupbox user_audio")[0];
+      let audiopage_list_row = content.getElementsByClassName("audiopage_list_row")[0];
+      let videopage_list_row = content.getElementsByClassName("videopage_list_row")[0];
+      let chatPageGroup = content.getElementsByClassName("chat_box groupbox chatwindow")[0];
+      let audioOngoingGroupPage = content.getElementsByClassName("chat_box groupbox user_ongoing_audio")[0];
+      let videoOngoingGroupPage = content.getElementsByClassName("chat_box groupbox user_ongoing_video")[0];
+      let call_accept_group_rejectPage = content.getElementsByClassName("chat_box groupbox accept_reject_call")[0];
+      let audio_team_call_list_section = audioOngoingGroupPage.getElementsByClassName("team_call_list")[0];
+      let video_team_call_list_section = videoOngoingGroupPage.getElementsByClassName("team_call_list")[0];
+      let audioStatusGroup = audioPageGroup.getElementsByClassName("audioStatusGroup")[0];
+      let videoStatusGroup = videoPageGroup.getElementsByClassName("videoStatusGroup")[0];
+      let videoPageMicGroupMute = videoOngoingGroupPage.getElementsByClassName("audio_mute")[0];
+      let audioPageMicGroupMute = audioOngoingGroupPage.getElementsByClassName("audio_mute")[0];
 
-    var mobileLabel_o = otherUserPart.getElementsByClassName('mobile_label_o')[0];
-    var emailLabel_o = otherUserPart.getElementsByClassName('email_label_o')[0];
+      let videoPageVideoGroupMute = videoOngoingGroupPage.getElementsByClassName("video_mute")[0];
+      let videoPageDisconnectCall = videoOngoingGroupPage.getElementsByClassName("call_cut")[0];
+      let audioPageDisconnectCall = audioOngoingGroupPage.getElementsByClassName("call_cut")[0];
+      let audioPageMessage = audioOngoingGroupPage.getElementsByClassName("audiopage_msg")[0];
+      let videoPageMessage = videoOngoingGroupPage.getElementsByClassName("videopage_msg")[0];
+      let close_audio_userlist = audioOngoingGroupPage.getElementsByClassName("close_audio_userlist")[0];
+      let close_video_userlist = videoOngoingGroupPage.getElementsByClassName("close_video_userlist")[0];
+      let audiomsg_btn_close = audioOngoingGroupPage.getElementsByClassName("audiomsg_btn_close")[0];
+      let videomsg_btn_close = videoOngoingGroupPage.getElementsByClassName("videomsg_btn_close")[0];
 
-    var detailsEditParent = content.getElementsByClassName('sub_bottom_bx')[0];
+      var mobileLabel_o = otherUserPart.getElementsByClassName('mobile_label_o')[0];
+      var emailLabel_o = otherUserPart.getElementsByClassName('email_label_o')[0];
 
-    // Profile Picture
-    var profilePicRef = content.getElementsByClassName("profile_user")[0];
+      var detailsEditParent = content.getElementsByClassName('sub_bottom_bx')[0];
 
-    // chat selectors
-    let senderMsg = content.getElementsByClassName('message')[0];
-    let senderMsgGrp = content.getElementsByClassName('message_group')[0];
+      // Profile Picture
+      var profilePicRef = content.getElementsByClassName("profile_user")[0];
+
+      // chat selectors
+      let senderMsg = content.getElementsByClassName('message')[0];
+      let senderMsgGrp = content.getElementsByClassName('message_group')[0];
 
 
-    let videoPage = content.getElementsByClassName("chat_box teambox user_video")[0];
-    let videoCallHolder = content.getElementsByClassName("sub_bottom_bx team_video_call")[0];
-    let call_accept_rejectPage = content.getElementsByClassName("chat_box teambox accept_reject_call")[0];
-    let callImg = call_accept_rejectPage.getElementsByClassName('callImg')[0];
-    let videoMute = videoPage.getElementsByClassName("btns video_mute")[0];
-    let videoAudioMute = videoPage.getElementsByClassName("btns audio_mute")[0];
-    let fullscreen = videoPage.getElementsByClassName("zoom_icon zoom_video")[0];
-    let disconnectVideoCall = videoPage.getElementsByClassName("call_cut")[0];
-    let video = videoPage.getElementsByClassName("video_ref")[0];
+      let videoPage = content.getElementsByClassName("chat_box teambox user_video")[0];
+      let videoCallHolder = content.getElementsByClassName("sub_bottom_bx team_video_call")[0];
+      let call_accept_rejectPage = content.getElementsByClassName("chat_box teambox accept_reject_call")[0];
+      let callImg = call_accept_rejectPage.getElementsByClassName('callImg')[0];
+      let videoMute = videoPage.getElementsByClassName("btns video_mute")[0];
+      let videoAudioMute = videoPage.getElementsByClassName("btns audio_mute")[0];
+      let fullscreen = videoPage.getElementsByClassName("zoom_icon zoom_video")[0];
+      let disconnectVideoCall = videoPage.getElementsByClassName("call_cut")[0];
+      let video = videoPage.getElementsByClassName("video_ref")[0];
 
-    if (this.userData_.useremail && this.userData_.useremail.length > 0) {
-      email_holder.setAttribute('style', 'display:block');
-      editEmail.setAttribute('style', 'display:none');
-      email_edit_field.setAttribute('style', 'display:none');
-    }
-
-    if (this.userData_.usermobile && this.userData_.usermobile.length > 0) {
-      phone_holder.setAttribute('style', 'display:block');
-      editMobile.setAttribute('style', 'display:none');
-      mobile_edit_field.setAttribute('style', 'display:none');
-    }
-
-    if (this.isSelf) {
-      chatBtn.classList.add('self');
-      audioBtn.classList.add('self');
-      videoBtn.classList.add('self');
-      joinGroupBtn.classList.add('self');
-
-      var chatBtnGroup = content.getElementsByClassName('team_chat_view self');
-      var audioBtnGroup = content.getElementsByClassName('team_user_call self');
-      var videoBtnGroup = content.getElementsByClassName('team_user_video_call self');
-
-      chatBtnGroup[0].addEventListener('click', e => {
-        this.model.chatContainer.scrollTop = this.model.chatContainer.scrollHeight;
-        this.makeGroupChat()
-        this._appContext.hmark[this.userData_.userUUID].newGroupMessageCount = 0;
-        $(".customMarkerSelf .customMarkerMessage").css('display', 'none');
-        $("#newMsg").css('display', 'none');
-        $(`.userlist-icons-${this._appContext.currentUser['userUUID'].split('User:')[1]} .message`).css('display', 'none');
-      })
-
-      videoBtnGroup[0].addEventListener('click', e => {
-        this.makeGroupVideoCall();
-      })
-
-      audioBtnGroup[0].addEventListener('click', e => {
-        this.makeGroupAudioCall();
-      })
-
-      joinGroupBtn.addEventListener('click', e => {
-
-        let callMode = this._appContext.groupCallMode;
-        this.closeGroupAllPages();
-
-        this._logger.info("UI", "Marker InfoWindow Call Join Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
-
-        let parentVideo = this.createVideoParentElement(this.userData_['userName'] + " (you)", this.userData_['userUUID'], callMode);
-        let videoElement = this.createVideoElement();
-        videoElement.muted = true;
-        parentVideo.append(videoElement);
-
-        Object.keys(this._appContext.hmark).map(userID => {
-          this._appContext.hmark[userID].infoWindow.peer_connection = new RTCPeerConnection(this.servers);
-        });
-
-        this.setup_local_media_group(videoElement, function () {
-          console.log("local video set up ");
-        }, "join", callMode);
-
-        if (callMode == 'audio') {
-          this.getSelfUserIW().model.audio_team_call_list_section.append(parentVideo);
-        } else {
-          this.getSelfUserIW().model.video_team_call_list_section.append(parentVideo);
-        }
-
-      })
-
-      detailsEditParent.addEventListener('click', function (e) {
-      })
-
-      let toAppend = content.getElementsByClassName("user_profile_bot")[0];
-      if (toAppend) {
-        toAppend.appendChild(selfUserPart);
-      }
-
-      editEmail.addEventListener('click', function (e) {
-        email_holder.setAttribute('style', 'display:none');
-        email_edit_field.setAttribute('style', 'display:block');
-        (<HTMLInputElement>email_edit_input).value = (<HTMLInputElement>emailLabel).innerHTML;
-        (<HTMLInputElement>email_edit_input).focus();
-      })
-
-      editMobile.addEventListener('click', function (e) {
-        phone_holder.setAttribute('style', 'display:none');
-        mobile_edit_field.setAttribute('style', 'display:block');
-        (<HTMLInputElement>mobile_edit_input).value = (<HTMLInputElement>mobileLabel).innerHTML;
-        (<HTMLInputElement>mobile_edit_input).focus();
-      })
-
-      re_edit_email.addEventListener('click', function (e) {
-        email_holder.setAttribute('style', 'display:none');
-        email_edit_field.setAttribute('style', 'display:block');
-        (<HTMLInputElement>email_edit_input).value = (<HTMLInputElement>emailLabel).innerHTML;
-        (<HTMLInputElement>email_edit_input).focus();
-      })
-
-      re_edit_phone.addEventListener('click', function (e) {
-        phone_holder.setAttribute('style', 'display:none');
-        mobile_edit_field.setAttribute('style', 'display:block');
-        (<HTMLInputElement>mobile_edit_input).value = (<HTMLInputElement>mobileLabel).innerHTML;
-        (<HTMLInputElement>mobile_edit_input).focus();
-      })
-
-      email_cancel.addEventListener('click', function (e) {
-        email_error_message.setAttribute("style", "display:none")
-        email_holder.setAttribute('style', 'display:block');
-        email_edit_field.setAttribute('style', 'display:none');
-      })
-
-      mobile_cancel.addEventListener('click', function (e) {
-
-        mobile_error_message.setAttribute("style", "display:none")
-        phone_holder.setAttribute('style', 'display:block');
-        mobile_edit_field.setAttribute('style', 'display:none');
-      })
-
-      email_edit_input.addEventListener('keyup', function (e: KeyboardEvent) {
-        if (e.keyCode == 13) {
-          (<HTMLInputElement>emailSubmit).click();
-        }
-
-        if (e.keyCode == 27) {
-          (<HTMLInputElement>email_cancel).click();
-        }
-      });
-
-      mobile_edit_input.addEventListener('keyup', function (e: KeyboardEvent) {
-        if (e.keyCode == 13) {
-          (<HTMLInputElement>mobileSubmit).click();
-        }
-
-        if (e.keyCode == 27) {
-          (<HTMLInputElement>mobile_cancel).click();
-        }
-      });
-
-      //Email submit
-      email_edit_input.addEventListener('focus', function (e) {
-        email_error_message.setAttribute("style", "display:none")
-      });
-
-      mobile_edit_input.addEventListener('focus', function (e) {
-        mobile_error_message.setAttribute("style", "display:none")
-      });
-
-      emailSubmit.addEventListener('click', function () {
-        globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
-        email_error_message.setAttribute("style", "display:none");
-        var email = (<HTMLInputElement>email_edit_input).value;
-
-        if (!this.validateEmail(email.trim())) {
-          globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-          email_error_message.setAttribute("style", "display:block");
-          return;
-        }
-
+      if (this.userData_.useremail && this.userData_.useremail.length > 0) {
         email_holder.setAttribute('style', 'display:block');
         editEmail.setAttribute('style', 'display:none');
         email_edit_field.setAttribute('style', 'display:none');
-        console.log(otpEditField);
-        $("#otpedit").show();
-        otpEditField.setAttribute('style', 'display:block');
-        let currentUserData = this.userData_;
-        currentUserData['useremail'] = email;
-        this.apiService.mailSend(email).subscribe((data) => {
-          globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-          this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
-          console.log(data)
+      }
+
+      if (this.userData_.usermobile && this.userData_.usermobile.length > 0) {
+        phone_holder.setAttribute('style', 'display:block');
+        editMobile.setAttribute('style', 'display:none');
+        mobile_edit_field.setAttribute('style', 'display:none');
+      }
+
+      if (this.isSelf) {
+        chatBtn.classList.add('self');
+        audioBtn.classList.add('self');
+        videoBtn.classList.add('self');
+        joinGroupBtn.classList.add('self');
+
+        var chatBtnGroup = content.getElementsByClassName('team_chat_view self');
+        var audioBtnGroup = content.getElementsByClassName('team_user_call self');
+        var videoBtnGroup = content.getElementsByClassName('team_user_video_call self');
+
+        chatBtnGroup[0].addEventListener('click', e => {
+          this.model.chatContainer.scrollTop = this.model.chatContainer.scrollHeight;
+          this.makeGroupChat()
+          this._appContext.hmark[this.userData_.userUUID].newGroupMessageCount = 0;
+          $(".customMarkerSelf .customMarkerMessage").css('display', 'none');
+          $("#newMsg").css('display', 'none');
+          $(`.userlist-icons-${this._appContext.currentUser['userUUID'].split('User:')[1]} .message`).css('display', 'none');
         })
-        emailEditField.setAttribute('style', 'display:none');
-        emailLabel.setAttribute('style', 'display:block');
-        (<HTMLInputElement>emailLabel).innerHTML = email;
-      }.bind(this));
 
-      otpSubmit.addEventListener('click', function () {
-        globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
-        email_error_message.setAttribute("style", "display:none");
-        var email = (<HTMLInputElement>email_edit_input).value;
-        var otp = (<HTMLInputElement>otp_edit_input).value;
-        console.log(email, otp);
+        videoBtnGroup[0].addEventListener('click', e => {
+          this.makeGroupVideoCall();
+        })
 
-        email_holder.setAttribute('style', 'display:block');
-        editOtp.setAttribute('style', 'display:none');
-        otpEditField.setAttribute('style', 'display:none');
-        let currentUserData = this.userData_;
-        this.apiService.verifyEmail(otp, email).subscribe((data) => {
-          currentUserData['useremail'] = email;
-          currentUserData['verifiedemail'] = email;
-          this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
-            globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
-          })
-        });
-        emailEditField.setAttribute('style', 'display:none');
-        emailLabel.setAttribute('style', 'display:block');
-        (<HTMLInputElement>emailLabel).innerHTML = email;
-      }.bind(this));
+        audioBtnGroup[0].addEventListener('click', e => {
+          this.makeGroupAudioCall();
+        })
 
-      //Mobile submit
-      mobileSubmit.addEventListener('click', function () {
-        globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
-        mobile_error_message.setAttribute("style", "display:none")
-        var mobile = (<HTMLInputElement>mobile_edit_input).value;
+        joinGroupBtn.addEventListener('click', e => {
 
-        if (mobile.length !== 10) {
-          globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-          mobile_error_message.setAttribute("style", "display:block")
-          return;
+          let callMode = this._appContext.groupCallMode;
+          this.closeGroupAllPages();
+
+          this._logger.info("UI", "Marker InfoWindow Call Join Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+
+          let parentVideo = this.createVideoParentElement(this.userData_['userName'] + " (you)", this.userData_['userUUID'], callMode);
+          let videoElement = this.createVideoElement();
+          videoElement.muted = true;
+          parentVideo.append(videoElement);
+
+          Object.keys(this._appContext.hmark).map(userID => {
+            this._appContext.hmark[userID].infoWindow.peer_connection = new RTCPeerConnection(this.servers);
+          });
+
+          this.setup_local_media_group(videoElement, function () {
+            console.log("local video set up ");
+          }, "join", callMode);
+
+          if (callMode == 'audio') {
+            this.getSelfUserIW().model.audio_team_call_list_section.append(parentVideo);
+          } else {
+            this.getSelfUserIW().model.video_team_call_list_section.append(parentVideo);
+          }
+
+        })
+
+        detailsEditParent.addEventListener('click', function (e) {
+        })
+
+        let toAppend = content.getElementsByClassName("user_profile_bot")[0];
+        if (toAppend) {
+          toAppend.appendChild(selfUserPart);
         }
 
-        phone_holder.setAttribute('style', 'display:block');
-        editMobile.setAttribute('style', 'display:none')
-        mobile_edit_field.setAttribute('style', 'display:none')
-        let currentUserData = this.userData_;
-        currentUserData['usermobile'] = mobile;
-        this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
-          globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-          this._logger.info(7005, "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this.userData_['userUUID'], markermobile: mobile });
+        editEmail.addEventListener('click', function (e) {
+          email_holder.setAttribute('style', 'display:none');
+          email_edit_field.setAttribute('style', 'display:block');
+          (<HTMLInputElement>email_edit_input).value = (<HTMLInputElement>emailLabel).innerHTML;
+          (<HTMLInputElement>email_edit_input).focus();
         })
-        mobileEditField.setAttribute('style', 'display:none');
-        mobileLabel.setAttribute('style', 'display:block');
-        (<HTMLInputElement>mobileLabel).innerHTML = mobile;
-      }.bind(this));
 
-      //focusout on email edit
-      email_edit_input.addEventListener('focusout', (e) => {
-        setTimeout(() => {
+        editMobile.addEventListener('click', function (e) {
+          phone_holder.setAttribute('style', 'display:none');
+          mobile_edit_field.setAttribute('style', 'display:block');
+          (<HTMLInputElement>mobile_edit_input).value = (<HTMLInputElement>mobileLabel).innerHTML;
+          (<HTMLInputElement>mobile_edit_input).focus();
+        })
+
+        re_edit_email.addEventListener('click', function (e) {
+          email_holder.setAttribute('style', 'display:none');
+          email_edit_field.setAttribute('style', 'display:block');
+          (<HTMLInputElement>email_edit_input).value = (<HTMLInputElement>emailLabel).innerHTML;
+          (<HTMLInputElement>email_edit_input).focus();
+        })
+
+        re_edit_phone.addEventListener('click', function (e) {
+          phone_holder.setAttribute('style', 'display:none');
+          mobile_edit_field.setAttribute('style', 'display:block');
+          (<HTMLInputElement>mobile_edit_input).value = (<HTMLInputElement>mobileLabel).innerHTML;
+          (<HTMLInputElement>mobile_edit_input).focus();
+        })
+
+        email_cancel.addEventListener('click', function (e) {
+          email_error_message.setAttribute("style", "display:none")
+          email_holder.setAttribute('style', 'display:block');
+          email_edit_field.setAttribute('style', 'display:none');
+        })
+
+        mobile_cancel.addEventListener('click', function (e) {
+
+          mobile_error_message.setAttribute("style", "display:none")
+          phone_holder.setAttribute('style', 'display:block');
+          mobile_edit_field.setAttribute('style', 'display:none');
+        })
+
+        email_edit_input.addEventListener('keyup', function (e: KeyboardEvent) {
+          if (e.keyCode == 13) {
+            (<HTMLInputElement>emailSubmit).click();
+          }
+
+          if (e.keyCode == 27) {
+            (<HTMLInputElement>email_cancel).click();
+          }
+        });
+
+        mobile_edit_input.addEventListener('keyup', function (e: KeyboardEvent) {
+          if (e.keyCode == 13) {
+            (<HTMLInputElement>mobileSubmit).click();
+          }
+
+          if (e.keyCode == 27) {
+            (<HTMLInputElement>mobile_cancel).click();
+          }
+        });
+
+        //Email submit
+        email_edit_input.addEventListener('focus', function (e) {
+          email_error_message.setAttribute("style", "display:none")
+        });
+
+        mobile_edit_input.addEventListener('focus', function (e) {
+          mobile_error_message.setAttribute("style", "display:none")
+        });
+
+        emailSubmit.addEventListener('click', function () {
+          globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+          email_error_message.setAttribute("style", "display:none");
           var email = (<HTMLInputElement>email_edit_input).value;
+
           if (!this.validateEmail(email.trim())) {
             globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            email_error_message.setAttribute("style", "display:block")
+            email_error_message.setAttribute("style", "display:block");
             return;
           }
-          (<HTMLInputElement>email_cancel).click();
-        }, 200);
-      });
 
-      //focusout on mobile edit
-      mobile_edit_input.addEventListener('focusout', function (e) {
-        setTimeout(() => {
+          email_holder.setAttribute('style', 'display:block');
+          editEmail.setAttribute('style', 'display:none');
+          email_edit_field.setAttribute('style', 'display:none');
+          console.log(otpEditField);
+          $("#otpedit").show();
+          otpEditField.setAttribute('style', 'display:block');
+          let currentUserData = this.userData_;
+          currentUserData['useremail'] = email;
+          this.apiService.mailSend(email).subscribe((data) => {
+            globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+            this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
+            console.log(data)
+          })
+          emailEditField.setAttribute('style', 'display:none');
+          emailLabel.setAttribute('style', 'display:block');
+          (<HTMLInputElement>emailLabel).innerHTML = email;
+        }.bind(this));
+
+        otpSubmit.addEventListener('click', function () {
+          globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+          email_error_message.setAttribute("style", "display:none");
+          var email = (<HTMLInputElement>email_edit_input).value;
+          var otp = (<HTMLInputElement>otp_edit_input).value;
+          console.log(email, otp);
+
+          email_holder.setAttribute('style', 'display:block');
+          editOtp.setAttribute('style', 'display:none');
+          otpEditField.setAttribute('style', 'display:none');
+          let currentUserData = this.userData_;
+          this.apiService.verifyEmail(otp, email).subscribe((data) => {
+            currentUserData['useremail'] = email;
+            currentUserData['verifiedemail'] = email;
+            this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
+              globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+              this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
+            })
+          });
+          emailEditField.setAttribute('style', 'display:none');
+          emailLabel.setAttribute('style', 'display:block');
+          (<HTMLInputElement>emailLabel).innerHTML = email;
+        }.bind(this));
+
+        //Mobile submit
+        mobileSubmit.addEventListener('click', function () {
+          globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+          mobile_error_message.setAttribute("style", "display:none")
           var mobile = (<HTMLInputElement>mobile_edit_input).value;
 
           if (mobile.length !== 10) {
@@ -973,671 +940,711 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
             mobile_error_message.setAttribute("style", "display:block")
             return;
           }
-          (<HTMLInputElement>mobile_cancel).click();
-        }, 200);
-      });
 
-      //userName.setAttribute('contenteditable', 'true');
-      infoWinColor.classList.remove("blue_c_bg");
-
-      // After editing UserName Listen to FocusOut Event Triggered
-      userName.addEventListener('focusout', function () {
-        if (globalModal != undefined && globalModal.loaderModal != undefined)
-          globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
-        let currentUserData = this.userData_;
-        let currentUserName = currentUserData['userName'];
-        let userNameVal = (<HTMLInputElement>userName).value;
-        if (userNameVal != "" && userNameVal != undefined && userNameVal != currentUserName) {
-          currentUserData['userName'] = userNameVal;
+          phone_holder.setAttribute('style', 'display:block');
+          editMobile.setAttribute('style', 'display:none')
+          mobile_edit_field.setAttribute('style', 'display:none')
+          let currentUserData = this.userData_;
+          currentUserData['usermobile'] = mobile;
           this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
-            if (globalModal != undefined && globalModal.loaderModal != undefined)
-              globalModal.loaderModal.setAttribute('style', 'display:none'); // show loader
-            this._logger.info(7006, "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this.userData_['userUUID'], markerusername: userNameVal });
+            globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+            this._logger.info(7005, "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this.userData_['userUUID'], markermobile: mobile });
           })
-        }
-        else {
-          (<HTMLInputElement>userName).value = currentUserData['userName'];
-        }
-      }.bind(this));
+          mobileEditField.setAttribute('style', 'display:none');
+          mobileLabel.setAttribute('style', 'display:block');
+          (<HTMLInputElement>mobileLabel).innerHTML = mobile;
+        }.bind(this));
 
-      userName.addEventListener('focus', function () {
-
-        let userNameVal = (<HTMLInputElement>userName).value;
-        $('input.profile_name').val("");
-        setTimeout(() => {
-          $('input.profile_name').val(userNameVal);
-        }, 1);
-      }.bind(this));
-
-
-      userName.addEventListener('keyup', function (event) {
-        if (event.keyCode == 13) {
-          $('input.profile_name').blur();
-        }
-      }.bind(this));
-
-      var globalModal = this.globalModal;
-      profilePicRef.addEventListener('click', function () {
-        globalModal.displayPictureChangeErr.setAttribute('style', 'display: none');
-        globalModal.displayPictureChangeModal.setAttribute('style', 'display: block;');
-      });
-
-      globalModal.displayPictureChangeCloseBtn.addEventListener('click', function () {
-        globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
-      });
-
-      var FileUploadBtn = globalModal.displayPictureChangeInput;
-      var imgsrc;
-      var imgsize = 0;
-      FileUploadBtn.onchange = function (event) {
-        console.log("inside here 11");
-        if (event.target.files && event.target.files[0]) {
-          imgsrc = event.target.files[0];
-          imgsize = event.target.files[0].size;
-        }
-      }
-      globalModal.displayPictureChangeForm.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (imgsize < this.profilePicImageSize) {
-          if (imgsrc && imgsrc != "") {
-            e.preventDefault();
-            if (globalModal != undefined && globalModal.loaderModal != undefined) {
-              globalModal.loaderModal.setAttribute('style', 'display:block')
-              globalModal.displayPictureChangeErr.setAttribute('style', 'display: none');
+        //focusout on email edit
+        email_edit_input.addEventListener('focusout', (e) => {
+          setTimeout(() => {
+            var email = (<HTMLInputElement>email_edit_input).value;
+            if (!this.validateEmail(email.trim())) {
+              globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+              email_error_message.setAttribute("style", "display:block")
+              return;
             }
-            this.apiService.uploadDP(imgsrc).subscribe((data) => {
-              console.log(data);
+            (<HTMLInputElement>email_cancel).click();
+          }, 200);
+        });
+
+        //focusout on mobile edit
+        mobile_edit_input.addEventListener('focusout', function (e) {
+          setTimeout(() => {
+            var mobile = (<HTMLInputElement>mobile_edit_input).value;
+
+            if (mobile.length !== 10) {
+              globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+              mobile_error_message.setAttribute("style", "display:block")
+              return;
+            }
+            (<HTMLInputElement>mobile_cancel).click();
+          }, 200);
+        });
+
+        //userName.setAttribute('contenteditable', 'true');
+        infoWinColor.classList.remove("blue_c_bg");
+
+        // After editing UserName Listen to FocusOut Event Triggered
+        userName.addEventListener('focusout', function () {
+          if (globalModal != undefined && globalModal.loaderModal != undefined)
+            globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+          let currentUserData = this.userData_;
+          let currentUserName = currentUserData['userName'];
+          let userNameVal = (<HTMLInputElement>userName).value;
+          if (userNameVal != "" && userNameVal != undefined && userNameVal != currentUserName) {
+            currentUserData['userName'] = userNameVal;
+            this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
               if (globalModal != undefined && globalModal.loaderModal != undefined)
-                globalModal.loaderModal.setAttribute('style', 'display:none');
-              this.onUpdate(data['userDetails']);
-              this._appContext.selfuserupdated.next(data['userDetails']);
-              this._logger.info(7007, "Self Marker InfoWindow Edited Profile Picture", { component: "Markeriw", userUUID: this.userData_['userUUID'] });
+                globalModal.loaderModal.setAttribute('style', 'display:none'); // show loader
+              this._logger.info(7006, "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this.userData_['userUUID'], markerusername: userNameVal });
             })
-            globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
-            globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: none;');
           }
           else {
-            e.preventDefault();
-            globalModal.displayPictureChangeErr.setAttribute('style', 'display: block');
+            (<HTMLInputElement>userName).value = currentUserData['userName'];
+          }
+        }.bind(this));
+
+        userName.addEventListener('focus', function () {
+
+          let userNameVal = (<HTMLInputElement>userName).value;
+          $('input.profile_name').val("");
+          setTimeout(() => {
+            $('input.profile_name').val(userNameVal);
+          }, 1);
+        }.bind(this));
+
+
+        userName.addEventListener('keyup', function (event) {
+          if (event.keyCode == 13) {
+            $('input.profile_name').blur();
+          }
+        }.bind(this));
+
+        var globalModal = this.globalModal;
+        profilePicRef.addEventListener('click', function () {
+          globalModal.displayPictureChangeErr.setAttribute('style', 'display: none');
+          globalModal.displayPictureChangeModal.setAttribute('style', 'display: block;');
+        });
+
+        globalModal.displayPictureChangeCloseBtn.addEventListener('click', function () {
+          globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
+        });
+
+        var FileUploadBtn = globalModal.displayPictureChangeInput;
+        var imgsrc;
+        var imgsize = 0;
+        FileUploadBtn.onchange = function (event) {
+          console.log("inside here 11");
+          if (event.target.files && event.target.files[0]) {
+            imgsrc = event.target.files[0];
+            imgsize = event.target.files[0].size;
           }
         }
+        globalModal.displayPictureChangeForm.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (imgsize < this.profilePicImageSize) {
+            if (imgsrc && imgsrc != "") {
+              e.preventDefault();
+              if (globalModal != undefined && globalModal.loaderModal != undefined) {
+                globalModal.loaderModal.setAttribute('style', 'display:block')
+                globalModal.displayPictureChangeErr.setAttribute('style', 'display: none');
+              }
+              this.apiService.uploadDP(imgsrc).subscribe((data) => {
+                console.log(data);
+                if (globalModal != undefined && globalModal.loaderModal != undefined)
+                  globalModal.loaderModal.setAttribute('style', 'display:none');
+                this.onUpdate(data['userDetails']);
+                this._appContext.selfuserupdated.next(data['userDetails']);
+                this._logger.info(7007, "Self Marker InfoWindow Edited Profile Picture", { component: "Markeriw", userUUID: this.userData_['userUUID'] });
+              })
+              globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
+              globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: none;');
+            }
+            else {
+              e.preventDefault();
+              globalModal.displayPictureChangeErr.setAttribute('style', 'display: block');
+            }
+          }
+          else {
+            globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: block;');
+          }
+        }.bind(this));
+      } else { // end of isSelf
+
+        chatBtn.addEventListener('click', function () {
+          this.makeChat();
+          this.model.chatContainer.scrollTop = this.model.chatContainer.scrollHeight;
+          this._appContext.hmark[this.userData_.userUUID].newMessageCount = 0;
+          $(".customMarker .customMarkerMessage-" + this.userData_['userUUID'].split('User:')[1]).css('display', 'none');
+          $("#newMsg").css('display', 'none');
+          $(`.userlist-icons-${this.userData_['userUUID'].split('User:')[1]} .message`).css('display', 'none');
+        }.bind(this));
+
+        audioBtn.addEventListener('click', function () {
+          this._logger.info(7019, "Marker InfoWindow Audio Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+          this.makeAudioCall(this.userData_['userUUID']);
+        }.bind(this));
+
+        //Video
+        videoBtn.addEventListener('click', function () {
+          this._logger.info(7008, "Marker InfoWindow Video Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+          this.makeVideoCall(this.userData_['userUUID']);
+        }.bind(this));
+
+        userName.setAttribute("readOnly", "true");
+        if (this.userData_.usermobile) {
+          (<HTMLInputElement>mobileLabel_o).innerHTML = this.userData_.usermobile;
+        }
         else {
-          globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: block;');
+          (<HTMLInputElement>mobileLabel_o).innerHTML = " ";
+        }
+
+        if (this.userData_.usermail)
+          (<HTMLInputElement>emailLabel_o).innerHTML = this.userData_.useremail;
+        else {
+          (<HTMLInputElement>emailLabel_o).innerHTML = " ";
+        }
+
+        let toAppend = content.getElementsByClassName("user_profile_bot")[0];
+        if (toAppend) {
+          toAppend.appendChild(otherUserPart);
+        }
+      }
+
+      // Header Buttons
+      let backBtn = content.getElementsByClassName("team_user_profile_back");
+
+      // Profile
+      let profilePage = content.getElementsByClassName("chat_box teambox user_profile")[0];
+
+      // Chat
+      let chatContainer = content.getElementsByClassName("in_view_middel")[0];
+      let chatContainerGroup = content.getElementsByClassName("in_view_middel_group")[0];
+      let chatPage = content.getElementsByClassName("chat_box teambox chatwindow")[0];
+      let chatGroupPage = content.getElementsByClassName("chat_box groupbox chatwindow")[0];
+      let sendButton = content.getElementsByClassName("send")[0];
+      let smileyIcon = content.getElementsByClassName("smiler")[0];
+      let smileyContainer = content.getElementsByClassName("smileyContainer")[0];
+
+      //  Group chat
+
+      let sendButtonGrp = content.getElementsByClassName("send_group")[0];
+
+      // this.rtcService.msgRecievedAck().subscribe(d => {
+      //   $("span#" + d.ack_timestamp).addClass('ack');
+      // });
+
+      let selfUserID = this.getSelfUserUUID();
+
+      for (var i = 0; i < backBtn.length; i++) {
+        backBtn[i].addEventListener('click', () => {
+          chatGroupPage.setAttribute('style', 'display:none');
+
+          this.closeGroupAllPages();
+          this.getSelfUserIW().model.profilePage.setAttribute("style", "display: block;");
+
+        });
+      }
+
+      sendButton.addEventListener('click', function () {
+        let ack_timestamp = Date.now();
+        let msgContent = this.model.senderMsg.value;
+        this.sendMessage(msgContent, new Date().getHours() + ":" + new Date().getMinutes(), ack_timestamp);
+        this.rtcService.chatSendMessage(this.userData_['userUUID'], msgContent, "single", ack_timestamp);
+      }.bind(this));
+
+      sendButtonGrp.addEventListener('click', function () {
+        let ack_timestamp = Date.now();
+        let msgContent = this.model.senderMsgGrp.value;
+        this.sendMessageGroup(msgContent, new Date().getHours() + ":" + new Date().getMinutes(), ack_timestamp);
+        this.rtcService.chatSendMessage(this.appContext.eventUUID, msgContent, "Group", ack_timestamp);
+      }.bind(this));
+
+      senderMsg.addEventListener('keyup', function (e: KeyboardEvent) {
+        if (e.keyCode == 13) {
+          (<HTMLInputElement>sendButton).click();
+        }
+      });
+
+      senderMsgGrp.addEventListener('keyup', function (e: KeyboardEvent) {
+        if (e.keyCode == 13) {
+          (<HTMLInputElement>sendButtonGrp).click();
+        }
+      });
+
+      smileyIcon.addEventListener('click', function (e) {
+        smileyContainer.setAttribute('style', 'display: block;');
+      })
+
+      disconnectVideoCall.addEventListener('click', function () {
+        this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+
+        this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
+        this.hangUp();
+        this.model.audioStatus.innerHTML = "Calling";
+        this.model.videoPage.setAttribute('style', 'display:none;');
+        this.model.profilePage.setAttribute('style', 'display:block;');
+        this.model.chatPage.setAttribute("style", "display:none;");
+        this.model.audioPage.setAttribute('style', 'display: none;');
+      }.bind(this));
+
+      videoPageDisconnectCall.addEventListener('click', function () {
+        this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Group" });
+        this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
+      }.bind(this));
+
+      audioPageDisconnectCall.addEventListener('click', function () {
+        this._logger.info(7009, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Group" });
+        this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
+      }.bind(this));
+
+      audioPageMessage.addEventListener('click', function () {
+        $('.audiopage_list_row').html('');
+        let audiopageMsgWrite = this.getSelfUserIW().model.content.getElementsByClassName("audiomsg_write_message")[0];
+        let user;
+
+        $(audiopageMsgWrite).find('.send_audiomsg').click((ev) => {
+          if (user.userUUID) {
+            this.rtcService.chatSendMessage(user.userUUID, $(audiopageMsgWrite).find('.audiomsg_input').val(), "single", Date.now());
+            $(audiopageMsgWrite).find('.audiomsg_input').val('');
+            $(".audiomsg_write_message").slideToggle("close");
+          }
+        });
+
+        for (let index in this.usersList) {
+          if (this.getSelfUserUUID() !== this.usersList[index].userUUID) {
+            let audioMsgAnchor = document.createElement('a');
+            audioMsgAnchor.addEventListener('click', function (e) {
+              user = this.usersList[index];
+              audiopageMsgWrite.setAttribute("style", "display:flex");
+              $(audiopageMsgWrite).find('.audiomsg_receiver_text').html(this.usersList[index].userName);
+            }.bind(this))
+            //
+
+            let audioMsgSpan = document.createElement('span');
+            audioMsgSpan.className = "user_pic";
+
+            let audioMsgUserImg = document.createElement('img');
+            audioMsgUserImg.src = this.usersList[index].userimg ? this.usersList[index].userimg : 'assets/img/user-prof-pic.png';
+
+            let audioMsgUserName = document.createElement('h3');
+            audioMsgUserName.innerHTML = this.usersList[index].userName;
+
+            audioMsgAnchor.appendChild(audioMsgSpan);
+            audioMsgSpan.appendChild(audioMsgUserImg);
+            audioMsgAnchor.appendChild(audioMsgUserName);
+            this.getSelfUserIW().model.audiopage_list_row.appendChild(audioMsgAnchor);
+          }
+        }
+
+        $(".audiopage_list").slideToggle("slow");
+
+      }.bind(this))
+
+      close_audio_userlist.addEventListener('click', (e) => {
+        $(".audiopage_list").slideToggle("close");
+      });
+
+      audiomsg_btn_close.addEventListener("click", (e) => {
+        $(".audiomsg_write_message").slideToggle("close");
+      })
+
+      // VIDEO PAGE MSG START
+
+      videoPageMessage.addEventListener('click', function () {
+        $('.videopage_list_row').html('');
+        let videopageMsgWrite = this.getSelfUserIW().model.content.getElementsByClassName("videomsg_write_message")[0];
+        let user;
+
+        $(videopageMsgWrite).find('.send_videomsg').click((ev) => {
+          if (user.userUUID) {
+            this.rtcService.chatSendMessage(user.userUUID, $(videopageMsgWrite).find('.videomsg_input').val(), "single", Date.now());
+            $(videopageMsgWrite).find('.videomsg_input').val('');
+            $(".videomsg_write_message").slideToggle("close");
+          }
+        });
+
+        for (let index in this.usersList) {
+          if (this.getSelfUserUUID() !== this.usersList[index].userUUID) {
+            let videoMsgAnchor = document.createElement('a');
+            videoMsgAnchor.addEventListener('click', function (e) {
+              user = this.usersList[index];
+              videopageMsgWrite.setAttribute("style", "display:flex");
+              $(videopageMsgWrite).find('.videomsg_receiver_text').html(this.usersList[index].userName);
+            }.bind(this))
+            //
+
+            let videoMsgSpan = document.createElement('span');
+            videoMsgSpan.className = "user_pic";
+
+            let videoMsgUserImg = document.createElement('img');
+            videoMsgUserImg.src = this.usersList[index].userimg ? this.usersList[index].userimg : 'assets/img/user-prof-pic.png';
+
+            let videoMsgUserName = document.createElement('h3');
+            videoMsgUserName.innerHTML = this.usersList[index].userName;
+
+            videoMsgAnchor.appendChild(videoMsgSpan);
+            videoMsgSpan.appendChild(videoMsgUserImg);
+            videoMsgAnchor.appendChild(videoMsgUserName);
+            this.getSelfUserIW().model.videopage_list_row.appendChild(videoMsgAnchor);
+          }
+        }
+
+        $(".videopage_list").slideToggle("slow");
+
+      }.bind(this))
+
+      close_video_userlist.addEventListener('click', (e) => {
+        $(".videopage_list").slideToggle("close");
+      });
+
+      videomsg_btn_close.addEventListener("click", (e) => {
+        $(".videomsg_write_message").slideToggle("close");
+      })
+
+      // VIDEO PAGE MSG END
+
+      videoMute.addEventListener('click', function () {
+        let iclass = videoMute.lastElementChild;
+        let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
+        }
+        else {
+          this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
+        }
+        this.local_media_stream.getVideoTracks()[0].enabled =
+          !(this.local_media_stream.getVideoTracks()[0].enabled);
+      }.bind(this));
+
+      videoAudioMute.addEventListener('click', function () {
+        let iclass = videoAudioMute.lastElementChild;
+        let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
+        }
+        else {
+          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
+        }
+        this.toggleAudio();
+      }.bind(this));
+
+      videoPageVideoGroupMute.addEventListener('click', function () {
+        let iclass = videoPageVideoGroupMute.lastElementChild;
+        let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this.rtcService.broadcastVideoMuted('unmute', this.appContext.eventUUID);
+          this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
+        }
+        else {
+          this.rtcService.broadcastVideoMuted('mute', this.appContext.eventUUID);
+          this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
+        }
+
+        Object.keys(this._appContext.hmark).map(userID => {
+          this._appContext.hmark[userID].infoWindow.local_media_stream.getVideoTracks()[0].enabled =
+            !(this._appContext.hmark[userID].infoWindow.local_media_stream.getVideoTracks()[0].enabled)
+        });
+
+      }.bind(this));
+
+      videoPageMicGroupMute.addEventListener('click', function () {
+        let iclass = videoPageMicGroupMute.lastElementChild;
+        let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'video');
+          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
+        }
+        else {
+          this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'video');
+          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
+        }
+        this.toggleGroupAudio();
+      }.bind(this));
+
+      audioPageMicGroupMute.addEventListener('click', function () {
+        let iclass = audioPageMicGroupMute.lastElementChild;
+        let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'audio');
+          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
+        }
+        else {
+          this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'audio');
+          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
+        }
+        this.toggleGroupAudio();
+      }.bind(this));
+
+      fullscreen.addEventListener('click', function () {
+        this._logger.info(7014, "Marker InfoWindow Video Full Screen Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+
+        // videoCallHolder.classList.add('flex_videos');
+        if (this.model.remoteTag.requestFullscreen) {
+          this.model.remoteTag.requestFullscreen();
+        } else if (this.model.remoteTag.mozRequestFullScreen) {
+          this.model.remoteTag.mozRequestFullScreen();
+        } else if (this.model.remoteTag.webkitRequestFullscreen) {
+          this.model.remoteTag.webkitRequestFullscreen();
+        } else if (this.model.remoteTag.msRequestFullscreen) {
+          this.model.remoteTag.msRequestFullscreen();
         }
       }.bind(this));
-    } else { // end of isSelf
 
-      chatBtn.addEventListener('click', function () {
-        this.makeChat();
-        this.model.chatContainer.scrollTop = this.model.chatContainer.scrollHeight;
-        this._appContext.hmark[this.userData_.userUUID].newMessageCount = 0;
-        $(".customMarker .customMarkerMessage-" + this.userData_['userUUID'].split('User:')[1]).css('display', 'none');
-        $("#newMsg").css('display', 'none');
-        $(`.userlist-icons-${this.userData_['userUUID'].split('User:')[1]} .message`).css('display', 'none');
+      for (var i = 0; i < backBtn.length; i++) {
+        backBtn[i].addEventListener('click', function () {
+          profilePage.setAttribute('style', 'display:block;');
+          videoPage.setAttribute("style", "display:none;");
+        });
+      }
+
+
+      // Reciever infowin
+      let acceptCall = call_accept_rejectPage.getElementsByClassName("call-accept")[0];
+      acceptCall.addEventListener('click', function () {
+        this.model.ringTone.pause();
+        let id = call_accept_rejectPage.getAttribute('id');
+        if (id == "video") {
+          this._logger.info(7015, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+
+          call_accept_rejectPage.setAttribute('style', 'display:none;');
+          this.peer_connection = new RTCPeerConnection(this.servers);
+          profilePage.setAttribute('style', 'display:none;');
+          videoPage.setAttribute("style", "display:block;");
+          chatPage.setAttribute('style', 'display:none');
+          this.setup_local_media(video, function () {
+            console.log("makeCall Local videosss  ");
+          }, "accept", "video");
+        }
+        else {
+          this._logger.info(7016, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+
+          call_accept_rejectPage.setAttribute('style', 'display:none;');
+          this.peer_connection = new RTCPeerConnection(this.servers);
+          this.model.audioProfName.innerText = this.userData_['userName'];
+          profilePage.setAttribute('style', 'display:none;');
+          audioPage.setAttribute("style", "display:block;");
+          chatPage.setAttribute('style', 'display:none');
+          this.setup_local_media(video, function () {
+            console.log("makeCall Local videosss  ");
+          }, "accept", "audio");
+        }
       }.bind(this));
 
-      audioBtn.addEventListener('click', function () {
-        this._logger.info(7019, "Marker InfoWindow Audio Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
-        this.makeAudioCall(this.userData_['userUUID']);
+      let rejectCall = call_accept_rejectPage.getElementsByClassName("call-reject")[0];
+      rejectCall.addEventListener('click', function () {
+        this.model.ringTone.pause();
+        this.model.dialTone.pause();
+        let id = call_accept_rejectPage.getAttribute('id');
+        if (id == "video") {
+          this._logger.info(7017, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+
+          this.rtcService.callAccept({ callStatus: "cancel", callMode: "video" });
+          profilePage.setAttribute('style', 'display:block;');
+          chatPage.setAttribute('style', 'display:none');
+          call_accept_rejectPage.setAttribute("style", "display:none;");
+        }
+        else {
+          this._logger.info(7018, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+          this.rtcService.callAccept({ callStatus: "cancel", callMode: "audio" });
+          profilePage.setAttribute('style', 'display:block;');
+          chatPage.setAttribute('style', 'display:none');
+          call_accept_rejectPage.setAttribute("style", "display:none;");
+        }
       }.bind(this));
 
-      //Video
-      videoBtn.addEventListener('click', function () {
-        this._logger.info(7008, "Marker InfoWindow Video Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
-        this.makeVideoCall(this.userData_['userUUID']);
-      }.bind(this));
 
-      userName.setAttribute("readOnly", "true");
-      if (this.userData_.usermobile) {
-        (<HTMLInputElement>mobileLabel_o).innerHTML = this.userData_.usermobile;
-      }
-      else {
-        (<HTMLInputElement>mobileLabel_o).innerHTML = " ";
-      }
+      // GROUP  [ACCEPT REJECT]
+      // Reciever infowin
+      let acceptGroupCall = call_accept_group_rejectPage.getElementsByClassName("call-accept")[0];
+      acceptGroupCall.addEventListener('click', function () {
+        if (this._appContext.groupCallTimeout) {
+          clearTimeout(this._appContext.groupCallTimeout);
+        }
 
-      if (this.userData_.usermail)
-        (<HTMLInputElement>emailLabel_o).innerHTML = this.userData_.useremail;
-      else {
-        (<HTMLInputElement>emailLabel_o).innerHTML = " ";
-      }
-
-      let toAppend = content.getElementsByClassName("user_profile_bot")[0];
-      if (toAppend) {
-        toAppend.appendChild(otherUserPart);
-      }
-    }
-
-    // Header Buttons
-    let backBtn = content.getElementsByClassName("team_user_profile_back");
-
-    // Profile
-    let profilePage = content.getElementsByClassName("chat_box teambox user_profile")[0];
-
-    // Chat
-    let chatContainer = content.getElementsByClassName("in_view_middel")[0];
-    let chatContainerGroup = content.getElementsByClassName("in_view_middel_group")[0];
-    let chatPage = content.getElementsByClassName("chat_box teambox chatwindow")[0];
-    let chatGroupPage = content.getElementsByClassName("chat_box groupbox chatwindow")[0];
-    let sendButton = content.getElementsByClassName("send")[0];
-    let smileyIcon = content.getElementsByClassName("smiler")[0];
-    let smileyContainer = content.getElementsByClassName("smileyContainer")[0];
-
-    //  Group chat
-
-    let sendButtonGrp = content.getElementsByClassName("send_group")[0];
-
-    // this.rtcService.msgRecievedAck().subscribe(d => {
-    //   $("span#" + d.ack_timestamp).addClass('ack');
-    // });
-
-    let selfUserID = this.getSelfUserUUID();
-
-    for (var i = 0; i < backBtn.length; i++) {
-      backBtn[i].addEventListener('click', () => {
-        chatGroupPage.setAttribute('style', 'display:none');
-
+        let callMode = this._appContext.groupCallMode;
         this.closeGroupAllPages();
-        this.getSelfUserIW().model.profilePage.setAttribute("style", "display: block;");
 
-      });
-    }
-
-    sendButton.addEventListener('click', function () {
-      let ack_timestamp = Date.now();
-      let msgContent = this.model.senderMsg.value;
-      this.sendMessage(msgContent, new Date().getHours() + ":" + new Date().getMinutes(), ack_timestamp);
-      this.rtcService.chatSendMessage(this.userData_['userUUID'], msgContent, "single", ack_timestamp);
-    }.bind(this));
-
-    sendButtonGrp.addEventListener('click', function () {
-      let ack_timestamp = Date.now();
-      let msgContent = this.model.senderMsgGrp.value;
-      this.sendMessageGroup(msgContent, new Date().getHours() + ":" + new Date().getMinutes(), ack_timestamp);
-      this.rtcService.chatSendMessage(this.appContext.eventUUID, msgContent, "Group", ack_timestamp);
-    }.bind(this));
-
-    senderMsg.addEventListener('keyup', function (e: KeyboardEvent) {
-      if (e.keyCode == 13) {
-        (<HTMLInputElement>sendButton).click();
-      }
-    });
-
-    senderMsgGrp.addEventListener('keyup', function (e: KeyboardEvent) {
-      if (e.keyCode == 13) {
-        (<HTMLInputElement>sendButtonGrp).click();
-      }
-    });
-
-    smileyIcon.addEventListener('click', function (e) {
-      smileyContainer.setAttribute('style', 'display: block;');
-    })
-
-    disconnectVideoCall.addEventListener('click', function () {
-      this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
-
-      this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
-      this.hangUp();
-      this.model.audioStatus.innerHTML = "Calling";
-      this.model.videoPage.setAttribute('style', 'display:none;');
-      this.model.profilePage.setAttribute('style', 'display:block;');
-      this.model.chatPage.setAttribute("style", "display:none;");
-      this.model.audioPage.setAttribute('style', 'display: none;');
-    }.bind(this));
-
-    videoPageDisconnectCall.addEventListener('click', function () {
-      this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Group" });
-      this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
-    }.bind(this));
-
-    audioPageDisconnectCall.addEventListener('click', function () {
-      this._logger.info(7009, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Group" });
-      this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
-    }.bind(this));
-
-    audioPageMessage.addEventListener('click', function () {
-      $('.audiopage_list_row').html('');
-      let audiopageMsgWrite = this.getSelfUserIW().model.content.getElementsByClassName("audiomsg_write_message")[0];
-      let user;
-
-      $(audiopageMsgWrite).find('.send_audiomsg').click((ev) => {
-        if (user.userUUID) {
-          this.rtcService.chatSendMessage(user.userUUID, $(audiopageMsgWrite).find('.audiomsg_input').val(), "single", Date.now());
-          $(audiopageMsgWrite).find('.audiomsg_input').val('');
-          $(".audiomsg_write_message").slideToggle("close");
-        }
-      });
-
-      for (let index in this.usersList) {
-        if (this.getSelfUserUUID() !== this.usersList[index].userUUID) {
-          let audioMsgAnchor = document.createElement('a');
-          audioMsgAnchor.addEventListener('click', function (e) {
-            user = this.usersList[index];
-            audiopageMsgWrite.setAttribute("style", "display:flex");
-            $(audiopageMsgWrite).find('.audiomsg_receiver_text').html(this.usersList[index].userName);
-          }.bind(this))
-          //
-
-          let audioMsgSpan = document.createElement('span');
-          audioMsgSpan.className = "user_pic";
-
-          let audioMsgUserImg = document.createElement('img');
-          audioMsgUserImg.src = this.usersList[index].userimg ? this.usersList[index].userimg : 'assets/images/user-prof-pic.png';
-
-          let audioMsgUserName = document.createElement('h3');
-          audioMsgUserName.innerHTML = this.usersList[index].userName;
-
-          audioMsgAnchor.appendChild(audioMsgSpan);
-          audioMsgSpan.appendChild(audioMsgUserImg);
-          audioMsgAnchor.appendChild(audioMsgUserName);
-          this.getSelfUserIW().model.audiopage_list_row.appendChild(audioMsgAnchor);
-        }
-      }
-
-      $(".audiopage_list").slideToggle("slow");
-
-    }.bind(this))
-
-    close_audio_userlist.addEventListener('click', (e) => {
-      $(".audiopage_list").slideToggle("close");
-    });
-
-    audiomsg_btn_close.addEventListener("click", (e) => {
-      $(".audiomsg_write_message").slideToggle("close");
-    })
-
-    // VIDEO PAGE MSG START
-
-    videoPageMessage.addEventListener('click', function () {
-      $('.videopage_list_row').html('');
-      let videopageMsgWrite = this.getSelfUserIW().model.content.getElementsByClassName("videomsg_write_message")[0];
-      let user;
-
-      $(videopageMsgWrite).find('.send_videomsg').click((ev) => {
-        if (user.userUUID) {
-          this.rtcService.chatSendMessage(user.userUUID, $(videopageMsgWrite).find('.videomsg_input').val(), "single", Date.now());
-          $(videopageMsgWrite).find('.videomsg_input').val('');
-          $(".videomsg_write_message").slideToggle("close");
-        }
-      });
-
-      for (let index in this.usersList) {
-        if (this.getSelfUserUUID() !== this.usersList[index].userUUID) {
-          let videoMsgAnchor = document.createElement('a');
-          videoMsgAnchor.addEventListener('click', function (e) {
-            user = this.usersList[index];
-            videopageMsgWrite.setAttribute("style", "display:flex");
-            $(videopageMsgWrite).find('.videomsg_receiver_text').html(this.usersList[index].userName);
-          }.bind(this))
-          //
-
-          let videoMsgSpan = document.createElement('span');
-          videoMsgSpan.className = "user_pic";
-
-          let videoMsgUserImg = document.createElement('img');
-          videoMsgUserImg.src = this.usersList[index].userimg ? this.usersList[index].userimg : 'assets/images/user-prof-pic.png';
-
-          let videoMsgUserName = document.createElement('h3');
-          videoMsgUserName.innerHTML = this.usersList[index].userName;
-
-          videoMsgAnchor.appendChild(videoMsgSpan);
-          videoMsgSpan.appendChild(videoMsgUserImg);
-          videoMsgAnchor.appendChild(videoMsgUserName);
-          this.getSelfUserIW().model.videopage_list_row.appendChild(videoMsgAnchor);
-        }
-      }
-
-      $(".videopage_list").slideToggle("slow");
-
-    }.bind(this))
-
-    close_video_userlist.addEventListener('click', (e) => {
-      $(".videopage_list").slideToggle("close");
-    });
-
-    videomsg_btn_close.addEventListener("click", (e) => {
-      $(".videomsg_write_message").slideToggle("close");
-    })
-
-    // VIDEO PAGE MSG END
-
-    videoMute.addEventListener('click', function () {
-      let iclass = videoMute.lastElementChild;
-      let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
-      }
-      else {
-        this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
-      }
-      this.local_media_stream.getVideoTracks()[0].enabled =
-        !(this.local_media_stream.getVideoTracks()[0].enabled);
-    }.bind(this));
-
-    videoAudioMute.addEventListener('click', function () {
-      let iclass = videoAudioMute.lastElementChild;
-      let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
-      }
-      else {
-        this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
-      }
-      this.toggleAudio();
-    }.bind(this));
-
-    videoPageVideoGroupMute.addEventListener('click', function () {
-      let iclass = videoPageVideoGroupMute.lastElementChild;
-      let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this.rtcService.broadcastVideoMuted('unmute', this.appContext.eventUUID);
-        this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
-      }
-      else {
-        this.rtcService.broadcastVideoMuted('mute', this.appContext.eventUUID);
-        this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
-      }
-
-      Object.keys(this._appContext.hmark).map(userID => {
-        this._appContext.hmark[userID].infoWindow.local_media_stream.getVideoTracks()[0].enabled =
-          !(this._appContext.hmark[userID].infoWindow.local_media_stream.getVideoTracks()[0].enabled)
-      });
-
-    }.bind(this));
-
-    videoPageMicGroupMute.addEventListener('click', function () {
-      let iclass = videoPageMicGroupMute.lastElementChild;
-      let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'video');
-        this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
-      }
-      else {
-        this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'video');
-        this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
-      }
-      this.toggleGroupAudio();
-    }.bind(this));
-
-    audioPageMicGroupMute.addEventListener('click', function () {
-      let iclass = audioPageMicGroupMute.lastElementChild;
-      let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'audio');
-        this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
-      }
-      else {
-        this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'audio');
-        this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
-        iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
-      }
-      this.toggleGroupAudio();
-    }.bind(this));
-
-    fullscreen.addEventListener('click', function () {
-      this._logger.info(7014, "Marker InfoWindow Video Full Screen Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
-
-      // videoCallHolder.classList.add('flex_videos');
-      if (this.model.remoteTag.requestFullscreen) {
-        this.model.remoteTag.requestFullscreen();
-      } else if (this.model.remoteTag.mozRequestFullScreen) {
-        this.model.remoteTag.mozRequestFullScreen();
-      } else if (this.model.remoteTag.webkitRequestFullscreen) {
-        this.model.remoteTag.webkitRequestFullscreen();
-      } else if (this.model.remoteTag.msRequestFullscreen) {
-        this.model.remoteTag.msRequestFullscreen();
-      }
-    }.bind(this));
-
-    for (var i = 0; i < backBtn.length; i++) {
-      backBtn[i].addEventListener('click', function () {
-        profilePage.setAttribute('style', 'display:block;');
-        videoPage.setAttribute("style", "display:none;");
-      });
-    }
-
-
-    // Reciever infowin
-    let acceptCall = call_accept_rejectPage.getElementsByClassName("call-accept")[0];
-    acceptCall.addEventListener('click', function () {
-      this.model.ringTone.pause();
-      let id = call_accept_rejectPage.getAttribute('id');
-      if (id == "video") {
-        this._logger.info(7015, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
-
-        call_accept_rejectPage.setAttribute('style', 'display:none;');
-        this.peer_connection = new RTCPeerConnection(this.servers);
-        profilePage.setAttribute('style', 'display:none;');
-        videoPage.setAttribute("style", "display:block;");
-        chatPage.setAttribute('style', 'display:none');
-        this.setup_local_media(video, function () {
-          console.log("makeCall Local videosss  ");
-        }, "accept", "video");
-      }
-      else {
         this._logger.info(7016, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
 
-        call_accept_rejectPage.setAttribute('style', 'display:none;');
-        this.peer_connection = new RTCPeerConnection(this.servers);
-        this.model.audioProfName.innerText = this.userData_['userName'];
-        profilePage.setAttribute('style', 'display:none;');
-        audioPage.setAttribute("style", "display:block;");
-        chatPage.setAttribute('style', 'display:none');
-        this.setup_local_media(video, function () {
-          console.log("makeCall Local videosss  ");
-        }, "accept", "audio");
-      }
-    }.bind(this));
+        let parentVideo = this.createVideoParentElement(this.userData_['userName'] + " (you)", this.userData_['userUUID'], callMode);
+        let videoElement = this.createVideoElement();
+        videoElement.muted = true;
+        parentVideo.append(videoElement);
 
-    let rejectCall = call_accept_rejectPage.getElementsByClassName("call-reject")[0];
-    rejectCall.addEventListener('click', function () {
-      this.model.ringTone.pause();
-      this.model.dialTone.pause();
-      let id = call_accept_rejectPage.getAttribute('id');
-      if (id == "video") {
-        this._logger.info(7017, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+        this.setup_local_media_group(videoElement, function () {
+          console.log("local video set up ");
+        }, "accept", callMode);
 
-        this.rtcService.callAccept({ callStatus: "cancel", callMode: "video" });
-        profilePage.setAttribute('style', 'display:block;');
-        chatPage.setAttribute('style', 'display:none');
-        call_accept_rejectPage.setAttribute("style", "display:none;");
-      }
-      else {
+        if (callMode == 'audio') {
+          this.getSelfUserIW().model.audio_team_call_list_section.append(parentVideo);
+        } else {
+          this.getSelfUserIW().model.video_team_call_list_section.append(parentVideo);
+        }
+
+      }.bind(this));
+
+      let rejectGroupCall = call_accept_group_rejectPage.getElementsByClassName("call-reject")[0];
+      rejectGroupCall.addEventListener('click', function () {
+        if (this._appContext.groupCallTimeout) {
+          clearTimeout(this._appContext.groupCallTimeout);
+        }
+
         this._logger.info(7018, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
         this.rtcService.callAccept({ callStatus: "cancel", callMode: "audio" });
         profilePage.setAttribute('style', 'display:block;');
         chatPage.setAttribute('style', 'display:none');
-        call_accept_rejectPage.setAttribute("style", "display:none;");
-      }
-    }.bind(this));
+        call_accept_group_rejectPage.setAttribute("style", "display:none;");
+      }.bind(this));
 
+      // GROUP ACCEPT REJECT[END]
 
-    // GROUP  [ACCEPT REJECT]
-    // Reciever infowin
-    let acceptGroupCall = call_accept_group_rejectPage.getElementsByClassName("call-accept")[0];
-    acceptGroupCall.addEventListener('click', function () {
-      if (this._appContext.groupCallTimeout) {
-        clearTimeout(this._appContext.groupCallTimeout);
-      }
-
-      let callMode = this._appContext.groupCallMode;
-      this.closeGroupAllPages();
-
-      this._logger.info(7016, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
-
-      let parentVideo = this.createVideoParentElement(this.userData_['userName'] + " (you)", this.userData_['userUUID'], callMode);
-      let videoElement = this.createVideoElement();
-      videoElement.muted = true;
-      parentVideo.append(videoElement);
-
-      this.setup_local_media_group(videoElement, function () {
-        console.log("local video set up ");
-      }, "accept", callMode);
-
-      if (callMode == 'audio') {
-        this.getSelfUserIW().model.audio_team_call_list_section.append(parentVideo);
-      } else {
-        this.getSelfUserIW().model.video_team_call_list_section.append(parentVideo);
+      for (var i = 0; i < backBtn.length; i++) {
+        backBtn[i].addEventListener('click', function () {
+          profilePage.setAttribute('style', 'display:block;');
+          chatPage.setAttribute('style', 'display:none');
+          videoPage.setAttribute("style", "display:none;");
+          audioPage.setAttribute('style', 'display: none;');
+        });
       }
 
-    }.bind(this));
+      // Audio
+      let audioPage = content.getElementsByClassName("chat_box teambox user_audio")[0];
+      let audioStop = audioPage.getElementsByClassName("audioStop")[0];
+      let audioCallMute = audioPage.getElementsByClassName("audioCallMute")[0];
+      let audioCallHold = audioPage.getElementsByClassName("audioCallHold")[0];
+      let audioStatus = audioPage.getElementsByClassName("audioStatus")[0];
+      let audioImg = audioPage.getElementsByClassName("audioImg")[0];
 
-    let rejectGroupCall = call_accept_group_rejectPage.getElementsByClassName("call-reject")[0];
-    rejectGroupCall.addEventListener('click', function () {
-      if (this._appContext.groupCallTimeout) {
-        clearTimeout(this._appContext.groupCallTimeout);
+      audioStop.addEventListener('click', function () {
+        this._logger.info(7020, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+
+        this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
+        this.hangUp();
+        this.model.audioStatus.innerHTML = "Calling";
+        this.model.audioPage.setAttribute('style', 'display:none');
+        this.model.profilePage.setAttribute('style', 'display:block');
+        this.onAudioCall = false;
+      }.bind(this));
+
+      audioCallMute.addEventListener('click', function () {
+        let iclass = audioCallMute.lastElementChild;
+        let contains_slash = audioCallMute.lastElementChild.getAttribute('class').includes('slash');
+        if (contains_slash) {
+          this._logger.info(7021, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "false" });
+          audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone fa-2x blue');
+        }
+        else {
+          this._logger.info(7022, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "true" });
+          audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-2x red');
+        }
+        this.toggleAudio();
+      }.bind(this));
+
+      audioCallHold.addEventListener('click', function () {
+        let contains_slash = audioCallHold.lastElementChild.getAttribute('class').includes('grey');
+        if (contains_slash) {
+          this.rtcService.callUnHold(this.userData_['userUUID'], "audio");
+          this.model.audioStatus.innerHTML = "CONNECTED";
+          this.model.remoteTag.play();
+          this.model.videoTag.play();
+          audioCallHold.lastElementChild.setAttribute('class', 'fas fa-pause-circle fa-2x blue');
+        }
+        else {
+          this.rtcService.callHold(this.userData_['userUUID'], "audio");
+          this.model.audioStatus.innerHTML = "CALL ON HOLD";
+          this.model.remoteTag.pause();
+          this.model.videoTag.pause();
+          audioCallHold.lastElementChild.setAttribute('class', 'fas fa-pause-circle fa-2x grey');
+        }
+      }.bind(this));
+
+      for (var i = 0; i < backBtn.length; i++) {
+        backBtn[i].addEventListener('click', function () {
+          profilePage.setAttribute('style', 'display:block;');
+          audioPage.setAttribute("style", "display:none;");
+        });
       }
 
-      this._logger.info(7018, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
-      this.rtcService.callAccept({ callStatus: "cancel", callMode: "audio" });
-      profilePage.setAttribute('style', 'display:block;');
-      chatPage.setAttribute('style', 'display:none');
-      call_accept_group_rejectPage.setAttribute("style", "display:none;");
-    }.bind(this));
+      let remoteTag = <HTMLVideoElement>videoPage.getElementsByClassName('video_ref1')[0];
+      let audioTimer = audioPage.getElementsByClassName('time')[0];
 
-    // GROUP ACCEPT REJECT[END]
-
-    for (var i = 0; i < backBtn.length; i++) {
-      backBtn[i].addEventListener('click', function () {
-        profilePage.setAttribute('style', 'display:block;');
-        chatPage.setAttribute('style', 'display:none');
-        videoPage.setAttribute("style", "display:none;");
-        audioPage.setAttribute('style', 'display: none;');
+      remoteTag.addEventListener('timeupdate', (event) => {
+        let callTime = this.format(remoteTag.currentTime);
+        audioTimer.innerHTML = callTime[0] + " : " + callTime[1];
       });
+
+
+      this.model = {
+        // key: variable or reference variable
+        userName: userName,
+        profilePic: profilePicRef,
+        profilePage: profilePage,
+        emailLabel: emailLabel,
+        mobileLabel: mobileLabel,
+        emailLabel_o: emailLabel_o,
+        mobileLabel_o: mobileLabel_o,
+        chatContainer: chatContainer,
+        chatContainerGroup,
+        senderMsg: senderMsg,
+        senderMsgGrp,
+        videoPage: videoPage,
+        audioPage: audioPage,
+        chatPage: chatPage,
+        audioPageGroup: audioPageGroup,
+        videoPageGroup: videoPageGroup,
+        audio_team_call_list_section: audio_team_call_list_section,
+        video_team_call_list_section: video_team_call_list_section,
+        audioOngoingGroupPage,
+        videoOngoingGroupPage,
+        chatPageGroup: chatPageGroup,
+        videoTag: videoPage.getElementsByClassName('video_ref')[0],
+        remoteTag: remoteTag,
+        audioStatus: audioStatus,
+        audioStatusGroup: audioStatusGroup,
+        videoStatusGroup: videoStatusGroup,
+        audioImg: audioImg,
+        profileInfo: content.getElementsByClassName('profile-info')[0],
+        lastSeen: content.getElementsByClassName('last-seen')[0],
+        call_accept_rejectPage: call_accept_rejectPage,
+        call_accept_group_rejectPage: call_accept_group_rejectPage,
+        ringTone: content.getElementsByClassName('receiver_ring')[0],
+        dialTone: content.getElementsByClassName('dial_ring')[0],
+        callImg: callImg,
+        chatProfName: content.getElementsByClassName('profile_name_chat')[0],
+        audioProfName: content.getElementsByClassName('profile_name_audio')[0],
+        videoProfName: content.getElementsByClassName('profile_name_video')[0],
+        audioCallHold: audioCallHold,
+        content: content,
+        audiopage_list_row: audiopage_list_row,
+        videopage_list_row: videopage_list_row,
+        joinGroupBtn: joinGroupBtn,
+        audioPageMicGroupMute: audioPageMicGroupMute,
+        videoPageMicGroupMute: videoPageMicGroupMute,
+        videoPageVideoGroupMute: videoPageVideoGroupMute,
+        videoPageDisconnectCall,
+        audioPageDisconnectCall,
+        acceptGroupCall,
+        rejectGroupCall
+      }
+
+      this.updateInfoWindow();
+
+      return content;
+    } catch (error) {
+      this._logger.error("UI", "Angular exception handler inside getTtexUserInfowindowContent() in merkeriw.component", error, this._appContext.currentUser);
     }
-
-    // Audio
-    let audioPage = content.getElementsByClassName("chat_box teambox user_audio")[0];
-    let audioStop = audioPage.getElementsByClassName("audioStop")[0];
-    let audioCallMute = audioPage.getElementsByClassName("audioCallMute")[0];
-    let audioCallHold = audioPage.getElementsByClassName("audioCallHold")[0];
-    let audioStatus = audioPage.getElementsByClassName("audioStatus")[0];
-    let audioImg = audioPage.getElementsByClassName("audioImg")[0];
-
-    audioStop.addEventListener('click', function () {
-      this._logger.info(7020, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
-
-      this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
-      this.hangUp();
-      this.model.audioStatus.innerHTML = "Calling";
-      this.model.audioPage.setAttribute('style', 'display:none');
-      this.model.profilePage.setAttribute('style', 'display:block');
-      this.onAudioCall = false;
-    }.bind(this));
-
-    audioCallMute.addEventListener('click', function () {
-      let iclass = audioCallMute.lastElementChild;
-      let contains_slash = audioCallMute.lastElementChild.getAttribute('class').includes('slash');
-      if (contains_slash) {
-        this._logger.info(7021, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "false" });
-        audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone fa-2x blue');
-      }
-      else {
-        this._logger.info(7022, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "true" });
-        audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-2x red');
-      }
-      this.toggleAudio();
-    }.bind(this));
-
-    audioCallHold.addEventListener('click', function () {
-      let contains_slash = audioCallHold.lastElementChild.getAttribute('class').includes('grey');
-      if (contains_slash) {
-        this.rtcService.callUnHold(this.userData_['userUUID'], "audio");
-        this.model.audioStatus.innerHTML = "CONNECTED";
-        this.model.remoteTag.play();
-        this.model.videoTag.play();
-        audioCallHold.lastElementChild.setAttribute('class', 'fas fa-pause-circle fa-2x blue');
-      }
-      else {
-        this.rtcService.callHold(this.userData_['userUUID'], "audio");
-        this.model.audioStatus.innerHTML = "CALL ON HOLD";
-        this.model.remoteTag.pause();
-        this.model.videoTag.pause();
-        audioCallHold.lastElementChild.setAttribute('class', 'fas fa-pause-circle fa-2x grey');
-      }
-    }.bind(this));
-
-    for (var i = 0; i < backBtn.length; i++) {
-      backBtn[i].addEventListener('click', function () {
-        profilePage.setAttribute('style', 'display:block;');
-        audioPage.setAttribute("style", "display:none;");
-      });
-    }
-
-    let remoteTag = <HTMLVideoElement>videoPage.getElementsByClassName('video_ref1')[0];
-    let audioTimer = audioPage.getElementsByClassName('time')[0];
-
-    remoteTag.addEventListener('timeupdate', (event) => {
-      let callTime = this.format(remoteTag.currentTime);
-      audioTimer.innerHTML = callTime[0] + " : " + callTime[1];
-    });
-
-
-    this.model = {
-      // key: variable or reference variable
-      userName: userName,
-      profilePic: profilePicRef,
-      profilePage: profilePage,
-      emailLabel: emailLabel,
-      mobileLabel: mobileLabel,
-      emailLabel_o: emailLabel_o,
-      mobileLabel_o: mobileLabel_o,
-      chatContainer: chatContainer,
-      chatContainerGroup,
-      senderMsg: senderMsg,
-      senderMsgGrp,
-      videoPage: videoPage,
-      audioPage: audioPage,
-      chatPage: chatPage,
-      audioPageGroup: audioPageGroup,
-      videoPageGroup: videoPageGroup,
-      audio_team_call_list_section: audio_team_call_list_section,
-      video_team_call_list_section: video_team_call_list_section,
-      audioOngoingGroupPage,
-      videoOngoingGroupPage,
-      chatPageGroup: chatPageGroup,
-      videoTag: videoPage.getElementsByClassName('video_ref')[0],
-      remoteTag: remoteTag,
-      audioStatus: audioStatus,
-      audioStatusGroup: audioStatusGroup,
-      videoStatusGroup: videoStatusGroup,
-      audioImg: audioImg,
-      profileInfo: content.getElementsByClassName('profile-info')[0],
-      lastSeen: content.getElementsByClassName('last-seen')[0],
-      call_accept_rejectPage: call_accept_rejectPage,
-      call_accept_group_rejectPage: call_accept_group_rejectPage,
-      ringTone: content.getElementsByClassName('receiver_ring')[0],
-      dialTone: content.getElementsByClassName('dial_ring')[0],
-      callImg: callImg,
-      chatProfName: content.getElementsByClassName('profile_name_chat')[0],
-      audioProfName: content.getElementsByClassName('profile_name_audio')[0],
-      videoProfName: content.getElementsByClassName('profile_name_video')[0],
-      audioCallHold: audioCallHold,
-      content: content,
-      audiopage_list_row: audiopage_list_row,
-      videopage_list_row: videopage_list_row,
-      joinGroupBtn: joinGroupBtn,
-      audioPageMicGroupMute: audioPageMicGroupMute,
-      videoPageMicGroupMute: videoPageMicGroupMute,
-      videoPageVideoGroupMute: videoPageVideoGroupMute,
-      videoPageDisconnectCall,
-      audioPageDisconnectCall,
-      acceptGroupCall,
-      rejectGroupCall
-    }
-
-    this.updateInfoWindow();
-
-    return content;
-
   }
 
   toggleAudio() {

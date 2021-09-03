@@ -91,7 +91,7 @@ export class LocationemitService implements OnDestroy {
     if (this._appContext.iotadmin == false) {
       this.locationupdateid = setInterval(() => {
         this.getUpdatedUserLocation();
-      }, 1000);
+      }, 10000);
     } else {
       this.getUpdatedUserLocation();
     }
