@@ -36,6 +36,7 @@ export class RtcService {
     this.socket.sdpObservers = {};
     this.socket.screenshareiceCandidateObservers = {};
     this.socket.screensharesdpObservers = {};
+    this.socket.removeParticipantObs = {};
     this.socket.addMeetingPeerObservers = {};
     this.socket.userStateChangeObs = {};
     this.socket.hostChangeStateObs = {};
@@ -174,7 +175,7 @@ export class RtcService {
     return sub
   }
 
-  endMeetingListener (userUUID) {
+  endMeetingListener(userUUID) {
     if (this.socket.endMeetingObs[userUUID])
       return this.socket.endMeetingObs[userUUID];
 
@@ -189,6 +190,26 @@ export class RtcService {
     });
 
     return sub
+  }
+
+  removeParticipant(userUUID) {
+    this.socket.emit("removeParticipant", userUUID)
+  }
+
+  removeParticipantListener() {
+    return Observable.create((observer) => {
+      this.socket.on("removeParticipant", (data, cb) => {
+        observer.next(data);
+      });
+    });
+  }
+  
+  notAllowedToJoinListener() {
+    return Observable.create((observer) => {
+      this.socket.on("notAllowedToJoin", (data, cb) => {
+        observer.next(data);
+      });
+    });
   }
 
   addMeetingPeerListener = () => {
@@ -248,7 +269,7 @@ export class RtcService {
       userUUID
     }, cb);
   };
-  
+
   sendConnectionStatus = (data, cb) => {
     this.socket.emit("connectionStatus", data, cb);
   };

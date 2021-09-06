@@ -1,56 +1,99 @@
-<p-dialog [(visible)]="showParticipantsWindow" closable="true" class="participant-list-dialog" [maximizable]="false" 
-[resizable]="false" #participantListDialog [baseZIndex]="10001" (click)="participantListDialog.moveOnTop()">
+<p-dialog [(visible)]="showParticipantsWindow" closable="true" class="participant-list-dialog" [maximizable]="false"
+  [resizable]="false" #participantListDialog [baseZIndex]="10001" (click)="participantListDialog.moveOnTop()">
 
   <p-header class="dialog-header">
-      <div class="participants-title text-center">
-        <span class="text-center" *ngIf="meetingFacade">
-          Participants
-          ({{ Object.keys(participantCards).length }})
-        </span>
-      </div>
+    <div class="participants-title text-center">
+      <span class="text-center" *ngIf="meetingFacade">
+        Participants
+        ({{ Object.keys(participantCards).length }})
+      </span>
+    </div>
   </p-header>
 
-    <div class="participant-body">
-      <div *ngIf="meetingFacade">
-        <div class="participant-list-row" *ngFor="let participant of participantCards | keyvalue" title="{{participant.value.participant.userUUID}}">
-          <div class="participant-data">
+  <div class="participant-body">
+    <div *ngIf="meetingFacade">
+      <div class="participant-list-row" *ngFor="let participant of participantCards | keyvalue"
+        title="{{participant.value.participant.userUUID}}">
+        <div class="participant-data">
 
+          <div class="participant-img-info">
+            <img src="assets/img/default-user.png" class="default-img" />
+            <span class="participant-info">
+              <span class="participant-name">{{participant.value.participant.userName}}</span>
+              <small *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
+              <small
+                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
+            </span>
+          </div>
+
+          <div class="participant-list-controls">
+            <mat-icon (click)="hostMute('audio', participant.value.participant.userUUID)"
+              [ngClass]="{'mic-active': participant.value.participant?.state?.micActive, 'mic-inactive': !participant.value.participant?.state?.micActive}">
+              {{participant.value.participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+            <mat-icon (click)="hostMute('video', participant.value.participant.userUUID)"
+              [ngClass]="{'video-active': participant.value.participant?.state?.videoActive, 'video-inactive': !participant.value.participant?.state?.videoActive}">
+              {{participant.value.participant?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
+            <mat-icon *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
+              (click)="privateChat(participant.value.participant.userUUID)">chat</mat-icon>
+            <mat-icon *ngIf="participant.value.participant.userUUID === selfUserData.userUUID">_</mat-icon>
+            <mat-icon class="more"
+              *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.value.participant.userUUID"
+              [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
+          </div>
+        </div>
+
+        <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
+          <button mat-menu-item>
+            <!-- (click)="rename = participant.value['userName']; renameUUID = participant.value['userUUID']; showRenameBox = true;" -->
+            <i class="fa fa-pencil" style="margin-right: 3px;"></i>Rename
+          </button>
+          <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID)"><i
+              class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button>
+          <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
+              class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
+        </mat-menu>
+      </div>
+
+      <p
+        *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
+        class="inactive-user-header">
+        Inactive Users</p>
+      <ng-container *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby">
+        <div class="participant-list-row inactive" *ngFor="let participant of appContext.allUsers | myfilter:participantCards">
+          <div class="participant-data">
             <div class="participant-img-info">
               <img src="assets/img/default-user.png" class="default-img" />
               <span class="participant-info">
-                <span class="participant-name">{{participant.value.participant.userName}}</span>
-                <small *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
-                <small *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
+                <span class="participant-name">{{participant.userName}}</span>
+                <small *ngIf="participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
+                <small *ngIf="participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
               </span>
             </div>
 
             <div class="participant-list-controls">
-              <mat-icon (click)="hostMute('audio', participant.value.participant.userUUID)" [ngClass]="{'mic-active': participant.value.participant?.state?.micActive, 'mic-inactive': !participant.value.participant?.state?.micActive}" >{{participant.value.participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-              <mat-icon (click)="hostMute('video', participant.value.participant.userUUID)" [ngClass]="{'video-active': participant.value.participant?.state?.videoActive, 'video-inactive': !participant.value.participant?.state?.videoActive}" >{{participant.value.participant?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
-              <mat-icon *ngIf="participant.value.participant.userUUID != selfUserData.userUUID" (click)="privateChat(participant.value.participant.userUUID)">chat</mat-icon>
-              <mat-icon *ngIf="participant.value.participant.userUUID === selfUserData.userUUID">_</mat-icon>
-              <!-- <mat-icon class="more" *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.value.participant.userUUID" [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon> -->
+              <mat-icon *ngIf="participant.userUUID === selfUserData.userUUID">_</mat-icon>
+              <mat-icon class="more"
+                *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.userUUID"
+                [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
             </div>
           </div>
 
           <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
-            <button mat-menu-item>
-              <!-- (click)="rename = participant.value['userName']; renameUUID = participant.value['userUUID']; showRenameBox = true;" -->
-              <i class="fa fa-pencil" style="margin-right: 3px;"></i>Rename</button>
-            <button mat-menu-item><i class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button>
-            <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
-                class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
+            <button mat-menu-item (click)="removeParticipant(participant.userUUID)"><i class="fa fa-trash"
+                style="margin-right: 3px;"></i>Remove</button>
+            <button mat-menu-item (click)="makeParticipantHost(participant.userUUID)"><i class="fa fa-user-secret"
+                style="margin-right: 3px;"></i>Make Host</button>
           </mat-menu>
         </div>
+      </ng-container>
 
-        <div class="participant-host-crtl">
-          <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()" *ngIf="meetingHandler.meetingDetails['createdby'] == meetingHandler.currentUser['userUUID']">Mute
-            All</button>
-          <!-- <button class="btn btn-success d-none" #unMuteAll (click)="hostUnMuteAll()" *ngIf="meetingHandler.meetingDetails['createdby'] == meetingHandler.currentUser['userUUID']">Unmute
-            All</button> -->
-          <button class="custom-button tiny primary" (click)="showInviteDialog.emit()">Invite</button>
-        </div>
+      <div class="participant-host-crtl">
+        <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"
+          *ngIf="meetingHandler.meetingDetails['createdby'] == meetingHandler.currentUser['userUUID']">Mute
+          All</button>
+        <button class="custom-button tiny primary" (click)="showInviteDialog.emit()">Invite</button>
       </div>
-
     </div>
+
+  </div>
 </p-dialog>
