@@ -35,7 +35,11 @@
 .schedule-conference {
   height: 100%;
   width: 100%;
-  padding: 0 20px;
+  padding: 20px;
+  flex-direction: column;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   .share-links {
     height: 100%;
@@ -143,5 +147,63 @@
     .each-meeting {
       width: 100%;
     }
+  }
+}
+
+.social-icons img {
+  cursor: pointer;
+  margin: 0 12px;
+  height: 30px;
+  width: 30px;
+}
+
+.social-icons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.invite-icons:not(.dialog) {
+  padding: 15px;
+  width: fit-content;
+  background: #fff;
+  border-radius: 30px;
+  flex-direction: column;
+}
+
+.invite-icons.dialog {
+  flex-direction: column;
+  margin: 15px 0;
+}
+
+.invite-icons h2 {
+  font-size: 18px !important;
+  text-align: center;
+  margin-bottom: 15px;
+  text-transform: capitalize;
+}
+
+.invite-icons .icons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.invite-icons .icons span {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+
+.meeting-details {
+  padding: 0 30px;
+  text-align: center;
+  margin-bottom: 40px;
+
+  .meeting-name {
+    font-size: 20px;
+    font-weight: bold;
   }
 }

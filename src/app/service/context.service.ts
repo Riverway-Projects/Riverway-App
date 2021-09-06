@@ -6,9 +6,12 @@ import { Observable } from "rxjs";
 import { BehaviorSubject } from "rxjs";
 // import * as DetectWebRTC from 'detectrtc';
 import { NzMessageService } from 'ng-zorro-antd/message';
-
+import * as _ from 'lodash';
 import { RtcService } from "./rtc.service";
 import { LoggerService } from "./../service/logger/logger.service";
+import { Platform } from '@angular/cdk/platform';
+import * as moment from 'moment';
+
 @Injectable({
   providedIn: "root",
 })
@@ -235,6 +238,7 @@ export class ContextService {
     private route: Router,
     private logger: LoggerService,
     private message: NzMessageService,
+    private platform: Platform
     // @Inject(RollbarService) private rollbar: Rollbar
   ) {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
@@ -439,5 +443,69 @@ export class ContextService {
     div.appendChild(p);
 
     document.getElementById("rtcMessages").appendChild(div);
+  }
+
+  copyInvite(data: any) {
+    try {
+      let meetingLink = document.location.origin + "/joinconference?otum=" + data.otum;
+      let meetingName = data.meetingName;
+      let conferenceTopic = _.capitalize(meetingName);
+      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.date || data.scheduleMeetDate).format("ll")}\nTime: ${data.start || data.scheduleMeetStart} - ${data.end || data.scheduleMeetEnd}\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${data.otum}*`;
+
+      if (data.kind == "copy-clipboard" || data.kind == "iOS") {
+        let $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(shareLinkTemplate).select();
+        document.execCommand("copy");
+        $temp.remove();
+
+        this.showSnackBar('success', `Copied To Clipboard`, 2000);
+      }
+      else if (data.kind == "whatsapp") {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
+      }
+      else if (data.kind == "twitter") {
+        window.open(
+          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+            shareLinkTemplate
+          )}`
+        );
+      } else if (data.kind == "gmail") {
+        if (!this.platform.ANDROID && !this.platform.IOS) {
+          window.open(`https://mail.google.com/mail/u/0/?fs=1
+          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
+          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+        } else if (this.platform.ANDROID || this.platform.IOS) {
+          window.open(`mailto:?subject=&body=${encodeURIComponent(
+            shareLinkTemplate
+          )}`);
+        }
+      }
+      else if (data.kind == "sms") {
+        window.open(`sms:?=&body=${encodeURIComponent(
+          shareLinkTemplate
+        )}`);
+      } else if (data.kind == "copy-link") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(meetingLink).select();
+        document.execCommand("copy");
+        $temp.remove();
+        this.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+      } else if (data.kind == "copy-code") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(data.otum).select();
+        document.execCommand("copy");
+        $temp.remove();
+        this.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
+      }
+
+      this.logger.info("UI", `User=>'${this.currentUser.userName}' Shared a invite through ${data.kind} in the meeting => '${data.meetingName}'`,
+        { meetingData: this.currentMeeting, currentUser: this.currentUser, shareLinkTemplate: shareLinkTemplate },
+        data.meetingUUID);
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, data.meetingUUID);
+    }
   }
 }

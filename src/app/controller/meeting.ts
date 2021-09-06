@@ -1009,12 +1009,13 @@ export class Meeting {
   updateMeetingsList(showAll) {
     this.apiService.meetingCheck(this.otum).subscribe((data: any) => {
       if(!showAll)
-        this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
+        this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.type !== 'scheduled').filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
       else
-        this.appContext.recentMeetings = data['allMeetings']
+        this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.type !== 'scheduled');
 
-      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == this.selfUser.participant.userUUID);
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
       this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+      this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
     });
   }
 }

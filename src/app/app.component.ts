@@ -85,9 +85,10 @@ export class AppComponent implements OnInit {
               this.appContext.eventData = data['data']['eventData'];
             });
 
-            this.appContext.recentMeetings = data['allMeetings'];
+            this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.type !== 'scheduled');
             this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
             this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+            this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
 
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
