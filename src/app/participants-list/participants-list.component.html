@@ -37,7 +37,7 @@
               (click)="privateChat(participant.value.participant.userUUID)">chat</mat-icon>
             <mat-icon *ngIf="participant.value.participant.userUUID === selfUserData.userUUID">_</mat-icon>
             <mat-icon class="more"
-              *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.value.participant.userUUID"
+              *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && selfUserData.userUUID != participant.value.participant.userUUID"
               [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
           </div>
         </div>
@@ -55,10 +55,10 @@
       </div>
 
       <p
-        *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
+        *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
         class="inactive-user-header">
         Inactive Users</p>
-      <ng-container *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby">
+      <ng-container *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby">
         <div class="participant-list-row inactive" *ngFor="let participant of appContext.allUsers | myfilter:participantCards">
           <div class="participant-data">
             <div class="participant-img-info">
@@ -66,14 +66,14 @@
               <span class="participant-info">
                 <span class="participant-name">{{participant.userName}}</span>
                 <small *ngIf="participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
-                <small *ngIf="participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
+                <small *ngIf="participant.userUUID == appContext.currentMeeting?.createdby"><b>HOST</b></small>
               </span>
             </div>
 
             <div class="participant-list-controls">
               <mat-icon *ngIf="participant.userUUID === selfUserData.userUUID">_</mat-icon>
               <mat-icon class="more"
-                *ngIf="selfUserData.userUUID == appContext.currentMeeting.createdby && selfUserData.userUUID != participant.userUUID"
+                *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && selfUserData.userUUID != participant.userUUID"
                 [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
             </div>
           </div>
@@ -89,7 +89,7 @@
 
       <div class="participant-host-crtl">
         <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"
-          *ngIf="meetingHandler.meetingDetails['createdby'] == meetingHandler.currentUser['userUUID']">Mute
+          *ngIf="meetingHandler.meetingDetails?.createdby == meetingHandler.currentUser['userUUID']">Mute
           All</button>
         <button class="custom-button tiny primary" (click)="showInviteDialog.emit()">Invite</button>
       </div>

@@ -104,7 +104,7 @@ export class ScheduleConferenceComponent {
 
             this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
               this.otum = data['otum'];
-            });
+            }); 
           })
       })
   }

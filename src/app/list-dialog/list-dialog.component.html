@@ -4,7 +4,7 @@
       <h2 class="mb-0">{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h2>
     </div>
 
-    <div *ngIf="key == 'meeting' && appContext.meetingCheckData.allMeetings" class="meeting">
+    <div *ngIf="key == 'meeting'" class="meeting">
       <mat-tab-group>
         <mat-tab label="All">
           <div class="list-container">
@@ -202,9 +202,6 @@
           </div>
         </mat-tab> -->
       </mat-tab-group>
-    </div>
-    <div class="list-container" *ngIf="key == 'meeting' && !appContext.meetingCheckData.allMeetings">
-      <div class="no-list-data">No Meeting Found</div>
     </div>
 
 

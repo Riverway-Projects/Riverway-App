@@ -32,6 +32,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
+  private otum;
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -69,6 +70,7 @@ export class AppComponent implements OnInit {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
+        this.otum = otum;
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
@@ -85,7 +87,7 @@ export class AppComponent implements OnInit {
               this.appContext.eventData = data['data']['eventData'];
             });
 
-            this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.type !== 'scheduled');
+            this.appContext.recentMeetings = data['allMeetings']
             this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
             this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
             this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
@@ -130,6 +132,10 @@ export class AppComponent implements OnInit {
         });
       }
     });
+
+    this.appContext.getMeetingsTrigger.subscribe(e => {
+      this.updateMeetingsList();
+    })
 
   }
 
@@ -349,6 +355,15 @@ export class AppComponent implements OnInit {
     this.showOnGoingDialogRef.afterOpened().subscribe(() => {
 
     });*/
+  }
+
+  updateMeetingsList() {
+    this.api.meetingCheck(this.otum).subscribe((data: any) => {
+      this.appContext.recentMeetings = data['allMeetings'] || []
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+      this.appContext.scheduledMeetingsList = (data['allMeetings'] || []).filter(obj => obj.type == 'scheduled');
+    });
   }
 
 }
