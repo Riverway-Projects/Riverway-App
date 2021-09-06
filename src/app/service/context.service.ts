@@ -177,7 +177,7 @@ export class ContextService {
   hostedMeetingsList = {};
   joinedMeetingsList = {};
   ongoingMeetingsList = {};
-  scheduledMeetingsList = {};
+  scheduledMeetingsList = [];
   currentMeeting: any;
   currentActiveMeeting: any;
 
