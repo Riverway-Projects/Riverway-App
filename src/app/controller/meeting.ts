@@ -171,6 +171,16 @@ export class Meeting {
       })
     }))
 
+    this.subscribers.push(this.rtc.removeParticipantListener().subscribe(async (data) => {
+      if(data.leave) {
+        this.common.leaveMeetingObs.next(data)
+      }
+    }))
+    
+    this.subscribers.push(this.rtc.notAllowedToJoinListener().subscribe(async (data) => {
+      this.appContext.showSnackBar("error", `Not allowed to join. Host removed you from the meeting.`, 2000);
+    }))
+
     // this.subscribers.push(this.rtc.screenShareListener().subscribe(({data, cb}) => {
 
     //   if(data.isJoinee && data.isStop) {

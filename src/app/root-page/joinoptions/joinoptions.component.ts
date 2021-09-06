@@ -32,11 +32,15 @@ export class JoinoptionsComponent implements OnInit {
 
   ngOnInit() {
     let self = this;
-
     if (this.appContext.meetingCheckData.user.userUUID == this.meetingDetails['createdby']) {
       this.meetingCreator = this.appContext.meetingCheckData.user;
+
+      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
+        this.appContext.allUsers = users.usersdata
+      });
     } else {
-      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users) => {
+      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
+        this.appContext.allUsers = users.usersdata
         users['usersdata'].filter(function (meetingUser: any) {
           if (meetingUser.userUUID == self.meetingDetails.createdby) {
             self.meetingCreator = meetingUser;
