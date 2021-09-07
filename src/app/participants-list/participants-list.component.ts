@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ContextService } from "../service/context.service";
+import { RtcService } from "../service/rtc.service";
 
 @Component({
   selector: 'app-participants-list',
@@ -25,7 +26,7 @@ export class ParticipantsListComponent implements OnInit {
   meetingObj: any;
   participantObjs: any;
 
-  constructor(public appContext: ContextService) { }
+  constructor(public appContext: ContextService, public rtc: RtcService) { }
 
   ngOnInit() { }
 
@@ -43,6 +44,10 @@ export class ParticipantsListComponent implements OnInit {
         this.showParticipantsWindow = true;
       }
     })
+  }
+
+  removeParticipant(userUUID) {
+    this.rtc.removeParticipant(userUUID);
   }
 
   privateChat(uuid: string) {

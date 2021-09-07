@@ -165,6 +165,7 @@ export class Participant {
 
   removeParticipant() {
     // Code here
+    this.rtc.removeParticipant(this.userUUID);
     console.log("removeParticipant");
   }
 

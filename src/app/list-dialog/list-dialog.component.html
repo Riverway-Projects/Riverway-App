@@ -4,7 +4,7 @@
       <h2 class="mb-0">{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h2>
     </div>
 
-    <div *ngIf="key == 'meeting' && appContext.meetingCheckData.allMeetings" class="meeting">
+    <div *ngIf="key == 'meeting'" class="meeting">
       <mat-tab-group>
         <mat-tab label="All">
           <div class="list-container">
@@ -88,6 +88,32 @@
               </div>
             </a>
             <div class="no-list-data" *ngIf="appContext.ongoingMeetings.length == 0">No Ongoing Meetings</div>
+          </div>
+        </mat-tab>
+        <mat-tab label="Scheduled">
+          <div class="list-container">
+            <a *ngFor="let meeting of appContext.scheduledMeetingsList" class="each-meeting shadow-c mb-1">
+              <span>
+                {{meeting.meetingName}} <br />
+                <span style="font-size: 11px;">
+                  <!-- {{meeting.key}} -->
+                  <div class="font-weight-normal">{{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
+                </span>
+              </span>
+              <div class="actions">
+                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                  Join
+                </div>
+                <div class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
+                  (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
+                  Restart 
+                </div>
+                <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
+                  <i class="fa fa-share-alt"></i>
+                </div>
+              </div>
+            </a>
+            <div class="no-list-data" *ngIf="appContext.scheduledMeetingsList.length == 0">No Scheduled Meetings</div>
           </div>
         </mat-tab>
         <!-- <mat-tab label="Ongoing">
@@ -176,9 +202,6 @@
           </div>
         </mat-tab> -->
       </mat-tab-group>
-    </div>
-    <div class="list-container" *ngIf="key == 'meeting' && !appContext.meetingCheckData.allMeetings">
-      <div class="no-list-data">No Meeting Found</div>
     </div>
 
 

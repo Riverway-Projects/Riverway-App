@@ -22,8 +22,7 @@
           <button class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
             Start Meeting
           </button>
-          <button (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!"
-            matTooltipPosition="above" class="custom-button small orange" id="schedule-meet">
+          <button (click)="scheduleMeeting()" class="custom-button small orange" id="schedule-meet">
             Schedule Meeting
           </button>
         </div>
@@ -48,7 +47,8 @@
                   <div class="created-by">Hosted By:
                     {{ (meeting.createdby == appContext.currentUser.userUUID) ? appContext.currentUser.userName : '' }}
                   </div>
-                  <div class="created-on">Started Time:
+                  <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled at {{meeting.scheduleMeetDate}}, {{meeting.scheduleMeetStart}} - {{meeting.scheduleMeetEnd}}</div>
+                  <div class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
@@ -93,7 +93,7 @@
         </div> -->
 
         <button class="custom-button-tiny primary"
-          *ngIf="appContext.recentMeetings.length || appContext.ongoingMeetings.length"
+          *ngIf="appContext.recentMeetings?.length || appContext.ongoingMeetings?.length"
           (click)="openMeetingsListDialog()">
           More
         </button>

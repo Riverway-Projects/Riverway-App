@@ -226,7 +226,7 @@ export class ScreenSharePeerConnection {
             readyState: event.track.readyState
           },
           settings: event.track.getSettings(),
-          capabilities: event.track.getCapabilities()
+          // capabilities: event.track.getCapabilities()
         },
         this.appContext.currentMeeting?.meetingUUID);
       if (this.trackObservable && !this.trackObservable.closed) {
@@ -248,7 +248,7 @@ export class ScreenSharePeerConnection {
             readyState: e.target.readyState
           },
           settings: e.target.getSettings(),
-          capabilities: e.target.getCapabilities()
+          // capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting?.meetingUUID);
       };
 
@@ -267,7 +267,7 @@ export class ScreenSharePeerConnection {
             readyState: e.target.readyState
           },
           settings: e.target.getSettings(),
-          capabilities: e.target.getCapabilities()
+          // capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting?.meetingUUID);
         // this.trackObservable.next('stop')
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
@@ -288,7 +288,7 @@ export class ScreenSharePeerConnection {
             readyState: e.target.readyState
           },
           settings: e.target.getSettings(),
-          capabilities: e.target.getCapabilities()
+          // capabilities: e.target.getCapabilities()
         }, this.appContext.currentMeeting?.meetingUUID);
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };

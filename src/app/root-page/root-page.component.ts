@@ -79,6 +79,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   newMeeting: Boolean = false;
   otumEntered: Boolean = false;
   registerForm: any;
+  inviteMeetingData: any;
 
   constructor(
     private router: Router,
@@ -115,6 +116,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.appContext.meetingInviteTrigger.subscribe(data => {
       if (data) {
+        console.log("+++DATA", data);
         this.meetingInvite(data);
       }
     });
@@ -208,6 +210,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.meetingName = meetingDetails['meetingName'];
       this.showInvite = true;
       this.otum = data['otum'];
+      this.inviteMeetingData = meetingDetails
     })
 
     this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails['meetingName']}'`,
@@ -463,6 +466,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   shareLink(kind: string) {
+
+    if(this.inviteMeetingData?.type == 'scheduled') {
+      this.appContext.copyInvite({ ...this.inviteMeetingData, otum: this.otum, kind })
+      return;
+    }
+
     try {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;
