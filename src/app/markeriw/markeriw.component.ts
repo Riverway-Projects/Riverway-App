@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { EventService } from '../service/event.service';
 import { ApiService } from '../service/api.service';
 import { RtcService } from "../service/rtc.service";
@@ -35,7 +35,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
   usersList = [];
   disableVideoNotification = false;
 
-  @ViewChild('ttexUserInfowindow') ttexUserInfowindow: ElementRef;
+  @ViewChild('ttexUserInfowindow', { read: ViewContainerRef }) ttexUserInfowindow: ElementRef;
   @ViewChild('team_info_list') team_info_list: ElementRef;
   @ViewChild('other_users_part') other_users_part: ElementRef;
 
