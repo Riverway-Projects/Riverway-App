@@ -118,6 +118,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { MapComponent } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
+import { MapNavbarComponent } from './map-navbar/map-navbar.component';
 // import { MarkeriwComponent } from './markeriw/markeriw.component';
 import { createGroupService } from './map/map.component';
 
@@ -172,6 +173,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
 
     MapComponent,
     MarkerComponent,
+    MapNavbarComponent,
     MapUserviewComponent,
     // MarkeriwComponent,
     TipComponent,

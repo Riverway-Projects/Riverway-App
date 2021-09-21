@@ -104,7 +104,7 @@ export class ContextService {
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
-
+  exitevent = new BehaviorSubject<string>("");
 
   // tracker related observables
   currentlocation = new BehaviorSubject<any>(null);
@@ -195,6 +195,7 @@ export class ContextService {
   currentMeeting: any;
   currentMeetingFacade: any;
   currentActiveMeeting: any;
+  mapDirections: any;
 
   showJoinButton = false;
   meetingDialogsContainer;
