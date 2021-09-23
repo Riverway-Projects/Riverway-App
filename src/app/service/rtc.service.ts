@@ -29,7 +29,7 @@ export class RtcService {
     this.url = utility.getRTCSocketURL("rtc");
 
     this.socket = io(this.url, {
-      query: { token },
+      query: { token, device: 'web' },
     });
 
     this.socket.iceCandidateObservers = {};
