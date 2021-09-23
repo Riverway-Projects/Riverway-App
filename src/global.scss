@@ -1355,6 +1355,9 @@ p-dialog.calendar-dialog .p-dialog-content {
   gap: 15px;
 }
 
+input:focus, textarea:focus, select:focus{
+  outline: none;
+}
 
 /**
  * ==============================================

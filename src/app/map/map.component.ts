@@ -403,6 +403,10 @@ export class MapComponent {
     this.drawEventMarker();
   }
 
+  dialogMaximized(event) {
+    let isMaximized = event.maximized;
+    $(".member_log").toggle();
+  }
 
   close() {
     this.hide.next(true);
