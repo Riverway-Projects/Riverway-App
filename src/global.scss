@@ -1281,3 +1281,7 @@ p-dialog.create-meeting-dialog .p-dialog-content {
   align-items: center;
   gap: 15px;
 }
+
+input:focus, textarea:focus, select:focus{
+  outline: none;
+}

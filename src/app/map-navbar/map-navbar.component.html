@@ -6,7 +6,7 @@
     </div>
     <div class="header_sub">
       <div class="row">
-        <div class="col-xs-2 col-lg-2 mobile2">
+        <div class="col-2 p-0 mobile2">
           <div class="logo">
             <a (click)="panAllUsers()"><img src="assets/img/tracker-logo.png" alt="Tracker App logo"
                 style="width:60px; height:60px"></a>
@@ -67,12 +67,12 @@
             </div>
           </div>
         </div>
-        <div class="col-xs-10 col-lg-8 mobile10">
+        <div class="col-10 p-0 mobile10">
           <div class="middleheadsec">
             <div class="heade_title">
               <input type="text" (focus)="navbarEventEdit($event)" autocomplete="off" (keyup)="handleKeyUp($event)"
                 id="navbarEventName" (focusout)="getText($event)" value="{{EVENTNAME}}" class="navbarEventName"
-                minlength="1" maxlength="10" style="border: none; width: 150px; background: transparent;">
+                minlength="1" maxlength="17" style="border: none; width: 227px; background: transparent;">
               <!-- <h3 (focus)="navbarEventEdit($event)" id="navbarEventName" (click)="panAllUsers()"contenteditable="true" (focusout)="getText($event)">{{EVENTNAME}}</h3> -->
             </div>
             <div class="call_msg">
@@ -143,6 +143,35 @@
 
 
             </div>
+            <!-- <div class="mobile0" style="display: initial;">
+              <div class="login_chat_action">
+                <div class="member_log">
+                  <a href="javascript:void(0)" class="member_tx">
+                    <span class="member_img">
+                      <img id="member_img" (click)="panUser(userObj.userUUID, $event)"
+                        style="height: 100%; width:100%; padding: 0; object-fit: cover;"
+                        [src]="userObj.userimg ? getBackground(userObj.userimg) : 'assets/img/user-prof-pic.png'"
+                        alt="Default User pic" />
+                    </span>
+                    <span class="headerProfileDropdownIcon">
+                      <img class="arr_up" src="assets/img/arrow-up.png" alt="arrow-up" />
+                      <img class="arr_down" src="assets/img/arrow-down.png" alt="arrow-down" />
+                    </span>
+                  </a>
+    
+                  <div class="member_log_info">
+                    <ul>
+                      <li>
+                        <a (click)="exitEvent()" style="text-decoration: none; cursor: pointer;" id="leave">
+                          <img style="width: 20px;" src="assets/img/leave_event.png" alt="Logout Icon" />
+                          LOGOUT
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div> -->
           </div>
           <div class="team_search" style="display:none" id="showmembers">
             <div class="team_search_header">
@@ -217,35 +246,6 @@
           </div>
         </div>
         <!-- login with chat head action -->
-        <div class="col-xs-1 col-lg-2 mobile0">
-          <div class="login_chat_action">
-            <div class="member_log">
-              <a href="javascript:void(0)" class="member_tx">
-                <span class="member_img">
-                  <img id="member_img" (click)="panUser(userObj.userUUID, $event)"
-                    style="height: 100%; width:100%; padding: 0; object-fit: cover;"
-                    [src]="userObj.userimg ? getBackground(userObj.userimg) : 'assets/img/user-prof-pic.png'"
-                    alt="Default User pic" />
-                </span>
-                <span class="headerProfileDropdownIcon">
-                  <img class="arr_up" src="assets/img/arrow-up.png" alt="arrow-up" />
-                  <img class="arr_down" src="assets/img/arrow-down.png" alt="arrow-down" />
-                </span>
-              </a>
-
-              <div class="member_log_info">
-                <ul>
-                  <li>
-                    <a (click)="exitEvent()" style="text-decoration: none; cursor: pointer;" id="leave">
-                      <img style="width: 20px;" src="assets/img/leave_event.png" alt="Logout Icon" />
-                      LOGOUT
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -302,8 +302,8 @@
         </div>
       </div>
     </div>
-
     <!-- end modals  -->
+
     <div class="global-notifications-container">
       <div class="global-notifications">
         <div class="close"><i (click)="hideNotification()" class="fa fa-close"></i></div>

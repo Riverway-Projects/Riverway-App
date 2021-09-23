@@ -182,7 +182,11 @@ export class MapNavbarComponent implements OnInit {
 
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     $(document).ready(function () {
-
+      if ($(".p-dialog-maximized").length) {
+        $(".member_log").toggle();
+      } else {
+        $(".member_log").toggle();
+      }
       $("#ckbCheckAll").click(function () {
         $(".checkbox").prop('checked', $(this).prop('checked'));
       });
@@ -354,13 +358,13 @@ export class MapNavbarComponent implements OnInit {
           setTimeout(() => {
             $(this)
               .find("img")
-              .attr("src", "/assets/images/orange_button.png");
+              .attr("src", "/assets/img/orange_button.png");
             $(this).addClass("active");
           }, 100);
         } else {
           $(this)
             .find("img")
-            .attr("src", "/assets/images/menu_icon.png");
+            .attr("src", "/assets/img/menu_icon.png");
           $(this).removeClass("active");
         }
       });
