@@ -206,7 +206,6 @@ ul.show_menu {
 
 .call_msg a {
   background-color: #fb8417;
-  border: 2px solid #c56e6e;
   border-radius: 50%;
   display: flex;
   float: left;
@@ -221,6 +220,10 @@ ul.show_menu {
   position: relative;
   vertical-align: middle;
 }
+
+.call_msg a:not(.dropdown_icons) {
+  border: 2px solid #c56e6e;
+}
 .call_msg a.active {
   background-color: #c3701b;
   z-index: 1;
@@ -228,7 +231,7 @@ ul.show_menu {
 
 .dropdown_content {
   position: absolute;
-  top: 73px;
+  top: 50px;
   /* left: 20px; */
   right: 100px;
   width: 240px;
@@ -1007,8 +1010,8 @@ ul#get_direction_content.newdid {
     display: inline-block;
   }
   .dropdown_content {
-    width: 200px;
-    top: 70px;
+    /* width: 200px; */
+    top: 65px;
   }
   .mobile_visiable {
     display: block;
@@ -1300,10 +1303,10 @@ ul#get_direction_content.newdid {
   #memCount {
     background-color: #feb;
     border-radius: 50%;
-    height: 15px;
+    height: 20px;
     position: absolute;
     vertical-align: middle;
-    width: 15px;
+    width: 20px;
     top: -11px;
     margin-left: 0;
     left: 10px;
@@ -1393,6 +1396,12 @@ ul#get_direction_content.newdid {
     width: 240px;
     height: 240px;
     line-height: 240px;
+  }
+}
+
+@media only screen and (min-width: 768px) {
+  .modal-content {
+    top: -15%;
   }
 }
 
@@ -1556,7 +1565,6 @@ ul#get_direction_content.newdid {
   }
 }
 
-
 .menu_holder_ul {
   top: -15px;
 }
@@ -1622,4 +1630,10 @@ ul#get_direction_content.newdid {
 
 .mobile2 {
   width: 10% !important;
+}
+
+.mobile10 {
+  flex: 1;
+  display: inline-flex;
+  justify-content: center;
 }

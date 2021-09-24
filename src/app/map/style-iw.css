@@ -2354,7 +2354,7 @@ label {
 .modal.fade.show.in,
 .modal.fade.in,
 .modal {
-  overflow: auto !important;
+  overflow: hidden;
 }
 
 .share_invite img {

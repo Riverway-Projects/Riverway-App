@@ -258,7 +258,7 @@
             <h4 class="modal-title pull-left">Send Invite</h4>
             <button type="button" class="close pull-right" aria-label="Close"
               (click)="closeModalWithComponent('isCloseSocialShare')">
-              <i class="fas fa-close"></i>
+              <i class="fa fa-close"></i>
             </button>
           </div>
           <div class="modal-body">
@@ -274,10 +274,10 @@
                   <li class="list-inline-item">
                     <a id="shareInviteWhatsapp" href="javascript:void(0);" target="_blank"
                       (click)="shareLinkMedia('whatsapp'); showTipScreen()">
-                      <img src="assets/img/whatsapp.png" alt="whatsapp icon" />
+                      <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
                     </a>
                   </li>
-                  <li class="list-inline-item">
+                  <li class="list-inline-item" *ngIf="platform.Android || platform.IOS">
                     <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
                       (click)="shareLinkMedia('sms'); showTipScreen()">
                       <img src="assets/img/sms.png" alt="sms icon" />
