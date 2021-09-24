@@ -652,7 +652,7 @@ export class MapNavbarComponent implements OnInit {
     let dummy = document.createElement('input')
     document.body.appendChild(dummy);
     dummy.value = this.SHARE_URL;
-    if (this.isOS()) {
+    if (this.isiOS()) {
       var range,
         selection;
       range = document.createRange();
@@ -665,14 +665,14 @@ export class MapNavbarComponent implements OnInit {
 
     } else {
       dummy.select();
-      this._logger.info("UI", 'Sharing Link Through Copy. Link Copied.', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
+      this._logger.info("UI", 'Link Copied to clipboard from map-navbar.component', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
     }
     document.execCommand('copy');
     document.body.removeChild(dummy);
     console.log("SHARE LINK: ", this.SHARE_URL);
   }
 
-  isOS() {
+  isiOS() {
     return navigator.userAgent.match(/ipad|iphone/i);
   }
 

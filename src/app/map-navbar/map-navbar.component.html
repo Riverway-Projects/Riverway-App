@@ -254,6 +254,7 @@
       aria-hidden="true">
       <div class="modal-dialog" role="document">
         <div class="modal-content">
+
           <div class="modal-header clearfix">
             <h4 class="modal-title pull-left">Send Invite</h4>
             <button type="button" class="close pull-right" aria-label="Close"
@@ -261,43 +262,45 @@
               <i class="fa fa-close"></i>
             </button>
           </div>
+
           <div class="modal-body">
             <div class="keep-track-info">
               <h4>Keep Track of Who is where, when.</h4>
               For only as long you and others in your group choose to share their location - and connect with them
             </div>
 
-            <form>
-              <div class="share_invite">
-                <h4>Send Invite via</h4>
-                <ul class="list-inline" *ngIf="!isDesktop">
-                  <li class="list-inline-item">
-                    <a id="shareInviteWhatsapp" href="javascript:void(0);" target="_blank"
-                      (click)="shareLinkMedia('whatsapp'); showTipScreen()">
-                      <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
-                    </a>
-                  </li>
-                  <li class="list-inline-item" *ngIf="platform.Android || platform.IOS">
-                    <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
-                      (click)="shareLinkMedia('sms'); showTipScreen()">
-                      <img src="assets/img/sms.png" alt="sms icon" />
-                    </a>
-                  </li>
-                  <li class="list-inline-item">
-                    <a id="shareInviteCopyLink" href="javascript:void(0);"
-                      (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
-                      <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
-                  </li>
-                </ul>
-                <ul class="list-inline" *ngIf="isDesktop">
-                  <li class="list-inline-item">
-                    <a id="shareInviteSMSLink" href="javascript:void(0);"
-                      (click)="copyURL(1);showTipScreen();closeModalWithComponent('isCloseSocialShare')">
-                      <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
-                  </li>
-                </ul>
-              </div>
-            </form>
+            <div class="share_invite">
+              <h4>Send Invite via</h4>
+
+              <ul class="list-inline" *ngIf="!isDesktop">
+                <li class="list-inline-item">
+                  <a id="shareInviteWhatsapp" href="javascript:void(0);" target="_blank"
+                    (click)="shareLinkMedia('whatsapp'); showTipScreen()">
+                    <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
+                  </a>
+                </li>
+                <li class="list-inline-item" *ngIf="platform.Android || platform.IOS">
+                  <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
+                    (click)="shareLinkMedia('sms'); showTipScreen()">
+                    <img src="assets/img/sms.png" alt="sms icon" />
+                  </a>
+                </li>
+                <li class="list-inline-item">
+                  <a id="shareInviteCopyLink" href="javascript:void(0);"
+                    (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
+                    <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
+                </li>
+              </ul>
+
+              <ul class="list-inline" *ngIf="isDesktop">
+                <li class="list-inline-item">
+                  <a id="shareInviteSMSLink" href="javascript:void(0);"
+                    (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
+                    <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
+                </li>
+              </ul>
+
+            </div>
           </div>
         </div>
       </div>
