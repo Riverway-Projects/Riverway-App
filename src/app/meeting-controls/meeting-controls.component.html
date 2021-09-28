@@ -19,7 +19,7 @@
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
   <button mat-menu-item (click)="drawIo()">Draw.io</button>
-  <button mat-menu-item (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
+  <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
     {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
   </button>
 </mat-menu>
@@ -31,7 +31,7 @@
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
 </mat-menu>
 
-<div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView}">
+<div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView, 'col-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true' }">
   <div class="control-item">
     <span>
       <p class="mic-icon">
@@ -57,8 +57,7 @@
     </span>
   </div>
 
-  <div class="control-item" (click)="toggleAV('video')" (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!"
-  matTooltipPosition="above">
+  <div class="control-item" (click)="toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
     <span>
       <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}" >{{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
       <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser.state.videoActive ? 'Stop Video': 'Start Video'}}</label>

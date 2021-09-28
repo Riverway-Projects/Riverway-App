@@ -31,14 +31,19 @@
           <mat-slide-toggle [(ngModel)]="muteAudio">{{muteAudio ? 'Mic is On' : 'Mic is Off'}}</mat-slide-toggle>
       </div>
       <div class="actions mt-3 d-flex" style="flex-direction: column;">
-        <div class="create grid-two-col">
-          <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+        <div class="create grid-two-col" *ngIf="isOnlyScreen && isOnlyScreen == 'false'">
+          <button  [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
             (click)="joinMeeting('withVideo')">
             <mat-icon>videocam</mat-icon> &nbsp; Join With Video
           </button>
           <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
             (click)="joinMeeting('withoutVideo')">
             <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
+          </button>
+        </div>
+        <div class="text-center" *ngIf="isOnlyScreen && isOnlyScreen == 'true'">
+          <button style="width: 150px;"  class="text-white primary custom-button-small"
+            (click)="joinMeeting('withoutVideo')">Start
           </button>
         </div>
         <div class="text-center">

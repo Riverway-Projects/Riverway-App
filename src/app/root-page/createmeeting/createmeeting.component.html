@@ -24,6 +24,11 @@
             <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
           </mat-card-header>
 
+          <div class="choose-video-screenshare mt-2 mb-2">
+            <mat-checkbox [(ngModel)]="isOnlyScreen">
+              Only Screen Share
+            </mat-checkbox>
+          </div>
           <form [formGroup]="registerForm" class="example-form">
             <mat-card-content>
               <div class="room-form row">

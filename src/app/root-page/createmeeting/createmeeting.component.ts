@@ -15,6 +15,7 @@ export class CreatemeetingComponent implements OnInit {
   display: Boolean = true;
   pattern = /^[0-9a-zA-z ]/;
   isSubmitted: Boolean = false;
+  isOnlyScreen: Boolean = false;
   registerForm: FormGroup;
 
   constructor(private api: ApiService, private formBuilder: FormBuilder) { }
@@ -38,8 +39,13 @@ export class CreatemeetingComponent implements OnInit {
 
     if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
       && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
-      this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData) => {
-        this.meetingData.next(meetingData);
+      this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData: any) => {
+        this.api.updateMeetingDetails({ meetingUUID: meetingData.meetingData.meetingUUID, isOnlyScreen: this.isOnlyScreen.toString() })
+          .subscribe(scheduleMeetingData => {
+            if(meetingData.meetingData)
+              meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
+            this.meetingData.next(meetingData);
+          })
       })
     }
   }

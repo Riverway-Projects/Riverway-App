@@ -27,6 +27,7 @@ export class JoinoptionsComponent implements OnInit {
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
+  isOnlyScreen = 'false';
 
   constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService) { }
 
@@ -48,6 +49,8 @@ export class JoinoptionsComponent implements OnInit {
         });
       });
     }
+
+    this.isOnlyScreen = this.meetingDetails.isOnlyScreen
   }
 
   // ngAfterViewInit() {
@@ -68,7 +71,7 @@ export class JoinoptionsComponent implements OnInit {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
     
-    if (isMeetingNewlyCreated) {
+    if (isMeetingNewlyCreated && this.appContext.recentMeetings) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
