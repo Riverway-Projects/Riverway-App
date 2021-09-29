@@ -15,7 +15,7 @@ export class CreatemeetingComponent implements OnInit {
   display: Boolean = true;
   pattern = /^[0-9a-zA-z ]/;
   isSubmitted: Boolean = false;
-  isOnlyScreen: Boolean = false;
+  isOnlyScreen = "true"
   registerForm: FormGroup;
 
   constructor(private api: ApiService, private formBuilder: FormBuilder) { }
