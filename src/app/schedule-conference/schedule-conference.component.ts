@@ -38,6 +38,7 @@ export class ScheduleConferenceComponent {
   showErrorMsg: string = '';
   showShare = false;
   otum = ''
+  isOnlyScreen = "true"
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
@@ -97,7 +98,7 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
+        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
           .subscribe(scheduleMeetingData => {
             this.showSchedule = false;
             this.showShare = true;
