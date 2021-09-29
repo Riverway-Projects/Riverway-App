@@ -26,6 +26,7 @@ export class ScheduleConferenceComponent {
   showSchedule: Boolean = true;
 
   topic: string = '';
+  moment = moment;
   link: string;
   meetingName: string;
   meetingHost: string;
@@ -110,7 +111,7 @@ export class ScheduleConferenceComponent {
   }
 
   shareLink(kind) {
-    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.dateValue).format("ll"), end: this.endTime })
+    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.date).format("ll"), end: this.endTime })
   }
 
   OnDateChange(val) {

@@ -96,8 +96,8 @@
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
-                  <!-- {{meeting.key}} -->
-                  <div class="font-weight-normal">{{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
+                  <div class="font-weight-normal">Created at: {{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
+                  <div class="font-weight-normal">Scheduled for: {{meeting.scheduleMeetDate | date: 'dd MMM yyyy'}}, {{meeting.scheduleMeetStart}} to {{meeting.scheduleMeetEnd}}</div>
                 </span>
               </span>
               <div class="actions">

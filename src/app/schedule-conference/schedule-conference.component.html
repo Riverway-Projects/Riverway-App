@@ -63,8 +63,8 @@
 
   <div class="schedule-conference" *ngIf="showShare">
     <div class="meeting-details">
-      <div class="meeting-name">{{meetingName}}</div>
-      <div class="meeting-date">{{dateValue}}, {{startTime}} to {{endTime}}</div>
+      <div class="meeting-name"><b style="text-transform: capitalize;">{{meetingName}}</b> is scheduled for <b>{{moment(date, "YYYY-MM-DD").format("DD MMM YYYY")}}</b></div>
+      <div class="meeting-date">at <b>{{startTime}}</b> to <b>{{endTime}}</b></div>
     </div>
     <div class="social-icons invite-icons" >
       <h2>Invite people to join this meeting.</h2>

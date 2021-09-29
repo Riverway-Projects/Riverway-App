@@ -47,7 +47,7 @@
                   <div class="created-by">Hosted By:
                     {{ (meeting.createdby == appContext.currentUser.userUUID) ? appContext.currentUser.userName : '' }}
                   </div>
-                  <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled at {{meeting.scheduleMeetDate}}, {{meeting.scheduleMeetStart}} - {{meeting.scheduleMeetEnd}}</div>
+                  <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for: {{moment(meeting.scheduleMeetDate).format("DD MMM YYYY")}}, {{meeting.scheduleMeetStart}} - {{meeting.scheduleMeetEnd}}</div>
                   <div class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
