@@ -446,6 +446,12 @@ export class Meeting {
           this.logger.info("Facade", `Join meeting ${this.meeting.meetingUUID}`, this.selfUser.participant, this.meeting.meetingUUID);
           // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
           this.verifyMeetingToken(meetingToken, res);
+          if (meetingData.isOnlyScreen == 'true') {
+            this.appContext.showSnackBar("success", `This is Screenshare only meeting. Video will be disabled.`, 5000);
+          } else {
+            this.appContext.showSnackBar("success", `This is Video only meeting. Screenshare will be disabled.`, 5000);
+          }
+
           // });
         } else {
           rej("Couldn't join meeting.")

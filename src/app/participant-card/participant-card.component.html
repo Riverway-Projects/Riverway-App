@@ -32,8 +32,7 @@
         </span>
 
 
-        <mat-icon (click)="tooltip.show()" #tooltip="matTooltip" matTooltip="This feature is under contruction!"
-        matTooltipPosition="above" class="video-cam" [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}" (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}</mat-icon>
+        <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam" [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}" (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}</mat-icon>
         <mat-icon class="more" [matMenuTriggerFor]="participantMenuOption">more_horiz</mat-icon>
         <!--
             <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
