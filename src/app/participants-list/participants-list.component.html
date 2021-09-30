@@ -30,7 +30,7 @@
             <mat-icon (click)="hostMute('audio', participant.value.participant.userUUID)"
               [ngClass]="{'mic-active': participant.value.participant?.state?.micActive, 'mic-inactive': !participant.value.participant?.state?.micActive}">
               {{participant.value.participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-            <mat-icon (click)="hostMute('video', participant.value.participant.userUUID)"
+            <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" (click)="hostMute('video', participant.value.participant.userUUID)"
               [ngClass]="{'video-active': participant.value.participant?.state?.videoActive, 'video-inactive': !participant.value.participant?.state?.videoActive}">
               {{participant.value.participant?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
             <mat-icon *ngIf="participant.value.participant.userUUID != selfUserData.userUUID"
@@ -47,8 +47,8 @@
             <!-- (click)="rename = participant.value['userName']; renameUUID = participant.value['userUUID']; showRenameBox = true;" -->
             <i class="fa fa-pencil" style="margin-right: 3px;"></i>Rename
           </button>
-          <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID)"><i
-              class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button>
+          <!-- <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID)"><i
+              class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button> -->
           <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
               class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
         </mat-menu>

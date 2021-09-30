@@ -26,6 +26,7 @@ export class ScheduleConferenceComponent {
   showSchedule: Boolean = true;
 
   topic: string = '';
+  moment = moment;
   link: string;
   meetingName: string;
   meetingHost: string;
@@ -37,6 +38,7 @@ export class ScheduleConferenceComponent {
   showErrorMsg: string = '';
   showShare = false;
   otum = ''
+  isOnlyScreen = "true"
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
@@ -96,7 +98,7 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
+        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
           .subscribe(scheduleMeetingData => {
             this.showSchedule = false;
             this.showShare = true;
@@ -110,7 +112,7 @@ export class ScheduleConferenceComponent {
   }
 
   shareLink(kind) {
-    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.dateValue).format("ll"), end: this.endTime })
+    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.date).format("ll"), end: this.endTime })
   }
 
   OnDateChange(val) {

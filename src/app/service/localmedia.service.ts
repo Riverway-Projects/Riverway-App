@@ -31,7 +31,7 @@ export class LocalmediaService {
     }
   }
 
-  getMedia(audioType, videoType: string) {
+  getMedia(audioType, videoType: string, meetingDetails?: any) {
     return new Promise(async (res, rej) => {
 
       let defaultInputDevice: any = await this.getEnumeratedDevices()
@@ -41,16 +41,13 @@ export class LocalmediaService {
         audio_constraint.deviceId = defaultInputDevice ? { exact: defaultInputDevice } : undefined
       }
 
-      var constraints = {
-        audio: { ...audio_constraint },
-        video: false
+      var constraints: any = {
+        audio: audio_constraint
       };
 
-      console.log("+++ CONSTRAINTS", constraints, defaultInputDevice)
-      // var constraints = {
-      //   audio: audio_constraint,
-      //   video: false
-      // };
+      if(meetingDetails?.isOnlyScreen == 'false') {
+        constraints.video = true
+      }
 
       navigator.mediaDevices.getUserMedia(constraints).then(async (stream: MediaStream) => {
         this.logger.info("Fascade", "Self stream in getUserMedia( ) inside localmedia.service.ts",
@@ -60,9 +57,9 @@ export class LocalmediaService {
           stream.getAudioTracks()[0].enabled = false;
         }
 
-        // if (videoType == 'withoutVideo') {
-        //   stream.getVideoTracks()[0].enabled = false;
-        // }
+        if (videoType == 'withoutVideo' && stream.getVideoTracks().length) {
+          stream.getVideoTracks()[0].enabled = false;
+        }
 
         this.logger.info("Facade", "Got Media", { audioType, videoType, constraints }, '');
         console.log("+++ +GOT MEDIA", stream, stream.getTracks())
