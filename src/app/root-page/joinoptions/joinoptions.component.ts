@@ -71,7 +71,7 @@ export class JoinoptionsComponent implements OnInit {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
     
-    if (isMeetingNewlyCreated && this.appContext.recentMeetings) {
+    if (isMeetingNewlyCreated && this.appContext.recentMeetings && this.appContext.meetingCheckData?.allMeetings) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
