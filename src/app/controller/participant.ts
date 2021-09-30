@@ -41,6 +41,7 @@ export class Participant {
   soundMeter: any = {}
   meetingFacade: Meeting;
   isOnline: Boolean = false;
+  cardRef: any = {};
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -88,10 +89,17 @@ export class Participant {
 
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
-        if(!this.meetingFacade.selfUser.participant.state.micActive)
-          this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
-        else
-          this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        if(hostChangeData.toggleType == 'audio') {
+          if(!this.meetingFacade.selfUser.participant.state.micActive)
+            this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
+          else
+            this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        } else if(hostChangeData.toggleType == 'video') {
+          if(!this.meetingFacade.selfUser.participant.state.videoActive)
+            this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
+          else
+            this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+        }
         return;
       }
     }))
@@ -157,6 +165,7 @@ export class Participant {
 
   removeParticipant() {
     // Code here
+    this.rtc.removeParticipant(this.userUUID);
     console.log("removeParticipant");
   }
 

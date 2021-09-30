@@ -79,6 +79,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   newMeeting: Boolean = false;
   otumEntered: Boolean = false;
   registerForm: any;
+  inviteMeetingData: any;
 
   constructor(
     private router: Router,
@@ -115,6 +116,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.appContext.meetingInviteTrigger.subscribe(data => {
       if (data) {
+        console.log("+++DATA", data);
         this.meetingInvite(data);
       }
     });
@@ -133,7 +135,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     })
 
     setInterval(() => {
-      if(this.rtc.connected) {
+      if (this.rtc.connected) {
         this.rtc.sendPing({ timestamp: Date.now() })
       }
     }, 2000)
@@ -184,7 +186,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingTopic = false;
     //  this.createMeetingDialog(event)
-    this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind, this.meetingDetails);
 
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
@@ -208,6 +210,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.meetingName = meetingDetails['meetingName'];
       this.showInvite = true;
       this.otum = data['otum'];
+      this.inviteMeetingData = meetingDetails
     })
 
     this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails['meetingName']}'`,
@@ -246,6 +249,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'meeting';
       this.logger.info("UI", "show create-user dialog", {});
     }
   }
@@ -257,12 +261,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'schedule-meeting';
       this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
     }
   }
 
-  showStartMeetingDialog() {
-    this.showCreateMeetingTopic = true;
+  showNextDialog() {
+    if (this.appContext['nextDialog'] == 'meeting') {
+      this.showCreateMeetingTopic = true;
+    } else if (this.appContext['nextDialog'] == 'schedule-meeting') {
+      this.showScheduleMeeting = true;
+    } else if (this.appContext['nextDialog'] == 'tracker') {
+      this.showTrackerDialog = true;
+    }
+    delete this.appContext['nextDialog'];
   }
 
   showJoinOTMUModal(): void {
@@ -281,6 +293,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showTrackerDialog = true;
     } else {
       this.showCreateUser = true;
+      this.appContext['nextDialog'] = 'tracker';
+      this.logger.info("UI", "show tracker dialog", {});
     }
   }
 
@@ -409,19 +423,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // this.showconfirm = true; 
     this.createMeetingDialog();  // event not going to be used.
   }
-  /*
-    async createMeetingDialogRefresh(event) {
-      console.log("event....fron join options", event);
-      this.showjoinoptionsrefresh = false;
-      this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, event.videoKind);
-      this.createMeetingDialog();
   
-      // meetingDialogReferenceInstance.meetingDetails = this.hostrefreshmeeting;
-      // Object.assign(meetingDialogReferenceInstance.meetingDetails, this.hostrefreshmeeting);
-    }
-  */
   async createMeetingDialog() {
-    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
+    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind, this.meetingDetails);
 
     if (!this.meetingToken) {
       this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
@@ -462,6 +466,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   shareLink(kind: string) {
+
+    if(this.inviteMeetingData?.type == 'scheduled') {
+      this.appContext.copyInvite({ ...this.inviteMeetingData, otum: this.otum, kind })
+      return;
+    }
+
     try {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;

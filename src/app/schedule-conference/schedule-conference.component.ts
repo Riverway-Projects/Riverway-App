@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA } from "@angular/material/dialog";
 
 import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
-
+import { Platform } from '@angular/cdk/platform';
 import * as moment from 'moment';
 
 @Component({
@@ -26,6 +26,7 @@ export class ScheduleConferenceComponent {
   showSchedule: Boolean = true;
 
   topic: string = '';
+  moment = moment;
   link: string;
   meetingName: string;
   meetingHost: string;
@@ -35,11 +36,14 @@ export class ScheduleConferenceComponent {
   endTime: string;
   showError: Boolean = false;
   showErrorMsg: string = '';
-
+  showShare = false;
+  otum = ''
+  isOnlyScreen = "true"
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
     private api: ApiService,
+    public platform: Platform,
     // dialogRef: MatDialogRef<ScheduleConferenceComponent>,
   ) {
     this.username = data.username;
@@ -58,6 +62,7 @@ export class ScheduleConferenceComponent {
     let startTime;
     let endTime;
     this.showError = false;
+    this.showShare = false;
 
     if (this.topic.trim().length == 0) {
       this.showError = true;
@@ -88,20 +93,26 @@ export class ScheduleConferenceComponent {
         let meetingData = data['meetingData'];
         this.meetingUUID = meetingData.meetingUUID;
         this.meetingName = meetingData.meetingName;
-        // this.meetingHost = this.appContext.allUsersObj[meetingData.createdby].userName;
         this.startTime = startTime;
         this.endTime = endTime;
 
-        this.hide.next(data);
-        this.meetingData.next(true);
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        // this.api.updateMeetingDetails({ meetingTopic: this.topic, meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled" })
-        //   .subscribe(scheduleMeetingData => {
-        //     this.showSchedule = false;
-        //     this.appContext.getMeetingsTrigger.next('get');
-        //   })
+        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
+          .subscribe(scheduleMeetingData => {
+            this.showSchedule = false;
+            this.showShare = true;
+            this.appContext.getMeetingsTrigger.next('get');
+
+            this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
+              this.otum = data['otum'];
+            }); 
+          })
       })
+  }
+
+  shareLink(kind) {
+    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.date).format("ll"), end: this.endTime })
   }
 
   OnDateChange(val) {

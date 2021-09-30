@@ -27,6 +27,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
     console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
+    this.participantFacade.cardRef = this;
   }
 
   initMeetingDialogHandler(meetingHandler) {
@@ -34,10 +35,9 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if (this.participantFacade.isSelf() == true && this.localStream) {
-      console.log("self user .. setting muted true");
+    if (this.participantFacade.isSelf() == true && this.appContext.localStream) {
       this.participantVideo.nativeElement.muted = true;
-      this.participantVideo.nativeElement.srcObject = this.localStream;
+      this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
     }
   }
 
@@ -71,17 +71,17 @@ export class ParticipantCardComponent implements AfterViewInit {
       }))
 
       this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
+        console.log("+++ GOT SCREEN SHARE in peer card", stream);
+
         if (stream) {
           this.appContext.screenshareStream = {
             stream: stream[0],
             user: this.participant
           };
-          console.log("+++ GOT SCREEN SHARE in peer card");
         } else {
           // this.screenEl.nativeElement.srcObject = null;
           // this.isDisableScreenShare = false;
           this.appContext.screenshareStream = null;
-
         }
       }))
 

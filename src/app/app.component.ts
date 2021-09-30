@@ -32,6 +32,7 @@ export class AppComponent implements OnInit {
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
   private visited;
+  private otum;
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -69,6 +70,7 @@ export class AppComponent implements OnInit {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
+        this.otum = otum;
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
@@ -85,9 +87,10 @@ export class AppComponent implements OnInit {
               this.appContext.eventData = data['data']['eventData'];
             });
 
-            this.appContext.recentMeetings = data['allMeetings'];
+            this.appContext.recentMeetings = data['allMeetings']
             this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
             this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+            this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
 
             delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
             this.appContext.currentUser = data['user'];
@@ -129,6 +132,10 @@ export class AppComponent implements OnInit {
         });
       }
     });
+
+    this.appContext.getMeetingsTrigger.subscribe(e => {
+      this.updateMeetingsList();
+    })
 
   }
 
@@ -251,13 +258,13 @@ export class AppComponent implements OnInit {
           });*/
 
         } else {
-          this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }
       }
     });
 
     window.addEventListener('unload', (event) => {
-      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Unloaded the browser.`,
+      this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' Unloaded the browser.`,
         { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'unload', eventDetails: event } });
     })
 
@@ -348,6 +355,15 @@ export class AppComponent implements OnInit {
     this.showOnGoingDialogRef.afterOpened().subscribe(() => {
 
     });*/
+  }
+
+  updateMeetingsList() {
+    this.api.meetingCheck(this.otum).subscribe((data: any) => {
+      this.appContext.recentMeetings = data['allMeetings'] || []
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+      this.appContext.scheduledMeetingsList = (data['allMeetings'] || []).filter(obj => obj.type == 'scheduled');
+    });
   }
 
 }

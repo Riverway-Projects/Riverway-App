@@ -97,6 +97,7 @@ export class MeetingDialogComponent implements OnInit {
     translate: ""
   };
   hostUnmuteVisible: Boolean = false
+  hostUnmuting = null
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -124,8 +125,15 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.common.hostWantsTounMuteObs.subscribe((data: any) => {
-      if(data.fromRTC && !data.state.micActive) {
+      if(data.fromRTC && data.type == 'toggle-av' && (!data.state.micActive || !data.state.videoActive)) {
         this.hostUnmuteVisible = true
+        this.hostUnmuting = data.toggleType
+      }
+    })
+
+    this.common.leaveMeetingObs.subscribe((data: any) => {
+      if(data.leave) {
+        this.closeDialog('leaveMeeting')
       }
     })
 
@@ -175,8 +183,8 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   allowHost(type) {
-    if(type == 'allow')
-      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: 'audio' })
+    if(type == 'allow' && this.hostUnmuting != null)
+      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: this.hostUnmuting })
     
     this.hostUnmuteVisible = false
   }

@@ -20,7 +20,7 @@ export class HeaderComponent implements OnInit {
 
   promptEvent: any;
 
-  showMeetingControls = false;
+  isMobileDevice = false;
   emailAddress = "";
   showRegister = false;
   showLogin = false;
@@ -103,16 +103,16 @@ export class HeaderComponent implements OnInit {
     });
 
     if (window.innerWidth < 800) {
-      this.showMeetingControls = true;
+      this.isMobileDevice = true;
     } else {
-      this.showMeetingControls = false;
+      this.isMobileDevice = false;
     }
 
     window.addEventListener('resize', e => {
       if (window.innerWidth < 800) {
-        this.showMeetingControls = true;
+        this.isMobileDevice = true;
       } else {
-        this.showMeetingControls = false;
+        this.isMobileDevice = false;
       }
     })
 
