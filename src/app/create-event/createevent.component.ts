@@ -6,6 +6,7 @@ import { RtcService } from "../service/rtc.service";
 import { EventService } from "../service/event.service";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
+import { TrackerEventService } from '../service/tracker-event.service';
 
 import { environment } from 'src/environments/environment';
 
@@ -32,13 +33,14 @@ export class CreateeventComponent implements OnInit {
   // scannerEnabled: Boolean = true;
 
   constructor(
-    public appContext: ContextService,
+    private router: Router,
     private api: ApiService,
     private rtc: RtcService,
     private event: EventService,
-    private router: Router,
     private logger: LoggerService,
-    private activatedRoute: ActivatedRoute
+    public appContext: ContextService,
+    private activatedRoute: ActivatedRoute,
+    private trackerEvent: TrackerEventService
   ) { }
 
   ngOnInit() {
@@ -51,7 +53,6 @@ export class CreateeventComponent implements OnInit {
   // }
 
   scanSuccessHandler(event) {
-    console.log("+++ event", event);
     this.textFound = event;
     if (event.indexOf("http") >= 0 || event.indexOf("https") >= 0) {
       location.href = event;
@@ -78,32 +79,8 @@ export class CreateeventComponent implements OnInit {
   }
 
   create() {
-
     if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
       this.appContext.showLoader = true;
-
-      /*this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
-        if (data['status'] == "success") {
-          this.appContext.currentUser = data['userObject']['userObj'];
-          this.appContext.currentUser['translate'] = false;
-          this.appContext.currentUser['translateLanguage'] = "en";
-          this.appContext.currentUser['autoPopup'] = false;
-          this.appContext.currentUser['autoPopupDelay'] = "5";
-
-          this.rtc.init(data['userObject']['userObj']['token']);
-          this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next(true);
-            this.startMeeting.next(true);
-          });
-
-          if (environment.environment == 'production' || environment.environment == 'testing')
-            this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
-
-          this.logger.connectionObserver.subscribe(mydata => {
-            this.logger.info("UI", "New User Created", data['userObject']['userObj']);
-          });
-        }
-      });*/
 
       this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
         if (data['status'] == "success") {
@@ -144,10 +121,25 @@ export class CreateeventComponent implements OnInit {
   joinGroup() {
     this.api.joinNewUserByLink(this.appContext.newEvent.username).subscribe(data => {
       if (data['status'] == 202) {
+        this.appContext.currentUser = data['data']['userData'];
+        this.appContext.currentUser['translate'] = false;
+        this.appContext.currentUser['translateLanguage'] = "en";
+        this.appContext.currentUser['autoPopup'] = false;
+        this.appContext.currentUser['autoPopupDelay'] = "5";
+
+        this.rtc.init(data['data']['userData']['token']);
+        this.event.init(this.appContext.userToken);
+        this.trackerEvent.eventInit(this.appContext.userToken);
+        this.rtc.waitUntilConnected().subscribe((data) => {
+          this.hide.next(true);
+          this.nextDialog.next(true);
+        });
+
+        if (environment.environment == 'production' || environment.environment == 'testing')
+          this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
+
         this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
         this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: data });
-        this.hide.next(true);
-        this.nextDialog.next(true);
       }
     })
   }
