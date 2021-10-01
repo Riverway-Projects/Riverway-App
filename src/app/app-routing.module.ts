@@ -14,6 +14,7 @@ const routes: Routes = [
   { path: "", component: RootPageComponent },
   // { path: 'join-group', component: JoinEventComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
+  { path: 'app', component: RootPageComponent },
   { path: 'portal', component: PortalComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];

@@ -50,6 +50,7 @@
   display: inline-block;
   vertical-align: middle;
   margin-top: -5px;
+  display: none;
 }
 .navclass {
   background: #fff;
@@ -72,7 +73,7 @@
   padding: 7px;
 }
 .menu_head {
-  display: none;
+  /* display: none; */
   vertical-align: middle;
 }
 .menu_head .menu_btn {
@@ -1046,9 +1047,6 @@ ul#get_direction_content.newdid {
     top: -12px;
     margin-left: 13px;
   }
-  .menu_head .menu_btn {
-    max-width: 30px;
-  }
 }
 
 @media only screen and (max-width: 767px) {
@@ -1569,7 +1567,7 @@ ul#get_direction_content.newdid {
   top: -15px;
 }
 .menu_head {
-  padding-top: 10px;
+  padding: 10px;
 }
 .show_parent_menu {
   left: 0 !important;
@@ -1636,4 +1634,8 @@ ul#get_direction_content.newdid {
   flex: 1;
   display: inline-flex;
   justify-content: center;
+}
+
+.menu_head .menu_btn {
+  max-width: 30px;
 }

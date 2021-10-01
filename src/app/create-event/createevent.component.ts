@@ -141,11 +141,14 @@ export class CreateeventComponent implements OnInit {
     }
   }
 
-  joinEvent(eventUUID) {
-    this.api.joinEvent(eventUUID).subscribe(data => {
-      // this.appContext.joinEventTrigger.next("joinevent")
-      this.appContext.sendLogs('info', 1000, 'Joined event', { component: 'createevent', method: 'joinEvent', data: {} });
-      location.reload();
+  joinGroup() {
+    this.api.joinNewUserByLink(this.appContext.newEvent.username).subscribe(data => {
+      if (data['status'] == 202) {
+        this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
+        this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: data });
+        this.hide.next(true);
+        this.nextDialog.next(true);
+      }
     })
   }
 

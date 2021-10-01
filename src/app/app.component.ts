@@ -32,8 +32,11 @@ export class AppComponent implements OnInit {
 
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
+<<<<<<< HEAD
   private visited;
   private otum;
+=======
+>>>>>>> Added code for join-user to group shared via OTU-link
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -41,36 +44,24 @@ export class AppComponent implements OnInit {
     // private splashScreen: SplashScreen,
     // private statusBar: StatusBar,
     public appContext: ContextService,
-
     private api: ApiService,
     private event: EventService,
     private trackerEvent: TrackerEventService,
+
     private logger: LoggerService,
     private rtc: RtcService,
-
-    private notification: NzNotificationService,
-
-    private injector: Injector,
     private router: Router,
-    private route: ActivatedRoute
   ) {
-    // this.meetingf = new Meeting(injector);
     this.appContext.sidebarActive = false;
-    this.initializeApp();
   }
 
-  initializeApp() {
-    // this.platform.ready().then(() => {
-    //   this.statusBar.styleDefault();
-    //   this.splashScreen.hide();
-    // });
-  }
 
   ngOnInit() {
     this.router.events.subscribe((event: Event) => {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
+
         let otum = params.otum;
         this.otum = otum;
 
@@ -94,46 +85,71 @@ export class AppComponent implements OnInit {
             this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
             this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
 
-            delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
-            this.appContext.currentUser = data['user'];
+        let otum = params.otum ? params.otum : params.otu;
 
-            if (!data['user'].hasOwnProperty('translate')) {
-              this.appContext.currentUser['translate'] = false;
+        if (params.otu) {
+          this.api.check(params.otu).subscribe((response: any) => {
+            if (response['data']['eventData']) {
+              this.appContext.eventData = response['data']['eventData'];
+            }
+
+            if (response["status"] == 2000) { // when there's no event present, so create one
+
+            } else if (response["status"] == 2001) { // when there's event present, get event details and navigate to main page
+
+            } else if (response["status"] == 2002) { // join after opening sharable link case.
+              this.router.navigate(['/meeting']);
+            } else if (response["status"] == 202) { // already joined and opens join link or refreshes page
+              
+            } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
+              
+            }
+
+            if (response['data']['userData']) {
+              this.appContext.currentUser = response['data']['userData'];
+              this.appContext.userToken = response['data']['userData']['token'];
+              this.initializeData(response['data']['userData']);
             } else {
-              this.appContext.currentUser['translate'] = (data['user']['translate'] === 'true');
-            }
-            if (!data['user'].hasOwnProperty('translateLanguage')) {
-              this.appContext.currentUser['translateLanguage'] = "en";
-            }
-            if (!data['user'].hasOwnProperty('autoPopup')) {
-              this.appContext.currentUser['autoPopup'] = false;
-            } else {
-              this.appContext.currentUser['autoPopup'] = (data['user']['autoPopup'] === 'true');
-            }
-            if (!data['user'].hasOwnProperty('autoPopupDelay')) {
-              this.appContext.currentUser['autoPopupDelay'] = "5";
-            }
 
-            if (data['usrToken'])
-              this.appContext.userToken = data['usrToken'];
-            else
-              this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
-
-            this.rtc.init(this.appContext.userToken);
-            this.event.init(this.appContext.userToken);
-            this.trackerEvent.eventInit(this.appContext.userToken);
-
+            }
+            setTimeout(() => {
+              $("#track-btn").click();
+            }, 500)
+          });
+        } else {
+          this.api.meetingCheck(otum).subscribe((data: any) => {
+            console.log("meetingcheck ...", data);
             this.appContext.meetingCheckData = data;
-            this.rtc.waitUntilConnected().subscribe((data) => {
-              console.log("connect to rtc ..existing user")
+
+            if (data.status != 'success') {
+              this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+              this.router.navigate([""]);
+            }
+
+            if (data['user']['userUUID']) { // user exist case..
+
+              this.api.getEvent().subscribe((data: any) => {
+                this.appContext.eventData = data['data']['eventData'];
+              });
+
+              this.appContext.recentMeetings = data['allMeetings'];
+              this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+              this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+
+              delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
+              this.appContext.currentUser = data['user'];
+
+              if (data['usrToken'])
+                this.appContext.userToken = data['usrToken'];
+              else
+                this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+
+              this.initializeData(data['user']);
+            } else {
               this.checkDataAvailable = true;
-            })
-            if (environment.environment == 'production' || environment.environment == 'testing')
-              this.logger.loggerinit(data['usrToken'], data);
-          } else {
-            this.checkDataAvailable = true;
-          }
-        });
+            }
+          });
+        }
       }
     });
 
@@ -141,6 +157,36 @@ export class AppComponent implements OnInit {
       this.updateMeetingsList();
     })
 
+  }
+
+  initializeData(data) {
+    if (!data.hasOwnProperty('translate')) {
+      this.appContext.currentUser['translate'] = false;
+    } else {
+      this.appContext.currentUser['translate'] = (data['translate'] === 'true');
+    }
+    if (!data.hasOwnProperty('translateLanguage')) {
+      this.appContext.currentUser['translateLanguage'] = "en";
+    }
+    if (!data.hasOwnProperty('autoPopup')) {
+      this.appContext.currentUser['autoPopup'] = false;
+    } else {
+      this.appContext.currentUser['autoPopup'] = (data['autoPopup'] === 'true');
+    }
+    if (!data.hasOwnProperty('autoPopupDelay')) {
+      this.appContext.currentUser['autoPopupDelay'] = "5";
+    }
+
+    this.rtc.init(this.appContext.userToken);
+    this.event.init(this.appContext.userToken);
+    this.trackerEvent.eventInit(this.appContext.userToken);
+
+    this.rtc.waitUntilConnected().subscribe((data) => {
+      console.log("connect to rtc ..existing user")
+      this.checkDataAvailable = true;
+    })
+    if (environment.environment == 'production' || environment.environment == 'testing')
+      this.logger.loggerinit(this.appContext.userToken, data);
   }
 
 
@@ -268,13 +314,13 @@ export class AppComponent implements OnInit {
           }
 
         } else {
-          this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
+          this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName : ''}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }
       }
     });
 
     window.addEventListener('unload', (event) => {
-      this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' Unloaded the browser.`,
+      this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName : ''}' Unloaded the browser.`,
         { 'currentUser': this.appContext.currentUser, eventData: { eventName: 'unload', eventDetails: event } });
     })
 
