@@ -510,17 +510,19 @@ export class MapNavbarComponent implements OnInit {
       // $("#display_members").removeClass('active');
 
       this._logger.info("UI", 'Show Share Modal - Sending OTU Request.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-      this._api.generateOneTimeURL().subscribe((otu) => {
-        $('.screen_loder_wrapper').css('display', 'none');
-        this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: otu['OneTimeURL'], component: "Navbar" });
-        this.SHARE_URL = otu['OneTimeURL'];
-        if (this.userObj['userName'] && this.eventObj['eventName']) {
-          $('#share_media_modal').css('display', 'block');
-        }
-        else {
-          console.log("No username or event name entered");
-        }
-      });
+      if (!this.SHARE_URL) {
+        this._api.generateOneTimeURL().subscribe((otu) => {
+          $('.screen_loder_wrapper').css('display', 'none');
+          this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: otu['OneTimeURL'], component: "Navbar" });
+          this.SHARE_URL = otu['OneTimeURL'];
+          if (this.userObj['userName'] && this.eventObj['eventName']) {
+            $('#share_media_modal').css('display', 'block');
+          }
+          else {
+            console.log("No username or event name entered");
+          }
+        });
+      }
     }
     else {
       // $("#share_modal_id").toggleClass('active');

@@ -1255,6 +1255,8 @@
 
 .team_search {
   z-index: 999;
+  overflow: auto;
+  height: 400px;
   width: 380px;
   position: absolute;
   top: 65px;
