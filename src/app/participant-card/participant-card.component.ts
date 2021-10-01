@@ -57,7 +57,7 @@ export class ParticipantCardComponent implements AfterViewInit {
             }
           }, 500)
 
-          if (remoteStream.streams) {
+          if (remoteStream.streams[0] && remoteStream.streams[0].getAudioTracks()?.length > 0) {
             const soundMeter = new SoundMeter(new AudioContext());
             soundMeter.connectToSource(remoteStream.streams[0], (e) => {
               if (e) {

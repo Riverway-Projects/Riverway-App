@@ -618,6 +618,10 @@ export class Meeting {
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
+
+      if(data.cstatus == 'approved') {
+        this.rtc.getScreenShare();
+      }
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
@@ -886,9 +890,9 @@ export class Meeting {
         this.screenSharePeers[userUUID] = null;
         delete this.screenSharePeers[userUUID];
       }
+      this.rtc.screenShare({ type: 'stop' })
     }
 
-    this.rtc.screenShare({ type: 'stop' })
     this.appContext.screenshareStream = null;
   }
   
