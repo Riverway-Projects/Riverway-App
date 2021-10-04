@@ -59,7 +59,7 @@
         </div>
     </div>
 
-    <!-- <app-marker #markerComponent (initMarker)="initCM($event)"></app-marker> -->
+    <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker>
 
     <map-navbar></map-navbar>
 

@@ -107,6 +107,7 @@ export class ContextService {
   exitevent = new BehaviorSubject<string>("");
 
   // tracker related observables
+  markerTrigger = new BehaviorSubject<string>("");
   currentlocation = new BehaviorSubject<any>(null);
   stopEmitLocation = new BehaviorSubject<string>("");
   panAllUsers = new BehaviorSubject<string>("");
