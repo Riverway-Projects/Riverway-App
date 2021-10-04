@@ -58,28 +58,30 @@ export class MapComponent {
   @Input('device') device: boolean = false;
   @Output() hide = new EventEmitter<any>();
 
-  // map: any;
   marker: any;
   zoom: number;
-  display: Boolean = true;
 
-  eventObj;
-  userObj;
+  eventObj: any;
+  userObj: any;
   locationupdateid;
   androidtimer: any;
   hmark = {};
   bounds = null;
-  errorval = false;
-  first = true;
-  errorFlag = true;
-  showCreate = false;
   directions;
   token;
-  searchText;
+  // searchText;
   apiURL;
   alertDict = {};
-  showTip = false;
-  androidloc = false;
+
+  first: Boolean = true;
+  display: Boolean = true;
+  showTip: Boolean = false;
+  errorval: Boolean = false;
+  errorFlag: Boolean = true;
+  showMarker: Boolean = false;
+  showCreate: Boolean = false;
+  androidloc: Boolean = false;
+
   public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
@@ -243,6 +245,12 @@ export class MapComponent {
 
     $('#appsrc').click(function () {
       document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
+    });
+
+    this._appContext.markerTrigger.subscribe((response) => {
+      if (response == 'show') {
+        this.showMarker = true;
+      }
     });
 
     // document.getElementById('join_team_modal').addEventListener('click', function (e) {

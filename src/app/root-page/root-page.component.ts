@@ -288,6 +288,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showTrackTeamDialog() {
     if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
       this.showTrackerDialog = true;
+      this.appContext.markerTrigger.next('show');
     } else {
       this.showCreateUser = true;
       this.appContext['nextDialog'] = 'tracker';
@@ -420,7 +421,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // this.showconfirm = true; 
     this.createMeetingDialog();  // event not going to be used.
   }
-  
+
   async createMeetingDialog() {
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind);
 
