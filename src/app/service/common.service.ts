@@ -11,6 +11,7 @@ export class CommonService {
   debugOpen = new Subject();
   hostWantsTounMuteObs = new Subject();
   leaveMeetingObs = new Subject();
+  screenShareStream = new Subject();
 
   constructor() { }
 }

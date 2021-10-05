@@ -51,13 +51,18 @@ export class ScreenshareComponent implements OnInit {
       maxIcon.click();
     }
 
-    console.log("++++ dialogRef", this.appContext.selfUserRef)
     this.common.requestListObs.subscribe(data => {
       if (data !== 'request') {
         this.requestList = data;
         console.log("++++ OBJS", data)
       }
     })
+
+    this.common.screenShareStream.subscribe((data: any) => {
+      if(this.screenShareElement?.nativeElement)
+        this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+    })
+
     this.common.requestListObs.next("request")
     this.cd.detectChanges();
   }

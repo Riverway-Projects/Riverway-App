@@ -224,6 +224,7 @@ export class Meeting {
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
+          this.common.screenShareStream.next('get')
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
