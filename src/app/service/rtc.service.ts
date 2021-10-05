@@ -749,6 +749,10 @@ export class RtcService {
     })
   }
 
+  getScreenShare() {
+    this.socket.emit("getScreenShare", { type: 'get' })
+  }
+
   personalChat(data) {
     console.log("personal chat");
     this.socket.emit("personalChat", data)
