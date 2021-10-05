@@ -884,13 +884,13 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach(track => track.stop());
       this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
       this.screenShareStream = null;
-
-      for (let userUUID in this.screenSharePeers) {
-        this.screenSharePeers[userUUID]?.reset();
-        this.screenSharePeers[userUUID] = null;
-        delete this.screenSharePeers[userUUID];
-      }
       this.rtc.screenShare({ type: 'stop' })
+    }
+    
+    for (let userUUID in this.screenSharePeers) {
+      this.screenSharePeers[userUUID]?.reset();
+      this.screenSharePeers[userUUID] = null;
+      delete this.screenSharePeers[userUUID];
     }
 
     this.appContext.screenshareStream = null;
