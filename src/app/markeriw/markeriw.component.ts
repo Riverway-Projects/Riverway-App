@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, AfterViewInit, ElementRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { EventService } from '../service/event.service';
 import { ApiService } from '../service/api.service';
 import { RtcService } from "../service/rtc.service";
@@ -12,7 +12,7 @@ import { globalNotification } from '../service/globalnotification.service';
   styleUrls: ['./markeriw.component.css']
 })
 
-export class MarkeriwComponent extends google.maps.InfoWindow {
+export class MarkeriwComponent extends google.maps.InfoWindow implements AfterViewInit {
   model;
   globalModal;
   appContext;
@@ -35,9 +35,9 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
   usersList = [];
   disableVideoNotification = false;
 
-  @ViewChild('ttexUserInfowindow', { read: ViewContainerRef }) ttexUserInfowindow: ElementRef;
   @ViewChild('team_info_list') team_info_list: ElementRef;
   @ViewChild('other_users_part') other_users_part: ElementRef;
+  @ViewChild('ttexUserInfowindow', { read: ViewContainerRef }) ttexUserInfowindow: any;
 
   constructor(private eventService: EventService, private apiService: ApiService, private rtcService: RtcService,
     private _logger: LoggerService, private _appContext: ContextService, private globalNotification: globalNotification) {
@@ -46,15 +46,23 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
     });
     this.appContext = _appContext.eventData;
 
-    //  this._logger.debug("UI", "Marker InfoWindow Constructor", {component: "Markeriw"});
+    this._logger.debug("UI", "Marker InfoWindow Constructor", { currentUser: _appContext.currentUser });
+  }
+
+  ngAfterViewInit() {
+    this.initIW(this._appContext['currentUser']);
+
+    setTimeout(() => {
+      this.setContent(this.getTtexUserInfowindowContent());
+    }, 300)
   }
 
   initIW(userData) {
     this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
     this.local_media_stream = null;
-    this.userData_ = userData['userObject'];
+    this.userData_ = userData;
     this.eventData_ = this.appContext;
-    this.isSelf = userData['isSelf'];
+    this.isSelf = true; //userData['isSelf'];
     this.peers = {};
 
     this.servers = {
@@ -121,9 +129,8 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       }
     }); */
 
-    this.setContent(this.getTtexUserInfowindowContent());
 
-    this.eventService.userDetailUpdatedFor(userData['userObject']['userUUID']).subscribe((updateUser) => {
+    this.eventService.userDetailUpdatedFor(userData['userUUID']).subscribe((updateUser) => {
       this._logger.debug("UI", "Marker InfoWindow User Details Update", { component: "Markeriw", updatedUserData: updateUser });
       try {
         this.onUpdate(updateUser);
@@ -637,14 +644,12 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
 
   getTtexUserInfowindowContent() {
     try {
-      // content.innerHTML = document.getElementById('ttexUserInfowindow').innerHTML;
-
       var content = document.createElement('div');
       var selfUserPart = document.createElement('div');
       var otherUserPart = document.createElement('div');
-      content.innerHTML = this.ttexUserInfowindow.nativeElement.innerHTML;
-      selfUserPart.innerHTML = this.team_info_list.nativeElement.innerHTML;
-      otherUserPart.innerHTML = this.other_users_part.nativeElement.innerHTML;
+      content.innerHTML = document.getElementById('ttexUserInfowindow').innerHTML;
+      selfUserPart.innerHTML = document.getElementById('team_info_list').innerHTML;
+      otherUserPart.innerHTML = document.getElementById('other_users_part').innerHTML;
 
       var userName = content.getElementsByClassName('profile_name')[0];
       var infoWinColor = content.getElementsByClassName('title_top_chat')[0];
@@ -1021,7 +1026,6 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           }, 1);
         }.bind(this));
 
-
         userName.addEventListener('keyup', function (event) {
           if (event.keyCode == 13) {
             $('input.profile_name').blur();
@@ -1034,6 +1038,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           globalModal.displayPictureChangeModal.setAttribute('style', 'display: block;');
         });
 
+        /*
         globalModal.displayPictureChangeCloseBtn.addEventListener('click', function () {
           globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
         });
@@ -1078,6 +1083,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
             globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: block;');
           }
         }.bind(this));
+        */
       } else { // end of isSelf
 
         chatBtn.addEventListener('click', function () {

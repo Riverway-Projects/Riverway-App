@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 // import { TrackerEventService } from '../service/event.service';
 import { RtcService } from '../service/rtc.service';
 import { MarkeriwComponent } from '../markeriw/markeriw.component';
@@ -16,7 +16,8 @@ import { TrackerEventService } from '../service/tracker-event.service';
 
 // declare var google: any;
 
-export class MarkerComponent extends google.maps.OverlayView {
+export class MarkerComponent extends google.maps.OverlayView implements OnInit {
+  @ViewChild("markeriw", { read: ViewContainerRef }) markeriw: any;
 
   div_: any;
   panes: any;
@@ -51,7 +52,12 @@ export class MarkerComponent extends google.maps.OverlayView {
     super();
   }
 
-  initCM(location, userData) {
+  ngOnInit() {
+    console.log(this.markeriw);
+  }
+
+
+  initCM(userData) {
     console.log(userData);
     this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData, userUUID: userData['userObject']['userUUID'] });
 
@@ -63,91 +69,92 @@ export class MarkerComponent extends google.maps.OverlayView {
       this.isSelf = userData.isSelf;
     }
 
-    const factory = this.resolver.resolveComponentFactory(MarkeriwComponent);
-    const marker = factory.create(this.injector, [], null);
-    marker.instance.initIW(userData);
-
+    // const factory = this.resolver.resolveComponentFactory(MarkeriwComponent);
+    // const marker = factory.create(this.injector, [], null);
+    // await marker.instance.initIW(userData);
 
     this.userData_ = userData['userObject'];
     console.log(this.userData_);
     // this.selfUserMarker = this._appContext.hmark[this._appContext.currentUser['userUUID']];
-    this.infoWindow = marker.instance;
-    this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
-
-    if (this.isSelf != true) {
-      setInterval(() => {
-        if (!this.isLocChanged && this.infdiv != undefined) {
-          console.log('Not Received');
-          this.infdiv.style = "display:block";
-          let data: any = { userUUID: this.userData_['userUUID'], lastSeen: this.lastSeen, changed: true };
+    // this.infoWindow = marker.instance;
+    // setTimeout(() => {
+    //   this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
+    // }, 1000)
+    /*
+        if (this.isSelf != true) {
+          setInterval(() => {
+            if (!this.isLocChanged && this.infdiv != undefined) {
+              console.log('Not Received');
+              this.infdiv.style = "display:block";
+              let data: any = { userUUID: this.userData_['userUUID'], lastSeen: this.lastSeen, changed: true };
+              this.eventService.lastSeenSubject.next(data);
+            }
+            this.isLocChanged = false;
+          }, 50000);
+        }
+    
+        this.locservice.userLocationUpdated(userData['userObject']['userUUID']).subscribe((location) => {
+          console.log(this.userData_['userUUID'], location.userUUID, location);
+          if (location['device'] != undefined && this.isSelf == true) {
+            if (location['device'].toLowerCase() == "android") {
+              this._appContext.stopEmitLocation.next("hello");
+            }
+          }
+          if (this.isSelf == true) return;
+          // if(this.isSelf != true) {
+          //   let l = JSON.stringify(location);
+          //   console.log(l);
+          //   $("#livelogs").html(l);
+          //   $("#livelogs").show();
+          // }
+          this.lastSeen = new Date();
+          let data: any = { userUUID: this.userData_['userUUID'], lastSeen: this.lastSeen, changed: false };
           this.eventService.lastSeenSubject.next(data);
-        }
-        this.isLocChanged = false;
-      }, 50000);
-    }
-
-    this.locservice.userLocationUpdated(userData['userObject']['userUUID']).subscribe((location) => {
-      console.log(this.userData_['userUUID'], location.userUUID, location);
-      if (location['device'] != undefined && this.isSelf == true) {
-        if (location['device'].toLowerCase() == "android") {
-          this._appContext.stopEmitLocation.next("hello");
-        }
-      }
-      if (this.isSelf == true) return;
-      // if(this.isSelf != true) {
-      //   let l = JSON.stringify(location);
-      //   console.log(l);
-      //   $("#livelogs").html(l);
-      //   $("#livelogs").show();
-      // }
-      this.lastSeen = new Date();
-      let data: any = { userUUID: this.userData_['userUUID'], lastSeen: this.lastSeen, changed: false };
-      this.eventService.lastSeenSubject.next(data);
-      if (this.infdiv != undefined) {
-        this.infdiv.style = "display:none";
-      }
-      this.isLocChanged = true;
-
-      try {
-        this.onLocationUpdate(location);
-        if (this.atcenter == true) {
-          this.placeAtCenter();
-        }
-        if (this.panByMarker == true) {
-          if (this.isOpen) {
-            this.markerPan(this.latLng_);
+          if (this.infdiv != undefined) {
+            this.infdiv.style = "display:none";
           }
-          else {
-            this.map_.panTo(this.latLng_);
+          this.isLocChanged = true;
+    
+          try {
+            this.onLocationUpdate(location);
+            if (this.atcenter == true) {
+              this.placeAtCenter();
+            }
+            if (this.panByMarker == true) {
+              if (this.isOpen) {
+                this.markerPan(this.latLng_);
+              }
+              else {
+                this.map_.panTo(this.latLng_);
+              }
+            }
           }
+          catch (err) {
+            this._logger.error("UI", "Marker userLocationUpdated", { component: "Marker", errorMessage: 'Error at Location Update ', userUUID: userData['userObject']['userUUID'] });
+          }
+        });
+    
+        this.eventService.userRemovedFor(userData['userObject']['userUUID']).subscribe((removeUser) => {
+          this._logger.debug("UI", "User Removed, So Marker Removed", { component: "Marker", userData: removeUser, userUUID: removeUser['userUUID'] });
+    
+          try {
+            this.onRemove();
+          }
+          catch (err) {
+            this._logger.error("UI", "Marker userRemovedFor", { component: "Marker", errorMessage: 'Error at Remove', userUUID: removeUser['userUUID'] });
+          }
+        });
+    
+        if (this.isSelf) {
+          this.globalNotification.listenAcceptNotification.subscribe(data => {
+            if (data['acceptType'] !== 'reject') {
+              this.div_.style.zIndex = "1";
+              this.iwClickChat(this);
+              this.markerPan(this.latLng_);
+            }
+          });
         }
-      }
-      catch (err) {
-        this._logger.error("UI", "Marker userLocationUpdated", { component: "Marker", errorMessage: 'Error at Location Update ', userUUID: userData['userObject']['userUUID'] });
-      }
-    });
-
-    this.eventService.userRemovedFor(userData['userObject']['userUUID']).subscribe((removeUser) => {
-      this._logger.debug("UI", "User Removed, So Marker Removed", { component: "Marker", userData: removeUser, userUUID: removeUser['userUUID'] });
-
-      try {
-        this.onRemove();
-      }
-      catch (err) {
-        this._logger.error("UI", "Marker userRemovedFor", { component: "Marker", errorMessage: 'Error at Remove', userUUID: removeUser['userUUID'] });
-      }
-    });
-
-    if (this.isSelf) {
-      this.globalNotification.listenAcceptNotification.subscribe(data => {
-        if (data['acceptType'] !== 'reject') {
-          this.div_.style.zIndex = "1";
-          this.iwClickChat(this);
-          this.markerPan(this.latLng_);
-        }
-      });
-    }
-
+    */
     /*
     this.rtc.callRequestListenCM(userData['userObject']['userUUID']).subscribe((callReq) => {
       this.bringToFront();
@@ -355,7 +362,7 @@ export class MarkerComponent extends google.maps.OverlayView {
     }
   };
 
-  locationupdated(location) { 
+  locationupdated(location) {
     if (location['device'] != undefined && this.isSelf == true) {
       if (location['device'].toLowerCase() == "android") {
         this._appContext.stopEmitLocation.next("hello");
@@ -530,7 +537,7 @@ export class MarkerComponent extends google.maps.OverlayView {
           me.markerPan(me.latLng_);
           // $("body").addClass('bodynone');
           if (window.matchMedia('(max-width: 767px)').matches) {
-            $('a.location_pin').css('display', 'none');
+            // $('a.location_pin').css('display', 'none');
           }
         }
 
