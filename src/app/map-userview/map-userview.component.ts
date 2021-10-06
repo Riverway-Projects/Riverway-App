@@ -107,7 +107,7 @@ export class MapUserviewComponent implements OnInit {
 
     let factory = this.resolver.resolveComponentFactory(MarkerComponent);
     let marker = factory.create(this.injector, [], null);
-    marker.instance.initCM(latLng, userDetails);
+    // marker.instance.initCM(latLng, userDetails);
     marker.instance.setAtCenter();
 
     if (this.viewUser['userObject']['lastLoc']) {

@@ -7,7 +7,7 @@ export const environment = {
   apiURL: '//localhost:3000',
   rtcSocketURL: '//localhost:3100',
   iotURL: "https://iot.riverway.in",
-  eventSocketURL: '//localhost:9899',
+  eventSocketURL: 'https://socket.riverway.in', //'//localhost:9899',
   loggerSocketURL: 'https://logger.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',

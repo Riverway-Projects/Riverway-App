@@ -1,6 +1,6 @@
 import {
   Component, Injectable, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver,
-  Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter
+  Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter, ViewContainerRef
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -54,9 +54,12 @@ export class createGroupService {
   styleUrls: ['./map.component.scss', './style-iw.css']
 })
 export class MapComponent {
-  @ViewChild('map') mapRef: ElementRef;
   @Input('device') device: boolean = false;
   @Output() hide = new EventEmitter<any>();
+  @Output() initMarker = new EventEmitter<any>();
+
+  @ViewChild('map') mapRef: ElementRef;
+  @ViewChild("markerComponent", { read: ViewContainerRef }) markerComponent: any;
 
   marker: any;
   zoom: number;
@@ -248,7 +251,7 @@ export class MapComponent {
     });
 
     this._appContext.markerTrigger.subscribe((response) => {
-      if (response == 'show') {
+      if (response == 'show' && !this.showMarker) {
         this.showMarker = true;
       }
     });
@@ -266,7 +269,7 @@ export class MapComponent {
       streetViewControl: false,
       clickableIcons: false,
       mapTypeControl: false,
-      center: new google.maps.LatLng(13.0827, 80.2707),
+      center: new google.maps.LatLng(13.0827, 80.2707), // Default latitude-longtitude points to chennai
       zoomControl: true,
       zoomControlOptions: {
         position: google.maps.ControlPosition.RIGHT_CENTER
@@ -473,10 +476,13 @@ export class MapComponent {
     this.errorFlag = true;
     let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
     let latLng = new google.maps.LatLng(location.coords.latitude, location.coords.longitude);
-    console.log('Success Function', latLng1);
+    console.log(this.markerComponent);
     this.map.setCenter(latLng);
-    let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
-    this._appContext.hmark[this.userObj['userUUID']] = marker;
+
+    // let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
+    // this._appContext.hmark[this.userObj['userUUID']] = marker;
+
+    this.initMarker.next({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     //this.sendUserLocationOnInterval();
     this.emitservice.start();
     // if(this.userObj.hasOwnProperty('androidCheck'))
@@ -579,7 +585,7 @@ export class MapComponent {
 
     let factory = this.resolver.resolveComponentFactory(MarkerComponent);
     let marker = factory.create(this.injector, [], null);
-    marker.instance.initCM(latLng, userDetails);
+    // marker.instance.initCM(latLng, userDetails);
     return marker.instance;
   }
 

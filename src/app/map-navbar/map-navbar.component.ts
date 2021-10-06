@@ -454,11 +454,11 @@ export class MapNavbarComponent implements OnInit {
       $('#companionapp').hide();
     }
     // Detech user agent end here
-    this._api.generateOneTimeURL().subscribe((otu) => {
-      this.SHARE_URL = otu['OneTimeURL'];
-      console.log(window['urlstring']);
-      window['urlstring'] = this.SHARE_URL;
-    });
+    // this._api.generateOneTimeURL().subscribe((otu) => {
+    //   this.SHARE_URL = otu['OneTimeURL'];
+    //   console.log(window['urlstring']);
+    //   window['urlstring'] = this.SHARE_URL;
+    // });
   }
 
   userAddedAudio() {
