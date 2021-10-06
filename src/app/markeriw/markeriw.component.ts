@@ -46,14 +46,14 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
     });
     this.appContext = _appContext.eventData;
 
-    //  this._logger.debug(7000, "Marker InfoWindow Constructor", {component: "Markeriw"});
+    //  this._logger.debug("UI", "Marker InfoWindow Constructor", {component: "Markeriw"});
   }
 
   initIW(userData) {
     this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
     this.local_media_stream = null;
     this.userData_ = userData['userObject'];
-    this.eventData_ = userData['eventObject'];
+    this.eventData_ = this.appContext;
     this.isSelf = userData['isSelf'];
     this.peers = {};
 
@@ -841,7 +841,6 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         })
 
         mobile_cancel.addEventListener('click', function (e) {
-
           mobile_error_message.setAttribute("style", "display:none")
           phone_holder.setAttribute('style', 'display:block');
           mobile_edit_field.setAttribute('style', 'display:none');
@@ -890,16 +889,19 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           email_holder.setAttribute('style', 'display:block');
           editEmail.setAttribute('style', 'display:none');
           email_edit_field.setAttribute('style', 'display:none');
+
           console.log(otpEditField);
           $("#otpedit").show();
           otpEditField.setAttribute('style', 'display:block');
           let currentUserData = this.userData_;
           currentUserData['useremail'] = email;
+
           this.apiService.mailSend(email).subscribe((data) => {
             globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
+            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
             console.log(data)
-          })
+          });
+
           emailEditField.setAttribute('style', 'display:none');
           emailLabel.setAttribute('style', 'display:block');
           (<HTMLInputElement>emailLabel).innerHTML = email;
@@ -916,14 +918,16 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           editOtp.setAttribute('style', 'display:none');
           otpEditField.setAttribute('style', 'display:none');
           let currentUserData = this.userData_;
+
           this.apiService.verifyEmail(otp, email).subscribe((data) => {
             currentUserData['useremail'] = email;
             currentUserData['verifiedemail'] = email;
             this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
               globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-              this._logger.info(7004, "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
+              this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
             })
           });
+
           emailEditField.setAttribute('style', 'display:none');
           emailLabel.setAttribute('style', 'display:block');
           (<HTMLInputElement>emailLabel).innerHTML = email;
@@ -946,10 +950,12 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           mobile_edit_field.setAttribute('style', 'display:none')
           let currentUserData = this.userData_;
           currentUserData['usermobile'] = mobile;
+
           this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
             globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info(7005, "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this.userData_['userUUID'], markermobile: mobile });
-          })
+            this._logger.info("UI", "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this.userData_['userUUID'], markermobile: mobile });
+          });
+
           mobileEditField.setAttribute('style', 'display:none');
           mobileLabel.setAttribute('style', 'display:block');
           (<HTMLInputElement>mobileLabel).innerHTML = mobile;
@@ -987,20 +993,21 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
 
         // After editing UserName Listen to FocusOut Event Triggered
         userName.addEventListener('focusout', function () {
-          if (globalModal != undefined && globalModal.loaderModal != undefined)
+          if (globalModal != undefined && globalModal.loaderModal != undefined) {
             globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+          }
           let currentUserData = this.userData_;
           let currentUserName = currentUserData['userName'];
           let userNameVal = (<HTMLInputElement>userName).value;
+
           if (userNameVal != "" && userNameVal != undefined && userNameVal != currentUserName) {
             currentUserData['userName'] = userNameVal;
             this.apiService.updateUserDetails(currentUserData).subscribe((data) => {
               if (globalModal != undefined && globalModal.loaderModal != undefined)
                 globalModal.loaderModal.setAttribute('style', 'display:none'); // show loader
-              this._logger.info(7006, "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this.userData_['userUUID'], markerusername: userNameVal });
+              this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this.userData_['userUUID'], markerusername: userNameVal });
             })
-          }
-          else {
+          } else {
             (<HTMLInputElement>userName).value = currentUserData['userName'];
           }
         }.bind(this));
@@ -1034,6 +1041,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         var FileUploadBtn = globalModal.displayPictureChangeInput;
         var imgsrc;
         var imgsize = 0;
+
         FileUploadBtn.onchange = function (event) {
           console.log("inside here 11");
           if (event.target.files && event.target.files[0]) {
@@ -1041,6 +1049,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
             imgsize = event.target.files[0].size;
           }
         }
+
         globalModal.displayPictureChangeForm.addEventListener('click', function (e) {
           e.preventDefault();
           if (imgsize < this.profilePicImageSize) {
@@ -1051,12 +1060,11 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
                 globalModal.displayPictureChangeErr.setAttribute('style', 'display: none');
               }
               this.apiService.uploadDP(imgsrc).subscribe((data) => {
-                console.log(data);
                 if (globalModal != undefined && globalModal.loaderModal != undefined)
                   globalModal.loaderModal.setAttribute('style', 'display:none');
                 this.onUpdate(data['userDetails']);
                 this._appContext.selfuserupdated.next(data['userDetails']);
-                this._logger.info(7007, "Self Marker InfoWindow Edited Profile Picture", { component: "Markeriw", userUUID: this.userData_['userUUID'] });
+                this._logger.info("UI", "Self Marker InfoWindow Edited Profile Picture", { component: "Markeriw", userUUID: this.userData_['userUUID'] });
               })
               globalModal.displayPictureChangeModal.setAttribute('style', 'display: none;');
               globalModal.displayPictureChangeSizeErr.setAttribute('style', 'display: none;');
@@ -1082,13 +1090,13 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         }.bind(this));
 
         audioBtn.addEventListener('click', function () {
-          this._logger.info(7019, "Marker InfoWindow Audio Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Audio Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
           this.makeAudioCall(this.userData_['userUUID']);
         }.bind(this));
 
         //Video
         videoBtn.addEventListener('click', function () {
-          this._logger.info(7008, "Marker InfoWindow Video Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Video Call Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
           this.makeVideoCall(this.userData_['userUUID']);
         }.bind(this));
 
@@ -1128,7 +1136,6 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       let smileyContainer = content.getElementsByClassName("smileyContainer")[0];
 
       //  Group chat
-
       let sendButtonGrp = content.getElementsByClassName("send_group")[0];
 
       // this.rtcService.msgRecievedAck().subscribe(d => {
@@ -1178,7 +1185,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       })
 
       disconnectVideoCall.addEventListener('click', function () {
-        this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+        this._logger.info("UI", "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
 
         this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
         this.hangUp();
@@ -1190,12 +1197,12 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       }.bind(this));
 
       videoPageDisconnectCall.addEventListener('click', function () {
-        this._logger.info(7009, "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Group" });
+        this._logger.info("UI", "Marker InfoWindow Video Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Group" });
         this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
       }.bind(this));
 
       audioPageDisconnectCall.addEventListener('click', function () {
-        this._logger.info(7009, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Group" });
+        this._logger.info("UI", "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Group" });
         this.rtcService.disconnectMediaGroup(this.appContext.eventUUID, "Group");
       }.bind(this));
 
@@ -1309,11 +1316,11 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let iclass = videoMute.lastElementChild;
         let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
-          this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
         }
         else {
-          this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
         }
         this.local_media_stream.getVideoTracks()[0].enabled =
@@ -1324,11 +1331,11 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let iclass = videoAudioMute.lastElementChild;
         let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
-          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
         }
         else {
-          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
         }
         this.toggleAudio();
@@ -1339,12 +1346,12 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
           this.rtcService.broadcastVideoMuted('unmute', this.appContext.eventUUID);
-          this._logger.info(7010, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-video fa-lg');
         }
         else {
           this.rtcService.broadcastVideoMuted('mute', this.appContext.eventUUID);
-          this._logger.info(7011, "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Video Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-video-slash fa-lg red');
         }
 
@@ -1360,12 +1367,12 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
           this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'video');
-          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
         }
         else {
           this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'video');
-          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
         }
         this.toggleGroupAudio();
@@ -1376,19 +1383,19 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let contains_slash = iclass.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
           this.rtcService.broadcastMicMuted('unmute', this.appContext.eventUUID, 'audio');
-          this._logger.info(7012, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "false" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone fa-lg');
         }
         else {
           this.rtcService.broadcastMicMuted('mute', this.appContext.eventUUID, 'audio');
-          this._logger.info(7013, "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Audio Mute Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single", mute: "true" });
           iclass.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-lg red');
         }
         this.toggleGroupAudio();
       }.bind(this));
 
       fullscreen.addEventListener('click', function () {
-        this._logger.info(7014, "Marker InfoWindow Video Full Screen Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+        this._logger.info("UI", "Marker InfoWindow Video Full Screen Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
 
         // videoCallHolder.classList.add('flex_videos');
         if (this.model.remoteTag.requestFullscreen) {
@@ -1416,7 +1423,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         this.model.ringTone.pause();
         let id = call_accept_rejectPage.getAttribute('id');
         if (id == "video") {
-          this._logger.info(7015, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
 
           call_accept_rejectPage.setAttribute('style', 'display:none;');
           this.peer_connection = new RTCPeerConnection(this.servers);
@@ -1428,7 +1435,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           }, "accept", "video");
         }
         else {
-          this._logger.info(7016, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
 
           call_accept_rejectPage.setAttribute('style', 'display:none;');
           this.peer_connection = new RTCPeerConnection(this.servers);
@@ -1448,7 +1455,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         this.model.dialTone.pause();
         let id = call_accept_rejectPage.getAttribute('id');
         if (id == "video") {
-          this._logger.info(7017, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Video", callType: "Single" });
 
           this.rtcService.callAccept({ callStatus: "cancel", callMode: "video" });
           profilePage.setAttribute('style', 'display:block;');
@@ -1456,7 +1463,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           call_accept_rejectPage.setAttribute("style", "display:none;");
         }
         else {
-          this._logger.info(7018, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+          this._logger.info("UI", "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
           this.rtcService.callAccept({ callStatus: "cancel", callMode: "audio" });
           profilePage.setAttribute('style', 'display:block;');
           chatPage.setAttribute('style', 'display:none');
@@ -1476,7 +1483,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let callMode = this._appContext.groupCallMode;
         this.closeGroupAllPages();
 
-        this._logger.info(7016, "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+        this._logger.info("UI", "Marker InfoWindow Call Accept Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
 
         let parentVideo = this.createVideoParentElement(this.userData_['userName'] + " (you)", this.userData_['userUUID'], callMode);
         let videoElement = this.createVideoElement();
@@ -1501,7 +1508,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
           clearTimeout(this._appContext.groupCallTimeout);
         }
 
-        this._logger.info(7018, "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+        this._logger.info("UI", "Marker InfoWindow Call Reject Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
         this.rtcService.callAccept({ callStatus: "cancel", callMode: "audio" });
         profilePage.setAttribute('style', 'display:block;');
         chatPage.setAttribute('style', 'display:none');
@@ -1528,7 +1535,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
       let audioImg = audioPage.getElementsByClassName("audioImg")[0];
 
       audioStop.addEventListener('click', function () {
-        this._logger.info(7020, "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
+        this._logger.info("UI", "Marker InfoWindow Audio Call Disconnect Button Clicked", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single" });
 
         this.rtcService.disconnectMedia(this.userData_['userUUID'], "Single");
         this.hangUp();
@@ -1542,11 +1549,11 @@ export class MarkeriwComponent extends google.maps.InfoWindow {
         let iclass = audioCallMute.lastElementChild;
         let contains_slash = audioCallMute.lastElementChild.getAttribute('class').includes('slash');
         if (contains_slash) {
-          this._logger.info(7021, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "false" });
+          this._logger.info("UI", "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "false" });
           audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone fa-2x blue');
         }
         else {
-          this._logger.info(7022, "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "true" });
+          this._logger.info("UI", "Marker InfoWindow Audio Call Audio Mute", { component: "Markeriw", to: this.userData_['userUUID'], call: "Audio", callType: "Single", mute: "true" });
           audioCallMute.lastElementChild.setAttribute('class', 'fas fa-microphone-slash fa-2x red');
         }
         this.toggleAudio();

@@ -522,6 +522,8 @@ export class MapNavbarComponent implements OnInit {
             console.log("No username or event name entered");
           }
         });
+      } else {
+        $('#share_media_modal').css('display', 'block');
       }
     }
     else {
