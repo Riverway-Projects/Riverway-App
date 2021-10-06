@@ -224,6 +224,7 @@ export class Meeting {
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
+          this.common.screenShareStream.next('get')
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
@@ -618,6 +619,10 @@ export class Meeting {
   approvalStatusListener() {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
+
+      if(data.cstatus == 'approved') {
+        this.rtc.getScreenShare();
+      }
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;
@@ -880,15 +885,15 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach(track => track.stop());
       this.logger.info("Facade", `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
       this.screenShareStream = null;
-
-      for (let userUUID in this.screenSharePeers) {
-        this.screenSharePeers[userUUID]?.reset();
-        this.screenSharePeers[userUUID] = null;
-        delete this.screenSharePeers[userUUID];
-      }
+      this.rtc.screenShare({ type: 'stop' })
+    }
+    
+    for (let userUUID in this.screenSharePeers) {
+      this.screenSharePeers[userUUID]?.reset();
+      this.screenSharePeers[userUUID] = null;
+      delete this.screenSharePeers[userUUID];
     }
 
-    this.rtc.screenShare({ type: 'stop' })
     this.appContext.screenshareStream = null;
   }
   
