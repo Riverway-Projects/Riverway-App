@@ -18,7 +18,6 @@ export class TravelTimeView extends google.maps.OverlayView {
     //this.setMap(null);
     //this.setVisible(false);
     this.div_.parentNode.removeChild(this.div_);
-
   }
 
   updatedata(locationstr,traveltime,traveldistance,route) {
@@ -55,7 +54,6 @@ export class TravelTimeView extends google.maps.OverlayView {
   }
 
   getCenterLeg(response) {
-
     return this.computeHalfwayLegOne(response);
   }
 
@@ -104,29 +102,23 @@ export class TravelTimeView extends google.maps.OverlayView {
     var end = response.routes[0].legs[0].steps[i].end_location;
     var ang = this.getAngle2(start,end);
     return ang;
-
   }
 
   getAngle2(ll1, ll2)   {
-
-
     var heading = google.maps.geometry.spherical.computeHeading(ll1,ll2);
-
     return heading;
   }
 
   convertMapsAngleToDOMAngle(ang) {
-
     var newang = 0;
     if(ang < 0 ) ang = ang + 180;
 
     newang = ang - 90;
     return newang;
-
   }
 
   setLocation(locationstr) {
-
+    // Code here
   }
 
   onAdd() {
@@ -159,7 +151,6 @@ export class TravelTimeView extends google.maps.OverlayView {
 
     var panes = this.getPanes();
     panes.floatPane.appendChild(this.div_);
-
   }
 
 
@@ -183,7 +174,6 @@ export class TravelTimeView extends google.maps.OverlayView {
     this.div_.style.transform       = 'rotate('+this.domangle+'deg)';
 
     this.div_.innerHTML = this.traveltime;
-
   }
 
 }

@@ -54,17 +54,18 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   ngOnInit() {
     console.log(this.markeriw);
+    this.initCM(this._appContext['currentUser'])
   }
 
 
   initCM(userData) {
-    console.log(userData);
-    this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData, userUUID: userData['userObject']['userUUID'] });
+    this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData });
 
     this.isOpen = false;
     this.rtcService = this.rtc;
     this.map_ = this._appContext.map;
     this.div_ = null;
+    userData.isSelf = true;
     if (userData.isSelf) {
       this.isSelf = userData.isSelf;
     }
@@ -73,14 +74,13 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     // const marker = factory.create(this.injector, [], null);
     // await marker.instance.initIW(userData);
 
-    this.userData_ = userData['userObject'];
-    console.log(this.userData_);
+    this.userData_ = userData;
     // this.selfUserMarker = this._appContext.hmark[this._appContext.currentUser['userUUID']];
     // this.infoWindow = marker.instance;
     // setTimeout(() => {
     //   this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
     // }, 1000)
-    /*
+
         if (this.isSelf != true) {
           setInterval(() => {
             if (!this.isLocChanged && this.infdiv != undefined) {
@@ -93,7 +93,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
           }, 50000);
         }
     
-        this.locservice.userLocationUpdated(userData['userObject']['userUUID']).subscribe((location) => {
+        this.locservice.userLocationUpdated(userData['userUUID']).subscribe((location) => {
           console.log(this.userData_['userUUID'], location.userUUID, location);
           if (location['device'] != undefined && this.isSelf == true) {
             if (location['device'].toLowerCase() == "android") {
@@ -130,11 +130,11 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
             }
           }
           catch (err) {
-            this._logger.error("UI", "Marker userLocationUpdated", { component: "Marker", errorMessage: 'Error at Location Update ', userUUID: userData['userObject']['userUUID'] });
+            this._logger.error("UI", "Marker userLocationUpdated", { component: "Marker", errorMessage: 'Error at Location Update ', userUUID: userData['userUUID'] });
           }
         });
     
-        this.eventService.userRemovedFor(userData['userObject']['userUUID']).subscribe((removeUser) => {
+        this.eventService.userRemovedFor(userData['userUUID']).subscribe((removeUser) => {
           this._logger.debug("UI", "User Removed, So Marker Removed", { component: "Marker", userData: removeUser, userUUID: removeUser['userUUID'] });
     
           try {
@@ -154,9 +154,9 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
             }
           });
         }
-    */
+
     /*
-    this.rtc.callRequestListenCM(userData['userObject']['userUUID']).subscribe((callReq) => {
+    this.rtc.callRequestListenCM(userData['userUUID']).subscribe((callReq) => {
       this.bringToFront();
       this.panUser();
       this.iwClick(this);
@@ -195,10 +195,10 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       }
     });
 
-    this.rtc.newMessageListenCM(userData['userObject']['userUUID']).subscribe((callReq) => {
+    this.rtc.newMessageListenCM(userData['userUUID']).subscribe((callReq) => {
       if (callReq['MsgType'] == "Group") {
 
-        this._logger.debug("UI", "Marker New Group Message Received", { component: "Marker", userUUID: userData['userObject']['userUUID'] });
+        this._logger.debug("UI", "Marker New Group Message Received", { component: "Marker", userUUID: userData['userUUID'] });
         let selfUserMarker = this._appContext.hmark[this._appContext.currentUser['userUUID']];
         selfUserMarker.div_.style.zIndex = "1";
 
@@ -224,7 +224,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         }
 
       } else {
-        this._logger.debug("UI", "Marker New Message Received", { component: "Marker", userUUID: userData['userObject']['userUUID'] });
+        this._logger.debug("UI", "Marker New Message Received", { component: "Marker", userUUID: userData['userUUID'] });
 
         // if (this.firstMessage) {
         this.bringToFront();
@@ -233,7 +233,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         // this.firstMessage = false;
         // } else {
         this.newMessageIcon = true;
-        $("." + userData['userObject']['userUUID'].split('User:')[1]).css('display', 'block');
+        $("." + userData['userUUID'].split('User:')[1]).css('display', 'block');
 
         if (this.infoWindow.model.chatPage.style.display == 'block') {
           this.newMessageCount = 0;
@@ -263,7 +263,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.panByMarker = false;
     }.bind(this));
 
-    this.eventService.userDetailUpdatedFor(userData['userObject']['userUUID']).subscribe((updateUser) => {
+    this.eventService.userDetailUpdatedFor(userData['userUUID']).subscribe((updateUser) => {
       this.userUpdated(updateUser);
     });
 
@@ -296,9 +296,9 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.setPosition(new google.maps.LatLng(location['latLng']['lat'], location['latLng']['lng']));
     }
 
-    if (userData['userObject']['lastLoc']) {
+    if (userData['lastLoc']) {
       this.setMap(this.map_);
-      let lastlocJson = JSON.parse(userData['userObject']['lastLoc']);
+      let lastlocJson = JSON.parse(userData['lastLoc']);
       // console.log(lastlocJson)
       this.map_.setCenter(new google.maps.LatLng(lastlocJson['lat'], lastlocJson['lng']))
     }
@@ -307,17 +307,16 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       if (this.div_ != undefined)
         this.div_.style.transition = '0s';
       this.ismapidle = false;
-
     }.bind(this));
+
     this.map_.addListener('idle', function () {
       this.ismapidle = true;
-
     }.bind(this));
+
     this.map_.addListener('center_changed', function () {
       if (this.div_ != undefined)
         this.div_.style.transition = '0s';
       this.ismapidle = false;
-
     }.bind(this));
 
     this._logger.debug("UI", "Marker Initialize Complete", { component: "Marker", userUUID: this.userData_['userUUID'] });
@@ -339,7 +338,6 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   setAtCenter() {
     this.atcenter = true;
-    console.log(this.atcenter);
   }
 
   bringToFront() {

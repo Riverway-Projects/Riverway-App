@@ -229,11 +229,8 @@ export class TrackerEventService {
   }
 
   updateLocation(location) {
-    // console.log("update location");
-    //  this.socket.emit('userLocationUpdated', location);
+     this.socket.emit('userLocationUpdated', location);
     //  this.loc.updateLocation(location);
-
-    //      console.log('Emit Location',location);
   }
 
   publishGF(data) {
