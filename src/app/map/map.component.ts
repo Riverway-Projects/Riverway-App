@@ -55,7 +55,7 @@ export class createGroupService {
 })
 export class MapComponent {
   @Input('device') device: boolean = false;
-  @Output() hide = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<boolean>();
   @Output() initMarker = new EventEmitter<any>();
 
   @ViewChild('map') mapRef: ElementRef;
@@ -420,7 +420,7 @@ export class MapComponent {
   }
 
   close() {
-    this.hide.next(true);
+    this.hide.emit(true);
   }
 
 
@@ -482,7 +482,7 @@ export class MapComponent {
     // let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     // this._appContext.hmark[this.userObj['userUUID']] = marker;
 
-    this.initMarker.next({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
+    this.initMarker.emit({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     //this.sendUserLocationOnInterval();
     this.emitservice.start();
     // if(this.userObj.hasOwnProperty('androidCheck'))

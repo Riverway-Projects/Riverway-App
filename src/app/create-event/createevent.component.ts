@@ -16,7 +16,7 @@ import { environment } from 'src/environments/environment';
   styleUrls: ["./createevent.component.scss"]
 })
 export class CreateeventComponent implements OnInit {
-  @Output() hide = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<boolean>();
   @Output() nextDialog = new EventEmitter<any>();
 
   otp: string;
@@ -97,8 +97,8 @@ export class CreateeventComponent implements OnInit {
 
           this.rtc.init(data['data']['userData']['token']);
           this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next(true);
-            this.nextDialog.next(true);
+            this.hide.emit(true);
+            this.nextDialog.emit(true);
           });
 
           this.event.init(data['data']['userData']['token']);
@@ -131,8 +131,8 @@ export class CreateeventComponent implements OnInit {
         this.event.init(this.appContext.userToken);
         this.trackerEvent.eventInit(this.appContext.userToken);
         this.rtc.waitUntilConnected().subscribe((data) => {
-          this.hide.next(true);
-          this.nextDialog.next(true);
+          this.hide.emit(true);
+          this.nextDialog.emit(true);
         });
 
         if (environment.environment == 'production' || environment.environment == 'testing')
@@ -149,7 +149,7 @@ export class CreateeventComponent implements OnInit {
   }
 
   close() {
-    this.hide.next(true);
+    this.hide.emit(true);
   }
 
   login() {
