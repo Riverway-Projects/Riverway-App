@@ -201,24 +201,6 @@ export class TrackerEventService {
     });
   }
 
-  groupEventsSubscribe(data) {
-    this.subscribedata = data;
-    this.socket.emit('subscribe', data);
-  }
-
-  groupEventsUnsubscribe(data) {
-    this.socket.emit('unsubscribe', data);
-  }
-
-  userEventsSubscribe(data) {
-    this.subscribedata = data;
-    this.socket.emit('subscribeuser', data);
-  }
-
-  userEventsUnsubscribe(data) {
-    this.socket.emit('unsubscribeuser', data);
-  }
-
   userLocationGeoFence = () => {
     // To Observe Location change and pan all users to bounds
     return Observable.create((observer) => {
@@ -226,11 +208,6 @@ export class TrackerEventService {
         observer.next(loc);
       });
     });
-  }
-
-  updateLocation(location) {
-     this.socket.emit('userLocationUpdated', location);
-    //  this.loc.updateLocation(location);
   }
 
   publishGF(data) {
@@ -311,14 +288,6 @@ export class TrackerEventService {
       this.socket.deleteGfAg[fenceId] = observer;
     });
     return observervable;
-  }
-
-
-  userLocationUpdated = (userId) => {
-    let observervable = Observable.create((observer) => {
-      this.socket.userLocationUpdatedObservers[userId] = observer;
-    });
-    return observervable
   }
 
   allUserLocationUpdateReceive = () => {

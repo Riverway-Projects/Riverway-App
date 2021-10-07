@@ -2,16 +2,16 @@
 import { Component, OnInit, Sanitizer, HostBinding, ComponentFactoryResolver, Injector } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
-import { ApiService } from '../service/api.service';
 import { EventService } from '../service/event.service';
 import { ContextService } from "../service/context.service";
 
 import { LoggerService } from '../service/logger/logger.service';
-import { LocationingestService } from '../service/locationingest.service';
-import { LocationService } from '../service/location.service';
+import { LocationEventService } from "../service/tracker-location.service";
 
 import { MarkerComponent } from '../marker/marker.component';
-import { TrackerEventService } from '../service/tracker-event.service';
+
+// import { LocationService } from '../service/location.service';
+// import { TrackerEventService } from '../service/tracker-event.service';
 
 // import * as $ from 'jquery';
 // import { environment } from '../../environments/environment';
@@ -53,11 +53,11 @@ export class MapUserviewComponent implements OnInit {
   @HostBinding('class.is-open')
   isOpen = false;
 
-  constructor(private _api: ApiService, public sanitizer: Sanitizer, private resolver: ComponentFactoryResolver,
+  constructor(public sanitizer: Sanitizer, private resolver: ComponentFactoryResolver,
     private _appContext: ContextService, private _event: EventService, private injector: Injector,
-    private _logger: LoggerService, private _locationservice: LocationService, private locservice: TrackerEventService,
-    private _locationingest: LocationingestService, private _sanitizer: DomSanitizer,
-    // private createGroupService: createGroupService,
+    private _logger: LoggerService, private locservice: LocationEventService,
+    private _sanitizer: DomSanitizer,
+    // private _locationservice: LocationService,
   ) {
 
     this._logger.debug("UI", 'Map Constructor', { component: "MapUserView" });
@@ -71,7 +71,6 @@ export class MapUserviewComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log('Ng On init at map userView')
     var mapOptions = {
       zoom: 17,
       enableHighAccuracy: false,
