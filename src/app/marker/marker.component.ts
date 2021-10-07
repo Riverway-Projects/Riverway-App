@@ -1,12 +1,12 @@
 import { Component, OnInit, ComponentFactoryResolver, Injector, ViewChild, ViewContainerRef } from '@angular/core';
 // import { TrackerEventService } from '../service/event.service';
 import { RtcService } from '../service/rtc.service';
-import { MarkeriwComponent } from '../markeriw/markeriw.component';
+// import { MarkeriwComponent } from '../markeriw/markeriw.component';
 import { ContextService } from '../service/context.service';
 import { globalNotification } from '../service/globalnotification.service';
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerEventService } from '../service/tracker-event.service';
-// import { environment } from 'src/environments/environment';
+import { LocationEventService } from "../service/tracker-location.service";
 
 @Component({
   selector: 'app-marker',
@@ -45,8 +45,8 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
   newGroupMessageCount = 0;
   atcenter = false;
 
-  constructor(private locservice: TrackerEventService, private eventService: TrackerEventService, private rtc: RtcService,
-    private resolver: ComponentFactoryResolver, private injector: Injector,
+  constructor(private locservice: LocationEventService, private eventService: TrackerEventService, private rtc: RtcService,
+    // private resolver: ComponentFactoryResolver, private injector: Injector,
     private _appContext: ContextService, private _logger: LoggerService, private globalNotification: globalNotification
   ) {
     super();

@@ -8,6 +8,7 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from '../service/context.service';
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerEventService } from '../service/tracker-event.service';
+import { LocationEventService } from "../service/tracker-location.service";
 import { globalNotification } from '../service/globalnotification.service';
 // import { createGroupService } from '../service/creategroup.service';
 
@@ -52,8 +53,8 @@ export class MapNavbarComponent implements OnInit {
   isChecked;
   notificationData: any;
 
-  constructor(private _event: TrackerEventService, private appContext: ContextService, private _api: ApiService,
-    private _logger: LoggerService, private _sanitizer: DomSanitizer, private platform: Platform,
+  constructor(private _event: TrackerEventService, private _location: LocationEventService, private appContext: ContextService,
+    private _logger: LoggerService, private _sanitizer: DomSanitizer, private platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService) {
 
@@ -541,9 +542,9 @@ export class MapNavbarComponent implements OnInit {
     $(".screen_loder_wrapper").css('display', 'block');
     this._logger.info("UI", 'exitEvent called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
-    let userObj = this._appContext.userObj;
+    let userObj = this._appContext.currentUser;
     let data = { "eventId": this._appContext.eventObj['eventUUID'] };
-    this._event.groupEventsUnsubscribe(data);
+    this._location.groupEventsUnsubscribe(data);
     //  this._api.updateUserDetails(userObj).subscribe(() => {
 
 

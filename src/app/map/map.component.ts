@@ -12,7 +12,7 @@ import { TrackerEventService } from '../service/tracker-event.service';
 // import { createGroupService } from '../service/creategroup.service';
 import { LocationService } from '../service/location.service';
 import { LocationemitService } from '../service/locationemit.service';
-import { LocationingestService } from '../service/locationingest.service';
+import { LocationEventService } from "../service/tracker-location.service";
 
 import * as $ from 'jquery';
 import { MarkerComponent } from '../marker/marker.component';
@@ -97,9 +97,9 @@ export class MapComponent {
     private _appContext: ContextService, private _event: EventService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
-    private emitservice: LocationemitService, private _locationingest: LocationingestService,
-    private _locationservice: LocationService, private locservice: TrackerEventService,
-    public createGroupService: createGroupService,
+    private emitservice: LocationemitService, public createGroupService: createGroupService,
+    private _locationservice: LocationService, private locservice: LocationEventService,
+    private trackerEventService: TrackerEventService,
   ) {
 
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -123,9 +123,9 @@ export class MapComponent {
     });
     this.lobservable = this._locationservice.getObservable();
 
-    this.locservice.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
+    this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
       console.log(data);
-      this.locservice.publishGF(data);
+      this.trackerEventService.publishGF(data);
     });
   }
 

@@ -3,8 +3,7 @@ import { LocationService } from './location.service';
 import { ContextService } from './context.service';
 import { EventService } from '../service/event.service';
 import { LoggerService } from './logger/logger.service';
-import { TrackerEventService } from '../service/tracker-event.service';
-import { ApiService } from '../service/api.service';
+import { LocationEventService } from "../service/tracker-location.service";
 
 @Injectable({
   providedIn: 'root'
@@ -16,10 +15,9 @@ export class LocationemitService implements OnDestroy {
   userObj: any;
   eventObj: any;
 
-  constructor(private _api: ApiService, private _locservice: TrackerEventService,
+  constructor(private _locservice: LocationEventService,
     private _logger: LoggerService, private _locationservice: LocationService,
-    private _appContext: ContextService, private _event: EventService) {
-    console.log('locationemit');
+    private _appContext: ContextService) {
 
     this._appContext.stopEmitLocation.subscribe((data) => {
       if (data == "") return;
