@@ -29,13 +29,14 @@ export class RtcService {
     this.url = utility.getRTCSocketURL("rtc");
 
     this.socket = io(this.url, {
-      query: { token },
+      query: { token, device: 'web' },
     });
 
     this.socket.iceCandidateObservers = {};
     this.socket.sdpObservers = {};
     this.socket.screenshareiceCandidateObservers = {};
     this.socket.screensharesdpObservers = {};
+    this.socket.removeParticipantObs = {};
     this.socket.addMeetingPeerObservers = {};
     this.socket.userStateChangeObs = {};
     this.socket.hostChangeStateObs = {};
@@ -174,7 +175,7 @@ export class RtcService {
     return sub
   }
 
-  endMeetingListener (userUUID) {
+  endMeetingListener(userUUID) {
     if (this.socket.endMeetingObs[userUUID])
       return this.socket.endMeetingObs[userUUID];
 
@@ -189,6 +190,26 @@ export class RtcService {
     });
 
     return sub
+  }
+
+  removeParticipant(userUUID) {
+    this.socket.emit("removeParticipant", userUUID)
+  }
+
+  removeParticipantListener() {
+    return Observable.create((observer) => {
+      this.socket.on("removeParticipant", (data, cb) => {
+        observer.next(data);
+      });
+    });
+  }
+  
+  notAllowedToJoinListener() {
+    return Observable.create((observer) => {
+      this.socket.on("notAllowedToJoin", (data, cb) => {
+        observer.next(data);
+      });
+    });
   }
 
   addMeetingPeerListener = () => {
@@ -248,7 +269,7 @@ export class RtcService {
       userUUID
     }, cb);
   };
-  
+
   sendConnectionStatus = (data, cb) => {
     this.socket.emit("connectionStatus", data, cb);
   };
@@ -726,6 +747,10 @@ export class RtcService {
         observer.next({ data, cb })
       })
     })
+  }
+
+  getScreenShare() {
+    this.socket.emit("getScreenShare", { type: 'get' })
   }
 
   personalChat(data) {

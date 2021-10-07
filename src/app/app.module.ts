@@ -121,6 +121,7 @@ import { createGroupService } from './map/map.component';
 
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
+import { MyFilterPipe } from './pipes/filter';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -172,6 +173,7 @@ class MyErrorHandler implements ErrorHandler {
     MarkeriwComponent,
     TipComponent,
     TipGeofenceComponent,
+    MyFilterPipe
   ],
   entryComponents: [],
   imports: [

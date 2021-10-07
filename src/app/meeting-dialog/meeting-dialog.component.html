@@ -51,7 +51,7 @@
     <div id="temp" style="display: none;"> </div> -->
 
     <div class="controls-cards">
-      <div class="landscape-controls" [ngClass]="{'d-none': isLandscapeMobileView}">
+      <div class="landscape-controls" [ngClass]="{'d-none': isLandscapeMobileView, 'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'}">
         <div class="control-item">
           <!-- <div class="host-wants-mute" *ngIf="visible">
             Host wants to unmute your mic.
@@ -82,8 +82,7 @@
           </span>
         </div>
 
-        <div class="control-item" (click)="tooltip.show()" #tooltip="matTooltip"
-          matTooltip="This feature is under contruction!" matTooltipPosition="above">
+        <div class="control-item" (click)="selfUserData.toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
           <span>
             <mat-icon
               [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
@@ -155,7 +154,7 @@
 
   <mat-menu #shareMenuOptions="matMenu" yPosition="above">
     <button mat-menu-item (click)="drawIo()">Draw.io</button>
-    <button mat-menu-item (click)="meetingFacade.startScreenshare()"
+    <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="meetingFacade.startScreenshare()"
       [disabled]="appContext && appContext.screenshareStream">
       {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
     </button>

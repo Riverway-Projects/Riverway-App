@@ -131,6 +131,12 @@ export class MeetingDialogComponent implements OnInit {
       }
     })
 
+    this.common.leaveMeetingObs.subscribe((data: any) => {
+      if(data.leave) {
+        this.closeDialog('leaveMeeting')
+      }
+    })
+
     // let max = 4;
     // let i = 1;
 

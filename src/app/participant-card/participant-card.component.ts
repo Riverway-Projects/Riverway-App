@@ -57,7 +57,7 @@ export class ParticipantCardComponent implements AfterViewInit {
             }
           }, 500)
 
-          if (remoteStream.streams) {
+          if (remoteStream.streams[0] && remoteStream.streams[0].getAudioTracks()?.length > 0) {
             const soundMeter = new SoundMeter(new AudioContext());
             soundMeter.connectToSource(remoteStream.streams[0], (e) => {
               if (e) {
@@ -71,17 +71,17 @@ export class ParticipantCardComponent implements AfterViewInit {
       }))
 
       this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
+        console.log("+++ GOT SCREEN SHARE in peer card", stream);
+
         if (stream) {
           this.appContext.screenshareStream = {
             stream: stream[0],
             user: this.participant
           };
-          console.log("+++ GOT SCREEN SHARE in peer card");
         } else {
           // this.screenEl.nativeElement.srcObject = null;
           // this.isDisableScreenShare = false;
           this.appContext.screenshareStream = null;
-
         }
       }))
 

@@ -27,16 +27,21 @@ export class JoinoptionsComponent implements OnInit {
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isDisabledJoinMeetBtn: Boolean = false;
+  isOnlyScreen = 'false';
 
   constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService) { }
 
   ngOnInit() {
     let self = this;
-
     if (this.appContext.meetingCheckData.user.userUUID == this.meetingDetails['createdby']) {
       this.meetingCreator = this.appContext.meetingCheckData.user;
+
+      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
+        this.appContext.allUsers = users.usersdata
+      });
     } else {
-      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users) => {
+      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
+        this.appContext.allUsers = users.usersdata
         users['usersdata'].filter(function (meetingUser: any) {
           if (meetingUser.userUUID == self.meetingDetails.createdby) {
             self.meetingCreator = meetingUser;
@@ -44,6 +49,8 @@ export class JoinoptionsComponent implements OnInit {
         });
       });
     }
+
+    this.isOnlyScreen = this.meetingDetails.isOnlyScreen
   }
 
   // ngAfterViewInit() {
@@ -64,7 +71,7 @@ export class JoinoptionsComponent implements OnInit {
       return meeting.meetingUUID == self.meetingDetails['meetingUUID'];
     });
     
-    if (isMeetingNewlyCreated) {
+    if (isMeetingNewlyCreated && this.appContext.recentMeetings && this.appContext.meetingCheckData?.allMeetings) {
       this.appContext.recentMeetings.unshift(this.meetingDetails);
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }

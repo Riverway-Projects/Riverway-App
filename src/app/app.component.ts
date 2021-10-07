@@ -32,6 +32,8 @@ export class AppComponent implements OnInit {
 
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
+  private visited;
+  private otum;
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -56,7 +58,9 @@ export class AppComponent implements OnInit {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
+
         let otum = params.otum ? params.otum : params.otu;
+        this.otum = otum;
 
         if (params.otu) {
           this.api.check(params.otu).subscribe((response: any) => {
@@ -123,6 +127,10 @@ export class AppComponent implements OnInit {
         }
       }
     });
+
+    this.appContext.getMeetingsTrigger.subscribe(e => {
+      this.updateMeetingsList();
+    })
 
   }
 
@@ -372,6 +380,15 @@ export class AppComponent implements OnInit {
     this.showOnGoingDialogRef.afterOpened().subscribe(() => {
 
     });*/
+  }
+
+  updateMeetingsList() {
+    this.api.meetingCheck(this.otum).subscribe((data: any) => {
+      this.appContext.recentMeetings = data['allMeetings'] || []
+      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+      this.appContext.scheduledMeetingsList = (data['allMeetings'] || []).filter(obj => obj.type == 'scheduled');
+    });
   }
 
 }
