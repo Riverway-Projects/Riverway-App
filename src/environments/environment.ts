@@ -10,6 +10,7 @@ export const environment = {
   eventSocketURL: 'https://socket.riverway.in', //'//localhost:9899',
   loggerSocketURL: 'https://logger.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
+  locationSocketURL: 'https://location.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
 
 
