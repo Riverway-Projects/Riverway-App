@@ -20,5 +20,5 @@
     "fullTemplateTypeCheck": true,
     "strictInjectionParameters": true
   },
-  "types": ["node","googlemaps"]
+  "types": ["node"]
 }
