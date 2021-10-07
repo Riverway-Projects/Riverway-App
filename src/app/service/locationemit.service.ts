@@ -25,9 +25,7 @@ export class LocationemitService implements OnDestroy {
       if (data == "") return;
       clearInterval(this.locationupdateid);
       this._appContext.lastandroidUpdatedTime = new Date().getTime();
-
     });
-
   }
 
   start() {
