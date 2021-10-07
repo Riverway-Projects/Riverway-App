@@ -1,11 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
-
-// import 'rxjs/add/operator/toPromise';
-// import 'rxjs/add/operator/map';
-// import 'rxjs/add/operator/catch';
-// import 'rxjs/Rx';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
@@ -67,6 +62,8 @@ export class TrackerApiService {
   constructor(private _http: HttpClient) {
     this.util = new Utility();
     var utility = this.util;
+    this.BRANCH_IO_LINK = 'https://api2.branch.io/v1/url';
+
     this.CHECK_END_POINT = utility.getApiUrl('check');
     this.CREATE_EVENT_END_POINT = utility.getApiUrl('createEvent');
     this.CREATE_USER_END_POINT = utility.getApiUrl('createUser');
@@ -75,7 +72,6 @@ export class TrackerApiService {
     this.REMOVE_USER_END_POINT = utility.getApiUrl('leaveEvent');
     this.GENERATE_OTU_END_POINT = utility.getApiUrl('generateotu');
     this.JOIN_EVENT_END_POINT = utility.getApiUrl('joinEvent');
-    this.JOIN_EVENT_ADMIN_END_POINT = utility.getIotUrl('joineventbyadmin');
     this.EVENT_DETAIL_UPDATE_END_POINT = utility.getApiUrl('updateEventDetails');
     this.USER_DETAIL_UPDATE_END_POINT = utility.getApiUrl('updateUserDetails');
     this.CREATE_EVENT_WITH_USER_END_POINT = utility.getApiUrl('createEventWU');
@@ -83,20 +79,22 @@ export class TrackerApiService {
     this.GET_LOC_FROM_IP = utility.getApiUrl('getlocfromip');
     this.CHAT_HISTORY_END_END_POINT = utility.getApiUrl('getuserchat');
     this.GROUP_CHAT_HISTORY_END_END_POINT = utility.getApiUrl('getgroupchat');
-    this.CREATE_GEOFENCE_ENDPOINT = utility.getGfUrl('creategf');
-    this.UPDATE_GEOFENCE_ENDPOINT = utility.getGfUrl('updateFence');
-    this.DELETE_GEOFENCE_ENDPOINT = utility.getGfUrl('deletegf');
-    this.BRANCH_IO_LINK = 'https://api2.branch.io/v1/url';
     this.GET_GROUP_LIST_ENDPOINT = utility.getApiUrl('getAllEvents');
-    this.UPDATE_USERLIST_GEOFENCE_ENDPOINT = utility.getGfUrl('updateGfUsrList');
-    this.GET_GEOFENCE_USERLIST = utility.getGfUrl('getgfusrlist');
-    this.GET_ALL_GF = utility.getGfUrl('getallgf');
     this.CREATE_NEW_USER_EVENT = utility.getApiUrl('createeum');
     this.GET_NEW_USER_EVENT = utility.getApiUrl('geteudet');
     this.CREATE_NEW_USER_OTU = utility.getApiUrl('joinusev');
-    this.GET_SOCKET_TOKEN = utility.getAuthUrl('authenticate');
     this.CREATE_USER_BY_ADMIN = utility.getApiUrl('createUserByAdmin');
+
+    this.GET_SOCKET_TOKEN = utility.getAuthUrl('authenticate');
+    this.JOIN_EVENT_ADMIN_END_POINT = utility.getIotUrl('joineventbyadmin');
+
+    this.GET_ALL_GF = utility.getGfUrl('getallgf');
+    this.CREATE_GEOFENCE_ENDPOINT = utility.getGfUrl('creategf');
+    this.UPDATE_GEOFENCE_ENDPOINT = utility.getGfUrl('updateFence');
+    this.DELETE_GEOFENCE_ENDPOINT = utility.getGfUrl('deletegf');
     this.GET_GFLIST_FOR_SUBSCRIBE = utility.getGfUrl('getGfList');
+    this.GET_GEOFENCE_USERLIST = utility.getGfUrl('getgfusrlist');
+    this.UPDATE_USERLIST_GEOFENCE_ENDPOINT = utility.getGfUrl('updateGfUsrList');
   }
 
   log(dataname, data) {

@@ -13,7 +13,7 @@ import * as moment from 'moment';
 })
 
 export class ScheduleConferenceComponent {
-  @Output() hide = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<boolean>();
   @Output() meetingData = new EventEmitter<any>();
 
   date;
@@ -55,7 +55,7 @@ export class ScheduleConferenceComponent {
   }
 
   close() {
-    this.hide.next(true);
+    this.hide.emit(true);
   }
 
   schedule() {
