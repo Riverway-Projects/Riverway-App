@@ -178,7 +178,12 @@ export class Meeting {
     }))
     
     this.subscribers.push(this.rtc.notAllowedToJoinListener().subscribe(async (data) => {
-      this.appContext.showSnackBar("error", `Not allowed to join. Host removed you from the meeting.`, 2000);
+      this.appContext.showSnackBar("error", `Not allowed to join. Host removed you from the meeting.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: 'Banned',
+        sub: 'Host has removed you from this meeting.',
+        isBanned: true
+      })
     }))
 
     this.subscribers.push(this.rtc.screenShareListener().subscribe(({data, cb}) => {
