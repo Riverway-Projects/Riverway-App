@@ -57,10 +57,10 @@
             <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>
-            <!-- <button mat-menu-item (click)="participantFacade.removeParticipant()"
+            <button mat-menu-item (click)="participantFacade.removeParticipant()"
                 *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove
-            </button> -->
+            </button>
         </mat-menu>
         <div class="participant-controls">
             <mat-icon (click)="participantFacade.toggleAV('audio')" [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}" >{{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
