@@ -1,6 +1,6 @@
 import { Component, AfterViewInit, ElementRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { EventService } from '../service/event.service';
-import { ApiService } from '../service/api.service';
+// import { ApiService } from '../service/api.service';
 import { RtcService } from "../service/rtc.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { ContextService } from "../service/context.service";
@@ -16,31 +16,32 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
   model;
   globalModal;
   appContext;
-  userData_;
-  eventData_;
+  userData_: any;
+  eventData_: any;
   rtc;
-  isSelf = false;
-  profilePicImageSize = 4194304;
+  isSelf: Boolean = false;
+  profilePicImageSize: Number = 4194304;
   local_media_stream;
   servers;
   private peer_connection: RTCPeerConnection;
   peer_media_elements = {};
   peers;
-  count = 0;
-  onAudioCall = false;
-  onVideoCall = false;
-  callAcceptCount = 0;
+  count: Number = 0;
+  onVideoCall: Boolean = false;
+  onAudioCall: Boolean = false;
+  callAcceptCount: Number = 0;
   callAcceptStatus;
   selfUserMarker;
   usersList = [];
-  disableVideoNotification = false;
+  infoWindowContent;
+  disableVideoNotification: Boolean = false;
 
   @ViewChild('team_info_list') team_info_list: ElementRef;
   @ViewChild('other_users_part') other_users_part: ElementRef;
   @ViewChild('ttexUserInfowindow', { read: ViewContainerRef }) ttexUserInfowindow: any;
 
-  constructor(private eventService: EventService, private apiService: ApiService, private rtcService: RtcService,
-    private _logger: LoggerService, private _appContext: ContextService, private globalNotification: globalNotification) {
+  constructor(private eventService: EventService, private rtcService: RtcService,
+    private _logger: LoggerService, private _appContext: ContextService) {
     super({
       pixelOffset: new google.maps.Size(-9, -65)
     });
@@ -53,7 +54,8 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
     this.initIW(this._appContext['currentUser']);
 
     setTimeout(() => {
-      this.setContent(this.getTtexUserInfowindowContent());
+      this._appContext['infoWindowContent'] = this.getTtexUserInfowindowContent();
+      console.log(this.infoWindowContent);
     }, 300)
   }
 
