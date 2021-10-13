@@ -81,7 +81,7 @@ export class AppComponent implements OnInit {
             this.router.navigate([""]);
           }
 
-          if (data['user']['userUUID']) { // user exist case..
+          if (data?.user?.userUUID) { // user exist case..
 
             this.api.getEvent().subscribe((data: any) => {
               this.appContext.eventData = data['data']['eventData'];

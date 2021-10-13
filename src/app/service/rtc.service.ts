@@ -192,8 +192,8 @@ export class RtcService {
     return sub
   }
 
-  removeParticipant(userUUID) {
-    this.socket.emit("removeParticipant", userUUID)
+  removeParticipant(userUUID, kind = 'block') {
+    this.socket.emit("removeParticipant", { userUUID, kind })
   }
 
   removeParticipantListener() {
