@@ -159,10 +159,10 @@ export class Meeting {
     this.subscribers.push(this.rtc.pongListener().subscribe((data) => {
       let currentTime = Date.now();
       Object.keys(data).map(userUUID => {
-        var difference = Math.abs((data[userUUID].timestamp - currentTime)/1000)
+        var difference = Math.abs((data[userUUID].timestamp - currentTime) / 1000)
 
-        if(this.meeting.participants[userUUID]) {
-          if(difference > 5) {
+        if (this.meeting.participants[userUUID]) {
+          if (difference > 5) {
             this.meeting.participants[userUUID].isOnline = false
           } else {
             this.meeting.participants[userUUID].isOnline = true
@@ -171,14 +171,18 @@ export class Meeting {
       })
     }))
 
-    this.subscribers.push(this.rtc.removeParticipantListener().subscribe(async (data) => {
-      if(data.leave) {
-        this.common.leaveMeetingObs.next(data)
+    this.subscribers.push(this.rtc.removeParticipantListener().subscribe(async (data1) => {
+      if (data1.leave) {
+        let userData = { ...this.selfUser.participant, isBlocked: true }
+        this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
+          this.appContext.showSnackBar("error", `Host banned you from the Conference.`, 5000);
+          this.common.leaveMeetingObs.next(data1)
+        });
       }
     }))
-    
+
     this.subscribers.push(this.rtc.notAllowedToJoinListener().subscribe(async (data) => {
-      this.appContext.showSnackBar("error", `Not allowed to join. Host removed you from the meeting.`, 5000);
+      this.appContext.showSnackBar("error", `Not allowed to join. Host banned you from the Conference.`, 5000);
       this.common.nextMessageAwait.next({
         main: 'Banned',
         sub: 'Host has removed you from this meeting.',
@@ -186,9 +190,9 @@ export class Meeting {
       })
     }))
 
-    this.subscribers.push(this.rtc.screenShareListener().subscribe(({data, cb}) => {
+    this.subscribers.push(this.rtc.screenShareListener().subscribe(({ data, cb }) => {
 
-      if(data.isJoinee && data.isStop) {
+      if (data.isJoinee && data.isStop) {
         this.appContext.screenshareStream?.stream?.getTracks().forEach(t => t.stop())
         this.appContext.screenshareStream = null
 
@@ -203,9 +207,9 @@ export class Meeting {
       }
 
       // who is sharing
-      if(!data.isJoinee && !data.isConfirmation) {
+      if (!data.isJoinee && !data.isConfirmation) {
         if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-          if(this.screenSharePeers[data.userUUID]) {
+          if (this.screenSharePeers[data.userUUID]) {
             this.screenSharePeers[data.userUUID]?.reset();
             this.screenSharePeers[data.userUUID] = null;
             delete this.screenSharePeers[data.userUUID]
@@ -219,23 +223,23 @@ export class Meeting {
       }
 
       // when receiver is ready to receive.
-      if(data.isJoinee && !data.isConfirmation) {
-        if(this.screenSharePeers[data.userUUID]) {
+      if (data.isJoinee && !data.isConfirmation) {
+        if (this.screenSharePeers[data.userUUID]) {
           this.screenSharePeers[data.userUUID]?.reset();
           this.screenSharePeers[data.userUUID] = null;
           delete this.screenSharePeers[data.userUUID]
         }
 
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
-        this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => { 
+        this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => {
           this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
           this.common.screenShareStream.next('get')
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
-      
+
       // initial confirmation to check if receiver is ready. & receiver will confirm by invoking cb
-      if(data.isJoinee && data.isConfirmation && cb){
+      if (data.isJoinee && data.isConfirmation && cb) {
         console.log(`[screenSharePeer][meeting.ts] screenShare Acknowledging`, data, this.screenSharePeers);
         this.appContext.showSnackBar("success", `Acknowledging screenshare`, 1000);
         cb();
@@ -428,7 +432,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     this.appContext.currentMeeting = meetingData;
-    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => {});
+    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => { });
 
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
@@ -450,7 +454,7 @@ export class Meeting {
           };
 
           this.logger.info("Facade", `Join meeting ${this.meeting.meetingUUID}`, this.selfUser.participant, this.meeting.meetingUUID);
-          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
+          // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {...this.selfUser.participant, isBlocked: 'false'}).subscribe((data) => {})
           this.verifyMeetingToken(meetingToken, res);
           if (meetingData.isOnlyScreen == 'true') {
             this.appContext.showSnackBar("success", `This is Screenshare only meeting. Video will be disabled.`, 5000);
@@ -592,6 +596,16 @@ export class Meeting {
     this.updateMeetingsList(true);
   }
 
+  updateBlockUser(userUUID, kind) {
+      this.appContext.allUsers.filter(obj => {
+        if(obj.userUUID == userUUID) {
+          obj.isBlocked = kind == 'block' ? 'true': 'false';
+        }
+      })
+
+      console.log("sdas", this.appContext.allUsers)
+  }
+
   getOtum() {
     console.log("getotum", this.otum);
     if (this.otum != undefined) return of(this.otum);
@@ -625,7 +639,7 @@ export class Meeting {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
 
-      if(data.cstatus == 'approved') {
+      if (data.cstatus == 'approved') {
         this.rtc.getScreenShare();
       }
       this.approvalStatusObs.next(data);
@@ -810,7 +824,7 @@ export class Meeting {
               v.setSinkId(this.appContext.enumeratedDevices['audiooutput'][0].deviceId)
           })
         }
-      } 
+      }
 
       console.log("+++ enumerateDevices", this.appContext.enumeratedDevices)
     }).catch(e => {
@@ -892,7 +906,7 @@ export class Meeting {
       this.screenShareStream = null;
       this.rtc.screenShare({ type: 'stop' })
     }
-    
+
     for (let userUUID in this.screenSharePeers) {
       this.screenSharePeers[userUUID]?.reset();
       this.screenSharePeers[userUUID] = null;
@@ -901,7 +915,7 @@ export class Meeting {
 
     this.appContext.screenshareStream = null;
   }
-  
+
   // stopScreenShare() {
   //   if (this.screenShareStream) {
   //     this.screenShareStream.getTracks().forEach(track => track.stop());
@@ -930,8 +944,8 @@ export class Meeting {
         let oldAudioTrack = this.appContext.localStream.getAudioTracks()[0];
         oldAudioTrack.stop();
         this.appContext.localStream = await this.media.getStreamByID(deviceId, null)
-        
-        if(this.selfUser.cardRef.participantVideo?.nativeElement)
+
+        if (this.selfUser.cardRef.participantVideo?.nativeElement)
           this.selfUser.cardRef.participantVideo.nativeElement = this.appContext.localStream
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
@@ -939,7 +953,7 @@ export class Meeting {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
-        if(this.selfUser?.soundMeter) {
+        if (this.selfUser?.soundMeter) {
           this.selfUser.soundMeter.stop();
         }
         const soundMeter = new SoundMeter(new AudioContext());
@@ -1024,7 +1038,7 @@ export class Meeting {
 
   updateMeetingsList(showAll) {
     this.apiService.meetingCheck(this.otum).subscribe((data: any) => {
-      if(!showAll)
+      if (!showAll)
         this.appContext.recentMeetings = data['allMeetings'].filter(obj => obj.meetingUUID !== this.meeting.meetingUUID);
       else
         this.appContext.recentMeetings = data['allMeetings']
