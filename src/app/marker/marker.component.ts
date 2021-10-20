@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, ViewChild, ViewContainerRef, Output } from '@angular/core';
 // import { TrackerEventService } from '../service/event.service';
 import { EventService } from '../service/event.service';
 import { RtcService } from '../service/rtc.service';
@@ -8,6 +8,7 @@ import { globalNotification } from '../service/globalnotification.service';
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { LocationEventService } from "../service/tracker-location.service";
+import * as EventEmitter from 'events';
 
 @Component({
   selector: 'app-marker',
@@ -18,7 +19,8 @@ import { LocationEventService } from "../service/tracker-location.service";
 // declare var google: any;
 
 export class MarkerComponent extends google.maps.OverlayView implements OnInit {
-  @ViewChild("markeriw", { read: ViewContainerRef }) markeriw: any;
+  @ViewChild("markerIWContainer", { read: ViewContainerRef }) markerIWContainer: any;
+  @Output() initIW = new EventEmitter();
 
   div_: any;
   panes: any;
@@ -48,21 +50,21 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   constructor(private locservice: LocationEventService, private eventService: TrackerEventService, private rtc: RtcService,
     private _eventService: EventService,
-    // private resolver: ComponentFactoryResolver, private injector: Injector,
+    private resolver: ComponentFactoryResolver, private injector: Injector,
     private _appContext: ContextService, private _logger: LoggerService, private globalNotification: globalNotification
   ) {
     super();
   }
 
   ngOnInit() {
-    console.log(this.markeriw);
-    setTimeout(() => {
-      this.initCM(this._appContext['currentUser'])
-    }, 3000)
+    // console.log(this.markeriw);
+    // setTimeout(() => {
+    //   this.initCM(this._appContext['currentUser'])
+    // }, 3000)
   }
 
 
-  initCM(userData) {
+  initCM(location, userData) {
     this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData });
 
     this.isOpen = false;
@@ -74,16 +76,17 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.isSelf = userData.isSelf;
     }
 
-    // const factory = this.resolver.resolveComponentFactory(MarkeriwComponent);
-    // const marker = factory.create(this.injector, [], null);
-    // await marker.instance.initIW(userData);
-
+    let factory = this.resolver.resolveComponentFactory(MarkeriwComponent);
     this.userData_ = userData;
-    // this.selfUserMarker = this._appContext.hmark[this._appContext.currentUser['userUUID']];
-    this.infoWindow = new MarkeriwComponent(this._eventService, this.rtc, this._logger, this._appContext);
+
     setTimeout(() => {
-      this.infowindow_ = this._appContext['infoWindowContent'];
-    }, 1000)
+      let marker = this.markerIWContainer.createComponent(factory);
+      // const marker = factory.create(this.injector, [], null);
+      marker.instance.initIW(userData);
+
+      // this.initIW.emit(userData);
+      this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
+    }, 6000)
 
     if (this.isSelf != true) {
       setInterval(() => {
@@ -295,7 +298,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       }
     });
 
-    if (location['latLng']) {
+    if (location) {
       this.setMap(this.map_);
       this.setPosition(new google.maps.LatLng(location['latLng']['lat'], location['latLng']['lng']));
     }
@@ -425,15 +428,15 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         this.div_.className = "customMarkerSelf";
       }
       else {
-        this.div_.className = "customMarker customMarker-" + this.userData_['userUUID'].split('User:')[1];
+        this.div_.className = "customMarker customMarker-" + this.userData_['userObject']['userUUID'].split('User:')[1];
       }
       var img = document.createElement('img');
       var infdiv = document.createElement('div');
       infdiv.className = "customMarkerInf";
       var msgdiv = document.createElement('div'); // to show new notification
-      msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userUUID'].split('User:')[1];
+      msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
       this.infdiv = infdiv;
-      img.src = this.userData_.userimg ? this.sanitizeImage(this.userData_.userimg) : "assets/img/user-prof-pic.png";
+      img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
       this.div_.style.position = 'absolute';
       this.div_.appendChild(img);
       this.div_.appendChild(infdiv);
@@ -529,7 +532,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
           me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
           me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
 
-          $("." + this.userData_['userUUID'].split('User:')[1]).css('display', 'none');
+          $("." + this.userData_['userObject']['userUUID'].split('User:')[1]).css('display', 'none');
 
           me._appContext.groupCallCount = 0;
           $(me.div_).find('.customMarkerMessage').css('display', 'none');
@@ -654,7 +657,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.draw(); // FORCE Re-Drawing the marker for the new location
     }
     this.setMap(this.map_);
-    this.infoWindow.setPosition(latLng_);
+    // this.infoWindow.setPosition(latLng_);
   };
 
   markerPan = function (latLng) {

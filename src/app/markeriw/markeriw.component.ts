@@ -51,18 +51,18 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
   }
 
   ngAfterViewInit() {
-    this.initIW(this._appContext['currentUser']);
+    // this.initIW(this._appContext['currentUser']);
 
-    setTimeout(() => {
+    // setTimeout(() => {
       this._appContext['infoWindowContent'] = this.getTtexUserInfowindowContent();
       console.log(this.infoWindowContent);
-    }, 300)
+    // }, 300)
   }
 
   initIW(userData) {
     this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
     this.local_media_stream = null;
-    this.userData_ = userData;
+    this.userData_ = userData['userObject'];
     this.eventData_ = this.appContext;
     this.isSelf = true; //userData['isSelf'];
     this.peers = {};
@@ -132,7 +132,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
     }); */
 
 
-    this.eventService.userDetailUpdatedFor(userData['userUUID']).subscribe((updateUser) => {
+    this.eventService.userDetailUpdatedFor(userData['userObject']['userUUID']).subscribe((updateUser) => {
       this._logger.debug("UI", "Marker InfoWindow User Details Update", { component: "Markeriw", updatedUserData: updateUser });
       try {
         this.onUpdate(updateUser);
@@ -652,6 +652,9 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
       content.innerHTML = document.getElementById('ttexUserInfowindow').innerHTML;
       selfUserPart.innerHTML = document.getElementById('team_info_list').innerHTML;
       otherUserPart.innerHTML = document.getElementById('other_users_part').innerHTML;
+
+      // content['selfUserPart'] = selfUserPart;
+      // content['otherUserPart'] = selfUserPart;
 
       var userName = content.getElementsByClassName('profile_name')[0];
       var infoWinColor = content.getElementsByClassName('title_top_chat')[0];

@@ -59,7 +59,7 @@ export class MapComponent {
   @Output() initMarker = new EventEmitter<any>();
 
   @ViewChild('map') mapRef: ElementRef;
-  @ViewChild("markerComponent", { read: ViewContainerRef }) markerComponent: any;
+  @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
 
   marker: any;
   zoom: number;
@@ -470,17 +470,17 @@ export class MapComponent {
 
 
   success(location) {
-    console.log("success");
+    console.log("++++++success");
     this._logger.debug("UI", "Received Self User Location Successfully.", { clientFunction: "success", component: "Map", latLng: { lat: location.coords.latitude, lng: location.coords.longitude } });
     this.first = false;
     this.errorFlag = true;
     let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
     let latLng = new google.maps.LatLng(location.coords.latitude, location.coords.longitude);
-    console.log(this.markerComponent);
+    // console.log(this.markerComponent);
     this.map.setCenter(latLng);
 
-    // let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
-    // this._appContext.hmark[this.userObj['userUUID']] = marker;
+    let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
+    this._appContext.hmark[this.userObj['userUUID']] = marker;
 
     this.initMarker.emit({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     //this.sendUserLocationOnInterval();
@@ -584,8 +584,9 @@ export class MapComponent {
     this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
 
     let factory = this.resolver.resolveComponentFactory(MarkerComponent);
-    let marker = factory.create(this.injector, [], null);
-    // marker.instance.initCM(latLng, userDetails);
+    let marker = this.markerContainer.createComponent(factory);
+    // let marker = factory.create(this.injector, [], null);
+    marker.instance.initCM(latLng, userDetails);
     return marker.instance;
   }
 
