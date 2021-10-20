@@ -2,6 +2,7 @@ import { Component, OnInit, Injector, Input, Output, EventEmitter } from '@angul
 
 import { Meeting } from '../../controller/meeting';
 import { ContextService } from "../../service/context.service"
+import { CommonService } from "../../service/common.service"
 
 @Component({
   selector: 'app-awaitconfirm',
@@ -30,7 +31,9 @@ export class AwaitconfirmComponent implements OnInit {
     sub: 'Please wait while the host approves your request.'
   };
 
-  constructor(private app: ContextService, private inject: Injector) { }
+  isBanned: Boolean = false;
+
+  constructor(private app: ContextService, private common: CommonService, private inject: Injector) { }
 
   ngOnInit() { }
 
@@ -46,6 +49,15 @@ export class AwaitconfirmComponent implements OnInit {
     //     console.log("+++ MAKE JOIN", data)
     //   }, this.meetingDetails['meetingUUID']);
     // }
+
+    this.common.nextMessageAwait.subscribe((data: any) => {
+      this.awaitConfirmationMsg.main = data.main
+      this.awaitConfirmationMsg.sub = data.sub
+
+      if (data.isBanned) {
+        this.isBanned = true;
+      }
+    })
   }
 
   retryJoin() {

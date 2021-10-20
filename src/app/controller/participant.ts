@@ -163,9 +163,9 @@ export class Participant {
     // Code here
   }
 
-  removeParticipant() {
+  removeParticipant(kind = 'block') {
     // Code here
-    this.rtc.removeParticipant(this.userUUID);
+    this.rtc.removeParticipant(this.userUUID, kind);
     console.log("removeParticipant");
   }
 
