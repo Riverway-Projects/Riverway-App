@@ -16,7 +16,6 @@
         </div>
     </p-header>
 
-    <div #map class="my-google-map"></div>
 
     <div class="floating__map__pin">
         <a class="pinicon">
@@ -59,7 +58,10 @@
         </div>
     </div>
 
-    <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker>
+    <div #map class="my-google-map"></div>
+    <ng-template #markerContainer></ng-template>
+
+    <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
     <map-navbar></map-navbar>
 
