@@ -33,7 +33,7 @@
 
 
         <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam" [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}" (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}</mat-icon>
-        <mat-icon class="more" [matMenuTriggerFor]="participantMenuOption">more_horiz</mat-icon>
+        <mat-icon class="more" style="background: #444;" [matMenuTriggerFor]="participantMenuOption">more_horiz</mat-icon>
         <!--
             <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
             (click)="fullScreen()"></span>
@@ -57,9 +57,9 @@
             <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>
-            <!-- <button mat-menu-item (click)="updateDisplayPicture()">
+            <button mat-menu-item (click)="updateDisplayPicture()">
                 <i class="fa fa-user"></i>Edit Pic
-            </button> -->
+            </button>
             <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
                 *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove
@@ -106,6 +106,7 @@
 </div> -->
     <div class="d-flex justify-content-center align-items-center h-100">
         <video #participantVideo autoplay class="participant-video" [hidden]="!participant?.state?.videoActive == true"></video>
-        <img class="default-user-img" src="assets/img/user.svg" [hidden]="participant?.state?.videoActive == true" />
+        <img *ngIf="participant.profile && participant?.state?.videoActive != true" class="default-user-img" style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" />
+        <img *ngIf="!participant.profile" class="default-user-img" src="assets/img/user.svg" [hidden]="participant?.state?.videoActive == true" />
     </div>
 </div>

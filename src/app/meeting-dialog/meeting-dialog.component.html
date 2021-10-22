@@ -175,6 +175,31 @@
   </app-participants-list>
 </div>
 
+<p-dialog [(visible)]="showProfileChange" class="profile-dialog" [modal]="true" [baseZIndex]="12000">
+  <p-header>
+    Profile
+  </p-header>
+  <br>
+  <div class="change-profile-text">Change Profile Pic</div>
+  <div class="profile-dummy">
+    <label class="chooseImage-label" for="chooseImage">
+      <img *ngIf="imgURL" [src]="imgURL" for="chooseImage" alt="Select Image" />
+      <span *ngIf="!imgURL">Select Image</span>
+    </label>
+  </div>
+  <input #file type="file" style="display: none;" id="chooseImage" (change)="readURL(file.files)"/>
+  <span class="deleteprofile" (click)="deleteProfile()">Delete Profile Picture</span>
+  <div class="button-controllers">
+    <div class="actions d-flex justify-content-center">
+      <div class="cancel ml-2 mr-1" *ngIf="selfUserData && selfUserData['userUUID'] == meetingDetails['createdby']">
+        <button (click)="submitProfile()" style="margin-right: 10px;" class="text-white custom-button primary">Submit</button>
+      </div>
+      <div class="cancel ml-2">
+        <button (click)="showProfileChange = false"  class="text-white custom-button error">Cancel</button>
+      </div>
+    </div>
+  </div>
+</p-dialog>
 
 <app-awaitconfirm *ngIf="meetingFacade && showconfirm" (hide)="showconfirm = false"
   (retryJoinMeeting)="retryJoinMeeting()" (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
