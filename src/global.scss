@@ -402,8 +402,11 @@ p-dialog.screenshare-dialog .p-dialog {
   border-radius: 0;
   border: none;
   width: 80vw;
-  min-width: 320px;
-  min-height: 320px;
+  
+  .p-dialog-content {
+    min-width: 320px;
+    min-height: 240px;
+  }
 
   &:active {
     box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
