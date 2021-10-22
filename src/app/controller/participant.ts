@@ -21,6 +21,7 @@ export class Participant {
   common: CommonService;
   userUUID: any;
   userName: any;
+  // displayPicture: any;
   media: any;
   userStateChangeObs = new Subject();
   meetingUUID: any;

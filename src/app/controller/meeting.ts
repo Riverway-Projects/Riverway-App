@@ -232,7 +232,7 @@ export class Meeting {
 
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => {
-          this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: 'Testing' } }
+          this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: this.meeting.participants[data.userUUID]['userName']} }
           this.common.screenShareStream.next('get')
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
@@ -761,18 +761,6 @@ export class Meeting {
     }
   }
 
-  renameMeetingTitle(meetingName: string) {
-    // Code here
-  }
-
-  renameMeetingTitleListen() {
-    // Code here
-  }
-
-  renameParticipant(renameUUID: string, rename: string) {
-    // Code here
-  }
-
   getChatHistory(ID, isGroup = false) {
     if (isGroup) {
       return this.apiService.getGroupChatHistory(ID)
@@ -1023,6 +1011,10 @@ export class Meeting {
   renameUser(name) {
     this.selfUser.renameUser(name)
   }
+
+  // updateDisplayPicture(picture) {
+  //   this.selfUser.updateDisplayPicture(picture)
+  // }
 
   updateMeetingName(meetingName) {
     if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {

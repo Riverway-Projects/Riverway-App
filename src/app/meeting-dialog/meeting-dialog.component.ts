@@ -67,6 +67,7 @@ export class MeetingDialogComponent implements OnInit {
 
   rename: string;
   renameUUID: string;
+  // displayPicture: any;
 
   participantCards = [];
   participantDynRefs = {};
@@ -722,7 +723,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showRenameBox = false;
     }
 
-    this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID }).subscribe(resp => {
+    // this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID, userDisplayPicture: this.displayPicture}).subscribe(resp => {
       this.appContext.showSnackBar('success', `Name updated`, 2000);
       this.meetingFacade.renameUser(this.rename);
     })
