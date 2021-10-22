@@ -724,9 +724,9 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     // this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID, userDisplayPicture: this.displayPicture}).subscribe(resp => {
-      this.appContext.showSnackBar('success', `Name updated`, 2000);
-      this.meetingFacade.renameUser(this.rename);
-    })
+    //   this.appContext.showSnackBar('success', `Name updated`, 2000);
+    //   this.meetingFacade.renameUser(this.rename);
+    // })
   }
 
 

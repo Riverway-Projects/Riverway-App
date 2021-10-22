@@ -57,6 +57,9 @@
             <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>
+            <!-- <button mat-menu-item (click)="updateDisplayPicture()">
+                <i class="fa fa-user"></i>Edit Pic
+            </button> -->
             <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
                 *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
                 <i class="fa fa-trash"></i>Remove

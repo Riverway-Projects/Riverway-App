@@ -151,6 +151,6 @@ export class SelfUser extends Participant {
   //     this.rtc.userStateChange({ type: 'display-picture-change', data: this.participant }, function () { })
   //   });
 
-    return true;
-  }
+  //   return true;
+  // }
 }
