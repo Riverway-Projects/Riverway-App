@@ -364,6 +364,7 @@ p-selectButton.active-speakers-switch {
 
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
+p-dialog.profile-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
@@ -1102,6 +1103,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   .join-options-dialog > div > .p-dialog,
   .awaiting-dialog > div > .p-dialog,
   .join-conference-dialog > div > .p-dialog,
+  .profile-dialog > div > .p-dialog,
   .create-event-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
@@ -1276,8 +1278,10 @@ p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
-p-dialog.create-meeting-dialog .p-dialog-content {
+p-dialog.create-meeting-dialog .p-dialog-content,
+p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
+  overflow: auto;
 }
 
 .dialog-actions {

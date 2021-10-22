@@ -232,7 +232,7 @@ export class Meeting {
 
         this.screenSharePeers[data.userUUID] = new ScreenSharePeerConnection(data.userUUID, false, this.inject);;
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => {
-          this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: this.meeting.participants[data.userUUID]['userName']} }
+          this.appContext.screenshareStream = { stream: track.streams[0], user: { userName: this.meeting.participants[data.userUUID]['userName'] } }
           this.common.screenShareStream.next('get')
         })
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
@@ -425,6 +425,23 @@ export class Meeting {
     return of(meetingId);
   }
 
+  submitProfile(imageUrl, cb) {
+    let userData = { ...this.selfUser.participant, profile: imageUrl }
+    this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
+      this.selfUser.participant.profile = imageUrl;
+      this.appContext.showSnackBar("success", `Profile Picture Updated!.`, 2000);
+      cb();
+    });
+  }
+
+  deleteProfile(cb) {
+    let userData = { ...this.selfUser.participant, profile: '' }
+    this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
+      this.selfUser.participant.profile = '';
+      this.appContext.showSnackBar("error", `Profile Picture Deleted!.`, 2000);
+      cb();
+    });
+  }
 
   joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
@@ -597,13 +614,12 @@ export class Meeting {
   }
 
   updateBlockUser(userUUID, kind) {
-      this.appContext.allUsers.filter(obj => {
-        if(obj.userUUID == userUUID) {
-          obj.isBlocked = kind == 'block' ? 'true': 'false';
-        }
-      })
+    this.appContext.allUsers.filter(obj => {
+      if (obj.userUUID == userUUID) {
+        obj.isBlocked = kind == 'block' ? 'true' : 'false';
+      }
+    })
 
-      console.log("sdas", this.appContext.allUsers)
   }
 
   getOtum() {
