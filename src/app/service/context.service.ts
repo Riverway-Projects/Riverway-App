@@ -55,6 +55,7 @@ export class ContextService {
   eventData = null;
   userToken = "";
   socketToken = null;
+  displayPicture = null;
 
   diffLayout = true;
   showLoader = false;
