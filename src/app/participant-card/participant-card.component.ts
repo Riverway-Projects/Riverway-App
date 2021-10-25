@@ -121,13 +121,9 @@ export class ParticipantCardComponent implements AfterViewInit {
     }
   }
 
-  // updateDisplayPicture() {
-  //   // if (this.participantFacade.isSelf()) {
-  //   //   this.meetingHandler.showEditDP = true;
-  //   //   this.meetingHandler.updatedDisplayPicture = this.participant.newDisplayPicture;
-  //   // }
-  //   alert("clicked")
-  // }
+  updateDisplayPicture() {
+    this.meetingHandler.showProfileChange = true;
+  }
 
   debuggerWindow() {
     // Code here
