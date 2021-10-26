@@ -141,16 +141,10 @@ export class SelfUser extends Participant {
 
     return true;
   }
-  // updateDisplayPicture(picture) {
-  //   let userData = { ...this.participant, userDisplayPicture: picture }
-  //   this.apiService.updateUserMeetingState(this.meetingUUID, userData).subscribe((data) => {
-  //     if (this.appContext.currentUser) {
-  //       this.appContext.currentUser.userDisplayPicture = picture
-  //     }
-  //     this.participant.userDisplayPicture = picture
-  //     this.rtc.userStateChange({ type: 'display-picture-change', data: this.participant }, function () { })
-  //   });
 
-  //   return true;
-  // }
+  updateDisplayPicture() {
+    this.rtc.userStateChange({ type: 'profile-change', data: this.participant }, function () { })
+    console.log("+++ updated", this.participant)
+    return true;
+  }
 }

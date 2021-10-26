@@ -175,7 +175,7 @@
   </app-participants-list>
 </div>
 
-<p-dialog [(visible)]="showProfileChange" class="profile-dialog" [modal]="true" [baseZIndex]="12000">
+<p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Profile
   </p-header>
@@ -191,7 +191,7 @@
   <span class="deleteprofile" (click)="deleteProfile()">Delete Profile Picture</span>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
-      <div class="cancel ml-2 mr-1" *ngIf="selfUserData && selfUserData['userUUID'] == meetingDetails['createdby']">
+      <div class="cancel ml-2 mr-1">
         <button (click)="submitProfile()" style="margin-right: 10px;" class="text-white custom-button primary">Submit</button>
       </div>
       <div class="cancel ml-2">

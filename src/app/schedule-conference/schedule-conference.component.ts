@@ -5,6 +5,7 @@ import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
 import { Platform } from '@angular/cdk/platform';
 import * as moment from 'moment';
+import { CalendarOptions } from '@fullcalendar/angular';
 
 @Component({
   selector: 'app-schedule-conference',
@@ -38,13 +39,26 @@ export class ScheduleConferenceComponent {
   showErrorMsg: string = '';
   showShare = false;
   otum = ''
-  isOnlyScreen = "true"
+  isOnlyScreen = "true";
+  showFullCalendar: Boolean = false;
+  isCalendarReady: Boolean = false;
+
+  currentTime: String = moment().subtract(1, 'minute').format("HH:mm");
+  currentDay: String = moment().format("DD");
+  currentMonth: String = moment().format("MM");
+  currentYear: String = moment().format("YYYY");
+
+  selectedDay: String;
+  selectedMonth: String;
+  selectedYear: String;
+
+  allMeetingDetials = this.appContext.meetingCheckData['allMeetings'][0].type;
+
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
     private api: ApiService,
     public platform: Platform,
-    // dialogRef: MatDialogRef<ScheduleConferenceComponent>,
   ) {
     this.username = data.username;
     this.showSchedule = data.openShare ? false : true;
@@ -54,28 +68,41 @@ export class ScheduleConferenceComponent {
     this.copyMeetingUUID = data.meetingUUID;
   }
 
+  calendarOptions: CalendarOptions = {
+    initialView: 'dayGridMonth',
+    eventClick: this.handleDateClick.bind(this),
+  };
+
+  handleDateClick(test) {
+    console.log(test.event._def.extendedProps)
+    alert("clicked")
+  }
+
+  showCalender() {
+    this.showFullCalendar = true;
+    setTimeout(() => {
+      this.isCalendarReady = true;
+    }, 0);
+  }
+
   close() {
     this.hide.next(true);
   }
 
   schedule() {
-    let startTime;
-    let endTime;
-    this.showError = false;
-    this.showShare = false;
+    let startTime = ''
+    let endTime = ''
 
     if (this.topic.trim().length == 0) {
-      this.showError = true;
-      this.showErrorMsg = 'Please enter topic';
+      this.appContext.showSnackBar('error', `Please enter topic`, 2000); 
       return;
     }
 
     if (!this.date) {
-      this.showError = true;
-      this.showErrorMsg = 'Please select date';
+      this.appContext.showSnackBar('error', `Please select date`, 2000); 
       return;
     }
-
+    
     if (moment(this.timeStartValue).isValid()) {
       startTime = moment(this.timeStartValue).format('HH:mm')
     } else {
@@ -88,6 +115,19 @@ export class ScheduleConferenceComponent {
       endTime = this.timeEndValue
     }
 
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
+      this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000); 
+      return
+    }
+
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${endTime}+05:30`), 'minutes')  > (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes'))) {
+      this.appContext.showSnackBar('error', `End time should be greater than start time.`, 2000); 
+      return
+    }
+
+    this.showError = false;
+    this.showShare = false;
+
     this.api.createMeeting(this.topic)
       .subscribe(data => {
         let meetingData = data['meetingData'];
@@ -96,7 +136,10 @@ export class ScheduleConferenceComponent {
         this.startTime = startTime;
         this.endTime = endTime;
 
-        this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
+        this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000); 
+
+        console.log("******data",this.allMeetingDetials);
+
 
         this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
           .subscribe(scheduleMeetingData => {
@@ -117,5 +160,9 @@ export class ScheduleConferenceComponent {
 
   OnDateChange(val) {
     this.date = moment(val).format("YYYY-MM-DD");
+    this.selectedDay = moment(val).format("DD");
+    this.selectedMonth = moment(val).format("MM");
+    this.selectedYear = moment(val).format("YYYY");
   }
+
 }

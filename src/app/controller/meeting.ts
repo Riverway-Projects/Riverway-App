@@ -429,6 +429,7 @@ export class Meeting {
     let userData = { ...this.selfUser.participant, profile: imageUrl }
     this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
       this.selfUser.participant.profile = imageUrl;
+      this.selfUser.updateDisplayPicture();
       this.appContext.showSnackBar("success", `Profile Picture Updated!.`, 2000);
       cb();
     });
@@ -438,6 +439,7 @@ export class Meeting {
     let userData = { ...this.selfUser.participant, profile: '' }
     this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
       this.selfUser.participant.profile = '';
+      this.selfUser.updateDisplayPicture();
       this.appContext.showSnackBar("error", `Profile Picture Deleted!.`, 2000);
       cb();
     });

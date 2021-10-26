@@ -57,7 +57,7 @@
             <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>
-            <button mat-menu-item (click)="updateDisplayPicture()">
+            <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
                 <i class="fa fa-user"></i>Edit Pic
             </button>
             <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
