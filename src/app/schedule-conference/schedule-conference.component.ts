@@ -52,7 +52,7 @@ export class ScheduleConferenceComponent {
   selectedMonth: String;
   selectedYear: String;
 
-  allMeetingDetials = this.appContext.meetingCheckData['allMeetings'][0].type;
+  // allMeetingDetials = this.appContext.meetingCheckData['allMeetings'][0].type;
 
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
@@ -138,7 +138,7 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000); 
 
-        console.log("******data",this.allMeetingDetials);
+        // console.log("******data",this.allMeetingDetials);
 
 
         this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
