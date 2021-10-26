@@ -61,7 +61,7 @@ import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-
+import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { ModalModule } from 'ng-modal-lib';
 // import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
@@ -176,7 +176,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin]);
     HeaderNsidebarModule,
     BrowserAnimationsModule,
     FullCalendarModule,
-
+    NgxMaterialTimepickerModule,
     IonicModule.forRoot(),
 
     DragDropModule,

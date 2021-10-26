@@ -48,8 +48,8 @@
         <div>
           <div class="text-muted mb-2">Choose start and end time</div>
           <div class="time-holder">
-            <p-calendar class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
-            <p-calendar class="w-100" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24">
+            <p-calendar [disabled]="!date" class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
+            <p-calendar class="w-100" [disabled]="!date" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24">
             </p-calendar>
           </div>
         </div>
