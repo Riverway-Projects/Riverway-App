@@ -54,7 +54,7 @@
         </mat-menu>
       </div>
 
-      <p
+      <!-- <p
         *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
         class="inactive-user-header">
         Inactive Users</p>
@@ -85,7 +85,7 @@
                 style="margin-right: 3px;"></i>Make Host</button>
           </mat-menu>
         </div>
-      </ng-container>
+      </ng-container> -->
 
       <div class="participant-host-crtl">
         <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"

@@ -27,9 +27,9 @@ export class CreateeventComponent implements OnInit {
   emailAddress: string = '';
   otumUserName: string = '';
 
-  showScanner: Boolean = false;
+  // showScanner: Boolean = false;
   joinExisting: Boolean = false;
-  scannerEnabled: Boolean = true;
+  // scannerEnabled: Boolean = true;
 
   constructor(
     public appContext: ContextService,
@@ -46,9 +46,9 @@ export class CreateeventComponent implements OnInit {
     this.appContext.newEvent.roomname = "";
   }
 
-  hideScanner() {
-    this.showScanner = false;
-  }
+  // hideScanner() {
+  //   this.showScanner = false;
+  // }
 
   scanSuccessHandler(event) {
     console.log("+++ event", event);
