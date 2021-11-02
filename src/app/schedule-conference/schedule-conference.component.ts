@@ -52,7 +52,7 @@ export class ScheduleConferenceComponent {
   selectedMonth: String;
   selectedYear: String;
 
-  allMeetingDetails = this.appContext.meetingCheckData['allMeetings'];
+  allMeetingDetails = []
 
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
@@ -66,18 +66,20 @@ export class ScheduleConferenceComponent {
     this.meetingName = data.meetingName;
     this.meetingHost = data.meetingHost;
     this.copyMeetingUUID = data.meetingUUID;
+    this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'];
+
   }
 
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
     eventClick: this.handleDateClick.bind(this),
-    events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
+    events: this.allMeetingDetails ? this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
       id: m.meetingUUID,
       title: m.meetingName,
       start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
       end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
       data: { ...m }
-    }})
+    }}):[]
   };
 
   handleDateClick(test) {
