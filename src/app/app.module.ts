@@ -52,6 +52,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { FullCalendarModule } from '@fullcalendar/angular'; // must go before plugins
 import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction';
 
 // antd imports
 import { NzNotificationModule } from 'ng-zorro-antd/notification';
@@ -127,7 +128,7 @@ class MyErrorHandler implements ErrorHandler {
   }
 }
 
-FullCalendarModule.registerPlugins([dayGridPlugin]);
+FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
 
 @NgModule({
   declarations: [

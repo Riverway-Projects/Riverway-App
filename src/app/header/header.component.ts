@@ -34,7 +34,7 @@ export class HeaderComponent implements OnInit {
   verifyTitle = 'Verify Your Email';
   showLogs = false;
   showLogsBtn = false;
-  createURL = `${location.protocol}//${location.host}/create`
+  createURL = `${location.protocol}//${location.host}/meetings`
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
 
@@ -59,7 +59,7 @@ export class HeaderComponent implements OnInit {
   showqr() {
     this.showRegister = true;
     this.registerFlow = 2;
-    this.verifyTitle = 'Scan QR Code to Continue Meeting On Any Device.'
+    this.verifyTitle = 'Login on different device to Continue Meeting.'
     setTimeout(() => {
       if (this.qrCanvasss && this.appContext.currentUser?.userUUID) {
         QRCode.toCanvas(this.qrCanvasss.nativeElement, `${location.protocol}//${location.host}/create?email=` + this.appContext.currentUser.verifiedemail, function (error) {

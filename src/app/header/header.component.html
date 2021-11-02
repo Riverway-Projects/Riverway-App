@@ -62,7 +62,7 @@
   <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
     *ngIf="appContext.currentUser?.verifiedemail">
     <img src="assets/img/qr_code-24px.svg" alt="">
-    <span>Scan QR</span>
+    <span>Start Session</span>
   </button>
 
   <button mat-menu-item (click)="showLogin = true"
@@ -98,10 +98,10 @@
       <div>
         <ul style="list-style: none;">
           <li class="pl-2">1. Open <b>{{createURL}}</b> in your device</li>
-          <li class="pl-2">2. Select <b>Login with QR</b></li>
-          <li class="pl-2">3. Scan the below QR Code</li>
+          <li class="pl-2">2. Select <b>Login</b></li>
+          <li class="pl-2">3. Enter Email address and verify to start this session on different device.</li>
         </ul>
-        <canvas #qrCanvasss></canvas>
+        <!-- <canvas #qrCanvasss></canvas> -->
       </div>
     </div>
   </ng-container>

@@ -1,4 +1,4 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="false" [resizable]="false"
+<p-dialog [(visible)]="display" [closable]="false" class="schedule-dialog" [maximizable]="false" [resizable]="false"
   [baseZIndex]="10000" #sheduleDialog (click)="sheduleDialog.moveOnTop()">
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -7,11 +7,11 @@
       </div>
 
       <div class="dialog-controls d-flex">
-        <div class="close-dialog" (click)="close()">
-          <i class="fa fa-times"></i>
-        </div>
         <div class="calendar-dialog" (click)="showCalender()">
           <i class="fa fa-calendar"></i>
+        </div>
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times" style="left: 10px;"></i>
         </div>
       </div>
     </div>
@@ -116,11 +116,11 @@
 
 </p-dialog>
 
-<p-dialog [(visible)]="showFullCalendar" class="calendar-dialog" [baseZIndex]="14000">
+<p-dialog [(visible)]="showFullCalendar" class="calendar-dialog" [baseZIndex]="14000"> 
   <p-header>
     Scheduled Meeting Calendar
   </p-header>
   <div *ngIf="isCalendarReady">
-      <full-calendar [options]="calendarOptions"></full-calendar>
+      <full-calendar style="width: 100%; height: 100%;" [options]="calendarOptions"></full-calendar>
   </div>
 </p-dialog>

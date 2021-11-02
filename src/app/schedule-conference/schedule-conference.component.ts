@@ -52,7 +52,7 @@ export class ScheduleConferenceComponent {
   selectedMonth: String;
   selectedYear: String;
 
-  // allMeetingDetials = this.appContext.meetingCheckData['allMeetings'][0].type;
+  allMeetingDetails = this.appContext.meetingCheckData['allMeetings'];
 
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
@@ -71,18 +71,24 @@ export class ScheduleConferenceComponent {
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
     eventClick: this.handleDateClick.bind(this),
+    events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
+      id: m.meetingUUID,
+      title: m.meetingName,
+      start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
+      end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
+      data: { ...m }
+    }})
   };
 
   handleDateClick(test) {
     console.log(test.event._def.extendedProps)
-    alert("clicked")
   }
 
   showCalender() {
     this.showFullCalendar = true;
     setTimeout(() => {
       this.isCalendarReady = true;
-    }, 0);
+    }, 100);
   }
 
   close() {
@@ -140,12 +146,29 @@ export class ScheduleConferenceComponent {
 
         // console.log("******data",this.allMeetingDetials);
 
+        let scheduleMeetingData = { meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() }
 
-        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
-          .subscribe(scheduleMeetingData => {
+        this.api.updateMeetingDetails(scheduleMeetingData)
+          .subscribe(tempD => {
             this.showSchedule = false;
             this.showShare = true;
             this.appContext.getMeetingsTrigger.next('get');
+
+            this.allMeetingDetails.push({...meetingData, ...scheduleMeetingData})
+            
+            this.calendarOptions = {
+              initialView: 'dayGridMonth',
+              eventClick: this.handleDateClick.bind(this),
+              events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
+                id: m.meetingUUID,
+                title: m.meetingName,
+                start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
+                end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
+                data: { ...m }
+              }})
+            };
+
+            console.log("+sfasfga", this.allMeetingDetails, scheduleMeetingData)
 
             this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
               this.otum = data['otum'];
