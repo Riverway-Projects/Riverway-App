@@ -177,9 +177,7 @@
   <div class="change-profile-text">Change Profile Pic</div>
   <div class="profile-dummy">
     <label class="chooseImage-label" for="chooseImage" style="position: relative;">
-      <img *ngIf="selfUserData.participant?.profile && !imgURL" [src]="selfUserData.participant?.profile" for="chooseImage"
-        alt="Select Image" />
-      <img *ngIf="!selfUserData.participant?.profile && imgURL" [src]="imgURL || selfUserData.participant?.profile" for="chooseImage"
+      <img [src]="imgURL || selfUserData.participant?.profile" for="chooseImage"
         alt="Select Image" />
       <span style= "position:absolute; color: red; background: whitesmoke"><b>Select Image</b></span>
     </label>
