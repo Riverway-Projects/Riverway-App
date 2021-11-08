@@ -66,7 +66,7 @@ export class ScheduleConferenceComponent {
     this.meetingName = data.meetingName;
     this.meetingHost = data.meetingHost;
     this.copyMeetingUUID = data.meetingUUID;
-    this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'];
+    this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'] || [];
 
   }
 
