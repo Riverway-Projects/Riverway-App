@@ -73,13 +73,15 @@ export class ScheduleConferenceComponent {
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
     eventClick: this.handleDateClick.bind(this),
-    events: this.allMeetingDetails ? this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
-      id: m.meetingUUID,
-      title: m.meetingName,
-      start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
-      end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
-      data: { ...m }
-    }}):[]
+    events: this.allMeetingDetails ? this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => {
+      return {
+        id: m.meetingUUID,
+        title: m.meetingName,
+        start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
+        end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
+        data: { ...m }
+      }
+    }) : []
   };
 
   handleDateClick(test) {
@@ -102,15 +104,15 @@ export class ScheduleConferenceComponent {
     let endTime = ''
 
     if (this.topic.trim().length == 0) {
-      this.appContext.showSnackBar('error', `Please enter topic`, 2000); 
+      this.appContext.showSnackBar('error', `Please enter topic`, 2000);
       return;
     }
 
     if (!this.date) {
-      this.appContext.showSnackBar('error', `Please select date`, 2000); 
+      this.appContext.showSnackBar('error', `Please select date`, 2000);
       return;
     }
-    
+
     if (moment(this.timeStartValue).isValid()) {
       startTime = moment(this.timeStartValue).format('HH:mm')
     } else {
@@ -123,13 +125,23 @@ export class ScheduleConferenceComponent {
       endTime = this.timeEndValue
     }
 
-    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
-      this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000); 
+    if (startTime == null || startTime == '') {
+      this.appContext.showSnackBar('error', `Start time can not be empty`, 2000);
       return
     }
 
-    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${endTime}+05:30`), 'minutes')  > (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes'))) {
-      this.appContext.showSnackBar('error', `End time should be greater than start time.`, 2000); 
+    if (endTime == null || endTime == '') {
+      this.appContext.showSnackBar('error', `End time can not be empty`, 2000);
+      return
+    }
+   
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
+      this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000);
+      return
+    }
+
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${endTime}+05:30`), 'minutes') > (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes')) && this.timeEndValue != '') {
+      this.appContext.showSnackBar('error', `End time should be greater than start time.`, 2000);
       return
     }
 
@@ -144,9 +156,7 @@ export class ScheduleConferenceComponent {
         this.startTime = startTime;
         this.endTime = endTime;
 
-        this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000); 
-
-        // console.log("******data",this.allMeetingDetials);
+        this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
         let scheduleMeetingData = { meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() }
 
@@ -156,25 +166,25 @@ export class ScheduleConferenceComponent {
             this.showShare = true;
             this.appContext.getMeetingsTrigger.next('get');
 
-            this.allMeetingDetails.push({...meetingData, ...scheduleMeetingData})
-            
+            this.allMeetingDetails.push({ ...meetingData, ...scheduleMeetingData })
+
             this.calendarOptions = {
               initialView: 'dayGridMonth',
               eventClick: this.handleDateClick.bind(this),
-              events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => { return {
-                id: m.meetingUUID,
-                title: m.meetingName,
-                start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
-                end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
-                data: { ...m }
-              }})
+              events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => {
+                return {
+                  id: m.meetingUUID,
+                  title: m.meetingName,
+                  start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
+                  end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
+                  data: { ...m }
+                }
+              })
             };
-
-            console.log("+sfasfga", this.allMeetingDetails, scheduleMeetingData)
 
             this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
               this.otum = data['otum'];
-            }); 
+            });
           })
       })
   }
