@@ -174,14 +174,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
       if (data === 'connected') {
         this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
+
+        this.rtc.newConnectionOpened().subscribe((data) => {
+          if (document.querySelector('.new-session')) {
+            document.querySelector('.new-session').classList.add('show')
+          }
+        })
       }
     });
-
-    this.rtc.newConnectionOpened().subscribe((data) => {
-      if (document.querySelector('.new-session')) {
-        document.querySelector('.new-session').classList.add('show')
-      }
-    })
   }
 
   ngOnDestroy() {
