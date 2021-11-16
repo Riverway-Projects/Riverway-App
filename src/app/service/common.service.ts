@@ -13,6 +13,7 @@ export class CommonService {
   leaveMeetingObs = new Subject();
   screenShareStream = new Subject();
   nextMessageAwait = new Subject();
+  createUser = new Subject();
 
   constructor() { }
 }
