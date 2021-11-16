@@ -86,6 +86,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
       // this.initIW.emit(userData);
       this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
+      console.log("infowindow_  =========== " + this.infowindow_)
     }, 6000)
 
     if (this.isSelf != true) {
@@ -132,7 +133,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
             this.markerPan(this.latLng_);
           }
           else {
-            this.map_.panTo(this.latLng_);
+            this.map_.panTo(this.latLng_);   //  error in calling panTo()
           }
         }
       }
@@ -155,7 +156,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     if (this.isSelf) {
       this.globalNotification.listenAcceptNotification.subscribe(data => {
         if (data['acceptType'] !== 'reject') {
-          this.div_.style.zIndex = "1";
+          this.div_.style.zIndex = "10000";
           this.iwClickChat(this);
           this.markerPan(this.latLng_);
         }
@@ -294,7 +295,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         this.panByMarker = false;
 
         if (this.div_)
-          this.div_.style.zIndex = "0";
+          this.div_.style.zIndex = "10000";
       }
     });
 
@@ -350,7 +351,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
   bringToFront() {
     $("#customMarker").css('z-index', 0);
     if (this.div_)
-      this.div_.style.zIndex = "1";
+      this.div_.style.zIndex = "10000";
   }
 
   draw() {
@@ -387,7 +388,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     }
     this.isLocChanged = true;
     try {
-      this.onLocationUpdate(location);
+      // this.onLocationUpdate(location);
 
       if (this.panByMarker == true) {
         if (this.isOpen) {
@@ -421,133 +422,135 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   onAdd() {
     try {
-      this._logger.debug("UI", "Marker onAdd Function Started.", { component: "Marker", clientFunction: "onAdd", userUUID: this.userData_['userUUID'] });
+      setTimeout(() => {
+        this._logger.debug("UI", "Marker onAdd Function Started.", { component: "Marker", clientFunction: "onAdd", userUUID: this.userData_['userUUID'] });
 
-      this.div_ = document.createElement('div');
-      if (this.isSelf) {
-        this.div_.className = "customMarkerSelf";
-      }
-      else {
-        this.div_.className = "customMarker customMarker-" + this.userData_['userObject']['userUUID'].split('User:')[1];
-      }
-      var img = document.createElement('img');
-      var infdiv = document.createElement('div');
-      infdiv.className = "customMarkerInf";
-      var msgdiv = document.createElement('div'); // to show new notification
-      msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
-      this.infdiv = infdiv;
-      img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
-      this.div_.style.position = 'absolute';
-      this.div_.appendChild(img);
-      this.div_.appendChild(infdiv);
-      this.div_.appendChild(msgdiv);
-      this.div_.infowindow_ = this.infowindow_;
-      this.div_.appendChild(this.infowindow_);
-      var me = this;
+        this.div_ = document.createElement('div');
+        if (this.isSelf) {
+          this.div_.className = "customMarkerSelf";
+        }
+        else {
+          this.div_.className = "customMarker customMarker-" + this.userData_['userObject']['userUUID'].split('User:')[1];
+        }
+        var img = document.createElement('img');
+        var infdiv = document.createElement('div');
+        infdiv.className = "customMarkerInf";
+        var msgdiv = document.createElement('div'); // to show new notification
+        msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
+        this.infdiv = infdiv;
+        img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
+        this.div_.style.position = 'absolute';
+        this.div_.appendChild(img);
+        this.div_.appendChild(infdiv);
+        this.div_.appendChild(msgdiv);
+        this.div_.infowindow_ = this.infowindow_;
+        this.div_.appendChild(this.infowindow_);
+        var me = this;
 
-      //to hide on click of close icon in InfoWindow
-      $(this.infowindow_).find('.teambox_edit_close').click((e) => {
-        // this.infowindow_.querySelector('.teambox_edit_close').addEventListener('click', (e) => {
-        e.preventDefault();
-        $(".chat_box").on("click", function () {
-          $(".chat_box").css('z-index', 0);
-          $(this).css('z-index', 1);
+        //to hide on click of close icon in InfoWindow
+        $(this.infowindow_).find('.teambox_edit_close').click((e) => {
+          // this.infowindow_.querySelector('.teambox_edit_close').addEventListener('click', (e) => {
+          e.preventDefault();
+          $(".chat_box").on("click", function () {
+            $(".chat_box").css('z-index', 0);
+            $(this).css('z-index', 1);
+          })
+
+          if (me.infowindow_.style.display == "block") {
+            me.isOpen = false;
+            me.infowindow_.style.display = "none";
+            me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+
+            // $("body").removeClass('bodynone');
+
+            if (window.matchMedia('(max-width: 767px)').matches) {
+              $('a.location_pin').css('display', 'flex');
+            }
+          } else {
+            me.isOpen = true;
+            me.infowindow_.style.display = "block";
+
+            me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
+            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+
+            me._appContext.groupCallCount = 0;
+            $(me.div_).find('.customMarkerMessage').css('display', 'none');
+            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
+            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
+
+            me.markerPan(me.latLng_);
+          }
+
+          google.maps.event.trigger(me, "click");
         })
 
-        if (me.infowindow_.style.display == "block") {
-          me.isOpen = false;
-          me.infowindow_.style.display = "none";
-          me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+        this.infowindow_.style.display = "none";
 
-          // $("body").removeClass('bodynone');
+        this.panes = this.getPanes();
+        this.panes.overlayLayer.appendChild(this.div_);
+        this.panes.overlayMouseTarget.appendChild(this.div_);
+        google.maps.event.addDomListener(img, 'click', function (event) {
 
-          if (window.matchMedia('(max-width: 767px)').matches) {
-            $('a.location_pin').css('display', 'flex');
+          $(".chat_box").on("click", function () {
+            $(".chat_box").css('z-index', 0);
+            $(this).css('z-index', 1);
+          })
+
+          if (me.infowindow_.style.display == "block") {
+            me.isOpen = false;
+            me.infowindow_.style.display = "none";
+            me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+
+          } else {
+            me.isOpen = true;
+            me.infowindow_.style.display = "block";
+
+            me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
+            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+
+            $("." + this.userData_['userObject']['userUUID'].split('User:')[1]).css('display', 'none');
+
+            me._appContext.groupCallCount = 0;
+            $(me.div_).find('.customMarkerMessage').css('display', 'none');
+            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
+            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
+
+            me.markerPan(me.latLng_);
+            // $("body").addClass('bodynone');
+            if (window.matchMedia('(max-width: 767px)').matches) {
+              // $('a.location_pin').css('display', 'none');
+            }
           }
-        } else {
-          me.isOpen = true;
-          me.infowindow_.style.display = "block";
 
-          me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
-          me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
-
-          me._appContext.groupCallCount = 0;
-          $(me.div_).find('.customMarkerMessage').css('display', 'none');
-          $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
-          $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
-
-          me.markerPan(me.latLng_);
-        }
-
-        google.maps.event.trigger(me, "click");
-      })
-
-      this.infowindow_.style.display = "none";
-
-      this.panes = this.getPanes();
-      this.panes.overlayLayer.appendChild(this.div_);
-      this.panes.overlayMouseTarget.appendChild(this.div_);
-      google.maps.event.addDomListener(img, 'click', function (event) {
-
-        $(".chat_box").on("click", function () {
-          $(".chat_box").css('z-index', 0);
-          $(this).css('z-index', 1);
-        })
-
-        if (me.infowindow_.style.display == "block") {
-          me.isOpen = false;
-          me.infowindow_.style.display = "none";
-          me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
-
-        } else {
-          me.isOpen = true;
-          me.infowindow_.style.display = "block";
-
-          me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
-          me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-          me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-          me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-          me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
-
-          $("." + this.userData_['userObject']['userUUID'].split('User:')[1]).css('display', 'none');
-
-          me._appContext.groupCallCount = 0;
-          $(me.div_).find('.customMarkerMessage').css('display', 'none');
-          $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
-          $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
-
-          me.markerPan(me.latLng_);
-          // $("body").addClass('bodynone');
-          if (window.matchMedia('(max-width: 767px)').matches) {
-            // $('a.location_pin').css('display', 'none');
-          }
-        }
-
-        google.maps.event.trigger(me, "click");
-      }.bind(this));
+          google.maps.event.trigger(me, "click");
+        }.bind(this));
+      }, 6000)
     } catch (error) {
       this._logger.error("UI", "Angular exception handler inside onAdd() in merker.component", error, this._appContext.currentUser);
     }
