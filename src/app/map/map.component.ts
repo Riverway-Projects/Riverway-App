@@ -250,11 +250,11 @@ export class MapComponent {
       document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
     });
 
-    this._appContext.markerTrigger.subscribe((response) => {
-      if (response == 'show' && !this.showMarker) {
-        this.showMarker = true;
-      }
-    });
+    // this._appContext.markerTrigger.subscribe((response) => {
+    //   if (response == 'show' && !this.showMarker) {
+    //     this.showMarker = true;
+    //   }
+    // });
 
     // document.getElementById('join_team_modal').addEventListener('click', function (e) {
     //   $("#join_team_modal").css("display", "none");
@@ -269,7 +269,7 @@ export class MapComponent {
       streetViewControl: false,
       clickableIcons: false,
       mapTypeControl: false,
-      center: new google.maps.LatLng(13.0827, 80.2707), // Default latitude-longtitude points to chennai
+      center: new google.maps.LatLng(13.0827, 80.2707), // Default latitude-longtitude points to chennai.     (banglore =>  12.9955039,77.6846847 )
       zoomControl: true,
       zoomControlOptions: {
         position: google.maps.ControlPosition.RIGHT_CENTER
