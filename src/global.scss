@@ -364,6 +364,9 @@ p-selectButton.active-speakers-switch {
 
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
+p-dialog.profile-dialog .p-dialog,
+p-dialog.calendar-dialog .p-dialog,
+p-dialog.schedule-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
@@ -396,12 +399,28 @@ p-dialog.rename-meeting-dialog .p-dialog {
   }
 }
 
+p-dialog.calendar-dialog .p-dialog {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100% !important;
+}
+
+p-dialog.screenshare-dialog .p-dialog-resizable {
+  min-width: 320px;
+  min-height: 240px;
+}
+
 p-dialog.screenshare-dialog .p-dialog {
   box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
     0 1px 5px 0 rgba(0, 0, 0, 0.12);
   border-radius: 0;
   border: none;
   width: 80vw;
+  
+  .p-dialog-content {
+    min-width: 320px;
+    min-height: 240px;
+  }
 
   &:active {
     box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
@@ -1099,10 +1118,13 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 
   #meeting-dialog > div > .p-dialog,
+  .schedule-dialog > div > .p-dialog,
   .create-meeting-dialog > div > .p-dialog,
   .join-options-dialog > div > .p-dialog,
   .awaiting-dialog > div > .p-dialog,
   .join-conference-dialog > div > .p-dialog,
+  .profile-dialog > div > .p-dialog,
+  .calendar-dialog > div > .p-dialog,
   .create-event-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
@@ -1116,6 +1138,17 @@ p-dialog.tracker-dialog .p-dialog-content {
     .p-dialog-header {
       display: none !important;
     }
+  }
+
+  .calendar-dialog > div > .p-dialog, .schedule-dialog > div > .p-dialog {
+    .p-dialog-header{
+      display: flex !important;
+    }
+  }
+  
+  .calendar-dialog > div > .p-dialog {
+    top: 0px !important;
+    height: 100%;
   }
 
   p-dialog.meeting-dialog .p-dialog-mask {
@@ -1271,8 +1304,22 @@ p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
-p-dialog.create-meeting-dialog .p-dialog-content {
+p-dialog.schedule-dialog .p-dialog-content,
+p-dialog.create-meeting-dialog .p-dialog-content,
+p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
+  overflow: auto;
+}
+
+p-dialog.calendar-dialog .p-dialog-content {
+  height: calc(100% - 55px);
+  flex-grow: 1;
+  padding: 10px;
+
+  .fc {
+    height: 95vh !important;
+    width: 100% !important;
+  }
 }
 
 .dialog-actions {

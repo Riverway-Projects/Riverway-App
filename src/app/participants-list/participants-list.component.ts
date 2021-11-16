@@ -46,8 +46,9 @@ export class ParticipantsListComponent implements OnInit {
     })
   }
 
-  removeParticipant(userUUID) {
-    this.rtc.removeParticipant(userUUID);
+  removeParticipant(userUUID, kind = 'block') {
+    this.rtc.removeParticipant(userUUID, kind);
+    this.meetingFacade.updateBlockUser(userUUID, kind);
   }
 
   privateChat(uuid: string) {

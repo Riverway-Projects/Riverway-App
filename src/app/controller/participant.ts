@@ -21,6 +21,7 @@ export class Participant {
   common: CommonService;
   userUUID: any;
   userName: any;
+  // displayPicture: any;
   media: any;
   userStateChangeObs = new Subject();
   meetingUUID: any;
@@ -163,16 +164,17 @@ export class Participant {
     // Code here
   }
 
-  removeParticipant() {
+  removeParticipant(kind = 'block') {
     // Code here
-    this.rtc.removeParticipant(this.userUUID);
+    this.rtc.removeParticipant(this.userUUID, kind);
     console.log("removeParticipant");
   }
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      if (userStateData['changes']['data'] != undefined)
+      if (userStateData['changes']['data'] != undefined) {
         this.dispatchIncoming(userStateData);
+      }
     })
 
     return this.userStateChangeObs;
@@ -181,6 +183,15 @@ export class Participant {
   dispatchIncoming(userStateData) {
     console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+
+    if(userStateData.changes.type == 'profile-change') {
+      if(userStateData.changes?.data?.profile) {
+        this.participant.profile = userStateData.changes?.data?.profile
+      } else {
+        this.participant.profile = ''
+      }
+    }
+
     this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
   }
 

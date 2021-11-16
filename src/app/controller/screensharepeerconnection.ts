@@ -63,7 +63,6 @@ export class ScreenSharePeerConnection {
     }))
 
     console.log("[screenSharePeer] +++++ screenshare peers", this)
-
   }
 
   async handleICE(data) {
@@ -332,7 +331,7 @@ export class ScreenSharePeerConnection {
     try {
       if (stream) {
         stream
-          .getTracks()
+          .getVideoTracks()
           .forEach((track) => {
             this.connection.addTrack(track, stream)
             console.log(`[screenSharePeer][${this.userUUID}] Added local track to ${this.userName} - ${track.kind}`, track);

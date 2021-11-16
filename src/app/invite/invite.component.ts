@@ -68,7 +68,7 @@ export class InviteComponent implements OnInit {
         $temp.val(meetingLink).select();
         document.execCommand("copy");
         $temp.remove();
-        this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+        this.appContext.showSnackBar('success', `Invite Copied To Clipboard`, 2000);
       } else if (kind == "copy-code") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);

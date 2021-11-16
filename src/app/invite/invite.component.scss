@@ -13,12 +13,11 @@
 
 .invite-icons:not(.dialog) {
     left: 50%;
-    bottom: 12vh;
+    bottom: 30px;
     padding: 15px;
     width: fit-content;
     position: absolute;
     background: #fff;
-    border-radius: 30px;
     flex-direction: column;
     transform: translateX(-50%);
 }
@@ -26,6 +25,37 @@
 .invite-icons.dialog {
     flex-direction: column;
     margin: 15px 0;
+}
+
+.direct-links {
+    margin-top: 15px;
+
+    p {
+        background: #f9f9f9;
+        padding: 5px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        &:hover {
+            cursor: pointer;
+            background: #f2f2f2;
+        }
+
+        &:active {
+            cursor: pointer;
+            user-select: none;
+            background: #eee;
+        }
+
+        mat-icon {
+            margin-left: 2px;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    }
 }
 
 .invite-icons h2 {

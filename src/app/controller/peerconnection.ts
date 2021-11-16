@@ -389,8 +389,9 @@ export class PeerConnection {
   addTracks(stream) {
     try {
       if (stream) {
-        stream
-          .getTracks()
+        let tracks = this.appContext.currentMeeting?.isOnlyScreen == 'true' ? stream.getAudioTracks(): stream.getTracks()
+        
+        tracks
           .forEach((track) => {
             let sender = this.connection.addTrack(track, stream)
             console.log(`[peerConnection][${this.userUUID}] Added local track to ${this.userName} - ${track.kind}`, track);

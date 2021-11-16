@@ -67,6 +67,7 @@ export class MeetingDialogComponent implements OnInit {
 
   rename: string;
   renameUUID: string;
+  // displayPicture: any;
 
   participantCards = [];
   participantDynRefs = {};
@@ -98,6 +99,9 @@ export class MeetingDialogComponent implements OnInit {
   };
   hostUnmuteVisible: Boolean = false
   hostUnmuting = null
+  showProfileChange: Boolean = false
+  message = ''
+  imgURL: any = ''
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -187,6 +191,48 @@ export class MeetingDialogComponent implements OnInit {
       this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: this.hostUnmuting })
     
     this.hostUnmuteVisible = false
+  }
+
+  readURL(files) {
+    if (files.length === 0)
+      return;
+ 
+    if(files[0].size > 200000) {
+      alert('Please choose image with size less than 200KB');
+      return;
+    }
+      
+    var mimeType = files[0].type;
+    if (mimeType.match(/image\/*/) == null) {
+      this.message = "Only images are supported.";
+      return;
+    }
+ 
+    var reader = new FileReader();
+    // this.imagePath = files;
+    reader.readAsDataURL(files[0]); 
+    reader.onload = (_event) => { 
+      this.imgURL = reader.result; 
+    }
+  }
+
+  submitProfile() {
+    if(this.imgURL.length == 0) {
+      return
+    }
+    
+    this.meetingFacade.submitProfile(this.imgURL, () => {
+      this.showProfileChange = false;
+      this.logger.info("UI", `Profile pic change of ${this.currentUser['userName'] || this.currentUser.userUUID} success `, {}, this.meetingDetails['meetingUUID']);
+    });
+  }
+
+  deleteProfile() {
+    this.imgURL = '';
+    this.meetingFacade.deleteProfile(() => {
+      this.logger.info("UI", `Profile picture deletion of ${this.currentUser['userName'] || this.currentUser.userUUID} is success `, {}, this.meetingDetails['meetingUUID']);
+    });
+    return false;
   }
 
   async startMeeting() {
@@ -722,7 +768,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showRenameBox = false;
     }
 
-    this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID }).subscribe(resp => {
+    this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID}).subscribe(resp => {
       this.appContext.showSnackBar('success', `Name updated`, 2000);
       this.meetingFacade.renameUser(this.rename);
     })
