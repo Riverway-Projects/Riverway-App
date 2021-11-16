@@ -62,7 +62,7 @@
       </div>
       <div class="actions mt-4 d-flex">
         <div class="save">
-          <button (click)="schedule();" class="text-white" mat-raised-button color="accent">Schedule</button>
+          <button (click)="schedule();" [disabled]="disableButton" class="text-white" mat-raised-button color="accent">Schedule</button>
         </div>
         <div class="cancel ml-2">
           <button (click)="close();" mat-button color="error">Cancel</button>

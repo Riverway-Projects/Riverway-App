@@ -51,6 +51,7 @@ export class ScheduleConferenceComponent {
   selectedDay: String;
   selectedMonth: String;
   selectedYear: String;
+  disableButton: Boolean = false
 
   allMeetingDetails = []
 
@@ -102,14 +103,17 @@ export class ScheduleConferenceComponent {
   schedule() {
     let startTime = ''
     let endTime = ''
+    this.disableButton = true
 
     if (this.topic.trim().length == 0) {
       this.appContext.showSnackBar('error', `Please enter topic`, 2000);
+      this.disableButton = false
       return;
     }
 
     if (!this.date) {
       this.appContext.showSnackBar('error', `Please select date`, 2000);
+      this.disableButton = false
       return;
     }
 
@@ -127,21 +131,25 @@ export class ScheduleConferenceComponent {
 
     if (startTime == null || startTime == '') {
       this.appContext.showSnackBar('error', `Start time can not be empty`, 2000);
+      this.disableButton = false
       return
     }
 
     if (endTime == null || endTime == '') {
       this.appContext.showSnackBar('error', `End time can not be empty`, 2000);
+      this.disableButton = false
       return
     }
    
     if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
       this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000);
+      this.disableButton = false
       return
     }
 
     if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${endTime}+05:30`), 'minutes') > (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes')) && this.timeEndValue != '') {
       this.appContext.showSnackBar('error', `End time should be greater than start time.`, 2000);
+      this.disableButton = false
       return
     }
 
@@ -165,7 +173,7 @@ export class ScheduleConferenceComponent {
             this.showSchedule = false;
             this.showShare = true;
             this.appContext.getMeetingsTrigger.next('get');
-
+            this.disableButton = false
             this.allMeetingDetails.push({ ...meetingData, ...scheduleMeetingData })
 
             this.calendarOptions = {
