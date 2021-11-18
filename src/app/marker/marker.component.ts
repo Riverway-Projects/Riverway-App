@@ -356,16 +356,19 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   draw() {
     var projection, point;
-    if (this.div_
-      && (projection = this.getProjection())
-      && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
-      //  console.log('drawn for:',this.latLng_);
-      this.div_.style.left = point.x - 0 + 'px';
-      this.div_.style.top = point.y - 0 + 'px';
-    }
-    else {
-      //  this._logger.warning(6008, "Marker draw", {component: "Marker", errorMessage: "WARNING: CustomMarker draw is called before initialization!", userUUID: this.userData_['userUUID']});
-    }
+
+    // setTimeout(() => {
+      if (this.div_ && (projection = this.getProjection()) && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
+        //  console.log('drawn for:',this.latLng_);
+        this.div_.style.left = point.x - 0 + 'px';
+        this.div_.style.top = point.y - 0 + 'px';
+      } else {
+        this._logger.error("UI", "Marker draw", {
+          component: "Marker", userUUID: this.userData_['userUUID'],
+          errorMessage: "WARNING: CustomMarker draw is called before initialization!"
+        });
+      }
+    // }, 7000)
   };
 
   locationupdated(location) {
@@ -425,6 +428,8 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       setTimeout(() => {
         this._logger.debug("UI", "Marker onAdd Function Started.", { component: "Marker", clientFunction: "onAdd", userUUID: this.userData_['userUUID'] });
 
+        $(".user_profile").hide();
+
         this.div_ = document.createElement('div');
         if (this.isSelf) {
           this.div_.className = "customMarkerSelf";
@@ -439,6 +444,8 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
         this.infdiv = infdiv;
         img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
+        $(img).css({ "width": "70px", "border-radius": "50%", "border": "6px solid blue" });
+
         this.div_.style.position = 'absolute';
         this.div_.appendChild(img);
         this.div_.appendChild(infdiv);
