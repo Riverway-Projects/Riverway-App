@@ -358,16 +358,16 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     var projection, point;
 
     // setTimeout(() => {
-      if (this.div_ && (projection = this.getProjection()) && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
-        //  console.log('drawn for:',this.latLng_);
-        this.div_.style.left = point.x - 0 + 'px';
-        this.div_.style.top = point.y - 0 + 'px';
-      } else {
-        this._logger.error("UI", "Marker draw", {
-          component: "Marker", userUUID: this.userData_['userUUID'],
-          errorMessage: "WARNING: CustomMarker draw is called before initialization!"
-        });
-      }
+    if (this.div_ && (projection = this.getProjection()) && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
+      //  console.log('drawn for:',this.latLng_);
+      this.div_.style.left = point.x - 0 + 'px';
+      this.div_.style.top = point.y - 0 + 'px';
+    } else {
+      this._logger.error("UI", "Marker draw", {
+        component: "Marker", userUUID: this.userData_['userUUID'],
+        errorMessage: "WARNING: CustomMarker draw is called before initialization!"
+      });
+    }
     // }, 7000)
   };
 
@@ -446,7 +446,12 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
         $(img).css({ "width": "70px", "border-radius": "50%", "border": "6px solid blue" });
 
+        var marker_img = document.createElement('img');
+        marker_img.src = "assets/img/marker_img.png";
+        marker_img.style.width = "110px";
+
         this.div_.style.position = 'absolute';
+        // this.div_.appendChild(marker_img);
         this.div_.appendChild(img);
         this.div_.appendChild(infdiv);
         this.div_.appendChild(msgdiv);
