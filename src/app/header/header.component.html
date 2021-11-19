@@ -53,8 +53,8 @@
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
-  <button mat-menu-item (click)="showRegister = true" *ngIf="!appContext.currentUser?.verifiedemail">
-    <div class="verify-email-button" (click)="showRegister = true">
+  <button mat-menu-item (click)="verifyEmail()" *ngIf="!appContext.currentUser?.verifiedemail">
+    <div class="verify-email-button">
       <i class="fa fa-envelope-o"></i>
       Verify Email
     </div>
@@ -140,7 +140,7 @@
             </mat-form-field>
           </div>
           <div class="mt-2">
-            <button nz-button nzType="primary" (click)="login()">Login</button>
+            <button nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()">Login</button>
           </div>
           <!-- <div class="mt-2">
           <a (click)="loginFlow = 3">Login with QR</a>
@@ -156,7 +156,7 @@
             </mat-form-field>
           </div>
           <div class="mt-2">
-            <button nz-button nzType="primary" (click)="verifyOTP()">Verify</button>
+            <button nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()">Verify</button>
           </div>
         </div>
       </div>
