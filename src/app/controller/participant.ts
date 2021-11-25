@@ -88,6 +88,20 @@ export class Participant {
       this.newMessageObs.next(data);
     }))
 
+    this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
+      if(data.audioStatus && this.participant.state.micActive != data.audioStatus) {
+        this.participant.state.micActive = data.audioStatus
+      }
+
+      if(data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
+        this.participant.state.videoActive = data.videoStatus
+      }
+
+      if(data.userName && this.participant.userName != data.userName) {
+        this.participant.userName = data.userName
+      }
+    }))
+
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
         if(hostChangeData.toggleType == 'audio') {
