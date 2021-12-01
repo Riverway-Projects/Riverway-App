@@ -78,9 +78,13 @@ export class ScheduleConferenceComponent {
 
   showCalender() {
     this.showFullCalendar = true;
+    this.api.meetingCheck("").subscribe((data: any) => {
+      this.allMeetingDetails = data['allMeetings'] || [];
+      this.renderItems();
+    })
+    
     setTimeout(() => {
       this.isCalendarReady = true;
-      this.renderItems();
     }, 100);
   }
 

@@ -189,6 +189,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs = []
   }
 
+  getCreatorName(meeting) {
+    return (meeting.createdby == this.appContext.currentUser.userUUID) ? this.appContext.currentUser.userName : this.appContext.allUsers?.filter(m => m.userUUID === meeting.createdby)[0]?.userName
+  }
+
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next('open-list')
   }
