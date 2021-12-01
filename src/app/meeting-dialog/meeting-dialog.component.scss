@@ -567,7 +567,7 @@
   
   .parts-desk-5-rest {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(100, 33.3%);
+    // grid-template-rows: repeat(100, 33.3%);
   }
 }
 
@@ -621,6 +621,6 @@
   }
   .parts-desk-7-rest {
     grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: repeat(100, 50%);
+    // grid-template-rows: repeat(100, 50%);
   }
 }
