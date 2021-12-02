@@ -269,7 +269,7 @@ export class AppComponent implements OnInit {
     })
 
     window.addEventListener('resize', (event) => {
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         this.appContext.isMobile = true;
         this.appContext.sidebarActive = false;
       } else {
@@ -283,7 +283,7 @@ export class AppComponent implements OnInit {
     this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
     this.appContext.screenShareContainer = this.screenShareContainer;
 
-    if (window.innerWidth < 800) {
+    if (window.innerWidth < 992) {
       this.appContext.isMobile = true;
       this.appContext.sidebarActive = false;
     }

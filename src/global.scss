@@ -1084,7 +1084,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   overflow: unset;
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
     min-height: 500px;
@@ -1102,7 +1102,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 992px) {
   .screenshare-modal .p-modal {
     width: 100vw !important;
   }
@@ -1207,14 +1207,6 @@ p-dialog.tracker-dialog .p-dialog-content {
 }
 
 @media screen and (max-width: 550px) {
-  // p-dialog .p-dialog {
-  //   width: 370px;
-  // }
-
-  // body .p-dialog .p-dialog-content {
-  //   width: 100%;
-  // }
-
   button.custom-button {
     font-size: 16px;
     padding: 0.5em;
@@ -1289,15 +1281,6 @@ p-dialog.tracker-dialog .p-dialog-content {
 button:focus {
   outline: none !important;
 }
-
-// .parts-maximized app-participant-card {
-//   border: 2px solid #8d8d8d;
-//   background-color: black;
-//   width: auto;
-//   min-width: 10% !important;
-//   height: 33.3% !important;
-//   flex-grow: 1
-// }
 
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.join-options-dialog .p-dialog-content,
