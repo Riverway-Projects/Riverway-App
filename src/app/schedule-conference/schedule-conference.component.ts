@@ -5,6 +5,7 @@ import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
 import { Platform } from '@angular/cdk/platform';
 import * as moment from 'moment';
+import { CalendarOptions } from '@fullcalendar/angular';
 
 @Component({
   selector: 'app-schedule-conference',
@@ -38,13 +39,27 @@ export class ScheduleConferenceComponent {
   showErrorMsg: string = '';
   showShare = false;
   otum = ''
-  isOnlyScreen = "true"
+  isOnlyScreen = "true";
+  showFullCalendar: Boolean = false;
+  isCalendarReady: Boolean = false;
+
+  currentTime: String = moment().subtract(1, 'minute').format("HH:mm");
+  currentDay: String = moment().format("DD");
+  currentMonth: String = moment().format("MM");
+  currentYear: String = moment().format("YYYY");
+
+  selectedDay: String;
+  selectedMonth: String;
+  selectedYear: String;
+  disableButton: Boolean = false
+
+  allMeetingDetails = []
+
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public appContext: ContextService,
     private api: ApiService,
     public platform: Platform,
-    // dialogRef: MatDialogRef<ScheduleConferenceComponent>,
   ) {
     this.username = data.username;
     this.showSchedule = data.openShare ? false : true;
@@ -52,27 +67,61 @@ export class ScheduleConferenceComponent {
     this.meetingName = data.meetingName;
     this.meetingHost = data.meetingHost;
     this.copyMeetingUUID = data.meetingUUID;
+    this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'] || [];
+  }
+
+  calendarOptions: CalendarOptions = {};
+
+  handleDateClick(test) {
+    console.log(test.event._def.extendedProps)
+  }
+
+  showCalender() {
+    this.showFullCalendar = true;
+    this.api.meetingCheck("").subscribe((data: any) => {
+      this.allMeetingDetails = data['allMeetings'] || [];
+      this.renderItems();
+    })
+    
+    setTimeout(() => {
+      this.isCalendarReady = true;
+    }, 100);
   }
 
   close() {
     this.hide.next(true);
   }
 
+  renderItems() {
+    this.calendarOptions = {
+      initialView: 'dayGridMonth',
+      eventClick: this.handleDateClick.bind(this),
+      events: this.allMeetingDetails.filter(m => m.type == 'scheduled').map(m => {
+        return {
+          id: m.meetingUUID,
+          title: m.meetingName,
+          start: moment(`${m.scheduleMeetDate} ${m.scheduleMeetStart}`, `YYYY-MM-DD HH:mm`).format(),
+          end: moment(`${m.scheduleMeetDate} ${m.scheduleMeetEnd}`, `YYYY-MM-DD HH:mm`).format(),
+          data: { ...m }
+        }
+      })
+    };
+  }
+
   schedule() {
-    let startTime;
-    let endTime;
-    this.showError = false;
-    this.showShare = false;
+    let startTime = ''
+    let endTime = ''
+    this.disableButton = true
 
     if (this.topic.trim().length == 0) {
-      this.showError = true;
-      this.showErrorMsg = 'Please enter topic';
+      this.appContext.showSnackBar('error', `Please enter topic`, 2000);
+      this.disableButton = false
       return;
     }
 
     if (!this.date) {
-      this.showError = true;
-      this.showErrorMsg = 'Please select date';
+      this.appContext.showSnackBar('error', `Please select date`, 2000);
+      this.disableButton = false
       return;
     }
 
@@ -88,6 +137,33 @@ export class ScheduleConferenceComponent {
       endTime = this.timeEndValue
     }
 
+    if (startTime == null || startTime == '') {
+      this.appContext.showSnackBar('error', `Start time can not be empty`, 2000);
+      this.disableButton = false
+      return
+    }
+
+    if (endTime == null || endTime == '') {
+      this.appContext.showSnackBar('error', `End time can not be empty`, 2000);
+      this.disableButton = false
+      return
+    }
+   
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
+      this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000);
+      this.disableButton = false
+      return
+    }
+
+    if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${endTime}+05:30`), 'minutes') > (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes')) && this.timeEndValue != '') {
+      this.appContext.showSnackBar('error', `End time should be greater than start time.`, 2000);
+      this.disableButton = false
+      return
+    }
+
+    this.showError = false;
+    this.showShare = false;
+
     this.api.createMeeting(this.topic)
       .subscribe(data => {
         let meetingData = data['meetingData'];
@@ -98,15 +174,21 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        this.api.updateMeetingDetails({ meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() })
-          .subscribe(scheduleMeetingData => {
+        let scheduleMeetingData = { meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() }
+
+        this.api.updateMeetingDetails(scheduleMeetingData)
+          .subscribe(tempD => {
             this.showSchedule = false;
             this.showShare = true;
             this.appContext.getMeetingsTrigger.next('get');
+            this.disableButton = false
+            this.allMeetingDetails.push({ ...meetingData, ...scheduleMeetingData })
+
+            this.renderItems();
 
             this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
               this.otum = data['otum'];
-            }); 
+            });
           })
       })
   }
@@ -117,5 +199,9 @@ export class ScheduleConferenceComponent {
 
   OnDateChange(val) {
     this.date = moment(val).format("YYYY-MM-DD");
+    this.selectedDay = moment(val).format("DD");
+    this.selectedMonth = moment(val).format("MM");
+    this.selectedYear = moment(val).format("YYYY");
   }
+
 }

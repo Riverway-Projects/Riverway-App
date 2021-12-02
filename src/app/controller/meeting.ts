@@ -429,6 +429,7 @@ export class Meeting {
     let userData = { ...this.selfUser.participant, profile: imageUrl }
     this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
       this.selfUser.participant.profile = imageUrl;
+      this.selfUser.updateDisplayPicture();
       this.appContext.showSnackBar("success", `Profile Picture Updated!.`, 2000);
       cb();
     });
@@ -438,6 +439,7 @@ export class Meeting {
     let userData = { ...this.selfUser.participant, profile: '' }
     this.apiService.updateUserMeetingState(this.meeting.meetingUUID, userData).subscribe((data) => {
       this.selfUser.participant.profile = '';
+      this.selfUser.updateDisplayPicture();
       this.appContext.showSnackBar("error", `Profile Picture Deleted!.`, 2000);
       cb();
     });
@@ -555,19 +557,20 @@ export class Meeting {
   addParticipant(meetingData) {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
-      let userObj = meetingData.userObj
-
-      if (userObj != undefined && meetingData.joinee) {
-        participantObj = new Participant(userObj, this.meeting.meetingUUID, this.inject, this);
-        this.meeting.participants[meetingData.joinee] = participantObj;
-        await participantObj.connect(meetingData, this.meeting.meetingUUID);
-        res(participantObj);
-      } else {
-        console.log("User not found: ", meetingData, userObj)
-        this.logger.info("Facade", `User not found: ${userObj.userName || userObj.userUUID}`, meetingData, this.meeting.meetingUUID);
-        this.appContext.showSnackBar("error", `User not found: ${userObj.userName || userObj.userUUID}`, 2000);
-        rej("User not found.")
-      }
+      this.apiService.getUser(meetingData.joinee).subscribe(async (userData: any) => {
+        let userObj = userData.userDetails;
+        if (userObj != undefined && meetingData.joinee) {
+          participantObj = new Participant(userObj, this.meeting.meetingUUID, this.inject, this);
+          this.meeting.participants[meetingData.joinee] = participantObj;
+          await participantObj.connect(meetingData, this.meeting.meetingUUID);
+          res(participantObj);
+        } else {
+          console.log("User not found: ", meetingData, userObj)
+          this.logger.info("Facade", `User not found: ${userObj.userName || userObj.userUUID}`, meetingData, this.meeting.meetingUUID);
+          this.appContext.showSnackBar("error", `User not found: ${userObj.userName || userObj.userUUID}`, 2000);
+          rej("User not found.")
+        }
+      })
     })
   }
 

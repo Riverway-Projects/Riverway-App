@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
@@ -22,7 +22,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   Object = Object;
 
-  constructor(public appContext: ContextService, public rtc: RtcService) { }
+  constructor(public appContext: ContextService, public rtc: RtcService, private cd: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -39,6 +39,10 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.participantVideo.nativeElement.muted = true;
       this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
     }
+
+    setTimeout(() => {
+      this.cd.detectChanges()
+    }, 0);
   }
 
   createObservers(meetingFacade) {

@@ -8,12 +8,14 @@
   <div class="meeting-title-container">
     <div class="text-white" style="cursor: pointer;" (click)="renameMeetingTitle()"
       *ngIf="(appContext.currentMeeting && isMobileDevice) || (appContext.currentMeeting && appContext.isMobile)">
-      <h1 class="mb-0 text-white text-capitalize" style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">
-        {{ appContext.currentMeeting.meetingName.length > 15 ? appContext.currentMeeting.meetingName.substr(0, 15) + "..." :
+      <h1 class="mb-0 text-white text-capitalize"
+        style=" font-size: 18px; font-weight: 600; text-transform: capitalize;">
+        {{ appContext.currentMeeting.meetingName.length > 15 ? appContext.currentMeeting.meetingName.substr(0, 15) +
+        "..." :
         appContext.currentMeeting.meetingName }}</h1>
     </div>
   </div>
-  
+
   <div class="call-actions">
 
     <div class="video breath position-relative"
@@ -29,7 +31,8 @@
       <i class="fa fa-times" (click)="closeMeetingDialog()"></i>
     </div>
 
-    <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
+    <div class="screenshare-dialog"
+      *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
       <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
     </div>
 
@@ -50,31 +53,59 @@
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
-  <!-- <button mat-menu-item (click)="updateDisplayPicture()">
-    <i class="fa fa-user"></i>Edit Pic
-</button> -->
+  <button mat-menu-item (click)="verifyEmail()" *ngIf="!appContext.currentUser?.verifiedemail">
+    <div class="verify-email-button">
+      <i class="fa fa-envelope-o"></i>
+      Verify Email
+    </div>
+  </button>
+  <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
+    *ngIf="appContext.currentUser?.verifiedemail">
+    <img src="assets/img/qr_code-24px.svg" alt="">
+    <span>Start Session</span>
+  </button>
+
+  <button mat-menu-item (click)="showLogin = true"
+    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail"
+    title="Continue the meeting on different device.">
+    <img src="assets/img/qr_code-24px.svg" alt="">
+    <span>Login</span>
+  </button>
 </mat-menu>
 
-<!-- <nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"
+<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"
   (nzOnCancel)="registerCancel()">
-  <div *ngIf="registerFlow == 0">
-    <input nz-input placeholder="Enter email" nzSize="large" [(ngModel)]="emailAddress" />
-  </div>
-  <div *ngIf="registerFlow == 1">
-    <p style="color: #47cc47;">Please enter the OTP sent to <b>{{emailAddress}}</b></p>
-    <input nz-input placeholder="Enter OTP" nzSize="large" [(ngModel)]="otp" />
-    <p style="color: #fa2a2d;" *ngIf="registerError">{{registerErrorMessage}}</p>
-  </div>
-  <div *ngIf="registerFlow == 2">
-    <div>
-      <ul style="list-style: none;">
-        <li class="pl-2">1. Open <b>{{createURL}}</b> in your device</li>
-        <li class="pl-2">2. Select <b>Login with QR</b></li>
-        <li class="pl-2">3. Scan the below QR Code</li>
-      </ul>
-      <canvas #qrCanvasss></canvas>
+  <ng-container *nzModalContent>
+    <div *ngIf="registerFlow == 0">
+      <div class="email">
+        <mat-form-field class="email w-100">
+          <mat-label>Email</mat-label>
+          <input matInput placeholder="Enter Email" autofocus [(ngModel)]="emailAddress" id="emailAddress">
+        </mat-form-field>
+      </div>
     </div>
-  </div>
+    <div *ngIf="registerFlow == 1">
+      <p style="color: #47cc47;">Please enter the OTP sent to <b>{{emailAddress}}</b></p>
+      <div class="otp">
+        <mat-form-field class="otp w-100">
+          <mat-label>OTP</mat-label>
+          <input matInput placeholder="Enter OTP" autofocus [(ngModel)]="otp" id="otp">
+        </mat-form-field>
+      </div>
+      <p style="color: #fa2a2d;" *ngIf="registerError">{{registerErrorMessage}}</p>
+    </div>
+    <div *ngIf="registerFlow == 2">
+      <div>
+        <ul style="list-style: none;">
+          <li class="pl-2">1. Open <b>{{createURL}}</b> in your device</li>
+          <li class="pl-2">2. Select <b>Login</b></li>
+          <li class="pl-2">3. Enter Email address and verify to start this session on different device.</li>
+        </ul>
+        <!-- <canvas #qrCanvasss></canvas> -->
+      </div>
+    </div>
+  </ng-container>
+
   <ng-template #modalRegister>
     <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
     <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
@@ -85,50 +116,79 @@
       <a (click)="register();">Resend OTP.</a>
     </div>
   </ng-template>
-</nz-modal> -->
+</nz-modal>
 
-<!-- <nz-modal [(nzVisible)]="showLogs" [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
+<nz-modal [(nzVisible)]="showLogs" [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
   <div style="height: 500px; overflow: hidden auto;">
     <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
   </div>
   <ng-template #logsFooter>
     <button nz-button nzType="default" (click)="closeLogs()">Cancel</button>
   </ng-template>
-</nz-modal> -->
+</nz-modal>
 
-<!-- <nz-modal [(nzVisible)]="showLogin" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
-  <div>
-    <div *ngIf="loginFlow == 0">
-      <div class="room-form">
-        <div class="email">
-          <mat-form-field class="email w-100">
-            <mat-label>Email</mat-label>
-            <input matInput placeholder="Enter Email" autofocus [(ngModel)]="loginEmail" id="emailAddress">
-          </mat-form-field>
-        </div>
-        <div class="mt-2">
-          <button nz-button nzType="primary" (click)="login()">Login</button>
-        </div>
-        <div class="mt-2">
+<nz-modal [(nzVisible)]="showLogin" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
+  <ng-container *nzModalContent>
+
+    <div>
+      <div *ngIf="loginFlow == 0">
+        <div class="room-form">
+          <div class="email">
+            <mat-form-field class="email w-100">
+              <mat-label>Email</mat-label>
+              <input matInput placeholder="Enter Email" autofocus [(ngModel)]="loginEmail" id="emailAddress">
+            </mat-form-field>
+          </div>
+          <div class="mt-2">
+            <button nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()">Login</button>
+          </div>
+          <!-- <div class="mt-2">
           <a (click)="loginFlow = 3">Login with QR</a>
+        </div> -->
         </div>
       </div>
-    </div>
-    <div *ngIf="loginFlow == 1">
-      <div class="room-form">
-        <div class="otp">
-          <mat-form-field class="otp w-100">
-            <mat-label>OTP</mat-label>
-            <input matInput placeholder="Enter otp" autofocus [(ngModel)]="loginOtp" id="otpAddress">
-          </mat-form-field>
-        </div>
-        <div class="mt-2">
-          <button nz-button nzType="primary" (click)="verifyOTP()">Verify</button>
+      <div *ngIf="loginFlow == 1">
+        <div class="room-form">
+          <div class="otp">
+            <mat-form-field class="otp w-100">
+              <mat-label>OTP</mat-label>
+              <input matInput placeholder="Enter otp" autofocus [(ngModel)]="loginOtp" id="otpAddress">
+            </mat-form-field>
+          </div>
+          <div class="mt-2">
+            <button nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()">Verify</button>
+          </div>
         </div>
       </div>
+
+      <!-- <div *ngIf="loginFlow == 3">
+        <div class="room-form">
+          <div class="otp col-12">
+            <div style="width: 350px; background: #f1f1f1;">
+              <zxing-scanner #scanner [enable]="scannerEnabled" (scanSuccess)="scanSuccessHandler($event)">
+              </zxing-scanner>
+              <b>{{textFound}}</b>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === undefined">
+              <p>Waiting for permissions.</p>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === false">
+              <p style="color: red;">Camera Access Denied. Please allow camera access.</p>
+            </div>
+
+            <div *ngIf="scanner.hasPermission === null">
+              <p style="color: red;">Camera Not Found/ Is being accessed by different application.</p>
+            </div>
+          </div>
+        </div>
+      </div> -->
+      
     </div>
-  </div>
+  </ng-container>
+
   <ng-template #loginFooter>
     <button nz-button nzType="default" (click)="closeLogin()">Cancel</button>
   </ng-template>
-</nz-modal> -->
+</nz-modal>

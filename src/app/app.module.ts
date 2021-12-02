@@ -50,6 +50,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { FullCalendarModule } from '@fullcalendar/angular'; // must go before plugins
+import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction';
 
 // antd imports
 import { NzNotificationModule } from 'ng-zorro-antd/notification';
@@ -59,7 +62,7 @@ import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-
+import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { ModalModule } from 'ng-modal-lib';
 // import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
@@ -125,6 +128,8 @@ class MyErrorHandler implements ErrorHandler {
   }
 }
 
+FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -171,7 +176,8 @@ class MyErrorHandler implements ErrorHandler {
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
-
+    FullCalendarModule,
+    NgxMaterialTimepickerModule,
     IonicModule.forRoot(),
 
     DragDropModule,

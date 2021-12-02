@@ -141,7 +141,7 @@ export class MeetingDialogComponent implements OnInit {
       }
     })
 
-    // let max = 4;
+    // let max = 7;
     // let i = 1;
 
     // let interval = setInterval(() => {
@@ -152,6 +152,23 @@ export class MeetingDialogComponent implements OnInit {
     //   this.testAddSelfCardUI();
     //   i++
     // }, 1000)
+  }
+
+  getVal() {
+    if (Object.keys(this.participantCards).length <= 6)
+      return {}
+
+    if(screen.orientation.type == 'portrait-primary') {
+      return {
+        'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length/2)}, 33.33%)`
+      } 
+    }
+
+    if(screen.orientation.type == 'landscape-primary') {
+      return {
+        'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length/3)}, 50%)`
+      } 
+    }
   }
 
   ngAfterViewInit() {
@@ -378,7 +395,7 @@ export class MeetingDialogComponent implements OnInit {
       });
 
 
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         setTimeout(() => {
           // $("#meeting-dialog .p-dialog-header-maximize-icon").click();
           if (this.platform.ANDROID || this.platform.IOS) {
@@ -768,10 +785,10 @@ export class MeetingDialogComponent implements OnInit {
       this.showRenameBox = false;
     }
 
-    // this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID, userDisplayPicture: this.displayPicture}).subscribe(resp => {
-    //   this.appContext.showSnackBar('success', `Name updated`, 2000);
-    //   this.meetingFacade.renameUser(this.rename);
-    // })
+    this.api.updateUserDetails({ userName: this.rename, userUUID: this.renameUUID}).subscribe(resp => {
+      this.appContext.showSnackBar('success', `Name updated`, 2000);
+      this.meetingFacade.renameUser(this.rename);
+    })
   }
 
 

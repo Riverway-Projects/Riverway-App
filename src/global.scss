@@ -365,6 +365,8 @@ p-selectButton.active-speakers-switch {
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
 p-dialog.profile-dialog .p-dialog,
+p-dialog.calendar-dialog .p-dialog,
+p-dialog.schedule-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
@@ -395,6 +397,17 @@ p-dialog.rename-meeting-dialog .p-dialog {
     width: 40px !important;
     height: 25px !important;
   }
+}
+
+p-dialog.calendar-dialog .p-dialog {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100% !important;
+}
+
+p-dialog.screenshare-dialog .p-dialog-resizable {
+  min-width: 320px;
+  min-height: 240px;
 }
 
 p-dialog.screenshare-dialog .p-dialog {
@@ -1071,7 +1084,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   overflow: unset;
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
     min-height: 500px;
@@ -1089,7 +1102,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 992px) {
   .screenshare-modal .p-modal {
     width: 100vw !important;
   }
@@ -1099,11 +1112,13 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 
   #meeting-dialog > div > .p-dialog,
+  .schedule-dialog > div > .p-dialog,
   .create-meeting-dialog > div > .p-dialog,
   .join-options-dialog > div > .p-dialog,
   .awaiting-dialog > div > .p-dialog,
   .join-conference-dialog > div > .p-dialog,
   .profile-dialog > div > .p-dialog,
+  .calendar-dialog > div > .p-dialog,
   .create-event-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
@@ -1117,6 +1132,17 @@ p-dialog.tracker-dialog .p-dialog-content {
     .p-dialog-header {
       display: none !important;
     }
+  }
+
+  .calendar-dialog > div > .p-dialog, .schedule-dialog > div > .p-dialog {
+    .p-dialog-header{
+      display: flex !important;
+    }
+  }
+  
+  .calendar-dialog > div > .p-dialog {
+    top: 0px !important;
+    height: 100%;
   }
 
   p-dialog.meeting-dialog .p-dialog-mask {
@@ -1181,14 +1207,6 @@ p-dialog.tracker-dialog .p-dialog-content {
 }
 
 @media screen and (max-width: 550px) {
-  // p-dialog .p-dialog {
-  //   width: 370px;
-  // }
-
-  // body .p-dialog .p-dialog-content {
-  //   width: 100%;
-  // }
-
   button.custom-button {
     font-size: 16px;
     padding: 0.5em;
@@ -1264,24 +1282,27 @@ button:focus {
   outline: none !important;
 }
 
-// .parts-maximized app-participant-card {
-//   border: 2px solid #8d8d8d;
-//   background-color: black;
-//   width: auto;
-//   min-width: 10% !important;
-//   height: 33.3% !important;
-//   flex-grow: 1
-// }
-
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
+p-dialog.schedule-dialog .p-dialog-content,
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
   overflow: auto;
+}
+
+p-dialog.calendar-dialog .p-dialog-content {
+  height: calc(100% - 55px);
+  flex-grow: 1;
+  padding: 10px;
+
+  .fc {
+    height: 95vh !important;
+    width: 100% !important;
+  }
 }
 
 .dialog-actions {

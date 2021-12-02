@@ -29,6 +29,12 @@ export class SelfUser extends Participant {
         this.toggleAV(data.toggleType);
       }
     })
+
+    setInterval(() => {
+      let videoStatus = this.appContext.localStream.getVideoTracks()[0]?.enabled;
+      let audioStatus = this.appContext.localStream.getAudioTracks()[0]?.enabled;
+      this.rtc.sendPeerStatus({ audioStatus: audioStatus, videoStatus: videoStatus, userName: this.userName });
+    }, 5000)
   }
 
   onTrack() {
@@ -141,16 +147,10 @@ export class SelfUser extends Participant {
 
     return true;
   }
-  // updateDisplayPicture(picture) {
-  //   let userData = { ...this.participant, userDisplayPicture: picture }
-  //   this.apiService.updateUserMeetingState(this.meetingUUID, userData).subscribe((data) => {
-  //     if (this.appContext.currentUser) {
-  //       this.appContext.currentUser.userDisplayPicture = picture
-  //     }
-  //     this.participant.userDisplayPicture = picture
-  //     this.rtc.userStateChange({ type: 'display-picture-change', data: this.participant }, function () { })
-  //   });
 
-  //   return true;
-  // }
+  updateDisplayPicture() {
+    this.rtc.userStateChange({ type: 'profile-change', data: this.participant }, function () { })
+    console.log("+++ updated", this.participant)
+    return true;
+  }
 }

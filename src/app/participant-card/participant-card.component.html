@@ -57,7 +57,7 @@
             <button mat-menu-item (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>
-            <button mat-menu-item (click)="updateDisplayPicture()">
+            <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
                 <i class="fa fa-user"></i>Edit Pic
             </button>
             <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
@@ -106,7 +106,7 @@
 </div> -->
     <div class="d-flex justify-content-center align-items-center h-100">
         <video #participantVideo autoplay class="participant-video" [hidden]="!participant?.state?.videoActive == true"></video>
-        <img *ngIf="participant.profile && participant?.state?.videoActive != true" class="default-user-img" style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" />
-        <img *ngIf="!participant.profile" class="default-user-img" src="assets/img/user.svg" [hidden]="participant?.state?.videoActive == true" />
+          <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true" src="assets/img/user.svg"/>
+          <img *ngIf="participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true" style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" />
     </div>
 </div>

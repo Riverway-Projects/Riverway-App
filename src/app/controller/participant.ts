@@ -88,6 +88,20 @@ export class Participant {
       this.newMessageObs.next(data);
     }))
 
+    this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
+      if(data.audioStatus && this.participant.state.micActive != data.audioStatus) {
+        this.participant.state.micActive = data.audioStatus
+      }
+
+      if(data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
+        this.participant.state.videoActive = data.videoStatus
+      }
+
+      if(data.userName && this.participant.userName != data.userName) {
+        this.participant.userName = data.userName
+      }
+    }))
+
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
         if(hostChangeData.toggleType == 'audio') {
@@ -172,8 +186,9 @@ export class Participant {
 
   userStateChangeObsListener() {
     this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      if (userStateData['changes']['data'] != undefined)
+      if (userStateData['changes']['data'] != undefined) {
         this.dispatchIncoming(userStateData);
+      }
     })
 
     return this.userStateChangeObs;
@@ -182,6 +197,15 @@ export class Participant {
   dispatchIncoming(userStateData) {
     console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+
+    if(userStateData.changes.type == 'profile-change') {
+      if(userStateData.changes?.data?.profile) {
+        this.participant.profile = userStateData.changes?.data?.profile
+      } else {
+        this.participant.profile = ''
+      }
+    }
+
     this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
   }
 

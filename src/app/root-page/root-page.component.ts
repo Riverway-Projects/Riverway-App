@@ -134,6 +134,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     })
 
+    this.common.createUser.subscribe(data => {
+      if(data) {
+        this.showCreateUser = true
+      }
+    })
+
     setInterval(() => {
       if (this.rtc.connected) {
         this.rtc.sendPing({ timestamp: Date.now() })
@@ -168,14 +174,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
       if (data === 'connected') {
         this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
+
+        this.rtc.newConnectionOpened().subscribe((data) => {
+          if (document.querySelector('.new-session')) {
+            document.querySelector('.new-session').classList.add('show')
+          }
+        })
       }
     });
-
   }
 
   ngOnDestroy() {
     this.subs.map(sub => sub.complete());
     this.subs = []
+  }
+
+  getCreatorName(meeting) {
+    return (meeting.createdby == this.appContext.currentUser.userUUID) ? this.appContext.currentUser.userName : this.appContext.allUsers?.filter(m => m.userUUID === meeting.createdby)[0]?.userName
   }
 
   openMeetingsListDialog() {
