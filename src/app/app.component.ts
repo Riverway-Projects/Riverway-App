@@ -169,6 +169,7 @@ export class AppComponent implements OnInit {
 
     window.addEventListener('offline', (event) => {
       this.appContext.isOnline = false;
+      this.appContext.isShowScreenShare = false;
       this.appContext.showSnackBar("error", "You are offline", 2000);
 
       if (this.appContext.currentUser) {
