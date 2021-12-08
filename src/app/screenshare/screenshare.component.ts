@@ -1,23 +1,30 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  Input,
+  ChangeDetectorRef,
+} from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 
 @Component({
-  selector: 'app-screenshare',
-  templateUrl: './screenshare.component.html',
-  styleUrls: ['./screenshare.component.scss']
+  selector: "app-screenshare",
+  templateUrl: "./screenshare.component.html",
+  styleUrls: ["./screenshare.component.scss"],
 })
 export class ScreenshareComponent implements OnInit {
-  @ViewChild('mic') mic: ElementRef;
-  @ViewChild('micSlash') micSlash: ElementRef;
+  @ViewChild("mic") mic: ElementRef;
+  @ViewChild("micSlash") micSlash: ElementRef;
 
-  @ViewChild('video') video: ElementRef;
-  @ViewChild('videoSlash') videoSlash: ElementRef;
+  @ViewChild("video") video: ElementRef;
+  @ViewChild("videoSlash") videoSlash: ElementRef;
 
-  @ViewChild('screenShare') screenShareElement: ElementRef;
-  @ViewChild('screenSharePinch') screenSharePinch: ElementRef;
-  @ViewChild('screenShareDialog') screenShareDialog: ElementRef;
+  @ViewChild("screenShare") screenShareElement: ElementRef;
+  @ViewChild("screenSharePinch") screenSharePinch: ElementRef;
+  @ViewChild("screenShareDialog") screenShareDialog: ElementRef;
 
   listenForView = new BehaviorSubject("");
   screenShareMaxMin = new BehaviorSubject("");
@@ -25,55 +32,67 @@ export class ScreenshareComponent implements OnInit {
   names = [];
   display = true;
   isShowVideos = false;
-  screenSharedBy = '';
+  screenSharedBy = "";
 
   dialogHandler: any;
   meetingHandler: any;
   chatHandler: any;
   whiteboardHandler: any;
   isRotate = false;
-  selfUser: any = {}
-  requestList: any = []
+  selfUser: any = {};
+  requestList: any = [];
 
-  constructor(public appContext: ContextService, public common: CommonService, public cd: ChangeDetectorRef) {
+  constructor(
+    public appContext: ContextService,
+    public common: CommonService,
+    public cd: ChangeDetectorRef
+  ) {
     this.selfUser = this.appContext.selfUserRef;
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngAfterViewInit() {
-    this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
-    this.screenSharedBy = this.appContext.screenshareStream.user.userName
+    this.screenShareElement.nativeElement.srcObject =
+      this.appContext.screenshareStream.stream;
+    this.appContext.isShowScreenShare = true;
+    this.screenSharedBy = this.appContext.screenshareStream.user.userName;
     // console.dir(this.screenShareDialog.nativeElement)
-    if (document.querySelector('.screenshare-dialog .p-dialog-header-maximize')) {
-      var maxIcon: HTMLElement = document.querySelector('.screenshare-dialog .p-dialog-header-maximize');
+    if (
+      document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
+    ) {
+      var maxIcon: HTMLElement = document.querySelector(
+        ".screenshare-dialog .p-dialog-header-maximize"
+      );
       maxIcon.click();
     }
 
-    this.common.requestListObs.subscribe(data => {
-      if (data !== 'request') {
+    this.common.requestListObs.subscribe((data) => {
+      if (data !== "request") {
         this.requestList = data;
-        console.log("++++ OBJS", data)
+        console.log("++++ OBJS", data);
       }
-    })
+    });
 
     this.common.screenShareStream.subscribe((data: any) => {
-      if(this.screenShareElement?.nativeElement)
-        this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
-    })
+      if (this.screenShareElement?.nativeElement) {
+        this.appContext.isShowScreenShare = false;
+        this.screenShareElement.nativeElement.srcObject =
+          this.appContext.screenshareStream.stream;
+      }
+    });
 
-    this.common.requestListObs.next("request")
+    this.common.requestListObs.next("request");
     this.cd.detectChanges();
   }
 
   reset() {
-    this.isRotate = !this.isRotate
+    this.isRotate = !this.isRotate;
   }
 
   toggleAV(type) {
     // this.common.toggleAVSubs.next(type)
-    this.selfUser.toggleAV('audio')
+    this.selfUser.toggleAV("audio");
   }
 
   minimizeScreen() {
@@ -81,6 +100,6 @@ export class ScreenshareComponent implements OnInit {
   }
 
   approveUser(userUUID, type) {
-    this.common.approveRequestObs.next({ userUUID, status: type })
+    this.common.approveRequestObs.next({ userUUID, status: type });
   }
 }
