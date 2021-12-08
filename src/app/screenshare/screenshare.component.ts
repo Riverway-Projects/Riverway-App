@@ -55,8 +55,7 @@ export class ScreenshareComponent implements OnInit {
   ngAfterViewInit() {
     this.screenShareElement.nativeElement.srcObject =
       this.appContext.screenshareStream.stream;
-    this.appContext.isShowScreenShare = true;
-    this.screenSharedBy = this.appContext.screenshareStream.user.userName;
+      this.screenSharedBy = this.appContext.screenshareStream.user.userName;
     // console.dir(this.screenShareDialog.nativeElement)
     if (
       document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
@@ -76,7 +75,7 @@ export class ScreenshareComponent implements OnInit {
 
     this.common.screenShareStream.subscribe((data: any) => {
       if (this.screenShareElement?.nativeElement) {
-        this.appContext.isShowScreenShare = false;
+        this.appContext.isShowScreenShare = true;
         this.screenShareElement.nativeElement.srcObject =
           this.appContext.screenshareStream.stream;
       }
