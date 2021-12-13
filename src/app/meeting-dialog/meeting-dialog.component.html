@@ -100,7 +100,9 @@
       </div>
 
 
-      <div class="participant-cards-container" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+      <div class="participant-cards-container" 
+        [ngStyle]="getVal()"
+        [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
           'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,

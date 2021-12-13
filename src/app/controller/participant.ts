@@ -88,6 +88,20 @@ export class Participant {
       this.newMessageObs.next(data);
     }))
 
+    this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
+      if(data.audioStatus && this.participant.state.micActive != data.audioStatus) {
+        this.participant.state.micActive = data.audioStatus
+      }
+
+      if(data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
+        this.participant.state.videoActive = data.videoStatus
+      }
+
+      if(data.userName && this.participant.userName != data.userName) {
+        // this.participant.userName = data.userName
+      }
+    }))
+
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
         if(hostChangeData.toggleType == 'audio') {
@@ -182,6 +196,9 @@ export class Participant {
 
   dispatchIncoming(userStateData) {
     console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
+
+    this.logger.info("UI", `user updated received - ${userStateData.changes.type}`, { userStateData: userStateData, participantData: this.participant }, this.meetingUUID);
+
     this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
 
     if(userStateData.changes.type == 'profile-change') {
@@ -190,6 +207,11 @@ export class Participant {
       } else {
         this.participant.profile = ''
       }
+    }
+
+    if (userStateData.changes.type == "name-change") {
+      this.userName = userStateData.changes?.data?.userName || this.userName; 
+      this.participant.userName = this.userName
     }
 
     this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });

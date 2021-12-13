@@ -185,6 +185,13 @@ export class AppComponent implements OnInit {
               this.appContext.meetingDialogsArray[0].instance.updateParticipantCardUI();
             }, 6000)
           }
+
+          if (this.rtc.connected) {
+            setTimeout(() => {
+              this.rtc.getScreenShare();
+            }, 0);
+          }
+
         } else {
           this.logger.info("UI", `The network connection got back for user=>'${this.appContext.currentUser.userName}`,
             { currentUser: this.appContext.currentUser, eventData: { eventName: 'online' } });
@@ -194,6 +201,17 @@ export class AppComponent implements OnInit {
 
     window.addEventListener('offline', (event) => {
       this.appContext.isOnline = false;
+      this.appContext.isShowScreenShare = false;
+      
+      if (this.appContext?.screenshareStream?.stream) {
+        this.appContext.screenshareStream.stream.getTracks().forEach(track => track.stop());
+        this.appContext.screenshareStream = null;
+      }
+
+      if (this.appContext.currentMeeting) {
+        this.appContext.currentMeeting.stopScreenShare();
+      }
+
       this.appContext.showSnackBar("error", "You are offline", 2000);
 
       if (this.appContext.currentUser) {
@@ -294,7 +312,7 @@ export class AppComponent implements OnInit {
     })
 
     window.addEventListener('resize', (event) => {
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         this.appContext.isMobile = true;
         this.appContext.sidebarActive = false;
       } else {
@@ -308,7 +326,7 @@ export class AppComponent implements OnInit {
     this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
     this.appContext.screenShareContainer = this.screenShareContainer;
 
-    if (window.innerWidth < 800) {
+    if (window.innerWidth < 992) {
       this.appContext.isMobile = true;
       this.appContext.sidebarActive = false;
     }

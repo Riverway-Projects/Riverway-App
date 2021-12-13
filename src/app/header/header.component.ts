@@ -113,14 +113,14 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    if (window.innerWidth < 800) {
+    if (window.innerWidth < 992) {
       this.isMobileDevice = true;
     } else {
       this.isMobileDevice = false;
     }
 
     window.addEventListener('resize', e => {
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         this.isMobileDevice = true;
       } else {
         this.isMobileDevice = false;

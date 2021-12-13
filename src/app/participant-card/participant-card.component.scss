@@ -11,6 +11,8 @@
   text-align: center;
   position: relative;
   border: 1px solid #515151;
+  overflow: hidden;
+  max-height: 100%;
 }
 
 .participant-card.speaking {
@@ -92,6 +94,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  z-index: 100;
 
   p {
     margin: 0;
@@ -200,6 +203,7 @@ mat-icon {
 .default-user-img {
   width: 70%;
   height: 70%;
+  position: absolute;
   // background-color: black;
   // border: 2px solid #8d8d8d;
 }
