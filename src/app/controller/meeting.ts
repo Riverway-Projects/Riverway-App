@@ -255,9 +255,9 @@ export class Meeting {
 
     this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
-        var pco = this.appContext.peermanager.peers[userUUID];
-        var pc = pco.connection
-        var participantObj = this.meeting.participants[userUUID]
+        let pco = this.appContext.peermanager.peers[userUUID];
+        let pc = pco.connection
+        let participantObj = this.meeting.participants[userUUID]
 
         try {
           if (pc) {
