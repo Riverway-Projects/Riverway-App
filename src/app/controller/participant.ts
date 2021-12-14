@@ -43,6 +43,8 @@ export class Participant {
   meetingFacade: Meeting;
   isOnline: Boolean = false;
   cardRef: any = {};
+  currentConnectionState: string = "connecting..."
+  connectionLogs = [];
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -76,15 +78,19 @@ export class Participant {
     }))
 
     this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.connectionLogs.push('leave meeting')
+
       if (this.peermanager.handleLeave)
         this.peermanager.handleLeave(this.userUUID, data);
     }))
 
     this.subscribers.push(this.rtc.endMeetingListener(this.userUUID).subscribe(async (data: any) => {
+      this.connectionLogs.push('end meeting')
       this.onMeetingEnd.next(data)
     }))
 
     this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
+      this.connectionLogs.push('new message')
       this.newMessageObs.next(data);
     }))
 
@@ -159,6 +165,7 @@ export class Participant {
   }
 
   retry(cb) {
+    this.connectionLogs.push('retrying...')
     this.rtc.retryConnection(this.userUUID, cb)
   }
 
@@ -207,11 +214,18 @@ export class Participant {
       } else {
         this.participant.profile = ''
       }
+
+      this.connectionLogs.push('profile change')
     }
 
     if (userStateData.changes.type == "name-change") {
       this.userName = userStateData.changes?.data?.userName || this.userName; 
       this.participant.userName = this.userName
+      this.connectionLogs.push('name change - ' + this.userName)
+    }
+
+    if(!userStateData.changes.type) {
+      this.connectionLogs.push(`AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
     }
 
     this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
