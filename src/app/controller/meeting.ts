@@ -400,6 +400,9 @@ export class Meeting {
       this.stateChange.next(this.getJSON());
       this.verifyMeetinTokenObs.next(cb)
       this.logger.info("Facade", `Meeting token verification complete.`, this.selfUser.participant, this.meeting.meetingUUID);
+
+      this.rtc.getScreenShare();
+
       if (resolve)
         resolve(this.meeting);
     });
