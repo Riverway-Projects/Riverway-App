@@ -110,6 +110,7 @@ export class Meeting {
     this.meeting.gotPeers = {};
     this.receivedPeerRq = {}
     this.approveList = [];
+    this.appContext.currentMeetingFacade = this;
 
     navigator.mediaDevices.ondevicechange = (event) => {
       this.getEnumeratedDevices(true)
@@ -557,6 +558,8 @@ export class Meeting {
       });
     }
 
+    this.appContext.currentMeeting = null
+    this.appContext.currentMeetingFacade = null
   }
 
   addParticipant(meetingData) {
