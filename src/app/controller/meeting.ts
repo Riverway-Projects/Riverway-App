@@ -161,10 +161,10 @@ export class Meeting {
       let currentTime = Date.now();
       Object.keys(data).map(userUUID => {
         var difference = Math.abs((data[userUUID].timestamp - currentTime) / 1000)
-        console.log("pong response", userUUID, difference, data, this.meeting.participants[userUUID]);
+        // console.log("pong response", userUUID, difference, data, this.meeting.participants[userUUID]);
 
         if (this.meeting.participants[userUUID]) {
-          console.log("User obj is available", userUUID, difference, data, this.meeting.participants[userUUID])
+          // console.log("User obj is available", userUUID, difference, data, this.meeting.participants[userUUID])
           if (difference > 30) {
             this.meeting.participants[userUUID].isOnline = false
           } else {
