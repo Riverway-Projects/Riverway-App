@@ -165,7 +165,7 @@ export class Meeting {
 
         if (this.meeting.participants[userUUID]) {
           console.log("User obj is available", userUUID, difference, data, this.meeting.participants[userUUID])
-          if (difference > 5) {
+          if (difference > 30) {
             this.meeting.participants[userUUID].isOnline = false
           } else {
             this.meeting.participants[userUUID].isOnline = true
