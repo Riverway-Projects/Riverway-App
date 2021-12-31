@@ -337,7 +337,7 @@ export class MeetingDialogComponent implements OnInit {
       if ((type == 'joined' || type == 'started') && !isHost) {
           // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
-          if (data['status']) {
+          if (data['status'] && this.meetingFacade) {
             this.meetingFacade.makeJoinRequest(data => {
               console.log("+++ MAKE JOIN", data)
             }, this.meetingDetails['meetingUUID']);

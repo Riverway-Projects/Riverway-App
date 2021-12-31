@@ -165,7 +165,7 @@ export class ChatComponent implements OnInit {
           if (window.innerWidth < 800 && result.breakpoints["(max-width: 959.99px) and (orientation: landscape)"]) {
             setTimeout(() => {
               this.meetingHandler.windowResize = "default";
-              this.meetingHandler.updateParticipantCardUI();
+              // this.meetingHandler.updateParticipantCardUI();
             }, 100)
           }
         }
