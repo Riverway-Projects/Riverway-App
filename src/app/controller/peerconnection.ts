@@ -23,6 +23,7 @@ export class PeerConnection {
   offerObserver: any;
   data = {};
   retryInterval;
+  retrySDPTimeout;
   userUUID;
   userName = ''
   offer: any; // should create offer
@@ -104,7 +105,7 @@ export class PeerConnection {
         if (this.connection.signalingState != "stable") {
           await this.connection.setLocalDescription(this.answer);
         }
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+        this.sendSDP();
         console.log(`[peerConnection][${this.userUUID}] Created and Sending answer to ${this.userName}`);
         this.participantRef.connectionLogs.push('Created answer')
         this.logger.info("Facade", `Created and Sending answer to ${this.userName}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting?.meetingUUID);
@@ -114,6 +115,18 @@ export class PeerConnection {
       console.log(`[peerConnection][${this.userUUID}] SDP error`, e);
       // console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
     }
+  }
+
+  sendSDP() {
+    this.retrySDPTimeout = setTimeout(() => {
+      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription, (data) => {
+        if (data && data === 'sdpsent') {
+          clearInterval(this.retrySDPTimeout);
+        } else if(data && data === 'usernotfound') {
+          this.sendSDP()
+        }
+      })
+    }, 2000);
   }
 
   handleLeave(data) {
@@ -237,9 +250,9 @@ export class PeerConnection {
 
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
-          this.participantRef.currentConnectionState = 'generating ice'
-          // this.participantRef.connectionLogs.push('generating ice ')
-          this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
+        this.participantRef.currentConnectionState = 'generating ice'
+        // this.participantRef.connectionLogs.push('generating ice ')
+        this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       }
     }
 
@@ -382,7 +395,7 @@ export class PeerConnection {
         }
 
         await this.connection.setLocalDescription(offer);
-        this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription);
+        this.sendSDP();
         console.log(`[peerConnection][${this.userUUID}] Created offer for ${this.userName}`);
         this.participantRef.connectionLogs.push('Created offer')
         this.logger.info("Facade", `Created and Sending offer to ${this.userName}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting?.meetingUUID);
