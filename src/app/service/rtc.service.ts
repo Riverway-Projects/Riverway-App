@@ -447,11 +447,11 @@ export class RtcService {
     });
   }
 
-  sendMeetingSDP(userUUID, sdp) {
+  sendMeetingSDP(userUUID, sdp, cb) {
     this.socket.emit("sendMeetingSDP", {
       userUUID: userUUID,
-      session_description: sdp,
-    });
+      session_description: sdp
+    }, cb);
   }
 
   sendScreenShareICE(userUUID, event) {

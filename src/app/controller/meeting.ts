@@ -110,6 +110,7 @@ export class Meeting {
     this.meeting.gotPeers = {};
     this.receivedPeerRq = {}
     this.approveList = [];
+    this.appContext.currentMeetingFacade = this;
 
     navigator.mediaDevices.ondevicechange = (event) => {
       this.getEnumeratedDevices(true)
@@ -160,13 +161,17 @@ export class Meeting {
       let currentTime = Date.now();
       Object.keys(data).map(userUUID => {
         var difference = Math.abs((data[userUUID].timestamp - currentTime) / 1000)
+        // console.log("pong response", userUUID, difference, data, this.meeting.participants[userUUID]);
 
         if (this.meeting.participants[userUUID]) {
-          if (difference > 5) {
+          // console.log("User obj is available", userUUID, difference, data, this.meeting.participants[userUUID])
+          if (difference > 30) {
             this.meeting.participants[userUUID].isOnline = false
           } else {
             this.meeting.participants[userUUID].isOnline = true
           }
+        } else {
+          console.log("User is offline", userUUID, difference, data)
         }
       })
     }))
@@ -255,9 +260,9 @@ export class Meeting {
 
     this.connectionCheckInterval = setInterval(() => {
       for (let userUUID in this.appContext.peermanager.peers) {
-        var pco = this.appContext.peermanager.peers[userUUID];
-        var pc = pco.connection
-        var participantObj = this.meeting.participants[userUUID]
+        let pco = this.appContext.peermanager.peers[userUUID];
+        let pc = pco.connection
+        let participantObj = this.meeting.participants[userUUID]
 
         try {
           if (pc) {
@@ -399,6 +404,9 @@ export class Meeting {
       this.stateChange.next(this.getJSON());
       this.verifyMeetinTokenObs.next(cb)
       this.logger.info("Facade", `Meeting token verification complete.`, this.selfUser.participant, this.meeting.meetingUUID);
+
+      this.rtc.getScreenShare();
+
       if (resolve)
         resolve(this.meeting);
     });
@@ -557,6 +565,8 @@ export class Meeting {
       });
     }
 
+    this.appContext.currentMeeting = null
+    this.appContext.currentMeetingFacade = null
   }
 
   addParticipant(meetingData) {

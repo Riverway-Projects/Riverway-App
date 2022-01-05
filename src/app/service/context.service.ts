@@ -180,6 +180,7 @@ export class ContextService {
   ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
+  currentMeetingFacade: any;
   currentActiveMeeting: any;
 
   showJoinButton = false;

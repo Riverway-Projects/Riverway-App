@@ -19,6 +19,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   participant: any = {};
   localStream = null;
   showStats = false;
+  showLogs = false;
 
   Object = Object;
 
@@ -99,6 +100,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   retryJoining() {
+    this.participantFacade.currentConnectionState = 'retrying...'
     this.participantFacade.retry((response) => {
       console.log(response);
     });
@@ -106,6 +108,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retryInitiated = true;
     setTimeout(() => {
       this.participantFacade.retryInitiated = false;
+    // alert(this.participantFacade.currentConnectionState)
     }, 3000)
 
     this.meetingHandler.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
@@ -132,6 +135,11 @@ export class ParticipantCardComponent implements AfterViewInit {
   debuggerWindow() {
     // Code here
     this.showStats = !this.showStats
+  }
+
+  toggleLogs() {
+    // Code here
+    this.showLogs = !this.showLogs
   }
 
   toggleAV(type) { }

@@ -19,15 +19,15 @@
   <div class="call-actions">
 
     <div class="video breath position-relative"
-      *ngIf="(appContext.currentMeeting && appContext.meetingDialogsArray[0].instance.meetingFacade.approveList.length && isMobileDevice) 
-      || (appContext.currentMeeting && appContext.meetingDialogsArray[0].instance.meetingFacade.approveList.length && appContext.isMobile)"
+      *ngIf="(appContext.currentMeetingFacade?.approveList?.length && isMobileDevice) 
+      || (appContext.currentMeetingFacade?.approveList?.length && appContext.isMobile)"
       (click)="appContext.meetingDialogsArray[0].instance.showJoinRequests = true">
       <i class="fa fa-bell"></i>
-      <span class="bell-count">{{appContext.meetingDialogsArray[0].instance.meetingFacade.approveList.length}}
+      <span class="bell-count">{{appContext.currentMeetingFacade.approveList.length}}
       </span>
     </div>
 
-    <div class="leave-meeting-header d-flex" *ngIf="appContext.currentMeeting">
+    <div class="leave-meeting-header d-flex" *ngIf="appContext.currentMeetingFacade">
       <i class="fa fa-times" (click)="closeMeetingDialog()"></i>
     </div>
 
