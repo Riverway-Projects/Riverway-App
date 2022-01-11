@@ -1,0 +1,116 @@
+<div id="join_team_modal" class="modal">
+  <div class="modal_content geo_fence_modal_content">
+    <span class="modal_close geo_fence_btn_close">Cancel</span>
+    <h2>GEO FENCE</h2>
+    <p class="steps_to_desc">
+      Mark regions on the map, and alert when members enter, leave, or approach
+      the regions.
+    </p>
+    <p class="steps_to_join">
+      <span>Step-1 DRAW FENCE</span>
+      Click on the geofence icon will draw a fence centering your current
+      location. Size of the fence can be edited (Resize, Drag) to desired
+      position on the map.
+    </p>
+    <p class="steps_to_join">
+      <span>Step-2 SELECT PEOPLE</span>
+      Select group members to be notified about them entering or exiting the
+      fence.
+    </p>
+    <p class="steps_to_join">
+      <span>CONFIRM</span>
+      Save your actions.
+    </p>
+    <div class="geo_fence_btn">
+      <a href="javascript:void(0)" (click)="drawGeofence()" class="create_btn">
+        CONTINUE
+        <span class="create_btn_icon">
+          <img src="assets/images/right_arrow.png" />
+        </span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="geofenceLimit_notifications">
+  <div class="floating_msg_bg geofence_notify" id="geofence_limit" style="display:none; z-index: 1;">
+    <div class="floating_msg_wrapper">
+      <div class="floating_msg_text" id="geofence_text">
+        <strong>
+          Can not create more than 5 fences
+        </strong>
+      </div>
+      <a class="floating_msg_button close_notification_message">
+        CLOSE
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: GeoFency -->
+<!-- <div *ngIf="isShowGeoFenceModal"> -->
+<div class="modal fade" id="isShowGeoFenceModalBox" tabindex="-1" role="dialog" aria-labelledby="isShowGeoFenceModalBox"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header clearfix">
+        <h4 class="modal-title pull-left">GEO FENCE</h4>
+        <button type="button" class="close pull-right" aria-label="Close"
+          (click)="closeModalWithComponent('isShowGeoFenceModalBox')"><i class="fas fa-close"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row geo-fence-search">
+          <div class="col-sm-6 col-xs-12">
+            <div class="form-group">
+              <input type="text" class="form-control" id="" [(ngModel)]="newGFName" placeholder="Enter Geofence name" />
+            </div>
+          </div>
+          <div class="col-sm-6 col-xs-12">
+            <button class="btn btn-secondary btn-full newlinkfency" (click)="drawGeofence()">
+              <i class="fas fa-plus"></i>ADD GEO FENCE
+            </button>
+          </div>
+          <div class="col-xs-12">
+            <div class="form-group  mt-3 mt-md-0">
+              <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
+            </div>
+          </div>
+        </div>
+        <div class="geo-fence-table">
+          <table class="table table-borderless table-fixed">
+            <thead>
+              <tr>
+                <th scope="col">GEO FENCE NAME</th>
+                <th class="text-center" scope="col" width="100px">SHOW/HIDE</th>
+                <th class="text-center" scope="col" width="80px">ACTIVE</th>
+              </tr>
+            </thead>
+            <tbody *ngFor="let item of _appContext.geoFenceList | keyvalue | filter : searchText : '2'; index as i">
+              <tr>
+                <td>
+                  <span class="titlename"
+                    (click)="panToGF(item.key)">{{item.value.fenceDetails.fenceName || 'Geofence ' + (i + 1)}}</span>
+                </td>
+                <td class="text-center">
+                  <a href="javascript:void(0);" class="geo-fency-icon">
+                    <i (click)="showHideGF(item.key)" [ngClass]="
+                        getGFVisible(item.key)=='false' ? 'fas fa-eye-slash' : 'fas fa-eye'
+                      "></i>
+                  </a>
+                </td>
+                <td class="text-center">
+                  <div class="custom_checkbox geo-check">
+                    <input type="checkbox" id="{{item.key}}" [checked]="getChecked(item.key) ? 1 : 0"
+                      (change)="setCheck(item.key, $event)" />
+                    <label for="{{item.key}}"></label>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

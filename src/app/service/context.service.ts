@@ -113,7 +113,7 @@ export class ContextService {
   panAllUsers = new BehaviorSubject<string>("");
   userListUpdated = new BehaviorSubject("");
   eventName = new BehaviorSubject<string>("EVENT NAME");
-  selfuserupdated =new BehaviorSubject(null);
+  selfuserupdated = new BehaviorSubject(null);
 
   hmark = {};
   userDict = {};
@@ -123,11 +123,11 @@ export class ContextService {
   lastandroidUpdatedTime: any;
   groupCallCount = 0;
   groupCallMode: any;
-  groupCallTimeout:any;
+  groupCallTimeout: any;
 
   map;
   mapCenter = [];
-  viewUser:any;
+  viewUser: any;
 
 
   // current selected user (friend)
@@ -250,6 +250,17 @@ export class ContextService {
   isShowScreenShare: Boolean = true;
   debugWindowRef = null
   isActiveInMeeting = false
+
+  allFences = [];
+  geoFenceList = {};
+  notificationTone; // global variable for fence enter notificationtone
+  alertPatterns = {
+    silent: [],
+    ring: [],
+    vibrate: [1000, 500, 1000, 500, 1000, 500, 1000], // 5.5seconds
+    ring_vibrate: [1000, 500, 1000, 500, 1000, 500, 1000] // default vibration pattern - 5.5sec
+  };
+
 
   constructor(
     private rtc: RtcService,
