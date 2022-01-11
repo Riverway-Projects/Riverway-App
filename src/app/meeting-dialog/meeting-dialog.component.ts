@@ -624,8 +624,7 @@ export class MeetingDialogComponent implements OnInit {
             || (event.key == 'c' || event.key == 'C')
             || (event.key == 'v' || event.key == 'V')
             || (event.key == 'a' || event.key == 'A'))) {
-          self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
-            { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
+          // self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`, { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: {} });
         }
       });
     } catch (error) {

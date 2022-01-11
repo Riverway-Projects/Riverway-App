@@ -163,7 +163,7 @@ export class AppComponent implements OnInit {
 
           if (this.rtc.connected) {
             setTimeout(() => {
-              this.rtc.getScreenShare();
+              // this.rtc.getScreenShare();
             }, 0);
           }
 
