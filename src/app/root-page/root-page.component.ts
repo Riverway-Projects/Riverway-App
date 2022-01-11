@@ -80,6 +80,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otumEntered: Boolean = false;
   registerForm: any;
   inviteMeetingData: any;
+  disableJoinButtons = false;
 
   constructor(
     private router: Router,
@@ -135,7 +136,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     })
 
     this.common.createUser.subscribe(data => {
-      if(data) {
+      if (data) {
         this.showCreateUser = true
       }
     })
@@ -215,6 +216,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
 
   joinMeeting(meetingUUID: string) {
+    this.appContext.isActiveInMeeting = true;
     this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
       this.meetingDataInput(data);
     })
@@ -267,6 +269,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext['nextDialog'] = 'meeting';
       this.logger.info("UI", "show create-user dialog", {});
     }
+
+    this.appContext.isActiveInMeeting = true
   }
 
 
@@ -319,23 +323,28 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   hideCreateMeeting(event) {
     this.showCreateMeetingTopic = false;
+    this.appContext.isActiveInMeeting = false;
   }
 
   hideCreateUserDialog() {
     this.showCreateUser = false;
+    this.appContext.isActiveInMeeting = false;
   }
 
   hideJoinMeeting() {
     this.showjoinoptions = false;
+    this.appContext.isActiveInMeeting = false;
   }
 
   hideScheduleMeetingDialog() {
     this.showScheduleMeeting = false;
+    this.appContext.isActiveInMeeting = false;
   }
 
   hideJoinMeetingDialog() {
     this.showjoinmeeting = false;
     this.showjoinoptions = true;
+    this.appContext.isActiveInMeeting = false;
     // this.showconfirm = true;
   }
 
@@ -434,26 +443,29 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event....fron join options AV input", event);
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
-    this.showjoinoptions = false;
-    // this.showconfirm = true; 
-    this.createMeetingDialog();  // event not going to be used.
+    setTimeout(() => {
+      this.createMeetingDialog(event.cb);  // event not going to be used.
+    }, Math.floor(Math.random() * (2000 - 500 + 1)) + 500);
   }
-  
-  async createMeetingDialog() {
-    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind, this.meetingDetails);
 
+  async createMeetingDialog(cb = null) {
+    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind, this.meetingDetails);
     if (!this.meetingToken) {
       this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
         this.meetingToken = data['meetingToken'];
-
-        this.createMeetingDialogComponent();
+        this.createMeetingDialogComponent(cb);
       });
     } else {
-      this.createMeetingDialogComponent();
+      this.createMeetingDialogComponent(cb);
     }
   }
 
-  createMeetingDialogComponent() {
+  createMeetingDialogComponent(cb = null) {
+    this.showjoinoptions = false;
+    if (typeof cb == 'function') {
+      cb();
+    }
+
     let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
@@ -482,7 +494,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   shareLink(kind: string) {
 
-    if(this.inviteMeetingData?.type == 'scheduled') {
+    if (this.inviteMeetingData?.type == 'scheduled') {
       this.appContext.copyInvite({ ...this.inviteMeetingData, otum: this.otum, kind })
       return;
     }
