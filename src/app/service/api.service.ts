@@ -544,7 +544,14 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "createMeeting error: " + error.message, 5000);
+          if(error.error) {
+            this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
+            if(error.error.code == 40410) {
+              location.reload()
+            }
+          } else {
+            this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
+          }
           console.error(error)
         }
       )

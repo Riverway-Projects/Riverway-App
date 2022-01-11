@@ -100,6 +100,7 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
     this.common = inject.get(CommonService);
+    this.appContext.isActiveInMeeting = true;
 
     if (this.appContext.peermanager == undefined)
       this.appContext.peermanager = new MockPeer(inject);
@@ -567,6 +568,7 @@ export class Meeting {
 
     this.appContext.currentMeeting = null
     this.appContext.currentMeetingFacade = null
+    this.appContext.isActiveInMeeting = false;
   }
 
   addParticipant(meetingData) {

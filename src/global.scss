@@ -963,6 +963,13 @@ button.custom-button {
   &.orange {
     background: #ff7500;
   }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 }
 
 button.custom-button-small {
@@ -1006,6 +1013,13 @@ button.custom-button-small {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -1054,6 +1068,13 @@ button.custom-button-tiny {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 

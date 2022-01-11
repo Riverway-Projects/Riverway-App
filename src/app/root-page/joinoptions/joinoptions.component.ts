@@ -26,13 +26,14 @@ export class JoinoptionsComponent implements OnInit {
   display: Boolean = true;
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
-  isDisabledJoinMeetBtn: Boolean = false;
   isOnlyScreen = 'false';
+  disableJoinButton = false;
 
   constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService) { }
 
   ngOnInit() {
     let self = this;
+    this.appContext.isActiveInMeeting = true;
     if (this.appContext.meetingCheckData.user.userUUID == this.meetingDetails['createdby']) {
       this.meetingCreator = this.appContext.meetingCheckData.user;
 
@@ -59,8 +60,8 @@ export class JoinoptionsComponent implements OnInit {
   //   }, 0);
   // }
   joinMeeting(kind) {
-    this.userInput.next({ audioKind: this.muteAudio, videoKind: kind });
-
+    this.disableJoinButton = true;
+    this.userInput.next({ audioKind: this.muteAudio, videoKind: kind, cb: () => { this.disableJoinButton = false } });
     this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' is Joining the meeting=>'${this.meetingDetails.meetingName}' with audio=>'${this.muteAudio}' & video=>'${kind}'.`,
       { currentuser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
   }
@@ -76,5 +77,6 @@ export class JoinoptionsComponent implements OnInit {
       this.appContext.meetingCheckData['allMeetings'].unshift(this.meetingDetails);
     }
     this.hide.next(true);
+    this.appContext.isActiveInMeeting = false;
   }
 }
