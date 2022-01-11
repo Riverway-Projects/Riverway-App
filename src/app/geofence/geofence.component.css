@@ -1,0 +1,174 @@
+/*************************************/
+/* GEO Fence start */
+/*************************************/
+.steps_to_join span {
+  margin: 0;
+  font-size: 16px;
+  color: #fb8417;
+  text-transform: uppercase;
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+}
+.steps_to_join,
+.steps_to_desc {
+  max-width: 95%;
+}
+.geo_fence_btn {
+  text-align: right;
+}
+.geo_fence_btn .create_btn{
+  margin-top: 0;
+}
+.create_btn_icon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+  width: 16px;
+}
+
+.editable_name {
+  position: absolute;
+  top: 80px;
+}
+
+/* .show_hide_gficon {
+  display: none !important;
+} */
+
+/*************************************/
+/* GEO Fence end */
+/*************************************/
+
+
+
+/* Geo Fency Modal start */
+.fence-list {
+  max-height: 320px;
+  overflow: auto;
+}
+.geo-fence-search {
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+.geo-fency-icon {
+  color: #fb8417;
+  font-size: 19px;
+  line-height: 0;
+  position: relative;
+  margin-right: 5px;
+}
+.newlinkfency{
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+}
+.geo-check{
+  display: inline-block;
+  vertical-align: top;
+}
+li.list-group-item {
+  display: flex;
+  justify-content: space-between;
+  align-self: center;
+}
+span.titlecheck {
+  vertical-align: middle;
+}
+span.activenew {
+  display: inline-block;
+  margin: 0 10px;
+  vertical-align: top;
+  width: 40px;
+}
+.newlinkfency i{
+  margin-right: 5px;
+}
+.geo-fence-table {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.geo-fence-table .titlename{
+  cursor: pointer;
+}
+.geo-fence-table .titlename:hover{
+  text-decoration: underline;
+}
+
+/*************************************/
+/* floating msg start */
+/*************************************/
+.global-notifications {
+  position: fixed;
+  left: 30px;
+  bottom: 30px;
+}
+
+.floating_msg_wrapper {
+    padding: 25px 50px 25px 40px;
+    background: #59d690;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 9999;
+    margin-bottom: 0;
+}
+
+.floating_msg_button {
+    cursor: pointer;
+    padding: 15px 30px;
+    background: #fff;
+    color: #59d690;
+    font-size: 14px;
+    font-weight: 600;
+    width: 140px;
+    text-align: center;
+}
+.floating_msg_text {
+    color: #fff;
+    font-size: 14px;
+    padding-right: 15px;
+}
+.floating_msg_close {
+    position: absolute;
+    right: 10px;
+    top: 0px;
+    font-size: 30px;
+    color: #fff;
+    transform: rotate(-45deg);
+}
+
+.geofenceLimit_notifications
+{
+  position: fixed;
+  bottom: 0;
+  z-index: 100161;
+}
+
+.close_notification_message {
+  user-select: none !important;
+}
+
+/*************************************/
+/* floating msg end */
+/*************************************/
+
+/* Geo Fency Modal end */
+
+@media only screen and (max-width: 767px) {
+  .geo-fence-table {
+    max-height: 360px;
+  }
+  #isShowGeoFenceModalBox .modal-dialog {
+    max-width: 100%;
+    height: calc(100vh - 70px);
+    top: 70px;
+  }
+  #isShowGeoFenceModalBox {
+   z-index: 99999;
+   margin-top: 70px;
+   
+  }
+}
