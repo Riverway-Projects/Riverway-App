@@ -95,28 +95,28 @@ export class Participant {
     }))
 
     this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
-      if(data.audioStatus && this.participant.state.micActive != data.audioStatus) {
+      if (data.audioStatus && this.participant.state.micActive != data.audioStatus) {
         this.participant.state.micActive = data.audioStatus
       }
 
-      if(data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
+      if (data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
         this.participant.state.videoActive = data.videoStatus
       }
 
-      if(data.userName && this.participant.userName != data.userName) {
+      if (data.userName && this.participant.userName != data.userName) {
         // this.participant.userName = data.userName
       }
     }))
 
     this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
       if (hostChangeData.type == 'toggle-av') {
-        if(hostChangeData.toggleType == 'audio') {
-          if(!this.meetingFacade.selfUser.participant.state.micActive)
+        if (hostChangeData.toggleType == 'audio') {
+          if (!this.meetingFacade.selfUser.participant.state.micActive)
             this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
           else
             this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
-        } else if(hostChangeData.toggleType == 'video') {
-          if(!this.meetingFacade.selfUser.participant.state.videoActive)
+        } else if (hostChangeData.toggleType == 'video') {
+          if (!this.meetingFacade.selfUser.participant.state.videoActive)
             this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
           else
             this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
@@ -202,33 +202,37 @@ export class Participant {
   }
 
   dispatchIncoming(userStateData) {
-    console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
+    try {
+      console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
 
-    this.logger.info("UI", `user updated received - ${userStateData.changes.type}`, { userStateData: userStateData, participantData: this.participant }, this.meetingUUID);
+      this.logger.info("UI", `user updated received - ${userStateData.changes.type || 'AV Change'} - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`, { userStateData: userStateData, participantData: this.participant }, this.meetingUUID);
 
-    this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+      this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
 
-    if(userStateData.changes.type == 'profile-change') {
-      if(userStateData.changes?.data?.profile) {
-        this.participant.profile = userStateData.changes?.data?.profile
-      } else {
-        this.participant.profile = ''
+      if (userStateData.changes.type == 'profile-change') {
+        if (userStateData.changes?.data?.profile) {
+          this.participant.profile = userStateData.changes?.data?.profile
+        } else {
+          this.participant.profile = ''
+        }
+
+        this.connectionLogs.push('profile change')
       }
 
-      this.connectionLogs.push('profile change')
-    }
+      if (userStateData.changes.type == "name-change") {
+        this.userName = userStateData.changes?.data?.userName || this.userName;
+        this.participant.userName = this.userName
+        this.connectionLogs.push('name change - ' + this.userName)
+      }
 
-    if (userStateData.changes.type == "name-change") {
-      this.userName = userStateData.changes?.data?.userName || this.userName; 
-      this.participant.userName = this.userName
-      this.connectionLogs.push('name change - ' + this.userName)
-    }
+      if (!userStateData.changes.type) {
+        this.connectionLogs.push(`AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
+      }
 
-    if(!userStateData.changes.type) {
-      this.connectionLogs.push(`AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
+      this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
+    } catch (e) {
+      console.log(e)
     }
-
-    this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
   }
 
   reset() {
