@@ -885,6 +885,28 @@ app-participant {
   }
 }
 
+.pulse2 {
+  animation-name: pulse2;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pulse2 {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 button.custom-button {
   border: none;
   border-radius: 50px;
@@ -941,6 +963,13 @@ button.custom-button {
   &.orange {
     background: #ff7500;
   }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 }
 
 button.custom-button-small {
@@ -984,6 +1013,13 @@ button.custom-button-small {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -1032,6 +1068,13 @@ button.custom-button-tiny {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -1312,6 +1355,62 @@ p-dialog.calendar-dialog .p-dialog-content {
   gap: 15px;
 }
 
+
 input:focus, textarea:focus, select:focus{
   outline: none;
+}
+
+/**
+ * ==============================================
+ * Dot Flashing
+ * ==============================================
+ */
+ .dot-flashing {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite linear alternate;
+  animation-delay: .5s;
+}
+
+.dot-flashing::before, .dot-flashing::after {
+  content: '';
+  display: inline-block;
+  position: absolute;
+  top: 0;
+}
+
+.dot-flashing::before {
+  left: -15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 0s;
+}
+
+.dot-flashing::after {
+  left: 15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 1s;
+}
+
+@keyframes dotFlashing {
+  0% {
+    background-color: #9880ff;
+  }
+  50%,
+  100% {
+    background-color: #ebe6ff;
+  }
 }

@@ -49,11 +49,12 @@
               </div>
               <div class="dialog-actions">
                 <div class="dialog-actions mt-3">
-                  <button (click)="createMeeting()" class="text-white ml-3 mr-1 custom-button tiny primary"
+                  <button [disabled]="disableCreateButton" (click)="createMeeting()" class="text-white ml-3 mr-1 custom-button tiny primary"
                     [ngClass]="{'btn-disabled': form.meetingName.errors}">Create Meeting</button>
                   <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
                 </div>
               </div>
+              <div *ngIf="disableCreateButton" class="text-center">Please Wait...</div>
             </mat-card-content>
           </form>
         </mat-card>

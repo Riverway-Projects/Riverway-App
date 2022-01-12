@@ -194,6 +194,7 @@ export class ContextService {
   ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
+  currentMeetingFacade: any;
   currentActiveMeeting: any;
   mapDirections: any;
 
@@ -248,6 +249,7 @@ export class ContextService {
   selfUserRef: any = {};
   isShowScreenShare: Boolean = true;
   debugWindowRef = null
+  isActiveInMeeting = false
 
   allFences = [];
   geoFenceList = {};

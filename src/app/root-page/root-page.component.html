@@ -19,7 +19,7 @@
         </div>
 
         <div class="actions fadeInUp" style="margin-bottom: 10px;">
-          <button class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
+          <button  [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
             Start Meeting
           </button>
           <button (click)="scheduleMeeting()" class="custom-button small orange" id="schedule-meet">
@@ -28,7 +28,7 @@
         </div>
 
         <div class="actions" style="display:flex; justify-content: center;">
-          <button class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
+          <button [disabled]="appContext.isActiveInMeeting" class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
             Join Meeting
           </button>
         </div>
@@ -53,10 +53,10 @@
                 </span>
               </span>
               <div class="actions-card">
-                <div class="join-meeting" [class.pulse]="meeting.joinAnimation"
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" [class.pulse]="meeting.joinAnimation"
                   (click)="joinMeeting(meeting.meetingUUID)">
                   {{ meeting.meetingEnded == 'true' && meeting.createdby == appContext.currentUser.userUUID ? 'Restart': 'Join' }}
-                </div>
+                </button>
                 <div class="share" (click)="meetingInvite(meeting)">
                   <i class="fa fa-share-alt"></i>
                 </div>

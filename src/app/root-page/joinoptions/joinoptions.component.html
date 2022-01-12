@@ -32,17 +32,17 @@
       </div>
       <div class="actions mt-3 d-flex" style="flex-direction: column;">
         <div class="create grid-two-col" *ngIf="isOnlyScreen && isOnlyScreen == 'false'">
-          <button  [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+          <button  [disabled]="disableJoinButton" class="text-white primary custom-button-small d-flex"
             (click)="joinMeeting('withVideo')">
             <mat-icon>videocam</mat-icon> &nbsp; Join With Video
           </button>
-          <button [disabled]="isDisabledJoinMeetBtn" class="text-white primary custom-button-small d-flex"
+          <button [disabled]="disableJoinButton" class="text-white primary custom-button-small d-flex"
             (click)="joinMeeting('withoutVideo')">
             <mat-icon>videocam_off</mat-icon> &nbsp; Without Video
           </button>
         </div>
         <div class="text-center" *ngIf="isOnlyScreen && isOnlyScreen == 'true'">
-          <button style="width: 150px;"  class="text-white primary custom-button-small"
+          <button [disabled]="disableJoinButton" style="width: 150px;" class="text-white primary custom-button-small"
             (click)="joinMeeting('withoutVideo')">Join
           </button>
         </div>
@@ -51,7 +51,7 @@
             (click)="close()">Cancel</button>
         </div>
       </div>
-      <div *ngIf="isDisabledJoinMeetBtn" class="text-center">Please Wait...</div>
+      <div *ngIf="disableJoinButton" class="text-center">Please Wait...</div>
     </mat-card-actions>
   </div>
 </p-dialog>

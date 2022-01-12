@@ -245,6 +245,13 @@
         &:active {
           transform: scale(0.95);
         }
+
+        &:disabled {
+          background: #EBEBE4;
+          color: #3337;
+          cursor: not-allowed;
+          pointer-events: none;
+        }
       }
 
       .each-meeting {

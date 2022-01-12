@@ -1,6 +1,7 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ApiService } from '../../service/api.service';
+import { ContextService } from '../../service/context.service';
 
 @Component({
   selector: 'app-createmeeting',
@@ -17,13 +18,16 @@ export class CreatemeetingComponent implements OnInit {
   isSubmitted: Boolean = false;
   isOnlyScreen = "true"
   registerForm: FormGroup;
+  disableCreateButton = false
 
-  constructor(private api: ApiService, private formBuilder: FormBuilder) { }
+  constructor(private api: ApiService, private appContext: ContextService, private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.registerForm = this.formBuilder.group({
       meetingName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(23), Validators.pattern(/^[0-9a-zA-Z ]/)]],
     });
+
+    this.appContext.isActiveInMeeting = true;
   }
 
   close() {
@@ -36,17 +40,21 @@ export class CreatemeetingComponent implements OnInit {
   createMeeting() {
     this.isSubmitted = true;
     let regex = new RegExp(this.pattern);
+    this.disableCreateButton = true
 
     if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
       && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
-      this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData: any) => {
-        this.api.updateMeetingDetails({ meetingUUID: meetingData.meetingData.meetingUUID, isOnlyScreen: this.isOnlyScreen.toString() })
-          .subscribe(scheduleMeetingData => {
-            if(meetingData.meetingData)
-              meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
-            this.meetingData.next(meetingData);
-          })
-      })
+      setTimeout(() => {
+        this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData: any) => {
+          this.api.updateMeetingDetails({ meetingUUID: meetingData.meetingData.meetingUUID, isOnlyScreen: this.isOnlyScreen.toString() })
+            .subscribe(scheduleMeetingData => {
+              if(meetingData.meetingData)
+                meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
+              this.meetingData.next(meetingData);
+              this.disableCreateButton = false
+            })
+        })
+      }, 500);
     }
   }
 }

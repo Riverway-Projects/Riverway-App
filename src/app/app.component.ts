@@ -182,13 +182,13 @@ export class AppComponent implements OnInit {
             // This changes is to set updating Grid UI in chrome on network back
             setTimeout(() => {
               this.appContext.meetingDialogsArray[0].instance.windowResize = "default";
-              this.appContext.meetingDialogsArray[0].instance.updateParticipantCardUI();
+              // this.appContext.meetingDialogsArray[0].instance.updateParticipantCardUI();
             }, 6000)
           }
 
           if (this.rtc.connected) {
             setTimeout(() => {
-              this.rtc.getScreenShare();
+              // this.rtc.getScreenShare();
             }, 0);
           }
 
@@ -208,7 +208,7 @@ export class AppComponent implements OnInit {
         this.appContext.screenshareStream = null;
       }
 
-      if (this.appContext.currentMeeting) {
+      if (this.appContext.currentMeeting && typeof this.appContext.currentMeeting.stopScreenShare == 'function') {
         this.appContext.currentMeeting.stopScreenShare();
       }
 
