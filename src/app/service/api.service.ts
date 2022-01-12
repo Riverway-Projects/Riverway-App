@@ -30,7 +30,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -48,7 +48,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
-            this.appContext.showSnackBar("error", "meetingCheck 1 error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "meetingCheck 1 error: " + error.message, 5000);
             console.error(error)
           }
         )
@@ -63,7 +63,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
-            this.appContext.showSnackBar("error", "meetingCheck 2 error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "meetingCheck 2 error: " + error.message, 5000);
             console.error(error)
           }
         )
@@ -81,7 +81,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "approvalRequest error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "approvalRequest error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -98,7 +98,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "approveRequest error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "approveRequest error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -117,7 +117,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "checkIfApproved error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "checkIfApproved error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -144,7 +144,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "authenticate error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "authenticate error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -160,7 +160,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -223,7 +223,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -239,7 +239,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getUser error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getUser error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -255,7 +255,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -271,7 +271,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getUserMeetingState error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getUserMeetingState error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -287,7 +287,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -303,7 +303,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "updateUserMeetingStateByOther error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "updateUserMeetingStateByOther error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -319,7 +319,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "generateOneTimeURL error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "generateOneTimeURL error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -359,7 +359,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
-            this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
             console.error(error)
           }
         )
@@ -379,7 +379,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
-            this.appContext.showSnackBar("error", "updateTranslatedMsg error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "updateTranslatedMsg error: " + error.message, 5000);
             console.error(error)
           }
         )
@@ -395,7 +395,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getTranslatedMsg error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getTranslatedMsg error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -411,7 +411,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "updateUserDetails error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "updateUserDetails error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -427,7 +427,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMultiGroupMessageHistory error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMultiGroupMessageHistory error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -443,7 +443,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getGroupChatHistory error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getGroupChatHistory error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -459,7 +459,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getChatHistory error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getChatHistory error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -475,7 +475,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "deleteChatMessage error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "deleteChatMessage error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -545,12 +545,12 @@ export class ApiService {
         },
         error => {
           if(error.error) {
-            this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
+            // this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
             if(error.error.code == 40410) {
               location.reload()
             }
           } else {
-            this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
+            // this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
           }
           console.error(error)
         }
@@ -569,7 +569,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getAllMeetings error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getAllMeetings error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -591,7 +591,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMyMeetings error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMyMeetings error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -609,7 +609,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getAllUsersForMeeting error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getAllUsersForMeeting error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -627,7 +627,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -645,7 +645,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "updateMeetingDetails error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "updateMeetingDetails error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -665,7 +665,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMeetingOTMU error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMeetingOTMU error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -683,7 +683,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "joinMeeting error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "joinMeeting error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -701,7 +701,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "getMeetingUUIDByOTMU error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "getMeetingUUIDByOTMU error: " + error.message, 5000);
           console.error(error)
         }
       )
@@ -741,7 +741,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.appContext.showSnackBar("error", "leaveMeeting error: " + error.message, 5000);
+          // this.appContext.showSnackBar("error", "leaveMeeting error: " + error.message, 5000);
           console.error(error)
         }
       )
