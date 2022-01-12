@@ -183,7 +183,7 @@ export class MeetingDialogComponent implements OnInit {
     }
 
 
-    if (screen.orientation.type == 'landscape-primary') {
+    if (screen.orientation.type == 'landscape-primary' || screen.orientation.type == 'landscape-secondary') {
       if (window.innerWidth < window.innerHeight) {
         return {
           'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length / 2)}, 33.33%)`

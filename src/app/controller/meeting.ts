@@ -635,6 +635,7 @@ export class Meeting {
     }
 
     this.updateMeetingsList(true);
+    this.appContext.isActiveInMeeting = false;
   }
 
   updateBlockUser(userUUID, kind) {
