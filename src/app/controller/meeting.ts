@@ -100,6 +100,7 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
     this.common = inject.get(CommonService);
+    this.appContext.isActiveInMeeting = true;
 
     if (this.appContext.peermanager == undefined)
       this.appContext.peermanager = new MockPeer(inject);
@@ -208,6 +209,7 @@ export class Meeting {
         }
 
         console.log(`[screenSharePeer][meeting.ts] screenShare stopping`, data, this.screenSharePeers);
+        this.logger.info("Facade", `Screenshare stopping`, data, this.meeting.meetingUUID);
         return;
       }
 
@@ -224,6 +226,7 @@ export class Meeting {
           this.screenSharePeers[data.userUUID].addTracks(this.screenShareStream);
           console.log("++S+FS", this.screenSharePeers)
         }
+        this.logger.info("Facade", `Screenshare started and created peers`, data, this.meeting.meetingUUID);
         console.log(`[screenSharePeer][meeting.ts] screenShare host created peers`, data, this.screenSharePeers);
       }
 
@@ -245,6 +248,7 @@ export class Meeting {
           }
           this.common.screenShareStream.next('get')
         })
+        this.logger.info("Facade", `Screenshare receiver is ready - ${this.selfUser.userName}`, data, this.meeting.meetingUUID);
         console.log(`[screenSharePeer][meeting.ts] screenShare receiver ready`, data, this.screenSharePeers);
       }
 
@@ -252,6 +256,7 @@ export class Meeting {
       if (data.isJoinee && data.isConfirmation && cb) {
         console.log(`[screenSharePeer][meeting.ts] screenShare Acknowledging`, data, this.screenSharePeers);
         this.appContext.showSnackBar("success", `Acknowledging screenshare`, 1000);
+        this.logger.info("Facade", `Screenshare ack screenshare - ${this.selfUser.userName}`, data, this.meeting.meetingUUID);
         cb();
       }
 
@@ -567,6 +572,7 @@ export class Meeting {
 
     this.appContext.currentMeeting = null
     this.appContext.currentMeetingFacade = null
+    this.appContext.isActiveInMeeting = false;
   }
 
   addParticipant(meetingData) {
@@ -629,6 +635,7 @@ export class Meeting {
     }
 
     this.updateMeetingsList(true);
+    this.appContext.isActiveInMeeting = false;
   }
 
   updateBlockUser(userUUID, kind) {
@@ -873,7 +880,7 @@ export class Meeting {
       });
       this.rtc.screenShare({ type: 'start' });
       // console.log("+++ STREAM", this.screenShareStream)
-      this.logger.info("Facade", `Screenshare Started - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
+      this.logger.info("Facade", `Screenshare starting - ${this.selfUser.userName || this.selfUser.userUUID}`, {}, this.meeting.meetingUUID);
 
       this.screenShareStream.addEventListener('ended', () => {
         this.stopScreenShare();
