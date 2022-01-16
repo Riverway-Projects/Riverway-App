@@ -209,7 +209,16 @@ export class ScheduleConferenceComponent {
   }
 
   shareLink(kind) {
-    this.appContext.copyInvite({ otum: this.otum, meetingName: this.meetingName, meetingUUID: this.meetingUUID, kind, type: 'scheduled', start: this.startTime, date: moment(this.date).format("ll"), end: this.endTime })
+    this.appContext.copyInvite({ otum: this.otum,
+      meetingName: this.meetingName, 
+      meetingUUID: this.meetingUUID, 
+      kind, type: 'scheduled', 
+      start: this.startTime,
+      date: moment(this.date).format("ll"), 
+      end: this.endTime,
+      scheduleMeetStart: moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm")).format(), 
+      scheduleMeetEnd: moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm")).format(), 
+    })
   }
 
   OnDateChange(val) {
