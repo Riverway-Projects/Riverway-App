@@ -5,6 +5,7 @@ import { ContextService } from './../service/context.service';
 import { ApiService } from "../service/api.service";
 import { Platform } from '@angular/cdk/platform';
 import * as moment from 'moment';
+import * as momentTZ from 'moment-timezone';
 import { CalendarOptions } from '@fullcalendar/angular';
 
 @Component({
@@ -28,6 +29,8 @@ export class ScheduleConferenceComponent {
 
   topic: string = '';
   moment = moment;
+  momentTZ = momentTZ;
+  currentTZ = moment.tz(moment.tz.guess()).format('z')
   link: string;
   meetingName: string;
   meetingHost: string;
@@ -68,6 +71,9 @@ export class ScheduleConferenceComponent {
     this.meetingHost = data.meetingHost;
     this.copyMeetingUUID = data.meetingUUID;
     this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'] || [];
+
+    console.log("+ MONET", moment())
+    window.moment = momentTZ
   }
 
   calendarOptions: CalendarOptions = {};
@@ -174,7 +180,16 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        let scheduleMeetingData = { meetingUUID: this.meetingUUID, initiated: false, scheduleMeetDate: this.date, scheduleMeetStart: startTime, scheduleMeetEnd: endTime, type: "scheduled", isOnlyScreen: this.isOnlyScreen.toString() }
+        let scheduleMeetingData = { meetingUUID: this.meetingUUID, 
+          initiated: false, 
+          scheduleMeetDate: this.date, 
+          scheduleMeetStart: moment.utc(moment(`${this.date} ${startTime}`, "YYYY-MM-DD HH:mm")).format(), 
+          scheduleMeetEnd: moment.utc(moment(`${this.date} ${endTime}`, "YYYY-MM-DD HH:mm")).format(), 
+          type: "scheduled", 
+          createdTZAbbr: this.currentTZ,
+          createdTZ: moment.tz.guess(),
+          isOnlyScreen: this.isOnlyScreen.toString() 
+        }
 
         this.api.updateMeetingDetails(scheduleMeetingData)
           .subscribe(tempD => {

@@ -65,17 +65,21 @@ export class MeetingControlsComponent implements OnInit {
 
   async changeAccessory(type, deviceId) {
     if (type == 'audiooutput') {
-      // document.querySelectorAll("#videos video").forEach((v: any) => {
-      //   if (v.setSinkId)
-      //     v.setSinkId(deviceId)
-      // })
+      let isSet = false;
+      document.querySelectorAll("video").forEach((v: any) => {
+        if (v.setSinkId) {
+          v.setSinkId(deviceId)
+          isSet = true;
+        }
+      })
 
-      // let enumDevices = this.appContext.enumeratedDevices.audioinput;
-      // this.externalAudioAcessories = _.filter(this.appContext.enumeratedDevices.audioinput, function(accessories){
-      //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
-      // });
+      if(!isSet) {
+        this.appContext.showSnackBar("error", `Error selecting speaker!`, 2000);
+      } else {
+        this.appContext.currentSelectedDevice.speaker.deviceId = deviceId
+      }
     } else {
-      await this.meetingFacade.handleIO(type, deviceId)
+      await this.meetingFacade.handleIO(type, deviceId) 
       console.log(" Current Handle IO", this.meetingFacade.selfUser.userUUID, this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement)
       if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
         this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.srcObject = this.appContext.localStream;

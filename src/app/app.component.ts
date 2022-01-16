@@ -263,18 +263,6 @@ export class AppComponent implements OnInit {
             }
           }
 
-          /*this.appContext.meetingDialogsArray.filter(meeting => {
-            if (meeting.instance.meetingDetails.meetingUUID == this.appContext['currentMeeting']['meetingUUID']) {
-              this.appContext['closedBrowserTabManualy'] = true;
-
-              this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext['currentMeeting']['meetingName']}'.`,
-                { 'currentUser': this.appContext.currentUser, meetingData: this.appContext['currentMeeting'], eventData: { eventName: 'beforeunload', eventState: '' } },
-                this.appContext['currentMeeting']['meetingUUID']);
-
-              meeting.instance.closeDialog('leaveMeeting');
-            }
-          });*/
-
         } else {
           this.logger.info("UI", `User=>'${this.appContext.currentUser ? this.appContext.currentUser.userName: ''}' closed the browser tab/window manually.`, { 'currentUser': this.appContext.currentUser });
         }
@@ -313,75 +301,13 @@ export class AppComponent implements OnInit {
     }
   }
 
-  /*
-    getUsersTrigger(meetingUUID?) {
-      this.api[meetingUUID ? 'getAllUsersForMeeting' : 'getAllUsers'](meetingUUID || this.appContext.eventData.eventUUID)
-        .subscribe(users => {
-          let userList = users[meetingUUID ? "usersdata" : "usersData"];
-          let filteredUsersObj = {};
-  
-          for (let user in userList) {
-            // add any default data
-            if (!this.appContext.allUsersObj[userList[user]["userUUID"]]) {
-              filteredUsersObj[userList[user]["userUUID"]] = {
-                ...userList[user],
-                isHost: false,
-                micActive: true,
-                videoActive: true,
-                isSelf: false,
-                pinned: false,
-                connectionActive: false,
-                currentVolume: 100
-              };
-            }
-  
-            var sdata = {
-              eventId: this.appContext.eventData["eventUUID"],
-              userUUID: userList[user]["userUUID"],
-              eventName: this.appContext.eventData["eventName"],
-              userName: userList[user]["userName"],
-              source: "web"
-            };
-  
-            this.event.userEventsSubscribe(sdata);
-          }
-  
-          this.appContext.allUsersObj = { ...this.appContext.allUsersObj, ...filteredUsersObj };
-          if (this.appContext.currentUser && this.appContext.currentUser.userUUID)
-            this.appContext.currentUser = this.appContext.allUsersObj[this.appContext.currentUser.userUUID];
-        });
-    }*/
-
-
-  showOnGoingMeetingsDialog() {
-    /* const dialogConfig = new MatDialogConfig();
-
-      dialogConfig.height = "400px";
-      dialogConfig.width = "450px";
-      dialogConfig.autoFocus = false;
-
-      let data: any = {};
-      data.callback = this.handleDialogClicks.bind(this);
-
-      dialogConfig.data = data; */
-
-    // this.showOnGoingDialogRef = this.dialog.open(ShowongoingDialogComponent, dialogConfig);
-
-    /*this.showOnGoingDialogRef.afterClosed().subscribe((data) => {
-    });
-
-    this.showOnGoingDialogRef.afterOpened().subscribe(() => {
-
-    });*/
-  }
-
   updateMeetingsList() {
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
       this.appContext.recentMeetings = data['allMeetings'] || []
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
       this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
       this.appContext.scheduledMeetingsList = (data['allMeetings'] || []).filter(obj => obj.type == 'scheduled');
-    });
+    })
   }
 
 }

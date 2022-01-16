@@ -138,13 +138,13 @@
     <button mat-menu-item disabled>Choose microphone:</button>
     <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
       <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput"
-        mat-menu-item>{{item.label}}</button>
+        mat-menu-item [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }">{{item.label}}</button>
     </div>
 
     <button mat-menu-item disabled>Choose Speaker:</button>
     <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
       <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audiooutput"
-        mat-menu-item>{{item.label}}</button>
+        mat-menu-item [ngClass]="{'highlight': appContext.currentSelectedDevice.speaker.deviceId == item.deviceId }">{{item.label}}</button>
     </div>
   </mat-menu>
 

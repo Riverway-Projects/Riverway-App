@@ -49,6 +49,7 @@
     "lodash.debounce": "^4.0.8",
     "material-design-icons": "^3.0.1",
     "moment": "^2.29.1",
+    "moment-timezone": "^0.5.34",
     "ng-modal-lib": "0.0.9",
     "ng-zorro-antd": "^12.0.1",
     "ng2-canvas-whiteboard": "^4.0.2",
