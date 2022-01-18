@@ -97,7 +97,7 @@
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
                   <div class="font-weight-normal">Created at: {{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
-                  <div class="font-weight-normal">Scheduled for: {{meeting.scheduleMeetDate | date: 'dd MMM yyyy'}}, {{meeting.scheduleMeetStart}} to {{meeting.scheduleMeetEnd}}</div>
+                  <div class="font-weight-normal">Scheduled for: {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}}, {{moment(meeting.scheduleMeetStart).format("h:mm a")}} - {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
                 </span>
               </span>
               <div class="actions">

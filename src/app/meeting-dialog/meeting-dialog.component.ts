@@ -705,15 +705,19 @@ export class MeetingDialogComponent implements OnInit {
 
   changeAccessory(type, deviceId) {
     if (type == 'audiooutput') {
-      // document.querySelectorAll("#videos video").forEach((v: any) => {
-      //   if (v.setSinkId)
-      //     v.setSinkId(deviceId)
-      // })
+      let isSet = false;
+      document.querySelectorAll("video").forEach((v: any) => {
+        if (v.setSinkId) {
+          v.setSinkId(deviceId)
+          isSet = true;
+        }
+      })
 
-      // let enumDevices = this.appContext.enumeratedDevices.audioinput;
-      // this.externalAudioAcessories = _.filter(this.appContext.enumeratedDevices.audioinput, function(accessories){
-      //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
-      // });
+      if(!isSet) {
+        this.appContext.showSnackBar("error", `Error selecting speaker!`, 2000);
+      } else {
+        this.appContext.currentSelectedDevice.speaker.deviceId = deviceId
+      }
     } else {
       this.meetingFacade.handleIO(type, deviceId)
     }

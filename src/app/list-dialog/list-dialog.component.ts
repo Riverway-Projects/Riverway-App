@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
+import * as moment from 'moment';
 
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
@@ -19,6 +20,7 @@ export class ListDialogComponent implements OnInit {
   showRenameGroup: boolean = false;
   groupName: string;
   attendedMeetingsLength: string;
+  moment = moment
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any,
     public dialogRef: MatDialogRef<ListDialogComponent>,

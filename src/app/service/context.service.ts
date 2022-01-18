@@ -453,7 +453,12 @@ export class ContextService {
       let meetingLink = document.location.origin + "/joinconference?otum=" + data.otum;
       let meetingName = data.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.date || data.scheduleMeetDate).format("ll")}\nTime: ${data.start || data.scheduleMeetStart} - ${data.end || data.scheduleMeetEnd}\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${data.otum}*`;
+      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.scheduleMeetStart).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format("h:mm a")} - ${moment(data.scheduleMeetEnd).format("h:mm a")}\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${data.otum}*`;
+      
+      console.log(data.date, data.scheduleMeetDate, data.start || data.scheduleMeetStart)
+      let timezone = `\nUTC/GMT: ${moment.utc(data.scheduleMeetStart).format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).format("h:mm a")}\nIST: ${moment.utc(data.scheduleMeetStart).tz("Asia/Calcutta").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("Asia/Calcutta").format("h:mm a")}\nEST: ${moment.utc(data.scheduleMeetStart).tz("America/New_York").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("America/New_York").format("h:mm a")}`
+
+      shareLinkTemplate = shareLinkTemplate + "\n" + timezone
 
       if (data.kind == "copy-clipboard" || data.kind == "iOS") {
         let $temp = $("<textarea></textarea>");
