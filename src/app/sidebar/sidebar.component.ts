@@ -188,11 +188,13 @@ export class SidebarComponent implements OnInit {
         this.joinMeeting(arg1);
         this.listDialogRef.close();
         this.appContext.sidebarActive = false;
+        this.appContext.isActiveInMeeting = true;
         break;
       case 'restart-meeting':
         if (this.listDialogRef.close)
           this.listDialogRef.close();
         this.restartMeeting(arg1)
+        this.appContext.isActiveInMeeting = true;
         break;
       case 'meetingInvite':
         this.listDialogRef.close();

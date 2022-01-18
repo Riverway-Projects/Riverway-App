@@ -67,6 +67,7 @@ export class MeetingDialogComponent implements OnInit {
 
   rename: string;
   renameUUID: string;
+  // displayPicture: any;
 
   participantCards = [];
   participantDynRefs = {};
@@ -98,6 +99,9 @@ export class MeetingDialogComponent implements OnInit {
   };
   hostUnmuteVisible: Boolean = false
   hostUnmuting = null
+  showProfileChange: Boolean = false
+  message = ''
+  imgURL: any = ''
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -116,6 +120,23 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngOnInit() {
+
+
+    try {
+      if (screen?.orientation) {
+        screen.orientation.lock('natural')
+          .then(() => {
+            console.log(`Locked to natural orientation \n`)
+          }
+          )
+          .catch(error => {
+            console.log(`orientation lock not supported\n`)
+          });
+      }
+    } catch (e) {
+      console.log(e)
+    }
+
     this.meetingName = this.meetingDetails['meetingName'];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
 
@@ -125,29 +146,54 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.common.hostWantsTounMuteObs.subscribe((data: any) => {
-      if(data.fromRTC && data.type == 'toggle-av' && (!data.state.micActive || !data.state.videoActive)) {
+      if (data.fromRTC && data.type == 'toggle-av' && (!data.state.micActive || !data.state.videoActive)) {
         this.hostUnmuteVisible = true
         this.hostUnmuting = data.toggleType
       }
     })
 
     this.common.leaveMeetingObs.subscribe((data: any) => {
-      if(data.leave) {
+      if (data.leave) {
         this.closeDialog('leaveMeeting')
       }
     })
 
-    // let max = 4;
+    // let max = 7;
     // let i = 1;
 
     // let interval = setInterval(() => {
-    //   if(i == max) {
+    //   if (i == max) {
     //     clearInterval(interval)
     //     return;
     //   }
     //   this.testAddSelfCardUI();
     //   i++
     // }, 1000)
+  }
+
+  getVal() {
+
+    if (Object.keys(this.participantCards).length <= 6)
+      return {}
+
+    if (screen.orientation.type == 'portrait-primary') {
+      return {
+        'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length / 2)}, 33.33%)`
+      }
+    }
+
+
+    if (screen.orientation.type == 'landscape-primary' || screen.orientation.type == 'landscape-secondary') {
+      if (window.innerWidth < window.innerHeight) {
+        return {
+          'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length / 2)}, 33.33%)`
+        }
+      }
+
+      return {
+        'grid-template-rows': `repeat(${Math.ceil(Object.keys(this.participantCards).length / 3)}, 50%)`
+      }
+    }
   }
 
   ngAfterViewInit() {
@@ -183,10 +229,52 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   allowHost(type) {
-    if(type == 'allow' && this.hostUnmuting != null)
-      this.common.hostWantsTounMuteObs.next({ stats: type,  toggleType: this.hostUnmuting })
-    
+    if (type == 'allow' && this.hostUnmuting != null)
+      this.common.hostWantsTounMuteObs.next({ stats: type, toggleType: this.hostUnmuting })
+
     this.hostUnmuteVisible = false
+  }
+
+  readURL(files) {
+    if (files.length === 0)
+      return;
+
+    if (files[0].size > 200000) {
+      alert('Please choose image with size less than 200KB');
+      return;
+    }
+
+    var mimeType = files[0].type;
+    if (mimeType.match(/image\/*/) == null) {
+      this.message = "Only images are supported.";
+      return;
+    }
+
+    var reader = new FileReader();
+    // this.imagePath = files;
+    reader.readAsDataURL(files[0]);
+    reader.onload = (_event) => {
+      this.imgURL = reader.result;
+    }
+  }
+
+  submitProfile() {
+    if (this.imgURL.length == 0) {
+      return
+    }
+
+    this.meetingFacade.submitProfile(this.imgURL, () => {
+      this.showProfileChange = false;
+      this.logger.info("UI", `Profile pic change of ${this.currentUser['userName'] || this.currentUser.userUUID} success `, {}, this.meetingDetails['meetingUUID']);
+    });
+  }
+
+  deleteProfile() {
+    this.imgURL = '';
+    this.meetingFacade.deleteProfile(() => {
+      this.logger.info("UI", `Profile picture deletion of ${this.currentUser['userName'] || this.currentUser.userUUID} is success `, {}, this.meetingDetails['meetingUUID']);
+    });
+    return false;
   }
 
   async startMeeting() {
@@ -272,9 +360,9 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext['currentMeeting'] = this.meetingDetails;
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
       if ((type == 'joined' || type == 'started') && !isHost) {
-          // this.subscribers.push(
+        // this.subscribers.push(
         this.meetingFacade.verifyMeetinTokenObs.subscribe(data => {
-          if (data['status']) {
+          if (data['status'] && this.meetingFacade) {
             this.meetingFacade.makeJoinRequest(data => {
               console.log("+++ MAKE JOIN", data)
             }, this.meetingDetails['meetingUUID']);
@@ -332,7 +420,7 @@ export class MeetingDialogComponent implements OnInit {
       });
 
 
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         setTimeout(() => {
           // $("#meeting-dialog .p-dialog-header-maximize-icon").click();
           if (this.platform.ANDROID || this.platform.IOS) {
@@ -367,10 +455,6 @@ export class MeetingDialogComponent implements OnInit {
           // }));
 
           participantFacade.subscribers.push(participantFacade.userStateChangeObsListener().subscribe((data: any) => {
-            if (data.type == "name-change" && participantFacade.userUUID == data.userUUID) {
-              participantFacade.participant.userName = data.state.userName;
-            }
-
             if (data.type == "meeting-update") {
               this.meetingFacade.meeting.meetingName = data.state.meetingName;
               this.appContext.currentMeeting.meetingName = data.state.meetingName;
@@ -565,8 +649,7 @@ export class MeetingDialogComponent implements OnInit {
             || (event.key == 'c' || event.key == 'C')
             || (event.key == 'v' || event.key == 'V')
             || (event.key == 'a' || event.key == 'A'))) {
-          self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`,
-            { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: event });
+          // self.logger.info("UI", `User=>'${self.appContext.currentUser['userName']}' entered keyBoardShortcuts operation=>'${operation}' for the meeting-dialog => '${self.meetingDetails.meetingName}'`, { currentUser: self.appContext.currentUser, meetingDetails: self.meetingDetails, eventDetails: {} });
         }
       });
     } catch (error) {
@@ -622,15 +705,19 @@ export class MeetingDialogComponent implements OnInit {
 
   changeAccessory(type, deviceId) {
     if (type == 'audiooutput') {
-      // document.querySelectorAll("#videos video").forEach((v: any) => {
-      //   if (v.setSinkId)
-      //     v.setSinkId(deviceId)
-      // })
+      let isSet = false;
+      document.querySelectorAll("video").forEach((v: any) => {
+        if (v.setSinkId) {
+          v.setSinkId(deviceId)
+          isSet = true;
+        }
+      })
 
-      // let enumDevices = this.appContext.enumeratedDevices.audioinput;
-      // this.externalAudioAcessories = _.filter(this.appContext.enumeratedDevices.audioinput, function(accessories){
-      //   return accessories.label != enumDevices[0].label.split('-')[1].trim();
-      // });
+      if(!isSet) {
+        this.appContext.showSnackBar("error", `Error selecting speaker!`, 2000);
+      } else {
+        this.appContext.currentSelectedDevice.speaker.deviceId = deviceId
+      }
     } else {
       this.meetingFacade.handleIO(type, deviceId)
     }

@@ -364,6 +364,9 @@ p-selectButton.active-speakers-switch {
 
 p-dialog.screenshare-dialog .p-dialog,
 p-dialog.meeting-dialog .p-dialog,
+p-dialog.profile-dialog .p-dialog,
+p-dialog.calendar-dialog .p-dialog,
+p-dialog.schedule-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
@@ -396,12 +399,28 @@ p-dialog.rename-meeting-dialog .p-dialog {
   }
 }
 
+p-dialog.calendar-dialog .p-dialog {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100% !important;
+}
+
+p-dialog.screenshare-dialog .p-dialog-resizable {
+  min-width: 320px;
+  min-height: 240px;
+}
+
 p-dialog.screenshare-dialog .p-dialog {
   box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
     0 1px 5px 0 rgba(0, 0, 0, 0.12);
   border-radius: 0;
   border: none;
   width: 80vw;
+  
+  .p-dialog-content {
+    min-width: 320px;
+    min-height: 240px;
+  }
 
   &:active {
     box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
@@ -866,6 +885,28 @@ app-participant {
   }
 }
 
+.pulse2 {
+  animation-name: pulse2;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pulse2 {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 button.custom-button {
   border: none;
   border-radius: 50px;
@@ -922,6 +963,13 @@ button.custom-button {
   &.orange {
     background: #ff7500;
   }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 }
 
 button.custom-button-small {
@@ -965,6 +1013,13 @@ button.custom-button-small {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -1013,6 +1068,13 @@ button.custom-button-tiny {
 
   &.error {
     background: #fa2a2d;
+  }
+
+  &:disabled {
+    background: #EBEBE4;
+    color: #3337;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 
@@ -1065,7 +1127,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   overflow: unset;
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 992px) {
   p-dialog.meeting-dialog .p-dialog-resizable {
     min-width: 500px;
     min-height: 500px;
@@ -1083,7 +1145,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 992px) {
   .screenshare-modal .p-modal {
     width: 100vw !important;
   }
@@ -1093,10 +1155,13 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 
   #meeting-dialog > div > .p-dialog,
+  .schedule-dialog > div > .p-dialog,
   .create-meeting-dialog > div > .p-dialog,
   .join-options-dialog > div > .p-dialog,
   .awaiting-dialog > div > .p-dialog,
   .join-conference-dialog > div > .p-dialog,
+  .profile-dialog > div > .p-dialog,
+  .calendar-dialog > div > .p-dialog,
   .create-event-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
@@ -1110,6 +1175,17 @@ p-dialog.tracker-dialog .p-dialog-content {
     .p-dialog-header {
       display: none !important;
     }
+  }
+
+  .calendar-dialog > div > .p-dialog, .schedule-dialog > div > .p-dialog {
+    .p-dialog-header{
+      display: flex !important;
+    }
+  }
+  
+  .calendar-dialog > div > .p-dialog {
+    top: 0px !important;
+    height: 100%;
   }
 
   p-dialog.meeting-dialog .p-dialog-mask {
@@ -1174,14 +1250,6 @@ p-dialog.tracker-dialog .p-dialog-content {
 }
 
 @media screen and (max-width: 550px) {
-  // p-dialog .p-dialog {
-  //   width: 370px;
-  // }
-
-  // body .p-dialog .p-dialog-content {
-  //   width: 100%;
-  // }
-
   button.custom-button {
     font-size: 16px;
     padding: 0.5em;
@@ -1257,22 +1325,27 @@ button:focus {
   outline: none !important;
 }
 
-// .parts-maximized app-participant-card {
-//   border: 2px solid #8d8d8d;
-//   background-color: black;
-//   width: auto;
-//   min-width: 10% !important;
-//   height: 33.3% !important;
-//   flex-grow: 1
-// }
-
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
-p-dialog.create-meeting-dialog .p-dialog-content {
+p-dialog.schedule-dialog .p-dialog-content,
+p-dialog.create-meeting-dialog .p-dialog-content,
+p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
+  overflow: auto;
+}
+
+p-dialog.calendar-dialog .p-dialog-content {
+  height: calc(100% - 55px);
+  flex-grow: 1;
+  padding: 10px;
+
+  .fc {
+    height: 95vh !important;
+    width: 100% !important;
+  }
 }
 
 .dialog-actions {
@@ -1280,4 +1353,60 @@ p-dialog.create-meeting-dialog .p-dialog-content {
   justify-content: flex-start;
   align-items: center;
   gap: 15px;
+}
+
+
+/**
+ * ==============================================
+ * Dot Flashing
+ * ==============================================
+ */
+ .dot-flashing {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite linear alternate;
+  animation-delay: .5s;
+}
+
+.dot-flashing::before, .dot-flashing::after {
+  content: '';
+  display: inline-block;
+  position: absolute;
+  top: 0;
+}
+
+.dot-flashing::before {
+  left: -15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 0s;
+}
+
+.dot-flashing::after {
+  left: 15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #9880ff;
+  color: #9880ff;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 1s;
+}
+
+@keyframes dotFlashing {
+  0% {
+    background-color: #9880ff;
+  }
+  50%,
+  100% {
+    background-color: #ebe6ff;
+  }
 }

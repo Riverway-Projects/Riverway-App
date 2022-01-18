@@ -47,14 +47,14 @@
             <!-- (click)="rename = participant.value['userName']; renameUUID = participant.value['userUUID']; showRenameBox = true;" -->
             <i class="fa fa-pencil" style="margin-right: 3px;"></i>Rename
           </button>
-          <!-- <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID)"><i
-              class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button> -->
-          <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
-              class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
+          <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID, 'block')"><i
+              class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button>
+          <!-- <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
+              class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button> -->
         </mat-menu>
       </div>
 
-      <p
+      <!-- <p
         *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
         class="inactive-user-header">
         Inactive Users</p>
@@ -79,13 +79,13 @@
           </div>
 
           <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
-            <button mat-menu-item (click)="removeParticipant(participant.userUUID)"><i class="fa fa-trash"
-                style="margin-right: 3px;"></i>Remove</button>
+            <button mat-menu-item (click)="removeParticipant(participant.userUUID, participant.isBlocked == 'true' ? 'unblock': 'block')"><i class="fa fa-trash"
+                style="margin-right: 3px;"></i>{{participant.isBlocked == 'true' ? 'Unblock': 'Block'}}</button>
             <button mat-menu-item (click)="makeParticipantHost(participant.userUUID)"><i class="fa fa-user-secret"
                 style="margin-right: 3px;"></i>Make Host</button>
           </mat-menu>
         </div>
-      </ng-container>
+      </ng-container> -->
 
       <div class="participant-host-crtl">
         <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"

@@ -32,6 +32,22 @@
   }
 }
 
+.different-time-zone {
+  align-self: flex-start;
+  padding-left: 52px;
+
+  p {
+    margin: 0;
+    margin-bottom: 5px;
+    text-align: left;
+  }
+
+  div {
+    font-size: 18px;
+    margin-bottom: 15px;
+  }
+}
+
 .schedule-conference {
   height: 100%;
   width: 100%;
@@ -205,4 +221,5 @@
   .meeting-name {
     font-size: 20px;
   }
+
 }

@@ -34,7 +34,8 @@ export class HeaderComponent implements OnInit {
   verifyTitle = 'Verify Your Email';
   showLogs = false;
   showLogsBtn = false;
-  createURL = `${location.protocol}//${location.host}/create`
+  isLoginLoading = false;
+  createURL = `${location.protocol}//${location.host}/meetings`
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
 
@@ -52,15 +53,17 @@ export class HeaderComponent implements OnInit {
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
+
+    console.log("+++APPCONTEXT", this.appContext)
   }
 
   showqr() {
     this.showRegister = true;
     this.registerFlow = 2;
-    this.verifyTitle = 'Scan QR Code to Continue Meeting On Any Device.'
+    this.verifyTitle = 'Login on different device to Continue Meeting.'
     setTimeout(() => {
-      if (this.qrCanvasss && this.appContext.currentUser.userUUID && this.appContext.allUsersObj[this.appContext.currentUser.userUUID]) {
-        QRCode.toCanvas(this.qrCanvasss.nativeElement, `${location.protocol}//${location.host}/create?email=` + this.appContext.allUsersObj[this.appContext.currentUser.userUUID].verifiedemail, function (error) {
+      if (this.qrCanvasss && this.appContext.currentUser?.userUUID) {
+        QRCode.toCanvas(this.qrCanvasss.nativeElement, `${location.protocol}//${location.host}/create?email=` + this.appContext.currentUser.verifiedemail, function (error) {
           if (error) console.error(error)
           console.log('success!');
         })
@@ -73,6 +76,14 @@ export class HeaderComponent implements OnInit {
     this.textFound = event;
     if (event.indexOf("http") >= 0 || event.indexOf("https") >= 0) {
       location.href = event;
+    }
+  }
+
+  verifyEmail() {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+      this.showRegister = true
+    } else {
+      this.common.createUser.next(true);
     }
   }
 
@@ -102,14 +113,14 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    if (window.innerWidth < 800) {
+    if (window.innerWidth < 992) {
       this.isMobileDevice = true;
     } else {
       this.isMobileDevice = false;
     }
 
     window.addEventListener('resize', e => {
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         this.isMobileDevice = true;
       } else {
         this.isMobileDevice = false;
@@ -195,10 +206,10 @@ export class HeaderComponent implements OnInit {
     this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
       if (e.status) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
-        this.api.updateUserDetails({ ...this.appContext.allUsersObj[this.appContext.currentUser.userUUID], verifiedemail: this.emailAddress })
+        this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailAddress })
           .subscribe(e => {
             this.isConfirmLoading = false;
-            this.appContext.allUsersObj[this.appContext.currentUser.userUUID].verifiedemail = this.emailAddress;
+            this.appContext.currentUser.verifiedemail = this.emailAddress;
             this.appContext.showSnackBar('info', 'Email Updated', 2000);
             this.registerFlow = 0;
             this.otp = null;
@@ -215,7 +226,9 @@ export class HeaderComponent implements OnInit {
   }
 
   login() {
+    this.isLoginLoading = true
     this.api.sendMail(this.loginEmail).subscribe((e: any) => {
+      this.isLoginLoading = false
       if (e.status == 200) {
         this.appContext.showSnackBar('info', 'OTP Sent', 2000);
         this.loginFlow = 1;
@@ -224,6 +237,7 @@ export class HeaderComponent implements OnInit {
   }
 
   verifyOTP() {
+    this.isLoginLoading = true
     this.api.verifyOTP(this.loginEmail, this.loginOtp).subscribe((e: any) => {
       if (!e.status) {
         this.appContext.showSnackBar('error', 'Error login.', 2000);
@@ -237,6 +251,8 @@ export class HeaderComponent implements OnInit {
           if (e.status !== 'success') {
             this.appContext.showSnackBar('error', 'Error login.', 2000);
           }
+
+          this.isLoginLoading = false
         })
       }
     })

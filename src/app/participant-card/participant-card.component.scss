@@ -11,6 +11,8 @@
   text-align: center;
   position: relative;
   border: 1px solid #515151;
+  overflow: hidden;
+  max-height: 100%;
 }
 
 .participant-card.speaking {
@@ -59,6 +61,10 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    
+    span {
+      opacity: 1;
+    }
   }
 }
 
@@ -75,6 +81,7 @@
   height: 60px;
   width: 60px;
   color: #ea4335aa;
+  z-index: 1;
 }
 
 .retry-connection {
@@ -83,6 +90,19 @@
   right: 13px;
   font-size: 30px;
   color: #bbb;
+  z-index: 1;
+}
+
+.current-state {
+  position: absolute;
+  top: calc(50% + 40px);
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  color: #333;
+  font-size: 10px;
+  background: #eee;
+  padding: 0px 5px;
 }
 
 .debug-report {
@@ -92,10 +112,30 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  z-index: 2;
 
   p {
     margin: 0;
     font-size: 10px;
+  }
+}
+
+.debug-logs {
+  position: absolute;
+  z-index: 2;
+  background: white;
+  height: 50%;
+  top: 50%;
+  width: 70%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  overflow: auto;
+
+  p {
+    margin: 0;
+    font-size: 11px;
+    background: #eee;
+    margin-bottom: 1px;
   }
 }
 
@@ -200,6 +240,7 @@ mat-icon {
 .default-user-img {
   width: 70%;
   height: 70%;
+  position: absolute;
   // background-color: black;
   // border: 2px solid #8d8d8d;
 }

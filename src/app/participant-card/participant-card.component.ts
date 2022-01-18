@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
@@ -19,10 +19,11 @@ export class ParticipantCardComponent implements AfterViewInit {
   participant: any = {};
   localStream = null;
   showStats = false;
+  showLogs = false;
 
   Object = Object;
 
-  constructor(public appContext: ContextService, public rtc: RtcService) { }
+  constructor(public appContext: ContextService, public rtc: RtcService, private cd: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -39,6 +40,10 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.participantVideo.nativeElement.muted = true;
       this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
     }
+
+    setTimeout(() => {
+      this.cd.detectChanges()
+    }, 0);
   }
 
   createObservers(meetingFacade) {
@@ -95,6 +100,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   retryJoining() {
+    this.participantFacade.currentConnectionState = 'retrying...'
     this.participantFacade.retry((response) => {
       console.log(response);
     });
@@ -102,6 +108,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retryInitiated = true;
     setTimeout(() => {
       this.participantFacade.retryInitiated = false;
+    // alert(this.participantFacade.currentConnectionState)
     }, 3000)
 
     this.meetingHandler.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
@@ -121,9 +128,18 @@ export class ParticipantCardComponent implements AfterViewInit {
     }
   }
 
+  updateDisplayPicture() {
+    this.meetingHandler.showProfileChange = true;
+  }
+
   debuggerWindow() {
     // Code here
     this.showStats = !this.showStats
+  }
+
+  toggleLogs() {
+    // Code here
+    this.showLogs = !this.showLogs
   }
 
   toggleAV(type) { }

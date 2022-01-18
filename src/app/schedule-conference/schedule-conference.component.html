@@ -1,6 +1,5 @@
-<p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog" [maximizable]="false" [resizable]="false"
+<p-dialog [(visible)]="display" [closable]="false" class="schedule-dialog" [maximizable]="false" [resizable]="false"
   [baseZIndex]="10000" #sheduleDialog (click)="sheduleDialog.moveOnTop()">
-
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left">
@@ -8,8 +7,11 @@
       </div>
 
       <div class="dialog-controls d-flex">
+        <div class="calendar-dialog" (click)="showCalender()">
+          <i class="fa fa-calendar"></i>
+        </div>
         <div class="close-dialog" (click)="close()">
-          <i class="fa fa-times"></i>
+          <i class="fa fa-times" style="left: 10px;"></i>
         </div>
       </div>
     </div>
@@ -38,8 +40,7 @@
         <div>
           <mat-form-field class="w-100">
             <mat-label>Choose a start date</mat-label>
-            <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)"
-              required />
+            <input matInput [matDatepicker]="picker" [min]="minDate" (dateInput)="OnDateChange($event.value)" required  autocomplete="off"/>
             <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
           </mat-form-field>
@@ -47,9 +48,8 @@
         <div>
           <div class="text-muted mb-2">Choose start and end time</div>
           <div class="time-holder">
-            <p-calendar class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true"
-              hourFormat="24"></p-calendar>
-            <p-calendar class="w-100" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24">
+            <p-calendar [disabled]="!date" class="w-100" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="24"></p-calendar>
+            <p-calendar class="w-100" [disabled]="!date" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="24">
             </p-calendar>
           </div>
         </div>
@@ -62,7 +62,7 @@
       </div>
       <div class="actions mt-4 d-flex">
         <div class="save">
-          <button (click)="schedule();" class="text-white" mat-raised-button color="accent">Schedule</button>
+          <button (click)="schedule();" [disabled]="disableButton" class="text-white" mat-raised-button color="accent">Schedule</button>
         </div>
         <div class="cancel ml-2">
           <button (click)="close();" mat-button color="error">Cancel</button>
@@ -73,10 +73,17 @@
 
   <div class="schedule-conference" *ngIf="showShare">
     <div class="meeting-details">
-      <div class="meeting-name"><b style="text-transform: capitalize;">{{meetingName}}</b> is scheduled for <b>{{moment(date, "YYYY-MM-DD").format("DD MMM YYYY")}}</b></div>
-      <div class="meeting-date">at <b>{{startTime}}</b> to <b>{{endTime}}</b></div>
+      <div class="meeting-name"><b style="text-transform: capitalize;">{{meetingName}}</b> is scheduled for <b>{{moment(date,
+          "YYYY-MM-DD").format("DD MMM YYYY")}}</b></div>
+      <div class="meeting-date">at <b>{{startTime}}</b> to <b>{{endTime}} {{currentTZ}}</b></div>
     </div>
-    <div class="social-icons invite-icons" >
+
+    <div class="different-time-zone">
+      <p><b>UTC/GMT:</b> {{moment.utc(moment(date + " " + startTime, "YYYY-MM-DD HH:mm")).format("DD MMM YYYY h:mm a")}} to {{moment.utc(moment(date + " " + endTime, "YYYY-MM-DD HH:mm")).format("h:mm a")}}</p>
+      <p><b>IST:</b> {{moment.utc(moment(date + " " + startTime, "YYYY-MM-DD HH:mm")).tz("Asia/Calcutta").format("DD MMM YYYY h:mm a")}} to {{moment.utc(moment(date + " " + endTime, "YYYY-MM-DD HH:mm")).tz("Asia/Calcutta").format("h:mm a")}}</p>
+      <p><b>EST:</b> {{moment.utc(moment(date + " " + startTime, "YYYY-MM-DD HH:mm")).tz("America/New_York").format("DD MMM YYYY h:mm a")}} to {{moment.utc(moment(date + " " + endTime, "YYYY-MM-DD HH:mm")).tz("America/New_York").format("h:mm a")}}</p>
+    </div>
+    <div class="social-icons invite-icons">
       <h2>Invite people to join this meeting.</h2>
       <div class="icons">
         <span class="whatsapp-social" (click)="shareLink('whatsapp')">
@@ -113,4 +120,13 @@
     </mat-menu>
   </div>
 
+</p-dialog>
+
+<p-dialog [(visible)]="showFullCalendar" class="calendar-dialog" [baseZIndex]="14000"> 
+  <p-header>
+    Scheduled Meeting Calendar
+  </p-header>
+  <div *ngIf="isCalendarReady">
+      <full-calendar style="width: 100%; height: 100%;" [options]="calendarOptions"></full-calendar>
+  </div>
 </p-dialog>

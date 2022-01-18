@@ -43,6 +43,7 @@ export class RtcService {
     this.socket.leaveMeetingObs = {};
     this.socket.endMeetingObs = {};
     this.socket.meetingMessageObs = {};
+    this.socket.peerStatus = {};
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
@@ -88,6 +89,25 @@ export class RtcService {
   waitUntilConnected() {
     if (this.connected == true) return of();
     return this.connectedObs;
+  }
+
+  sendPeerStatus(data) {
+    this.socket.emit("peerStatus", data)
+  }
+
+  peerStatusListener(userUUID) {
+    if (this.socket.peerStatus[userUUID])
+      return this.socket.peerStatus[userUUID];
+
+    let sub = new Subject();
+    this.socket.peerStatus[userUUID] = sub;
+    console.log("[RTC_SERVICE] peerStatus listener added ", userUUID)
+    this.socket.on("peerStatus", (data) => {
+      if (data.userUUID === userUUID && this.socket.peerStatus[data.userUUID]) {
+        this.socket.peerStatus[data.userUUID].next(data);
+      }
+    });
+    return sub
   }
 
   meetingICECandidateListener(userUUID) {
@@ -192,8 +212,8 @@ export class RtcService {
     return sub
   }
 
-  removeParticipant(userUUID) {
-    this.socket.emit("removeParticipant", userUUID)
+  removeParticipant(userUUID, kind = 'block') {
+    this.socket.emit("removeParticipant", { userUUID, kind })
   }
 
   removeParticipantListener() {
@@ -427,11 +447,11 @@ export class RtcService {
     });
   }
 
-  sendMeetingSDP(userUUID, sdp) {
+  sendMeetingSDP(userUUID, sdp, cb) {
     this.socket.emit("sendMeetingSDP", {
       userUUID: userUUID,
-      session_description: sdp,
-    });
+      session_description: sdp
+    }, cb);
   }
 
   sendScreenShareICE(userUUID, event) {
