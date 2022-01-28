@@ -32,8 +32,10 @@ export class AppComponent implements OnInit {
 
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
+
   private visited;
   private otum;
+
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -75,6 +77,7 @@ export class AppComponent implements OnInit {
             } else if (response["status"] == 2002) { // join after opening sharable link case.
               this.router.navigate(['/meeting']);
             } else if (response["status"] == 202) { // already joined and opens join link or refreshes page
+
 
             } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
 
