@@ -61,10 +61,8 @@ export class AppComponent implements OnInit {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
 
-
-        this.otum = otum;
-
         let otum = params.otum ? params.otum : params.otu;
+        this.otum = otum;
 
         if (params.otu) {
           this.api.check(params.otu).subscribe((response: any) => {
@@ -79,9 +77,8 @@ export class AppComponent implements OnInit {
             } else if (response["status"] == 2002) { // join after opening sharable link case.
               this.router.navigate(['/meeting']);
             } else if (response["status"] == 202) { // already joined and opens join link or refreshes page
-              
-            } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
-              
+
+
             } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
 
             }
