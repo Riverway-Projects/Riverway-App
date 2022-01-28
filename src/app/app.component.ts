@@ -32,11 +32,10 @@ export class AppComponent implements OnInit {
 
   @ViewChild('template', { read: TemplateRef }) template: TemplateRef<any>;
 
-<<<<<<< HEAD
+
   private visited;
   private otum;
-=======
->>>>>>> Added code for join-user to group shared via OTU-link
+
   checkDataAvailable: Boolean = false;
 
   constructor(
@@ -62,28 +61,8 @@ export class AppComponent implements OnInit {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
 
-        let otum = params.otum;
+
         this.otum = otum;
-
-        this.api.meetingCheck(otum).subscribe((data: any) => {
-          console.log("meetingcheck ...", data);
-          this.appContext.meetingCheckData = data;
-
-          if (data.status != 'success') {
-            this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
-            this.router.navigate([""]);
-          }
-
-          if (data?.user?.userUUID) { // user exist case..
-
-            this.api.getEvent().subscribe((data: any) => {
-              this.appContext.eventData = data['data']['eventData'];
-            });
-
-            this.appContext.recentMeetings = data['allMeetings']
-            this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
-            this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
-            this.appContext.scheduledMeetingsList = data['allMeetings'].filter(obj => obj.type == 'scheduled');
 
         let otum = params.otum ? params.otum : params.otu;
 
@@ -103,6 +82,8 @@ export class AppComponent implements OnInit {
               
             } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
               
+            } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
+
             }
 
             if (response['data']['userData']) {
