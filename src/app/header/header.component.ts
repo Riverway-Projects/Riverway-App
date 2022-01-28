@@ -34,6 +34,7 @@ export class HeaderComponent implements OnInit {
   verifyTitle = 'Verify Your Email';
   showLogs = false;
   showLogsBtn = false;
+  isLoginLoading = false;
   createURL = `${location.protocol}//${location.host}/meetings`
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
@@ -78,6 +79,14 @@ export class HeaderComponent implements OnInit {
     }
   }
 
+  verifyEmail() {
+    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+      this.showRegister = true
+    } else {
+      this.common.createUser.next(true);
+    }
+  }
+
   installPwa(): void {
     this.promptEvent.prompt();
   }
@@ -104,14 +113,14 @@ export class HeaderComponent implements OnInit {
       }
     });
 
-    if (window.innerWidth < 800) {
+    if (window.innerWidth < 992) {
       this.isMobileDevice = true;
     } else {
       this.isMobileDevice = false;
     }
 
     window.addEventListener('resize', e => {
-      if (window.innerWidth < 800) {
+      if (window.innerWidth < 992) {
         this.isMobileDevice = true;
       } else {
         this.isMobileDevice = false;
@@ -217,7 +226,9 @@ export class HeaderComponent implements OnInit {
   }
 
   login() {
+    this.isLoginLoading = true
     this.api.sendMail(this.loginEmail).subscribe((e: any) => {
+      this.isLoginLoading = false
       if (e.status == 200) {
         this.appContext.showSnackBar('info', 'OTP Sent', 2000);
         this.loginFlow = 1;
@@ -226,6 +237,7 @@ export class HeaderComponent implements OnInit {
   }
 
   verifyOTP() {
+    this.isLoginLoading = true
     this.api.verifyOTP(this.loginEmail, this.loginOtp).subscribe((e: any) => {
       if (!e.status) {
         this.appContext.showSnackBar('error', 'Error login.', 2000);
@@ -239,6 +251,8 @@ export class HeaderComponent implements OnInit {
           if (e.status !== 'success') {
             this.appContext.showSnackBar('error', 'Error login.', 2000);
           }
+
+          this.isLoginLoading = false
         })
       }
     })

@@ -21,13 +21,13 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
                   Join
-                </div>
-                <div class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
+                </button>
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Restart 
-                </div>
+                </button>
                 <!-- <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
@@ -52,14 +52,14 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
-                </div>
-                <div style="margin-left: 10px;" class="join-meeting"
+                </button >
+                <button [disabled]="appContext.isActiveInMeeting" style="margin-left: 10px;" class="join-meeting"
                   *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
-                </div>
+                </button >
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
@@ -79,9 +79,9 @@
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
-                </div>
+                </button>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
@@ -97,17 +97,17 @@
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
                   <div class="font-weight-normal">Created at: {{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
-                  <div class="font-weight-normal">Scheduled for: {{meeting.scheduleMeetDate | date: 'dd MMM yyyy'}}, {{meeting.scheduleMeetStart}} to {{meeting.scheduleMeetEnd}}</div>
+                  <div class="font-weight-normal">Scheduled for: {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}}, {{moment(meeting.scheduleMeetStart).format("h:mm a")}} - {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
                 </span>
               </span>
               <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
-                </div>
-                <div class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
+                </button>
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Restart 
-                </div>
+                </button>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
