@@ -1,0 +1,625 @@
+<div class="map_main" id="ttexUserInfowindow" #ttexUserInfowindow>
+
+  <div class="chat_box teambox user_profile" id="team_user_profile">
+    <div class="title_top_chat user_profile_top blue_c_bg">
+      <div class="chat_profile_top_inner">
+        <div class="profile_head" style="margin-top: 10px;width:100px;">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+        </div>
+        <div class="teambox_edit_close">
+          <a href="javascript:void(0)">
+            <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+          </a>
+        </div>
+        <div class="call_action" style="margin-top:20px;padding-right: 15px;">
+          <ul class="call_action_ul">
+            <li>
+              <div href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
+                <i class="fa fa-plus fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                <i class="fa fa-comment fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                <i class="fa fa-phone fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                <i class="fa fa-video-camera fa-lg blue"></i>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub_bottom_bx user_profile_bot">
+      <div class="profile_user">
+        <img src="assets/img/default-user.png" alt="user_icon" />
+      </div>
+
+      <!-- <div class="team_info_list">
+      <div class="list_type">Event Name :
+      <span class="eventName"></span>
+    </div>
+  </div> -->
+
+      <!-- modified edit -->
+      <h4 class="last-seen"></h4>
+      <h4 class="profile-info"></h4>
+
+    </div>
+  </div>
+
+  <!-- self user edit fields -->
+  <div #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:none">
+    <div class="email_container team_info_edit_wrapper">
+      <div class="email_holder_new form_group">
+        <span class="email_label re_edit_email">
+        </span>
+        <div>
+          <a class="editEmail" href="javascript:void(0)">Enter your Email</a>
+        </div>
+
+      </div>
+
+      <div class="email_edit_field" style="display:none">
+        <div class="form-group">
+          <input type="email" name="email" class="form-control email_edit_input" placeholder="Enter Your Email" />
+          <div class="btn_close_send">
+            <button class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+            <button class="email_cancel btn btn-secondary"><i class="fa fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="email_error_message" style="display: none; color: red">
+        <p>Please enter a valid email</p>
+      </div>
+    </div>
+
+    <div class="email_container team_info_edit_wrapper" id="otpedit">
+
+      <div class="otp_edit_field" style="display:none">
+        <div class="form-group">
+          <input type="" name="otp" class="form-control otp_edit_input" placeholder="Enter OTP" />
+          <div class="btn_close_send">
+            <button class="otp_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+            <button class="otp_cancel btn btn-secondary"><i class="fa fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="email_error_message" style="display: none; color: red">
+        <p>Incorrect OTP</p>
+      </div>
+    </div>
+
+    <div class="phone_container">
+      <div class="phone_holder">
+        <span class="mobile_label re_edit_phone"></span>
+        <div>
+          <a class="editMobile" href="javascript:void(0)">Enter mobile number</a>
+        </div>
+      </div>
+
+      <div class="mobile_edit_field" style="display:none">
+        <div class="form-group">
+          <input numbersOnly name="mobile" id="mobile_no" class="form-control mobile_edit_input"
+            placeholder="Enter your mobile" maxlength="10" />
+          <div class="btn_close_send">
+            <button class="mobile_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+            <button class="mobile_cancel btn btn-secondary"><i class="fa fa-times"></i></button>
+          </div>
+        </div>
+        <div class="mobile_error_message" style="display: none; color: red">
+          <p>Please enter valid number</p>
+        </div>
+        <!-- <button class="mobile_submit">save</button> -->
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- other user edit fields -->
+  <div class="team_info_list">
+    <div #other_users_part class="other_users_part" id="other_users_part">
+      <div class="email_container_o">
+        <span class="email_label_o">
+        </span>
+      </div>
+
+      <div class="phone_container">
+        <div class="phone_holder_o">
+          <span class="mobile_label_o"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- team_user_call-->
+  <div class="chat_box teambox user_audio" id="team_user_call" style="display:none">
+    <div class="title_top_chat user_profile_top blue_c_bg">
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <a href="javascript:void(0)" class="team_user_profile_back">
+            <img src="assets/img/left_arrow.png" alt="Left arrow icon" />
+          </a>
+          <span class="profile_name_audio">
+          </span>
+        </div>
+        <div class="profile_head" style="margin-top: 10px;">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+        </div>
+        <div class="call_action">
+          <ul>
+            <li>
+              <a href="javascript:void(0)" class="team_chat_view">
+                <img src="assets/img/chat_blue.png" alt="chat_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_call">
+                <img src="assets/img/call_blue.png" alt="phone_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_video_call">
+                <img src="assets/img/video_blue.png" alt="video_icon" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sub_bottom_bx user_profile_bot calling_run">
+      <div class="profile_user">
+        <img class="audioImg" src="assets/img/default-user.png" alt="User_Icon" />
+      </div>
+      <div class="calling">
+        <span class="audioStatus">Calling</span> <span class="time">00 : 00</span>
+        <!-- <span class="notification_audio" style="display: none; color: red; ">The microphone is on mute, click on the microphone button to enable.</span> -->
+      </div>
+      <div class="call_btn">
+        <div class="audioCallMute" href="javascript:void(0)">
+          <i class="fa fa-microphone fa-2x blue"
+            style="position: absolute; bottom: 40px; left: 220px; height: 36px;
+          width: 36px; line-height: 36px; border: 1px solid #efefef; border-radius: 50%; text-align: center; display: inline-block;"></i>
+        </div>
+        <div class="audioStop" href="javascript:void(0)">
+          <img width="100%" src="assets/img/audio_call_cut.png" alt="reject_call_icon"
+            style="position: absolute; width: 45px; left: 140px;" />
+        </div>
+      </div>
+
+      <span class="zoom_icon" style="display: none;">
+        <a href="javascript:void(0)">
+          <img src="assets/img/zoom_icon_blue.png" alt="zoom_icon" />
+        </a>
+      </span>
+    </div>
+    <div class="audioCallHold" href="javascript:void(0)">
+      <i class="fa fa-pause-circle fa-2x blue"
+        style="position: absolute; bottom: 35px; left: 65px; height: 36px;
+      width: 36px; line-height: 36px; border: 1px solid #efefef; border-radius: 50%; text-align: center; display: inline-block;"></i>
+    </div>
+  </div>
+
+  <!-- team_user_video_call-->
+  <div class="chat_box teambox user_video" id="team_user_video_call" style="display:none">
+    <div class="title_top_chat blue_c_bg">
+      <div class="teambox_edit_close">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+        </a>
+      </div>
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <a href="javascript:void(0)" class="team_user_profile_back">
+            <img src="assets/img/left_arrow.png" alt="left_arrow_icon" />
+          </a>
+          <span class="profile_name_video"
+            style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
+        </div>
+        <div class="profile_head" style="margin-top: 10px;">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20"
+            style="color: white;border: none;width: 150px; background: transparent; text-transform: capitalize;">
+        </div>
+        <div class="call_action">
+          <ul>
+            <li>
+              <a href="javascript:void(0)" class="team_chat_view">
+                <img src="assets/img/chat_blue.png" alt="chat_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_call">
+                <img src="assets/img/call_blue.png" alt="phone_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_video_call">
+                <img src="assets/img/video_blue.png" alt="video_icon" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub_bottom_bx team_video_call" style="background: #000">
+      <video class="video_ref" playsinline autoplay loop muted>
+        <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
+      </video>
+
+      <video class="video_ref1" width="100%" height="100%" playsinline autoplay loop>
+        <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
+      </video>
+
+      <audio tabindex="0" class="receiver_ring" preload="auto">
+        <source src="assets/audio/webrtc_recivertone.ogg">
+      </audio>
+
+      <audio tabindex="0" class="dial_ring" preload="auto">
+        <source src="assets/audio/US_Ringingtone.ogg">
+      </audio>
+
+      <div class="sub_btns">
+        <span class="btns audio_mute">
+          <div><i class="fa fa-microphone fa-lg"></i></div>
+        </span>
+        <span class="btns video_mute">
+          <div><i class="fa fa-video-camera fa-lg"></i></div>
+        </span>
+        <!-- <span class="btns full_screen"><div><i class="fa fa-expand fa-lg blue"></i></div></span> -->
+      </div>
+      <span class="call_cut"><a href="javascript:void(0)"><img style="width: 100%" src="assets/img/audio_call_cut.png"
+            alt=""></a></span>
+      <span class="zoom_icon zoom_video"><a href="javascript:void(0)"><img src="assets/img/zoom_icon_white.png"
+            alt=""></a></span>
+    </div>
+  </div>
+
+  <!-- team accept_reject_call-->
+  <div class="chat_box teambox accept_reject_call" id="accept_reject_call" style="display:none">
+    <p style="font-size: 20px; text-align: center; padding-top: 20px;" class="callType"></p>
+    <div class="sub_bottom_bx user_profile_bot calling_run" style="margin-top: 100px">
+      <div class="profile_user">
+        <img class="callImg" src="assets/img/user-prof-pic.png" alt="Defalt_user_icon" />
+      </div>
+      <h3 class="callerName"></h3>
+      <div class="call_btn" style="letter-spacing: 90px;">
+        <span class="call-accept">
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call.png"
+              alt="accept_call_icon"></a>
+        </span>
+        <span class="call-reject">
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call_cut.png"
+              alt="reject_call_icon"></a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- team_chat_view-->
+  <div class="chat_box teambox chatwindow" id="team_chat_view" style="display:none">
+    <div class="title_top_chat blue_c_bg">
+      <div class="teambox_edit_close">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+        </a>
+      </div>
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <div class="back_name_holder">
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png"
+                alt="left_arrow_icon"></a>
+            <span class="profile_name_chat"
+              style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
+          </div>
+          <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
+        </div>
+        <div class="call_action">
+          <ul>
+            <li><a href="javascript:void(0)" class="team_chat_view"><img src="assets/img/chat_blue.png"
+                  alt="chat_icon" /></a></li>
+            <li><a href="javascript:void(0)" class="team_user_call"><img src="assets/img/call_blue.png"
+                  alt="phone_icon" /></a></li>
+            <li><a href="javascript:void(0)" class="team_user_video_call"><img src="assets/img/video_blue.png"
+                  alt="video_icon" /></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sub_bottom_bx chat_view_sub">
+      <div class="in_view_middel">
+      </div>
+      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)">
+          <img src="assets/img/zoom_icon_blue.png" alt="zoom_icon" /></a></span>
+      <div class="write_message">
+        <span class="smiler"><img src="assets/img/smile_icon.png" alt="smile_icon" /></span>
+        <input class="message" type="text" placeholder="Write a message" name="">
+        <span class="send"><img src="assets/img/send_icon.png" alt="send_icon" /></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- group chat window-->
+  <div class="chat_box groupbox chatwindow" id="group_chat_view" style="display:none">
+    <div class="title_top_chat">
+      <div class="teambox_edit_close">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+        </a>
+      </div>
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <div class="back_name_holder">
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png"
+                alt="left_arrow_icon"></a>
+            <span class="profile_name_chat"
+              style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;"></span>
+          </div>
+          <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
+        </div>
+      </div>
+    </div>
+    <div class="sub_bottom_bx chat_view_sub">
+      <div class="in_view_middel in_view_middel_group">
+      </div>
+      <span class="zoom_icon" style="display: none;"><a href="javascript:void(0)"><img
+            src="assets/img/zoom_icon_blue.png" alt="zoom_icon" /></a></span>
+      <div class="write_message">
+        <span class="smiler"><img src="assets/img/smile_icon.png" alt="smile_icon" /></span>
+        <input class="message message_group" type="text" placeholder="Write a message" name="">
+        <span class="send send_group"><img src="assets/img/send_icon.png" alt="send_icon"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- group audio call start page -->
+  <div class="chat_box groupbox user_audio" id="team_group_call" style="display:none">
+    <div class="title_top_chat user_profile_top">
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <a href="javascript:void(0)" class="team_user_profile_back">
+            <img src="assets/img/left_arrow.png" alt="" />
+          </a>
+          <span class="profile_name_audio"
+            style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">
+          </span>
+        </div>
+        <div class="profile_head" style="margin-top: 10px;">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20" style="
+        color: white;
+        border: none;
+        width: 150px;
+        background: transparent;
+        text-transform: capitalize;
+        ">
+        </div>
+        <div class="call_action">
+          <ul>
+            <li>
+              <a href="javascript:void(0)" class="team_chat_view">
+                <img src="assets/img/chat_blue.png" alt="" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_call">
+                <img src="assets/img/call_blue.png" alt="" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_video_call">
+                <img src="assets/img/video_blue.png" alt="" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sub_bottom_bx user_profile_bot calling_run">
+      <div class="profile_user">
+        <img class="audioImg" src="assets/img/default-user.png" alt="" />
+      </div>
+      <div class="calling">
+        <span class="audioStatusGroup">Calling</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- group video call start page -->
+  <div class="chat_box groupbox group_video" id="team_group_call" style="display:none">
+    <div class="title_top_chat user_profile_top">
+      <div class="chat_profile_top_inner">
+
+        <div class="profile_head">
+          <a href="javascript:void(0)" class="team_user_profile_back">
+            <img src="assets/img/left_arrow.png" alt="left_arrow_icon" />
+          </a>
+          <span class="profile_name_audio"
+            style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">
+          </span>
+        </div>
+
+        <div class="profile_head" style="margin-top: 10px;">
+          <input (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20"
+            style="color: white; border: none; width: 150px; background: transparent; text-transform: capitalize;">
+        </div>
+
+        <div class="call_action">
+          <ul>
+            <li>
+              <a href="javascript:void(0)" class="team_chat_view">
+                <img src="assets/img/chat_blue.png" alt="chat_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_call">
+                <img src="assets/img/call_blue.png" alt="phone_icon" />
+              </a>
+            </li>
+            <li>
+              <a href="javascript:void(0)" class="team_user_video_call">
+                <img src="assets/img/video_blue.png" alt="video_icon" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="sub_bottom_bx user_profile_bot calling_run">
+      <div class="profile_user">
+        <img class="audioImg" src="assets/img/default-user.png" alt="default_user_icon" />
+      </div>
+      <div class="calling">
+        <span class="videoStatusGroup">Calling</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- group ongoing audio call-->
+  <div class="chat_box groupbox user_ongoing_audio" id="team_ongoing_group_call" style="display:none">
+    <div class="title_top_chat">
+      <div class="teambox_edit_close">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+        </a>
+      </div>
+
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <div class="back_name_holder">
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png"
+                alt="left_arrow_icon"></a>
+            <span style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">On Going Group
+              Call</span>
+          </div>
+          <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub_bottom_bx chat_view_sub">
+      <div class="audio team_call_list"></div>
+    </div>
+
+    <div class="groupbox_footer">
+      <span class="btns audio_mute">
+        <div><i class="fa fa-microphone fa-lg"></i></div>
+      </span>
+      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/img/audio_call_cut.png"
+            alt="reject_call_icon"></a></span>
+      <span class="btns audiopage_msg">
+        <div><i class="fa fa-envelope"></i></div>
+      </span>
+    </div>
+
+    <div class="audiopage_list" style="display: none;">
+      <div class="team_search_header">
+        <h2>Group Members <i class="close_audio_userlist fa fa-close"></i> </h2>
+      </div>
+      <div class="audiomsg_write_message" style="display:none">
+        <div class="audiomsg_receiver_text"></div>
+        <input class="message audiomsg_input" type="text" placeholder="Type your message" name="">
+        <div class="audiomsg_write_buttons">
+          <button class="send_audiomsg">Send</button>
+          <button class="audiomsg_btn_close">Cancel</button>
+        </div>
+      </div>
+      <div id="team_find_list">
+        <div class="audiopage_list_row">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- group ongoing video call-->
+  <div class="chat_box groupbox user_ongoing_video" id="team_ongoing_group_call" style="display:none">
+
+    <div class="title_top_chat">
+      <div class="teambox_edit_close">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+        </a>
+      </div>
+
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <div class="back_name_holder">
+            <a href="javascript:void(0)" class="team_user_profile_back"><img src="assets/img/left_arrow.png"
+                alt="left_arrow_icon"></a>
+            <span style="font-size: 18px;padding-left: 10px; text-transform: capitalize; color: white;">On Going Group
+              Call</span>
+          </div>
+          <h4 class="last_seen_chat" style="padding-left: 25px;"></h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub_bottom_bx chat_view_sub">
+      <div class="video team_call_list"></div>
+    </div>
+
+    <div class="groupbox_footer">
+      <span class="btns audio_mute">
+        <div><i class="fa fa-microphone fa-lg"></i></div>
+      </span>
+      <span class="call_cut">
+        <a href="javascript:void(0)">
+          <img src="assets/img/audio_call_cut.png" alt="reject_call_icon" />
+        </a>
+      </span>
+      <span class="btns video_mute">
+        <div><i class="fa fa-video-camera fa-lg"></i></div>
+      </span>
+      <span class="btns videopage_msg">
+        <div><i class="fa fa-envelope"></i></div>
+      </span>
+    </div>
+
+    <div class="videopage_list" style="display: none;">
+      <div class="team_search_header">
+        <h2>Group Members <i class="close_video_userlist fa fa-close"></i> </h2>
+      </div>
+      <div class="videomsg_write_message" style="display:none">
+        <div class="videomsg_receiver_text"></div>
+        <input class="message videomsg_input" type="text" placeholder="Type your message" name="">
+        <div class="audiomsg_write_buttons">
+          <button class="send_videomsg">Send</button>
+          <button class="videomsg_btn_close">Cancel</button>
+        </div>
+      </div>
+      <div id="team_find_list">
+        <div class="videopage_list_row">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- team accept_reject_call-->
+  <div class="chat_box groupbox accept_reject_call" id="accept_reject_call_group" style="display:none">
+    <p style="font-size: 20px; text-align: center; padding-top: 20px;" class="callType"></p>
+    <div class="sub_bottom_bx user_profile_bot calling_run" style="margin-top: 100px">
+      <div class="profile_user">
+        <img class="callImg" src="assets/img/user-prof-pic.png" alt="Defalt_user_icon" />
+      </div>
+      <h3 class="callerName"></h3>
+      <div class="call_btn" style="letter-spacing: 90px;">
+        <span class="call-accept">
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call.png"
+              alt="accept_call_icon"></a>
+        </span>
+        <span class="call-reject">
+          <a href="javascript:void(0)"><img style="width: 50px;" src="assets/img/audio_call_cut.png"
+              alt="reject_call_icon"></a>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

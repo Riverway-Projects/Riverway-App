@@ -1,0 +1,912 @@
+import { NgForm } from '@angular/forms';
+import { Platform } from '@angular/cdk/platform';
+import { Component, OnInit } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+
+import { RtcService } from '../service/rtc.service';
+import { ApiService } from '../service/api.service';
+import { ContextService } from '../service/context.service';
+import { LoggerService } from '../service/logger/logger.service';
+import { TrackerEventService } from '../service/tracker-event.service';
+import { LocationEventService } from "../service/tracker-location.service";
+import { globalNotification } from '../service/globalnotification.service';
+// import { createGroupService } from '../service/creategroup.service';
+
+import * as $ from 'jquery';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { environment } from '../../environments/environment';
+
+export interface JavaScriptInterface {
+  statLocationStreaming(token, userid, eventid),
+  stopLocationStreaming()
+}
+declare var android: JavaScriptInterface;
+declare var openLinkChrome: any;
+declare var openLinkFirefox: any;
+
+@Component({
+  selector: 'map-navbar',
+  templateUrl: './map-navbar.component.html',
+  styleUrls: ['./map-navbar.component.css', '../map/style-iw.css']
+})
+export class MapNavbarComponent implements OnInit {
+  showInstallButton = true;
+  appPromptEvent;
+
+  // title = "TTEX";
+  logo_url = "https://resource.riverway.in/static/images/ttlogo.png";
+  personname;
+  values;
+  usersList = {};
+  EVENTNAME = "";
+  MEMBERSCOUNT = "..";
+  SHARE_URL;
+  userObj;
+  eventObj;
+  username = null;
+  eventname = null;
+  profilePicErr;
+  searchText;
+  _appContext;
+  bsModalRef: BsModalRef;
+  isDesktop;
+  isChecked;
+  notificationData: any;
+
+  constructor(private _event: TrackerEventService, private _location: LocationEventService, private appContext: ContextService,
+    private _logger: LoggerService, private _sanitizer: DomSanitizer, private platform: Platform, private _api: ApiService,
+    // private createGroupService: createGroupService, 
+    private globalNotification: globalNotification, private rtcService: RtcService) {
+
+    this.notificationData = { caller: null, type: null, callType: null };
+    this.userObj = appContext.currentUser;
+    this.eventObj = appContext.eventData;
+    this._appContext = appContext;
+    this.isDesktop = !this.platform.ANDROID && !this.platform.IOS ? true : false;
+
+    if (this.eventObj != undefined) {
+      this.EVENTNAME = this.eventObj['eventName'].toUpperCase();
+    }
+    this._logger.info("UI", 'Inside Map Navbar Component constructor', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+
+    appContext.eventName.subscribe((event) => {
+      setTimeout(() => {
+        if (event['eventName']) {
+          console.log("Event Name update Nav bar socket", event);
+          this.EVENTNAME = event['eventName'].toUpperCase();
+          this._logger.info("UI", 'Event Name Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+        }
+      }, 10);
+    });
+
+    appContext.userListUpdated.subscribe((userList: any) => {
+      if (userList == "") return;
+      this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
+      this.usersList = {};
+      for (let user in userList) {
+        this.usersList[userList[user]['userUUID']] = userList[user];
+        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+      }
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    });
+
+
+    _event.eventUpdated().subscribe((updatedEventDetails: any) => {
+      console.log(updatedEventDetails);
+      if (updatedEventDetails['eventUUID'] == this.eventObj['eventUUID']) {
+        this._logger.info("UI", 'Event Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+        console.log("event Details updated");
+        this.eventObj = updatedEventDetails;
+        this.EVENTNAME = updatedEventDetails['eventName'].toUpperCase();
+        console.log(updatedEventDetails);
+      }
+    });
+
+    _event.userAdded().subscribe((newUser: any) => {
+      let userObj = newUser['userObject'];
+      let userUUID = userObj['userUUID'];
+      this.usersList[userUUID] = userObj;
+      this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+      this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      this.userAddedAudio();
+    });
+
+    _event.userRemoved().subscribe((removedUser: any) => {
+      let userObj = removedUser['userObject'];
+      let userUUID = userObj['userUUID'];
+      delete this.usersList[userUUID];
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+      this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      this.userRemovedAudio();
+    });
+
+    _event.userDetailUpdated().subscribe((updatedUser: any) => {
+      console.log("*** update user - front end ***");
+      console.log(updatedUser);
+      this.appContext.currentUser = updatedUser;
+      this.usersList[updatedUser['userUUID']] = updatedUser;
+      this.usersList[updatedUser['userUUID']].uniqName = updatedUser.userUUID.split('User:')[1];
+      if (this.userObj['userUUID'] == updatedUser['userUUID']) {
+        this.userObj = updatedUser;
+      }
+      this._logger.info("UI", 'User Details Updated', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    });
+
+    this.globalNotification.listenShowNotification.subscribe(data => {
+      this.notificationData = data;
+      $('.global-notifications-container .global-notifications').addClass('show-notification');
+    })
+
+    this.globalNotification.listenHideNotification.subscribe(data => {
+      this.notificationData = {};
+      $('.global-notifications-container .global-notifications').removeClass('show-notification');
+    })
+
+    // this.rtcService.removeUserFromEventListen().subscribe(data => {
+    //   this.exitEvent();
+    // })
+
+  }
+
+  hideNotification() {
+    this.globalNotification.hideNotification();
+  }
+
+  acceptCall(type) {
+    this.globalNotification.acceptCall({ acceptType: type, notificationData: this.notificationData });
+  }
+
+  removeUserFromEvent(userUUID) {
+    // this.rtcService.removeUserFromEvent(userUUID);
+  }
+
+  installPWA() {
+    this.appPromptEvent.prompt();
+
+    // check if user accepted or not.
+    this.appPromptEvent.userChoice.then((outcome) => {
+      console.log(outcome)
+      if (outcome.outcome == "accepted") {
+        this.showInstallButton = false;
+      }
+    });
+  }
+
+  ngOnInit() {
+
+    // promt user to install app.
+    window.addEventListener('beforeinstallprompt', (event: any) => {
+      this.appPromptEvent = event;
+      this.showInstallButton = true;
+    });
+
+    this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    $(document).ready(function () {
+      if ($(".p-dialog-maximized").length) {
+        $(".member_log").toggle();
+      } else {
+        $(".member_log").toggle();
+      }
+      $("#ckbCheckAll").click(function () {
+        $(".checkbox").prop('checked', $(this).prop('checked'));
+      });
+      $(".buttonClass").on("click", function () {
+        var checkedIds = $(".checkbox:checked").map(function () {
+          return this.id;
+        }).toArray();
+        console.log(checkedIds.join(", "));
+      });
+      $(".member_tx").click(function () {
+        $(".member_log").toggleClass("member_bg");
+        $(".member_log_info").slideToggle("slow");
+      });
+
+      $("#display_members").click(function () {
+
+        $("#showmembers").slideToggle("slow");
+        $("#display_members").toggleClass('active');
+        $("#get_direction_content").hide("slow");
+        $("#get_directions").removeClass("active");
+        $('#isShowGeoFenceModalBox').removeClass('show in');
+        $("#geofenceiconclick").removeClass('active');
+        $("#share_modal_id").removeClass('active');
+        $('#share_media_modal').removeClass('show in');
+        $('#share_media_modal').css('display', 'none');
+        $("#feedback_rating").removeClass("active");
+        $("#get_feedback_rating").hide("slow");
+        $(".modal.fade.show.in").removeClass('show in');
+      });
+
+      $("#get_directions").click(function (event) {
+        event.stopPropagation();
+        $("#get_directions").toggleClass("active1");
+        $("#get_direction_content").slideToggle("slow");
+        $(".team_search").hide("slow");
+        $("#display_members").removeClass('active');
+        $('#isShowGeoFenceModalBox').removeClass('show in');
+        $("#geofenceiconclick").removeClass('active');
+        $("#share_modal_id").removeClass('active');
+        $('#share_media_modal').removeClass('show in');
+        $('#share_media_modal').css('display', 'none');
+        $("#feedback_rating").removeClass("active");
+        $("#get_feedback_rating").hide("slow");
+        $('#isShowGetDirection').removeClass('show in');
+        $('#isShowManageDirection').removeClass('show in');
+      });
+
+      $("#feedback_rating").click(function () {
+        $("#feedback_rating").toggleClass("active");
+        $("#get_feedback_rating").slideToggle("slow");
+        $("#get_direction_content").hide("slow");
+        $("#get_directions").removeClass("active");
+        $(".team_search").hide("slow");
+        $("#display_members").removeClass('active');
+        $('#isShowGeoFenceModalBox').removeClass('show in');
+        $("#geofenceiconclick").removeClass('active');
+        $("#share_modal_id").removeClass('active');
+        $('#share_media_modal').removeClass('show in');
+        $('#share_media_modal').css('display', 'none');
+        $('#isFeedbackModal').removeClass('show in');
+        $('#isReportIssueModal').removeClass('show in');
+
+      })
+
+      // $("#memCount").click(function(){
+      //   $(".team_search").slideToggle("slow");
+      //   $("#display_members").toggleClass('active');
+      // })
+
+      $("#cancelBtn").click(() => {
+        let isActive = $('#display_members').hasClass('active');
+        if (isActive) {
+          $("#display_members").toggleClass("active")
+        }
+        $(".team_search").slideToggle("slow");
+      })
+
+      $(".modal_close").click(function () {
+        $("#dp_change_modal").css("display", "none");
+        $('#share_media_modal').css("display", "none");
+        let isActive = $('#share_modal_id').hasClass('active');
+        if (isActive) {
+          $("#share_modal_id").removeClass('active');
+          $('#share_media_modal').removeClass('show in');
+        }
+      });
+
+      $("#group_rtc").click(function () {
+        $("#group_rtc").toggleClass("active");
+        $("#mydrop").toggleClass("open");
+      })
+
+      $("#get_directions").click(function () {
+        $(".get_direction_content").slideToggle("slow");
+        // $("#get_directions").toggleClass('active');
+      });
+
+      $("#get_directions").click(function () {
+        // let isActive = $('#share_modal_id').hasClass('active');
+        // if(isActive){
+        //   $("#share_modal_id").toggleClass('active');
+        //   $('#share_media_modal').css('display', 'none');
+        // }
+
+        // if($("#display_members").hasClass('active')){
+        //   $("#display_members").toggleClass('active');
+        //   $(".team_search").slideToggle();
+        // }
+
+        $("#get_directions").toggleClass("active");
+        $("#get_direction_content").toggleClass("open");
+      });
+      // chat box open close
+      $(".chatlink").click(function () {
+        $("#newchat_box").toggleClass('active');
+        $(".team_search").slideToggle("slow");
+        $("#display_members").toggleClass('active');
+      });
+      $("#close_chat").click(function () {
+        $("#newchat_box").removeClass('active');
+      });
+      // chat box open close
+      // Audio box open close
+      $(".phonelink").click(function () {
+        $(".audio-video-call-wrapper").toggleClass('active');
+        $(".team_search").slideToggle("slow");
+        $("#display_members").toggleClass('active');
+      });
+      $(".arrow-right-top").click(function () {
+        $(".audio-video-call-wrapper").removeClass('active');
+      });
+      // Audio box open close
+      // video box open close
+      $(".videolink").click(function () {
+        $(".video-call-wrapper").toggleClass('active');
+        $(".team_search").slideToggle("slow");
+        $("#display_members").toggleClass('active');
+      });
+      $(".arrow-right-top-video").click(function () {
+        $(".video-call-wrapper").removeClass('active');
+      });
+      // video box open close
+
+      $(".grpaudio").click(function () {
+        $(".team_call_list").css("display", "block");
+      }.bind(this));
+
+      $(".menu_btn").click(function () {
+        $("body").toggleClass("overflow_body");
+        $(".menu_holder_ul").toggleClass("show_parent_menu");
+        $(".menu_head .menu_holder_ul  ul").toggleClass("show_menu");
+
+        $('.modal.fade').removeClass('show in');
+        $('.header_dropdown').removeClass('active');
+        $(".team_search").css("display", "none");
+        $(".tips_popup").css("display", "none");
+        $("#get_direction_content").css("display", "none");
+        $("#get_feedback_rating").css("display", "none");
+        $("#join_team_modal_join").css("display", "none");
+
+
+
+        // if(".show_parent_menu ul.show_menu"){
+        //   $(".navclass").css("z-index", "999999");
+        // }else{
+        //   $(".navclass").css("z-index", "999");
+        // }
+        if (!$(this).hasClass("active")) {
+          setTimeout(() => {
+            $(this)
+              .find("img")
+              .attr("src", "/assets/img/orange_button.png");
+            $(this).addClass("active");
+          }, 100);
+        } else {
+          $(this)
+            .find("img")
+            .attr("src", "/assets/img/menu_icon.png");
+          $(this).removeClass("active");
+        }
+      });
+
+
+      $(".menu_holder_ul ul").click(e => {
+        e.stopPropagation();
+      });
+
+      $(".menu_holder_ul").click(e => {
+        $(".menu_btn").click();
+      });
+
+    }.bind(this));
+
+
+    // $(window).on('resize', function(){
+    //   if(window.innerHeight > window.innerWidth) {
+    //     $('html').addClass('landscape_html');
+    //     console.log("this is lansacpe");
+    //   } else {
+    //     console.log("portrate");
+    //     $('html').removeClass('landscape_html');
+    //   }
+    // });
+    jQuery(window).bind('orientationchange', function (e) {
+      switch (window.orientation) {
+        case 0:
+          $('.landscape_mode_wrapper').css('display', 'none');
+          // The device is in portrait mode now
+          break;
+
+        case 180:
+          $('.landscape_mode_wrapper').css('display', 'none');
+          // The device is in portrait mode now
+          break;
+
+        case 90:
+          // The device is in landscape now
+          $('.landscape_mode_wrapper').css('display', 'block');
+          break;
+
+        case -90:
+          // The device is in landscape now
+          $('.landscape_mode_wrapper').css('display', 'block');
+          break;
+      }
+    });
+    // Detech User agent start
+    var isMobile = {
+      Android: function () {
+        return navigator.userAgent.match(/Android/i);
+      },
+      BlackBerry: function () {
+        return navigator.userAgent.match(/BlackBerry/i);
+      },
+      iOS: function () {
+        return navigator.userAgent.match(/iPhone|iPad|iPod/i);
+      },
+      Opera: function () {
+        return navigator.userAgent.match(/Opera Mini/i);
+      },
+      Windows: function () {
+        return navigator.userAgent.match(/IEMobile/i) || navigator.userAgent.match(/WPDesktop/i);
+      },
+      any: function () {
+        return (isMobile.Android() || isMobile.BlackBerry() || isMobile.iOS() || isMobile.Opera() || isMobile.Windows());
+      }
+    };
+    var isChrome = {
+      get: function () {
+        console.log('navigator', navigator.userAgent, navigator.userAgent.includes('Chrome'));
+        return navigator.userAgent.includes('Chrome');
+      }
+    };
+
+    if (isMobile.iOS()) {
+      $('html').addClass("ios-mobile");
+    }
+    if (isMobile.Android()) {
+      $('#companionapp').show();
+    } else {
+      $('#companionapp').hide();
+    }
+
+    if (!isChrome.get()) {
+      $('#companionapp').hide();
+    }
+    // Detech user agent end here
+    // this._api.generateOneTimeURL().subscribe((otu) => {
+    //   this.SHARE_URL = otu['OneTimeURL'];
+    //   console.log(window['urlstring']);
+    //   window['urlstring'] = this.SHARE_URL;
+    // });
+  }
+
+  userAddedAudio() {
+    // let audio = new Audio();
+    // audio.src = "assets/audio/userAdd.ogg";
+    // audio.load();
+    // audio.play();
+  }
+
+  getBackground(image) {
+    return this._sanitizer.bypassSecurityTrustResourceUrl('data:image/jpg;base64,' + image);
+  }
+
+  createGroup() {
+    // this.createGroupService.show();
+    $(".menu_btn").click();
+  }
+
+  userRemovedAudio() {
+    let audio = new Audio();
+    audio.src = "assets/audio/userRemove.ogg";
+    audio.load();
+    audio.play();
+  }
+
+  panUser(userUUID, event?, openMessage?) {
+    event.stopPropagation();
+    this._logger.info("UI", 'panUser Function called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    if (event && event.target.id == 1) {
+      $('.menu_btn').trigger("click");
+    }
+    else {
+      $(".team_search").slideToggle("slow");
+      $("#display_members").toggleClass('active');
+    }
+    this._event.panToUserSubject.next({ userUUID, openMessage });
+  }
+
+  showShareModal() {
+    let isActive = $('#share_modal_id').hasClass('active');
+    if (!isActive) {
+      // $("#share_modal_id").toggleClass('active');
+      // $('#share_media_modal').toggleClass('show in');
+      // $("#get_direction_content").hide("slow");
+      // $("#get_directions").removeClass("active");
+      // $('#isShowGeoFenceModalBox').removeClass('show in');
+      // $("#geofenceiconclick").removeClass('active');
+      // $(".team_search").hide("slow");
+      // $("#display_members").removeClass('active');
+
+      this._logger.info("UI", 'Show Share Modal - Sending OTU Request.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      if (!this.SHARE_URL) {
+        this._api.generateOneTimeURL().subscribe((otu) => {
+          $('.screen_loder_wrapper').css('display', 'none');
+          this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: otu['OneTimeURL'], component: "Navbar" });
+          this.SHARE_URL = otu['OneTimeURL'];
+          if (this.userObj['userName'] && this.eventObj['eventName']) {
+            $('#share_media_modal').css('display', 'block');
+          }
+          else {
+            console.log("No username or event name entered");
+          }
+        });
+      } else {
+        $('#share_media_modal').css('display', 'block');
+      }
+    }
+    else {
+      // $("#share_modal_id").toggleClass('active');
+      // $('#share_media_modal').css('display', 'none');
+    }
+  }
+
+  showDpChangeModal() {
+    this._logger.info("UI", 'showDpChangeModal called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    $("#dp_change_modal").css("display", "block");
+  }
+
+  exitEvent() {
+    $(".screen_loder_wrapper").css('display', 'block');
+    this._logger.info("UI", 'exitEvent called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+
+    let userObj = this._appContext.currentUser;
+    let data = { "eventId": this._appContext.eventObj['eventUUID'] };
+    this._location.groupEventsUnsubscribe(data);
+    //  this._api.updateUserDetails(userObj).subscribe(() => {
+
+
+    this._api.removeUser().subscribe((data) => {
+      this._logger.info("UI", 'Remove User Response Received', { data });
+      if (data['status'] == 200) {
+        this.EVENTNAME = "";
+        this.appContext.exitevent.next("exit");
+        //  this.route.navigate(['/']);
+      }
+    });
+    //  });
+  }
+
+  geofenceModal() {
+    let isActive = $('.geo_fence_modal_content').hasClass('active');
+    if (!isActive) {
+      $(".geo_fence_modal_content").toggleClass('active');
+    }
+    $("#join_team_modal").css("display", "block");
+  }
+
+  disableDrawfence() {
+    $("#geofenceicon").css("display", "flex");
+    $("#disablegeofenceicon").css("display", "none");
+
+  }
+
+  showTipscreen() {
+    this.appContext.tipScreenTrigger.next("show");
+    $(".menu_btn").click();
+    $(".header_sub").css("pointer-events", "none");
+  }
+
+  editEventName(eventName) {
+    $(".screen_loder_wrapper").css('display', 'block');
+    this._logger.info("UI", 'Event Name Edited', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    let eventObj = this.appContext.eventData;
+    eventObj['eventName'] = eventName;
+    console.log('Update event Details');
+    this._api.updateEventDetails(eventObj).subscribe(() => {
+      this._logger.info("UI", 'Event Name Updated Response Received.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      $(".screen_loder_wrapper").css('display', 'none');
+
+    });
+  }
+
+  shareLinkMedia(media) {
+    this._logger.info("UI", 'Sharing Link', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    var ua = navigator.userAgent.toLowerCase();
+    let isActive = $('#share_modal_id').hasClass('active');
+    if (media == 'whatsapp') {
+      if (isActive) {
+        $("#share_modal_id").toggleClass('active');
+      }
+      this._logger.info("UI", 'Sharing Link Through Whatsapp', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "whatsapp", component: "Navbar" });
+      window.location.href = "whatsapp://send?text=" + encodeURIComponent(this.EVENTNAME + " - " + "let's stay in sync: " + this.SHARE_URL);
+    }
+    else if (media == 'sms') {
+      if (isActive) {
+        $("#share_modal_id").toggleClass('active');
+      }
+      this._logger.info("UI", 'Sharing Link Through SMS', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "sms", component: "Navbar" });
+      let url;
+      let text = this.EVENTNAME + " - " + "let's stay in sync: " + this.SHARE_URL;
+      if (ua.indexOf("iphone") > -1 || ua.indexOf("ipad") > -1)
+        url = "sms:;&body=" + encodeURIComponent(text);
+      else
+        url = "sms:?&body=" + encodeURIComponent(this.EVENTNAME + " - " + "let's stay in sync: " + this.SHARE_URL);
+      // $("#share_modal_id").toggleClass('active');
+      window.location.href = url;
+    }
+    $('#share_media_modal').css('display', 'none');
+  }
+
+  androidCheck() {
+    if (!this.checkChrome()) {
+      setTimeout(() => {
+        let urlAndroid = encodeURI("qt://open?status=close");
+        new openLinkFirefox(urlAndroid, environment.apiURL);
+      }, 100);
+    }
+    else {
+      setTimeout(() => {
+        let urlAndroid = "qt://open?status=close";
+        window.open(encodeURI(urlAndroid), "_blank");
+      }, 100);
+    }
+  }
+
+  checkChrome() {
+    var isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
+    return isChrome;
+  }
+
+  copyURL(source?) {
+    let isActive = $('#share_modal_id').hasClass('active');
+    if (source) {
+      $('#share_media_modal').css('display', 'none');
+      $('.alert').css('display', 'block');
+
+      setTimeout(() => {
+        $('.alert').css('display', 'none');
+      }, 2000)
+      if (isActive) {
+        $("#share_modal_id").toggleClass('active');
+      }
+    }
+
+    let dummy = document.createElement('input')
+    document.body.appendChild(dummy);
+    dummy.value = this.SHARE_URL;
+    if (this.isiOS()) {
+      var range,
+        selection;
+      range = document.createRange();
+      range.selectNodeContents(dummy);
+      selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      dummy.setSelectionRange(0, 999999);
+      this._logger.info("UI", 'Sharing Link Through Copy. Link Copied.IOS.', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
+
+    } else {
+      dummy.select();
+      this._logger.info("UI", 'Link Copied to clipboard from map-navbar.component', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
+    }
+    document.execCommand('copy');
+    document.body.removeChild(dummy);
+    console.log("SHARE LINK: ", this.SHARE_URL);
+  }
+
+  isiOS() {
+    return navigator.userAgent.match(/ipad|iphone/i);
+  }
+
+  getText(event: any) {
+
+    let eventname = event.target.value;
+    if (eventname == undefined) return;
+    this.EVENTNAME = this.EVENTNAME.toUpperCase();
+    eventname = eventname.toUpperCase();
+    if (eventname != '' && this.EVENTNAME != eventname) {
+      this.editEventName(eventname);
+    }
+  }
+
+  navbarEventEdit(event: any) {
+    let navbarEvent = event.target.value;
+    $("#navbarEventName").val("");
+    setTimeout(() => {
+      $('#navbarEventName').val(navbarEvent);
+    }, 1);
+  }
+
+  handleKeyUp(event: any) {
+    if (event.keyCode == 13) {
+      $('#navbarEventName').blur();
+    }
+    this.values = event.target.value;
+  }
+
+  panAllUsers() {
+    this._logger.info("UI", 'Show All Markers On Map Called.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    this.appContext.panAllUsers.next("pan");
+  }
+
+  changeProfilePicture(d: NgForm) {
+
+    let profilePicURL = d.value.profilePic;
+    if (!profilePicURL) {
+      this.profilePicErr = true;
+      this._logger.info("UI", 'Change Profile Picture. Error.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    }
+    else {
+      let userObj = this.appContext.currentUser;
+      userObj['userimg'] = profilePicURL;
+      this._logger.info("UI", 'Change Profile Picture. ', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      this._api.updateUserDetails(userObj).subscribe(() => {
+        this._logger.info("UI", 'Change Profile Picture Update Response Received. ', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      });
+
+
+      $("#dp_change_modal").css("display", "none");
+    }
+  }
+
+  joinGroup() {
+    $('.menu_btn').trigger("click");
+    //$('#join_team_modal_join').css('display','block');
+    this._appContext.showGroupList.next("show");
+  }
+
+  getApp() {
+    $('.menu_btn').trigger("click");
+    //  setTimeout(function() {
+    //  $('#get_app').toggleClass('show in');
+    //  }, 3000);
+  }
+
+  getusertraveltarget() {
+    $('#user-venue-card').toggle();
+    $("#get_directions").toggleClass('active');
+    $("#get_direction_content").toggleClass("open");
+  }
+
+  setusertraveltarget(uuid) {
+    this.appContext.mapDirections.setusertraveltarget(uuid);
+  }
+
+
+  makeRTC(userUUID, rtcType) {
+    $(".team_search").slideToggle("slow");
+    $("#display_members").toggleClass('active');
+    this._appContext.makeRTCListen.next({ callType: rtcType, userUUID: userUUID });
+  }
+
+  getcommonvenue() {
+    $("#get_directions").toggleClass('active');
+    $("#get_direction_content").toggleClass("open");
+    $('#venue-card').toggle();
+  }
+
+  toggleallotherdirections() {
+    this.appContext.mapDirections.toggleallotherdirections();
+  }
+
+  toggleselfdirections() {
+    this.appContext.mapDirections.toggleselfdirections();
+  }
+
+  ToggleVenue(ToogleName) {
+    const GroupVenueBlock = document.getElementById('GroupVenueBlock');
+    const MyVenueBlock = document.getElementById('MyVenueBlock');
+    if (ToogleName == 'GroupVenueBlock') {
+      console.log("fff");
+      GroupVenueBlock.classList.add('show');
+      MyVenueBlock.classList.remove('show');
+      MyVenueBlock.classList.add('hide');
+    }
+    if (ToogleName == 'MyVenueBlock') {
+      console.log("yyy");
+      MyVenueBlock.classList.add('show');
+      GroupVenueBlock.classList.remove('show');
+      GroupVenueBlock.classList.add('hide');
+    }
+  }
+
+  groupMemberSelected() {
+    console.log(this);
+  }
+
+  pickupFriendNameValue: string = '';
+  count: number = 0;
+
+  pickupFriendName(event: any) {
+    const pickupFriendId = this.pickupFriendNameValue = event.target.value;
+    if (this.count != 0) {
+      console.log("ff");
+      document.querySelector('.venues-friend li.show').classList.remove('show');
+      this.count++;
+    }
+    document.querySelector('#venuesFriendList').classList.add('venuesFriendListActive');
+    document.getElementById(pickupFriendId).classList.add('show');
+  }
+
+  // makeRTC(userUUID, rtcType) {
+  //   $(".team_search").slideToggle("slow");
+  //   $("#display_members").toggleClass('active');
+  //   this._appContext.makeRTCListen.next({callType: rtcType, userUUID: userUUID});
+  // }
+
+  //Remove active class from get direaction
+  hideDireactionSubMenu() {
+    event.stopPropagation();
+    if (window.innerWidth < 768) {
+      document.getElementById('get_direction_content').setAttribute("style", "display:none");
+      document.getElementById('get_directions').classList.remove('active');
+    }
+    else {
+      document.getElementById('get_directions').classList.remove('active');
+      document.getElementById('get_direction_content').setAttribute("style", "display:none");
+    }
+  }
+
+  //Remove active class from get direaction
+  hideFeedbackSubMenu() {
+    event.stopPropagation();
+    if (window.innerWidth < 768) {
+      document.getElementById('get_feedback_rating').setAttribute("style", "display:none");
+      document.getElementById('feedback_rating').classList.remove('active');
+    }
+    else {
+      document.getElementById('feedback_rating').classList.remove('active');
+      document.getElementById('get_feedback_rating').setAttribute("style", "display:none");
+    }
+  }
+
+  // Open Modal component
+  openModalWithComponent(ModalStatusCall) {
+    $('.modal.fade.show.in').removeClass('show in');
+
+    // Get Direction Modal Call
+    if (ModalStatusCall === "GetDirection") {
+      $('#isShowGetDirection').toggleClass('show in');
+    }
+    // Manage Direction Modal Call
+    if (ModalStatusCall === "ManageDirection") {
+      $('#isShowManageDirection').toggleClass('show in');
+    }
+    // ShareSocialMedia Modal Call
+    if (ModalStatusCall === "ShareMediaModal") {
+      $('#share_media_modal').toggleClass('show in');
+      $("#share_modal_id").toggleClass("active");
+
+      $("#get_directions").removeClass("active");
+      $("#get_direction_content").hide("slow");
+      $(".team_search").hide("slow");
+      $("#display_members").removeClass('active');
+      $('#isShowGeoFenceModalBox').hide("slow");
+      $("#geofenceiconclick").removeClass('active');
+      $("#feedback_rating").removeClass("active");
+      $("#get_feedback_rating").hide("slow");
+    }
+    // Geo Fency Modal Call
+    if (ModalStatusCall === "GeoFenceModalBox") {
+      $('#isShowGeoFenceModalBox').toggleClass('show in');
+      $("#get_directions").removeClass("active");
+      $("#get_direction_content").hide("slow");
+      $(".team_search").hide("slow");
+      $("#display_members").removeClass('active');
+      $("#geofenceiconclick").addClass('active');
+      $("#share_modal_id").removeClass('active');
+      $('#share_media_modal').removeClass('show in');
+      $("#feedback_rating").removeClass("active");
+      $("#get_feedback_rating").hide("slow");
+    }
+
+    // Manage Direction Modal Call
+    if (ModalStatusCall === "isFeedbackModal") {
+      $('#isFeedbackModal').toggleClass('show in');
+    }
+
+    // Manage Direction Modal Call
+    if (ModalStatusCall === "isReportIssueModal") {
+      $('#isReportIssueModal').toggleClass('show in');
+    }
+
+  }
+
+  // Hide Modal
+  closeModalWithComponent(ModalStatusCloseCall) {
+    // Manage show/hide direaction handle
+    if (ModalStatusCloseCall === "isCloseSocialShare") {
+      $('#share_media_modal').toggleClass('show in');
+      $("#share_modal_id").removeClass("active");
+    }
+  }
+
+  //Manage hide/show tips screens
+  showTipScreen() {
+    $(".tips_popup").show();
+    //  $(".header_sub").css("pointer-events","none");
+  }
+}

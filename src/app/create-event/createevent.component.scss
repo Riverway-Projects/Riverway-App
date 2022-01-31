@@ -15,19 +15,7 @@
 
 .createevent-holder {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-
-  padding: 0 200px;
-  place-items: center;
-  align-items: center;
-  align-content: center;
-  background: #ffffff;
-  justify-content: center;
-  grid-template-columns: 1fr 1fr;
-  height: -webkit-fill-available;
+  padding: 30px 50px;
 
   .title {
     font-size: 40px;
@@ -111,11 +99,6 @@ button[disabled] {
   }
 }
 
-@media screen and (max-width: 1440px) {
-  .createevent-holder {
-    padding: 0 50px;
-  }
-}
 
 @media screen and (max-width: 800px) {
   .join-existing {

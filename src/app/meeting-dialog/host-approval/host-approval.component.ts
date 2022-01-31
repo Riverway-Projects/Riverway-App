@@ -9,12 +9,12 @@ import { Input, Output, EventEmitter } from '@angular/core';
 
 export class HostApprovalComponent {
   @Input() meetingFacade: any;
-  @Output() hide = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<boolean>();
 
   constructor() { }
 
   close() {
-    this.hide.next(true);
+    this.hide.emit(true);
   }
 
 }
