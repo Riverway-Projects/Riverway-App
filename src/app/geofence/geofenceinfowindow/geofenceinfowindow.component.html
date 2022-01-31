@@ -1,0 +1,210 @@
+<!-- GEOFENCE INFOWINDOW START -->
+
+<div class="geofence_container" #geofence_container style="display:none">
+
+
+  <div class="chat_box chat_box_buzz">
+    <div class="custom-popover" style="display: none;">
+      <strong>Delete Geofence?</strong>
+      <div>
+        <button class="btn btn-danger btn-xs" id="delete-popover">Delete</button>
+        <button class="btn btn-default btn-xs" id="cancel-popover">Cancel</button>
+      </div>
+    </div>
+    <div class="teambox_info">
+      <a href="javascript:void(0)">
+        <i class="fa fa-info-circle"></i>
+      </a>
+    </div>
+    <div class="teambox_edit_close">
+      <a href="javascript:void(0)">
+        <img class="btn_close" src="assets/images/close_edit.png" />
+      </a>
+    </div>
+
+    <div class="teambox_delete" title="Delete Geofence">
+      <a href="javascript:void(0)">
+        <img class="btn_delete_gf" src="assets/images/delete_gf.png" />
+      </a>
+    </div>
+    <div class="title_top_chat">
+      <div class="chat_profile_top_inner">
+        <div class="profile_head">
+          <input type="text" class="geofence_name" minlength="1" maxlength="20" placeholder="NAME YOUR GEOFENCE"
+            required style="
+              color: white;
+              border: none;
+              width: 180px;
+              background: transparent;
+              font-size: 16px;
+              ">
+        </div>
+      </div>
+    </div>
+    <div class="chat_buzz_all">
+      <div class="row">
+        <div class="col-12">
+          <label class="checkbox_container checkbox_container_all">
+            SELECT ALL
+            <input type="checkbox">
+            <span class="checkmark"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="chat_buzz_user_list">
+    </div>
+    <div class="chat_buzz_btn">
+      <div class="row">
+        <div class="col"><button type="submit" class="chat_buzz_btn_save">SAVE</button></div>
+        <div class="col"><button type="button" class="chat_buzz_btn_cancel">CANCEL</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="user_row_gf" #user_row_gf style="display: none;">
+  <div class="chat_buzz_user_row">
+    <div class="chat_buzz_user">
+      <img src="assets/images/user-prof-pic.png" alt="">
+    </div>
+    <div class="chat_buzz_name">
+    </div>
+    <div class="chat_buzz_customize">
+      <a href="javascript:void(0)" class="buzz_customize_ring">
+        <img src="assets/images/ringtone_edit.png" />
+      </a>
+      <span class="chat_buzz_customize_list" style="display:none;">
+        <!-- USER DEFINED RINGTONES -->
+        <h5>Choose local ringtone</h5>
+        <a href="javascript:void(0)" class="user_defined_ringtone">
+          <img src="assets/images/ringtone_file.png" />
+        </a>
+        <hr style="margin: 0;">
+        <div id="ringtone_change_modal" style="display:none;" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title pull-left">Change Notification Ringtone</h4>
+              <span class="modal_close" class="userdefRigntoneClose">Cancel</span>
+            </div>
+            <div class="modal-body">
+              <form>
+                <p id="profilePicErr" style="color: red; display:none;">
+                  Please Choose Ringtone!
+                </p>
+                <p id="profilePicSizeErr" style="color: red !important; display:none;">
+                  Please Choose a Ringtone of size less than 4 MB!
+                </p>
+                <div class="f_row">
+                  <input id="customRingtoneUrl" class="customRingtoneUrl" type='file' accept="audio/*" />
+                </div>
+                <div class="share_view">
+                  <button class="btn btn-secondary customRingtoneSave">
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <!-- END USER DEFINED RINGTONE-->
+
+        <h5>System ringtones</h5>
+        <div class="list_of_tones">
+          <div class="tone">
+            <span>RTC Receiver</span>
+            <div class="play-sound"><i class="fas fa-play"></i>
+              <audio style="display: none;" controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
+                <source src="assets/audio/webrtc_recivertone.ogg">
+              </audio>
+            </div>
+          </div>
+
+          <div class="tone">
+            <span>Out of Space Dog</span>
+            <div class="play-sound">
+              <i class="fas fa-play"></i>
+              <audio style="display: none;" controls preload="auto" data-source="assets/audio/out-of-space-dog.ogg">
+                <source src="assets/audio/out-of-space-dog.ogg">
+              </audio>
+            </div>
+          </div>
+
+          <div class="tone">
+            <span>Slow Jingle Bells</span>
+            <div class="play-sound"><i class="fas fa-play"></i>
+              <audio style="display: none;" controls preload="auto" data-source="assets/audio/slow-jingle-bells.ogg">
+                <source src="assets/audio/slow-jingle-bells.ogg">
+              </audio>
+            </div>
+
+          </div>
+
+          <div class="tone">
+            <span>Two Turtle Doves</span>
+            <div class="play-sound"><i class="fas fa-play"></i>
+              <audio style="display: none;" controls preload="auto" data-source="assets/audio/two-turtle-doves.ogg">
+                <source src="assets/audio/two-turtle-doves.ogg">
+              </audio>
+            </div>
+          </div>
+        </div>
+      </span>
+    </div>
+    <div class="chat_buzz_criteria">
+      <a href="javascript:void(0)" class="buzz_criteria_logo">
+        <i class="fas fa-cogs"></i>
+      </a>
+      <span class="chat_buzz_criteria_list" style="display:none;">
+        <div class="distance_holder">
+          <label class="text-muted">Distance to Alert</label>
+          <div class="distance_input">
+            <input type="number" min="0" value="0" name="distance" id="alert_distance" class="alert_distance">
+            <select name="dist_unit" id="dist_unit" style="margin-left:10px">
+              <option value="km">KM</option>
+              <option value="m">M</option>
+            </select>
+          </div>
+        </div>
+        <hr style="margin: 3px 0; border: 1px solid #5553 !important; width: 100%">
+        <label class="text-muted">Approach:</label>
+        <div class="alert_types" style="display: flex;">
+          <p>
+            <input type="radio" name="alert_type" class="alert_type_enter" id="alert_enter" checked value="enter">
+            <label class="text-muted enter_label" for="alert_enter">Enter:</label>
+          </p>
+          <p>
+            <input type="radio" name="alert_type" class="alert_type_exit" id="alert_exit" value="exit">
+            <label class="text-muted exit_label" for="alert_exit">Exit:</label>
+          </p>
+        </div>
+      </span>
+    </div>
+    <div class="chat_buzz_status">
+      <a href="javascript:void(0)" class="buzz_mode">
+        <!-- <img src="assets/images/chat_buzz_default.png" /> -->
+        <img src="assets/images/chat_buzz_default.png" />
+      </a>
+      <span class="chat_buzz_status_list" style="display:none;">
+        <a href="javascript:void(0)" title="Silent" class="alert_mode" id="silent">
+          <img src="assets/images/chat_buzz_default.png" />
+        </a>
+        <a href="javascript:void(0)" title="Ring Only" class="alert_mode" id="ring">
+          <img src="assets/images/chat_buzz_normal.png" />
+        </a>
+        <a href="javascript:void(0)" title="Vibrate Only" class="alert_mode" id="vibrate">
+          <img src="assets/images/chat_buzz_hard.png" />
+        </a>
+        <a href="javascript:void(0)" title="Ring and Vibrate" class="alert_mode" id="ring_vibrate">
+          <img src="assets/images/chat_buzz_extra_hard.png" />
+        </a>
+      </span>
+    </div>
+    <div class="chat_buzz_user_status">
+      <label class="checkbox_container">
+        <input type="checkbox">
+        <span class="checkmark"></span>
+      </label>
+    </div>
+  </div>
+</div>

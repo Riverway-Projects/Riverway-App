@@ -310,6 +310,18 @@ export class ApiService {
     );
   }
 
+  removeUser() {
+    // TODO: Should return list of user objects from Redis by Event ID
+    return this._http.get(this.util.getApiUrl('leaveEvent'), {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => console.log('removeUser', data),
+        error => console.error('removeUser', error)
+      )
+    );
+  }
+
   generateOneTimeURL() {
     return this._http.get(`${this.util.getApiUrl('generateotu')}`, {
       withCredentials: true
