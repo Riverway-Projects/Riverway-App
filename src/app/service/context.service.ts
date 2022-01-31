@@ -104,16 +104,30 @@ export class ContextService {
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
-
+  exitevent = new BehaviorSubject<string>("");
 
   // tracker related observables
+  markerTrigger = new BehaviorSubject<string>("");
   currentlocation = new BehaviorSubject<any>(null);
   stopEmitLocation = new BehaviorSubject<string>("");
+  panAllUsers = new BehaviorSubject<string>("");
+  userListUpdated = new BehaviorSubject("");
+  eventName = new BehaviorSubject<string>("EVENT NAME");
+  selfuserupdated = new BehaviorSubject(null);
 
   hmark = {};
+  userDict = {};
+  isAndroid = false;
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
+  groupCallCount = 0;
+  groupCallMode: any;
+  groupCallTimeout: any;
+
+  map;
+  mapCenter = [];
+  viewUser: any;
 
 
   // current selected user (friend)
@@ -182,6 +196,7 @@ export class ContextService {
   currentMeeting: any;
   currentMeetingFacade: any;
   currentActiveMeeting: any;
+  mapDirections: any;
 
   showJoinButton = false;
   meetingDialogsContainer;
@@ -235,6 +250,17 @@ export class ContextService {
   isShowScreenShare: Boolean = true;
   debugWindowRef = null
   isActiveInMeeting = false
+
+  allFences = [];
+  geoFenceList = {};
+  notificationTone; // global variable for fence enter notificationtone
+  alertPatterns = {
+    silent: [],
+    ring: [],
+    vibrate: [1000, 500, 1000, 500, 1000, 500, 1000], // 5.5seconds
+    ring_vibrate: [1000, 500, 1000, 500, 1000, 500, 1000] // default vibration pattern - 5.5sec
+  };
+
 
   constructor(
     private rtc: RtcService,

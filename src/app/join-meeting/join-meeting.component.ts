@@ -15,7 +15,7 @@ import { environment } from 'src/environments/environment';
 })
 
 export class JoinMeetingComponent {
-  @Output() hide = new EventEmitter<any>();
+  @Output() hide = new EventEmitter<boolean>();
 
   username: string;
   meetingData: any;
@@ -25,7 +25,7 @@ export class JoinMeetingComponent {
   }
 
   close() {
-    this.hide.next(true);
+    this.hide.emit(true);
   }
 
   joinConference() {
@@ -34,7 +34,7 @@ export class JoinMeetingComponent {
       return;
     }
 
-    this.api.createUser(this.username).subscribe(userData => {
+    this.api.createUser(this.username).subscribe(userData => { //  joinNewUserByLink
       this.appContext.currentUser = userData['userObject']['userObj'];
       this.appContext.currentUser['translate'] = false;
       this.appContext.currentUser['translateLanguage'] = "en";
@@ -43,7 +43,7 @@ export class JoinMeetingComponent {
 
       this.rtc.init(userData['userObject']['userObj']['token']);
       this.rtc.waitUntilConnected().subscribe((data) => {
-        this.hide.next(true);
+        this.hide.emit(true);
       });
 
       if (environment.environment == 'production' || environment.environment == 'testing')

@@ -33,17 +33,14 @@ export class LocationingestService {
 
     this.socket.on('reconnecting', () => {
       console.log('Location Logger Socket Reconnecting .... ')
-
     });
 
     this.socket.on('reconnect_error', () => {
       console.log('Location Logger Socket Reconnect ERROR !')
-
     });
 
     this.socket.on('reconnect_failed', () => {
       console.log('Location Logger Socket Reconnect FAILED !!!!!')
-
     });
   }
 
@@ -61,7 +58,6 @@ export class LocationingestService {
       };
 
     if (this.LIVETRACE == false) return;
-    //  console.log('Emitting to location logger socker', item);
     this.socket.emit('log.info', item);
   }
 }

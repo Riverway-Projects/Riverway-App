@@ -10,6 +10,7 @@ export const environment = {
   rtcSocketURL: 'https://rtcevent.riverway.in',
   loggerSocketURL: 'https://log.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
+  locationSocketURL: 'https://location.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
 
   translatorCharLimit: 5000,  // ==>  chars/user/session

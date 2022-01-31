@@ -1,0 +1,360 @@
+<div class="navclass">
+  <div class="main_container">
+    <div class="alert" style="display:none">
+      <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>
+      LINK COPIED SUCCESSFULLY!
+    </div>
+    <div class="header_sub">
+      <div class="row">
+        <div class="col-2 p-0 mobile2">
+          <div class="logo">
+            <a (click)="panAllUsers()"><img src="assets/img/tracker-logo.png" alt="Tracker App logo"
+                style="width:60px; height:60px"></a>
+          </div>
+          <div class="menu_head">
+            <span class="menu_btn">
+              <a href="javascript:void(0)"><img src="assets/img/menu_icon.png" alt="Menu"></a>
+            </span>
+            <div class="menu_holder_ul">
+              <div class="display_title">
+                <a><img src="assets/img/tracker-logo.png" alt="Tracker App logo" style="width:60px; height:60px"></a>
+                <span><strong>μTrack</strong></span>
+              </div>
+              <div class="text">
+                <p style="text-align: center;">
+                  Keep track of who is where when, and for only as long you and others in
+                  your group choose to share their location and connect with them.</p>
+              </div>
+              <ul class="clearfix">
+                <div class="myclass">
+                  <li class="member_inf">
+                    <a href="javascript:void(0)" title="">
+                      <span class="member_img">
+                        <img id="userimg" (click)="panUser(userObj.userUUID, $event)" alt="Default User pic"
+                          [src]="userObj.userimg ? getBackground(userObj.userimg) : 'assets/img/user-prof-pic.png'">
+                      </span>
+                      <span class="memebr-title" id="memebr-title" (click)="panUser(userObj.userUUID, $event)">{{ userObj.userName
+                        || userObj.userUUID }}</span>
+                    </a>
+                  </li>
+                  <!-- <li>
+                      <a href="javascript:void(0)" *ngIf="showInstallButton" (click)="installPWA()"><img style="width: 30px;"
+                      src="assets/images/home.png" alt="">Add to Home Screen
+                    </a>
+                  </li> -->
+                  <li id="companionapp">
+                    <a href="javascript:void(0)" id="getcompapp" (click)="getApp()"><img style="width: 30px;"
+                        src="assets/img/tracker-logo.png" alt="">Get Companion App
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" (click)="joinGroup()"><img style="width: 30px;"
+                        src="assets/img/history_icon.png" alt="">Group List
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" (click)="showTipscreen()"><img style="width: 30px;"
+                        src="assets/img/helpicon.png" alt=""> Help
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" (click)="exitEvent()" title="Setting"><img style="width: 30px;"
+                        src="assets/img/leave_event.png" alt="user-icon" /> Logout
+                    </a>
+                  </li>
+                </div>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-10 p-0 mobile10">
+          <div class="middleheadsec">
+            <div class="heade_title">
+              <input type="text" (focus)="navbarEventEdit($event)" autocomplete="off" (keyup)="handleKeyUp($event)"
+                id="navbarEventName" (focusout)="getText($event)" value="{{EVENTNAME}}" class="navbarEventName"
+                minlength="1" maxlength="17" style="border: none; width: 227px; background: transparent;">
+              <!-- <h3 (focus)="navbarEventEdit($event)" id="navbarEventName" (click)="panAllUsers()"contenteditable="true" (focusout)="getText($event)">{{EVENTNAME}}</h3> -->
+            </div>
+            <div class="call_msg">
+              <a href="javascript:void(0)" class="header_dropdown" id="display_members">
+                <img src="assets/img/group_icon.png" alt="Group Icon"></a>
+              <a id="memCount">{{MEMBERSCOUNT}}</a>
+              <a id="newMsg" style="display:none"></a>
+
+              <a href="javascript:void(0)" id="geofenceiconclick" class="header_dropdown"
+                (click)="openModalWithComponent('GeoFenceModalBox');">
+                <img src="assets/img/location.svg" alt="Location Icon">
+              </a>
+              <a href="javascript:void(0)" id="get_directions" class="header_dropdown">
+                <img style="transform: scale(1.5)" src="assets/img/directions_white.png" alt="Direction Icon">
+
+                <ul class="dropdown_content get_direaction_dropdown" id="get_direction_content" style="display: none;">
+                  <li>
+                    <a href="javascript:void(0)" class="dropdown_icons"
+                      (click)="hideDireactionSubMenu();openModalWithComponent('GetDirection');">
+                      <img src="assets/img/directions.png" alt="Direction Icon">
+                      <span id="dropdown options">Get Direction</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" class="dropdown_icons"
+                      (click)="hideDireactionSubMenu();openModalWithComponent('ManageDirection');">
+                      <img src="assets/img/directions.png" alt="Direction Icon">
+                      <span id="dropdown options">Hide/Show Direction</span>
+                    </a>
+                  </li>
+                </ul>
+              </a>
+              <a class="header_dropdown location_pin" href="javascript:void(0)" (click)="panAllUsers()">
+                <img style="transform: scale(1.5);" src="assets/img/pan_all_user.svg" alt="pan_all_user Icon">
+              </a>
+              <a href="javascript:void(0)" id="share_modal_id" class="header_dropdown"
+                (click)="showShareModal();openModalWithComponent('ShareMediaModal')">
+                <img src="assets/img/share_icon.png" alt="share_icon">
+              </a>
+
+              <a href="javascript:void(0)" id="feedback_rating" class="header_dropdown">
+                <img style="transform: scale(1.5)" src="assets/img/rating.png" alt="Rating Icon">
+
+                <ul class="dropdown_content feedback_rating_dropdown" id="get_feedback_rating" style="display: none;">
+                  <li (click)="hideFeedbackSubMenu();">
+                    <a href="javascript:void(0)" class="dropdown_icons"
+                      (click)="openModalWithComponent('isFeedbackModal');">
+                      <img src="assets/img/directions.png" alt="Direction Icon">
+                      <span id="dropdown options">Feedback</span>
+                    </a>
+                  </li>
+                  <li (click)="hideFeedbackSubMenu();">
+                    <a href="javascript:void(0)" class="dropdown_icons"
+                      (click)="openModalWithComponent('isReportIssueModal');">
+                      <img src="assets/img/directions.png" alt="Direction Icon">
+                      <span id="dropdown options">Report a Issue</span>
+                    </a>
+                  </li>
+                </ul>
+              </a>
+
+
+              <!-- <a href="javascript:void(0)" id="geofenceicon" class="header_dropdown geofence" (click)="geofenceModal()"></a> -->
+
+              <!-- <a href="javascript:void(0)" id="disablegeofenceicon" class="header_dropdown geofence"
+(click)="disableDrawfence()" style="display:none"><img src="assets/images/wrongloc.png" alt="">
+</a> -->
+
+
+            </div>
+            <!-- <div class="mobile0" style="display: initial;">
+              <div class="login_chat_action">
+                <div class="member_log">
+                  <a href="javascript:void(0)" class="member_tx">
+                    <span class="member_img">
+                      <img id="member_img" (click)="panUser(userObj.userUUID, $event)"
+                        style="height: 100%; width:100%; padding: 0; object-fit: cover;"
+                        [src]="userObj.userimg ? getBackground(userObj.userimg) : 'assets/img/user-prof-pic.png'"
+                        alt="Default User pic" />
+                    </span>
+                    <span class="headerProfileDropdownIcon">
+                      <img class="arr_up" src="assets/img/arrow-up.png" alt="arrow-up" />
+                      <img class="arr_down" src="assets/img/arrow-down.png" alt="arrow-down" />
+                    </span>
+                  </a>
+    
+                  <div class="member_log_info">
+                    <ul>
+                      <li>
+                        <a (click)="exitEvent()" style="text-decoration: none; cursor: pointer;" id="leave">
+                          <img style="width: 20px;" src="assets/img/leave_event.png" alt="Logout Icon" />
+                          LOGOUT
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+          </div>
+          <div class="team_search" style="display:none" id="showmembers">
+            <div class="team_search_header">
+              <h2>Group Members</h2>
+              <div class="actions">
+                <!-- <span><a id="cancelBtn" class="close-thumb"><img src="../../assets/images/error.svg" alt=""></a></span> -->
+                <!-- <div class="selectallwithout" *ngIf = "!isChecked">
+                  Select All
+                </div> -->
+                <!-- <div class="selectallwithout" *ngIf = "isChecked">
+                <a href="#" class="action-thumb buttonClass phonelink"><img src="../../assets/images/phone-call.svg"
+                    alt=""></a>
+                <a href="#" class="action-thumb buttonClass videolink"><img
+                    src="../../assets/images/facetime-button.svg" alt=""></a>
+                <a href="#" class="action-thumb buttonClass chatlink"><img src="../../assets/images/chat_orange.png"
+                    alt=""></a>
+                  </div> -->
+                <!-- <div class="custom_checkbox" (click)="groupMemberSelected">
+                  <input type="checkbox" id=ckbCheckAll>
+                  <label for=ckbCheckAll></label>
+                </div> -->
+              </div>
+            </div>
+            <div class="search_box">
+              <img class="icon" src="assets/img/search_icon.png" alt="search icon">
+              <input [(ngModel)]="searchText" type="text" placeholder="Search">
+            </div>
+            <div class="title_team">
+              <h3>Group Members</h3>
+            </div>
+            <div id="team_find_list">
+              <div *ngFor="let item of usersList | keyvalue index as i" class="list_row">
+                <!-- | filter : searchText; -->
+                <a (click)="panUser(item.value.userUUID, $event)">
+                  <div class="userlist_dropdown">
+                    <div class="userPic_name">
+                      <span class="user_pic">
+                        <img alt="Default User pic"
+                          [src]="item.value.userimg ? getBackground(item.value.userimg) : 'assets/img/user-prof-pic.png'" />
+                      </span>
+                      <h3 title="{{item.value.userUUID}}">{{item.value.userName}} <span
+                          *ngIf="userObj.userUUID == item.value.userUUID">(Me)</span> <span
+                          (click)="panUser(item.value.userUUID, $event, true)"
+                          class="userlist-message {{item.value.uniqName}}"></span></h3>
+                    </div>
+                    <div class="userList_icons userlist-icons-{{item.value.uniqName}}">
+                      <span class="message" style="display: none;"><i class="fa fa-comment"></i></span>
+                      <span class="phone" style="display: none;"><i class="fa fa-phone"></i></span>
+                      <span class="video" style="display: none;"><i class="fa fa-video-camera"></i></span>
+                      <span *ngIf="userObj.userUUID !== item.value.userUUID"
+                        (click)="removeUserFromEvent(item.value.userUUID)"><i class="fa fa-trash"></i></span>
+                    </div>
+                  </div>
+
+                  <!-- <span class="actions" *ngIf="item.value.userUUID!=userObj.userUUID">
+                    <a (click)="makeRTC(item.value.userUUID, 'audio')" class="action-thumb"><img
+                        src="../../assets/images/phone-call.svg" alt=""></a>
+                    <a (click)="makeRTC(item.value.userUUID, 'video')" class="action-thumb"><img
+                        src="../../assets/images/facetime-button.svg" alt=""></a>
+                    <a (click)="makeRTC(item.value.userUUID, 'chat')" class="action-thumb"><img
+                        src="../../assets/images/chat_orange.png" alt=""></a>
+                  </span> -->
+                </a>
+                <!-- <div class="custom_checkbox" (click)="groupMemberSelected"
+                  *ngIf="item.value.userUUID!=userObj.userUUID">
+                  <!-- <input name="TeamSearchUserList" type="checkbox" class="checkbox" [(ngModel)]="isChecked" value="TeamUserList{{i}}" id="TeamUserList{{i}}" >
+                  <input name="TeamSearchUserList" type="checkbox" class="checkbox" value="TeamUserList{{i}}" id="TeamUserList{{i}}" >
+                  <label for="TeamUserList{{i}}"></label>
+                </div> -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- login with chat head action -->
+      </div>
+    </div>
+
+    <!-- Share Modal Start -->
+    <div class="modal fade" id="share_media_modal" tabindex="-1" role="dialog" aria-labelledby="share_media_modal"
+      aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+          <div class="modal-header clearfix">
+            <h4 class="modal-title pull-left">Send Invite</h4>
+            <button type="button" class="close pull-right" aria-label="Close"
+              (click)="closeModalWithComponent('isCloseSocialShare')">
+              <i class="fa fa-close"></i>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="keep-track-info">
+              <h4>Keep Track of Who is where, when.</h4>
+              For only as long you and others in your group choose to share their location - and connect with them
+            </div>
+
+            <div class="share_invite">
+              <h4>Send Invite via</h4>
+
+              <ul class="list-inline" *ngIf="!isDesktop">
+                <li class="list-inline-item">
+                  <a id="shareInviteWhatsapp" href="javascript:void(0);" target="_blank"
+                    (click)="shareLinkMedia('whatsapp'); showTipScreen()">
+                    <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
+                  </a>
+                </li>
+                <li class="list-inline-item" *ngIf="platform.Android || platform.IOS">
+                  <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
+                    (click)="shareLinkMedia('sms'); showTipScreen()">
+                    <img src="assets/img/sms.png" alt="sms icon" />
+                  </a>
+                </li>
+                <li class="list-inline-item">
+                  <a id="shareInviteCopyLink" href="javascript:void(0);"
+                    (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
+                    <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
+                </li>
+              </ul>
+
+              <ul class="list-inline" *ngIf="isDesktop">
+                <li class="list-inline-item">
+                  <a id="shareInviteSMSLink" href="javascript:void(0);"
+                    (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
+                    <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
+                </li>
+              </ul>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- end modals  -->
+
+    <div class="global-notifications-container">
+      <div class="global-notifications">
+        <div class="close"><i (click)="hideNotification()" class="fa fa-close"></i></div>
+        <div class="notification-content">
+          <div class="notification-user-image">
+            <img src="assets/img/user-prof-pic.png" alt="Default User pic">
+          </div>
+          <div class="notification-text-controls">
+            <div class="notification-text"><span class="name-bold">{{notificationData.caller}}</span> is
+              {{notificationData.type}} calling you <span *ngIf="notificationData.callType == 'group'">in group</span>
+            </div>
+            <div class="notification-controls">
+              <i *ngIf="notificationData.type == 'video'" (click)="acceptCall('withvideo', notificationData.type)"
+                title="Accept with video" class="fas fa-video"></i>
+              <i (click)="acceptCall('withoutvideo')" title="Accept without video" class="fas fa-phone"></i>
+              <i (click)="acceptCall('reject')" title="Decline" class="fas fa-phone-slash"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div id="share_media_modal" class="modal share_media_modal">
+      <div class="modal_content">
+        <span class="modal_close">Cancel</span>
+        <h1>Send Invite</h1>
+        <h2>Keep track of who is where when, and for only as long you and others in your group
+          choose to share their location and connect with them</h2>
+
+        <div class="share_view">
+          <ul *ngIf="!isDesktop">
+            <li><a href="javascript:void(0);" target="_blank" (click)="shareLinkMedia('whatsapp');showTipScreen();"><img
+                  src="assets/images/whatsappicon.png" alt=""></a></li>
+            <li><a href="javascript:void(0);" target="_blank" (click)="shareLinkMedia('sms');showTipScreen();"><img
+                  src="assets/images/smsicon.png" alt=""></a></li>
+            <li><a href="javascript:void(0);" target="_blank" (click)="copyURL(1);showTipScreen();"><img
+                  src="assets/images/copyiconfin.png" alt=""></a></li>
+          </ul>
+          <ul *ngIf="isDesktop">
+            <li>
+            <li><a href="javascript:void(0);" target="_blank" (click)="copyURL(1);showTipScreen();"><img
+                  src="assets/images/copyiconfin.png" alt=""></a></li>
+          </ul>
+        </div>
+      </div>
+    </div> -->
+  </div>
+
+
+  <div id="livelogs"></div>
+</div>

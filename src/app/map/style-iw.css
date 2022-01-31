@@ -1255,10 +1255,12 @@
 
 .team_search {
   z-index: 999;
+  overflow: auto;
+  max-height: 400px;
   width: 380px;
   position: absolute;
-  top: 85px;
-  left: 320px;
+  top: 65px;
+  left: 120px;
   border: 2px solid #eeeeee;
   background: #fff;
   border-radius: 0 0 22px 22px;
@@ -1385,7 +1387,7 @@
 @media only screen and (max-width: 1199px) {
   /* .header_sub{padding: 15px 25px;}*/
   .heade_title {
-    min-width: 350px;
+    min-width: 230px;
     margin-left: 0;
   }
   .team_search {
@@ -1405,7 +1407,7 @@
   .header_sub {
     padding: 2% 4%;
     height: 80px;
-    display: flex;
+    /* display: flex; */
   }
   .heade_title {
     display: inline-block;
@@ -1426,7 +1428,7 @@
   .call_msg {
     margin: 0;
     float: right;
-    right: 17px;
+    /* right: 17px; */
     position: relative;
   }
   #map {
@@ -1597,7 +1599,7 @@
   }
 
   .heade_title input {
-    font-size: 18px;
+    font-size: 14px;
   }
   .heade_title .name_list {
     font-size: 15px;
@@ -2354,7 +2356,7 @@ label {
 .modal.fade.show.in,
 .modal.fade.in,
 .modal {
-  overflow: auto !important;
+  overflow: hidden;
 }
 
 .share_invite img {
