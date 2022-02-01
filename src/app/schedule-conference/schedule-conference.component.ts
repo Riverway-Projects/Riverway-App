@@ -98,6 +98,23 @@ export class ScheduleConferenceComponent {
     this.hide.emit(true);
   }
 
+  handleTimeChange(event, type) {
+    let time;
+    if(event.target.value.length == 2 && Number(event.target.value) <= 23) {
+      time = moment(`${event.target.value}:00`, "HH:mm").format("HH:mm")
+    }
+
+    if(event.target.value.length == 1 && Number(event.target.value) <= 23) {
+      time = moment(`0${event.target.value}:00`, "HH:mm").format("HH:mm")
+    }
+
+    if(type == 'start') {
+      this.timeStartValue = time;
+    } else {
+      this.timeEndValue = time;
+    }
+  }
+
   renderItems() {
     this.calendarOptions = {
       initialView: 'dayGridMonth',
