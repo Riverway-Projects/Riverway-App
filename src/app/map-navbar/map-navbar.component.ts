@@ -54,7 +54,7 @@ export class MapNavbarComponent implements OnInit {
   notificationData: any;
 
   constructor(private _event: TrackerEventService, private _location: LocationEventService, private appContext: ContextService,
-    private _logger: LoggerService, private _sanitizer: DomSanitizer, private platform: Platform, private _api: ApiService,
+    private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService) {
 

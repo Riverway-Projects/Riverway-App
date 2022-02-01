@@ -279,7 +279,7 @@
                     <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
                   </a>
                 </li>
-                <li class="list-inline-item" *ngIf="platform.Android || platform.IOS">
+                <li class="list-inline-item" *ngIf="platform.ANDROID || platform.IOS">
                   <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
                     (click)="shareLinkMedia('sms'); showTipScreen()">
                     <img src="assets/img/sms.png" alt="sms icon" />
@@ -319,7 +319,7 @@
               {{notificationData.type}} calling you <span *ngIf="notificationData.callType == 'group'">in group</span>
             </div>
             <div class="notification-controls">
-              <i *ngIf="notificationData.type == 'video'" (click)="acceptCall('withvideo', notificationData.type)"
+              <i *ngIf="notificationData.type == 'video'" (click)="acceptCall('withvideo')"
                 title="Accept with video" class="fas fa-video"></i>
               <i (click)="acceptCall('withoutvideo')" title="Accept without video" class="fas fa-phone"></i>
               <i (click)="acceptCall('reject')" title="Decline" class="fas fa-phone-slash"></i>
