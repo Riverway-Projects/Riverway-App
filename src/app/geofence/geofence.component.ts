@@ -13,7 +13,7 @@ import { LoggerService } from '../service/logger/logger.service';
 })
 export class GeofenceComponent implements OnInit {
 
-  searchText;
+  searchText = "";
   newGFName = "";
   buzzMode = { audio: null, vibration: null, interval: null };
 

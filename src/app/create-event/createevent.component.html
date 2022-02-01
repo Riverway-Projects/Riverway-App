@@ -82,11 +82,15 @@
               </div>
               <div class="dialog-actions">
                 <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary">Submit
-                  <!-- Group -->
+                  class="text-white ml-3 mr-1 custom-button tiny primary"
+                  *ngIf="!appContext.currentUser && !appContext.eventData">
+                  Create Group
                 </button>
+                <!-- class="text-white ml-3 mr-1 custom-button tiny primary">Submit -->
+                <!-- Group -->
                 <button (click)="joinGroup();" [disabled]="!appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary" *ngIf="!appContext.currentUser && appContext.eventData">
+                  class="text-white ml-3 mr-1 custom-button tiny primary"
+                  *ngIf="!appContext.currentUser && appContext.eventData">
                   Join Group
                 </button>
                 <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel
@@ -179,8 +183,8 @@
                     {{event.eventName}}
                   </div>
                   <div>
-                    <button (click)="joinEvent(event.eventUUID)" class="text-white font-weight-bold" mat-raised-button
-                      color="accent">Join</button>
+                    <button class="text-white font-weight-bold" mat-raised-button color="accent">Join</button>
+                    <!-- (click)="joinEvent(event.eventUUID)" -->
                   </div>
                 </div>
               </div>
