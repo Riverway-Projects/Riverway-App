@@ -449,7 +449,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }, Math.floor(Math.random() * (2000 - 500 + 1)) + 500);
   }
 
-
   async createMeetingDialog(cb = null) {
     this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind, this.meetingDetails);
     if (!this.meetingToken) {
