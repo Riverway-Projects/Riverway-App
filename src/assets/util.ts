@@ -13,6 +13,7 @@ export class Utility {
     this.apiURL = environment.apiURL;
     this.rtcSocketURL = environment.rtcSocketURL;
     this.eventSocketURL = environment.eventSocketURL;
+    this.locationUrl = environment.locationSocketURL;
     this.trackerEventSocketUrl = environment.trackerEventSocketURL;
   }
 
@@ -26,6 +27,10 @@ export class Utility {
 
   getEventSocketURL(socketNameSpace) {
     return this.eventSocketURL + '/' + socketNameSpace;
+  }
+
+  getLocationUrl(socketNameSpace) {
+    return this.locationUrl + '/' + socketNameSpace;
   }
 
   getAuthUrl(apiName) {
@@ -46,5 +51,9 @@ export class Utility {
 
   getIotUrl(apiName) {
     return this.apiURL + '/iot/' + apiName;
+  }
+
+  getGfUrl(apiName) {
+    return this.apiURL + '/api/gf/' + apiName;
   }
 }

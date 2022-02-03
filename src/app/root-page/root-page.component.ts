@@ -310,6 +310,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showTrackTeamDialog() {
     if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
       this.showTrackerDialog = true;
+      this.appContext.markerTrigger.next('show');
     } else {
       this.showCreateUser = true;
       this.appContext['nextDialog'] = 'tracker';
