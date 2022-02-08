@@ -43,7 +43,7 @@ export class CreateeventComponent implements OnInit {
 
   ngOnInit() {
     this.appContext.newEvent.username = "";
-    this.appContext.newEvent.roomname = "";
+    this.appContext.newEvent.roomname = "my default group";
   }
 
   // hideScanner() {
