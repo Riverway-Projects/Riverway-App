@@ -50,36 +50,31 @@ export class ScreenshareComponent implements OnInit {
     this.selfUser = this.appContext.selfUserRef;
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   ngAfterViewInit() {
-    this.screenShareElement.nativeElement.srcObject =
-      this.appContext.screenshareStream.stream;
-      this.screenSharedBy = this.appContext.screenshareStream.user.userName;
-    // console.dir(this.screenShareDialog.nativeElement)
-    if (
-      document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
-    ) {
-      var maxIcon: HTMLElement = document.querySelector(
-        ".screenshare-dialog .p-dialog-header-maximize"
-      );
+    this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+    this.screenSharedBy = this.appContext.screenshareStream.user.userName;
+
+    if (document.querySelector(".screenshare-dialog .p-dialog-header-maximize")) {
+      var maxIcon: HTMLElement = document.querySelector(".screenshare-dialog .p-dialog-header-maximize");
       maxIcon.click();
     }
 
     this.common.requestListObs.subscribe((data) => {
       if (data !== "request") {
         this.requestList = data;
-        console.log("++++ OBJS", data);
       }
     });
 
     this.common.screenShareStream.subscribe((data: any) => {
       if (this.screenShareElement?.nativeElement) {
         this.appContext.isShowScreenShare = true;
-        this.screenShareElement.nativeElement.srcObject =
-          this.appContext.screenshareStream.stream;
+        this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+
       }
     });
+    console.log("+++ SF", this.appContext.screensharePeerObj)
 
     this.common.requestListObs.next("request");
     this.cd.detectChanges();

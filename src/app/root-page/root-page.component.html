@@ -22,7 +22,7 @@
           <button  [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
             Start Meeting
           </button>
-          <button (click)="scheduleMeeting()" class="custom-button small orange" id="schedule-meet">
+          <button [disabled]="appContext.isActiveInMeeting" (click)="scheduleMeeting()" class="custom-button small orange" id="schedule-meet">
             Schedule Meeting
           </button>
         </div>

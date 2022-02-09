@@ -35,3 +35,10 @@
     grid-template-columns: 100px 1fr;
   }
 }
+
+.please-wait-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

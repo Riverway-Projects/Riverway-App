@@ -1,5 +1,6 @@
 <p-dialog #screenShareDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true"
-  class="screenshare-dialog" style="min-width: 320px; min-height: 320px" [maximizable]="true" [focusOnShow]="false" [baseZIndex]="12000">
+  class="screenshare-dialog" style="min-width: 320px; min-height: 320px" [maximizable]="true" [focusOnShow]="false"
+  [baseZIndex]="12000">
 
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
@@ -12,10 +13,16 @@
     </div>
   </p-header>
 
-  <div class="participants-screenshare" style="height: 100%; width: 100%;min-width: 320px; min-height: 320px" [class.grid-ele]="isShowVideos">
-    <div id="screen-share-videos" [hidden]="!isShowVideos"></div>
-    <pinch-zoom style="min-height: 240px; min-width: 320px;" limitPan="true" disableZoomControl="disable" backgroundColor="#38686a33" #screenSharePinch>
-      <video style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video" [class.rotate]="isRotate"></video>
+  <div class="participants-screenshare" style="height: 100%; width: 100%;min-width: 320px; min-height: 320px"
+    [class.grid-ele]="isShowVideos">
+    <div class="please-wait-message" *ngIf="(appContext.screensharePeerObj?.connection?.connectionState != 'connected' ||
+    appContext.screensharePeerObj?.connection?.iceConnectionState != 'connected' ||  
+    appContext.screensharePeerObj?.connection?.signalingState != 'stable' ||
+    appContext.screensharePeerObj?.connection?.iceGatheringState != 'complete')">Screenshare loading...</div>
+    <pinch-zoom style="min-height: 240px; min-width: 320px;" limitPan="true" disableZoomControl="disable"
+      backgroundColor="#38686a33" #screenSharePinch>
+      <video style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video"
+        [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>
 

@@ -26,6 +26,7 @@ export class CreateeventComponent implements OnInit {
   conferenceCode: string;
   emailAddress: string = '';
   otumUserName: string = '';
+  disableSubmit = false;
 
   // showScanner: Boolean = false;
   joinExisting: Boolean = false;
@@ -78,65 +79,46 @@ export class CreateeventComponent implements OnInit {
   }
 
   create() {
+    this.disableSubmit = true;
 
-    if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
-      this.appContext.showLoader = true;
+    setTimeout(() => {
+      if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
+        this.appContext.showLoader = true;
+        this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
+          if (data['status'] == "success") {
+            if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
+            this.appContext.showLoader = false;
+            this.appContext.eventData = data.data.eventData;
+            this.appContext.socketToken = data.data.token;
 
-      /*this.api.createUser(this.appContext.newEvent.username).subscribe((data: any) => {
-        if (data['status'] == "success") {
-          this.appContext.currentUser = data['userObject']['userObj'];
-          this.appContext.currentUser['translate'] = false;
-          this.appContext.currentUser['translateLanguage'] = "en";
-          this.appContext.currentUser['autoPopup'] = false;
-          this.appContext.currentUser['autoPopupDelay'] = "5";
+            this.appContext.currentUser = data['data']['userData'];
+            this.appContext.currentUser['translate'] = false;
+            this.appContext.currentUser['translateLanguage'] = "en";
+            this.appContext.currentUser['autoPopup'] = false;
+            this.appContext.currentUser['autoPopupDelay'] = "5";
 
-          this.rtc.init(data['userObject']['userObj']['token']);
-          this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next(true);
-            this.startMeeting.next(true);
-          });
+            this.rtc.init(data['data']['userData']['token']);
+            this.rtc.waitUntilConnected().subscribe((data) => {
+              this.hide.next(true);
+              this.nextDialog.next(true);
+            });
 
-          if (environment.environment == 'production' || environment.environment == 'testing')
-            this.logger.loggerinit(data['userObject']['userObj']['token'], { user: data['userObject']['userObj'] });
+            this.api.generateOneTimeURL().subscribe((otu) => {
+              this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
+            });
 
-          this.logger.connectionObserver.subscribe(mydata => {
-            this.logger.info("UI", "New User Created", data['userObject']['userObj']);
-          });
-        }
-      });*/
+            if (environment.environment == 'production' || environment.environment == 'testing')
+              this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
 
-      this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
-        if (data['status'] == "success") {
-          if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
-          this.appContext.showLoader = false;
-          this.appContext.eventData = data.data.eventData;
-          this.appContext.socketToken = data.data.token;
+            this.logger.connectionObserver.subscribe(mydata => {
+              this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
+            });
+          }
 
-          this.appContext.currentUser = data['data']['userData'];
-          this.appContext.currentUser['translate'] = false;
-          this.appContext.currentUser['translateLanguage'] = "en";
-          this.appContext.currentUser['autoPopup'] = false;
-          this.appContext.currentUser['autoPopupDelay'] = "5";
-
-          this.rtc.init(data['data']['userData']['token']);
-          this.rtc.waitUntilConnected().subscribe((data) => {
-            this.hide.next(true);
-            this.nextDialog.next(true);
-          });
-
-          this.api.generateOneTimeURL().subscribe((otu) => {
-            this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
-          });
-
-          if (environment.environment == 'production' || environment.environment == 'testing')
-            this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
-
-          this.logger.connectionObserver.subscribe(mydata => {
-            this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
-          });
-        }
-      });
-    }
+          this.disableSubmit = false;
+        });
+      }
+    }, 500);
   }
 
   joinEvent(eventUUID) {
