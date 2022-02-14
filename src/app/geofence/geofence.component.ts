@@ -9,7 +9,7 @@ import { LoggerService } from '../service/logger/logger.service';
 @Component({
   selector: 'app-geofence',
   templateUrl: './geofence.component.html',
-  styleUrls: ['./geofence.component.css', '../../assets/css/style-iw.css']
+  styleUrls: ['./geofence.component.css', '../map/style-iw.css']
 })
 export class GeofenceComponent implements OnInit {
 
