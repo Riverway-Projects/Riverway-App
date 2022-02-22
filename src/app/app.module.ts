@@ -3,7 +3,7 @@ import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
-import { ServiceWorkerModule } from '@angular/service-worker';
+// import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
@@ -224,7 +224,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     SelectButtonModule,
     PinchZoomModule,
     MatTooltipModule,
-    ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+    // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [
     ApiService,

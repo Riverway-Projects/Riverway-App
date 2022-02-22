@@ -21,7 +21,7 @@
         <mat-card class="card">
 
           <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
-            <mat-card-title>Your Name & Group Name</mat-card-title>
+            <mat-card-title>Your Name</mat-card-title>
             <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
           </mat-card-header>
 
@@ -59,17 +59,17 @@
                       name="appContext.newEvent.username" maxlength="18" /><!-- required -->
                   </mat-form-field>
                 </div>
-                <div class="roomname col-12">
+                <!-- <div class="roomname col-12">
                   <mat-form-field class="roomname w-100">
                     <mat-label>Group Name</mat-label>
                     <input matInput placeholder="Enter Group Name" (keyup.enter)="create()"
                       name="appContext.newEvent.roomname" [(ngModel)]="appContext.newEvent.roomname" maxlength="22" />
                   </mat-form-field>
-                </div>
+                </div> -->
               </div>
               <div class="dialog-actions">
-                <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary">Create Group
+                <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                  class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                   <!-- Group -->
                 </button>
                 <button (click)="close()"

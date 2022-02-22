@@ -410,7 +410,8 @@ export class Meeting {
       this.verifyMeetinTokenObs.next(cb)
       this.logger.info("Facade", `Meeting token verification complete.`, this.selfUser.participant, this.meeting.meetingUUID);
 
-      this.rtc.getScreenShare();
+      if(this.appContext.currentUser.userUUID === this.meetingData.createdby)
+        this.rtc.getScreenShare();
 
       if (resolve)
         resolve(this.meeting);
@@ -680,9 +681,9 @@ export class Meeting {
     this.subscribers.push(this.rtc.approvalStatusListener().subscribe((data) => {
       this.logger.info("Facade", `approval status - ${data.cstatus}`, data, this.meeting.meetingUUID);
 
-      // if (data.cstatus == 'approved') {
-      //   this.rtc.getScreenShare();
-      // }
+      if (data.cstatus == 'approved') {
+        this.rtc.getScreenShare();
+      }
       this.approvalStatusObs.next(data);
     }))
     return this.approvalStatusObs;

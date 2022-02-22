@@ -172,6 +172,7 @@ export class ContextService {
   };
 
   screenshareStream = null;
+  screensharePeerObj: any = {};
   screenshareEl = null;
 
   meetingsList = {};
