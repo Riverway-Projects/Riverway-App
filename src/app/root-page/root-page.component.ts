@@ -1,33 +1,41 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild, ElementRef, AfterViewInit, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ComponentFactoryResolver,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+  ViewContainerRef,
+} from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from '@angular/router';
-import { Platform } from '@angular/cdk/platform';
+import { ActivatedRoute, Router } from "@angular/router";
+import { Platform } from "@angular/cdk/platform";
 
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
 import { CommonService } from "./../service/common.service";
 import { LoggerService } from "./../service/logger/logger.service";
-import { LocalmediaService } from '../service/localmedia.service'
-import { DebugWindowComponent } from './../portal/debug-window/debug-window.component';
-import { MatDialog } from '@angular/material/dialog';
+import { LocalmediaService } from "../service/localmedia.service";
+import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
+import { MatDialog } from "@angular/material/dialog";
 
 // import { MessageService } from 'primeng/api';
-import { MeetingDialogComponent } from '../meeting-dialog/meeting-dialog.component';
+import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
 import * as _ from "lodash";
 import * as $ from "jquery";
-import * as moment from 'moment';
+import * as moment from "moment";
 
 @Component({
-  selector: 'app-root-page',
-  templateUrl: './root-page.component.html',
-  styleUrls: ['./root-page.component.scss'],
+  selector: "app-root-page",
+  templateUrl: "./root-page.component.html",
+  styleUrls: ["./root-page.component.scss"],
   // providers: [MessageService]
 })
-
 export class RootPageComponent implements OnInit, AfterViewInit {
-  @ViewChild("meetingContainer", { read: ViewContainerRef }) meetingContainer: any;
+  @ViewChild("meetingContainer", { read: ViewContainerRef })
+  meetingContainer: any;
   @ViewChild("createMeeting", { read: ViewContainerRef }) createMeeting: any;
   @ViewChild("inputConferenceCode") inputConferenceCode;
   @ViewChild("screenShareEl") screenShareEl;
@@ -41,12 +49,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otmuInput: string = "";
   emailAddress: string = "";
   meetingDialogFactory: any;
-  registerErrorMessage: string = '';
+  registerErrorMessage: string = "";
   registerError: Boolean = false;
 
   registerFlow: number = 0;
-  ongoingMeetings: number = 0
-  previousMeetings: number = 0
+  ongoingMeetings: number = 0;
+  previousMeetings: number = 0;
 
   isOkLoading: Boolean = false;
   isConfirmLoading: Boolean = false;
@@ -95,73 +103,89 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private common: CommonService,
     public debugDialog: MatDialog,
     public appContext?: ContextService
-  ) {
-  }
+  ) {}
 
   installPwa(): void {
     this.promptEvent.prompt();
   }
 
   ngOnInit(): void {
-    window.addEventListener('beforeinstallprompt', event => {
+    window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
 
-    this.appContext['screenshareEl'] = this.screenShareEl;
+    this.appContext["screenshareEl"] = this.screenShareEl;
 
     this.registerForm = this.formBuilder.group({
-      otum: ['', [Validators.required, Validators.minLength(10), Validators.pattern(/[0-9]/)]],
+      otum: [
+        "",
+        [
+          Validators.required,
+          Validators.minLength(10),
+          Validators.pattern(/[0-9]/),
+        ],
+      ],
     });
 
-    this.meetingDialogFactory = this.resolver.resolveComponentFactory(MeetingDialogComponent);
+    this.meetingDialogFactory = this.resolver.resolveComponentFactory(
+      MeetingDialogComponent
+    );
 
-    this.appContext.meetingInviteTrigger.subscribe(data => {
+    this.appContext.meetingInviteTrigger.subscribe((data) => {
       if (data) {
         console.log("+++DATA", data);
         this.meetingInvite(data);
       }
     });
 
-    this.appContext.createJoinMeetingDialog.subscribe(data => {
-      if (data['type'] == 'showJoinMeetingDialog') {
+    this.appContext.createJoinMeetingDialog.subscribe((data) => {
+      if (data["type"] == "showJoinMeetingDialog") {
         this.meetingDetails = data;
         this.showjoinoptions = true;
       }
     });
 
-    this.common['debugOpen'].subscribe(data => {
+    this.common["debugOpen"].subscribe((data) => {
       if (data) {
         this.openDialog();
       }
-    })
+    });
 
-    this.common.createUser.subscribe(data => {
+    this.common.createUser.subscribe((data) => {
       if (data) {
-        this.showCreateUser = true
+        this.showCreateUser = true;
       }
-    })
+    });
 
     setInterval(() => {
       if (this.rtc.connected) {
-        this.rtc.sendPing({ timestamp: Date.now() })
+        this.rtc.sendPing({ timestamp: Date.now() });
       }
-    }, 2000)
+    }, 2000);
   }
 
   ngAfterViewInit() {
+    if (!navigator.cookieEnabled)
+      this.appContext.showSnackBar("error", `Please enable cookies in browser setting`, 5000);
 
-    this.subs.map(sub => sub.unsubscribe());
-    this.logger.info("UI", !this.appContext.currentUser ? 'Root Page Initiated' : (`Root Page for user=>'${this.appContext.currentUser.userName}'`), {});
+    this.subs.map((sub) => sub.unsubscribe());
+    this.logger.info(
+      "UI",
+      !this.appContext.currentUser
+        ? "Root Page Initiated"
+        : `Root Page for user=>'${this.appContext.currentUser.userName}'`,
+      {}
+    );
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       if (params.otum) {
         //no user case otum case
-        if (this.appContext.meetingCheckData['user']['userUUID'] == undefined) {
-          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
+        if (this.appContext.meetingCheckData["user"]["userUUID"] == undefined) {
+          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
           this.showjoinmeeting = true;
         } else {
-          this.meetingDetails = this.appContext.meetingCheckData['ongoing'];
-          this.meetingToken = this.appContext.meetingCheckData['meetingToken'];
+          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
+          this.meetingToken = this.appContext.meetingCheckData["meetingToken"];
           // this.showconfirm = true;
           this.showjoinoptions = true;
         }
@@ -169,42 +193,61 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("waitFor connection Trigger 2.")
-      if (data === 'disconnected') {
-        this.appContext.showSnackBar('warning', `Lost connection with server. Please check your Internet/Router.`, 2000);
+      console.log("waitFor connection Trigger 2.");
+      if (data === "disconnected") {
+        this.appContext.showSnackBar(
+          "warning",
+          `Lost connection with server. Please check your Internet/Router.`,
+          2000
+        );
       }
-      if (data === 'connected') {
-        this.appContext.showSnackBar('success', `Connected with server.`, 2000, 'rtc-connect');
+      if (data === "connected") {
+        this.appContext.showSnackBar(
+          "success",
+          `Connected with server.`,
+          2000,
+          "rtc-connect"
+        );
 
         this.rtc.newConnectionOpened().subscribe((data) => {
-          if (document.querySelector('.new-session')) {
-            document.querySelector('.new-session').classList.add('show')
+          if (document.querySelector(".new-session")) {
+            document.querySelector(".new-session").classList.add("show");
           }
-        })
+        });
       }
     });
   }
 
   ngOnDestroy() {
-    this.subs.map(sub => sub.complete());
-    this.subs = []
+    this.subs.map((sub) => sub.complete());
+    this.subs = [];
   }
 
   getCreatorName(meeting) {
-    return (meeting.createdby == this.appContext.currentUser.userUUID) ? this.appContext.currentUser.userName : this.appContext.allUsers?.filter(m => m.userUUID === meeting.createdby)[0]?.userName
+    return meeting.createdby == this.appContext.currentUser.userUUID
+      ? this.appContext.currentUser.userName
+      : this.appContext.allUsers?.filter(
+          (m) => m.userUUID === meeting.createdby
+        )[0]?.userName;
   }
 
   openMeetingsListDialog() {
-    this.appContext.sidebarEvents.next('open-list')
+    this.appContext.sidebarEvents.next("open-list");
   }
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingTopic = false;
     //  this.createMeetingDialog(event)
-    this.appContext.localStream = await this.localMedia.getMedia(event.audioKind, event.videoKind, this.meetingDetails);
+    this.appContext.localStream = await this.localMedia.getMedia(
+      event.audioKind,
+      event.videoKind,
+      this.meetingDetails
+    );
 
-    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReference = this.meetingContainer.createComponent(
+      this.meetingDialogFactory
+    );
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = event.videoKind;
     meetingDialogReferenceInstance.audioKind = event.audioKind;
@@ -214,105 +257,152 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     return;
   }
 
-
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
     this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
       this.meetingDataInput(data);
-    })
+    });
   }
 
   meetingInvite(meetingDetails: any) {
-    this.api.getMeetingOTMU({ meetingUUID: meetingDetails['meetingUUID'] }).subscribe((data: any) => {
-      this.meetingName = meetingDetails['meetingName'];
-      this.showInvite = true;
-      this.otum = data['otum'];
-      this.inviteMeetingData = meetingDetails
-    })
+    this.api
+      .getMeetingOTMU({ meetingUUID: meetingDetails["meetingUUID"] })
+      .subscribe((data: any) => {
+        this.meetingName = meetingDetails["meetingName"];
+        this.showInvite = true;
+        this.otum = data["otum"];
+        this.inviteMeetingData = meetingDetails;
+      });
 
-    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails['meetingName']}'`,
-      { meetingData: meetingDetails, currentUser: this.appContext.currentUser }, meetingDetails['meetingUUID'], true);
+    this.logger.info(
+      "UI",
+      `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
+      { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
+      meetingDetails["meetingUUID"],
+      true
+    );
   }
 
   meetingDataInput(data: any) {
     this.showCreateMeetingTopic = false;
-    this.meetingDetails = data['meetingData'];
-    this.meetingToken = data['meetingToken'];
+    this.meetingDetails = data["meetingData"];
+    this.meetingToken = data["meetingToken"];
     this.newMeeting = true;
     this.showjoinoptions = true;
 
     let logMsg;
-    let meetingData = data['meetingData'];
-    meetingData['meetingToken'] = data['meetingToken'];
-    if (data['meetingToken']) {
+    let meetingData = data["meetingData"];
+    meetingData["meetingToken"] = data["meetingToken"];
+    if (data["meetingToken"]) {
       this.appContext.newlyCreatedMeetings.push(meetingData);
-      logMsg = 'created new';
+      logMsg = "created new";
     } else {
-      logMsg = 'is joining the';
+      logMsg = "is joining the";
     }
 
-    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' ${logMsg} meeting=>'${data['meetingData']['meetingName']}' from Root-page`,
-      { meetingData: this.meetingDetails, currentUser: this.appContext.currentUser }, this.meetingDetails['meetingUUID'], true);
+    this.logger.info(
+      "UI",
+      `User=>'${this.appContext.currentUser.userName}' ${logMsg} meeting=>'${data["meetingData"]["meetingName"]}' from Root-page`,
+      {
+        meetingData: this.meetingDetails,
+        currentUser: this.appContext.currentUser,
+      },
+      this.meetingDetails["meetingUUID"],
+      true
+    );
   }
 
   scheduledMeetingData() {
     // Code here
   }
 
-
   showMeetingDialog() {
-    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+    if (
+      this.appContext.meetingCheckData["user"]["userUUID"] ||
+      this.appContext.currentUser
+    ) {
       this.showCreateMeetingTopic = true;
-      this.logger.info("UI", "show create-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
+      this.logger.info(
+        "UI",
+        "show create-meeting dialog",
+        this.appContext.meetingCheckData["user"]
+          ? this.appContext.meetingCheckData["user"]
+          : this.appContext.currentUser
+      );
     } else {
       this.showCreateUser = true;
-      this.appContext['nextDialog'] = 'meeting';
+      this.appContext["nextDialog"] = "meeting";
       this.logger.info("UI", "show create-user dialog", {});
     }
 
-    this.appContext.isActiveInMeeting = true
+    this.appContext.isActiveInMeeting = true;
   }
 
-
   scheduleMeeting() {
-    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+    if (
+      this.appContext.meetingCheckData["user"]["userUUID"] ||
+      this.appContext.currentUser
+    ) {
       this.showScheduleMeeting = true;
-      this.logger.info("UI", "show schedule-meeting dialog", this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser);
+      this.logger.info(
+        "UI",
+        "show schedule-meeting dialog",
+        this.appContext.meetingCheckData["user"]
+          ? this.appContext.meetingCheckData["user"]
+          : this.appContext.currentUser
+      );
     } else {
       this.showCreateUser = true;
-      this.appContext['nextDialog'] = 'schedule-meeting';
-      this.logger.info("UI", "show create-user dialog (Triggered on-click of shedule-meeting)", {});
+      this.appContext["nextDialog"] = "schedule-meeting";
+      this.logger.info(
+        "UI",
+        "show create-user dialog (Triggered on-click of shedule-meeting)",
+        {}
+      );
     }
   }
 
   showNextDialog() {
-    if (this.appContext['nextDialog'] == 'meeting') {
+    if (this.appContext["nextDialog"] == "meeting") {
       this.showCreateMeetingTopic = true;
-    } else if (this.appContext['nextDialog'] == 'schedule-meeting') {
+    } else if (this.appContext["nextDialog"] == "schedule-meeting") {
       this.showScheduleMeeting = true;
-    } else if (this.appContext['nextDialog'] == 'tracker') {
+    } else if (this.appContext["nextDialog"] == "tracker") {
       this.showTrackerDialog = true;
     }
-    delete this.appContext['nextDialog'];
+    delete this.appContext["nextDialog"];
   }
 
   showJoinOTMUModal(): void {
-    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+    if (
+      this.appContext.currentUser ||
+      Object.keys(this.appContext.meetingCheckData["user"]).length
+    ) {
       this.showJoinOtumMeet = true;
-      this.logger.info("UI", "Show join via OTMU modal-dialog", (this.appContext.meetingCheckData['user'] ? this.appContext.meetingCheckData['user'] : this.appContext.currentUser));
-      setTimeout(() => { this.inputConferenceCode.nativeElement.focus(); }, 300);
+      this.logger.info(
+        "UI",
+        "Show join via OTMU modal-dialog",
+        this.appContext.meetingCheckData["user"]
+          ? this.appContext.meetingCheckData["user"]
+          : this.appContext.currentUser
+      );
+      setTimeout(() => {
+        this.inputConferenceCode.nativeElement.focus();
+      }, 300);
     } else {
       this.showCreateUser = true;
     }
   }
 
-
   showTrackTeamDialog() {
-    if (this.appContext.currentUser || Object.keys(this.appContext.meetingCheckData['user']).length) {
+    if (
+      this.appContext.currentUser ||
+      Object.keys(this.appContext.meetingCheckData["user"]).length
+    ) {
       this.showTrackerDialog = true;
     } else {
       this.showCreateUser = true;
-      this.appContext['nextDialog'] = 'tracker';
+      this.appContext["nextDialog"] = "tracker";
       this.logger.info("UI", "show tracker dialog", {});
     }
   }
@@ -349,79 +439,99 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   // convenience getter for easy access to form fields
-  get form() { return this.registerForm.controls; }
+  get form() {
+    return this.registerForm.controls;
+  }
 
   otmuJoin() {
     this.otumEntered = true;
-    if (this.registerForm.value.otum.length == 10 && Number.isInteger(parseInt(this.registerForm.value.otum))) {
+    if (
+      this.registerForm.value.otum.length == 10 &&
+      Number.isInteger(parseInt(this.registerForm.value.otum))
+    ) {
       this.isConfirmLoading = true;
 
-      this.api.meetingCheck(this.registerForm.value.otum).subscribe((data: any) => {
-        console.log("check data at rootpage", data)
-        this.showjoinmeeting = false;
-        this.isConfirmLoading = false;
-        this.showJoinOtumMeet = false;
-        this.otumEntered = false;
-        this.inputConferenceCode.nativeElement.value = "";
-
-        if (data.status == 'success') {
-          console.log('redirecting join meeting..')
-          Object.assign(this.appContext.meetingCheckData, data);
-
-          if (data['user'] && data['user']['userUUID'] == undefined) {
-            this.router.navigate(['/joinconference'], { queryParams: { otum: this.registerForm.value.otum } });
-            return;
-          }
-
-          this.appContext.currentUser = data['user'];
-          if (!data['user'].hasOwnProperty('translate')) {
-            this.appContext.currentUser['translate'] = false;
-          } else {
-            this.appContext.currentUser['translate'] = (data['user']['translate'] === 'true');
-          }
-          if (!data['user'].hasOwnProperty('translateLanguage')) {
-            this.appContext.currentUser['translateLanguage'] = "en";
-          }
-          if (!data['user'].hasOwnProperty('autoPopup')) {
-            this.appContext.currentUser['autoPopup'] = false;
-          } else {
-            this.appContext.currentUser['autoPopup'] = (data['user']['autoPopup'] === 'true');
-          }
-          if (!data['user'].hasOwnProperty('autoPopupDelay')) {
-            this.appContext.currentUser['autoPopupDelay'] = "5";
-          }
-
-          this.checkdata = data;
-
-          this.meetingUUID = data['ongoing']['meetingUUID'];
-          this.meetingName = data['ongoing']['meetingName'];
-          this.meetingDetails = data['ongoing'];
-          this.meetingToken = data['meetingToken'];
-
-          // if (data['user']['userUUID'] != data['ongoing']['createdby']) { // Not a host
-          //   this.showjoinoptions = true;
-          // } else {
-          this.showjoinoptions = true;
-          // }
-
-          this.logger.info("UI", `User=>'${data['user']['userName']}' Joined meeting=>'${this.meetingDetails['meetingName']}' via conference code=>'${this.registerForm.value.otum}'`,
-            { currentUser: data['user'], meetingData: this.meetingDetails }, this.meetingUUID);
-
-        } else if (data.status == 'failure') {
-          this.inputConferenceCode.nativeElement.value = "";
+      this.api
+        .meetingCheck(this.registerForm.value.otum)
+        .subscribe((data: any) => {
+          console.log("check data at rootpage", data);
+          this.showjoinmeeting = false;
+          this.isConfirmLoading = false;
+          this.showJoinOtumMeet = false;
           this.otumEntered = false;
-          this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
-          this.logger.info("UI", `User=>'${this.appContext.currentUser['userName']}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
-            { currentUser: this.appContext.currentUser });
-        }
-      });
+          this.inputConferenceCode.nativeElement.value = "";
 
+          if (data.status == "success") {
+            console.log("redirecting join meeting..");
+            Object.assign(this.appContext.meetingCheckData, data);
+
+            if (data["user"] && data["user"]["userUUID"] == undefined) {
+              this.router.navigate(["/joinconference"], {
+                queryParams: { otum: this.registerForm.value.otum },
+              });
+              return;
+            }
+
+            this.appContext.currentUser = data["user"];
+            if (!data["user"].hasOwnProperty("translate")) {
+              this.appContext.currentUser["translate"] = false;
+            } else {
+              this.appContext.currentUser["translate"] =
+                data["user"]["translate"] === "true";
+            }
+            if (!data["user"].hasOwnProperty("translateLanguage")) {
+              this.appContext.currentUser["translateLanguage"] = "en";
+            }
+            if (!data["user"].hasOwnProperty("autoPopup")) {
+              this.appContext.currentUser["autoPopup"] = false;
+            } else {
+              this.appContext.currentUser["autoPopup"] =
+                data["user"]["autoPopup"] === "true";
+            }
+            if (!data["user"].hasOwnProperty("autoPopupDelay")) {
+              this.appContext.currentUser["autoPopupDelay"] = "5";
+            }
+
+            this.checkdata = data;
+
+            this.meetingUUID = data["ongoing"]["meetingUUID"];
+            this.meetingName = data["ongoing"]["meetingName"];
+            this.meetingDetails = data["ongoing"];
+            this.meetingToken = data["meetingToken"];
+
+            // if (data['user']['userUUID'] != data['ongoing']['createdby']) { // Not a host
+            //   this.showjoinoptions = true;
+            // } else {
+            this.showjoinoptions = true;
+            // }
+
+            this.logger.info(
+              "UI",
+              `User=>'${data["user"]["userName"]}' Joined meeting=>'${this.meetingDetails["meetingName"]}' via conference code=>'${this.registerForm.value.otum}'`,
+              { currentUser: data["user"], meetingData: this.meetingDetails },
+              this.meetingUUID
+            );
+          } else if (data.status == "failure") {
+            this.inputConferenceCode.nativeElement.value = "";
+            this.otumEntered = false;
+            this.appContext.showSnackBar(
+              "error",
+              "Invalid Conference Code",
+              2000
+            );
+            this.logger.info(
+              "UI",
+              `User=>'${this.appContext.currentUser["userName"]}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
+              { currentUser: this.appContext.currentUser }
+            );
+          }
+        });
     }
   }
 
   joinReqApproved($event) {
     // this.showjoinoptions = true;
-    if ($event == 'approved') {
+    if ($event == "approved") {
       this.showconfirm = false;
       this.showJoinOtumMeet = false;
       this.createMeetingDialog();
@@ -444,17 +554,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
     setTimeout(() => {
-      this.createMeetingDialog(event.cb);  // event not going to be used.
+      this.createMeetingDialog(event.cb); // event not going to be used.
     }, Math.floor(Math.random() * (2000 - 500 + 1)) + 500);
   }
 
   async createMeetingDialog(cb = null) {
-    this.appContext.localStream = await this.localMedia.getMedia(this.audioKind, this.videoKind, this.meetingDetails);
+    this.appContext.localStream = await this.localMedia.getMedia(
+      this.audioKind,
+      this.videoKind,
+      this.meetingDetails
+    );
     if (!this.meetingToken) {
-      this.api.getMeetingToken(this.meetingDetails['meetingUUID']).subscribe((data) => {
-        this.meetingToken = data['meetingToken'];
-        this.createMeetingDialogComponent(cb);
-      });
+      this.api
+        .getMeetingToken(this.meetingDetails["meetingUUID"])
+        .subscribe((data) => {
+          this.meetingToken = data["meetingToken"];
+          this.createMeetingDialogComponent(cb);
+        });
     } else {
       this.createMeetingDialogComponent(cb);
     }
@@ -462,11 +578,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   createMeetingDialogComponent(cb = null) {
     this.showjoinoptions = false;
-    if (typeof cb == 'function') {
+    if (typeof cb == "function") {
       cb();
     }
 
-    let meetingDialogReference = this.meetingContainer.createComponent(this.meetingDialogFactory);
+    let meetingDialogReference = this.meetingContainer.createComponent(
+      this.meetingDialogFactory
+    );
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
     meetingDialogReferenceInstance.videoKind = this.videoKind;
     meetingDialogReferenceInstance.audioKind = this.audioKind;
@@ -484,7 +602,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   registerCancel() {
-    this.emailAddress = '';
+    this.emailAddress = "";
     this.otp = null;
     this.showRegister = false;
     setTimeout(() => {
@@ -493,17 +611,26 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   shareLink(kind: string) {
-
-    if (this.inviteMeetingData?.type == 'scheduled') {
-      this.appContext.copyInvite({ ...this.inviteMeetingData, otum: this.otum, kind })
+    if (this.inviteMeetingData?.type == "scheduled") {
+      this.appContext.copyInvite({
+        ...this.inviteMeetingData,
+        otum: this.otum,
+        kind,
+      });
       return;
     }
 
     try {
-      let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
+      let meetingLink =
+        document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;
       let conferenceTopic = _.capitalize(meetingTopic);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${
+        this.appContext.currentUser.userName
+      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
+        /http(s)?/g,
+        "QuickMeet"
+      )}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
@@ -512,12 +639,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         document.execCommand("copy");
         $temp.remove();
 
-        this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
-      }
-      else if (kind == "whatsapp") {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
-      }
-      else if (kind == "twitter") {
+        this.appContext.showSnackBar("success", `Copied To Clipboard`, 2000);
+      } else if (kind == "whatsapp") {
+        window.open(
+          `https://api.whatsapp.com/send?text=${encodeURIComponent(
+            shareLinkTemplate
+          )}`
+        );
+      } else if (kind == "twitter") {
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
             shareLinkTemplate
@@ -529,80 +658,106 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
           // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
         } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(`mailto:?subject=&body=${encodeURIComponent(
-            shareLinkTemplate
-          )}`);
+          window.open(
+            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
+          );
         }
-      }
-      else if (kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(
-          shareLinkTemplate
-        )}`);
+      } else if (kind == "sms") {
+        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
       } else if (kind == "copy-link") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
         document.execCommand("copy");
         $temp.remove();
-        this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+        this.appContext.showSnackBar(
+          "success",
+          `Link Copied To Clipboard`,
+          2000
+        );
       } else if (kind == "copy-code") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(this.otum).select();
         document.execCommand("copy");
         $temp.remove();
-        this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
+        this.appContext.showSnackBar(
+          "success",
+          `Conference Code Copied To Clipboard`,
+          2000
+        );
       }
 
-      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
-        { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate: shareLinkTemplate });
+      this.logger.info(
+        "UI",
+        `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
+        {
+          meetingData: this.appContext.currentMeeting,
+          currentUser: this.appContext.currentUser,
+          shareLinkTemplate: shareLinkTemplate,
+        }
+      );
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
+      this.logger.error(
+        "UI",
+        "Angular exception handler inside shareLink() in meeting-dialog.component",
+        error
+      );
     }
   }
 
   openDialog() {
-    this.appContext.debugWindowRef = this.debugDialog.open(DebugWindowComponent, { width: '100vw', maxWidth: '100vw' });
+    this.appContext.debugWindowRef = this.debugDialog.open(
+      DebugWindowComponent,
+      { width: "100vw", maxWidth: "100vw" }
+    );
 
-    this.appContext.debugWindowRef.afterClosed().subscribe(result => {
+    this.appContext.debugWindowRef.afterClosed().subscribe((result) => {
       console.log(`Dialog result: ${result}`);
     });
   }
-
 
   register() {
     this.isConfirmLoading = true;
     this.registerError = false;
     this.api.sendMail(this.emailAddress).subscribe((e: any) => {
       if (e.status == 200) {
-        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+        this.appContext.showSnackBar("info", "OTP Sent", 2000);
         this.isConfirmLoading = false;
         this.registerFlow = 1;
       }
-    })
+    });
   }
 
   registerOTPVerify() {
     this.isConfirmLoading = true;
     this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
       if (e.status) {
-        this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
-        this.api.updateUserDetails({ ...this.appContext.allUsersObj[this.appContext.currentUser.userUUID], verifiedemail: this.emailAddress })
-          .subscribe(e => {
+        this.appContext.showSnackBar("info", "OTP Verify Success", 2000);
+        this.api
+          .updateUserDetails({
+            ...this.appContext.allUsersObj[
+              this.appContext.currentUser.userUUID
+            ],
+            verifiedemail: this.emailAddress,
+          })
+          .subscribe((e) => {
             this.isConfirmLoading = false;
-            this.appContext.allUsersObj[this.appContext.currentUser.userUUID].verifiedemail = this.emailAddress;
-            this.appContext.showSnackBar('info', 'Email Updated', 2000);
+            this.appContext.allUsersObj[
+              this.appContext.currentUser.userUUID
+            ].verifiedemail = this.emailAddress;
+            this.appContext.showSnackBar("info", "Email Updated", 2000);
             this.registerFlow = 0;
             this.otp = null;
-            this.emailAddress = '';
+            this.emailAddress = "";
             this.showRegister = false;
-          })
+          });
       } else {
         this.isConfirmLoading = false;
         this.registerError = true;
         this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
-        this.appContext.showSnackBar('error', "Error", 2000);
+        this.appContext.showSnackBar("error", "Error", 2000);
       }
-    })
+    });
   }
 }
