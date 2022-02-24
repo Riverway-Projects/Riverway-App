@@ -1,7 +1,10 @@
 {
   "extends": "./tsconfig.json",
-  "types": ["googlemaps"],
+  "types": [
+    "googlemaps"
+  ],
   "compilerOptions": {
+    "skipLibCheck": true,
     "outDir": "./out-tsc/app",
   },
   "files": [
