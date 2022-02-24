@@ -82,6 +82,7 @@ export class AwaitconfirmComponent implements OnInit {
   close() {
     this.hide.next(true);
     this.cancelJoinRequest.next(true);
+    this.app.isActiveInMeeting = false;
   }
 
   // approvalStatusListener() {

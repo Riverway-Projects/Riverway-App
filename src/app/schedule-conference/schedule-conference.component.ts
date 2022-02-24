@@ -23,8 +23,8 @@ export class ScheduleConferenceComponent {
   display: Boolean = true;
   username: string = '';
   dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
-  timeStartValue: string = moment().format("HH:mm")
-  timeEndValue: string = moment().add(1, 'hours').format("HH:mm")
+  timeStartValue: string = moment().format("hh:mm a")
+  timeEndValue: string = moment().add(1, 'hours').format("hh:mm a")
   showSchedule: Boolean = true;
 
   topic: string = '';
@@ -99,8 +99,8 @@ export class ScheduleConferenceComponent {
   }
 
   handleTimeChange(event, type) {
-    if (Number(event.target.value) <= 23) {
-      let time = moment(`${event.target.value.length == 2 ? '' : event.target.value.length == 1 ? '0' : ''}${event.target.value}:00`, "HH:mm").format("HH:mm")
+    if (Number(event.target.value) <= 12) {
+      let time = moment(`${event.target.value.length == 2 ? '' : event.target.value.length == 1 ? '0' : ''}${event.target.value}:00`, "hh:mm a").format("hh:mm a")
       if (type == 'start') {
         this.timeStartValue = time;
       } else {
