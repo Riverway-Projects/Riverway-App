@@ -46,7 +46,7 @@
           </mat-form-field>
         </div>
         <div>
-          <div class="text-muted mb-2">Choose start and end time *</div>
+          <div class="text-muted mb-2">Choose start and end time* ({{currentTZ}})</div>
           <div class="time-holder">
             <p-calendar class="w-100" (onFocus)="$event.target.select()" (onBlur)="handleTimeChange($event, 'start')" [(ngModel)]="timeStartValue" name="timeStartValue" timeOnly="true" hourFormat="12"></p-calendar>
             <p-calendar class="w-100" (onFocus)="$event.target.select()" (onBlur)="handleTimeChange($event, 'end')" [(ngModel)]="timeEndValue" name="timeEndValue" timeOnly="true" hourFormat="12">
