@@ -1,6 +1,7 @@
 import { Component, ComponentFactoryResolver, Injector } from '@angular/core';
 import { TrackerApiService } from '../../service/tracker-api.service';
-import { TrackerEventService } from '../../service/tracker-event.service';
+import { EventService } from '../../service/event.service';
+// import { TrackerEventService } from '../../service/tracker-event.service';
 import { ContextService } from '../../service/context.service';
 import { GeofencemarkerComponent } from '../geofencemarker/geofencemarker.component';
 import { LoggerService } from 'src/app/service/logger/logger.service';
@@ -23,7 +24,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
   alertDict = {};
   mapCenter;
 
-  constructor(private apiService: TrackerApiService, private eventService: TrackerEventService,
+  constructor(private apiService: TrackerApiService, private eventService: EventService,
     private appContext: ContextService, private resolver: ComponentFactoryResolver,
     private injector: Injector, private _logger: LoggerService ) {
       super();

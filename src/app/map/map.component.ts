@@ -8,7 +8,7 @@ import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { EventService } from '../service/event.service';
-import { TrackerEventService } from '../service/tracker-event.service';
+// import { TrackerEventService } from '../service/tracker-event.service';
 // import { createGroupService } from '../service/creategroup.service';
 import { LocationService } from '../service/location.service';
 import { LocationemitService } from '../service/locationemit.service';
@@ -94,12 +94,12 @@ export class MapComponent {
 
 
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
-    private _appContext: ContextService, private _event: EventService,
+    private _appContext: ContextService, 
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
     private emitservice: LocationemitService, public createGroupService: createGroupService,
     private _locationservice: LocationService, private locservice: LocationEventService,
-    private trackerEventService: TrackerEventService,
+    private trackerEventService: EventService, private _event: EventService,
   ) {
 
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -412,6 +412,8 @@ export class MapComponent {
       this.showCreate = false;
     }
     this.drawEventMarker();
+
+    // this.locservice.locationInit();
   }
 
   dialogMaximized(event) {

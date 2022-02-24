@@ -6,7 +6,7 @@ import { MarkeriwComponent } from '../markeriw/markeriw.component';
 import { ContextService } from '../service/context.service';
 import { globalNotification } from '../service/globalnotification.service';
 import { LoggerService } from '../service/logger/logger.service';
-import { TrackerEventService } from '../service/tracker-event.service';
+// import { TrackerEventService } from '../service/tracker-event.service';
 import { LocationEventService } from "../service/tracker-location.service";
 import * as EventEmitter from 'events';
 
@@ -48,7 +48,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
   newGroupMessageCount = 0;
   atcenter = false;
 
-  constructor(private locservice: LocationEventService, private eventService: TrackerEventService, private rtc: RtcService,
+  constructor(private locservice: LocationEventService, private eventService: EventService, private rtc: RtcService,
     private _eventService: EventService,
     private resolver: ComponentFactoryResolver, private injector: Injector,
     private _appContext: ContextService, private _logger: LoggerService, private globalNotification: globalNotification
@@ -86,6 +86,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
       // this.initIW.emit(userData);
       this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
+      // this.infoWindow = marker.instance.model;
       console.log("infowindow_  =========== " + this.infowindow_)
     }, 6000)
 

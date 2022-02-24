@@ -1,6 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
 import { TrackerApiService } from '../../service/tracker-api.service';
-import { TrackerEventService } from '../../service/tracker-event.service';
+// import { TrackerEventService } from '../../service/tracker-event.service';
+import { EventService } from '../../service/event.service';
+
 import { ContextService } from '../../service/context.service';
 import { LoggerService } from 'src/app/service/logger/logger.service';
 // import { P } from '@angular/core/src/render3';
@@ -23,7 +25,7 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
   @ViewChild('geofence_container') geofence_container;
   @ViewChild('user_row_gf') user_row_gf;
 
-  constructor(private eventService: TrackerEventService, private apiService: TrackerApiService, private _appContext: ContextService,
+  constructor(private eventService: EventService, private apiService: TrackerApiService, private _appContext: ContextService,
     private _logger: LoggerService) {
     super({
       pixelOffset: new google.maps.Size(0, 0),
