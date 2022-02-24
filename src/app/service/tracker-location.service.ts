@@ -25,6 +25,13 @@ export class LocationEventService {
     this.url = utility.getLocationUrl('');
 
     console.log(this.url, this._appContext.socketToken);
+  }
+
+  locationInit() {
+    this.listeners();
+  }
+
+  listeners() {
 
     this.socket = io(this.url,
       {
@@ -41,7 +48,7 @@ export class LocationEventService {
     }, 500);
 
     this.socket.on('userLoc', function (data) {
-      //  Code here
+      console.log('tracker-location Socket +++');
     })
 
     this.socket.userLocationUpdatedObservers = {};
@@ -56,11 +63,11 @@ export class LocationEventService {
     });
 
     this.socket.on('disconnect', (msg) => {
-      this.logger.debug("UI", "Location socket disconnect called", msg);
+      this.logger.debug("UI", "tracker-location socket - disconnect called", msg);
     });
 
     this.socket.on('connect', () => {
-      this.logger.debug("UI", "Location Socket Connected", "connected");
+      this.logger.debug("UI", "tracker-location Socket connected", "connected");
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
     });
 

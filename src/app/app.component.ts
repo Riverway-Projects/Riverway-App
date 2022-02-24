@@ -18,7 +18,7 @@ import { RtcService } from './service/rtc.service';
 import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
-import { TrackerEventService } from './service/tracker-event.service';
+import { LocationEventService } from './service/tracker-location.service';
 import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-root',
@@ -45,7 +45,7 @@ export class AppComponent implements OnInit {
     public appContext: ContextService,
     private api: ApiService,
     private event: EventService,
-    private trackerEvent: TrackerEventService,
+    private trackerEvent: LocationEventService,
 
     private logger: LoggerService,
     private rtc: RtcService,
@@ -157,7 +157,7 @@ export class AppComponent implements OnInit {
 
     this.rtc.init(this.appContext.userToken);
     this.event.init(this.appContext.userToken);
-    this.trackerEvent.eventInit(this.appContext.userToken);
+    this.trackerEvent.locationInit();
 
     this.rtc.waitUntilConnected().subscribe((data) => {
       console.log("connect to rtc ..existing user")

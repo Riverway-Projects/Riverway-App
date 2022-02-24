@@ -63,7 +63,7 @@
         <div class="row geo-fence-search">
           <div class="col-sm-6 col-xs-12">
             <div class="form-group">
-              <input type="text" class="form-control" id="" [(ngModel)]="newGFName" placeholder="Enter Geofence name" />
+              <!-- <input type="text" class="form-control" [(ngModel)]="newGFName" placeholder="Enter Geofence name" /> -->
             </div>
           </div>
           <div class="col-sm-6 col-xs-12">
@@ -73,7 +73,7 @@
           </div>
           <div class="col-xs-12">
             <div class="form-group  mt-3 mt-md-0">
-              <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
+              <!-- <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" /> -->
             </div>
           </div>
         </div>
@@ -94,9 +94,8 @@
                 </td>
                 <td class="text-center">
                   <a href="javascript:void(0);" class="geo-fency-icon">
-                    <i (click)="showHideGF(item.key)" [ngClass]="
-                        getGFVisible(item.key)=='false' ? 'fas fa-eye-slash' : 'fas fa-eye'
-                      "></i>
+                    <!-- <i (click)="showHideGF(item.key)"
+                      [ngClass]="getGFVisible(item.key)=='false' ? 'fas fa-eye-slash' : 'fas fa-eye'"></i> -->
                   </a>
                 </td>
                 <td class="text-center">

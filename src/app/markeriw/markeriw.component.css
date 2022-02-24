@@ -915,7 +915,7 @@ input.email_edit_input {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: end;
+  align-items: flex-end;
   padding: 10px;
 }
 

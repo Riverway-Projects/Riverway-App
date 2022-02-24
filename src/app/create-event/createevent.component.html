@@ -23,8 +23,8 @@
       <div class="event-card">
         <mat-card class="card">
 
-          <mat-card-header *ngIf="!appContext.currentUser && !appContext.eventData">
-            <mat-card-title>Your Name & Group Name</mat-card-title>
+          <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
+            <mat-card-title>Your Name</mat-card-title>
             <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
           </mat-card-header>
 
@@ -64,6 +64,7 @@
           <form class="example-form">
             <mat-card-content *ngIf="createLoginFlow === 0">
               <div class="room-form row">
+
                 <div class="username col-12">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
@@ -71,21 +72,25 @@
                       name="appContext.newEvent.username" maxlength="18" /><!-- required -->
                   </mat-form-field>
                 </div>
-                <div class="roomname col-12" *ngIf="!appContext.currentUser && !appContext.eventData">
+                <!-- <div class="roomname col-12">
                   <mat-form-field class="roomname w-100">
                     <mat-label>Group Name</mat-label>
                     <input matInput placeholder="Enter Group Name" (keyup.enter)="create()"
                       name="appContext.newEvent.roomname" [(ngModel)]="appContext.newEvent.roomname" maxlength="22" />
                   </mat-form-field>
-                </div>
+                </div> -->
               </div>
               <div class="dialog-actions">
                 <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary" *ngIf="!appContext.currentUser && !appContext.eventData">
+                  class="text-white ml-3 mr-1 custom-button tiny primary"
+                  *ngIf="!appContext.currentUser && !appContext.eventData">
                   Create Group
                 </button>
+                <!-- class="text-white ml-3 mr-1 custom-button tiny primary">Submit -->
+                <!-- Group -->
                 <button (click)="joinGroup();" [disabled]="!appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary" *ngIf="!appContext.currentUser && appContext.eventData">
+                  class="text-white ml-3 mr-1 custom-button tiny primary"
+                  *ngIf="!appContext.currentUser && appContext.eventData">
                   Join Group
                 </button>
                 <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel
@@ -178,8 +183,8 @@
                     {{event.eventName}}
                   </div>
                   <div>
-                    <button (click)="joinEvent(event.eventUUID)" class="text-white font-weight-bold" mat-raised-button
-                      color="accent">Join</button>
+                    <button class="text-white font-weight-bold" mat-raised-button color="accent">Join</button>
+                    <!-- (click)="joinEvent(event.eventUUID)" -->
                   </div>
                 </div>
               </div>

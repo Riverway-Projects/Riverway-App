@@ -155,11 +155,11 @@ export class TrackerEventService {
     });
 
     this.socket.on('disconnect', (msg) => {
-      this.logger.debug("Fascade", "disconnect called", msg);
+      this.logger.debug("Fascade", "tracker event socket - disconnect called", msg);
     });
 
     this.socket.on('connect', () => {
-      this.logger.debug("Fascade", "socket Connected", { user: this.appContext.currentUser });
+      this.logger.debug("Fascade", "tracker event socket connected", { user: this.appContext.currentUser });
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
       if (this.subscribedata != null) this.socket.emit('subscribeuser', this.subscribedata);
     });

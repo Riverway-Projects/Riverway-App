@@ -1,6 +1,8 @@
 import { Component, OnInit, ComponentFactoryResolver, Injector } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
-import { TrackerEventService } from '../service/tracker-event.service';
+// import { TrackerEventService } from '../service/tracker-event.service';
+import { EventService } from '../service/event.service';
+
 import { ContextService } from '../service/context.service';
 import { GeofenceshapeComponent } from './geofenceshape/geofenceshape.component';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
@@ -9,15 +11,15 @@ import { LoggerService } from '../service/logger/logger.service';
 @Component({
   selector: 'app-geofence',
   templateUrl: './geofence.component.html',
-  styleUrls: ['./geofence.component.css', '../../assets/css/style-iw.css']
+  styleUrls: ['./geofence.component.css', '../map/style-iw.css']
 })
 export class GeofenceComponent implements OnInit {
 
-  searchText;
+  searchText = "";
   newGFName = "";
   buzzMode = { audio: null, vibration: null, interval: null };
 
-  constructor(public _appContext: ContextService, private _event: TrackerEventService,
+  constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef) {
     this._logger.debug("UI", "geofence constructor", { component: "Geofence" });

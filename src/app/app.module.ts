@@ -17,7 +17,7 @@ import { ContextService } from "./service/context.service";
 
 // Tracker specific services
 import { TrackerApiService } from "./service/tracker-api.service";
-import { TrackerEventService } from "./service/tracker-event.service";
+// import { TrackerEventService } from "./service/tracker-event.service";
 import { LocationService } from "./service/location.service";
 import { LocationEventService } from "./service/tracker-location.service";
 import { LocationemitService } from "./service/locationemit.service";
@@ -247,7 +247,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ContextService,
 
     TrackerApiService,
-    TrackerEventService,
+    // TrackerEventService,
     LocationService,
     LocationEventService,
     LocationemitService,

@@ -7,7 +7,9 @@ import { RtcService } from '../service/rtc.service';
 import { ApiService } from '../service/api.service';
 import { ContextService } from '../service/context.service';
 import { LoggerService } from '../service/logger/logger.service';
-import { TrackerEventService } from '../service/tracker-event.service';
+import { EventService } from '../service/event.service';
+
+// import { TrackerEventService } from '../service/tracker-event.service';
 import { LocationEventService } from "../service/tracker-location.service";
 import { globalNotification } from '../service/globalnotification.service';
 // import { createGroupService } from '../service/creategroup.service';
@@ -53,8 +55,8 @@ export class MapNavbarComponent implements OnInit {
   isChecked;
   notificationData: any;
 
-  constructor(private _event: TrackerEventService, private _location: LocationEventService, private appContext: ContextService,
-    private _logger: LoggerService, private _sanitizer: DomSanitizer, private platform: Platform, private _api: ApiService,
+  constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
+    private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService) {
 
@@ -64,7 +66,7 @@ export class MapNavbarComponent implements OnInit {
     this._appContext = appContext;
     this.isDesktop = !this.platform.ANDROID && !this.platform.IOS ? true : false;
 
-    if (this.eventObj != undefined) {
+    if (this.eventObj?.eventName) {
       this.EVENTNAME = this.eventObj['eventName'].toUpperCase();
     }
     this._logger.info("UI", 'Inside Map Navbar Component constructor', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });

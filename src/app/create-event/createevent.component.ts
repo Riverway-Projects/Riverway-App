@@ -6,7 +6,7 @@ import { RtcService } from "../service/rtc.service";
 import { EventService } from "../service/event.service";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
-import { TrackerEventService } from '../service/tracker-event.service';
+import { LocationEventService } from '../service/tracker-location.service';
 
 import { environment } from 'src/environments/environment';
 
@@ -40,12 +40,12 @@ export class CreateeventComponent implements OnInit {
     private logger: LoggerService,
     public appContext: ContextService,
     private activatedRoute: ActivatedRoute,
-    private trackerEvent: TrackerEventService
+    private locationService: LocationEventService
   ) { }
 
   ngOnInit() {
     this.appContext.newEvent.username = "";
-    this.appContext.newEvent.roomname = "";
+    this.appContext.newEvent.roomname = "my default group";
   }
 
   // hideScanner() {
@@ -129,7 +129,7 @@ export class CreateeventComponent implements OnInit {
 
         this.rtc.init(data['data']['userData']['token']);
         this.event.init(this.appContext.userToken);
-        this.trackerEvent.eventInit(this.appContext.userToken);
+        this.locationService.locationInit();
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.emit(true);
           this.nextDialog.emit(true);
