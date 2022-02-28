@@ -445,7 +445,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
         msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
         this.infdiv = infdiv;
         img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
-        $(img).css({ "width": "70px", "border-radius": "50%", "border": "6px solid blue" });
+        $(img).css({ "width": "60px", "border-radius": "50%", "border": "6px solid blue" });
 
         var marker_img = document.createElement('img');
         marker_img.src = "assets/img/marker_img.png";
