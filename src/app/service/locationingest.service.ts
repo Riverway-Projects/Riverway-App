@@ -1,4 +1,4 @@
-import { io } from 'socket.io-client';
+import * as io from 'socket.io-client';
 import { Injectable } from '@angular/core';
 import { Utility } from 'src/assets/util';
 import { ContextService } from './context.service';
