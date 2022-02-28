@@ -1450,8 +1450,8 @@
     right: 0;
     width: 100%;
     border-radius: 0;
-    height: 100%;
-    overflow: hidden;
+    height: 400px;
+    overflow: auto;
     border: none;
   }
   .team_search h2 {
@@ -2524,11 +2524,11 @@ label {
   /* .open-travel-info .modal-body{
     overflow: scroll;
     max-height: calc(100vh - 150px);
-  } */
+  } 
   .team_search_header {
     padding-top: 15px;
     padding-bottom: 15px;
-  }
+  }*/
   #team_find_list .custom_checkbox label:before {
     padding: 9px;
     top: -2px;
