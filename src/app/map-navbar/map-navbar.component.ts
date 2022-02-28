@@ -517,7 +517,7 @@ export class MapNavbarComponent implements OnInit {
         this._api.generateOneTimeURL().subscribe((otu) => {
           $('.screen_loder_wrapper').css('display', 'none');
           this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: otu['OneTimeURL'], component: "Navbar" });
-          this.SHARE_URL = otu['OneTimeURL'];
+          this.SHARE_URL = window.origin + '/app?' + otu['OneTimeURL'].split('?')[1];
           if (this.userObj['userName'] && this.eventObj['eventName']) {
             $('#share_media_modal').css('display', 'block');
           }
