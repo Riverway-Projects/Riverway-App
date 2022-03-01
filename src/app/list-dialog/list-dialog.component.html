@@ -21,12 +21,15 @@
                 </span>
               </span>
               <div class="actions">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded != 'true'"
+                  (click)="callback('join-meeting', meeting, 'All-meetings-tab')">
                   Join
                 </button>
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
-                  Restart 
+                  Restart
                 </button>
                 <!-- <div class="join-meeting"
                   *ngIf="meeting.initiated == 'false' && (!meeting.restart || meeting.restart && meeting.restart == 'false' ) && meeting.createdby === appContext.currentUser.userUUID"
@@ -52,14 +55,16 @@
                 </span>
               </span>
               <div class="actions">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded != 'true'"
+                  (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
-                </button >
+                </button>
                 <button [disabled]="appContext.isActiveInMeeting" style="margin-left: 10px;" class="join-meeting"
                   *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Restart
-                </button >
+                </button>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
                 </div>
@@ -79,7 +84,9 @@
                 </span>
               </span>
               <div class="actions">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded != 'true'"
+                  (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </button>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
@@ -96,17 +103,24 @@
               <span>
                 {{meeting.meetingName}} <br />
                 <span style="font-size: 11px;">
-                  <div class="font-weight-normal">Created at: {{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
-                  <div class="font-weight-normal">Scheduled for: {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}}, {{moment(meeting.scheduleMeetStart).format("h:mm a")}} - {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
+                  <div class="font-weight-normal">Created at:
+                    {{meeting.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</div>
+                  <div class="font-weight-normal">Scheduled for:
+                    {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},
+                    {{moment(meeting.scheduleMeetStart).format("h:mm a")}} -
+                    {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
                 </span>
               </span>
               <div class="actions">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded != 'true'"
+                  (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </button>
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
-                  Restart 
+                  Restart
                 </button>
                 <div class="share" (click)="callback('meetingInvite', meeting, 'Hosted_By_Me-meetings-tab')">
                   <i class="fa fa-share-alt"></i>
@@ -284,6 +298,27 @@
     <div class="col-2 p-0">
       <button class="btn btn-danger" style="padding: 5px 10px;" (click)="showRenameGroup = false">
         <i class="fa fa-times" style="font-size: large;"></i>
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="showGroupMembers" styleClass="group-Members-dialog" [resizable]="false" [closable]="true"
+  [dismissableMask]="true" [modal]="true" [autoZIndex]="false">
+  <p-header>Group Members</p-header>
+
+  <div class="row p-2" *ngFor="let member of groupMembers">
+    <div class="col-8">
+      {{member['userName']}}
+    </div>
+    <!-- <div class="col-2 text-center">
+      <button class="btn btn-success" style="padding: 5px 10px;">
+        <i class="fa fa-check" style="font-size: large;"></i>
+      </button>
+    </div> -->
+    <div class="col-2 p-0">
+      <button class="btn btn-danger" style="padding: 5px 10px;" (click)="removeUser(member)">
+        <i class="fa fa-trash" style="font-size: large;"></i>
       </button>
     </div>
   </div>
