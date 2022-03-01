@@ -65,7 +65,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
 
   initCM(location, userData) {
-    this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData });
+    // this._logger.debug("UI", "Marker Initialize started.", { component: "Marker", userData: userData });
 
     this.isOpen = false;
     this.rtcService = this.rtc;
