@@ -416,7 +416,7 @@ p-dialog.screenshare-dialog .p-dialog {
   border-radius: 0;
   border: none;
   width: 80vw;
-  
+
   .p-dialog-content {
     min-width: 320px;
     min-height: 240px;
@@ -460,6 +460,22 @@ p-dialog.screenshare-dialog .p-dialog {
 p-dialog.meeting-dialog .p-dialog-header {
   cursor: move;
   padding: 5px;
+}
+
+.group-Members-dialog {
+  width: 400px;
+
+  .p-dialog-header {
+    padding: 0;
+    cursor: move;
+    border-radius: 0;
+    color: white;
+    background-color: #ea4335;
+  }
+  .p-dialog-content {
+    height: 450px;
+    width: 100%;
+  }
 }
 
 p-dialog.participant-list-dialog {
@@ -965,7 +981,7 @@ button.custom-button {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1016,7 +1032,7 @@ button.custom-button-small {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1071,7 +1087,7 @@ button.custom-button-tiny {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1143,7 +1159,7 @@ p-dialog.tracker-dialog .p-dialog-content {
     flex-wrap: wrap;
     height: 500px;
   }
-  
+
   .mat-dialog-container {
     min-width: 60vw;
     max-height: 100% !important;
@@ -1183,12 +1199,13 @@ p-dialog.tracker-dialog .p-dialog-content {
     }
   }
 
-  .calendar-dialog > div > .p-dialog, .schedule-dialog > div > .p-dialog {
-    .p-dialog-header{
+  .calendar-dialog > div > .p-dialog,
+  .schedule-dialog > div > .p-dialog {
+    .p-dialog-header {
       display: flex !important;
     }
   }
-  
+
   .calendar-dialog > div > .p-dialog {
     top: 0px !important;
     height: 100%;
@@ -1355,12 +1372,15 @@ p-dialog.calendar-dialog .p-dialog-content {
   gap: 15px;
 }
 
-input:focus, textarea:focus, select:focus{
+input:focus,
+textarea:focus,
+select:focus {
   outline: none;
 }
 
-
-input:focus, textarea:focus, select:focus{
+input:focus,
+textarea:focus,
+select:focus {
   outline: none;
 }
 
@@ -1369,7 +1389,7 @@ input:focus, textarea:focus, select:focus{
  * Dot Flashing
  * ==============================================
  */
- .dot-flashing {
+.dot-flashing {
   position: relative;
   width: 10px;
   height: 10px;
@@ -1377,11 +1397,12 @@ input:focus, textarea:focus, select:focus{
   background-color: #9880ff;
   color: #9880ff;
   animation: dotFlashing 1s infinite linear alternate;
-  animation-delay: .5s;
+  animation-delay: 0.5s;
 }
 
-.dot-flashing::before, .dot-flashing::after {
-  content: '';
+.dot-flashing::before,
+.dot-flashing::after {
+  content: "";
   display: inline-block;
   position: absolute;
   top: 0;

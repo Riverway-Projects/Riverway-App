@@ -16,8 +16,10 @@ export class ListDialogComponent implements OnInit {
   key;
   title;
   callback;
+  groupMembers = [];
   meetingList: any = {};
   showRenameGroup: boolean = false;
+  showGroupMembers: boolean = false;
   groupName: string;
   attendedMeetingsLength: string;
   moment = moment
@@ -49,6 +51,16 @@ export class ListDialogComponent implements OnInit {
         this.groupName = this.appContext.eventData['eventName'];
       }
     });
+
+    this.appContext.groupMembersTrigger.subscribe(data => {
+      if (data == "show") {
+        this.showGroupMembers = true;
+
+        this.api.getAllUsers(this.appContext.eventData['eventUUID']).subscribe((users) => {
+          this.groupMembers = users['usersData'];
+        });
+      }
+    });
   }
 
   joinMeeting(meetingUUID) {
@@ -64,5 +76,11 @@ export class ListDialogComponent implements OnInit {
         this.appContext.showSnackBar('success', `Group Renamed sucessfully`, 2000);
       }
     });
+  }
+
+  removeUser(user: any) {
+    // this.api.removeUser().subscribe((data) => {
+    //   console.log(data)
+    // });
   }
 }

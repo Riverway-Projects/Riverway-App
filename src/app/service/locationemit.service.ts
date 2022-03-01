@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { LocationService } from './location.service';
 import { ContextService } from './context.service';
-import { EventService } from '../service/event.service';
+// import { EventService } from '../service/event.service';
 import { LoggerService } from './logger/logger.service';
 import { LocationEventService } from "../service/tracker-location.service";
 
@@ -35,26 +35,26 @@ export class LocationemitService implements OnDestroy {
     this.lobservable = this._locationservice.getObservable();
     this.sendUserLocationOnInterval();
 
-    this.lobservable = this._locationservice.getObservable();
-    if (navigator.geolocation) {
-      this.lobservable.subscribe((pos) => {
-        console.log(pos);
-      });
-    } else {
+    // this.lobservable = this._locationservice.getObservable();
+    // if (navigator.geolocation) {
+    //   this.lobservable.subscribe((pos) => {
+    //     console.log(pos);
+    //   });
+    // } else {
 
-      alert("Geolocation is not supported by this browser.");
-    }
+    //   alert("Geolocation is not supported by this browser.");
+    // }
   }
 
   sendUserLocationOnInterval() {
-    this._locservice.userLocationUpdated(this._appContext.currentUser['userUUID']).subscribe((location) => {
-      if (location['device'] == "Android") {
-        console.log('Received Android stop sending location');
-        clearInterval(this.locationupdateid);
-        this._appContext.lastandroidUpdatedTime = new Date().getTime();
-      }
-    });
-    console.log("send User location");
+    // this._locservice.userLocationUpdated(this._appContext.currentUser['userUUID']).subscribe((location) => {
+    //   if (location['device'] == "Android") {
+    //     console.log('Received Android stop sending location');
+    //     clearInterval(this.locationupdateid);
+    //     this._appContext.lastandroidUpdatedTime = new Date().getTime();
+    //   }
+    // });
+    // console.log("send User location");
     this.startTimerLocationUpdate();
     this.androidCheckTimer();
   }
