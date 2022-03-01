@@ -133,7 +133,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
 
 
     this.eventService.userDetailUpdatedFor(userData['userObject']['userUUID']).subscribe((updateUser) => {
-      this._logger.debug("UI", "Marker InfoWindow User Details Update", { component: "Markeriw", updatedUserData: updateUser });
+      // this._logger.debug("UI", "Marker InfoWindow User Details Update", { component: "Markeriw", updatedUserData: updateUser });
       try {
         this.onUpdate(updateUser);
       }
@@ -144,7 +144,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
 
     this.socketServices();
 
-    this._logger.debug("UI", "Marker InfoWindow Initialize Ended.", { component: "Markeriw", userData: userData });
+    // this._logger.debug("UI", "Marker InfoWindow Initialize Ended.", { component: "Markeriw", userData: userData });
   }
 
 
