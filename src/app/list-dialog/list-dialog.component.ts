@@ -61,6 +61,9 @@ export class ListDialogComponent implements OnInit {
         });
       }
     });
+
+    this.showGroupMembers = false;
+    this.showRenameGroup = false;
   }
 
   joinMeeting(meetingUUID) {
@@ -79,6 +82,7 @@ export class ListDialogComponent implements OnInit {
   }
 
   removeUser(user: any) {
+    this.showGroupMembers = false;
     // this.api.removeUser().subscribe((data) => {
     //   console.log(data)
     // });
