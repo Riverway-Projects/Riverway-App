@@ -60,7 +60,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
   }
 
   initIW(userData) {
-    this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
+    // this._logger.debug("UI", "Marker InfoWindow Initialize Started.", { component: "Markeriw", userData: userData });
     this.local_media_stream = null;
     this.userData_ = userData['userObject'];
     this.eventData_ = this.appContext;
