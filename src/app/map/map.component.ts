@@ -333,7 +333,7 @@ export class MapComponent {
 
     this._event.userAdded().subscribe((newUser: any) => {
       if (newUser['userObject']['userUUID'] != this.userObj.userUUID && !this._appContext.hmark[newUser['userObject']['userUUID']]) {
-        this._logger.debug("UI", "New User Added", { newUser: newUser, component: "Map" });
+        this._logger.debug("UI", "New User Added to the group.", { newUser: newUser, component: "Map" });
         newUser['eventObject'] = this.eventObj;
         let marker = this.createCM(null, newUser);
         this._appContext.hmark[newUser['userObject']['userUUID']] = marker;
