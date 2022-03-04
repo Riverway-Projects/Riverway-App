@@ -81,10 +81,9 @@
                 </div> -->
               </div>
               <div class="dialog-actions">
-                <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username"
-                  class="text-white ml-3 mr-1 custom-button tiny primary"
-                  *ngIf="!appContext.currentUser && !appContext.eventData">
-                  Create Group
+                <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                  class="text-white ml-3 mr-1 custom-button tiny primary">Submit
+                  <!-- Group -->
                 </button>
                 <!-- class="text-white ml-3 mr-1 custom-button tiny primary">Submit -->
                 <!-- Group -->

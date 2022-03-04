@@ -23,8 +23,8 @@ export class ScheduleConferenceComponent {
   display: Boolean = true;
   username: string = '';
   dateValue = `${new Date().getMonth() + 1}/${new Date().getDate()}/${new Date().getFullYear()}`;
-  timeStartValue: string = moment().format("HH:mm")
-  timeEndValue: string = moment().add(1, 'hours').format("HH:mm")
+  timeStartValue: string = moment().format("hh:mm a")
+  timeEndValue: string = moment().add(1, 'hours').format("hh:mm a")
   showSchedule: Boolean = true;
 
   topic: string = '';
@@ -88,7 +88,7 @@ export class ScheduleConferenceComponent {
       this.allMeetingDetails = data['allMeetings'] || [];
       this.renderItems();
     })
-    
+
     setTimeout(() => {
       this.isCalendarReady = true;
     }, 100);
@@ -99,19 +99,13 @@ export class ScheduleConferenceComponent {
   }
 
   handleTimeChange(event, type) {
-    let time;
-    if(event.target.value.length == 2 && Number(event.target.value) <= 23) {
-      time = moment(`${event.target.value}:00`, "HH:mm").format("HH:mm")
-    }
-
-    if(event.target.value.length == 1 && Number(event.target.value) <= 23) {
-      time = moment(`0${event.target.value}:00`, "HH:mm").format("HH:mm")
-    }
-
-    if(type == 'start') {
-      this.timeStartValue = time;
-    } else {
-      this.timeEndValue = time;
+    if (Number(event.target.value) <= 12) {
+      let time = moment(`${event.target.value.length == 2 ? '' : event.target.value.length == 1 ? '0' : ''}${event.target.value}:00`, "hh:mm a").format("hh:mm a")
+      if (type == 'start') {
+        this.timeStartValue = time;
+      } else {
+        this.timeEndValue = time;
+      }
     }
   }
 
@@ -171,7 +165,7 @@ export class ScheduleConferenceComponent {
       this.disableButton = false
       return
     }
-   
+
     if (moment().diff(moment(`${this.selectedYear}-${this.selectedMonth}-${this.selectedDay}T${startTime}+05:30`), 'minutes') > 0) {
       this.appContext.showSnackBar('error', `Start time should be greater than or equal to current time.`, 2000);
       this.disableButton = false
@@ -197,15 +191,16 @@ export class ScheduleConferenceComponent {
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
-        let scheduleMeetingData = { meetingUUID: this.meetingUUID, 
-          initiated: false, 
-          scheduleMeetDate: this.date, 
-          scheduleMeetStart: moment.utc(moment(`${this.date} ${startTime}`, "YYYY-MM-DD HH:mm")).format(), 
-          scheduleMeetEnd: moment.utc(moment(`${this.date} ${endTime}`, "YYYY-MM-DD HH:mm")).format(), 
-          type: "scheduled", 
+        let scheduleMeetingData = {
+          meetingUUID: this.meetingUUID,
+          initiated: false,
+          scheduleMeetDate: this.date,
+          scheduleMeetStart: moment.utc(moment(`${this.date} ${startTime}`, "YYYY-MM-DD HH:mm")).format(),
+          scheduleMeetEnd: moment.utc(moment(`${this.date} ${endTime}`, "YYYY-MM-DD HH:mm")).format(),
+          type: "scheduled",
           createdTZAbbr: this.currentTZ,
           createdTZ: moment.tz.guess(),
-          isOnlyScreen: this.isOnlyScreen.toString() 
+          isOnlyScreen: this.isOnlyScreen.toString()
         }
 
         this.api.updateMeetingDetails(scheduleMeetingData)
@@ -226,15 +221,16 @@ export class ScheduleConferenceComponent {
   }
 
   shareLink(kind) {
-    this.appContext.copyInvite({ otum: this.otum,
-      meetingName: this.meetingName, 
-      meetingUUID: this.meetingUUID, 
-      kind, type: 'scheduled', 
+    this.appContext.copyInvite({
+      otum: this.otum,
+      meetingName: this.meetingName,
+      meetingUUID: this.meetingUUID,
+      kind, type: 'scheduled',
       start: this.startTime,
-      date: moment(this.date).format("ll"), 
+      date: moment(this.date).format("ll"),
       end: this.endTime,
-      scheduleMeetStart: moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm")).format(), 
-      scheduleMeetEnd: moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm")).format(), 
+      scheduleMeetStart: moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm")).format(),
+      scheduleMeetEnd: moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm")).format(),
     })
   }
 
