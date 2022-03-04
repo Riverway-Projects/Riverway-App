@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { LocationService } from './location.service';
 import { ContextService } from './context.service';
-import { EventService } from '../service/event.service';
+// import { EventService } from '../service/event.service';
 import { LoggerService } from './logger/logger.service';
 import { LocationEventService } from "../service/tracker-location.service";
 
@@ -34,24 +34,25 @@ export class LocationemitService implements OnDestroy {
     }
     this.lobservable = this._locationservice.getObservable();
     this.sendUserLocationOnInterval();
-    //   this.lobservable = this._locationservice.getObservable();
-    //   if (navigator.geolocation) {
-    //     this.lobservable.subscribe((pos) => {
-    //       console.log(pos);
-    //     });
-    //   } else {
-    //
-    //     alert("Geolocation is not supported by this browser.");
-    //   }
+
+    // this.lobservable = this._locationservice.getObservable();
+    // if (navigator.geolocation) {
+    //   this.lobservable.subscribe((pos) => {
+    //     console.log(pos);
+    //   });
+    // } else {
+
+    //   alert("Geolocation is not supported by this browser.");
+    // }
   }
 
   sendUserLocationOnInterval() {
-    //  this._event.userLocationUpdated(this._appContext.currentUser['userUUID']).subscribe((location)=>{
-    //    if(location['device'] == "Android") {
-    //       console.log('Received Android stop sending location');
-    //       clearInterval(this.locationupdateid);
-    //       this.lastandroidUpdatedTime = new Date().getTime();
-    //    }
+    // this._locservice.userLocationUpdated(this._appContext.currentUser['userUUID']).subscribe((location) => {
+    //   if (location['device'] == "Android") {
+    //     console.log('Received Android stop sending location');
+    //     clearInterval(this.locationupdateid);
+    //     this._appContext.lastandroidUpdatedTime = new Date().getTime();
+    //   }
     // });
     // console.log("send User location");
     this.startTimerLocationUpdate();
@@ -98,7 +99,8 @@ export class LocationemitService implements OnDestroy {
     this._logger.debug("UI", "getUpdatedUserLocation function", { clientFunction: "getUpdatedUserLocation", component: "Map" });
 
     if (navigator.geolocation) {
-      this.lobservable.subscribe((pos) => this.onLocationSuccess(pos), this.error.bind(this));
+      this.lobservable.subscribe((pos) =>
+        this.onLocationSuccess(pos), this.error.bind(this));
     } else {
       alert("Geolocation is not supported by this browser.");
     }

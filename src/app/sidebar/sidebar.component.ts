@@ -208,6 +208,9 @@ export class SidebarComponent implements OnInit {
           this.appContext.globalChatTrigger.next("show");
         }
         break;
+      case 'update-group-members':
+        this.appContext.groupMembersTrigger.next("show");
+        break;
       case 'edit-group':
         // this.listDialogRef.close();
         this.appContext.groupEditTrigger.next("show");

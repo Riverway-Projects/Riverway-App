@@ -44,15 +44,20 @@ export class CreatemeetingComponent implements OnInit {
 
     if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
       && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
+
       setTimeout(() => {
         this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData: any) => {
-          this.api.updateMeetingDetails({ meetingUUID: meetingData.meetingData.meetingUUID, isOnlyScreen: this.isOnlyScreen.toString() })
-            .subscribe(scheduleMeetingData => {
-              if(meetingData.meetingData)
-                meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
-              this.meetingData.next(meetingData);
-              this.disableCreateButton = false
-            })
+
+          this.api.updateMeetingDetails({
+            meetingUUID: meetingData.meetingData.meetingUUID,
+            isOnlyScreen: this.isOnlyScreen.toString(),
+            creatorName: this.appContext.currentUser.userName
+          }).subscribe(scheduleMeetingData => {
+            if (meetingData.meetingData)
+              meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
+            this.meetingData.next(meetingData);
+            this.disableCreateButton = false
+          })
         })
       }, 500);
     }
