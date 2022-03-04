@@ -99,23 +99,6 @@ export class ScheduleConferenceComponent {
   }
 
   handleTimeChange(event, type) {
-    let time;
-    if(event.target.value.length == 2 && Number(event.target.value) <= 23) {
-      time = moment(`${event.target.value}:00`, "HH:mm").format("HH:mm")
-    }
-
-    if(event.target.value.length == 1 && Number(event.target.value) <= 23) {
-      time = moment(`0${event.target.value}:00`, "HH:mm").format("HH:mm")
-    }
-
-    if(type == 'start') {
-      this.timeStartValue = time;
-    } else {
-      this.timeEndValue = time;
-    }
-  }
-
-  handleTimeChange(event, type) {
     if (Number(event.target.value) <= 12) {
       let time = moment(`${event.target.value.length == 2 ? '' : event.target.value.length == 1 ? '0' : ''}${event.target.value}:00`, "hh:mm a").format("hh:mm a")
       if (type == 'start') {
