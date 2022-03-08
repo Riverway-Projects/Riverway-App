@@ -1,187 +1,112 @@
-<div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".main-container-holder"
-    *ngIf="meetingHandler" (click)="moveOnTop()">
-    <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
-    <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
-    <!-- style="transform: translate3d(-71px, 75px, 0px);" -->
-    <div style="display: flex; justify-content: center;">
+<div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag ckR cdkDragBoundary=".main-container-holder"
+    *ngIf="meetingHandler" style="z-index: 100002;">
+    <!-- <div style="display: flex; justify-content: center;">
         <mat-slider color="warn" class="chat-opacity" [(ngModel)]="ChatTransparency" (change)="setOpacity()" thumbLabel
-            [displayWith]="formatLabel" tickInterval="10" step="10" min="0" max="100"></mat-slider>
-    </div>
+            [displayWith]="formatLabel" tickInterval="10" step="10" min="0" max="100"></mat-slider> 
+    </div> -->
 
-    <div class="chat-title text-center bg-primary" cdkDragHandle>
-        <span class="chat-settings fa fa-cog pull-left" [popover]="chatSettingsOptions" placement="bottom left"
-            [outsideClick]="true" *ngIf="meetingHandler && meetingHandler.currentUser">
-            <!-- <span>Settings</span> -->
+    <div class="chat-title text-center" cdkDragHandle>
+        <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions"
+            placement="bottom left" *ngIf="meetingHandler && meetingHandler.currentUser">
         </span>
-        <span class="chat-mic fa fa-microphone pull-left ml-3" *ngIf="isDropup || isMobile"
-            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"></span>
-        <span class="slash-mic" *ngIf="isDropup || isMobile" [ngClass]="{'d-none': appContext.currentUser.state.micActive}"
-            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)">/</span>
+        <mat-icon (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)" class="slash-mic" [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}" >{{appContext.currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
 
-        <ng-template #chatSettingsOptions class="chat-settings-options">
-            <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"
-                (change)="updateChatSettings('autoPopup')">Auto pop-up chat
-            </mat-slide-toggle>
-            <br>
-            <div style="display: inline-flex; margin-top: 5px;">
-                Auto pop-up chat display duration (seconds)
-                <select class="form-control autopopup-duration" [(ngModel)]="appContext.currentUser.autoPopupDelay"
-                    (change)="updateChatSettings('autoPopupDelay')">
-                    <option value="5">5</option>
-                    <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
-                </select>
-                <i class="fa fa-angle-down"></i>
+        <ng-template #chatSettingsOptions>
+            <div class="chat-settings-options">
+                <div class="chat-section">
+                    <h6>Auto pop-up chat</h6>
+                    <div class="pl">
+                        Enable <mat-slide-toggle class="chat-popup-toggle"
+                            [(ngModel)]="appContext.currentUser.autoPopup" (change)="updateChatSettings('autoPopup')">
+                        </mat-slide-toggle>
+                    </div>
+                    <div class="pl">
+                        Duration (seconds)
+                        <select class="popup-duration-select" [(ngModel)]="appContext.currentUser.autoPopupDelay"
+                            (change)="updateChatSettings('autoPopupDelay')">
+                            <option value="5">5</option>
+                            <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Time format<br> -->
+                <div class="chat-section" *ngIf="meetingHandler">
+                    <h6>Translation</h6>
+                    <div class="pl flex-v-center">
+                        Enable <mat-slide-toggle class="chat-translator-toggle"
+                            [(ngModel)]="appContext.currentUser.translate" (change)="updateChatSettings('translate')">
+                        </mat-slide-toggle>
+                    </div>
+                    <div class="pl flex-v-center">
+                        Select Language <select class="translation-language-select"
+                            [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
+                            (change)="updateChatSettings('translateLanguage')">
+                            <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
+                                {{language['name']}} - {{language['nativeName']}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="color: red;">
+                    <span style="font-size: 11px;"><b>Note: </b> Translations are limited to 100 characters per message
+                        and {{environment.translatorCharLimit}} characters per session.</span>
+                </div>
             </div>
-            <br>
-            <!-- Time format<br> -->
-            <div style="display: flex; margin-top: 10px;" *ngIf="meetingHandler">
-                <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
-                    style="margin-top: 8px;" (change)="updateChatSettings('translate')">
-                </mat-slide-toggle>
-                <img src="assets/img/translator-1.svg" class="translate-img" />
-                <!-- (focus)='(chatTranslationLang.length > 8) ? $event.target.size=10 : ""'
-                    (blur)='(chatTranslationLang.length > 8) ? $event.target.size=1 : ""'
-                    (change)='(chatTranslationLang.length > 8) ? $event.target.size=1 : ""; $event.target.blur();' -->
-                <select class="form-control chat-language-dropdown"
-                    [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
-                    (change)="updateChatSettings('translateLanguage')">
-                    <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
-                        {{language['name']}} - {{language['nativeName']}}</option>
-                </select>
-                <i class="fa fa-angle-down" style="margin-left: 60%; z-index: 1;"></i>
-            </div>
-            <pre style="color: red;"><b>Note:</b><span style="font-size: 11px;">Translations are limited to 100 characters  
-      per message and {{environment.translatorCharLimit}} characters per session.</span></pre>
         </ng-template>
-        <!-- <span class="text-capitalize">{{ dialogHandler['eventTopic'] || dialogHandler['meetingTopic']}}</span> -->
         <span>Chat</span>
         <span class="chat-close fa fa-times" (click)="toggleChatWindow()"></span>
         <span class="chat-full-screen pi pi-window-maximize" (click)="fullScreenMode()"></span>
         <span class="chat-full-screen pi pi-window-minimize d-none" (click)="fullScreenMode()"></span>
-        <button type="button" class="btn btn-outline-primary" (click)="chatCardToggle()"
-            [attr.aria-expanded]="!isCollapsed" aria-controls="collapseExample">
-            <span class="fa fa-angle-up" [hidden]="isCollapsed"></span>
-            <span class="fa fa-angle-down" [hidden]="!isCollapsed"></span>
-        </button>
         <br>
     </div>
 
-    <div id="collapseExample" [hidden]="isCollapsed">
-        <div class="card">
-            <div class="card-body" style="padding: 0 5px" *ngIf="meetingHandler">
+    <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity">
+        <div *ngIf="meetingHandler">
+            <div class="chat-messages"
+                [ngClass]="{'incoming-message': chat.from != meetingHandler.currentUser.userUUID, 'outgoing-message': chat.from == meetingHandler.currentUser.userUUID}"
+                *ngFor="let chat of chatMessages">
 
-                <div style="display: flex; margin-top: 5px;">
-                    <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
-                        (change)="updateChatSettings('translate')">
-                    </mat-slide-toggle>
-                    <img src="assets/img/translator-1.svg" class="translate-img" />
-                    <select class="form-control chat-language-dropdown" style="width: 33%; padding: 5px;"
-                        [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
-                        (change)="updateChatSettings('translateLanguage')">
-                        <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
-                            {{language['name']}}</option>
-                    </select>
-                    <i class="fa fa-angle-down" style="margin-left: 29%; z-index: 1; margin-top: 5px"></i>
+                <div class="from-time">
+                    <span *ngIf="chat.from != meetingHandler.currentUser.userUUID && !isMyMsg"
+                        class="member-name">{{chat.fromName}}, </span>
+                    <span title="{{moment(chat['timestamp']).format('DD MMM YYYY, hh:mm A')}}"
+                        class="chat-time">{{moment(chat['timestamp']).format("hh:mm A")}}</span>
+                </div>
 
-                    <!-- <mat-label>Chat Filter:</mat-label> -->
-                    <!-- <mat-form-field appearance="fill" style="margin-left: 5%;">
-                        <mat-select [(ngModel)]="toppings" multiple [disabled]="showAllBtn">
-                            <mat-option value="Group">Group</mat-option>
-                            <mat-option value="Meeting">Meeting</mat-option>
-                            <mat-option value="Individual">Individual</mat-option>
-                        </mat-select>
-                    </mat-form-field> -->
+                <div class="incoming-message-text" *ngIf="chat.from != meetingHandler.currentUser.userUUID && !isMyMsg">
+                    <i class="fa fa-ellipsis-v three-dots" [matMenuTriggerFor]="chatMenuOptions"
+                        [matMenuTriggerData]="{ data: chat }"></i>
+                    <div class="reply-in-message" style="padding: 0; padding-right: 10px;  color: black;"
+                        *ngIf="chat['replyMsg']">
+                        <div>
+                            <div class="reply-msg">
+                                {{chat['replyMsg']}}
+                            </div>
+                            <div style="font-size: 10px;">
+                                <span>{{chat['replyName']}}, </span><span>{{chat['replyTime']}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-message">{{chat.message}}</div>
+                </div>
+
+                <div class="outgoing-message-text" *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg"
+                    [ngClass]="{'native-msg-margin': chat['nativeMessage']}">
+                    <div class="reply-in-message" *ngIf="chat['replyMsg']">
+                        <div>
+                            <div class="reply-msg">
+                                {{chat['replyMsg']}}
+                            </div>
+                            <div style="font-size: 10px;">
+                                <span>{{chat['replyName']}}, </span><span>{{chat['replyTime']}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-message">{{chat.message}}</div>
+                    <i class="fa fa-ellipsis-v three-dots" [matMenuTriggerFor]="chatMenuOptions"
+                        [matMenuTriggerData]="{ data: chat }"></i>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
-        [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
-        <p-scrollPanel [style]="{width: '100%', height: '99%'}" *ngIf="meetingHandler">
-
-            <span class="chat-messages" *ngFor="let chat of chatMessages">
-                <!-- <div class="separator" *ngIf="moment(chat['timestamp']).isSame(today, 'day')">
-                    Today
-                </div> -->
-                <div [ngStyle]="{'line-height': chat['nativeMessage'] ? '1.2' : 'inherit'}">
-                    <!-- <img src="assets/img/default-user.png" class="default-img" /> -->
-                    <!-- <span *ngIf="chat.from!=currentUser.userUUID && !isMyMsg" class="profile-icon">Rw</span> -->
-                    <!-- {{chat.userName.substr(0,2)}} -->
-                    <span *ngIf="chat.from!=meetingHandler.currentUser.userUUID && !isMyMsg"
-                        class="member-name">{{chat.fromName}},</span>
-                    <span class="chat-time"
-                        [ngClass]="{'pull-right margin-right-12':(chat.from == meetingHandler.currentUser.userUUID || isMyMsg)}">{{moment(chat['timestamp']).format("DD MMM YYYY, hh:mm A")}}</span>
-                    <span class="chat-from-me"
-                        *ngIf="(chat.from == meetingHandler.currentUser.userUUID || isMyMsg) && chat.everyone"
-                        [ngClass]="{'pull-right':(chat.from == meetingHandler.currentUser.userUUID || isMyMsg)}">Me,</span>
-                    <br>
-
-                    <div class="d-felx" *ngIf="chat.from != meetingHandler.currentUser.userUUID && !isMyMsg">
-                        <span class="box3" [ngClass]="{'chat-to':(chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg),
-                    'chat-from':(chat.from != meetingHandler.currentUser.userUUID && !isMyMsg), 
-                    'native-msg-margin': chat['nativeMessage']}" style="top: 0;"
-                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '0px 0px 5px 10px' : '0px 5px 10px'}"
-                            [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 5px 10px' : '0px 0px 5px 10px'}">
-
-                            <div class="row reply" style="padding: 0; padding-right: 10px;  color: black;"
-                                *ngIf="chat['replyMsg']">
-                                <!-- [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? '300px' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}"> -->
-                                <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
-                                <img class="quote-img" src="assets/img/left-quote.svg" />
-                                <div>
-                                    <div class="reply-msg">
-                                        {{chat['replyMsg']}}
-                                    </div>
-                                    <div style="font-size: 10px;">
-                                        <br>
-                                        <span>{{chat['replyName']}}, </span><span>{{chat['replyTime']}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div style="line-height: 1.3;">{{chat.message}}</div>
-                        </span>
-                        <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="chatMenuOptions"
-                            [matMenuTriggerData]="{ data: chat }"
-                            [ngStyle]="{'margin-left': (chat.message.length > 37) ? '-20px' : '0px' }"></i>
-                    </div>
-
-                    <span class="box3" *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg" [ngClass]="{'chat-to':(chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg),
-                    'chat-from':(chat.from != meetingHandler.currentUser.userUUID && !isMyMsg), 
-                    'native-msg-margin': chat['nativeMessage']}" style="top: 0;"
-                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg)) ? '-7px 10px 10px 20px' : '0px 10px 10px'}"
-                        [ngStyle]="{'margin': (chat.message.length > 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)) ? '0px 20px 10px 10px' : '-7px 10px 10px 20px'}">
-
-                        <span *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg">
-                            <div class="row reply" style="padding: 0; padding-right: 10px;" *ngIf="chat['replyMsg']"
-                                [ngStyle]="{'width': (chat['replyMsg'] && chat['replyMsg'].length > 35) ? 'inherit' : (chat['replyMsg'].length > 14 && chat['message'].length < 14 && chat['replyMsg'].length < 35) ? '200px' : 'auto'}">
-                                <!-- <i class="fa fa-quote-left" style="padding: 5px 10px; color: inherit;"></i> -->
-                                <img class="quote-img" src="assets/img/left-quote.svg" />
-                                <div>
-                                    <div class="reply-msg">
-                                        {{chat['replyMsg']}}
-                                    </div>
-                                    <div style="font-size: 10px;">
-                                        <br>
-                                        <span>{{chat['replyName']}}, </span><span>{{chat['replyTime']}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div style="line-height: 1.3;">{{chat.message}}</div>
-
-                            <i class="fa fa-ellipsis-v" [matMenuTriggerFor]="chatMenuOptions"
-                                [matMenuTriggerData]="{ data: chat }" style="top: 5px;"
-                                [hidden]="chat.message.length !> 37 && (chat.from !=  meetingHandler.currentUser.userUUID && !isMyMsg)"
-                                [ngStyle]="{'margin-left': (chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg) ? '-30px' : '10px' }"></i>
-
-                        </span>
-                    </span>
-
-                    <span *ngIf="chat['nativeMessage']" class="box3 chat-from-native">{{chat['nativeMessage']}}
-                    </span>
-                </div>
-            </span>
-        </p-scrollPanel>
     </div>
 
     <mat-menu #chatMenuOptions="matMenu" yPosition="above">
@@ -202,49 +127,31 @@
 
     <div class="chat-controls"
         [ngClass]="{'reply-preview-for-fullscreen': isquote && this.isDropup, 'fullscreen': this.isDropup && !isCollapsed }">
-        <div class="row m-0" style="padding: 5px 0 10px 0;">
-            <div class="col-2 to-label">To:</div>
-            <!-- <div class="col-1 text-center" *ngIf="meetingHandler.totalChatCount" style="color:red; margin-top: 5px;">
-                <i class="fa fa-commenting-o">
-                    <span class="badge badge-pill badge-totalcount">
-                        {{meetingHandler.totalChatCount}}
-                    </span>
-                </i>
-            </div> -->
-
+        <div class="row m-0" style="padding: 5px 0 0px 0;">
             <div class="col-10 chat-user-select">
-                <mat-radio-group style="display: block; margin-top: 5px;" aria-label="Select User"
-                    [(ngModel)]="chatUserselected">
-                    <mat-radio-button value="everyone" (click)="changeUser()">
-                        ALL
+                <mat-radio-group style="display: block;" [(ngModel)]="chatUserselected">
+                    <mat-radio-button value="everyone" style="margin-right: 25px;" (click)="changeUser()">
+                        Everyone
                         <span class="badge badge-pill badge-danger all-count" *ngIf="everyoneChatCount">
                             {{everyoneChatCount}}
                         </span>
                     </mat-radio-button>
-                    <mat-radio-button (click)="triggerUserSelect()" [disabled]="!meetingHandler.chatMembers.length"
+                    <mat-radio-button *ngIf="meetingHandler.chatMembers.length > 0" (click)="triggerUserSelect()" [disabled]="!meetingHandler.chatMembers.length"
                         [hidden]="!showUserlist">
                     </mat-radio-button>
 
-                    <div class="btn-group" dropdown dropup="true" [hidden]="!showUserlist">
-                        <button id="button-custom-html" dropdownToggle type="button" style="border: 1.4px solid #ccc;"
+                    <div class="btn-group" *ngIf="meetingHandler.chatMembers.length > 0" dropdown dropup="true" [hidden]="!showUserlist">
+                        <button id="button-custom-html" dropdownToggle type="button"
                             class="btn dropdown-toggle text-capitalize" aria-controls="dropdown-custom-html"
-                            [ngClass]="{'d-flex align-items-center': isMobile || selectedChatUser.length > 17 }" #userRadioBtn>
-                            <span [ngClass]="{'userName': isMobile || selectedChatUser.length > 17 }"> {{ selectedChatUser }} </span>
+                            [ngClass]="{'d-flex align-items-center': isMobile || selectedChatUser.length > 17 }"
+                            #userRadioBtn>
+                            <span [ngClass]="{'userName': isMobile || selectedChatUser.length > 17 }"> {{
+                                selectedChatUser }} </span>
                             <span class="caret"></span>
                         </button>
-                        <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu"
-                            aria-labelledby="button-custom-html">
-                            <li role="menuitem">
-                                <a class="dropdown-item" href="javascript:">
-                                    Select User
-                                </a>
-                            </li>
+                        <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu">
                             <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
                                 <a class="dropdown-item" href="javascript:" (click)="userSelected(member)">
-                                    <!-- <i [hidden]="showAllBtn || !member.eventName" class="fa fa-users"></i>
-                                        <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
-                                        {{ member.userName || member.eventName || member.meetingName }} -->
-                                    <i [hidden]="!member.participant.userName" class="fa fa-user-circle-o"></i>
                                     {{ member.participant.userName }}
                                     <span class="badge badge-pill badge-danger"
                                         *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
@@ -262,7 +169,6 @@
         </div>
 
         <div class="row reply" *ngIf="isquote">
-            <img class="quote-img" src="assets/img/left-quote.svg" />
             <div>
                 <div class="reply-msg">
                     {{quoteMsg}}
@@ -275,14 +181,13 @@
             <img src="assets/img/close-button.svg" class="reply-cancel" (click)="isquote=false" />
         </div>
 
-        <div style="display: flex; padding: 0 10px;">
-            <span class="fa fa-smile-o input-group-prepend" [popover]="chatEmoji" placement="top right"
+        <div class="message-input-send">
+            <span class="fa fa-smile-o input-group-emoji" [popover]="chatEmoji" placement="top right"
                 [outsideClick]="true" #emojiPopover="bs-popover"></span>
-
-            <textarea [(ngModel)]="chatMessage" class="form-control chat-writing" placeholder="Type a message here"
-                (keydown.enter)="sendChat($event, this.chatMessage, false)" (blur)="UpdateLandscapeGridUI()" cols="1" rows="1"></textarea>
-            <span class="input-group-append" (click)="sendChat($event, this.chatMessage, false)"><i
-                    class="fa fa-paper-plane-o"></i></span>
+            <input [(ngModel)]="chatMessage" class="chat-writing" placeholder="Type a message here"
+                (keydown.enter)="sendChat($event, this.chatMessage, false)" (blur)="UpdateLandscapeGridUI()" />
+            <span class="fa fa-paper-plane-o input-group-send"
+                (click)="sendChat($event, this.chatMessage, false)"></span>
         </div>
     </div>
 

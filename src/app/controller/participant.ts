@@ -221,6 +221,7 @@ export class Participant {
 
       if (userStateData.changes.type == "name-change") {
         this.userName = userStateData.changes?.data?.userName || this.userName;
+        this.connectionLogs.push(`Name change : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
         this.participant.userName = this.userName
         this.connectionLogs.push('name change - ' + this.userName)
       }
