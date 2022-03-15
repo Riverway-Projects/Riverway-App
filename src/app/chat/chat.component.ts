@@ -59,6 +59,7 @@ export class ChatComponent implements OnInit {
   showAllBtn: Boolean = true;
   showUserlist: Boolean = true;
   isquote: Boolean = false;
+  translateClicked = false;
 
   quoteMsg: string;
   quoteUser: string;

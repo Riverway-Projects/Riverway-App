@@ -8,17 +8,18 @@
   <div class="chat-title text-center" cdkDragHandle>
 
     <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions"
-      placement="bottom left" *ngIf="meetingHandler && meetingHandler.currentUser">
+      placement="bottom left" (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
     </span>
     <mat-icon (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"
       class="slash-mic"
       [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">
       {{appContext.currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+      <mat-icon  [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true" class="g-translate">g_translate</mat-icon>
 
 
     <ng-template #chatSettingsOptions>
       <div class="chat-settings-options">
-        <div class="chat-section">
+        <div class="chat-section" *ngIf="!translateClicked">
           <h6>Auto pop-up chat</h6>
           <div class="pl">
             Enable <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"

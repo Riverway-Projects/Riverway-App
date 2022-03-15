@@ -60,7 +60,7 @@
         overflow-y: auto;
 
         &.chat-body-fullscreen {
-            height: calc(100% - 100px);
+            height: calc(100% - 130px);
         }
 
         .outgoing-message {
@@ -201,7 +201,7 @@
     margin: 5px 0px 0px 5px;
 }
 
-.slash-mic {
+.slash-mic, .g-translate {
     left: 40px;
     top: 10px;
     font-size: 25px;
@@ -212,6 +212,10 @@
     &.mic-inactive {
         color: #ea4335;
     }
+}
+
+.g-translate {
+    left: 75px;
 }
 
 .chat-opacity {
@@ -263,7 +267,7 @@
     width: 100%;
     position: absolute;
     background-color: white;
-    min-height: 70px;
+    height: 100px;
     box-shadow: rgb(50 50 93 / 25%) 0px 1px 5px -1px, rgb(0 0 0 / 30%) 0px 0px 3px -1px;
 }
 
@@ -352,6 +356,14 @@ select + i.fa {
     line-height: normal;
     padding-top: 15px;
     text-overflow: ellipsis;
+}
+
+.reply {
+    top: -84%;
+}
+
+.reply .reply-msg {
+    white-space: nowrap;
 }
 
 .reply-cancel {
