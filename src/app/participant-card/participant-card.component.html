@@ -1,26 +1,23 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
     [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
 
-    <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" 
-        *ngIf="(participantFacade.connectionState != 'connected' ||
+    <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()" class="retry-connection">refresh</mat-icon>
 
-    <mat-icon class="connection-lost"
-        *ngIf="(participantFacade.connectionState != 'connected' ||
+    <mat-icon class="connection-lost" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
-        !participantFacade.isSelf()" >wifi_off</mat-icon>
+        !participantFacade.isSelf()">wifi_off</mat-icon>
 
-    <div class="current-state pulse2" 
-        *ngIf="(participantFacade.connectionState != 'connected' ||
+    <div class="current-state pulse2" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
-        !participantFacade.isSelf()" >
+        !participantFacade.isSelf()">
         <span>{{participantFacade.currentConnectionState}}</span>
     </div>
 
@@ -77,10 +74,10 @@
           <button mat-menu-item (click)="participant.waiveHand()"><i class="fa fa-hand-stop-o"></i>Wave hand</button>
           <button mat-menu-item (click)="participant.togglePin()"><i class="fa fa-thumb-tack"
                   style="margin-left: -10px;"></i>Pin participant</button>
-          <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
-              (click)="participant.makeHost()">
-              <i class="fa fa-user-secret"></i>Make host</button>
-               -->
+                  -->
+            <button *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby" mat-menu-item
+                (click)="participantFacade.makeHost(participant.userUUID)">
+                <i class="fa fa-user-secret"></i>Make host</button>
             <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button>

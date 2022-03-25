@@ -44,6 +44,7 @@ export class RtcService {
     this.socket.endMeetingObs = {};
     this.socket.meetingMessageObs = {};
     this.socket.peerStatus = {};
+    this.socket.hostChangeObs = {};
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
@@ -206,6 +207,23 @@ export class RtcService {
       console.log("[RTC_SERVICE] endMeeting listener got ", data.userUUID, userUUID)
       if (userUUID === data.userUUID && this.socket.endMeetingObs[data.userUUID]) {
         this.socket.endMeetingObs[data.userUUID].next(data);
+      }
+    });
+
+    return sub
+  }
+
+  hostChangeListener(userUUID) {
+    if (this.socket.hostChangeObs[userUUID])
+      return this.socket.hostChangeObs[userUUID];
+
+    let sub = new Subject();
+    this.socket.hostChangeObs[userUUID] = sub;
+    console.log("[RTC_SERVICE] hostChange listener added ", userUUID)
+    this.socket.on("hostChange", (data) => {
+      console.log("[RTC_SERVICE] hostChange listener got ", data.userUUID, userUUID)
+      if (userUUID === data.userUUID && this.socket.hostChangeObs[data.userUUID]) {
+        this.socket.hostChangeObs[data.userUUID].next(data);
       }
     });
 
@@ -771,6 +789,10 @@ export class RtcService {
 
   getScreenShare() {
     this.socket.emit("getScreenShare", { type: 'get' })
+  }
+
+  notifyChangedHost(userUUID) {
+    this.socket.emit('hostChange', { userUUID });
   }
 
   personalChat(data) {

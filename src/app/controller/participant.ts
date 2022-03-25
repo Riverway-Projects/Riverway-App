@@ -93,6 +93,12 @@ export class Participant {
       this.connectionLogs.push('new message')
       this.newMessageObs.next(data);
     }))
+    
+    this.subscribers.push(this.rtc.hostChangeListener(this.userUUID).subscribe(async (data: any) => {
+      this.meetingFacade.meeting.createdby = this.userUUID
+      this.meetingFacade.meetingData.createdby = this.userUUID
+      this.appContext.showSnackBar("success", "You are the host now.", 2000);
+    }))
 
     this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
       if (data.audioStatus && this.participant.state.micActive != data.audioStatus) {
@@ -239,6 +245,10 @@ export class Participant {
   reset() {
     this.peermanager.reset(this.userUUID);
     this.subscribers.map(sub => sub && sub.unsubscribe())
+  }
+
+  makeHost(userUUID) {
+    this.meetingFacade.makeHost(userUUID)
   }
 
   toggleAV(type) {

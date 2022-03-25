@@ -462,6 +462,15 @@ export class Meeting {
     });
   }
 
+  makeHost(userUUID) {
+    this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, createdby: userUUID }).subscribe((data) => {
+      this.rtc.notifyChangedHost(userUUID);
+      this.meeting.createdby = userUUID
+      this.meetingData.createdby = userUUID
+      this.appContext.showSnackBar("success", "Host changed!", 2000);
+    });
+  }
+
   joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);
