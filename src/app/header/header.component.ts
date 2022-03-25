@@ -91,9 +91,9 @@ export class HeaderComponent implements OnInit {
     this.promptEvent.prompt();
   }
 
-  openDebug() {
-    this.common.debugOpen.next(true);
-  }
+  // openDebug() {
+  //   this.common.debugOpen.next(true);
+  // }
 
   ngOnInit() {
     window.addEventListener('beforeinstallprompt', event => {

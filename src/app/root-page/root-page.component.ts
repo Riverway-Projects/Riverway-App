@@ -180,8 +180,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.route.queryParams.subscribe((params) => {
       if (params.otum) {
         //no user case otum case
-        if (this.appContext.meetingCheckData["user"]["userUUID"] == undefined) {
-          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
+        if (this.appContext.meetingCheckData?.user?.userUUID == undefined) {
+          this.meetingDetails = this.appContext.meetingCheckData?.ongoing;
           this.showjoinmeeting = true;
         } else {
           this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
@@ -224,7 +224,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   getCreatorName(meeting) {
-    return meeting.createdby == this.appContext.currentUser.userUUID
+    return meeting.createdby == this.appContext.currentUser?.userUUID
       ? this.appContext.currentUser.userName
       : this.appContext.allUsers?.filter(
           (m) => m.userUUID === meeting.createdby
@@ -276,7 +276,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
+      `User=>'${this.appContext?.currentUser?.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
       { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
       meetingDetails["meetingUUID"],
       true

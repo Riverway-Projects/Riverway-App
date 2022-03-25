@@ -60,8 +60,8 @@
     </ng-template>
     <span>Chat</span>
     <span class="chat-close fa fa-times" (click)="toggleChatWindow()"></span>
-    <span class="chat-full-screen pi pi-window-maximize" (click)="fullScreenMode()"></span>
-    <span class="chat-full-screen pi pi-window-minimize d-none" (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-maximize" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-minimize d-none" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
     <br>
   </div>
 

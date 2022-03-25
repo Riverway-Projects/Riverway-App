@@ -71,6 +71,10 @@ export class AppComponent implements OnInit {
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
         this.otum = otum;
+        if(event.state.url == '/contact') {
+          this.checkDataAvailable = true;
+          return;
+        }
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
@@ -82,7 +86,6 @@ export class AppComponent implements OnInit {
           }
 
           if (data?.user?.userUUID) { // user exist case..
-
             this.api.getEvent().subscribe((data: any) => {
               this.appContext.eventData = data['data']['eventData'];
             });
@@ -119,7 +122,6 @@ export class AppComponent implements OnInit {
 
             this.rtc.init(this.appContext.userToken);
 
-            this.appContext.meetingCheckData = data;
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user")
               this.checkDataAvailable = true;

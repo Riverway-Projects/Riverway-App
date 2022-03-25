@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Output, EventEmitter } from '@angular/core';
-
+import { ActivatedRoute, Event, Router, RoutesRecognized } from '@angular/router';
 import { ApiService } from "./../service/api.service";
 import { ContextService } from '../service/context.service';
 import { RtcService } from "./../service/rtc.service";
@@ -19,13 +19,27 @@ export class JoinMeetingComponent {
 
   username: string;
   meetingData: any;
+  isAgreed = this.appContext.currentUser?.isAgreed == 'true' || false;
 
-  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService, private logger: LoggerService) {
-    this.meetingData = JSON.parse(JSON.stringify(this.appContext.meetingCheckData));
+  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService, private logger: LoggerService,
+    private router: Router, private route: ActivatedRoute) {
+  }
+
+  ngOnInit() {
+    this.route.queryParams
+      .subscribe(params => {
+        let otum = params.otum;
+        this.api.meetingCheck(otum).subscribe((data: any) => {
+          this.meetingData = data;
+          this.appContext.meetingCheckData = data
+        })
+      }
+    );
   }
 
   close() {
     this.hide.next(true);
+    this.appContext.isActiveInMeeting = false;
   }
 
   joinConference() {
@@ -45,6 +59,10 @@ export class JoinMeetingComponent {
       this.rtc.waitUntilConnected().subscribe((data) => {
         this.hide.next(true);
       });
+
+      this.api.updateUserDetails({ userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
+        this.appContext.currentUser.isAgreed = this.isAgreed.toString()
+      })
 
       if (environment.environment == 'production' || environment.environment == 'testing')
         this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });

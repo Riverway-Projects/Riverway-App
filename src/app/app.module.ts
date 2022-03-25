@@ -111,6 +111,9 @@ import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
+import { AboutComponent } from './about/about.component'
+import { ContactComponent } from './contact/contact.component'
+import { TermsComponent } from './terms/terms.component'
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -135,7 +138,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AppComponent,
     RootPageComponent,
     CreateeventComponent,
-
+    AboutComponent,
+    ContactComponent,
+    TermsComponent,
     InviteComponent,
     JoinMeetingComponent,
     MeetingtestComponent,
@@ -169,6 +174,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
   ],
   entryComponents: [],
   imports: [
+    RouterModule,
     FormsModule,
     BrowserModule,
     AppRoutingModule,

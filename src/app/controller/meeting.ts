@@ -171,8 +171,6 @@ export class Meeting {
           } else {
             this.meeting.participants[userUUID].isOnline = true
           }
-        } else {
-          console.log("User is offline", userUUID, difference, data)
         }
       })
     }))

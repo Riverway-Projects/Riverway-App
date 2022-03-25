@@ -45,14 +45,14 @@
 </div>
 
 <mat-menu #appMenu="matMenu">
-  <button mat-menu-item>
+  <!-- <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
     <span>Version - {{appContext['version']}}</span>
-  </button>
-  <button mat-menu-item (click)="openDebug()">
+  </button> -->
+  <!-- <button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
-  </button>
+  </button>  -->
   <button mat-menu-item (click)="verifyEmail()" *ngIf="!appContext.currentUser?.verifiedemail">
     <div class="verify-email-button">
       <i class="fa fa-envelope-o"></i>

@@ -34,7 +34,7 @@
     top: 1%;
     z-index: 1005;
     width: 350px;
-    height: 572px;
+    height: 602px;
     position: absolute;
     border: 1px solid #ccc;
     box-sizing: border-box;
@@ -154,6 +154,11 @@
 
 .chat-messages {
     display: grid;
+
+
+    .chat-message {
+        overflow-wrap: anywhere;
+    }
 
     .fa-ellipsis-v {
         width: 20px;
@@ -356,6 +361,7 @@ select + i.fa {
     line-height: normal;
     padding-top: 15px;
     text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .reply {
@@ -364,6 +370,7 @@ select + i.fa {
 
 .reply .reply-msg {
     white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .reply-cancel {
