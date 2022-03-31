@@ -62,10 +62,10 @@
     <ng-template #markerContainer></ng-template>
 
     <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
-
+   
     <map-navbar></map-navbar>
-
-    <!-- <app-tip></app-tip> -->
+    <app-geofence class="full-width"></app-geofence>
+    <app-tip *ngIf="showTip"></app-tip>
     <!-- *ngIf="showTip"-->
 
     <!-- <app-userverify></app-userverify>

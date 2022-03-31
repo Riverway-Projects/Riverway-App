@@ -67,7 +67,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { ModalModule } from 'ng-modal-lib';
 // import { ZXingScannerModule } from '@zxing/ngx-scanner';
-
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
 import { ScrollPanelModule } from 'primeng/scrollpanel';
@@ -126,7 +126,12 @@ import { createGroupService } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
-
+import { GeofenceComponent } from './geofence/geofence.component';
+import { GeofencemarkerComponent } from './geofence/geofencemarker/geofencemarker.component';
+import { GeofenceinfowindowComponent } from './geofence/geofenceinfowindow/geofenceinfowindow.component';
+import { GeofenceshapeComponent } from './geofence/geofenceshape/geofenceshape.component';
+// import { FilterPipe } from './filter.pipe';
+import { Ng2SearchPipeModule } from 'ng2-search-filter';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -144,7 +149,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AppComponent,
     RootPageComponent,
     CreateeventComponent,
-
+    // FilterPipe,
     InviteComponent,
     // JoinEventComponent,
     JoinMeetingComponent,
@@ -179,7 +184,11 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MarkeriwComponent,
     TipComponent,
     TipGeofenceComponent,
-    MyFilterPipe
+    MyFilterPipe,
+    GeofenceComponent,
+    GeofencemarkerComponent,
+    GeofenceinfowindowComponent,
+    GeofenceshapeComponent,
   ],
   entryComponents: [],
   imports: [
@@ -238,9 +247,11 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     SelectButtonModule,
     PinchZoomModule,
     MatTooltipModule,
+    Ng2SearchPipeModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [
+    BsModalService, BsModalRef,
     ApiService,
     RtcService,
     LoggerService,

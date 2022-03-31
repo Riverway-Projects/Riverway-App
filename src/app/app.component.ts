@@ -66,8 +66,10 @@ export class AppComponent implements OnInit {
 
         if (params.otu) {
           this.api.check(params.otu).subscribe((response: any) => {
+            console.log(response,"respons")
             if (response['data']['eventData']) {
               this.appContext.eventData = response['data']['eventData'];
+              console.log(this.appContext.eventData,"this.appContext.eventData checking")
             }
 
             if (response["status"] == 2000) { // when there's no event present, so create one

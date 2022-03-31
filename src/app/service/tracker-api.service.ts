@@ -380,7 +380,7 @@ export class TrackerApiService {
 
   // post req to server with gf details
   getGeofence(gfData) {
-    console.log(gfData)
+    console.log(gfData,"gfData checking")
     return this._http.post(this.CREATE_GEOFENCE_ENDPOINT, { geofence: gfData }, {
       withCredentials: true
     }).pipe(

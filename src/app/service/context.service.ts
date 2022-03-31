@@ -254,7 +254,7 @@ export class ContextService {
   isActiveInMeeting = false
 
   allFences = [];
-  geoFenceList = {};
+  geoFenceList = [];
   notificationTone; // global variable for fence enter notificationtone
   alertPatterns = {
     silent: [],

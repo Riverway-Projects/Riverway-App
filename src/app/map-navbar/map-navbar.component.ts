@@ -48,7 +48,7 @@ export class MapNavbarComponent implements OnInit {
   username = null;
   eventname = null;
   profilePicErr;
-  searchText;
+  searchText = "";
   _appContext;
   bsModalRef: BsModalRef;
   isDesktop;
@@ -503,14 +503,14 @@ export class MapNavbarComponent implements OnInit {
   showShareModal() {
     let isActive = $('#share_modal_id').hasClass('active');
     if (!isActive) {
-      // $("#share_modal_id").toggleClass('active');
-      // $('#share_media_modal').toggleClass('show in');
-      // $("#get_direction_content").hide("slow");
-      // $("#get_directions").removeClass("active");
-      // $('#isShowGeoFenceModalBox').removeClass('show in');
-      // $("#geofenceiconclick").removeClass('active');
-      // $(".team_search").hide("slow");
-      // $("#display_members").removeClass('active');
+      $("#share_modal_id").toggleClass('active');
+      $('#share_media_modal').toggleClass('show in');
+      $("#get_direction_content").hide("slow");
+      $("#get_directions").removeClass("active");
+      $('#isShowGeoFenceModalBox').removeClass('show in');
+      $("#geofenceiconclick").removeClass('active');
+      $(".team_search").hide("slow");
+      $("#display_members").removeClass('active');
 
       this._logger.info("UI", 'Show Share Modal - Sending OTU Request.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
       if (!this.SHARE_URL) {
@@ -736,8 +736,8 @@ export class MapNavbarComponent implements OnInit {
 
   joinGroup() {
     $('.menu_btn').trigger("click");
-    //$('#join_team_modal_join').css('display','block');
-    this._appContext.showGroupList.next("show");
+    $('#showmembers').css('display','block');
+    // this._appContext.showGroupList.next("show");
   }
 
   getApp() {
@@ -849,7 +849,11 @@ export class MapNavbarComponent implements OnInit {
   openModalWithComponent(ModalStatusCall) {
     $('.modal.fade.show.in').removeClass('show in');
 
-    // Get Direction Modal Call
+    // Get Direction Modal CallGroupMembers
+    if (ModalStatusCall === "GroupMembers") {
+      this._appContext.showGroupList.next("show");
+      $('#display_members').toggleClass('show in');
+    }
     if (ModalStatusCall === "GetDirection") {
       $('#isShowGetDirection').toggleClass('show in');
     }
@@ -873,6 +877,10 @@ export class MapNavbarComponent implements OnInit {
     }
     // Geo Fency Modal Call
     if (ModalStatusCall === "GeoFenceModalBox") {
+      alert("geofence")
+      $(".modal").css("display", "block");
+      $("#join_team_modal").addClass('modal-shadow');
+      
       $('#isShowGeoFenceModalBox').toggleClass('show in');
       $("#get_directions").removeClass("active");
       $("#get_direction_content").hide("slow");
