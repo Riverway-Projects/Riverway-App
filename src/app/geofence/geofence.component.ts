@@ -29,7 +29,7 @@ export class GeofenceComponent implements OnInit {
   }
 
   ngOnInit() {
-    alert("geofence")
+    // alert("geofence")
     debugger;
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
 
@@ -262,7 +262,7 @@ export class GeofenceComponent implements OnInit {
     });
 
     this._api.getAllGFDetails().subscribe(data => {
-      alert("draw")
+      // alert("draw")
       this._appContext.geoFenceList = [];
       console.log(data,"draw data checking")
       let gfList = data['gfList'];
@@ -359,7 +359,7 @@ export class GeofenceComponent implements OnInit {
     $(".modal").css("display", "none");
     this.isShowGeoFenceModalShow = true;
     console.log(this._appContext.map,this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-    alert("continue") 
+    // alert("continue") 
     if (this._appContext.map) { 
       if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
         $('#geofence_limit').css('display', 'block')
@@ -370,7 +370,7 @@ export class GeofenceComponent implements OnInit {
       }
 
       if (this.newGFName.trim().length <= 0) {
-        alert("new game");
+        // alert("new game");
    
         // $(".add,.modal").css("display", "block");
         // Showing Notification [start]
@@ -406,7 +406,7 @@ export class GeofenceComponent implements OnInit {
   
   }
   createNewGeofence1(fenceDetails, userList) {
-    alert("create newgeo1");
+    // alert("create newgeo1");
     // if(this._appContext.geoFenceList.length <= 5){
     let gfData = { fenceDetails: fenceDetails?.geofence?.fenceDetails, userList: userList };
     // this._api.getGeofence(gfData).subscribe(data => { 
@@ -423,7 +423,7 @@ export class GeofenceComponent implements OnInit {
   };
 
   createNewGeofence(fenceDetails, userList) {
-    alert("create newgeo");
+    // alert("create newgeo");
     if(this._appContext.geoFenceList.length <= 5){
     let gfData = { fenceDetails: fenceDetails, userList: userList };
     this._api.getGeofence(gfData).subscribe(data => { 
@@ -434,7 +434,7 @@ export class GeofenceComponent implements OnInit {
       this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     });
     }else{
-      alert("morte than 5");
+      // alert("morte than 5");
     }
   
   };
