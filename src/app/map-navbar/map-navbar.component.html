@@ -48,7 +48,7 @@
                     </a>
                   </li>
                   <li>
-                    <a href="javascript:void(0)" (click)="joinGroup()"><img style="width: 30px;"
+                    <a href="javascript:void(0)"  (click)="joinGroup()"><img style="width: 30px;"
                         src="assets/img/history_icon.png" alt="">Group List
                     </a>
                   </li>
@@ -203,7 +203,7 @@
               <h3>Group Members</h3>
             </div>
             <div id="team_find_list">
-              <div *ngFor="let item of usersList | keyvalue index as i" class="list_row">
+              <div *ngFor="let item of usersList | keyvalue | filter : searchText;  index as i" class="list_row">
                 <!-- | filter : searchText; -->
                 <a (click)="panUser(item.value.userUUID, $event)">
                   <div class="userlist_dropdown">
@@ -237,7 +237,7 @@
                 </a>
                 <!-- <div class="custom_checkbox" (click)="groupMemberSelected"
                   *ngIf="item.value.userUUID!=userObj.userUUID">
-                  <!-- <input name="TeamSearchUserList" type="checkbox" class="checkbox" [(ngModel)]="isChecked" value="TeamUserList{{i}}" id="TeamUserList{{i}}" >
+                  !-- <input name="TeamSearchUserList" type="checkbox" class="checkbox" [(ngModel)]="isChecked" value="TeamUserList{{i}}" id="TeamUserList{{i}}" >
                   <input name="TeamSearchUserList" type="checkbox" class="checkbox" value="TeamUserList{{i}}" id="TeamUserList{{i}}" >
                   <label for="TeamUserList{{i}}"></label>
                 </div> -->

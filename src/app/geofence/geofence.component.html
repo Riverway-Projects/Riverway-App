@@ -1,7 +1,7 @@
-<div id="join_team_modal" class="modal">
-  <div class="modal_content geo_fence_modal_content">
-    <span class="modal_close geo_fence_btn_close">Cancel</span>
-    <h2>GEO FENCE</h2>
+<div id="join_team_modal" class="steps modal">
+  <div class="modal_content geo_fence_modal_content small-screen-heigh">
+    
+    <h2>GEO FENCE <span class="modal_close geo_fence_btn_close"   (click)="closeModalWithComponent('isShowGeoFenceModal')"><i class="fa fa-close close-icon"></i></span></h2>
     <p class="steps_to_desc">
       Mark regions on the map, and alert when members enter, leave, or approach
       the regions.
@@ -22,10 +22,10 @@
       Save your actions.
     </p>
     <div class="geo_fence_btn">
-      <a href="javascript:void(0)" (click)="drawGeofence()" class="create_btn">
+      <a href="javascript:void(0)" (click)="drawGeofence()" class="create_btn continue-btn">
         CONTINUE
         <span class="create_btn_icon">
-          <img src="assets/images/right_arrow.png" />
+          <img src="assets/img/right_arrow.png" />
         </span>
       </a>
     </div>
@@ -49,31 +49,31 @@
 
 <!-- Modal: GeoFency -->
 <!-- <div *ngIf="isShowGeoFenceModal"> -->
-<div class="modal fade" id="isShowGeoFenceModalBox" tabindex="-1" role="dialog" aria-labelledby="isShowGeoFenceModalBox"
-  aria-hidden="true">
-  <div class="modal-dialog" role="document">
+<div *ngIf="isShowGeoFenceModalShow" class="" id="isShowGeoFenceModalBox" tabindex="-1" role="dialog" aria-labelledby="isShowGeoFenceModalBox"
+  aria-hidden="false">
+  <div class="modal-dialog popup-top" role="document">
     <div class="modal-content">
-      <div class="modal-header clearfix">
+      <div class="modal-header clearfix display-initial">
         <h4 class="modal-title pull-left">GEO FENCE</h4>
         <button type="button" class="close pull-right" aria-label="Close"
-          (click)="closeModalWithComponent('isShowGeoFenceModalBox')"><i class="fas fa-close"></i>
+          (click)="closeModalWithComponent('isShowGeoFenceModalBox')"><i class="fa fa-close"></i>
         </button>
       </div>
       <div class="modal-body">
         <div class="row geo-fence-search">
           <div class="col-sm-6 col-xs-12">
             <div class="form-group">
-              <!-- <input type="text" class="form-control" [(ngModel)]="newGFName" placeholder="Enter Geofence name" /> -->
+              <input type="text" class="form-control" id="" [(ngModel)]="newGFName" placeholder="Enter Geofence name" />
             </div>
           </div>
           <div class="col-sm-6 col-xs-12">
             <button class="btn btn-secondary btn-full newlinkfency" (click)="drawGeofence()">
-              <i class="fas fa-plus"></i>ADD GEO FENCE
+              <i class="fa fa-plus"></i>ADD GEO FENCE
             </button>
           </div>
-          <div class="col-xs-12">
+          <div class="col-xs-12 mr-t-20">
             <div class="form-group  mt-3 mt-md-0">
-              <!-- <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" /> -->
+              <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
             </div>
           </div>
         </div>
@@ -82,27 +82,27 @@
             <thead>
               <tr>
                 <th scope="col">GEO FENCE NAME</th>
-                <th class="text-center" scope="col" width="100px">SHOW/HIDE</th>
+                <th class="text-center" scope="col" width="150px">SHOW/HIDE</th>
                 <th class="text-center" scope="col" width="80px">ACTIVE</th>
               </tr>
             </thead>
-            <tbody *ngFor="let item of _appContext.geoFenceList | keyvalue | filter : searchText : '2'; index as i">
+            <!-- | keyvalue | filter : searchText : '2'  || 'Geofence ' + (i + 1)-->
+            <tbody *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
               <tr>
                 <td>
                   <span class="titlename"
-                    (click)="panToGF(item.key)">{{item.value.fenceDetails.fenceName || 'Geofence ' + (i + 1)}}</span>
+                    (click)="panToGF(item.key)">{{item.fenceName}}</span>
                 </td>
                 <td class="text-center">
                   <a href="javascript:void(0);" class="geo-fency-icon">
-                    <!-- <i (click)="showHideGF(item.key)"
-                      [ngClass]="getGFVisible(item.key)=='false' ? 'fas fa-eye-slash' : 'fas fa-eye'"></i> -->
+                    <i (click)="showHideGF(item,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
                   </a>
                 </td>
                 <td class="text-center">
                   <div class="custom_checkbox geo-check">
-                    <input type="checkbox" id="{{item.key}}" [checked]="getChecked(item.key) ? 1 : 0"
-                      (change)="setCheck(item.key, $event)" />
-                    <label for="{{item.key}}"></label>
+                    <input type="checkbox" id="{{item.fenceId}}"  [checked]="getChecked(item)"
+                      (change)="setCheck(item.fenceId, $event)" />
+                    <label for="{{item.fenceId}}"></label>
                   </div>
                 </td>
               </tr>

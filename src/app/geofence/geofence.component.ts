@@ -14,23 +14,28 @@ import { LoggerService } from '../service/logger/logger.service';
   styleUrls: ['./geofence.component.css', '../map/style-iw.css']
 })
 export class GeofenceComponent implements OnInit {
-
+  maxGeofence = 5;
+  isShowGeoFenceModalShow:boolean = false;
   searchText = "";
   newGFName = "";
   buzzMode = { audio: null, vibration: null, interval: null };
-
+  visibleVal = '';
+  checkedVal = '';
+  // , private bsModalRef: BsModalRef
   constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
-    private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef) {
+    private resolver: ComponentFactoryResolver, private injector: Injector,private bsModalRef: BsModalRef) {
     this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
 
   ngOnInit() {
+    alert("geofence")
+    debugger;
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
 
     this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
       console.log("fence enter");
-      console.log(locationData);
+      console.log(locationData,"fence enter");
       this.stopSound();
 
       if (this._appContext.geoFenceList[locationData.fenceId].fenceDetails['active'] == "true") {
@@ -257,11 +262,32 @@ export class GeofenceComponent implements OnInit {
     });
 
     this._api.getAllGFDetails().subscribe(data => {
+      alert("draw")
+      this._appContext.geoFenceList = [];
+      console.log(data,"draw data checking")
       let gfList = data['gfList'];
       if (gfList.length > 0) {
-        gfList.forEach(gfDetails => {
-          this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
-        });
+        for(let i = 0; i < data['gfList']?.length;i++){
+          console.log(data['gfList'][0],"gfList i checking");
+          //  this.createNewGeofence1(data['gfList'][i],[])
+          setTimeout(()=>{
+          this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
+      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+      this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
+    },500)
+    //   setTimeout(()=>{
+    //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
+    //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
+    // },1000)
+      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
+        }
+        // gfList.forEach(gfDetails => {
+        //   console.log(gfDetails,"gfDetails checking")
+        //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
+          // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
+          
+        // });
       }
     })
 
@@ -328,11 +354,14 @@ export class GeofenceComponent implements OnInit {
     geofence.instance.geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter);
     return geofence.instance;
   }
-
+ 
   drawGeofence() {
-    if (this._appContext.map) {
-
-      if (Object.keys(this._appContext.geoFenceList).length >= 5) {
+    $(".modal").css("display", "none");
+    this.isShowGeoFenceModalShow = true;
+    console.log(this._appContext.map,this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    alert("continue") 
+    if (this._appContext.map) { 
+      if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
         $('#geofence_limit').css('display', 'block')
         $('#geofence_limit').find('.close_notification_message').click(e => {
           $('#geofence_limit').css('display', 'none');
@@ -341,6 +370,9 @@ export class GeofenceComponent implements OnInit {
       }
 
       if (this.newGFName.trim().length <= 0) {
+        alert("new game");
+   
+        // $(".add,.modal").css("display", "block");
         // Showing Notification [start]
         let $newNotification = $('#geofence_not').clone();
         $newNotification.css('display', 'block');
@@ -366,78 +398,166 @@ export class GeofenceComponent implements OnInit {
       //   userList.push({ "userId": key, "alert": "ring", "dist": 100, "distanceUnit": "m" });
       // }
       this.createNewGeofence(fenceDetails, []);
+      this.isShowGeoFenceModalShow = false;
     } else {
       console.log("Map not loaded");
     }
     this.closeModalWithComponent('isShowGeoFenceModalBox');
-
+  
   }
+  createNewGeofence1(fenceDetails, userList) {
+    alert("create newgeo1");
+    // if(this._appContext.geoFenceList.length <= 5){
+    let gfData = { fenceDetails: fenceDetails?.geofence?.fenceDetails, userList: userList };
+    // this._api.getGeofence(gfData).subscribe(data => { 
+      console.log(gfData,"data checking")
+      this._appContext.geoFenceList.push(fenceDetails?.geofence?.fenceDetails);  
+      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+      this.drawGF(fenceDetails?.geofence?.fenceDetails, fenceDetails['obj']);
+      this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
+    // });
+    // }else{
+    //   alert("morte than 5");
+    // }
+  
+  };
 
   createNewGeofence(fenceDetails, userList) {
+    alert("create newgeo");
+    if(this._appContext.geoFenceList.length <= 5){
     let gfData = { fenceDetails: fenceDetails, userList: userList };
-    this._api.getGeofence(gfData).subscribe(data => {
+    this._api.getGeofence(gfData).subscribe(data => { 
+      console.log(data,"data checking")
+      this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
+      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
       this.drawGF(gfData.fenceDetails, data['obj']);
       this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     });
+    }else{
+      alert("morte than 5");
+    }
+  
   };
 
   // Hide Modal
   closeModalWithComponent(ModalStatusCall) {
+    
+    if (ModalStatusCall == "isShowGeoFenceModal") {
+      // $('#isShowGeoFenceModalBox').toggleClass('show in');
+      // $("#geofenceiconclick").removeClass('active');
+      $(".modal").css("display", "none");
+      // this.isShowGeoFenceModalShow = false;
+    }
     // Get Direction Modal handle
-    if (ModalStatusCall === "isShowGeoFenceModalBox") {
-      $('#isShowGeoFenceModalBox').toggleClass('show in');
-      $("#geofenceiconclick").removeClass('active');
+    if (ModalStatusCall == "isShowGeoFenceModalBox") {
+      // $('#isShowGeoFenceModalBox').toggleClass('show in');
+      // $("#geofenceiconclick").removeClass('active');
+      // $(".modal").css("display", "none");
+      this.isShowGeoFenceModalShow = false;
     }
   }
-
-  showHideGF(gfId) {
-    if (this._appContext.geoFenceList[gfId].fenceDetails.visible == "false") {
-      this._appContext.geoFenceList[gfId].fenceInst.toggleVisible(true);
-      this._appContext.geoFenceList[gfId].fenceDetails['visible'] = "true";
-      this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-        this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-      })
+  cancelGeo(){
+    this.isShowGeoFenceModalShow = false;
+  }
+  showHideGF(item,i) {
+    console.log(item,"item checing");
+    this.visibleVal = 'change';
+    if(item?.visible == true) {
+      item.visible = false;
+      this._appContext.geoFenceList[i].visible = false;
+    }else{
+      item.visible = true;
+      this._appContext.geoFenceList[i].visible = true;
+    }
+    // if (this._appContext.geoFenceList[gfId].fenceDetails.visible == "false") {
+    //   this._appContext.geoFenceList[gfId].fenceInst.toggleVisible(true);
+    //   this._appContext.geoFenceList[gfId].fenceDetails['visible'] = "true";
+    //   this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
+    //     this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+    //   })
+    // }
+    // else {
+    //   this._appContext.geoFenceList[gfId].fenceInst.toggleVisible(false);
+    //   this._appContext.geoFenceList[gfId].fenceDetails['visible'] = "false";
+    //   this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
+    //     this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+    //   })
+    // }
+  }
+  
+  getGFVisible(item) {
+    console.log(item,"checking")
+    if(this.visibleVal === 'change') {
+      console.log("change")
+    if (item.visible == "true") {
+      return false;
     }
     else {
-      this._appContext.geoFenceList[gfId].fenceInst.toggleVisible(false);
-      this._appContext.geoFenceList[gfId].fenceDetails['visible'] = "false";
-      this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-        this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-      })
+      return true;
     }
-  }
-
-  getGFVisible(gfId) {
-    return this._appContext.geoFenceList[gfId].fenceDetails['visible'];
-  }
-
-  panToGF(gfuuid) {
-    this.closeModalWithComponent('isShowGeoFenceModalBox');
-    let gfinst = this._appContext.geoFenceList[gfuuid].fenceInst.getGFCircleReference();
-    this._appContext.map.setCenter(gfinst.gfCircle.getCenter());
-  }
-
-  getChecked(gfId) {
-    if (this._appContext.geoFenceList[gfId].fenceDetails['active'] == "true") {
+  }else{
+    console.log("normal")
+    if (item.visible == "true") {
       return true;
     }
     else {
       return false;
     }
   }
+  }
+ 
+  panToGF(gfuuid) {
+    this.closeModalWithComponent('isShowGeoFenceModalBox');
+    let gfinst = this._appContext.geoFenceList[gfuuid].fenceInst.getGFCircleReference();
+    this._appContext.map.setCenter(gfinst.gfCircle.getCenter());
+  }
 
-  setCheck(gfId, event: any) {
-    if (event.target.checked == true) {
-      this._appContext.geoFenceList[gfId].fenceDetails['active'] = "true";
-      this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-        this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-      })
+  getChecked(item) {
+    if(this.checkedVal === 'checked'){ 
+    if (item.active == "true") {
+      return false;
     }
     else {
-      this._appContext.geoFenceList[gfId].fenceDetails['active'] = "false";
-      this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-        this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-      })
+      return true;
+    }
+  }else {
+    if (item.active == "true") {
+      return true;
+    }
+    else {
+      return false;
+    }
+  }
+  }
+
+  setCheck(gfId, event: any) {
+    console.log(gfId, event,"v checking")
+    this.checkedVal = 'change';
+    if (event.target.checked == true) {
+      for(let i = 0;i < this._appContext.geoFenceList?.length;i++){
+        if(this._appContext.geoFenceList[i]?.fenceId == gfId) {
+          this._appContext.geoFenceList[i].active = true;
+          this._api.updateGeofence(this._appContext.geoFenceList[i]?.fenceId, this._appContext.geoFenceList[i]).subscribe(data => {
+            // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+            console.log(data,"if update geofence")
+          })
+        }
+      }
+      // this._appContext.geoFenceList[gfId].fenceDetails['active'] = "true";
+      // this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
+      //   this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+      // })
+    }
+    else {
+      for(let i = 0;i < this._appContext.geoFenceList?.length;i++){
+        if(this._appContext.geoFenceList[i]?.fenceId == gfId) {
+          this._appContext.geoFenceList[i].active = false;
+          this._api.updateGeofence(this._appContext.geoFenceList[i]?.fenceId, this._appContext.geoFenceList[i]).subscribe(data => {
+            // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+            console.log(data,"else update geofence")
+          })
+        }
+      }
     }
   }
 }
