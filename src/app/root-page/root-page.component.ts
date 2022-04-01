@@ -460,7 +460,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.isActiveInMeeting = false;
   }
 
-  hideJoinMeetingDialog(isAccepted) {
+  hideJoinMeetingDialog(isAccepted = false) {
     if(isAccepted) {
       this.showjoinmeeting = false;
       this.showjoinoptions = true;
