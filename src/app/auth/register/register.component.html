@@ -1,0 +1,55 @@
+<div class="register-dialog" style="width: 350px; height: 370px;">
+  <h4>Register an account</h4>
+  <br>
+  <form *ngIf="register == 0">
+    <mat-form-field class="w-100">
+      <mat-label>Name *</mat-label>
+      <input type="text" matInput [formControl]="nameFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter Name">
+      <!-- <div *ngIf="nameFormControl.hasError('email') && !nameFormControl.hasError('required')">
+          Please enter a valid email address
+        </div> -->
+    </mat-form-field>
+    <mat-form-field class="w-100">
+      <mat-label>Email Address *</mat-label>
+      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher"
+        placeholder="johndoe@example.com">
+      <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div>
+    </mat-form-field>
+    <mat-form-field class="w-100">
+      <mat-label>Password *</mat-label>
+      <input type="password" matInput [formControl]="passwordFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter Password">
+      <!-- <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div> -->
+    </mat-form-field>
+    <mat-form-field class="w-100">
+      <mat-label>Confirm Password *</mat-label>
+      <input type="password" matInput [formControl]="confirmPasswordFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter Confirm Password">
+    </mat-form-field>
+
+    <div class="dialog-actions mt-3">
+      <button [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')  || nameFormControl.hasError('required') || passwordFormControl.hasError('minlength') || passwordFormControl.hasError('required') || confirmPasswordFormControl.hasError('required') " (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+    </div>
+    <p class="mt-2">Already have an account? <b style="cursor: pointer;" (click)="cancel(); common.auth.next('login')">Login</b></p>
+  </form>
+
+  <form *ngIf="register == 1">
+    <p>Please enter the OTP sent to <b>{{emailFormControl.value}}</b></p>
+    <mat-form-field class="w-100">
+      <mat-label>OTP *</mat-label>
+      <input type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter OTP sent to your mail.">
+    </mat-form-field>
+
+    <div class="dialog-actions mt-3">
+      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="registerOTPVerify()" class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
+      <button (click)="register = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
+    </div>
+  </form>
+</div>

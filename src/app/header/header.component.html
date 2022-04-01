@@ -18,8 +18,7 @@
 
   <div class="call-actions">
 
-    <div class="video breath position-relative"
-      *ngIf="(appContext.currentMeetingFacade?.approveList?.length && isMobileDevice) 
+    <div class="video breath position-relative" *ngIf="(appContext.currentMeetingFacade?.approveList?.length && isMobileDevice) 
       || (appContext.currentMeetingFacade?.approveList?.length && appContext.isMobile)"
       (click)="appContext.meetingDialogsArray[0].instance.showJoinRequests = true">
       <i class="fa fa-bell"></i>
@@ -53,23 +52,16 @@
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>  -->
-  <button mat-menu-item (click)="verifyEmail()" *ngIf="!appContext.currentUser?.verifiedemail">
-    <div class="verify-email-button">
-      <i class="fa fa-envelope-o"></i>
-      Verify Email
+  <button mat-menu-item *ngIf="!appContext.currentUser?.email">
+    <div class="verify-email-button" (click)="handleAuth('register')">
+      <span>Register</span>
     </div>
   </button>
-  <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
-    *ngIf="appContext.currentUser?.verifiedemail">
-    <img src="assets/img/qr_code-24px.svg" alt="">
-    <span>Start Session</span>
-  </button>
-
-  <button mat-menu-item (click)="showLogin = true"
-    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail"
-    title="Continue the meeting on different device.">
-    <img src="assets/img/qr_code-24px.svg" alt="">
+  <button mat-menu-item *ngIf="!appContext.currentUser?.email" (click)="handleAuth('login')">
     <span>Login</span>
+  </button>
+  <button (click)="logout()" mat-menu-item *ngIf="appContext.currentUser?.userUUID">
+    <span>Logout</span>
   </button>
 </mat-menu>
 
@@ -184,7 +176,7 @@
           </div>
         </div>
       </div> -->
-      
+
     </div>
   </ng-container>
 

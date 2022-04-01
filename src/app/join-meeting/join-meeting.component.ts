@@ -38,7 +38,7 @@ export class JoinMeetingComponent {
   }
 
   close() {
-    this.hide.next(true);
+    this.hide.next(false);
     this.appContext.isActiveInMeeting = false;
   }
 
@@ -48,7 +48,7 @@ export class JoinMeetingComponent {
       return;
     }
 
-    this.api.createUser(this.username).subscribe(userData => {
+    this.api.createUser({ userName: this.username}).subscribe(userData => {
       this.appContext.currentUser = userData['userObject']['userObj'];
       this.appContext.currentUser['translate'] = false;
       this.appContext.currentUser['translateLanguage'] = "en";
@@ -60,7 +60,7 @@ export class JoinMeetingComponent {
         this.hide.next(true);
       });
 
-      this.api.updateUserDetails({ userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
+      this.api.updateUserDetails({ ...this.appContext.currentUser, userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
         this.appContext.currentUser.isAgreed = this.isAgreed.toString()
       })
 

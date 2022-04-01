@@ -1,10 +1,12 @@
-import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
 // import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
+import { CommonModule } from '@angular/common';  
+import {MatFormFieldModule} from '@angular/material/form-field';
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -31,6 +33,7 @@ import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 import { PinchZoomModule } from 'ngx-pinch-zoom';
 
 // material imports
+import {ErrorStateMatcher, ShowOnDirtyErrorStateMatcher} from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
@@ -114,6 +117,8 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { AboutComponent } from './about/about.component'
 import { ContactComponent } from './contact/contact.component'
 import { TermsComponent } from './terms/terms.component'
+import { RegisterComponent } from './auth/register/register.component'
+import { LoginComponent } from './auth/login/login.component'
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -170,11 +175,15 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MapComponent,
     TipComponent,
     TipGeofenceComponent,
-    MyFilterPipe
+    MyFilterPipe,
+    RegisterComponent,
+    LoginComponent
   ],
   entryComponents: [],
   imports: [
+    CommonModule,
     RouterModule,
+    MatFormFieldModule,
     FormsModule,
     BrowserModule,
     AppRoutingModule,
@@ -249,7 +258,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    {provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher}
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

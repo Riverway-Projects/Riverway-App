@@ -55,7 +55,7 @@ export class CreatemeetingComponent implements OnInit {
               this.disableCreateButton = false
             })
 
-            this.api.updateUserDetails({ userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
+            this.api.updateUserDetails({ ...this.appContext.currentUser, userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
               this.appContext.currentUser.isAgreed = this.isAgreed.toString()
             })
         })

@@ -19,6 +19,8 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
 import { MatDialog } from "@angular/material/dialog";
+import { RegisterComponent } from './../auth/register/register.component'
+import { LoginComponent } from './../auth/login/login.component'
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
@@ -102,8 +104,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private resolver: ComponentFactoryResolver,
     private common: CommonService,
     public debugDialog: MatDialog,
+    public registerDialog: MatDialog,
+    public loginDialog: MatDialog,
     public appContext?: ContextService
-  ) {}
+  ) { }
 
   installPwa(): void {
     this.promptEvent.prompt();
@@ -216,6 +220,30 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         });
       }
     });
+
+    this.common.auth.subscribe((data) => {
+      if (data == 'register') {
+        let ref = this.registerDialog.open(
+          RegisterComponent,
+          { width: "500px", height: "500px" }
+        );
+
+        ref.afterClosed().subscribe(result => {
+          this.appContext.isActiveInMeeting = false;
+        });
+      }
+
+      if (data == 'login') {
+        let ref = this.loginDialog.open(
+          LoginComponent,
+          { width: "200px", maxWidth: "200px" }
+        );
+
+        ref.afterClosed().subscribe(result => {
+          this.appContext.isActiveInMeeting = false;
+        });
+      }
+    })
   }
 
   ngOnDestroy() {
@@ -227,8 +255,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     return meeting.createdby == this.appContext.currentUser?.userUUID
       ? this.appContext.currentUser.userName
       : this.appContext.allUsers?.filter(
-          (m) => m.userUUID === meeting.createdby
-        )[0]?.userName;
+        (m) => m.userUUID === meeting.createdby
+      )[0]?.userName;
   }
 
   openMeetingsListDialog() {
@@ -330,7 +358,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           : this.appContext.currentUser
       );
     } else {
-      this.showCreateUser = true;
+      // this.showCreateUser = true;
+      this.common.auth.next('register');
       this.appContext["nextDialog"] = "meeting";
       this.logger.info("UI", "show create-user dialog", {});
     }
@@ -431,11 +460,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.isActiveInMeeting = false;
   }
 
-  hideJoinMeetingDialog() {
-    this.showjoinmeeting = false;
-    this.showjoinoptions = true;
-    this.appContext.isActiveInMeeting = false;
-    // this.showconfirm = true;
+  hideJoinMeetingDialog(isAccepted) {
+    if(isAccepted) {
+      this.showjoinmeeting = false;
+      this.showjoinoptions = true;
+      this.appContext.isActiveInMeeting = false;
+    } else {
+      this.showjoinmeeting = false;
+      this.appContext.isActiveInMeeting = false;
+    }
   }
 
   // convenience getter for easy access to form fields
@@ -625,12 +658,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;
       let conferenceTopic = _.capitalize(meetingTopic);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName
+        }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
+          /http(s)?/g,
+          "QuickMeet"
+        )}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
@@ -737,7 +769,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.api
           .updateUserDetails({
             ...this.appContext.allUsersObj[
-              this.appContext.currentUser.userUUID
+            this.appContext.currentUser.userUUID
             ],
             verifiedemail: this.emailAddress,
           })

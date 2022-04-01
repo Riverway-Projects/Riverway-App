@@ -1,0 +1,81 @@
+import { Component, OnInit } from '@angular/core';
+import { FormControl, FormGroupDirective, NgForm, Validators } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { ApiService } from './../../service/api.service'
+import { ContextService } from './../../service/context.service'
+import { CommonService } from './../../service/common.service'
+import { MatDialogRef } from '@angular/material/dialog';
+
+export class MyErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
+    const isSubmitted = form && form.submitted;
+    return !!(control && control.invalid && (control.dirty || control.touched || isSubmitted));
+  }
+}
+
+@Component({
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.scss'],
+})
+export class RegisterComponent implements OnInit {
+  emailFormControl = new FormControl('', [Validators.required, Validators.email]);
+  nameFormControl = new FormControl(this.appContext.currentUser?.userName || '', [Validators.required]);
+  passwordFormControl = new FormControl('', [Validators.required, Validators.minLength(6)]);
+  confirmPasswordFormControl = new FormControl('', [Validators.required]);
+  otpFormControl = new FormControl('', [Validators.required]);
+  matcher = new MyErrorStateMatcher();
+  register = 0; // 0 is register form, 1 otp form
+  disabledButton = false;
+
+  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>) { }
+
+  ngOnInit() { }
+
+  submitForm() {
+    if(this.passwordFormControl.value.trim() !== this.confirmPasswordFormControl.value.trim()) {
+      this.appContext.showSnackBar('error', 'Password and confirm password are not same.', 2000);
+      return;
+    }
+
+    this.disabledButton = true
+
+    this.api.sendMail(this.emailFormControl.value).subscribe((e: any) => {
+      if (e.status == 200) {
+        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+        this.register = 1;
+        this.disabledButton = false
+      }
+    })
+  }
+
+  registerOTPVerify() {
+    this.disabledButton = true
+    this.api.verifyEmailOTP(this.emailFormControl.value, this.otpFormControl.value).subscribe((e: any) => {
+      if (e.status) {
+        if(this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
+          // update user
+          this.api.createUserEmailUpdate({ userUUID: this.appContext.currentUser?.userUUID, userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
+          .subscribe(data => {
+            this.appContext.showSnackBar('info', 'Account created.', 2000);
+            location.reload();
+          })
+        } else {
+          this.api.createUser({ userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
+          .subscribe(data => {
+            this.appContext.showSnackBar('info', 'Account created.', 2000);
+            location.reload();
+          })
+        }
+      } else {
+        this.disabledButton = false
+        this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
+      }
+    })
+  }
+
+  cancel(): void {
+    this.dialogRef.close();
+    this.appContext.isActiveInMeeting = false;
+  }
+}

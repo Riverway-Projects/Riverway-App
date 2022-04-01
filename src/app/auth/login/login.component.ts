@@ -1,0 +1,51 @@
+import { Component, OnInit } from '@angular/core';
+import { FormControl, FormGroupDirective, NgForm, Validators } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { ApiService } from './../../service/api.service'
+import { ContextService } from './../../service/context.service'
+import { MatDialogRef } from '@angular/material/dialog';
+import { CommonService } from './../../service/common.service'
+
+export class MyErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
+    const isSubmitted = form && form.submitted;
+    return !!(control && control.invalid && (control.dirty || control.touched || isSubmitted));
+  }
+}
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
+})
+export class LoginComponent implements OnInit {
+  emailFormControl = new FormControl('', [Validators.required, Validators.email]);
+  passwordFormControl = new FormControl('', [Validators.required]);
+  matcher = new MyErrorStateMatcher();
+  disabledButton = false;
+  
+  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>) { }
+
+  ngOnInit() {}
+
+  login() {
+    this.disabledButton = true
+    this.api.login({ email: this.emailFormControl.value, password: this.passwordFormControl.value })
+    .subscribe((data: any) => {
+      if(data.status == 'success') {
+        location.reload();
+      } else if(data.code == 404) {
+        this.disabledButton = false
+        this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
+      } else {
+        this.disabledButton = false
+        this.appContext.showSnackBar('error', "Failed", 2000);
+      }
+    })
+  }
+
+  cancel(): void {
+    this.dialogRef.close();
+    this.appContext.isActiveInMeeting = false;
+  }
+}
