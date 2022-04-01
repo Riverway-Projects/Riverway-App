@@ -877,7 +877,7 @@ export class MapNavbarComponent implements OnInit {
     }
     // Geo Fency Modal Call
     if (ModalStatusCall === "GeoFenceModalBox") {
-      alert("geofence")
+      // alert("geofence")
       $(".modal").css("display", "block");
       $("#join_team_modal").addClass('modal-shadow');
       

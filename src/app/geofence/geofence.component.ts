@@ -32,19 +32,53 @@ export class GeofenceComponent implements OnInit {
     // alert("geofence")
     debugger;
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
-
+    // this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
+    // this.buzzMode.audio.play();
+    this._api.getAllGFDetails().subscribe(data => {
+      // alert("draw")
+      this._appContext.geoFenceList = [];
+      console.log(data,"draw data checking")
+      let gfList = data['gfList'];
+      if (gfList.length > 0) {
+        for(let i = 0; i < data['gfList']?.length;i++){
+          console.log(data['gfList'][0],"gfList i checking");
+          //  this.createNewGeofence1(data['gfList'][i],[])
+          setTimeout(()=>{
+          this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
+      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+      this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
+    },500)
+    //   setTimeout(()=>{
+    //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
+    //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
+    // },1000)
+      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
+        }
+        // gfList.forEach(gfDetails => {
+        //   console.log(gfDetails,"gfDetails checking")
+        //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
+          // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
+          
+        // });
+      }
+    })
+    setTimeout(()=>{
+    console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking OUT SIDE")
     this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+      alert("fence enter")
       console.log("fence enter");
       console.log(locationData,"fence enter");
       this.stopSound();
-
-      if (this._appContext.geoFenceList[locationData.fenceId].fenceDetails['active'] == "true") {
+      for(let i = 0; i < this._appContext.geoFenceList?.length;i++) {
+        if(this._appContext.geoFenceList[i]?.fenceId === locationData.fenceId){
+      if (this._appContext.geoFenceList[i]?.active == "true") {
         let uname = this._appContext.userDict[locationData.userId]['userName'];
         let fname = this._appContext.geoFenceList[locationData['fenceId']]['fenceDetails']['fenceName'];
         let userObject = locationData.userObj;
 
         // get ringtone of user entered
-        let ringtone = userObject.ringtone;
+        let ringtone = userObject.ringtone; 
         let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
 
         if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
@@ -89,13 +123,18 @@ export class GeofenceComponent implements OnInit {
 
         this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
       }
+    }
+    } 
     });
 
     this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+      alert("fence out")
       console.log("fence exit");
       console.log(locationData);
       this.stopSound();
-      if (this._appContext.geoFenceList[locationData.fenceId].fenceDetails['active'] == "true") {
+      for(let i = 0; i < this._appContext.geoFenceList?.length;i++) {
+        if(this._appContext.geoFenceList[i]?.fenceId === locationData.fenceId){
+      if (this._appContext.geoFenceList[i]?.active == "true") {
         let uname = this._appContext.userDict[locationData.userId]['userName'];
         let fname = this._appContext.geoFenceList[locationData['fenceId']]['fenceDetails']['fenceName'];
         let userObject = locationData.userObj;
@@ -145,14 +184,19 @@ export class GeofenceComponent implements OnInit {
 
         this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
       }
+    }
+  }
+
     });
 
     this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+      alert("thres enter")
       console.log("thresEnter ");
       console.log(locationData);
       this.stopSound();
-
-      if (this._appContext.geoFenceList[locationData.fenceId].fenceDetails['active'] == "true") {
+      for(let i = 0; i < this._appContext.geoFenceList?.length;i++) {
+        if(this._appContext.geoFenceList[i]?.fenceId === locationData.fenceId){
+      if (this._appContext.geoFenceList[i]?.active == "true") {
         let uname = this._appContext.userDict[locationData.userId]['userName'];
         let fname = this._appContext.geoFenceList[locationData['fenceId']]['fenceDetails']['fenceName'];
         let userObject = locationData.userObj;
@@ -202,14 +246,19 @@ export class GeofenceComponent implements OnInit {
 
         this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
       }
+    }
+  }
     });
 
     this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+      alert("thres exit")
       console.log("thres exit");
       console.log(locationData);
       this.stopSound();
 
-      if (this._appContext.geoFenceList[locationData.fenceId].fenceDetails['active'] == "true") {
+      for(let i = 0; i < this._appContext.geoFenceList?.length;i++) {
+        if(this._appContext.geoFenceList[i]?.fenceId === locationData.fenceId){
+      if (this._appContext.geoFenceList[i]?.active == "true") {
         let uname = this._appContext.userDict[locationData.userId]['userName'];
         let fname = this._appContext.geoFenceList[locationData['fenceId']]['fenceDetails']['fenceName'];
         let userObject = locationData.userObj;
@@ -259,37 +308,12 @@ export class GeofenceComponent implements OnInit {
 
         this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
       }
+    }
+  }
     });
-
-    this._api.getAllGFDetails().subscribe(data => {
-      // alert("draw")
-      this._appContext.geoFenceList = [];
-      console.log(data,"draw data checking")
-      let gfList = data['gfList'];
-      if (gfList.length > 0) {
-        for(let i = 0; i < data['gfList']?.length;i++){
-          console.log(data['gfList'][0],"gfList i checking");
-          //  this.createNewGeofence1(data['gfList'][i],[])
-          setTimeout(()=>{
-          this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
-      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-      this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
-    },500)
-    //   setTimeout(()=>{
-    //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
-    //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-    //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
-    // },1000)
-      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
-        }
-        // gfList.forEach(gfDetails => {
-        //   console.log(gfDetails,"gfDetails checking")
-        //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
-          // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
-          
-        // });
-      }
-    })
+    
+  },6500)
+   
 
     //creating the class to exntend the google map OverlayView class
     function MapLocationIcon(id, lat, lng, title, icon_class) {
