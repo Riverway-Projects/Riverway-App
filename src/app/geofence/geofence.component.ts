@@ -64,8 +64,9 @@ export class GeofenceComponent implements OnInit {
       }
     })
     setTimeout(()=>{
+      console.log(this._appContext,"this._appContext.currentUser cjhecking")
     console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking OUT SIDE")
-    this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+    this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData:any) => {
       alert("fence enter")
       console.log("fence enter");
       console.log(locationData,"fence enter");
@@ -127,7 +128,7 @@ export class GeofenceComponent implements OnInit {
     } 
     });
 
-    this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+    this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
       alert("fence out")
       console.log("fence exit");
       console.log(locationData);
@@ -189,7 +190,7 @@ export class GeofenceComponent implements OnInit {
 
     });
 
-    this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+    this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
       alert("thres enter")
       console.log("thresEnter ");
       console.log(locationData);
@@ -250,7 +251,7 @@ export class GeofenceComponent implements OnInit {
   }
     });
 
-    this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe((locationData) => {
+    this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
       alert("thres exit")
       console.log("thres exit");
       console.log(locationData);

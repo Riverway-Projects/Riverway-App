@@ -1,4 +1,4 @@
-import { Observable, Subject } from "rxjs";
+import { Observable, of, Subject } from "rxjs";
 import { Injectable } from "@angular/core";
 
 import * as io from "socket.io-client";
@@ -6,7 +6,7 @@ import { Utility } from "src/assets/util";
 
 import { ContextService } from "./context.service";
 import { LoggerService } from './logger/logger.service';
-
+import { HttpClient } from "@angular/common/http";
 @Injectable({
   providedIn: "root"
 })
@@ -15,89 +15,46 @@ export class EventService {
   private socket;
   subscribedata: any;
   connected = false;
-  waitForConnectionTrigger
+  gotSocketIDTrigger;
+  firstTimeConnect = false;
+
+  public test = new Subject();
+  connectedObs = new Subject();
+  reconnectedObs = new Subject();
+  disconnectedObs = new Subject();
+  waitForConnectionTrigger = new Subject();
 
   panToUserSubject = new Subject<object>();
   lastSeenSubject = new Subject<string>();
 
-  constructor(protected appContext: ContextService, protected logger: LoggerService) { }
+  constructor(protected appContext: ContextService, protected logger: LoggerService,public http:HttpClient) { }
 
   init(token) {
+    alert("init")
     let utility = new Utility();
     this.url = utility.getEventSocketURL("");
 
+    // this.socket = io(this.url, {
+    //   query: { token: token }
+    // });
     this.socket = io(this.url, {
-      query: { token: token }
+      query: { token, device: 'web' },
     });
 
-    if (this.subscribedata != null) {
-      this.socket.emit("subscribe", this.subscribedata);
-    }
+    // if (this.subscribedata != null) {
+    //   this.socket.emit("subscribe", this.subscribedata);
+    //   alert("socket emit")
+    // }
 
     this.listeners();
   }
 
   listeners() {
+    debugger;
     this.socket.userLocationUpdatedObservers = {};
     this.socket.userDetailUpdatedObservers = {};
     this.socket.userRemovedObservers = {};
     this.socket.userDetailUpdatedCMObservers = {};
-
-    // this.socket.on("UserRemoved", user => {
-    //   let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-    //   if (observer) {
-    //     observer.next(user);
-    //   }
-    // });
-
-    // this.socket.on("disconnect", msg => {
-    // });
-
-    this.socket.on("reconnecting", () => {
-      console.log("Socket Reconnecting .... ");
-      // this.logger.debug(12000, "socket Reconnecting", "Reconnecting");
-    });
-    this.socket.on("error", () => {
-      console.log("Socket ERROR Cannot Connect .... ");
-      // this.logger.debug(12000, "socket connect Error Reconnecting", "Socket Error");
-    });
-    // this.socket.on("connecting", () => {
-    //   console.log("Socket connecting .... ");
-    // this.logger.debug(12000, "socket Reconnecting", "Reconnecting");
-    // });
-
-    this.socket.on("reconnect_error", () => {
-      console.log("Socket Reconnect ERROR !");
-      // this.logger.debug(12000, "Socket Reconnect Error", "Reconnect Error");
-    });
-
-    this.socket.on("reconnect_failed", () => {
-      console.log("Socket Reconnect FAILED !!!!!");
-      // this.logger.debug(12000, "Socket Reconnect Failed", "Reconnect Failed");
-    });
-
-    this.socket.on("connect", () => {
-      this.logger.debug("Fascade", 'Event socket connected', { user: this.appContext.currentUser });
-      this.connected = true;
-      setTimeout(() => {
-        if (this.subscribedata != null)
-          this.socket.emit("subscribe", this.subscribedata);
-      }, 500);
-      // this.waitForConnectionTrigger.next("connected");
-    });
-
-
-
-
-
-
-    ////////////////////////////
-
-
-    this.socket.on('userLoc', function (data) {
-      //  console.log(data);
-    })
-
     this.socket.thresEnter = {};
     this.socket.thresExit = {};
     this.socket.fenceEnter = {};
@@ -110,148 +67,251 @@ export class EventService {
     this.socket.userDetailUpdatedObservers = {};
     this.socket.userLocationUpdatedObservers = {};
     this.socket.userDetailUpdatedCMObservers = {};
-
-    this.socket.on('userLoc', (location) => {
-      // console.log('Not Expected on this socket::Location Update from',location.userUUID);
-      //  let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      //  if (observer) {
-      //    observer.next(location);
-      //  }
+    this.socket.on("disconnect", (msg) => {
+      console.log("EVENT Socket disconnect called", msg, this.firstTimeConnect);
+      //if(this.connected == true)
+      this.waitForConnectionTrigger.next("disconnected");
+      this.disconnectedObs.next(true);
+      this.connected = false;
     });
 
-    this.socket.on('UserUpdated', (user) => {
-      let observer = this.socket.userDetailUpdatedObservers[user.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      let observer1 = this.socket.userDetailUpdatedCMObservers[user.userUUID];
-      if (observer) {
-        this.logger.debug("Fascade", 'UserDetailUpdated', { user: this.appContext.currentUser });
-        observer.next(user);
-      }
-      if (observer1) {
-        this.logger.debug("Fascade", 'UserDetailUpdatedCM', { user: this.appContext.currentUser });
-        observer1.next(user);
-      }
+    this.socket.on("reconnecting", () => {
+      console.log("EVENT Socket Reconnecting .... ");
+      this.disconnectedObs.next(true);
+      this.connected = false;
     });
 
-    this.socket.on('UserRemoved', (user) => {
-      let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'UserRemoved', { user: this.appContext.currentUser });
-        observer.next(user);
-      }
+    this.socket.on("reconnect_error", () => {
+      console.log("EVENT Socket Reconnect ERROR !");
     });
 
-    this.socket.on('thresEnter', (location) => {
-      let observer = this.socket.thresEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'thresEnter', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
+    this.socket.on("reconnect_failed", () => {
+      console.log("EVENT Socket Reconnect FAILED !!!!!");
+    });
+
+    this.socket.on("connect", () => {
+      console.log("EVENT Socket Connected");
+      this.connected = true;
+      if (this.firstTimeConnect) {
+        this.waitForConnectionTrigger.next("reconnected");
+        this.reconnectedObs.next(true);
+      } else {
+        this.firstTimeConnect = true
+        this.waitForConnectionTrigger.next("connected");
+        this.connectedObs.next(true);
       }
     });
 
-    this.socket.on('publishGfAg', (data) => {
-      let observer = this.socket.publishGfAg[data.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'publishGfAg', { user: this.appContext.currentUser, data: data });
-        observer.next(data);
-      }
+    this.socket.on("error", (data) => {
+      console.log("EVENT Socket error connection .... ", data);
     });
-
-    this.socket.on('updateGfFenceAg', (data) => {
-      let observer = this.socket.updateGfFenceAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'updateGfFenceAg', { user: this.appContext.currentUser, data: data });
-        observer.next(data);
-      }
-    });
-
-    this.socket.on('updateGfUsrListAg', (data) => {
-      let observer = this.socket.updateGfUsrListAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'updateGfUsrListAg', { user: this.appContext.currentUser, data: data });
-        observer.next(data);
-      }
-    });
-
-    this.socket.on('deleteGfAg', (data) => {
-      let observer = this.socket.deleteGfAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'deleteGfAg', { user: this.appContext.currentUser, data: data });
-        observer.next(data);
-      }
-    });
-
-    this.socket.on('thresExit', (location) => {
-      let observer = this.socket.thresExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'thresExit', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
-      }
-    });
-
-    this.socket.on('fenceEnter', (location) => {
-      let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
-      }
-    });
-
-    this.socket.on('fenceExit', (location) => {
-      let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
-      }
-    });
-
-    this.socket.on('disconnect', (msg) => {
-      this.logger.debug("Fascade", "event socket - disconnect called", msg);
-    });
-
-    // this.socket.on('connect', () => {
-    //   this.logger.debug("Fascade", "event socket connected", { user: this.appContext.currentUser });
-    //   if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
-    //   if (this.subscribedata != null) this.socket.emit('subscribeuser', this.subscribedata);
+    // this.socket.on("UserRemoved", user => {
+    //   let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     observer.next(user);
+    //   }
     // });
 
-    this.socket.on('reconnecting', () => {
-      this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
-    });
+    // this.socket.on("disconnect", msg => {
+    // });
 
-    this.socket.on('error', () => {
-      this.logger.debug("Fascade", "socket connect Error Reconnecting", { user: this.appContext.currentUser });
-    });
+    // this.socket.on("reconnecting", () => {
+    //   console.log("Socket Reconnecting .... ");
+    //   this.logger.debug("12000", "socket Reconnecting", "Reconnecting");
+    // });
+    // this.socket.on("error", () => {
+    //   console.log("Socket ERROR Cannot Connect .... ");
+    //   this.logger.debug("12000", "socket connect Error Reconnecting", "Socket Error");
+    // });
+    // // this.socket.on("connecting", () => {
+    // //   console.log("Socket connecting .... ");
+    // // this.logger.debug(12000, "socket Reconnecting", "Reconnecting");
+    // // });
 
-    this.socket.on('connecting', () => {
-      this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
-    });
+    // this.socket.on("reconnect_error", () => {
+    //   console.log("Socket Reconnect ERROR !");
+    //   this.logger.debug("12000", "Socket Reconnect Error", "Reconnect Error");
+    // });
 
-    this.socket.on('reconnect_error', () => {
-      this.logger.debug("Fascade", "Socket Reconnect Error", { user: this.appContext.currentUser });
-    });
+    // this.socket.on("reconnect_failed", () => {
+    //   console.log("Socket Reconnect FAILED !!!!!");
+    //   this.logger.debug("12000", "Socket Reconnect Failed", "Reconnect Failed");
+    // });
 
-    this.socket.on('reconnect_failed', () => {
-      this.logger.debug("Fascade", "Socket Reconnect Failed", { user: this.appContext.currentUser });
-    });
+    // this.socket.on("connect", () => {
+    //   this.logger.debug("Fascade", 'Event socket connected', { user: this.appContext.currentUser });
+    //   this.connected = true;
+    //   setTimeout(() => {
+    //     // if (this.subscribedata != null)
+    //       this.socket.emit("subscribe", this.subscribedata);
+    //   }, 500);
+    //   // this.waitForConnectionTrigger.next("connected");
+    // });
 
-    this.socket.on('publishGfAg', (data) => {
-      this.socket.emit('publishGf', data);
-    });
 
-    this.socket.on('updateGfFenceAg', (data) => {
-      this.socket.emit('updateGfFence', data);
-    });
 
-    this.socket.on('updateGfUsrListAg', (data) => {
-      this.socket.emit('updateGfUsrList', data);
-    });
 
-    this.socket.on('deleteGfAg', (data) => {
-      this.socket.emit('deleteGf', data);
-    });
+
+
+    ////////////////////////////
+
+
+    // this.socket.on('userLoc', function (data) {
+    //   //  console.log(data);
+    // })
+
+   
+
+    // this.socket.on('userLoc', (location) => {
+    //   // console.log('Not Expected on this socket::Location Update from',location.userUUID);
+    //   //  let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   //  if (observer) {
+    //   //    observer.next(location);
+    //   //  }
+    // });
+
+    // this.socket.on('UserUpdated', (user) => {
+    //   let observer = this.socket.userDetailUpdatedObservers[user.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   let observer1 = this.socket.userDetailUpdatedCMObservers[user.userUUID];
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'UserDetailUpdated', { user: this.appContext.currentUser });
+    //     observer.next(user);
+    //   }
+    //   if (observer1) {
+    //     this.logger.debug("Fascade", 'UserDetailUpdatedCM', { user: this.appContext.currentUser });
+    //     observer1.next(user);
+    //   }
+    // });
+
+    // this.socket.on('UserRemoved', (user) => {
+    //   let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'UserRemoved', { user: this.appContext.currentUser });
+    //     observer.next(user);
+    //   }
+    // });
+
+    // this.socket.on('thresEnter', (location) => {
+    //   console.log(location,"location thres enter")
+    //   let observer = this.socket.thresEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'thresEnter', { user: this.appContext.currentUser, location: location });
+    //     observer.next(location);
+    //   }
+    // });
+
+    // this.socket.on('publishGfAg', (data) => {
+    //   let observer = this.socket.publishGfAg[data.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'publishGfAg', { user: this.appContext.currentUser, data: data });
+    //     observer.next(data);
+    //   }
+    // });
+
+    // this.socket.on('updateGfFenceAg', (data) => {
+    //   let observer = this.socket.updateGfFenceAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'updateGfFenceAg', { user: this.appContext.currentUser, data: data });
+    //     observer.next(data);
+    //   }
+    // });
+
+    // this.socket.on('updateGfUsrListAg', (data) => {
+    //   let observer = this.socket.updateGfUsrListAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'updateGfUsrListAg', { user: this.appContext.currentUser, data: data });
+    //     observer.next(data);
+    //   }
+    // });
+
+    // this.socket.on('deleteGfAg', (data) => {
+    //   let observer = this.socket.deleteGfAg[data.fenceId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'deleteGfAg', { user: this.appContext.currentUser, data: data });
+    //     observer.next(data);
+    //   }
+    // });
+
+    // this.socket.on('thresExit', (location) => {
+    //   console.log(location,"location thres")
+    //   let observer = this.socket.thresExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'thresExit', { user: this.appContext.currentUser, location: location });
+    //     observer.next(location);
+    //   }
+    // });
+
+    // this.socket.on('fenceEnter', (location) => {
+    //   let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
+    //     observer.next(location);
+    //   }
+    // });
+
+    // this.socket.on('fenceExit', (location) => {
+    //   let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
+    //     observer.next(location);
+    //   }
+    // });
+
+    // this.socket.on('disconnect', (msg) => {
+    //   this.logger.debug("Fascade", "event socket - disconnect called", msg);
+    // });
+
+    // // this.socket.on('connect', () => {
+    // //   this.logger.debug("Fascade", "event socket connected", { user: this.appContext.currentUser });
+    // //   if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
+    // //   if (this.subscribedata != null) this.socket.emit('subscribeuser', this.subscribedata);
+    // // });
+
+    // this.socket.on('reconnecting', () => {
+    //   this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
+    // });
+
+    // this.socket.on('error', () => {
+    //   this.logger.debug("Fascade", "socket connect Error Reconnecting", { user: this.appContext.currentUser });
+    // });
+
+    // this.socket.on('connecting', () => {
+    //   this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
+    // });
+
+    // this.socket.on('reconnect_error', () => {
+    //   this.logger.debug("Fascade", "Socket Reconnect Error", { user: this.appContext.currentUser });
+    // });
+
+    // this.socket.on('reconnect_failed', () => {
+    //   this.logger.debug("Fascade", "Socket Reconnect Failed", { user: this.appContext.currentUser });
+    // });
+
+    // this.socket.on('publishGfAg', (data) => {
+    //   this.socket.emit('publishGf', data);
+    // });
+
+    // this.socket.on('updateGfFenceAg', (data) => {
+    //   this.socket.emit('updateGfFence', data);
+    // });
+
+    // this.socket.on('updateGfUsrListAg', (data) => {
+    //   this.socket.emit('updateGfUsrList', data);
+    // });
+
+    // this.socket.on('deleteGfAg', (data) => {
+    //   this.socket.emit('deleteGf', data);
+    // });
 
   }
+  waitUntilConnected() {
+    if (this.connected == true) return of();
+    return this.connectedObs;
+  }
 
+  sendPeerStatus(data) {
+    this.socket.emit("peerStatus", data)
+  }
   waitForConnection() {
     return Observable.create((observer) => {
       this.waitForConnectionTrigger = observer;
@@ -376,30 +436,98 @@ export class EventService {
 
   thresEnter = (userId) => {
     let observervable = Observable.create((observer) => {
-      this.socket.thresEnter[userId] = observer;
+      this.socket.thresEnter['userId'] = observer;
     });
+    console.log(observervable,"observervable enter")
     return observervable;
   }
 
-  thresExit = (userId) => {
+  thresExit(userId) {
     let observervable = Observable.create((observer) => {
-      this.socket.thresExit[userId] = observer;
+      this.socket.thresExit['userId'] = observer;
     });
+    console.log(observervable,"observervable exit")
     return observervable;
   }
 
-  fenceEnter = (userId) => {
-    let observervable = Observable.create((observer) => {
-      this.socket.fenceEnter[userId] = observer;
+  fenceEnter(userUUID) {
+    alert("fence enter");
+    // this.socket.fenceEnter['userUUID'] = userUUID;
+    // if (this.socket.fenceEnter['userUUID'])
+    //   return this.socket.fenceEnter[userUUID];
+// console.log(this.socket.fenceEnter,"this.socket.fenceEnter checking")
+// this.socket.on('fenceEnter', (location) => {
+//   console.log(location,"location checking")
+//     // var observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+//     // if (observer) {
+//     //   this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
+//     //   observer.next(location);
+//     // }
+//   });
+//   return null;
+    // console.log(userUUID,"userId checking")
+    // let observervable = Observable.create((observer) => {
+    //   this.socket.fenceEnter['userId'] = observer;
+    //   console.log(this.socket.fenceEnter,"socket fence enter checking")
+    // });
+    // return observervable;
+    if (this.socket.fenceEnter[userUUID])
+    return this.socket.fenceEnter[userUUID];
+
+  let sub = new Subject();
+  // this.socket.fenceEnter[userUUID] = sub;
+  console.log("[EVENT_SERVICE] FENCE ENTER listener added ",this.socket.fenceEnter, userUUID)
+  // this.socket.on("fenceEnter", (location) => {
+  //   alert("socket on")
+  //   // if (location.userUUID === userUUID && this.socket.fenceEnter[location.userUUID]) {
+  //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
+  //     this.socket.fenceEnter[location.userUUID].next(location);
+  //   // }
+
+  // });
+  this.socket.on('fenceEnter', (location) => {
+    alert("socket enter")
+      let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+      if (observer) {
+        this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
+        observer.next(location);
+      }
     });
-    return observervable;
+
+return sub;
+  // return this.http.get('https://jsonplaceholder.typicode.com/posts');
   }
 
-  fenceExit = (userId) => {
-    let observervable = Observable.create((observer) => {
-      this.socket.fenceExit[userId] = observer;
+  fenceExit = (userUUID) => {
+    alert("fence exit")
+    // let observervable = Observable.create((observer) => {
+    //   this.socket.fenceExit['userId'] = observer;
+    //   console.log(this.socket.fenceExit,"socket dfence exit checking")
+    // });
+    // return observervable;
+    if (this.socket.fenceExit[userUUID])
+    return this.socket.fenceExit[userUUID];
+
+  let sub = new Subject();
+  this.socket.fenceExit[userUUID] = sub;
+  console.log("[EVENT_SERVICE] FENCE Exit listener added ",this.socket.fenceExit, userUUID)
+  // this.socket.on("fenceExit", (location) => {
+  //   alert("socket on")
+  //   if (location.userUUID === userUUID && this.socket.fenceExit[location.userUUID]) {
+  //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
+  //     this.socket.fenceExit[location.userUUID].next(location);
+  //   }
+  // });
+  this.socket.on('fenceExit', (location) => {
+    alert("socket exit")
+      let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+      if (observer) {
+        this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
+        observer.next(location);
+      }
     });
-    return observervable;
+
+  return sub
   }
 
   publishGfAg = (userId) => {
