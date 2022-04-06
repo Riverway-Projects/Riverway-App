@@ -29,7 +29,7 @@ export class GeofenceComponent implements OnInit {
   }
 
   ngOnInit() {
-    alert("geofence new")
+    alert("geofence new1")
     debugger;
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
     // this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
