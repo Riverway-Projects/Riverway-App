@@ -94,6 +94,7 @@
           </div>
           <div class="chat-message">{{chat.message}}</div>
         </div>
+        <div class="incoming-translated-message-text">{{chat['nativeMessage']}}</div>
 
         <div class="outgoing-message-text" *ngIf="chat.from ==  meetingHandler.currentUser.userUUID || isMyMsg"
           [ngClass]="{'native-msg-margin': chat['nativeMessage']}">
@@ -136,7 +137,7 @@
     <div class="row m-0" style="padding: 5px 0 0px 0;">
       <div class="col-10 chat-user-select">
         <mat-radio-group style="display: block;" [(ngModel)]="chatUserselected"> To:
-          <mat-radio-button value="everyone" style="margin-right: 25px;" (click)="changeUser()">
+          <mat-radio-button value="everyone" style="margin-right: 10px;" (click)="changeUser()">
             Everyone
             <span class="badge badge-pill badge-danger all-count" *ngIf="everyoneChatCount">
               {{everyoneChatCount}}
