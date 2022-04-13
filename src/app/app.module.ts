@@ -7,7 +7,7 @@ import { RouterModule, RouteReuseStrategy } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
-import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig } from "angularx-social-login";
+import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -254,6 +254,10 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
           {
             id: GoogleLoginProvider.PROVIDER_ID,
             provider: new GoogleLoginProvider('481995387863-8hrgb6460p2rd4gh3vq6ahq88aqs1u03.apps.googleusercontent.com')
+          },
+          {
+            id: FacebookLoginProvider.PROVIDER_ID,
+            provider: new FacebookLoginProvider('1385559621916850')
           }
         ]
       } as SocialAuthServiceConfig,
