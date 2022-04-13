@@ -73,7 +73,7 @@ export class RegisterComponent implements OnInit {
       }
     })
   }
-
+ 
   cancel(): void {
     this.dialogRef.close();
     this.appContext.isActiveInMeeting = false;
