@@ -5,6 +5,8 @@ import { ApiService } from './../../service/api.service'
 import { ContextService } from './../../service/context.service'
 import { MatDialogRef } from '@angular/material/dialog';
 import { CommonService } from './../../service/common.service'
+import { Router } from '@angular/router';
+import { SocialAuthService, GoogleLoginProvider, SocialUser } from 'angularx-social-login';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -24,9 +26,13 @@ export class LoginComponent implements OnInit {
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
   
-  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>) { }
+  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.socialAuth.authState.subscribe(user => {
+      
+    })
+  }
 
   login() {
     this.disabledButton = true
@@ -47,5 +53,13 @@ export class LoginComponent implements OnInit {
   cancel(): void {
     this.dialogRef.close();
     this.appContext.isActiveInMeeting = false;
+  }
+
+  loginWithGoogle(): void {
+    try {
+      this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
+    } catch (e) {
+      
+    }
   }
 }

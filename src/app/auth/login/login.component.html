@@ -24,4 +24,8 @@
     </div>
     <p class="mt-2">Don't have an account? <b style="cursor: pointer;" (click)="cancel(); common.auth.next('register')">Create</b></p>
   </form>
+
+  <button (click)="loginWithGoogle()" mat-raised-button class="google-login-btn">
+    Google
+  </button>
 </div>
