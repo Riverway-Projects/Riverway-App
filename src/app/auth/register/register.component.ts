@@ -5,15 +5,13 @@ import { ApiService } from './../../service/api.service'
 import { ContextService } from './../../service/context.service'
 import { CommonService } from './../../service/common.service'
 import { MatDialogRef } from '@angular/material/dialog';
-import { SocialAuthService, GoogleLoginProvider } from 'angularx-social-login';
-
+import { SocialAuthService, GoogleLoginProvider, FacebookLoginProvider } from 'angularx-social-login';
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
     const isSubmitted = form && form.submitted;
     return !!(control && control.invalid && (control.dirty || control.touched || isSubmitted));
   }
 }
-
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
@@ -29,6 +27,7 @@ export class RegisterComponent implements OnInit {
   register = 0; // 0 is register form, 1 otp form
   disabledButton = false;
   isRegisterWithGoogle = false;
+  isRegisterWithFacebook = false;
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>, private socialAuth: SocialAuthService) { }
 
@@ -94,9 +93,23 @@ export class RegisterComponent implements OnInit {
   loginWithGoogle(): void {
     this.isRegisterWithGoogle = true;
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
+    .catch(data => {
+      this.socialAuth.signOut();
+      location.reload();
+    });
+  }
+
+  loginWithFacebook(): void {
+    this.isRegisterWithGoogle = true;
+    this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
+    .catch(data => {
+      this.socialAuth.signOut();
+      location.reload();
+    });
   }
 
   logoutGoogle() {
     this.socialAuth.signOut()
   }
+  
 }

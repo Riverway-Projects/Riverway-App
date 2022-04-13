@@ -6,7 +6,7 @@ import { ContextService } from './../../service/context.service'
 import { MatDialogRef } from '@angular/material/dialog';
 import { CommonService } from './../../service/common.service'
 import { Router } from '@angular/router';
-import { SocialAuthService, GoogleLoginProvider } from 'angularx-social-login';
+import { SocialAuthService, GoogleLoginProvider, FacebookLoginProvider } from 'angularx-social-login';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -70,6 +70,17 @@ export class LoginComponent implements OnInit {
 
   loginWithGoogle(): void {
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
+    .catch(data => {
+      this.socialAuth.signOut();
+      this.router.navigate(['login']);
+    });
+  }
 
+  loginWithFacebook(): void {
+    this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
+    .catch(data => {
+      this.socialAuth.signOut();
+      this.router.navigate(['login']);
+    });
   }
 }

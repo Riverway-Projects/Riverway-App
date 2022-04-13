@@ -25,7 +25,12 @@
     <p class="mt-2">Don't have an account? <b style="cursor: pointer;" (click)="cancel(); common.auth.next('register')">Create</b></p>
   </form>
 
-  <button (click)="loginWithGoogle()" mat-raised-button class="google-login-btn">
-    <img src="assets/icons/googlelogo.svg" alt=""> Continue with Google
-  </button>
+  <div class="social-btn">
+    <button (click)="loginWithGoogle()" mat-raised-button>
+      Continue with    <img src="assets/icons/googlelogo.svg" alt="">
+    </button> 
+    <button (click)="loginWithFacebook()" mat-raised-button >
+      Continue with<img style="height: 35px;" src="assets/icons/fblogo.svg" alt="">
+    </button>
+   </div>
 </div>
