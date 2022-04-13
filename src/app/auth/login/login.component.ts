@@ -6,7 +6,7 @@ import { ContextService } from './../../service/context.service'
 import { MatDialogRef } from '@angular/material/dialog';
 import { CommonService } from './../../service/common.service'
 import { Router } from '@angular/router';
-import { SocialAuthService, GoogleLoginProvider, SocialUser } from 'angularx-social-login';
+import { SocialAuthService, GoogleLoginProvider } from 'angularx-social-login';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -25,29 +25,42 @@ export class LoginComponent implements OnInit {
   passwordFormControl = new FormControl('', [Validators.required]);
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
-  
+
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService) { }
 
   ngOnInit() {
     this.socialAuth.authState.subscribe(user => {
-      
+      if (!this.appContext.currentUser && user) {
+        this.api.login({ email: user.email, password: user.id })
+          .subscribe((data: any) => {
+            if (data.status == 'success') {
+              location.reload();
+            } else if (data.code == 404) {
+              this.disabledButton = false
+              this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
+            } else {
+              this.disabledButton = false
+              this.appContext.showSnackBar('error', "Failed", 2000);
+            }
+          })
+      }
     })
   }
 
   login() {
     this.disabledButton = true
     this.api.login({ email: this.emailFormControl.value, password: this.passwordFormControl.value })
-    .subscribe((data: any) => {
-      if(data.status == 'success') {
-        location.reload();
-      } else if(data.code == 404) {
-        this.disabledButton = false
-        this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
-      } else {
-        this.disabledButton = false
-        this.appContext.showSnackBar('error', "Failed", 2000);
-      }
-    })
+      .subscribe((data: any) => {
+        if (data.status == 'success') {
+          location.reload();
+        } else if (data.code == 404) {
+          this.disabledButton = false
+          this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
+        } else {
+          this.disabledButton = false
+          this.appContext.showSnackBar('error', "Failed", 2000);
+        }
+      })
   }
 
   cancel(): void {
@@ -56,10 +69,7 @@ export class LoginComponent implements OnInit {
   }
 
   loginWithGoogle(): void {
-    try {
-      this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
-    } catch (e) {
-      
-    }
+    this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
+
   }
 }

@@ -230,7 +230,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       if (data == 'register') {
         let ref = this.registerDialog.open(
           RegisterComponent,
-          { width: "500px", height: "500px" }
+          { width: "500px", height: "600px" }
         );
 
         ref.afterClosed().subscribe(result => {

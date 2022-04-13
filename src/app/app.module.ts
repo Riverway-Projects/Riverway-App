@@ -249,7 +249,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     {
       provide: 'SocialAuthServiceConfig',
       useValue: {
-        autoLogin: true, //keeps the user signed in
+        autoLogin: false, //keeps the user signed in
         providers: [
           {
             id: GoogleLoginProvider.PROVIDER_ID,
