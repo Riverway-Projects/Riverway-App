@@ -7,6 +7,7 @@ import { RouterModule, RouteReuseStrategy } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
+import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig } from "angularx-social-login";
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -125,6 +126,7 @@ import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
+import { SocialAuthService } from 'angularx-social-login';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -214,6 +216,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatTabsModule,
     MatCheckboxModule,
     MatRadioModule,
+    SocialLoginModule,
 
     NzNotificationModule,
     NzMessageModule,
@@ -240,8 +243,21 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PinchZoomModule,
     MatTooltipModule,
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+
   ],
   providers: [
+    {
+      provide: 'SocialAuthServiceConfig',
+      useValue: {
+        autoLogin: false, //keeps the user signed in
+        providers: [
+          {
+            id: GoogleLoginProvider.PROVIDER_ID,
+            provider: new GoogleLoginProvider('481995387863-8hrgb6460p2rd4gh3vq6ahq88aqs1u03.apps.googleusercontent.com')
+          }
+        ]
+      } as SocialAuthServiceConfig,
+    },
     ApiService,
     RtcService,
     LoggerService,
@@ -252,14 +268,15 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationService,
     LocationemitService,
     LocationingestService,
-
+  
     StatusBar,
     SplashScreen,
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    {provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher}
+    { provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }
+    
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

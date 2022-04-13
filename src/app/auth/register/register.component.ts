@@ -5,6 +5,7 @@ import { ApiService } from './../../service/api.service'
 import { ContextService } from './../../service/context.service'
 import { CommonService } from './../../service/common.service'
 import { MatDialogRef } from '@angular/material/dialog';
+import { SocialAuthService, GoogleLoginProvider } from 'angularx-social-login';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -27,13 +28,24 @@ export class RegisterComponent implements OnInit {
   matcher = new MyErrorStateMatcher();
   register = 0; // 0 is register form, 1 otp form
   disabledButton = false;
+  isRegisterWithGoogle = false;
 
-  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>) { }
+  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>, private socialAuth: SocialAuthService) { }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.socialAuth.authState.subscribe(user => {
+      if (!this.appContext.currentUser && user && this.isRegisterWithGoogle) {
+        this.api.createUser({ userName: user.name, email: user.email, password: user.id })
+          .subscribe(data => {
+            this.appContext.showSnackBar('info', 'Account created.', 2000);
+            location.reload();
+          })
+      }
+    })
+  }
 
   submitForm() {
-    if(this.passwordFormControl.value.trim() !== this.confirmPasswordFormControl.value.trim()) {
+    if (this.passwordFormControl.value.trim() !== this.confirmPasswordFormControl.value.trim()) {
       this.appContext.showSnackBar('error', 'Password and confirm password are not same.', 2000);
       return;
     }
@@ -53,19 +65,19 @@ export class RegisterComponent implements OnInit {
     this.disabledButton = true
     this.api.verifyEmailOTP(this.emailFormControl.value, this.otpFormControl.value).subscribe((e: any) => {
       if (e.status) {
-        if(this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
+        if (this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
           // update user
           this.api.createUserEmailUpdate({ userUUID: this.appContext.currentUser?.userUUID, userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
-          .subscribe(data => {
-            this.appContext.showSnackBar('info', 'Account created.', 2000);
-            location.reload();
-          })
+            .subscribe(data => {
+              this.appContext.showSnackBar('info', 'Account created.', 2000);
+              location.reload();
+            })
         } else {
           this.api.createUser({ userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
-          .subscribe(data => {
-            this.appContext.showSnackBar('info', 'Account created.', 2000);
-            location.reload();
-          })
+            .subscribe(data => {
+              this.appContext.showSnackBar('info', 'Account created.', 2000);
+              location.reload();
+            })
         }
       } else {
         this.disabledButton = false
@@ -73,9 +85,18 @@ export class RegisterComponent implements OnInit {
       }
     })
   }
- 
+
   cancel(): void {
     this.dialogRef.close();
     this.appContext.isActiveInMeeting = false;
+  }
+
+  loginWithGoogle(): void {
+    this.isRegisterWithGoogle = true;
+    this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
+  }
+
+  logoutGoogle() {
+    this.socialAuth.signOut()
   }
 }

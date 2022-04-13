@@ -1,4 +1,4 @@
-<div class="register-dialog" style="width: 350px; height: 370px;">
+<div class="register-dialog" style="width: 350px; height: 450px;">
   <h4>Register an account</h4>
   <br>
   <form *ngIf="register == 0">
@@ -33,10 +33,20 @@
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
-      <button [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')  || nameFormControl.hasError('required') || passwordFormControl.hasError('minlength') || passwordFormControl.hasError('required') || confirmPasswordFormControl.hasError('required') " (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
+      <button
+        [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')  || nameFormControl.hasError('required') || passwordFormControl.hasError('minlength') || passwordFormControl.hasError('required') || confirmPasswordFormControl.hasError('required') "
+        (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
-    <p class="mt-2">Already have an account? <b style="cursor: pointer;" (click)="cancel(); common.auth.next('login')">Login</b></p>
+    <p class="mt-2">Already have an account? <b style="cursor: pointer;"
+        (click)="cancel(); common.auth.next('login')">Login</b></p>
+    <button (click)="loginWithGoogle()" mat-raised-button class="google-login-btn">
+      <img src="assets/icons/googlelogo.svg" alt=""> Sign up with Google
+    </button>
+
+    <!-- <button (click)="logoutGoogle()" mat-raised-button class="google-login-btn">
+      <img src="assets/icons/googlelogo.svg" alt=""> Logout
+    </button> -->
   </form>
 
   <form *ngIf="register == 1">
@@ -48,7 +58,8 @@
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
-      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="registerOTPVerify()" class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
+      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="registerOTPVerify()"
+        class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
       <button (click)="register = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
     </div>
   </form>

@@ -1,5 +1,6 @@
 <div class="homepage-container h-100 m-0 " [class.sidebar-active]="appContext.sidebarActive"
-  [class.home-grid]="!appContext.isMobile">
+
+[class.home-grid]="!appContext.isMobile">
   <div class="sidebar-backdrop" *ngIf="appContext.isMobile && appContext.sidebarActive"
     (click)="appContext.sidebarActive = false">
   </div>
@@ -26,7 +27,6 @@
             Schedule Meeting
           </button>
         </div>
-
         <div class="actions" style="display:flex; justify-content: center;">
           <button [disabled]="appContext.isActiveInMeeting" class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
             Join Meeting
@@ -265,3 +265,4 @@
   <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
+

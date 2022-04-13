@@ -6,6 +6,7 @@ import {
   ElementRef,
   AfterViewInit,
   ViewContainerRef,
+  NgZone
 } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -106,8 +107,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public debugDialog: MatDialog,
     public registerDialog: MatDialog,
     public loginDialog: MatDialog,
+    public ngZone: NgZone,
     public appContext?: ContextService
-  ) { }
+  ) { 
+
+  window['onSignIn'] = this.onSignIn;
+  }
 
   installPwa(): void {
     this.promptEvent.prompt();
@@ -225,7 +230,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       if (data == 'register') {
         let ref = this.registerDialog.open(
           RegisterComponent,
-          { width: "500px", height: "500px" }
+          { width: "500px", height: "600px" }
         );
 
         ref.afterClosed().subscribe(result => {
@@ -458,6 +463,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   hideScheduleMeetingDialog() {
     this.showScheduleMeeting = false;
     this.appContext.isActiveInMeeting = false;
+  }
+
+  onSignIn(user) {
   }
 
   hideJoinMeetingDialog(isAccepted = true) {
