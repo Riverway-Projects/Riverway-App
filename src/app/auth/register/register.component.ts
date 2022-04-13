@@ -93,9 +93,8 @@ export class RegisterComponent implements OnInit {
   loginWithGoogle(): void {
     this.isRegisterWithGoogle = true;
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
-    .catch(data => {
-      this.socialAuth.signOut();
-      location.reload();
+      .catch(data => {
+        this.appContext.showSnackBar('error', 'Third-party cookies are blocked. Please allow cookies', 5000);
     });
   }
 
