@@ -28,14 +28,19 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
       this.map_ = this.appContext.map;
       this.div_ = null;
       this.geofenceDetails=geofenceDetails;
-      const factory = this.resolver.resolveComponentFactory(GeofenceinfowindowComponent);
-      const geoFenceIWMarker = factory.create(this.injector, [], null);
+      // const factory = this.resolver.resolveComponentFactory(GeofenceinfowindowComponent);
+      // const geoFenceIWMarker = factory.create(this.injector, [], null);
       // popupComponentRef.instance.initCM(latLng1, this.map, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true }, null);
-      geoFenceIWMarker.instance.initGeoFenceIW(this.appContext.currentUser, geoFenceObj, geofenceDetails, gfCircleNumber);
-
-      this.infoWindow = geoFenceIWMarker.instance;
-      this.infowindow_ = geoFenceIWMarker.instance.getContent();
+      // geoFenceIWMarker.instance.initGeoFenceIW(this.appContext.currentUser, geoFenceObj, geofenceDetails, gfCircleNumber);
+      // alert("geoFenceIWMarker");
+      // console.log(geoFenceIWMarker.instance,"geoFenceIWMarker.instance checking")
+      // this.infoWindow = geoFenceIWMarker.instance;
+      // this.infowindow_ = geoFenceIWMarker.instance.getContent();
+      // $('.geofence_container').css('display', 'block');
+      // $('.chat_box').css('display', 'block');
+      
       this.geoFenceObj = geoFenceObj;
+
       if(location) {
         this.setMap(this.map_);
         this.setPosition(location);
@@ -110,6 +115,8 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
       };
 
       addInfoWindow(map) {
+        // alert("add info window");
+        console.log(map,"map checking")
         this.infowindow_.close();
         this.infowindow_.open(map, this);
        

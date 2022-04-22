@@ -129,8 +129,11 @@ export class ContextService {
   map;
   mapCenter = [];
   viewUser: any;
-
-
+  currentmapCenter;
+  currentgeofenceDetails;
+  currentgeoFenceObj;
+  currentuserObj;
+  geofenceinfowindowShow:boolean = false;
   // current selected user (friend)
   currentSelectedUser = null;
 
@@ -262,7 +265,10 @@ export class ContextService {
     vibrate: [1000, 500, 1000, 500, 1000, 500, 1000], // 5.5seconds
     ring_vibrate: [1000, 500, 1000, 500, 1000, 500, 1000] // default vibration pattern - 5.5sec
   };
-
+  // currentGofenceDetails = {
+    
+  // }
+  
 
   constructor(
     private rtc: RtcService,

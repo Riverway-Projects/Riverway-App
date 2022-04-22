@@ -1260,7 +1260,8 @@
   width: 380px;
   position: absolute;
   top: 65px;
-  left: 120px;
+  /* left: 120px; */
+  left: 30%;
   border: 2px solid #eeeeee;
   background: #fff;
   border-radius: 0 0 22px 22px;

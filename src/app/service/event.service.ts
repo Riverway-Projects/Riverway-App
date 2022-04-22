@@ -30,7 +30,7 @@ export class EventService {
   constructor(protected appContext: ContextService, protected logger: LoggerService,public http:HttpClient) { }
 
   init(token) {
-    alert("init")
+    // alert("init")
     let utility = new Utility();
     this.url = utility.getEventSocketURL("");
 
@@ -386,6 +386,12 @@ export class EventService {
         observer.next(userObj);
       });
     });
+    this.socket.on("UserRemoved", user => {
+        let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+        if (observer) {
+          observer.next(user);
+        }
+      });
   };
 
   eventUpdated = () => {
@@ -408,6 +414,13 @@ export class EventService {
         observer.next(loc);
       });
     });
+    this.socket.on('userLoc', (location) => {
+        console.log('Not Expected on this socket::Location Update from',location.userUUID);
+         let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+         if (observer) {
+           observer.next(location);
+         }
+      });
   }
 
   publishGF(data) {
@@ -415,7 +428,8 @@ export class EventService {
   }
 
   updateGfFence(data) {
-    this.socket.emit('updateGfFence', data);
+    // alert("update gffence")
+    this.socket.emit('updateGfFence socket call', data);
   }
 
   updateGfUsrList(data) {
@@ -451,7 +465,7 @@ export class EventService {
   }
 
   fenceEnter(userUUID) {
-    alert("fence enter");
+    // alert("fence enter");
     // this.socket.fenceEnter['userUUID'] = userUUID;
     // if (this.socket.fenceEnter['userUUID'])
     //   return this.socket.fenceEnter[userUUID];
@@ -486,7 +500,7 @@ export class EventService {
 
   // });
   this.socket.on('fenceEnter', (location) => {
-    alert("socket enter")
+    // alert("socket enter")
       let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
       if (observer) {
         this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
@@ -499,7 +513,7 @@ return sub;
   }
 
   fenceExit = (userUUID) => {
-    alert("fence exit")
+    // alert("fence exit")
     // let observervable = Observable.create((observer) => {
     //   this.socket.fenceExit['userId'] = observer;
     //   console.log(this.socket.fenceExit,"socket dfence exit checking")
@@ -519,7 +533,7 @@ return sub;
   //   }
   // });
   this.socket.on('fenceExit', (location) => {
-    alert("socket exit")
+    // alert("socket exit") 
       let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
       if (observer) {
         this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
@@ -537,11 +551,23 @@ return sub;
     return observervable;
   }
 
-  updateGfFenceAg = (fenceId) => {
-    let observervable = Observable.create((observer) => {
-      this.socket.updateGfFenceAg[fenceId] = observer;
+  updateGfFenceAg(fenceId) {
+    // alert("updateGfFenceAg")
+    // let observervable = Observable.create((observer) => {
+    //   this.socket.updateGfFenceAg[fenceId] = observer;
+    // });
+    // return observervable;
+    if (this.socket.updateGfFenceAg[fenceId])
+    return this.socket.updateGfFenceAg[fenceId];
+
+  let sub = new Subject();
+  this.socket.updateGfFenceAg[fenceId] = sub;
+  console.log("[EVENT_SERVICE] updateGfFenceAg listener added ",this.socket.updateGfFenceAg,fenceId)
+  this.socket.on('updateGfFenceAg', (data) => {
+      this.socket.emit('updateGfFence', data);
     });
-    return observervable;
+
+  return sub
   }
 
   updateGfUsrListAg = (fenceId) => {
@@ -565,6 +591,13 @@ return sub;
         observer.next(loc);
       });
     });
+    this.socket.on('userLoc', (location) => {
+        console.log('Not Expected on this socket::Location Update from',location.userUUID);
+         let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+         if (observer) {
+           observer.next(location);
+         }
+      });
   }
 
   // userDetailUpdatedFor = (userId) => {

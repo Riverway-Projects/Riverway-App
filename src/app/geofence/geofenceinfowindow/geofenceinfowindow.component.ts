@@ -1,10 +1,12 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { TrackerApiService } from '../../service/tracker-api.service';
 // import { TrackerEventService } from '../../service/tracker-event.service';
 import { EventService } from '../../service/event.service';
 
 import { ContextService } from '../../service/context.service';
 import { LoggerService } from 'src/app/service/logger/logger.service';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+
 // import { P } from '@angular/core/src/render3';
 
 @Component({
@@ -12,35 +14,66 @@ import { LoggerService } from 'src/app/service/logger/logger.service';
   templateUrl: './geofenceinfowindow.component.html',
   styleUrls: ['./geofenceinfowindow.component.css']
 })
-export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
-
+export class GeofenceinfowindowComponent  extends google.maps.InfoWindow implements OnInit{
+   
   model;
   buzzMode = { audio: null, vibration: null };
   userDict = {};
   userObj;
   geoFenceObj;
   geofenceDetails;
-  ringtoneMaxSize = 4194304;
-
+  ringtoneMaxSize = 4194304; 
+  infoShow:boolean = false;
+  panelOpenState = false;
+  selectAllUserisShow = false;
   @ViewChild('geofence_container') geofence_container;
   @ViewChild('user_row_gf') user_row_gf;
 
-  constructor(private eventService: EventService, private apiService: TrackerApiService, private _appContext: ContextService,
-    private _logger: LoggerService) {
+  constructor(private eventService: EventService, private apiService: TrackerApiService, public _appContext: ContextService,
+    private _logger: LoggerService, public dialogRef: MatDialogRef<GeofenceinfowindowComponent>,
+    dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any) {
+     
     super({
       pixelOffset: new google.maps.Size(0, 0),
       disableAutoPan: true,
       zIndex: 100000
     });
+    alert("info window constru")
     this._logger.debug("UI", "geofenceinfowindow constructor", { component: 'Geofenceinfowindow' });
   }
+  ngOnInit(){
+    alert("info window oninit")
+    console.log(this._appContext.currentmapCenter,
+      this._appContext.currentgeofenceDetails,
+      this._appContext.currentgeofenceDetails,
+      this._appContext.currentgeoFenceObj,
+      this._appContext.currentuserObj,
+      "this._appContext.currentGofenceDetails info")
+  }
+  // @ViewChild(DemocomponentComponent, { static: false }) hello: DemocomponentComponent;
+  ngAfterViewInit() {
+    // alert("ngAfterInit");
+    setTimeout(()=>{
+      console.log("Hello ", this.geofence_container);
+    },1000)
+     
+  }
 
+ 
+  selectAllUser() {
+    this.selectAllUserisShow = !this.selectAllUserisShow;
+  }
   initGeoFenceIW(userObj, geoFenceObj, geofenceDetails, gfNumber) {
+    // alert("initGeoFenceIW checking")
+    this.infoShow = true;
+    console.log(userObj, geoFenceObj, geofenceDetails, gfNumber,"geofence info window")
     this.geoFenceObj = geoFenceObj;
     this.geofenceDetails = geofenceDetails;
     this.userObj = userObj;
 
     this.eventService.updateGfFenceAg(this.geoFenceObj['fenceId']).subscribe((data) => {
+      // alert("updateGfFenceAg c" );
+      console.log(data,"updateGfFenceAg checking res")
       this.eventService.updateGfFence(data);
     });
 
@@ -53,17 +86,20 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
     });
 
     this.apiService.getAllUsers().subscribe((users) => {
+      alert("all users api")
+      console.log(users,"get all users")
       let userList = users['usersData'];
       for (let user in userList) {
         // exclude self user from gf list.
         // if (userList[user]['userUUID'] != this.userObj['userUUID']) {
-        this.addUserRow(userList[user]);
+        // this.addUserRow(userList[user]);
         // }
       }
     });
 
     setTimeout(() => {
       this.apiService.getGFUserList(this.geoFenceObj['userListId']).subscribe((users) => {
+        console.log(users,"getgfuser list res")
         let userList = users['usrList'];
         if (userList.length > 0) {
           for (let key in userList) {
@@ -73,7 +109,7 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
             if (userDet.userId in this.userDict) {
               let userDiv = this.userDict[userDet.userId];
               let checkHolder = userDiv.getElementsByClassName("checkbox_container")[0];
-
+              // alert(checkHolder)
               // distance and distance unit persistance.
               $(userDiv).find('#alert_distance').val(userDet.dist);
               $(userDiv).find('#dist_unit').val(userDet.distanceUnit);
@@ -93,6 +129,7 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
               if (userDet.isCustomRingtoneSet) {
 
                 let newRingtone = $('.tone-template').clone();
+               
                 newRingtone.css('display', 'flex');
                 $(".custom.active_audio_parent").removeClass('active_audio_parent custom')
                 $(newRingtone).addClass("tone active_audio_parent custom");
@@ -131,207 +168,207 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
       this.updateUserRow(updatedUser);
     });
 
-    this.setContent(this.getGeoFenceInfowindowContent());
-
-    if ('fenceName' in this.geofenceDetails) {
-      this.model.geoFenceName.value = this.geofenceDetails['fenceName'];
-    }
-
-
-    this.model.cancelButton.addEventListener('click', function (e) {
-      e.stopPropagation();
-      $(".chat_buzz_criteria_list").css('display', 'none');
-      $(".chat_buzz_status_list").css('display', 'none');
-      $(".chat_buzz_customize_list").css('display', 'none');
-
-      if (this.buzzMode.audio) {
-        this.buzzMode.audio.pause();
-      }
-
-      if (this.buzzMode.vibration) {
-        window.navigator.vibrate(0);
-        this.buzzMode.vibration = false;
-      }
-
-      this.closeInfowindowAndPanCircle(gfNumber);
-
-      this.model.content.setAttribute("style", "display: none;");
-    }.bind(this));
-
-    this.model.closeBtn.addEventListener('click', function (e) {
-      this.closeInfowindowAndPanCircle(gfNumber);
-
-      this.model.content.setAttribute("style", "display: none;");
-      if (window.matchMedia('(max-width: 767px)').matches) {
-        $('a.location_pin').css('display', 'flex');
-      }
-    }.bind(this));
-
-    this.model.openInfo.addEventListener('click', function (e) {
-      $('.geo-tip').css('display', 'block');
-    }.bind(this));
-
-    this.model.geoFenceName.addEventListener('focusout', function (e) {
-      if (e.target.value != " " && e.target.value != this.geofenceDetails['fenceName']) {
-        this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails['fenceName'] = e.target.value;
-        this.apiService.updateGeofence(this.geoFenceObj['fenceId'], this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails).subscribe(data => {
-          this.geofenceDetails = data['obj'];
-          this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails = data['obj'];
-          this.model.geoFenceName.value = e.target.value;
-          this._logger.info(9001, "user set name for geofence", { component: 'Geofenceinfowindow', geofenceName: e.target.value, fenceId: this.geoFenceObj['fenceId'] });
-        })
-      }
-    }.bind(this));
-
-    this.model.watchBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      $(".chat_buzz_criteria_list").css('display', 'none');
-      $(".chat_buzz_status_list").css('display', 'none');
-      $(".chat_buzz_customize_list").css('display', 'none');
-
-      if (this.buzzMode.audio) {
-        this.buzzMode.audio.pause();
-      }
-
-      if (this.buzzMode.vibration) {
-        window.navigator.vibrate(0);
-        this.buzzMode.vibration = false;
-      }
+    // this.setContent(this.getGeoFenceInfowindowContent());
+console.log(this.geofenceDetails,"this.geofenceDetails checking")
+    // if ('fenceName' in this.geofenceDetails) {
+      // this.model.geoFenceName.value = this.geofenceDetails?.fenceName;
+    // }
 
 
-      function getData(audioFile, callback) {
-        var reader = new FileReader();
+    // this.model.cancelButton.addEventListener('click', function (e) {
+    //   e.stopPropagation();
+    //   $(".chat_buzz_criteria_list").css('display', 'none');
+    //   $(".chat_buzz_status_list").css('display', 'none');
+    //   $(".chat_buzz_customize_list").css('display', 'none');
 
-        reader.onload = function (event) {
-          var result = event.target['result'];
-          var data = (<string>result).split(',')
-            , decodedImageData = btoa(data[1]);
-          callback(decodedImageData);
-        };
-        reader.readAsDataURL(audioFile);
-      }
+    //   if (this.buzzMode.audio) {
+    //     this.buzzMode.audio.pause();
+    //   }
 
-      const sendBackend = (userList, selCount) => {
-        this._logger.info(9002, "user watch list", { component: 'Geofenceinfowindow', fenceId: this.geoFenceObj['fenceId'], userList: userList });
-        this.apiService.updateGfUsrList(this.geoFenceObj['userListId'], userList).subscribe(data => {
-          console.log(data);
-        });
-        if (selCount > 0) {
-          this.model.watchBtn.innerHTML = "UPDATE";
-          this.model.content.setAttribute("style", "display: none");
-        }
-        else {
-          this.model.watchBtn.innerHTML = "SAVE";
-          this.model.content.setAttribute("style", "display: none");
-        }
-      }
+    //   if (this.buzzMode.vibration) {
+    //     window.navigator.vibrate(0);
+    //     this.buzzMode.vibration = false;
+    //   }
 
-      let me = this;
-      if (this.model.geoFenceName.value <= 0) {
-        alert("Please enter geofence name");
-      }
-      else {
-        let userList = [];
-        let selCount = 0;
-        for (let key in this.userDict) {
-          let userDiv = this.userDict[key];
-          let checkHolder = userDiv.getElementsByClassName("checkbox_container");
-          let buzzStatus = userDiv.getElementsByClassName("chat_buzz_status_list")[0]; // ring modes - silent, vibrate etc.
-          let criteriaStatus = userDiv.getElementsByClassName("chat_buzz_criteria_list")[0]; // distance, distance unit, enter or exit.
-          let ringtoneCustom = userDiv.getElementsByClassName("chat_buzz_customize_list")[0]; // notification tones.
-          let currentBuzzMode = buzzStatus.getElementsByClassName('alert_active')[0];
-          let distance = $(criteriaStatus).find('#alert_distance').val();
-          let enterexit = $(criteriaStatus).find('input:checked').val();
-          let distanceUnit = $(criteriaStatus).find('#dist_unit').val();
-          let customRingtone = userDiv.getElementsByClassName("customRingtoneUrl")[0];
-          let isCustomRingtoneSet = false;
-          let customRingtoneBase64 = "";
+    //   this.closeInfowindowAndPanCircle(gfNumber);
 
-          if (customRingtone.files[0] || $('.active_audio_parent.custom').length > 0) {
-            isCustomRingtoneSet = true;
-          }
+    //   this.model.content.setAttribute("style", "display: none;");
+    // }.bind(this));
 
-          let audioSet = null;
-          if (ringtoneCustom.getElementsByClassName("audio_active")[0]) {
-            audioSet = ringtoneCustom.getElementsByClassName("audio_active")[0].dataset.source;
-          } else {
-            // default notification tone.
-            audioSet = 'assets/audio/webrtc_recivertone.ogg';
-          }
+    // this.model.closeBtn.addEventListener('click', function (e) {
+    //   this.closeInfowindowAndPanCircle(gfNumber);
 
-          if (!currentBuzzMode) {
-            currentBuzzMode = 'ring_vibrate'; // default buzz mode.
-          } else {
-            currentBuzzMode = currentBuzzMode.id;
-          }
+    //   this.model.content.setAttribute("style", "display: none;");
+    //   if (window.matchMedia('(max-width: 767px)').matches) {
+    //     $('a.location_pin').css('display', 'flex');
+    //   }
+    // }.bind(this));
 
-          Array.from(checkHolder).forEach(function (element, index, array) {
-            let divUser = <HTMLElement>element;
-            let inputTag = divUser.getElementsByTagName('input')[0];
-            let isChecked = inputTag.checked;
-            if (isChecked) {
-              let userWatchData = {};
-              if (isCustomRingtoneSet) {
-                if (customRingtone.files[0]) { // currently selected custom ringtone
-                  getData(customRingtone.files[0], (data) => {
-                    customRingtoneBase64 = atob(data);
-                    userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, customRingName: customRingtone.files[0].name, "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
-                    // add watch data to global service.
-                    userList.push(userWatchData);
-                    selCount++;
+    // this.model.openInfo.addEventListener('click', function (e) {
+    //   $('.geo-tip').css('display', 'block');
+    // }.bind(this));
 
-                    let newRingtone = $('.tone-template').clone();
-                    newRingtone.css('display', 'flex');
-                    $(".custom.active_audio_parent").removeClass('active_audio_parent custom')
-                    $(newRingtone).addClass("tone active_audio_parent custom");
-                    $(newRingtone).find('audio').addClass('audio_active');
-                    $(newRingtone).find('audio').attr('data-source', "data:audio/mp3;base64," + customRingtoneBase64);
-                    $(newRingtone).find('source').attr('src', "data:audio/mp3;base64," + customRingtoneBase64);
-                    $(newRingtone).find('span').html(userWatchData['customRingName']);
-                    $(userDiv).find('.list_of_tones').append(newRingtone);
-                  });
-                } else if ($('.active_audio_parent.custom').length > 0) { // persist any old selected custom ringtone
-                  customRingtoneBase64 = $('.active_audio_parent.custom source').attr('src');
-                  userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, customRingName: $('.active_audio_parent.custom span').html(), "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
-                  // add watch data to global service.
-                  userList.push(userWatchData);
-                  selCount++;
-                }
-              } else { // system ringtones.
-                userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
-                // add watch data to global service.
-                userList.push(userWatchData);
-                selCount++;
-              }
-            }
-          })
-        }
+    // this.model.geoFenceName.addEventListener('focusout', function (e) {
+    //   if (e.target.value != " " && e.target.value != this.geofenceDetails['fenceName']) {
+    //     this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails['fenceName'] = e.target.value;
+    //     this.apiService.updateGeofence(this.geoFenceObj['fenceId'], this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails).subscribe(data => {
+    //       this.geofenceDetails = data['obj'];
+    //       this._appContext.geoFenceList[this.geoFenceObj['fenceId']].fenceDetails = data['obj'];
+    //       this.model.geoFenceName.value = e.target.value;
+    //       this._logger.info(9001, "user set name for geofence", { component: 'Geofenceinfowindow', geofenceName: e.target.value, fenceId: this.geoFenceObj['fenceId'] });
+    //     })
+    //   }
+    // }.bind(this));
 
-        sendBackend(userList, selCount);
-      }
-    }.bind(this));
+    // this.model.watchBtn.addEventListener('click', function (e) {
+    //   e.stopPropagation();
+    //   $(".chat_buzz_criteria_list").css('display', 'none');
+    //   $(".chat_buzz_status_list").css('display', 'none');
+    //   $(".chat_buzz_customize_list").css('display', 'none');
 
-    this.model.selectAllCheckBox.addEventListener('click', function () {
-      let isChecked = this.model.selectAllCheckBox.checked;
-      if (!isChecked) {
-        this.model.selectAllCheckBox.checked = 0;
-        for (let key in this.userDict) {
-          let userDiv = this.userDict[key];
-          let checkHolder = userDiv.getElementsByClassName("checkbox_container")[0];
-          let inputTag = checkHolder.getElementsByTagName('input')[0];
-          inputTag.checked = false;
-        }
-      }
-      else {
-        this.model.selectAllCheckBox.checked = 1;
-        for (let key in this.userDict) {
-          let userDiv = this.userDict[key];
-          let checkHolder = userDiv.getElementsByClassName("checkbox_container")[0];
-          let inputTag = checkHolder.getElementsByTagName('input')[0];
-          inputTag.checked = true;
-        }
-      }
-    }.bind(this));
+    //   if (this.buzzMode.audio) {
+    //     this.buzzMode.audio.pause();
+    //   }
+
+    //   if (this.buzzMode.vibration) {
+    //     window.navigator.vibrate(0);
+    //     this.buzzMode.vibration = false;
+    //   }
+
+
+    //   function getData(audioFile, callback) {
+    //     var reader = new FileReader();
+
+    //     reader.onload = function (event) {
+    //       var result = event.target['result'];
+    //       var data = (<string>result).split(',')
+    //         , decodedImageData = btoa(data[1]);
+    //       callback(decodedImageData);
+    //     };
+    //     reader.readAsDataURL(audioFile);
+    //   }
+
+    //   const sendBackend = (userList, selCount) => {
+    //     this._logger.info(9002, "user watch list", { component: 'Geofenceinfowindow', fenceId: this.geoFenceObj['fenceId'], userList: userList });
+    //     this.apiService.updateGfUsrList(this.geoFenceObj['userListId'], userList).subscribe(data => {
+    //       console.log(data);
+    //     });
+    //     if (selCount > 0) {
+    //       this.model.watchBtn.innerHTML = "UPDATE";
+    //       this.model.content.setAttribute("style", "display: none");
+    //     }
+    //     else {
+    //       this.model.watchBtn.innerHTML = "SAVE";
+    //       this.model.content.setAttribute("style", "display: none");
+    //     }
+    //   }
+
+    //   let me = this;
+    //   if (this.model.geoFenceName.value <= 0) {
+    //     alert("Please enter geofence name");
+    //   }
+    //   else {
+    //     let userList = [];
+    //     let selCount = 0;
+    //     for (let key in this.userDict) {
+    //       let userDiv = this.userDict[key];
+    //       let checkHolder = userDiv.getElementsByClassName("checkbox_container");
+    //       let buzzStatus = userDiv.getElementsByClassName("chat_buzz_status_list")[0]; // ring modes - silent, vibrate etc.
+    //       let criteriaStatus = userDiv.getElementsByClassName("chat_buzz_criteria_list")[0]; // distance, distance unit, enter or exit.
+    //       let ringtoneCustom = userDiv.getElementsByClassName("chat_buzz_customize_list")[0]; // notification tones.
+    //       let currentBuzzMode = buzzStatus.getElementsByClassName('alert_active')[0];
+    //       let distance = $(criteriaStatus).find('#alert_distance').val();
+    //       let enterexit = $(criteriaStatus).find('input:checked').val();
+    //       let distanceUnit = $(criteriaStatus).find('#dist_unit').val();
+    //       let customRingtone = userDiv.getElementsByClassName("customRingtoneUrl")[0];
+    //       let isCustomRingtoneSet = false;
+    //       let customRingtoneBase64 = "";
+
+    //       if (customRingtone.files[0] || $('.active_audio_parent.custom').length > 0) {
+    //         isCustomRingtoneSet = true;
+    //       }
+
+    //       let audioSet = null;
+    //       if (ringtoneCustom.getElementsByClassName("audio_active")[0]) {
+    //         audioSet = ringtoneCustom.getElementsByClassName("audio_active")[0].dataset.source;
+    //       } else {
+    //         // default notification tone.
+    //         audioSet = 'assets/audio/webrtc_recivertone.ogg';
+    //       }
+
+    //       if (!currentBuzzMode) {
+    //         currentBuzzMode = 'ring_vibrate'; // default buzz mode.
+    //       } else {
+    //         currentBuzzMode = currentBuzzMode.id;
+    //       }
+
+    //       Array.from(checkHolder).forEach(function (element, index, array) {
+    //         let divUser = <HTMLElement>element;
+    //         let inputTag = divUser.getElementsByTagName('input')[0];
+    //         let isChecked = inputTag.checked;
+    //         if (isChecked) {
+    //           let userWatchData = {};
+    //           if (isCustomRingtoneSet) {
+    //             if (customRingtone.files[0]) { // currently selected custom ringtone
+    //               getData(customRingtone.files[0], (data) => {
+    //                 customRingtoneBase64 = atob(data);
+    //                 userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, customRingName: customRingtone.files[0].name, "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
+    //                 // add watch data to global service.
+    //                 userList.push(userWatchData);
+    //                 selCount++;
+
+    //                 let newRingtone = $('.tone-template').clone();
+    //                 newRingtone.css('display', 'flex');
+    //                 $(".custom.active_audio_parent").removeClass('active_audio_parent custom')
+    //                 $(newRingtone).addClass("tone active_audio_parent custom");
+    //                 $(newRingtone).find('audio').addClass('audio_active');
+    //                 $(newRingtone).find('audio').attr('data-source', "data:audio/mp3;base64," + customRingtoneBase64);
+    //                 $(newRingtone).find('source').attr('src', "data:audio/mp3;base64," + customRingtoneBase64);
+    //                 $(newRingtone).find('span').html(userWatchData['customRingName']);
+    //                 $(userDiv).find('.list_of_tones').append(newRingtone);
+    //               });
+    //             } else if ($('.active_audio_parent.custom').length > 0) { // persist any old selected custom ringtone
+    //               customRingtoneBase64 = $('.active_audio_parent.custom source').attr('src');
+    //               userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, customRingName: $('.active_audio_parent.custom span').html(), "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
+    //               // add watch data to global service.
+    //               userList.push(userWatchData);
+    //               selCount++;
+    //             }
+    //           } else { // system ringtones.
+    //             userWatchData = { "userId": key, isCustomRingtoneSet, customRingtoneBase64, "enterexit": enterexit, "alert": currentBuzzMode, "dist": distance == 0 ? 100 : distance, distanceUnit: distanceUnit || 'm', "thres": false, "fence": false, ringtone: audioSet };
+    //             // add watch data to global service.
+    //             userList.push(userWatchData);
+    //             selCount++;
+    //           }
+    //         }
+    //       })
+    //     }
+
+    //     sendBackend(userList, selCount);
+    //   }
+    // }.bind(this));
+
+    // this.model.selectAllCheckBox.addEventListener('click', function () {
+    //   let isChecked = this.model.selectAllCheckBox.checked;
+    //   if (!isChecked) {
+    //     this.model.selectAllCheckBox.checked = 0;
+    //     for (let key in this.userDict) {
+    //       let userDiv = this.userDict[key];
+    //       let checkHolder = userDiv.getElementsByClassName("checkbox_container")[0];
+    //       let inputTag = checkHolder.getElementsByTagName('input')[0];
+    //       inputTag.checked = false;
+    //     }
+    //   }
+    //   else {
+    //     this.model.selectAllCheckBox.checked = 1;
+    //     for (let key in this.userDict) {
+    //       let userDiv = this.userDict[key];
+    //       let checkHolder = userDiv.getElementsByClassName("checkbox_container")[0];
+    //       let inputTag = checkHolder.getElementsByTagName('input')[0];
+    //       inputTag.checked = true;
+    //     }
+    //   }
+    // }.bind(this));
   }
 
   updateUserRow(userData) {
@@ -344,6 +381,8 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
   }
 
   addUserRow(userData) {
+    // alert("ad user row")
+    console.log(document.getElementById('user_row_gf').innerHTML,"innrt checking")
     let me = this;
     let userRowDiv: HTMLElement = document.createElement('div');
     userRowDiv.innerHTML = this.user_row_gf.nativeElement.innerHTML;
@@ -389,7 +428,7 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
     customRingtone.addEventListener('change', e => {
       let target: any = e.target;
       if (target.files[0].size > 300000) {
-        alert("Please choose a file of size less than 300 Kb");
+        // alert("Please choose a file of size less than 300 Kb");
         $(customRingtone).val("");
         return false;
       }
@@ -599,27 +638,29 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
   }
 
   getGeoFenceInfowindowContent() {
-    var content = document.createElement('div');
-    content.innerHTML = this.geofence_container.nativeElement.innerHTML;
-    let userListElement = content.getElementsByClassName("chat_buzz_user_list")[0];
-    let openInfo = content.getElementsByClassName("teambox_info")[0];
-    let closeBtn = content.getElementsByClassName("teambox_edit_close")[0];
-    let watchBtn = content.getElementsByClassName("chat_buzz_btn_save")[0];
-    let geoFenceName = content.getElementsByClassName("geofence_name")[0];
-    let selectAllCheckBox = content.getElementsByClassName("checkbox_container_all")[0];
-    let cancelButton = content.getElementsByClassName("chat_buzz_btn_cancel")[0];
+    // alert("getGeoFenceInfowindowContent")
+    // console.log(this.geofence_container,"his.geofence_container checking")
+    // var content = document.createElement('div');
+    // content.innerHTML = this.geofence_container.nativeElement.innerHTML;
+    // let userListElement = content.getElementsByClassName("chat_buzz_user_list")[0];
+    // let openInfo = content.getElementsByClassName("teambox_info")[0];
+    // let closeBtn = content.getElementsByClassName("teambox_edit_close")[0];
+    // let watchBtn = content.getElementsByClassName("chat_buzz_btn_save")[0];
+    // let geoFenceName = content.getElementsByClassName("geofence_name")[0];
+    // let selectAllCheckBox = content.getElementsByClassName("checkbox_container_all")[0];
+    // let cancelButton = content.getElementsByClassName("chat_buzz_btn_cancel")[0];
 
-    this.model = {
-      content: content,
-      userListElement: userListElement,
-      closeBtn: closeBtn,
-      watchBtn: watchBtn,
-      geoFenceName: geoFenceName,
-      selectAllCheckBox: selectAllCheckBox.getElementsByTagName('input')[0],
-      cancelButton: cancelButton,
-      openInfo: openInfo
-    };
-    return content;
+    // this.model = {
+    //   content: content,
+    //   userListElement: userListElement,
+    //   closeBtn: closeBtn,
+    //   watchBtn: watchBtn,
+    //   geoFenceName: geoFenceName,
+    //   selectAllCheckBox: selectAllCheckBox.getElementsByTagName('input')[0],
+    //   cancelButton: cancelButton,
+    //   openInfo: openInfo
+    // };
+    return "data";
   }
 
   enable() {
@@ -635,5 +676,53 @@ export class GeofenceinfowindowComponent extends google.maps.InfoWindow {
       $('a.location_pin').css('display', 'flex');
     }
   }
+  
+  
+  saveGeofenceUsers(){
+    $('.chat_box1').css('display', 'none');
+    $('.user_row_gf').css('display', 'block');
+    // $('.delete_popover').css('display', 'block');
+    $('.chat_buzz_customize_list').css('display', 'none');
+    $('#ringtone_change_modal').css('display', 'none');
+  }
+  deleteGeofenceUsers(){
+    $('.delete_geofence').css('display', 'block');
+  }
+  cancelDeleteGeofenceUsers(){
+    // alert("cancel")
+    $('.delete_geofence').css('display', 'none');
+  }
+  closeEdit(){
+    // alert("close edit");
+    $('.geofence_container').css('display', 'none');
+  } 
+  chooseBuzzMode(){
+    $('.chat_buzz_status_list').css('display', 'block');
+    $('.chat_buzz_customize_list').css('display', 'none');
+    $('.chat_buzz_criteria_list').css('display', 'none');
+  }
+  chooseChatBuzzCustomize(){
+    $('.chat_buzz_status_list').css('display', 'none');
+    $('.chat_buzz_customize_list').css('display', 'block');
+    $('.chat_buzz_criteria_list').css('display', 'none');
+  }
+  chooseChatBuzzCriteria(){
+    $('.chat_buzz_status_list').css('display', 'none');
+    $('.chat_buzz_customize_list').css('display', 'none');
+    $('.chat_buzz_criteria_list').css('display', 'block');
+  }
+  chooseLocalRingTone(){
+    // alert("noti")
+    $('.modal1').css('display', 'block');
+  }
+  cancelLocalRingTone(){
+    $('.modal1').css('display', 'none');
+  }
+  cancelGeofenceConfigPopup(){
+    // $('.user_row_gf').css('display', 'none');
+    this._appContext.geofenceinfowindowShow = false;
+  }
+  
 
+  
 }

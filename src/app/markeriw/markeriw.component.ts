@@ -645,6 +645,7 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
   }
 
   getTtexUserInfowindowContent() {
+    alert("get tedxx")
     try {
       var content = document.createElement('div');
       var selfUserPart = document.createElement('div');

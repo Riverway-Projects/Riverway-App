@@ -1,10 +1,12 @@
-import { Component, ComponentFactoryResolver, Injector } from '@angular/core';
+import { Component, ComponentFactoryResolver, Inject, Injector } from '@angular/core';
 import { TrackerApiService } from '../../service/tracker-api.service';
 import { EventService } from '../../service/event.service';
 // import { TrackerEventService } from '../../service/tracker-event.service';
 import { ContextService } from '../../service/context.service';
 import { GeofencemarkerComponent } from '../geofencemarker/geofencemarker.component';
 import { LoggerService } from 'src/app/service/logger/logger.service';
+import { GeofenceinfowindowComponent } from '../geofenceinfowindow/geofenceinfowindow.component';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-geofenceshape',
@@ -25,19 +27,25 @@ export class GeofenceshapeComponent extends google.maps.Circle {
   mapCenter;
 
   constructor(private apiService: TrackerApiService, private eventService: EventService,
-    private appContext: ContextService, private resolver: ComponentFactoryResolver,
-    private injector: Injector, private _logger: LoggerService ) {
+    public appContext: ContextService, private resolver: ComponentFactoryResolver,
+    private injector: Injector, private _logger: LoggerService,
+    public dialog: MatDialog ) {
       super();
+      // alert("shape")
     }
 
     geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter) {
+      alert("geoFenceInit");
+      console.log(geofenceDetails, fenceObj, userObj, mapCenter,"chekele")
       this.map = this.appContext.map;
       this.mapCenter = mapCenter;
       this.geofenceDetails = geofenceDetails;
       this.geoFenceObj = fenceObj;
       this.userObj = userObj;
+      console.log( this.map,this.mapCenter,this.geofenceDetails,"gffg")
       let centre = geofenceDetails['centre'].split(',');
-      this.drawGeofence(centre, geofenceDetails['radius']);
+      
+      this.drawGeofence(centre, geofenceDetails['radius'],geofenceDetails, fenceObj, userObj, mapCenter);
       this.drawAddPersonIcon();
       // this.drawDeleteFenceIcon();
 
@@ -105,6 +113,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     }
 
     displayCircleOptions(event) {
+      alert("click geofence")
       var bounds = new google.maps.LatLngBounds();
       bounds.union(this.gfCircle.getBounds());
 
@@ -200,8 +209,18 @@ export class GeofenceshapeComponent extends google.maps.Circle {
       // });
     // }
 
-    drawGeofence(centre, radius) {
-
+    drawGeofence(centre, radius,geofenceDetails, fenceObj, userObj, mapCenter) {
+alert("drawGeofence shape component")
+this.appContext['currentmapCenter'] = mapCenter;
+      this.appContext['currentgeofenceDetails'] = geofenceDetails;
+      this.appContext['currentgeoFenceObj'] = fenceObj;
+      this.appContext['currentuserObj'] = userObj;
+      console.log(this.appContext.currentmapCenter,
+          this.appContext.currentgeofenceDetails,
+          this.appContext.currentgeofenceDetails,
+          this.appContext.currentgeoFenceObj,
+          this.appContext.currentuserObj,
+          "this.appContext.currentGofenceDetails shape")
       let initialLatlng = new google.maps.LatLng(centre[0], centre[1]);
       let la = initialLatlng.lat();
       let lng = initialLatlng.lng()
@@ -245,16 +264,54 @@ export class GeofenceshapeComponent extends google.maps.Circle {
         center: new google.maps.LatLng(la, lng),
         radius: parseFloat(radius),
         draggable: true,
+        clickable: true,
         editable: true,
         zIndex: 0
       });
       this.map.setZoom(15);
-
+      
       this.appContext.allFences.push(this.gfCircle);
-      isfenceExit = false;
+    isfenceExit = false;
+    //  let cityCircle = new google.maps.Circle(this.gfCircle);
+      google.maps.event.addListener(this.gfCircle, 'click', this.onClick.bind(this))
+      // function(ev) {
+        // console.log(ev,"evfff")
+        // alert("click geofence")
+      //  alert("cliking on geofence");$('.geofence_container').css('display', 'block');
+
+      //  $('.geofence_container').css('display', 'block');
+      //  $('.chat_box1').css('display', 'block');
+      // this.appContext.geofenceinfowindowShow = true;
+      // geofenceinfowindowShow
+      $('.geofenceinfowindowShow').css('display', 'block');
+        // this.dialog.open(GeofenceinfowindowComponent,
+        //   {
+        //     width: '1000px',
+        //     // height:'400px',
+//         //   });
+      // console.log(geofenceDetails, fenceObj, userObj, mapCenter,"geofence click");
+
+       
+        
+        
+        
+        // ['mapCenter'] = mapCenter;
+        // this.appContext.currentGofenceDetails['geofenceDetails'] = geofenceDetails;
+        // this.appContext.currentGofenceDetails['geoFenceObj'] = fenceObj;
+        // this.appContext.currentGofenceDetails['userObj'] = userObj;
+        //  console.log(this.appContext.currentmapCenter,
+        //   this.appContext.currentgeofenceDetails,
+        //   this.appContext.currentgeofenceDetails,
+        //   this.appContext.currentgeoFenceObj,
+        //   this.appContext.currentuserObj,
+        //   "this.appContext.currentGofenceDetails shape")
+  
+    // });
+    
     }
 
     getGFCircleReference() {
+      alert("getGFCircleReference")
       return {gfCircle: this.gfCircle, fenceDetails: this.geoFenceObj};
     }
 
@@ -263,5 +320,10 @@ export class GeofenceshapeComponent extends google.maps.Circle {
       this.geoFenceMarker.toggleVisible(toggleStatus);
       this.gfCircle.setVisible(toggleStatus);
     }
-
+    onClick(ev){
+      alert("onclick");
+      this.appContext.geofenceinfowindowShow = true;
+    }
   }
+
+  

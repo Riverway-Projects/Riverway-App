@@ -132,6 +132,7 @@ import { GeofenceinfowindowComponent } from './geofence/geofenceinfowindow/geofe
 import { GeofenceshapeComponent } from './geofence/geofenceshape/geofenceshape.component';
 // import { FilterPipe } from './filter.pipe';
 import { Ng2SearchPipeModule } from 'ng2-search-filter';
+import {MatExpansionModule} from '@angular/material/expansion';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -190,7 +191,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     GeofenceinfowindowComponent,
     GeofenceshapeComponent,
   ],
-  entryComponents: [],
+  entryComponents: [GeofenceinfowindowComponent],
   imports: [
     FormsModule,
     BrowserModule,
@@ -247,7 +248,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     SelectButtonModule,
     PinchZoomModule,
     MatTooltipModule,
-    Ng2SearchPipeModule
+    Ng2SearchPipeModule,
+    MatExpansionModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [
@@ -274,7 +276,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  // schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class AppModule { }

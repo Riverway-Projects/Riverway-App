@@ -29,8 +29,8 @@ export class GeofenceComponent implements OnInit {
   }
 
   ngOnInit() {
-    alert("geofence new1")
-    debugger;
+    // alert("geofence new1")
+    // debugger;
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
     // this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
     // this.buzzMode.audio.play();
@@ -67,7 +67,7 @@ export class GeofenceComponent implements OnInit {
       console.log(this._appContext,"this._appContext.currentUser cjhecking")
     console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking OUT SIDE")
     this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData:any) => {
-      alert("fence enter")
+      // alert("fence enter")
       console.log("fence enter");
       console.log(locationData,"fence enter");
       this.stopSound();
@@ -129,7 +129,7 @@ export class GeofenceComponent implements OnInit {
     });
 
     this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
-      alert("fence out")
+      // alert("fence out")
       console.log("fence exit");
       console.log(locationData);
       this.stopSound();
@@ -191,7 +191,7 @@ export class GeofenceComponent implements OnInit {
     });
 
     this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
-      alert("thres enter")
+      // alert("thres enter")
       console.log("thresEnter ");
       console.log(locationData);
       this.stopSound();
@@ -252,7 +252,7 @@ export class GeofenceComponent implements OnInit {
     });
 
     this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData:any) => {
-      alert("thres exit")
+      // alert("thres exit")
       console.log("thres exit");
       console.log(locationData);
       this.stopSound();
@@ -366,12 +366,15 @@ export class GeofenceComponent implements OnInit {
   }
 
   drawGF(fenceDetails, fenceObj) {
+    // alert("draw gf")
     let geofenceCenterArray = fenceDetails['centre'].split(',');
     let geofenceinst = this.createGeoFence(fenceDetails, fenceObj, this._appContext.currentUser, geofenceCenterArray);
     this._appContext.geoFenceList[fenceObj['fenceId']] = { fenceDetails: fenceDetails, fenceObj: fenceObj, fenceInst: geofenceinst };
   }
 
   createGeoFence(geofenceDetails, fenceObj, userObj, mapCenter) {
+    alert("create geofence")
+    console.log(geofenceDetails, fenceObj, userObj, mapCenter,"ffdffg dfdddf")
     if ($('#geofence_not'))
       $('#geofence_not').css('display', 'none');
     let factory = this.resolver.resolveComponentFactory(GeofenceshapeComponent);
@@ -381,6 +384,7 @@ export class GeofenceComponent implements OnInit {
   }
  
   drawGeofence() {
+    // alert("draw geofence")
     $(".modal").css("display", "none");
     this.isShowGeoFenceModalShow = true;
     console.log(this._appContext.map,this._appContext.geoFenceList,"this._appContext.geoFenceList checking")

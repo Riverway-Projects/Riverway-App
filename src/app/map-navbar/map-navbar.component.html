@@ -49,7 +49,7 @@
                   </li>
                   <li>
                     <a href="javascript:void(0)"  (click)="joinGroup()"><img style="width: 30px;"
-                        src="assets/img/history_icon.png" alt="">Group List
+                        src="assets/img/history_icon.png" alt="">Group Members
                     </a>
                   </li>
                   <li>
@@ -177,22 +177,22 @@
             <div class="team_search_header">
               <h2>Group Members</h2>
               <div class="actions">
-                <!-- <span><a id="cancelBtn" class="close-thumb"><img src="../../assets/images/error.svg" alt=""></a></span> -->
-                <!-- <div class="selectallwithout" *ngIf = "!isChecked">
+                <span><a id="cancelBtn" class="close-thumb"><img src="../../assets/images/error.svg" alt=""></a></span>
+                <div class="selectallwithout" *ngIf = "!isChecked">
                   Select All
-                </div> -->
-                <!-- <div class="selectallwithout" *ngIf = "isChecked">
+                </div>
+                <div class="selectallwithout" *ngIf = "isChecked">
                 <a href="#" class="action-thumb buttonClass phonelink"><img src="../../assets/images/phone-call.svg"
                     alt=""></a>
                 <a href="#" class="action-thumb buttonClass videolink"><img
                     src="../../assets/images/facetime-button.svg" alt=""></a>
                 <a href="#" class="action-thumb buttonClass chatlink"><img src="../../assets/images/chat_orange.png"
                     alt=""></a>
-                  </div> -->
-                <!-- <div class="custom_checkbox" (click)="groupMemberSelected">
+                  </div>
+                <div class="custom_checkbox" (click)="groupMemberSelected">
                   <input type="checkbox" id=ckbCheckAll>
                   <label for=ckbCheckAll></label>
-                </div> -->
+                </div>
               </div>
             </div>
             <div class="search_box">
@@ -226,14 +226,14 @@
                     </div>
                   </div>
 
-                  <!-- <span class="actions" *ngIf="item.value.userUUID!=userObj.userUUID">
+                  <span class="actions" *ngIf="item.value.userUUID!=userObj.userUUID">
                     <a (click)="makeRTC(item.value.userUUID, 'audio')" class="action-thumb"><img
                         src="../../assets/images/phone-call.svg" alt=""></a>
                     <a (click)="makeRTC(item.value.userUUID, 'video')" class="action-thumb"><img
                         src="../../assets/images/facetime-button.svg" alt=""></a>
                     <a (click)="makeRTC(item.value.userUUID, 'chat')" class="action-thumb"><img
                         src="../../assets/images/chat_orange.png" alt=""></a>
-                  </span> -->
+                  </span>
                 </a>
                 <!-- <div class="custom_checkbox" (click)="groupMemberSelected"
                   *ngIf="item.value.userUUID!=userObj.userUUID">
@@ -307,7 +307,7 @@
     </div>
     <!-- end modals  -->
 
-    <div class="global-notifications-container">
+    <div class="global-notifications-container" style="display: none;">
       <div class="global-notifications">
         <div class="close"><i (click)="hideNotification()" class="fa fa-close"></i></div>
         <div class="notification-content">

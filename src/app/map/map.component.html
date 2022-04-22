@@ -65,6 +65,8 @@
    
     <map-navbar></map-navbar>
     <app-geofence class="full-width"></app-geofence>
+    <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
+    <app-geofenceinfowindow  class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
     <app-tip *ngIf="showTip"></app-tip>
     <!-- *ngIf="showTip"-->
 
