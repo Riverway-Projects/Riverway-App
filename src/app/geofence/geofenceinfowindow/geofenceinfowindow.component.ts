@@ -38,11 +38,11 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
       disableAutoPan: true,
       zIndex: 100000
     });
-    alert("info window constru")
+    // alert("info window constru")
     this._logger.debug("UI", "geofenceinfowindow constructor", { component: 'Geofenceinfowindow' });
   }
   ngOnInit(){
-    alert("info window oninit")
+    // alert("info window oninit")
     console.log(this._appContext.currentmapCenter,
       this._appContext.currentgeofenceDetails,
       this._appContext.currentgeofenceDetails,
@@ -86,7 +86,7 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
     });
 
     this.apiService.getAllUsers().subscribe((users) => {
-      alert("all users api")
+      // alert("all users api")
       console.log(users,"get all users")
       let userList = users['usersData'];
       for (let user in userList) {

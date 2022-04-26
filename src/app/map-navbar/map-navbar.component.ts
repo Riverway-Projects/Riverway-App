@@ -1,6 +1,6 @@
 import { NgForm } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, OnInit } from '@angular/core';
+import { Component, ComponentFactoryResolver, Injector, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { RtcService } from '../service/rtc.service';
@@ -17,6 +17,8 @@ import { globalNotification } from '../service/globalnotification.service';
 import * as $ from 'jquery';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { environment } from '../../environments/environment';
+import { PeertoPeerManager } from '../controller/peertopeermanager';
+import { ChatComponent } from '../chat/chat.component';
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -54,11 +56,19 @@ export class MapNavbarComponent implements OnInit {
   isDesktop;
   isChecked;
   notificationData: any;
-
+  @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
+  chatComponentReference: any;
+  chatComponentFactory: any;
+  currentUser: any = {
+    translate: ""
+  };
+  newMeeting: Boolean;
   constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
-    private globalNotification: globalNotification, private rtcService: RtcService) {
+    private globalNotification: globalNotification, private rtcService: RtcService,
+    public resolver: ComponentFactoryResolver,private inject: Injector,
+    private logger: LoggerService) {
 
     this.notificationData = { caller: null, type: null, callType: null };
     this.userObj = appContext.currentUser;
@@ -759,10 +769,43 @@ export class MapNavbarComponent implements OnInit {
 
 
   makeRTC(userUUID, rtcType) {
+    console.log(userUUID, rtcType,"userUUID, rtcType checking")
     $(".team_search").slideToggle("slow");
     $("#display_members").toggleClass('active');
-    this._appContext.makeRTCListen.next({ callType: rtcType, userUUID: userUUID });
+    // this._appContext.makeRTCListen.next({ callType: rtcType, userUUID: userUUID });
+    this._appContext.makeRTCListen = { callType: rtcType, userUUID: userUUID };
+    this._appContext.chatboxModal = true;
+    try {
+      // this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+      this.currentUser['userUUID'] = userUUID.value.userUUID;
+      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+      this.chatComponentReference.initializeChatHandler(this);
+
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
+
+      if (window.innerWidth > 1090) {
+        setTimeout(() => {
+          let offset = $(".meeting-dialog-close-icon").offset();
+          if (offset)
+            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+        }, 1000);
+      }
+
+      this.appContext.peermanager = new PeertoPeerManager(this.inject);
+      if (this.newMeeting == true) {
+        // this.startMeeting();
+      } else {
+        // this.joinMeeting();
+      }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "this.meetingDetails.meetingUUID");
+    }
   }
+  
 
   getcommonvenue() {
     $("#get_directions").toggleClass('active');
@@ -895,12 +938,16 @@ export class MapNavbarComponent implements OnInit {
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isFeedbackModal") {
-      $('#isFeedbackModal').toggleClass('show in');
+      // $('#isFeedbackModal').toggleClass('show in');
+      // alert("feedback")
+      this._appContext.feedbackModal = true;
     }
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isReportIssueModal") {
-      $('#isReportIssueModal').toggleClass('show in');
+      // $('#isReportIssueModal').toggleClass('show in');
+      // alert("issue report")
+      this._appContext.reportIssueModal = true;
     }
 
   }

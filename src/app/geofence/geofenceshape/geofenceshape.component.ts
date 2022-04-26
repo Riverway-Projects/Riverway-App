@@ -35,7 +35,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     }
 
     geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter) {
-      alert("geoFenceInit");
+      // alert("geoFenceInit");
       console.log(geofenceDetails, fenceObj, userObj, mapCenter,"chekele")
       this.map = this.appContext.map;
       this.mapCenter = mapCenter;
@@ -113,7 +113,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     }
 
     displayCircleOptions(event) {
-      alert("click geofence")
+      // alert("click geofence")
       var bounds = new google.maps.LatLngBounds();
       bounds.union(this.gfCircle.getBounds());
 
@@ -210,7 +210,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     // }
 
     drawGeofence(centre, radius,geofenceDetails, fenceObj, userObj, mapCenter) {
-alert("drawGeofence shape component")
+// alert("drawGeofence shape component")
 this.appContext['currentmapCenter'] = mapCenter;
       this.appContext['currentgeofenceDetails'] = geofenceDetails;
       this.appContext['currentgeoFenceObj'] = fenceObj;
@@ -253,6 +253,7 @@ this.appContext['currentmapCenter'] = mapCenter;
           lng = this.mapCenter[1];
         }
       }
+// alert("gfcircle");
 
       this.gfCircle = new google.maps.Circle({
         strokeColor: '#59d690',
@@ -269,7 +270,7 @@ this.appContext['currentmapCenter'] = mapCenter;
         zIndex: 0
       });
       this.map.setZoom(15);
-      
+      console.log(this.gfCircle,"this.gfCircle check")
       this.appContext.allFences.push(this.gfCircle);
     isfenceExit = false;
     //  let cityCircle = new google.maps.Circle(this.gfCircle);
@@ -311,7 +312,7 @@ this.appContext['currentmapCenter'] = mapCenter;
     }
 
     getGFCircleReference() {
-      alert("getGFCircleReference")
+      // alert("getGFCircleReference")
       return {gfCircle: this.gfCircle, fenceDetails: this.geoFenceObj};
     }
 
@@ -321,7 +322,7 @@ this.appContext['currentmapCenter'] = mapCenter;
       this.gfCircle.setVisible(toggleStatus);
     }
     onClick(ev){
-      alert("onclick");
+      // alert("onclick");
       this.appContext.geofenceinfowindowShow = true;
     }
   }

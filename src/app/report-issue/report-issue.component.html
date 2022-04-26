@@ -1,0 +1,75 @@
+<!-- Report Issue modal -->
+<div class="modal1  feedback-modal1" id="isReportIssueModal" tabindex="-1" role="dialog" 
+aria-labelledby="isReportIssueModal" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header clearfix">
+        <h4 class="modal-title pull-left">Report a Issue</h4>
+        <button type="button" class="close pull-right" aria-label="Close"
+          (click)="closeModalWithComponent('isReportIssueModal')">
+          <i class="fa fa-close"></i>
+        </button>
+      </div>
+      <form [formGroup]="ReportIssueForm" (ngSubmit)="FormreportIssueData()">
+        <div class="modal-body">
+          <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
+            <div class="form-group">
+              <label>Comment</label>
+              <textarea class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+                formControlName="ReportIssueComment"
+                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssueComment.errors }"></textarea>
+              <div *ngIf="reportSubmitted && f1.ReportIssueComment.errors" class="invalid-feedback">
+                <div *ngIf="f1.ReportIssueComment.errors.required">Enter your Comment.</div>
+              </div>
+            </div>
+
+
+            <div class="form-group mr_t_b">
+              <label>Upload a file</label>
+              <input type="file" id="file">
+              <small>
+                <i>(maximum file size is 5MBs)</i>
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" class="form-control" formControlName="ReportIssueFullName"
+                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssueFullName.errors }"
+                placeholder="Enter Name" />
+              <div *ngIf="reportSubmitted && f1.ReportIssueFullName.errors" class="invalid-feedback">
+                <div *ngIf="f1.ReportIssueFullName.errors.required">Full name is required</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Phone No</label>
+              <input #FeedbackProviderPhoneNo type="tel" class="form-control" placeholder="Enter Phone no"
+                formControlName="ReportIssuePhoneno" maxlength="10" pattern="^\d{10}$"
+                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssuePhoneno.errors }" />
+              <div *ngIf="reportSubmitted && f1.ReportIssuePhoneno.errors" class="invalid-feedback">
+                <div *ngIf="f1.ReportIssuePhoneno.errors.required">Phone number is required</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email ID</label>
+              <input type="email" class="form-control" placeholder="Enter Email ID" formControlName="ReportIssueEmailId"
+                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssueEmailId.errors }" />
+
+              <div *ngIf="reportSubmitted && f1.ReportIssueEmailId.errors" class="invalid-feedback">
+                <div *ngIf="f1.ReportIssueEmailId.errors.required">Email is required</div>
+                <div *ngIf="f1.ReportIssueEmailId.errors.pattern">Please enter valid email</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isReportIssueModal')">Save changes</button> -->
+          <button class="btn btn-primary mr_b_10 float-right">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Report Issue modal -->

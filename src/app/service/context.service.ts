@@ -134,6 +134,7 @@ export class ContextService {
   currentgeoFenceObj;
   currentuserObj;
   geofenceinfowindowShow:boolean = false;
+
   // current selected user (friend)
   currentSelectedUser = null;
 
@@ -269,7 +270,9 @@ export class ContextService {
     
   // }
   
-
+  feedbackModal:boolean = false;
+  reportIssueModal:boolean = false;
+  chatboxModal:boolean = false;
   constructor(
     private rtc: RtcService,
     private route: Router,

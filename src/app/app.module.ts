@@ -133,6 +133,8 @@ import { GeofenceshapeComponent } from './geofence/geofenceshape/geofenceshape.c
 // import { FilterPipe } from './filter.pipe';
 import { Ng2SearchPipeModule } from 'ng2-search-filter';
 import {MatExpansionModule} from '@angular/material/expansion';
+import { FeedbackModalComponent } from './feedback-modal/feedback-modal.component';
+import { ReportIssueComponent } from './report-issue/report-issue.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -190,6 +192,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     GeofencemarkerComponent,
     GeofenceinfowindowComponent,
     GeofenceshapeComponent,
+    FeedbackModalComponent,
+    ReportIssueComponent
   ],
   entryComponents: [GeofenceinfowindowComponent],
   imports: [

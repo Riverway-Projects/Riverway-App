@@ -41,7 +41,7 @@ interface JavaScriptInterface {
 export class createGroupService {
 
   @Output() change: EventEmitter<boolean> = new EventEmitter();
-
+  @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
   show() {
     this.change.emit(true);
   }
@@ -106,6 +106,7 @@ export class MapComponent {
     this.eventObj = this._appContext.eventData;
     this.userObj = this._appContext.currentUser;
     this.token = this._appContext.socketToken;
+    console.log(this.token,"this.token")
     this.apiURL = environment.apiURL;
 
     if (this.eventObj && !this.eventObj['eventName']) {
@@ -670,4 +671,5 @@ export class MapComponent {
     });
   }
 
+  
 }

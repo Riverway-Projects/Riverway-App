@@ -250,7 +250,9 @@ ul.show_menu {
 .dropdown_content.open {
   /* display: block !important; */
 }
-
+.actions span i.fa-trash {
+  color: red;
+}
 .dropdown_content li {
   display: block;
 }
@@ -573,6 +575,7 @@ ul#get_direction_content.newdid {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  float: left;
 }
 
 .userList_icons {

@@ -64,8 +64,12 @@
     <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
    
     <map-navbar></map-navbar>
+    <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
+   
     <app-geofence class="full-width"></app-geofence>
     <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
+    <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
+    <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
     <app-geofenceinfowindow  class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
     <app-tip *ngIf="showTip"></app-tip>
     <!-- *ngIf="showTip"-->

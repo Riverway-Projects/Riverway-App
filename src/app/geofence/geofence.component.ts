@@ -373,7 +373,7 @@ export class GeofenceComponent implements OnInit {
   }
 
   createGeoFence(geofenceDetails, fenceObj, userObj, mapCenter) {
-    alert("create geofence")
+    // alert("create geofence")
     console.log(geofenceDetails, fenceObj, userObj, mapCenter,"ffdffg dfdddf")
     if ($('#geofence_not'))
       $('#geofence_not').css('display', 'none');

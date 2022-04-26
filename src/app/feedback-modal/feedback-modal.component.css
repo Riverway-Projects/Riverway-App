@@ -1,0 +1,56 @@
+.modal1{
+    position: fixed;
+    top: 15%;
+    left: 0;
+    z-index: 1055;
+    /* display: none; */
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    outline: 0;
+}
+
+::ng-deep .modal-header  {
+    display: block !important;
+}
+.float-right{
+    float: right;
+}
+.mr_b_10{
+    margin-bottom: 10px;
+}
+.rating-container {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row-reverse;
+    font-size: 24px;
+}
+.rating-val {
+    position: fixed;
+    /* top: 10000px;
+    left: -10000px; */
+    visibility: hidden;
+}
+.fa.fa-close{
+    color: #000;
+}
+.fa{
+    color:#dddddd;
+    cursor: pointer;
+}
+.fa.active {
+    color:  #ff6c00;
+}
+.fa:hover {
+    color:  #ff6c00;
+}
+.fa:hover ~ .fa{
+    color: #ff6c00;
+}
+
+
+#isFeedbackModal .modal-content {
+    margin-bottom: 60px;
+}

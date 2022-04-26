@@ -176,7 +176,7 @@
           <div class="team_search" style="display:none" id="showmembers">
             <div class="team_search_header">
               <h2>Group Members</h2>
-              <div class="actions">
+              <!-- <div class="actions">
                 <span><a id="cancelBtn" class="close-thumb"><img src="../../assets/images/error.svg" alt=""></a></span>
                 <div class="selectallwithout" *ngIf = "!isChecked">
                   Select All
@@ -193,7 +193,7 @@
                   <input type="checkbox" id=ckbCheckAll>
                   <label for=ckbCheckAll></label>
                 </div>
-              </div>
+              </div> -->
             </div>
             <div class="search_box">
               <img class="icon" src="assets/img/search_icon.png" alt="search icon">
@@ -221,18 +221,21 @@
                       <span class="message" style="display: none;"><i class="fa fa-comment"></i></span>
                       <span class="phone" style="display: none;"><i class="fa fa-phone"></i></span>
                       <span class="video" style="display: none;"><i class="fa fa-video-camera"></i></span>
-                      <span *ngIf="userObj.userUUID !== item.value.userUUID"
+                      <span *ngIf="userObj.userUUID !== item.value.userUUID" style="display: none;"
                         (click)="removeUserFromEvent(item.value.userUUID)"><i class="fa fa-trash"></i></span>
                     </div>
                   </div>
 
-                  <span class="actions" *ngIf="item.value.userUUID!=userObj.userUUID">
+                  <span class="actions" *ngIf="item.value.userUUID != userObj.userUUID">
+                    <!-- *ngIf="item.value.userUUID!=userObj.userUUID" -->
                     <a (click)="makeRTC(item.value.userUUID, 'audio')" class="action-thumb"><img
-                        src="../../assets/images/phone-call.svg" alt=""></a>
+                        src="../../assets/img/phone-call.svg" alt=""></a>
                     <a (click)="makeRTC(item.value.userUUID, 'video')" class="action-thumb"><img
-                        src="../../assets/images/facetime-button.svg" alt=""></a>
-                    <a (click)="makeRTC(item.value.userUUID, 'chat')" class="action-thumb"><img
-                        src="../../assets/images/chat_orange.png" alt=""></a>
+                        src="../../assets/img/facetime-button.svg" alt=""></a>
+                    <a (click)="makeRTC(item, 'chat')" class="action-thumb"><img
+                        src="../../assets/img/chat_orange.png" alt=""></a>
+                        <span *ngIf="userObj.userUUID !== item.value.userUUID"
+                        (click)="removeUserFromEvent(item.value.userUUID)"><i class="fa fa-trash"></i></span>    
                   </span>
                 </a>
                 <!-- <div class="custom_checkbox" (click)="groupMemberSelected"
@@ -354,7 +357,7 @@
       </div>
     </div> -->
   </div>
-
+  <ng-template #chatContainer></ng-template>
 
   <div id="livelogs"></div>
 </div>

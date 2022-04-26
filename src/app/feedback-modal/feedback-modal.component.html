@@ -1,0 +1,87 @@
+<!-- Show Get Direction modal -->
+<div class="modal1  feedback-modal" id="isFeedbackModal" tabindex="-1" role="dialog"
+  aria-labelledby="isFeedbackModal" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header clearfix">
+        <h4 class="modal-title pull-left">Feedback</h4>
+        <button type="button" class="close pull-right" aria-label="Close"
+          (click)="closeModalWithComponent('isFeedbackModal')">
+          <i class="fa fa-close"></i>
+        </button>
+      </div>
+      <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
+        <div class="modal-body">
+          <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
+            <div class="form-group">
+              <label>Comment</label>
+              <textarea id="feedbackComment" class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+                formControlName="feedbackComment"
+                [ngClass]="{ 'is-invalid': submitted && f.feedbackComment.errors }"></textarea>
+              <div *ngIf="submitted && f.feedbackComment.errors" class="invalid-feedback">
+                <div *ngIf="f.feedbackComment.errors.required">Enter your Comment.</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <div>
+                <label>Rate us</label>
+              </div>
+              <div class="rating-container">
+                <i id="feedbackRating1" (click)="getRating('1')" class="fa fa-star"></i>
+                <i id="feedbackRating2" (click)="getRating('2')" class="fa fa-star"></i>
+                <i id="feedbackRating3" (click)="getRating('3')" class="fa fa-star"></i>
+                <i id="feedbackRating4" (click)="getRating('4')" class="fa fa-star"></i>
+                <i id="feedbackRating5" (click)="getRating('5')" class="fa fa-star"></i>
+                <span id="FeedbackRatingValue" class="rating-val">nothing</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Name</label>
+              <input id="feedbackFullName" type="text" class="form-control" formControlName="feedbackFullName"
+                [ngClass]="{ 'is-invalid': submitted && f.feedbackFullName.errors }" placeholder="Enter Name" />
+              <div *ngIf="submitted && f.feedbackFullName.errors" class="invalid-feedback">
+                <div *ngIf="f.feedbackFullName.errors.required">Full name is required</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Phone No</label>
+              <input id="feedbackPhoneno" type="tel" class="form-control" placeholder="Enter Phone no" formControlName="feedbackPhoneno"
+              maxlength="10" pattern="^\d{10}$"
+                [ngClass]="{ 'is-invalid': submitted && f.feedbackPhoneno.errors }" />
+              <div *ngIf="submitted && f.feedbackPhoneno.errors" class="invalid-feedback">
+                <div *ngIf="f.feedbackPhoneno.errors.required">Phone number is required</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email ID</label>
+              <input id="feedbackEmailId" type="email" class="form-control" placeholder="Enter Email ID" formControlName="feedbackEmailId"
+              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" [ngClass]="{ 'is-invalid': submitted && f.feedbackEmailId.errors }" />
+              <div *ngIf="submitted && f.feedbackEmailId.errors" class="invalid-feedback">
+                <div *ngIf="f.feedbackEmailId.errors.required">Email is required</div>
+                <div *ngIf="f.feedbackEmailId.errors.pattern">Please enter valid email</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
+          <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right">Submit</button>
+        </div>
+      </form>
+      <!-- <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
+        <div class="form-group">
+            <label>First Name</label>
+            <input type="text" formControlName="firstName" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.firstName.errors }" />
+            <div *ngIf="submitted && f.firstName.errors" class="invalid-feedback">
+                <div *ngIf="f.firstName.errors.required">First Name is required</div>
+            </div>
+        </div>
+        <div class="form-group">
+            <button class="btn btn-primary">Register</button>
+        </div>
+      </form> -->
+    </div>
+  </div>
+</div>
+
+<!-- Show Manage Direction modal -->
