@@ -13,7 +13,7 @@
 
     <div class="root-page align-items-center">
       <!-- *ngIf="appContext.currentUser" -->
-      <div class="meeting-handles">
+      <div class="meeting-handles"> 
         <div class="text-center">
           <img src="assets/img/2.webp" alt="Riverway Logo">
           <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
@@ -265,4 +265,8 @@
   <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
+
+<button class="feedback-btn" (click)="showFeedbackDialog()" style="width: 100px; padding: 5px; margin-bottom: 10px; margin-left: 10px; border-radius: 15px;">
+ Feedback
+</button>
 

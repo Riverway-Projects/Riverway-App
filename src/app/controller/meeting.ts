@@ -194,6 +194,15 @@ export class Meeting {
       })
     }))
 
+    this.subscribers.push(this.rtc.noHostInMeetingListener().subscribe(async (data) => {
+      this.appContext.showSnackBar("error", `Host is currently unavailable in the meeting.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: 'Host Unavailable!',
+        sub: 'Host is currently unavailable in the meeting. Try joining again in sometime.',
+        noHost: true
+      })
+    }))
+
     this.subscribers.push(this.rtc.screenShareListener().subscribe(({ data, cb }) => {
 
       if (data.isJoinee && data.isStop) {
@@ -690,6 +699,11 @@ export class Meeting {
 
       if (data.cstatus == 'approved') {
         this.rtc.getScreenShare();
+      } else if (data.cstatus == 'not-approved') {
+        this.common.nextMessageAwait.next({
+          main: "Awaiting Confirmation",
+          sub: "Please wait while the host approves your request.",
+        })
       }
       this.approvalStatusObs.next(data);
     }))

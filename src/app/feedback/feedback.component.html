@@ -1,0 +1,24 @@
+<div class="register-dialog" style="width: 350px; height: 250px;">
+  <h4>Provide Your Feedback</h4>
+  <br>
+  <form>
+    <mat-form-field class="w-100">
+      <mat-label>Email Address *</mat-label>
+      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher"
+        placeholder="johndoe@example.com">
+      <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div>
+    </mat-form-field>
+
+    <mat-form-field class="w-100">
+      <mat-label>Feedback</mat-label>
+      <input type="text" matInput [formControl]="feedbackFormControl" placeholder="Your feedback">
+    </mat-form-field>
+
+    <div class="dialog-actions mt-3">
+      <button
+        [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')"
+        (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+    </div>
