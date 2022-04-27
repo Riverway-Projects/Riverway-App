@@ -210,6 +210,8 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     // }
 
     drawGeofence(centre, radius,geofenceDetails, fenceObj, userObj, mapCenter) {
+      this.geofenceDetails = geofenceDetails;
+      this.geoFenceObj = fenceObj;
 // alert("drawGeofence shape component")
 this.appContext['currentmapCenter'] = mapCenter;
       this.appContext['currentgeofenceDetails'] = geofenceDetails;
@@ -274,7 +276,11 @@ this.appContext['currentmapCenter'] = mapCenter;
       this.appContext.allFences.push(this.gfCircle);
     isfenceExit = false;
     //  let cityCircle = new google.maps.Circle(this.gfCircle);
-      google.maps.event.addListener(this.gfCircle, 'click', this.onClick.bind(this))
+      google.maps.event.addListener(this.gfCircle, 'click', e => {
+        this.appContext['currentgeofenceDetails'] = this.geofenceDetails
+        this.appContext['currentgeoFenceObj'] = this.geoFenceObj;
+        this.onClick()
+      })
       // function(ev) {
         // console.log(ev,"evfff")
         // alert("click geofence")
@@ -321,8 +327,7 @@ this.appContext['currentmapCenter'] = mapCenter;
       this.geoFenceMarker.toggleVisible(toggleStatus);
       this.gfCircle.setVisible(toggleStatus);
     }
-    onClick(ev){
-      // alert("onclick");
+    onClick(){
       this.appContext.geofenceinfowindowShow = true;
     }
   }
