@@ -120,6 +120,7 @@ import { ContactComponent } from './contact/contact.component'
 import { TermsComponent } from './terms/terms.component'
 import { RegisterComponent } from './auth/register/register.component'
 import { LoginComponent } from './auth/login/login.component'
+import { FeedbackComponent } from './feedback/feedback.component';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -179,7 +180,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     TipGeofenceComponent,
     MyFilterPipe,
     RegisterComponent,
-    LoginComponent
+    LoginComponent,
+    FeedbackComponent
   ],
   entryComponents: [],
   imports: [

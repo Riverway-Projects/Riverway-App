@@ -15,5 +15,6 @@ export class CommonService {
   nextMessageAwait = new Subject();
   createUser = new Subject();
   auth = new Subject();
+  feedback = new Subject();
   constructor() { }
 }

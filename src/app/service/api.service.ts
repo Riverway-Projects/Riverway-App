@@ -754,6 +754,12 @@ export class ApiService {
     })
   }
 
+  userFeedback(data) {
+    return this._http.post(`${this.util.getMeetingUrl('userFeedback')}`, data, {
+      withCredentials: true
+    })
+  }
+
   logout() {
     return this._http.post(`${this.util.getIotUrl('logout')}`, {}, {
       withCredentials: true

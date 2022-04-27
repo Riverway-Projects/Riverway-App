@@ -250,6 +250,15 @@ export class RtcService {
     });
   }
 
+  //No host 
+  noHostInMeetingListener() {
+    return Observable.create((observer) => {
+      this.socket.on("noHostInMeeting", (data, cb) => {
+        observer.next(data);
+      });
+    });
+  }
+
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
       this.socket.on("addMeetingPeer", (meetingData, cb) => {
@@ -685,7 +694,7 @@ export class RtcService {
   }
 
   sendPing(data) {
-    this.socket.emit("ping-c", data)
+    // this.socket.emit("ping-c", data)
   }
 
   pongListener() {
