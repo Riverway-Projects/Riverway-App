@@ -218,7 +218,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("waitFor connection Trigger 2.");
+      console.log("waitFor connection Trigger 2.", data);
       if (data === "disconnected") {
         this.appContext.showSnackBar(
           "warning",
@@ -233,12 +233,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           2000,
           "rtc-connect"
         );
-
-        this.rtc.newConnectionOpened().subscribe((data) => {
-          if (document.querySelector(".new-session")) {
-            document.querySelector(".new-session").classList.add("show");
-          }
-        });
       }
     });
 

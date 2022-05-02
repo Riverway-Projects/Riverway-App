@@ -85,6 +85,12 @@ export class RtcService {
       console.log("RTC Socket error connection .... ", data);
     });
 
+    this.socket.on("newConnectionOpened", (data) => {
+      if (document.querySelector(".new-session")) {
+        document.querySelector(".new-session").classList.add("show");
+      }
+    });
+
   }
 
   waitUntilConnected() {
