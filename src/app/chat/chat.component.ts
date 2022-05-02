@@ -132,14 +132,22 @@ export class ChatComponent implements OnInit {
   }
 
   fullScreenMode() {
-    if($(this.chatWindow.nativeElement).hasClass('chat-fullscreen')) {
-      $(this.chatWindow.nativeElement).removeClass('chat-fullscreen')
-      $(this.chatWindow.nativeElement).css('transform', this.previousPosition)
+    if(window.innerWidth > 680) {
+      if($(this.chatWindow.nativeElement).hasClass('chat-fullscreen')) {
+        $(this.chatWindow.nativeElement).removeClass('chat-fullscreen')
+        $(this.chatWindow.nativeElement).css('transform', this.previousPosition)
+      } else {
+        this.previousPosition = this.chatWindow.nativeElement.style.transform;
+        $(this.chatWindow.nativeElement).addClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)')
+      }
     } else {
-      this.previousPosition = this.chatWindow.nativeElement.style.transform;
       $(this.chatWindow.nativeElement).addClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)')
     }
+
+    if(window.innerWidth > 680)
     $(this.chatBody.nativeElement).toggleClass('chat-body-fullscreen');
+    else
+    $(this.chatBody.nativeElement).addClass('chat-body-fullscreen');
 
     this.isDropup = !this.isDropup;
     let maximizeIcon = $(this.chatWindow.nativeElement).find(".pi-window-maximize");

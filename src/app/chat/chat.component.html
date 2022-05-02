@@ -143,30 +143,32 @@
               {{everyoneChatCount}}
             </span>
           </mat-radio-button>
-          <mat-radio-button *ngIf="meetingHandler.chatMembers.length > 0" (click)="triggerUserSelect()"
-            [disabled]="!meetingHandler.chatMembers.length" [hidden]="!showUserlist">
-          </mat-radio-button>
-
-          <div class="btn-group" *ngIf="meetingHandler.chatMembers.length > 0" dropdown dropup="true"
-            [hidden]="!showUserlist">
-            <button id="button-custom-html" dropdownToggle type="button" class="btn dropdown-toggle text-capitalize"
-              aria-controls="dropdown-custom-html"
-              [ngClass]="{'d-flex align-items-center': isMobile || selectedChatUser.length > 17 }" #userRadioBtn>
-              <span [ngClass]="{'userName': isMobile || selectedChatUser.length > 17 }"> {{
-                selectedChatUser }} </span>
-              <span class="caret"></span>
-            </button>
-            <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu">
-              <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
-                <a class="dropdown-item" href="javascript:" (click)="userSelected(member)">
-                  {{ member.participant.userName }}
-                  <span class="badge badge-pill badge-danger"
-                    *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
-                    {{meetingHandler.participantCards[member.userUUID].chatCount}}
-                  </span>
-                </a>
-              </li>
-            </ul>
+          <div style="display: inline-block;">
+            <mat-radio-button *ngIf="meetingHandler.chatMembers.length > 0" (click)="triggerUserSelect()"
+              [disabled]="!meetingHandler.chatMembers.length" [hidden]="!showUserlist">
+            </mat-radio-button>
+  
+            <div style="" class="btn-group" *ngIf="meetingHandler.chatMembers.length > 0" dropdown dropup="true"
+              [hidden]="!showUserlist">
+              <button id="button-custom-html" dropdownToggle type="button" class="btn dropdown-toggle text-capitalize"
+                aria-controls="dropdown-custom-html"
+                [ngClass]="{'d-flex align-items-center': isMobile || selectedChatUser.length > 17 }" #userRadioBtn>
+                <span [ngClass]="{'userName': isMobile || selectedChatUser.length > 17 }"> {{
+                  selectedChatUser }} </span>
+                <span class="caret"></span>
+              </button>
+              <ul id="dropdown-custom-html" *dropdownMenu class="dropdown-menu" role="menu">
+                <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
+                  <a class="dropdown-item" href="javascript:" (click)="userSelected(member)">
+                    {{ member.participant.userName }}
+                    <span class="badge badge-pill badge-danger"
+                      *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
+                      {{meetingHandler.participantCards[member.userUUID].chatCount}}
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
           <span class="badge badge-pill badge-totalprivatechatcount" *ngIf="totalPrivateChatCount">
             {{totalPrivateChatCount}}
