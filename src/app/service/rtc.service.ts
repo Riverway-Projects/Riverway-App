@@ -694,7 +694,7 @@ export class RtcService {
   }
 
   sendPing(data) {
-    // this.socket.emit("ping-c", data)
+    this.socket.emit("ping-c", data)
   }
 
   pongListener() {
