@@ -4,6 +4,9 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { RootPageComponent } from './root-page/root-page.component';
 import { PortalComponent } from './portal/portal.component';
+// import { AboutComponent } from './about/about.component'
+// import { ContactComponent } from './contact/contact.component'
+// import { TermsComponent } from './terms/terms.component'
 
 const routes: Routes = [
   {
@@ -11,15 +14,17 @@ const routes: Routes = [
     loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
   },
   // { path: "create", component: CreateeventComponent },
-  { path: "", component: RootPageComponent },
+  // { path: "", component: RootPageComponent },
   { path: 'testing', component: MeetingtestComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'portal', component: PortalComponent }, // new portal component
+  // { path: 'about', component: AboutComponent }, // new portal component
+  // { path: 'terms', component: TermsComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+    RouterModule.forRoot(routes)
   ],
   exports: [RouterModule]
 })

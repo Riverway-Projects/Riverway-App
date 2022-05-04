@@ -19,6 +19,7 @@ export class CreatemeetingComponent implements OnInit {
   isOnlyScreen = "true"
   registerForm: FormGroup;
   disableCreateButton = false
+  isAgreed = this.appContext.currentUser.isAgreed == 'true' || false;
 
   constructor(private api: ApiService, private appContext: ContextService, private formBuilder: FormBuilder) { }
 
@@ -53,8 +54,12 @@ export class CreatemeetingComponent implements OnInit {
               this.meetingData.next(meetingData);
               this.disableCreateButton = false
             })
+
+            this.api.updateUserDetails({ ...this.appContext.currentUser, userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
+              this.appContext.currentUser.isAgreed = this.isAgreed.toString()
+            })
         })
-      }, 500);
+      }, 100);
     }
   }
 }

@@ -1,0 +1,36 @@
+<div class="login-dialog" style="width: 350px; height: 350px;">
+  <h4>Login</h4>
+  <br>
+  <form>
+    <mat-form-field class="w-100">
+      <mat-label>Email Address *</mat-label>
+      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher"
+        placeholder="johndoe@example.com">
+      <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div>
+    </mat-form-field>
+    <mat-form-field class="w-100">
+      <mat-label>Password *</mat-label>
+      <input type="password" matInput [formControl]="passwordFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter Password">
+      <!-- <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div> -->
+    </mat-form-field>
+    <div class="dialog-actions mt-3">
+      <button [disabled]="disabledButton || emailFormControl.hasError('email') || emailFormControl.hasError('required') || passwordFormControl.hasError('required')" (click)="login()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+    </div>
+    <p class="mt-2">Don't have an account? <b style="cursor: pointer;" (click)="cancel(); common.auth.next('register')">Create</b></p>
+  </form>
+
+  <div class="social-btn">
+    <button (click)="loginWithGoogle()" mat-raised-button>
+      Continue with    <img src="assets/icons/googlelogo.svg" alt="">
+    </button> 
+    <button (click)="loginWithFacebook()" mat-raised-button >
+      Continue with<img style="height: 35px;" src="assets/icons/fblogo.svg" alt="">
+    </button>
+   </div>
+</div>

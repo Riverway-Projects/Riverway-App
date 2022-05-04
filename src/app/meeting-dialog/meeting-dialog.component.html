@@ -211,14 +211,14 @@
 
   <br>
   <div class="text-center">Are you sure you want to leave this meeting?</div>
-  <br>
-  <div class="button-controllers">
+  <div class="text-center" *ngIf="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" style="color: red; font-size: 14px;margin-bottom: 10px;">Please make someone host before you exit.</div>
+  <div class="button-controllers mt-2">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2" *ngIf="selfUserData && selfUserData['userUUID'] == meetingDetails['createdby']">
-        <button (click)="closeDialog('endMeeting')" mat-button color="error">End Meeting</button>
+        <button [disabled]="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" (click)="closeDialog('endMeeting')" mat-button color="error">End Meeting</button>
       </div>
       <div class="cancel ml-2">
-        <button (click)="closeDialog('leaveMeeting')" mat-button color="error">Leave Meeting</button>
+        <button [disabled]=" Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" (click)="closeDialog('leaveMeeting')" mat-button color="error">Leave Meeting</button>
       </div>
     </div>
   </div>

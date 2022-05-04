@@ -53,7 +53,6 @@ export class HeaderComponent implements OnInit {
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
-
     console.log("+++APPCONTEXT", this.appContext)
   }
 
@@ -91,8 +90,12 @@ export class HeaderComponent implements OnInit {
     this.promptEvent.prompt();
   }
 
-  openDebug() {
-    this.common.debugOpen.next(true);
+  // openDebug() {
+  //   this.common.debugOpen.next(true);
+  // }
+
+  handleAuth(type) {
+    this.common.auth.next(type);
   }
 
   ngOnInit() {
@@ -168,12 +171,9 @@ export class HeaderComponent implements OnInit {
   }
 
   logout() {
-    // if(this.appContext.currentActiveMeeting)
-    //   this.appContext.currentActiveMeeting.disconnectUser();
-
-    // this.api.leaveEvent().subscribe(e => {
-    //   location.reload();
-    // })
+    this.api.logout().subscribe(e => {
+      location.reload();
+    })
   }
 
   closeLogs() {

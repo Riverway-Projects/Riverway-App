@@ -1,10 +1,13 @@
-import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
 // import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
+import { CommonModule } from '@angular/common';  
+import {MatFormFieldModule} from '@angular/material/form-field';
+import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -31,6 +34,7 @@ import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 import { PinchZoomModule } from 'ngx-pinch-zoom';
 
 // material imports
+import {ErrorStateMatcher, ShowOnDirtyErrorStateMatcher} from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
@@ -111,12 +115,19 @@ import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
+import { AboutComponent } from './about/about.component'
+import { ContactComponent } from './contact/contact.component'
+import { TermsComponent } from './terms/terms.component'
+import { RegisterComponent } from './auth/register/register.component'
+import { LoginComponent } from './auth/login/login.component'
+import { FeedbackComponent } from './feedback/feedback.component';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
+import { SocialAuthService } from 'angularx-social-login';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -135,7 +146,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AppComponent,
     RootPageComponent,
     CreateeventComponent,
-
+    AboutComponent,
+    ContactComponent,
+    TermsComponent,
     InviteComponent,
     JoinMeetingComponent,
     MeetingtestComponent,
@@ -165,10 +178,16 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MapComponent,
     TipComponent,
     TipGeofenceComponent,
-    MyFilterPipe
+    MyFilterPipe,
+    RegisterComponent,
+    LoginComponent,
+    FeedbackComponent
   ],
   entryComponents: [],
   imports: [
+    CommonModule,
+    RouterModule,
+    MatFormFieldModule,
     FormsModule,
     BrowserModule,
     AppRoutingModule,
@@ -199,6 +218,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatTabsModule,
     MatCheckboxModule,
     MatRadioModule,
+    SocialLoginModule,
 
     NzNotificationModule,
     NzMessageModule,
@@ -225,8 +245,25 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PinchZoomModule,
     MatTooltipModule,
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+
   ],
   providers: [
+    {
+      provide: 'SocialAuthServiceConfig',
+      useValue: {
+        autoLogin: false, //keeps the user signed in
+        providers: [
+          {
+            id: GoogleLoginProvider.PROVIDER_ID,
+            provider: new GoogleLoginProvider('481995387863-8hrgb6460p2rd4gh3vq6ahq88aqs1u03.apps.googleusercontent.com')
+          },
+          {
+            id: FacebookLoginProvider.PROVIDER_ID,
+            provider: new FacebookLoginProvider('1385559621916850')
+          }
+        ]
+      } as SocialAuthServiceConfig,
+    },
     ApiService,
     RtcService,
     LoggerService,
@@ -237,13 +274,15 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationService,
     LocationemitService,
     LocationingestService,
-
+  
     StatusBar,
     SplashScreen,
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    { provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }
+    
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

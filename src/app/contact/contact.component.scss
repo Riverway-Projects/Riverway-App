@@ -1,0 +1,23 @@
+.contact-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100%;
+  font-size: 20px;
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+
+    img {
+      width: 200px;
+      align-self: center;
+    }
+  }
+
+  .support {
+    margin-top: 30px;
+  }
+}
