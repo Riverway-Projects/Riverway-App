@@ -245,6 +245,21 @@ export class ApiService {
       )
     );
   }
+  createUserPasswordUpdate(data) {
+    return this._http.post(`${this.util.getApiUrl('createUserPasswordUpdate')}`, data, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
+  }
 
   getUser(userUUID) {
     return this._http.post(`${this.util.getIotUrl('getuserdetails')}`, { userUUID }, {
@@ -724,8 +739,8 @@ export class ApiService {
     );
   }
 
-  sendMail(email) {
-    return this._http.post(`${this.util.getIotUrl('sendmail')}`, { email }, {
+  sendMail(email, isForgot = false) {
+    return this._http.post(`${this.util.getIotUrl('sendmail')}`, { email, isForgot }, {
       withCredentials: true
     })
   }

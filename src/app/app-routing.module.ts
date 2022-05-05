@@ -6,7 +6,7 @@ import { RootPageComponent } from './root-page/root-page.component';
 import { PortalComponent } from './portal/portal.component';
 // import { AboutComponent } from './about/about.component'
 // import { ContactComponent } from './contact/contact.component'
-// import { TermsComponent } from './terms/terms.component'
+import { TermsComponent } from './terms/terms.component'
 
 const routes: Routes = [
   {
@@ -19,7 +19,7 @@ const routes: Routes = [
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'portal', component: PortalComponent }, // new portal component
   // { path: 'about', component: AboutComponent }, // new portal component
-  // { path: 'terms', component: TermsComponent }, // new portal component
+  { path: 'terms', component: TermsComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
