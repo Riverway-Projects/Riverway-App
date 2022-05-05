@@ -1,0 +1,10 @@
+.terms-page {
+  padding: 100px;
+  overflow: auto;
+}
+
+@media screen and (max-width: 800px) {
+  .terms-page {
+    padding: 30px;
+  }
+}

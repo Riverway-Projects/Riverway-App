@@ -30,6 +30,7 @@ import * as _ from "lodash";
 import * as $ from "jquery";
 import * as moment from "moment";
 import { FeedbackComponent } from "../feedback/feedback.component";
+import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
 
 @Component({
   selector: "app-root-page",
@@ -254,6 +255,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           maxWidth: "200px",
         });
 
+        ref.afterClosed().subscribe((result) => {
+          this.appContext.isActiveInMeeting = false;
+        });
+      }
+
+      if (data == "forgot") {
+        let ref = this.registerDialog.open(ForgotPwdComponent, {
+          width: "500px",
+          height: "600px",
+        });
+  
         ref.afterClosed().subscribe((result) => {
           this.appContext.isActiveInMeeting = false;
         });
