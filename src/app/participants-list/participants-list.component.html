@@ -49,8 +49,8 @@
           </button>
           <button mat-menu-item (click)="removeParticipant(participant.value.participant.userUUID, 'block')"><i
               class="fa fa-trash" style="margin-right: 3px;"></i>Remove</button>
-          <!-- <button mat-menu-item (click)="makeParticipantHost(participant.value.participant.userUUID)"><i
-              class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button> -->
+          <button mat-menu-item (click)="meetingFacade.makeHost(participant.value.participant.userUUID)"><i
+              class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
         </mat-menu>
       </div>
 

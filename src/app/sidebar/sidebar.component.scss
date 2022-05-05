@@ -5,7 +5,26 @@
     height: 100vh;
     display: grid;
     background: #fafafa;
-    grid-template-rows: 52px calc(100vh - 52px);
+    grid-template-rows: 52px 1fr 150px;
+
+    .bottom-sidebar {
+      background: #EEE9;
+      padding: 24px;
+
+      a {
+        color: #333;
+        margin-right: 10px;
+        
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      .copyright {
+        margin-top: 20px;
+        color: #888;
+      }
+    }
   
     .menu-icon {
       position: absolute;

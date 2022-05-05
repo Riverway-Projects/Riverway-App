@@ -6,6 +6,7 @@ import {
   ElementRef,
   AfterViewInit,
   ViewContainerRef,
+  NgZone,
 } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -19,6 +20,8 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
 import { MatDialog } from "@angular/material/dialog";
+import { RegisterComponent } from "./../auth/register/register.component";
+import { LoginComponent } from "./../auth/login/login.component";
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
@@ -26,6 +29,8 @@ import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.compone
 import * as _ from "lodash";
 import * as $ from "jquery";
 import * as moment from "moment";
+import { FeedbackComponent } from "../feedback/feedback.component";
+import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
 
 @Component({
   selector: "app-root-page",
@@ -102,8 +107,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private resolver: ComponentFactoryResolver,
     private common: CommonService,
     public debugDialog: MatDialog,
+    public registerDialog: MatDialog,
+    public loginDialog: MatDialog,
+    public ngZone: NgZone,
     public appContext?: ContextService
-  ) {}
+  ) {
+    window["onSignIn"] = this.onSignIn;
+  }
 
   installPwa(): void {
     this.promptEvent.prompt();
@@ -138,6 +148,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
+    this.common.feedback.subscribe((data) => {
+      let ref = this.registerDialog.open(FeedbackComponent, {
+        width: "500px",
+        height: "600px",
+      });
+
+      ref.afterClosed().subscribe((result) => {
+        this.appContext.isActiveInMeeting = false;
+      });
+    });
+
     this.appContext.createJoinMeetingDialog.subscribe((data) => {
       if (data["type"] == "showJoinMeetingDialog") {
         this.meetingDetails = data;
@@ -162,11 +183,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
     }, 2000);
+
   }
 
   ngAfterViewInit() {
     if (!navigator.cookieEnabled)
-      this.appContext.showSnackBar("error", `Please enable cookies in browser setting`, 5000);
+      this.appContext.showSnackBar(
+        "error",
+        `Please enable cookies in browser setting`,
+        5000
+      );
 
     this.subs.map((sub) => sub.unsubscribe());
     this.logger.info(
@@ -180,8 +206,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.route.queryParams.subscribe((params) => {
       if (params.otum) {
         //no user case otum case
-        if (this.appContext.meetingCheckData["user"]["userUUID"] == undefined) {
-          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
+        if (this.appContext.meetingCheckData?.user?.userUUID == undefined) {
+          this.meetingDetails = this.appContext.meetingCheckData?.ongoing;
           this.showjoinmeeting = true;
         } else {
           this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
@@ -193,7 +219,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("waitFor connection Trigger 2.");
+      console.log("waitFor connection Trigger 2.", data);
       if (data === "disconnected") {
         this.appContext.showSnackBar(
           "warning",
@@ -208,11 +234,40 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           2000,
           "rtc-connect"
         );
+      }
+    });
 
-        this.rtc.newConnectionOpened().subscribe((data) => {
-          if (document.querySelector(".new-session")) {
-            document.querySelector(".new-session").classList.add("show");
-          }
+    this.common.auth.subscribe((data) => {
+      if (data == "register") {
+        let ref = this.registerDialog.open(RegisterComponent, {
+          width: "500px",
+          height: "600px",
+        });
+
+        ref.afterClosed().subscribe((result) => {
+          this.appContext.isActiveInMeeting = false;
+        });
+      }
+
+      if (data == "login") {
+        let ref = this.loginDialog.open(LoginComponent, {
+          width: "200px",
+          maxWidth: "200px",
+        });
+
+        ref.afterClosed().subscribe((result) => {
+          this.appContext.isActiveInMeeting = false;
+        });
+      }
+
+      if (data == "forgot") {
+        let ref = this.registerDialog.open(ForgotPwdComponent, {
+          width: "500px",
+          height: "600px",
+        });
+  
+        ref.afterClosed().subscribe((result) => {
+          this.appContext.isActiveInMeeting = false;
         });
       }
     });
@@ -224,7 +279,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   getCreatorName(meeting) {
-    return meeting.createdby == this.appContext.currentUser.userUUID
+    return meeting.createdby == this.appContext.currentUser?.userUUID
       ? this.appContext.currentUser.userName
       : this.appContext.allUsers?.filter(
           (m) => m.userUUID === meeting.createdby
@@ -276,7 +331,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
+      `User=>'${this.appContext?.currentUser?.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
       { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
       meetingDetails["meetingUUID"],
       true
@@ -330,12 +385,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           : this.appContext.currentUser
       );
     } else {
-      this.showCreateUser = true;
+      // this.showCreateUser = true;
+      this.common.auth.next("register");
       this.appContext["nextDialog"] = "meeting";
       this.logger.info("UI", "show create-user dialog", {});
     }
 
     this.appContext.isActiveInMeeting = true;
+  }
+
+  showFeedbackDialog() {
+      this.common.feedback.next("");
   }
 
   scheduleMeeting() {
@@ -431,11 +491,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.isActiveInMeeting = false;
   }
 
-  hideJoinMeetingDialog() {
-    this.showjoinmeeting = false;
-    this.showjoinoptions = true;
-    this.appContext.isActiveInMeeting = false;
-    // this.showconfirm = true;
+  onSignIn(user) {}
+
+  hideJoinMeetingDialog(isAccepted = true) {
+    if (isAccepted) {
+      this.showjoinmeeting = false;
+      this.showjoinoptions = true;
+      this.appContext.isActiveInMeeting = false;
+    } else {
+      this.showjoinmeeting = false;
+      this.appContext.isActiveInMeeting = false;
+    }
   }
 
   // convenience getter for easy access to form fields

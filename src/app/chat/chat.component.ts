@@ -30,16 +30,17 @@ export class ChatComponent implements OnInit {
   meetingHandler: any;
   meetingUUID: string;
   showChatWindow: Boolean = false;
+  previousPosition: string = ''
 
   chatMessages = [];
   chatMessage: string;
 
   chatTranslationLang = [];
-  ChatTransparency: number = 100;
+  // ChatTransparency: number = 100;
   emojiCategoryExclude = ['Flags'];
   chatWindowOpacity: string = 'rgba(255, 255, 255, 0.99)';
 
-  selectedChatUser: string = "Select User";
+  selectedChatUser: string = "Select user";
   chatUser: string = "everyone";
   chatUserselected: string = "everyone";
 
@@ -58,6 +59,7 @@ export class ChatComponent implements OnInit {
   showAllBtn: Boolean = true;
   showUserlist: Boolean = true;
   isquote: Boolean = false;
+  translateClicked = false;
 
   quoteMsg: string;
   quoteUser: string;
@@ -130,8 +132,22 @@ export class ChatComponent implements OnInit {
   }
 
   fullScreenMode() {
-    $(this.chatWindow.nativeElement).toggleClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)');
+    if(window.innerWidth > 680) {
+      if($(this.chatWindow.nativeElement).hasClass('chat-fullscreen')) {
+        $(this.chatWindow.nativeElement).removeClass('chat-fullscreen')
+        $(this.chatWindow.nativeElement).css('transform', this.previousPosition)
+      } else {
+        this.previousPosition = this.chatWindow.nativeElement.style.transform;
+        $(this.chatWindow.nativeElement).addClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)')
+      }
+    } else {
+      $(this.chatWindow.nativeElement).addClass('chat-fullscreen').css('transform', 'translate3d(0px, 0px, 0px)')
+    }
+
+    if(window.innerWidth > 680)
     $(this.chatBody.nativeElement).toggleClass('chat-body-fullscreen');
+    else
+    $(this.chatBody.nativeElement).addClass('chat-body-fullscreen');
 
     this.isDropup = !this.isDropup;
     let maximizeIcon = $(this.chatWindow.nativeElement).find(".pi-window-maximize");
@@ -203,22 +219,22 @@ export class ChatComponent implements OnInit {
     return value + '%';
   }
 
-  setOpacity() {
-    switch (this.ChatTransparency) {
-      case 0: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.01)'; break;
-      case 10: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.10)'; break;
-      case 20: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.20)'; break;
-      case 30: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.30)'; break;
-      case 40: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.40)'; break;
-      case 50: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)'; break;
-      case 60: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.60)'; break;
-      case 70: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.70)'; break;
-      case 80: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.80)'; break;
-      case 90: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.90)'; break;
-      case 100: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.99)'; break;
-      default: console.log("Invalid value of Transparency !");
-    }
-  }
+  // setOpacity() {
+  //   switch (this.ChatTransparency) {
+  //     case 0: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.01)'; break;
+  //     case 10: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.10)'; break;
+  //     case 20: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.20)'; break;
+  //     case 30: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.30)'; break;
+  //     case 40: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.40)'; break;
+  //     case 50: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)'; break;
+  //     case 60: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.60)'; break;
+  //     case 70: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.70)'; break;
+  //     case 80: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.80)'; break;
+  //     case 90: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.90)'; break;
+  //     case 100: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.99)'; break;
+  //     default: console.log("Invalid value of Transparency !");
+  //   }
+  // }
 
   userSelected(member: any) {
     this.chatUserselected = null;
@@ -270,21 +286,21 @@ export class ChatComponent implements OnInit {
   }
 
   changeUser() {
-    this.chatUserselected = 'everyone';
-    this.selectedChatUser = 'Select User';
+    this.chatUserselected = 'Everyone';
+    this.selectedChatUser = 'Select user';
     this.chatUser = 'everyone';
     this.loadChatHistory();
   }
 
   triggerUserSelect() {
     setTimeout(() => {
-      this.chatUserselected = 'everyone';
+      this.chatUserselected = 'Everyone';
       $(this.userRadioBtn.nativeElement).click();
     }, 0)
   }
 
   copyMsg(chat: any) {
-    var $temp = $("<textarea></textarea>");
+    var $temp = $("<textarea></textarea>"); 
     $("body").append($temp);
     $temp.val(chat.message).select();
     document.execCommand("copy");
@@ -484,6 +500,8 @@ export class ChatComponent implements OnInit {
         messageID: moment.utc(this.initialUtcTime).unix() + (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
       };
 
+      console.log("message", messageData)
+
       if (this.isquote) {
         messageData['replyMsg'] = this.quoteMsg;
         messageData['replyName'] = this.quoteUser;
@@ -511,7 +529,7 @@ export class ChatComponent implements OnInit {
       }
       this.chatMessage = "";
 
-      let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+      let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
       $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
       // new Audio('assets/audio/dew_drops.mp3').play();
 
@@ -561,7 +579,7 @@ export class ChatComponent implements OnInit {
       )) {
       this.appContext['globalChatComponent'].chatMessages.push(messageData);
 
-      let globalChatScrollSelector = $("#global-chat").find('.p-scrollpanel-content');
+      let globalChatScrollSelector = $("#global-chat").find('.chat-body');
       $(globalChatScrollSelector).animate({ scrollTop: $(globalChatScrollSelector)[0].scrollHeight }, 'slow');
     }
   }
@@ -679,7 +697,7 @@ export class ChatComponent implements OnInit {
             }
           }
 
-          let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+          let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
           $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
 
           let data = {
@@ -742,7 +760,7 @@ export class ChatComponent implements OnInit {
         }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
       }*/
 
-      let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+      let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
       $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'slow');
 
     } catch (error) {
@@ -839,7 +857,7 @@ export class ChatComponent implements OnInit {
           this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get(this.chatUser)));
 
           setTimeout(() => {
-            let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+            let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
             $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
           }, 0)
 
@@ -871,7 +889,7 @@ export class ChatComponent implements OnInit {
           this.chatMessages = JSON.parse(JSON.stringify(this.chatCache.get('everyoneChatCache')));
 
           setTimeout(() => {
-            let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+            let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
             $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
           }, 0)
 
@@ -906,10 +924,10 @@ export class ChatComponent implements OnInit {
 
           setTimeout(() => {
             if (this.chatWindow) {
-              let scrollSelector = $(this.chatWindow.nativeElement).find('.p-scrollpanel-content');
+              let scrollSelector = $(this.chatWindow.nativeElement).find('.chat-body');
               $(scrollSelector).animate({ scrollTop: $(scrollSelector)[0].scrollHeight }, 'fast');
             }
-          }, 0)
+          }, 100)
         } else {
           if (this.chatUser == "everyone") {
             this.chatCache.set('everyoneChatCache', []);

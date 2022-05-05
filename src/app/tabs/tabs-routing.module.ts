@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RootPageComponent } from '../root-page/root-page.component';
+import { ContactComponent } from '../contact/contact.component'
 
 import { TabsPage } from './tabs.page';
 
@@ -13,6 +14,7 @@ const routes: Routes = [
         path: 'meetings',
         component: RootPageComponent
       },
+      { path: 'contact', component: ContactComponent }, // new portal component
       {
         path: 'chats',
         loadChildren: () => import('../chat-tab/chat.module').then(m => m.ChatModule)

@@ -171,8 +171,6 @@ export class Meeting {
           } else {
             this.meeting.participants[userUUID].isOnline = true
           }
-        } else {
-          console.log("User is offline", userUUID, difference, data)
         }
       })
     }))
@@ -193,6 +191,15 @@ export class Meeting {
         main: 'Banned',
         sub: 'Host has removed you from this meeting.',
         isBanned: true
+      })
+    }))
+
+    this.subscribers.push(this.rtc.noHostInMeetingListener().subscribe(async (data) => {
+      this.appContext.showSnackBar("error", `Host is currently unavailable in the meeting.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: 'Host Unavailable!',
+        sub: 'Host is currently unavailable in the meeting. Try joining again in sometime.',
+        noHost: true
       })
     }))
 
@@ -464,6 +471,15 @@ export class Meeting {
     });
   }
 
+  makeHost(userUUID) {
+    this.apiService.updateMeetingDetails({ meetingUUID: this.meeting.meetingUUID, createdby: userUUID }).subscribe((data) => {
+      this.rtc.notifyChangedHost(userUUID);
+      this.meeting.createdby = userUUID
+      this.meetingData.createdby = userUUID
+      this.appContext.showSnackBar("success", "Host changed!", 2000);
+    });
+  }
+
   joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);
@@ -683,6 +699,11 @@ export class Meeting {
 
       if (data.cstatus == 'approved') {
         this.rtc.getScreenShare();
+      } else if (data.cstatus == 'not-approved') {
+        this.common.nextMessageAwait.next({
+          main: "Awaiting Confirmation",
+          sub: "Please wait while the host approves your request.",
+        })
       }
       this.approvalStatusObs.next(data);
     }))

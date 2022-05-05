@@ -214,8 +214,39 @@ export class ApiService {
     );
   }
 
-  createUser(userName) {
-    return this._http.post(`${this.util.getApiUrl('createUser')}`, { userName }, {
+  createUser(data) {
+    return this._http.post(`${this.util.getApiUrl('createUser')}`, data, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
+  }
+  
+  createUserEmailUpdate(data) {
+    return this._http.post(`${this.util.getApiUrl('createUserEmailUpdate')}`, data, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
+          console.error(error)
+        }
+      )
+    );
+  }
+  createUserPasswordUpdate(data) {
+    return this._http.post(`${this.util.getApiUrl('createUserPasswordUpdate')}`, data, {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error
@@ -708,8 +739,8 @@ export class ApiService {
     );
   }
 
-  sendMail(email) {
-    return this._http.post(`${this.util.getIotUrl('sendmail')}`, { email }, {
+  sendMail(email, isForgot = false) {
+    return this._http.post(`${this.util.getIotUrl('sendmail')}`, { email, isForgot }, {
       withCredentials: true
     })
   }
@@ -728,6 +759,24 @@ export class ApiService {
 
   loginAsUser(email) {
     return this._http.post(`${this.util.getIotUrl('loginasuser')}`, { email }, {
+      withCredentials: true
+    })
+  }
+
+  login(data) {
+    return this._http.post(`${this.util.getIotUrl('login')}`, data, {
+      withCredentials: true
+    })
+  }
+
+  userFeedback(data) {
+    return this._http.post(`${this.util.getMeetingUrl('userFeedback')}`, data, {
+      withCredentials: true
+    })
+  }
+
+  logout() {
+    return this._http.post(`${this.util.getIotUrl('logout')}`, {}, {
       withCredentials: true
     })
   }

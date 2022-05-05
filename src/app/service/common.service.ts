@@ -14,6 +14,7 @@ export class CommonService {
   screenShareStream = new Subject();
   nextMessageAwait = new Subject();
   createUser = new Subject();
-
+  auth = new Subject();
+  feedback = new Subject();
   constructor() { }
 }

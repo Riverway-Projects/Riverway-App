@@ -211,8 +211,8 @@ export class MeetingDialogComponent implements OnInit {
       if (window.innerWidth > 1090) {
         setTimeout(() => {
           let offset = $(".meeting-dialog-close-icon").offset();
-          if (offset)
-            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+          // if (offset)
+            // this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
         }, 1000);
       }
 
@@ -664,11 +664,6 @@ export class MeetingDialogComponent implements OnInit {
         if (window.innerWidth < 680) {
           this.chatComponentReference.fullScreenMode();
         }
-        //   console.log(this.chatComponentReference);
-        //   $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
-        //   if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
-        //     $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
-        //   }
       }, 300)
 
       setTimeout(() => {

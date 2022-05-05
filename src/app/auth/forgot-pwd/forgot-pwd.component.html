@@ -1,0 +1,55 @@
+<div class="reset-password-dialog" style="width: 350px; height: 250px;">
+  <form *ngIf="forgot == 0">
+    <h5>Enter email to reset password</h5>
+    <br>
+    <mat-form-field class="w-100">
+      <mat-label>Email Address *</mat-label>
+      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher"
+        placeholder="johndoe@example.com">
+      <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
+        Please enter a valid email address
+      </div>
+    </mat-form-field>
+    <div class="dialog-actions mt-3">
+      <button
+        [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')"
+        (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+    </div>
+  </form>
+
+  <form *ngIf="forgot == 1">
+    <p>Please enter the OTP sent to <b>{{emailFormControl.value}}</b></p>
+    <mat-form-field class="w-100">
+      <mat-label>OTP *</mat-label>
+      <input type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
+        placeholder="Enter OTP sent to your mail.">
+    </mat-form-field>
+
+    <div class="dialog-actions mt-3">
+      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="forgotPassOTPVerify()"
+        class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
+      <button (click)="forgot = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
+    </div>
+  </form>
+
+  <form *ngIf="forgot == 2">
+    <h5>Enter New Password</h5>
+    <mat-form-field class="w-100">
+      <mat-label>Password *</mat-label>
+      <input type="password" matInput [formControl]="passwordFormControl" [errorStateMatcher]="matcher"
+        placeholder="New Password">
+    </mat-form-field>
+    <mat-form-field class="w-100">
+      <mat-label>Confirm Password *</mat-label>
+      <input type="password" matInput [formControl]="confirmPasswordFormControl" [errorStateMatcher]="matcher"
+        placeholder="Confirm New Password">
+    </mat-form-field>
+    <div class="dialog-actions mt-3">
+      <button
+        [disabled]="disabledButton || passwordFormControl.hasError('minlength') || passwordFormControl.hasError('required') || confirmPasswordFormControl.hasError('required')"
+        (click)="submitNewPassForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
+    </div>
+  </form>
+</div>
