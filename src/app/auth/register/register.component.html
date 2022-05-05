@@ -32,6 +32,10 @@
         placeholder="Enter Confirm Password">
     </mat-form-field>
 
+    <div class="forgot-pass" (click)="cancel(); common.auth.next('forgot')">
+      <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">Forgot password</p>
+    </div>
+
     <div class="dialog-actions mt-3">
       <button
         [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')  || nameFormControl.hasError('required') || passwordFormControl.hasError('minlength') || passwordFormControl.hasError('required') || confirmPasswordFormControl.hasError('required') "

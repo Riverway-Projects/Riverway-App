@@ -121,6 +121,7 @@ import { TermsComponent } from './terms/terms.component'
 import { RegisterComponent } from './auth/register/register.component'
 import { LoginComponent } from './auth/login/login.component'
 import { FeedbackComponent } from './feedback/feedback.component';
+import { ForgotPwdComponent } from './auth/forgot-pwd/forgot-pwd.component';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -181,7 +182,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MyFilterPipe,
     RegisterComponent,
     LoginComponent,
-    FeedbackComponent
+    FeedbackComponent,
+    ForgotPwdComponent
   ],
   entryComponents: [],
   imports: [
