@@ -71,7 +71,7 @@ export class AppComponent implements OnInit {
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
         this.otum = otum;
-        if(event.state.url == '/contact' || event.state.url == '/terms') {
+        if(event.state.url == '/contact' || event.state.url == '/terms' || event.state.url == '/privacy') {
           this.checkDataAvailable = true;
           return;
         }
