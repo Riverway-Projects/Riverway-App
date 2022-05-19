@@ -1,0 +1,17 @@
+.privacy-policy {
+  padding: 100px;
+  overflow: auto;
+}
+
+@media screen and (max-width: 800px) {
+  .privacy-policy {
+    padding: 30px;
+  }
+}
+
+#page-container {
+  align-content: center;
+  bottom: 0;
+  right: 0;
+  overflow: auto;
+}

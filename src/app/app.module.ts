@@ -118,6 +118,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { AboutComponent } from './about/about.component'
 import { ContactComponent } from './contact/contact.component'
 import { TermsComponent } from './terms/terms.component'
+import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
 import { RegisterComponent } from './auth/register/register.component'
 import { LoginComponent } from './auth/login/login.component'
 import { FeedbackComponent } from './feedback/feedback.component';
@@ -157,6 +158,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MeetingControlsComponent,
     ParticipantCardComponent,
     ParticipantsListComponent,
+    PrivacyPolicyComponent,
 
     NumberDirective,
 

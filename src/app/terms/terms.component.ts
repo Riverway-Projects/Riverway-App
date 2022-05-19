@@ -9,6 +9,9 @@ export class TermsComponent implements OnInit {
 
   constructor() { }
 
-  ngOnInit() {}
-
+  ngOnInit() { }
+  
+  closeTermsDialog() {
+    alert("clicked close dialog")
+  }
 }
