@@ -203,15 +203,6 @@ export class Meeting {
       })
     }))
 
-    this.subscribers.push(this.rtc.meetingEndedListener().subscribe(async (data) => {
-      this.appContext.showSnackBar("error", `Host has ended the meeting!`, 5000);
-      this.common.nextMessageAwait.next({
-        main: 'Meeting Ended!',
-        sub: 'Meeting you are trying to join has been ended.',
-        noHost: true
-      })
-    }))
-
     this.subscribers.push(this.rtc.screenShareListener().subscribe(({ data, cb }) => {
 
       if (data.isJoinee && data.isStop) {

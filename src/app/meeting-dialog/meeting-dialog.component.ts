@@ -342,16 +342,30 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async joinMeeting() {
-    try {
-      let isJoinedMeeting = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
-      this.hostFacade = this.meetingFacade.getHost();
-
-      if (isJoinedMeeting) {
-        this.meetingOperation('joined');
+    
+    this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
+      let meetingDetails = newMeetingData.meetingData
+      if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID) {
+        this.appContext.showSnackBar("error", `Meeting has been ended.`, 5000);
+        this.common.nextMessageAwait.next({
+          main: 'Meeting Has Ended!',
+          sub: 'Meeting you are trying to join has been ended.'
+        })
+        return
+      } else {
+        try {
+          let isJoinedMeeting = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
+          this.hostFacade = this.meetingFacade.getHost();
+    
+          if (isJoinedMeeting) {
+            this.meetingOperation('joined');
+          }
+        } catch (error) {
+          this.logger.error("UI", "Angular exception handler inside joinMeeting() in meeting-dialog.component", error);
+        }
       }
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside joinMeeting() in meeting-dialog.component", error);
-    }
+    })
+      
   }
 
 

@@ -264,15 +264,6 @@ export class RtcService {
       });
     });
   }
-  
-//meeting has end
-  meetingEndedListener() {
-    return Observable.create((observer) => {
-      this.socket.on("meetingEnded", (data, cb) => {
-        observer.next(data);
-      });
-    });
-  }
 
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
