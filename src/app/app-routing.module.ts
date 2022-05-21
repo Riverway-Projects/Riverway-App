@@ -7,6 +7,7 @@ import { PortalComponent } from './portal/portal.component';
 // import { AboutComponent } from './about/about.component'
 // import { ContactComponent } from './contact/contact.component'
 import { TermsComponent } from './terms/terms.component'
+import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
 
 const routes: Routes = [
   {
@@ -20,6 +21,7 @@ const routes: Routes = [
   { path: 'portal', component: PortalComponent }, // new portal component
   // { path: 'about', component: AboutComponent }, // new portal component
   { path: 'terms', component: TermsComponent }, // new portal component
+  { path: 'privacy', component: PrivacyPolicyComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
