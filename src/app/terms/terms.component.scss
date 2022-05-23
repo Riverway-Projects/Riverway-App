@@ -1,5 +1,6 @@
 .terms-page {
-  padding: 100px;
+  padding: 200px;
+  padding-top: 30px !important;
   overflow: auto;
 }
 
@@ -7,6 +8,11 @@
   .terms-page {
     padding: 30px;
   }
+}
+
+.h4{
+  font-size:18px !important;
+  font-weight: normal !important;
 }
 
 #page-container {

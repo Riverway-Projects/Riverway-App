@@ -1,5 +1,6 @@
 .privacy-policy {
-  padding: 100px;
+  padding: 200px;
+  padding-top: 30px !important;
   overflow: auto;
 }
 
@@ -8,6 +9,11 @@
     padding: 30px;
   }
 }
+
+.h5, .h4{
+  font-size:18px;
+  font-weight: normal;
+} 
 
 #page-container {
   align-content: center;
