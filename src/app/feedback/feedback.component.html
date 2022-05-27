@@ -1,25 +1,25 @@
-<div class="feedback-dialog" style="min-width: 350px; height: 300px;" cdkResize cdkDragRootElement=".cdk-overlay-pane">
+<div class="feedback-dialog" cdkResize cdkDragRootElement=".cdk-overlay-pane">
   <h4>Provide Your Feedback</h4>
   <br>
   <form>
     <mat-form-field class="w-100">
+      <mat-label>Name*</mat-label>
+      <input type="text" matInput [formControl]="nameFormControl" [errorStateMatcher]="matcher" placeholder="Enter your name">
+      
+    </mat-form-field>
+
+    <mat-form-field class="w-100">
       <mat-label>Email Address *</mat-label>
-      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher"
-        placeholder="johndoe@example.com">
-      <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
-        Please enter a valid email address
-      </div>
+      <input type="email" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher" placeholder="johndoe@example.com">
     </mat-form-field>
 
     <mat-form-field class="w-100">
       <mat-label>Feedback</mat-label>
-      <textarea type="text" rows="5" matInput [formControl]="feedbackFormControl"
-        placeholder="Your feedback"></textarea>
+      <textarea style="max-height: 200px; min-height: 100px;" type="text" rows="5" matInput [formControl]="feedbackFormControl" placeholder="Your feedback"></textarea>
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
-      <button
-        [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')"
+      <button [disabled]="disabledButton || emailFormControl.hasError('email')  || emailFormControl.hasError('required')"
         (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>

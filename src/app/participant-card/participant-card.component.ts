@@ -81,8 +81,6 @@ export class ParticipantCardComponent implements AfterViewInit {
       }))
 
       this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
-        console.log("+++ GOT SCREEN SHARE in peer card", stream);
-
         if (stream) {
           this.appContext.screenshareStream = {
             stream: stream[0],

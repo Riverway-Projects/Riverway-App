@@ -84,7 +84,6 @@ export class ScreenshareComponent implements OnInit {
           this.appContext.screenshareStream.stream;
       }
     });
-    console.log("+++ SF", this.appContext.screensharePeerObj);
 
     this.common.requestListObs.next("request");
     this.cd.detectChanges();
