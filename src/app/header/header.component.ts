@@ -262,4 +262,8 @@ export class HeaderComponent implements OnInit {
     this.showLogin = false;
     this.loginFlow = 0;
   }
+
+  showFeedbackDialog() {
+    this.common.feedback.next("");
+  }
 }

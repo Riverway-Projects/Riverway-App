@@ -60,8 +60,11 @@
   <button mat-menu-item *ngIf="!appContext.currentUser?.email" (click)="handleAuth('login')">
     <span>Login</span>
   </button>
-  <button (click)="logout()" mat-menu-item *ngIf="appContext.currentUser?.userUUID">
+  <button (click)="logout()" mat-menu-item *ngIf="appContext.currentUser?.email">
     <span>Logout</span>
+  </button>
+  <button mat-menu-item (click)="showFeedbackDialog()">
+    <span>Feedback</span>
   </button>
 </mat-menu>
 

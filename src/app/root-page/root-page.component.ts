@@ -143,15 +143,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.appContext.meetingInviteTrigger.subscribe((data) => {
       if (data) {
-        console.log("+++DATA", data);
         this.meetingInvite(data);
       }
     });
 
     this.common.feedback.subscribe((data) => {
       let ref = this.registerDialog.open(FeedbackComponent, {
-        width: "500px",
-        height: "600px",
+        minWidth: '300px',
+        minHeight: '400px',
+        maxHeight: '500px'
       });
 
       ref.afterClosed().subscribe((result) => {
