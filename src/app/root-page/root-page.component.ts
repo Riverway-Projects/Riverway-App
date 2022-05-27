@@ -152,6 +152,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       let ref = this.registerDialog.open(FeedbackComponent, {
         width: "500px",
         height: "600px",
+        panelClass: "feedback-dialog",
+        backdropClass: 'feddaspf'
       });
 
       ref.afterClosed().subscribe((result) => {

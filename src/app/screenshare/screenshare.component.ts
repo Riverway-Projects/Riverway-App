@@ -9,7 +9,7 @@ import {
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
-
+import { Participant } from "../controller/participant";
 @Component({
   selector: "app-screenshare",
   templateUrl: "./screenshare.component.html",
@@ -50,14 +50,24 @@ export class ScreenshareComponent implements OnInit {
     this.selfUser = this.appContext.selfUserRef;
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+  
+    this.common.participantRename.subscribe((data: any) => {
+     alert("here")
+    })
+  }
 
   ngAfterViewInit() {
-    this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+    this.screenShareElement.nativeElement.srcObject =
+      this.appContext.screenshareStream.stream;
     this.screenSharedBy = this.appContext.screenshareStream.user.userName;
 
-    if (document.querySelector(".screenshare-dialog .p-dialog-header-maximize")) {
-      var maxIcon: HTMLElement = document.querySelector(".screenshare-dialog .p-dialog-header-maximize");
+    if (
+      document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
+    ) {
+      var maxIcon: HTMLElement = document.querySelector(
+        ".screenshare-dialog .p-dialog-header-maximize"
+      );
       maxIcon.click();
     }
 
@@ -70,11 +80,11 @@ export class ScreenshareComponent implements OnInit {
     this.common.screenShareStream.subscribe((data: any) => {
       if (this.screenShareElement?.nativeElement) {
         this.appContext.isShowScreenShare = true;
-        this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
-
+        this.screenShareElement.nativeElement.srcObject =
+          this.appContext.screenshareStream.stream;
       }
     });
-    console.log("+++ SF", this.appContext.screensharePeerObj)
+    console.log("+++ SF", this.appContext.screensharePeerObj);
 
     this.common.requestListObs.next("request");
     this.cd.detectChanges();

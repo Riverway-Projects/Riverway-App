@@ -2,8 +2,8 @@ import { Component, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular
 import { BehaviorSubject } from 'rxjs';
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
-import { SoundMeter } from "./../portal/soundmeter"
-
+import { SoundMeter } from "./../portal/soundmeter";
+import { CommonService } from '../service/common.service';
 @Component({
   selector: 'app-participant-card',
   templateUrl: './participant-card.component.html',
@@ -23,7 +23,9 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   Object = Object;
 
-  constructor(public appContext: ContextService, public rtc: RtcService, private cd: ChangeDetectorRef) { }
+  constructor(public appContext: ContextService, public rtc: RtcService, private cd: ChangeDetectorRef, private common: CommonService) { 
+
+  }
 
   ngOnInit() {
     this.participant = this.participantFacade['participant'];
@@ -44,6 +46,9 @@ export class ParticipantCardComponent implements AfterViewInit {
     setTimeout(() => {
       this.cd.detectChanges()
     }, 0);
+
+    // this.common.participantRename.next(this.rename());
+
   }
 
   createObservers(meetingFacade) {

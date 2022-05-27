@@ -1,4 +1,4 @@
-<div class="feedback-dialog" style="width: 350px; height: 250px;">
+<div class="feedback-dialog" style="min-width: 350px; height: 300px;" cdkResize cdkDragRootElement=".cdk-overlay-pane">
   <h4>Provide Your Feedback</h4>
   <br>
   <form>
@@ -13,7 +13,8 @@
 
     <mat-form-field class="w-100">
       <mat-label>Feedback</mat-label>
-      <input type="text" matInput [formControl]="feedbackFormControl" placeholder="Your feedback">
+      <textarea type="text" rows="5" matInput [formControl]="feedbackFormControl"
+        placeholder="Your feedback"></textarea>
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
@@ -22,3 +23,5 @@
         (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
+  </form>
+</div>
