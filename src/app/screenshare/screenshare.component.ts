@@ -50,12 +50,7 @@ export class ScreenshareComponent implements OnInit {
     this.selfUser = this.appContext.selfUserRef;
   }
 
-  ngOnInit(): void {
-  
-    this.common.participantRename.subscribe((data: any) => {
-     alert("here")
-    })
-  }
+  ngOnInit(): void {}
 
   ngAfterViewInit() {
     this.screenShareElement.nativeElement.srcObject =
