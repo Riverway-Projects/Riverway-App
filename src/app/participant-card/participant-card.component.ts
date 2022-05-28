@@ -47,8 +47,6 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.cd.detectChanges()
     }, 0);
 
-    // this.common.participantRename.next(this.rename());
-
   }
 
   createObservers(meetingFacade) {
