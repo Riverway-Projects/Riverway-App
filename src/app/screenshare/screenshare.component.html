@@ -4,7 +4,7 @@
 
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
-      <span class="sharer">Screen shared by {{screenSharedBy}}</span>
+      <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName}}</span>
       <div>
         <mat-icon (click)="minimizeScreen()">close</mat-icon>
         <mat-icon (click)="toggleAV('audio')">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
