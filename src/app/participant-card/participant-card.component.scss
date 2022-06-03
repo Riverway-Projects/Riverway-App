@@ -52,7 +52,7 @@
   }
 
   span {
-    opacity: .6;
+    opacity: 0.6;
   }
 
   label {
@@ -61,7 +61,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    
+
     span {
       opacity: 1;
     }
@@ -185,7 +185,8 @@ mat-icon {
   font-size: 20px;
   cursor: pointer;
 
-  &.mic-inactive, &.video-inactive {
+  &.mic-inactive,
+  &.video-inactive {
     color: #ea4335;
   }
 
@@ -249,4 +250,15 @@ mat-icon {
   .participant-name {
     font-size: 12px;
   }
+}
+
+.participant-card-fullscreen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: #444;
 }
