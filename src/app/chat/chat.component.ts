@@ -120,6 +120,10 @@ export class ChatComponent implements OnInit {
     }, 1500);
   }
 
+  handleResize(event) { 
+    console.log("RESUVE", event);
+  }
+  
   initializeChatHandler(meetingHandler: any) {
     this.meetingHandler = meetingHandler;
     this.meetingUUID = meetingHandler["meetingDetails"]["meetingUUID"];
