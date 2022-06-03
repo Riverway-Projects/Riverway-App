@@ -18,6 +18,7 @@ import { Participant } from "../controller/participant";
 export class ScreenshareComponent implements OnInit {
   @ViewChild("mic") mic: ElementRef;
   @ViewChild("micSlash") micSlash: ElementRef;
+  @ViewChild('tooltip') tooltip: any;
 
   @ViewChild("video") video: ElementRef;
   @ViewChild("videoSlash") videoSlash: ElementRef;
@@ -69,6 +70,9 @@ export class ScreenshareComponent implements OnInit {
     this.common.requestListObs.subscribe((data) => {
       if (data !== "request") {
         this.requestList = data;
+        setTimeout(() => {
+          this.tooltip.show();
+        }, 0);
       }
     });
 

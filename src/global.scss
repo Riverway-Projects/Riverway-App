@@ -290,6 +290,27 @@ body .p-sidebar .p-sidebar-close {
   border-bottom-left-radius: 0px;
 }
 
+.popover-content,
+.popover-body {
+  position: absolute !important;
+  top: -450px !important;
+  left: -30px !important;
+  background: #fff !important;
+}
+
+.emoji-mart,
+.emoji-mart-dark .emoji-mart-category-label span {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid #aaa;
+}
+
+.emoji-mart-dark .emoji-mart-search input {
+  margin-bottom: 5px !important;
+  background: #fff;
+  border: 1px solid #aaa;
+}
+
 .mat-menu-panel {
   min-height: auto !important;
 }
@@ -410,7 +431,7 @@ p-dialog.screenshare-dialog .p-dialog {
   border-radius: 0;
   border: none;
   width: 80vw;
-  
+
   .p-dialog-content {
     min-width: 320px;
     min-height: 240px;
@@ -838,6 +859,15 @@ app-participant {
   animation-fill-mode: forwards;
 }
 
+.ssbell-breath {
+  color: white;
+  animation-name: breath;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
+}
+
 .ant-message-custom-content {
   display: flex;
   align-items: center;
@@ -959,7 +989,7 @@ button.custom-button {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1010,7 +1040,7 @@ button.custom-button-small {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1065,7 +1095,7 @@ button.custom-button-tiny {
   }
 
   &:disabled {
-    background: #EBEBE4;
+    background: #ebebe4;
     color: #3337;
     cursor: not-allowed;
     pointer-events: none;
@@ -1171,12 +1201,13 @@ p-dialog.tracker-dialog .p-dialog-content {
     }
   }
 
-  .calendar-dialog > div > .p-dialog, .schedule-dialog > div > .p-dialog {
-    .p-dialog-header{
+  .calendar-dialog > div > .p-dialog,
+  .schedule-dialog > div > .p-dialog {
+    .p-dialog-header {
       display: flex !important;
     }
   }
-  
+
   .calendar-dialog > div > .p-dialog {
     top: 0px !important;
     height: 100%;
@@ -1349,13 +1380,12 @@ p-dialog.calendar-dialog .p-dialog-content {
   gap: 15px;
 }
 
-
 /**
  * ==============================================
  * Dot Flashing
  * ==============================================
  */
- .dot-flashing {
+.dot-flashing {
   position: relative;
   width: 10px;
   height: 10px;
@@ -1363,11 +1393,12 @@ p-dialog.calendar-dialog .p-dialog-content {
   background-color: #9880ff;
   color: #9880ff;
   animation: dotFlashing 1s infinite linear alternate;
-  animation-delay: .5s;
+  animation-delay: 0.5s;
 }
 
-.dot-flashing::before, .dot-flashing::after {
-  content: '';
+.dot-flashing::before,
+.dot-flashing::after {
+  content: "";
   display: inline-block;
   position: absolute;
   top: 0;

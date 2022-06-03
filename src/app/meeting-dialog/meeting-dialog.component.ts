@@ -40,6 +40,7 @@ export class MeetingDialogComponent implements OnInit {
   // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer: any;
 
   @ViewChild('modalRoot') screenShareRef: any;
+  @ViewChild('tooltip') tooltip: any;
 
   moment = moment;
   Number = Number;
@@ -226,6 +227,14 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
 
+    this.common.requestListObs.subscribe((data: any) => {
+      if (data && data.length > 0) {
+        setTimeout(() => {
+          this.tooltip.show();
+        }, 0);
+      }
+    })
+
   }
 
   allowHost(type) {
@@ -346,7 +355,7 @@ export class MeetingDialogComponent implements OnInit {
     this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
       let meetingDetails = newMeetingData.meetingData
       if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID) {
-        this.appContext.showSnackBar("error", `Meeting has been ended.`, 5000);
+        this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
         this.common.nextMessageAwait.next({
           main: 'Meeting Has Ended!',
           sub: 'Meeting you are trying to join has been ended.'

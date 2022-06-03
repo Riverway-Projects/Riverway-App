@@ -8,7 +8,8 @@
       <div>
         <mat-icon (click)="minimizeScreen()">close</mat-icon>
         <mat-icon (click)="toggleAV('audio')">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
-        <mat-icon [matMenuTriggerFor]="request" class="bell-icon" *ngIf="requestList.length">notifications</mat-icon>
+        <mat-icon [matMenuTriggerFor]="request" class="bell-icon ssbell-breath" *ngIf="requestList.length" mat-raised-button matTooltip="Click to approve participants"
+        aria-label="Button that displays a tooltip when focused or hovered over">notifications</mat-icon>
       </div>
     </div>
   </p-header>
