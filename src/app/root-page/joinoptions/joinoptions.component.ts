@@ -72,10 +72,10 @@ export class JoinoptionsComponent implements OnInit {
     console.log(newMeetingData, "@@");
 
       if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID ) {
-        this.appContext.showSnackBar("error", `Meeting has been ended.`, 5000);
+        this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
         this.common.nextMessageAwait.next({
           main: 'Meeting Has Ended!',
-          sub: 'Meeting you are trying to join has been ended.'
+          sub: 'Meeting you are trying to join has ended.'
         })
       
       this.disableJoinButton = false;
