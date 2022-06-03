@@ -292,6 +292,7 @@ body .p-sidebar .p-sidebar-close {
 
 .popover-content,
 .popover-body {
+  min-height: 500px !important;
   position: absolute !important;
   top: -450px !important;
   left: -30px !important;
