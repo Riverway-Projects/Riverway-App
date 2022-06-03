@@ -358,7 +358,7 @@ export class MeetingDialogComponent implements OnInit {
         this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
         this.common.nextMessageAwait.next({
           main: 'Meeting Has Ended!',
-          sub: 'Meeting you are trying to join has been ended.'
+          sub: 'Meeting you are trying to join has ended.'
         })
         return
       } else {
