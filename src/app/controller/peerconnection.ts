@@ -117,9 +117,9 @@ export class PeerConnection {
     }
   }
 
-  sendSDP() {
+  sendSDP(shouldNegotiate = false) {
     this.retrySDPTimeout = setTimeout(() => {
-      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription, (data) => {
+      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription, shouldNegotiate, (data) => {
         if (data && data === 'sdpsent') {
           clearInterval(this.retrySDPTimeout);
         } else if(data && data === 'usernotfound') {
@@ -395,7 +395,7 @@ export class PeerConnection {
         }
 
         await this.connection.setLocalDescription(offer);
-        this.sendSDP();
+        this.sendSDP(true);
         console.log(`[peerConnection][${this.userUUID}] Created offer for ${this.userName}`);
         this.participantRef.connectionLogs.push('Created offer')
         this.logger.info("Facade", `Created and Sending offer to ${this.userName}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting?.meetingUUID);
