@@ -480,10 +480,11 @@ export class RtcService {
     });
   }
 
-  sendMeetingSDP(userUUID, sdp, cb) {
+  sendMeetingSDP(userUUID, sdp, shouldNegotiate, cb) {
     this.socket.emit("sendMeetingSDP", {
       userUUID: userUUID,
-      session_description: sdp
+      session_description: sdp,
+      shouldNegotiate
     }, cb);
   }
 
