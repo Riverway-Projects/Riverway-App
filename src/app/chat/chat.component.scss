@@ -1,3 +1,4 @@
+
 .fa {
     /* padding: 10px; */
     color: white;
@@ -41,7 +42,7 @@
     overflow: hidden;
     max-width: calc(100% - 20px); 
     max-height: calc(100% - 20px); 
-    min-height: 500px !important;
+    min-height: 590px !important;
 
     .card {
         border: none;
@@ -525,6 +526,11 @@ background-color: #ea4335;
 }
 
 .chat-settings-options {
+    position: absolute;
+    top: 490px;
+    left: 28px;
+    background: #fff;
+
     h6 {
         margin-bottom: 5px;
     }

@@ -146,11 +146,9 @@ export class ChatComponent implements OnInit {
     this.cd.detectChanges();
   }
 
-  moveOnTop() {
-    let zIndex: string = $(".p-dialog").css("z-index");
-    if (zIndex) {
-      this.chatWindow.nativeElement.style.zIndex = Number(zIndex) - 1;
-    }
+  bringFront() {
+    $(".p-dialog-mask").css("z-index", "500")
+    this.chatWindow.nativeElement.style.zIndex = "800";
   }
 
   fullScreenMode() {
@@ -243,7 +241,7 @@ export class ChatComponent implements OnInit {
       this.meetingHandler.meetingDetails.meetingUUID
     );
 
-    this.moveOnTop();
+    this.bringFront();
   }
 
   chatCardToggle() {
