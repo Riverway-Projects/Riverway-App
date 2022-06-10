@@ -1,6 +1,6 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
-  (onMaximize)="dialogMaximized($event)" [breakpoints]="{'640px': '100vw'}" [baseZIndex]="1000000"
+  (onMaximize)="dialogMaximized($event)" [breakpoints]="{'640px': '100vw'}" [baseZIndex]="999"
   (click)="meetingDialog.moveOnTop()">
 
   <p-header class="meeting-dialog-header">
