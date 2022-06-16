@@ -19,8 +19,10 @@
         </div>
 
         <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length"
-          class="notification-bell breath" #tooltip="matTooltip" mat-raised-button matTooltip="Click to approve participants"
-          aria-label="Button that displays a tooltip when focused or hovered over" (click)="this.showJoinRequests = true;">
+          class="notification-bell breath" #tooltip="matTooltip" mat-raised-button
+          matTooltip="Click to approve participants"
+          aria-label="Button that displays a tooltip when focused or hovered over"
+          (click)="this.showJoinRequests = true;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{meetingFacade.approveList.length}}</span>
         </div>
@@ -274,35 +276,32 @@
     Share invites
   </p-header>
 
-  <div class="social-icons invite-icons dialog">
-    <h2>Invite people to join this meeting.</h2>
-    <div class="icons">
-      <span class="whatsapp-social" (click)="shareLink('whatsapp')">
-        <img src="assets/img/whatsapp.svg">
-        WhatsApp
-      </span>
-      <span class="twitter-social" (click)="shareLink('twitter')">
-        <img src="assets/img/twitter.svg">
-        Twitter
-      </span>
-      <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
-        <img src="assets/img/sms.png">
-        SMS
-      </span>
-      <span class="document-social" (click)="shareLink('copy-clipboard')">
-        <img src="assets/img/document.svg">
-        Copy
-      </span>
-      <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
-      <span class="gmail-social" (click)="shareLink('gmail')">
-        <img src="assets/img/gmail.svg">
-        Mail
-      </span>
-      <span *ngIf="platform.IOS" class="gmail-social" (click)="shareLink('iOS')">
-        <img src="assets/img/iOS.png">
-        iOS
-      </span>
-    </div>
+  <div class="social-icons invite-icons dialog icons">
+    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
+      <img src="assets/img/whatsapp.svg">
+      WhatsApp
+    </span>
+    <span class="twitter-social" (click)="shareLink('twitter')">
+      <img src="assets/img/twitter.svg">
+      Twitter
+    </span>
+    <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
+      <img src="assets/img/sms.png">
+      SMS
+    </span>
+    <span class="document-social" (click)="shareLink('copy-clipboard')">
+      <img src="assets/img/document.svg">
+      Copy Invite
+    </span>
+    <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
+    <span class="gmail-social" (click)="shareLink('gmail')">
+      <img src="assets/img/gmail.svg">
+      Mail
+    </span>
+    <span class="iOS-social" (click)="shareLink('iOS')">
+      <img src="assets/img/iOS.png">
+      iOS
+    </span>
   </div>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">

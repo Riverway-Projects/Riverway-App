@@ -94,6 +94,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   registerForm: any;
   inviteMeetingData: any;
   disableJoinButtons = false;
+  isAppFG = false;
 
   constructor(
     private router: Router,
@@ -120,6 +121,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    
+    let isAppFGTrue = localStorage.getItem("isAppFG");
+    if (!isAppFGTrue) {
+      this.isAppFG = true;
+    }
+
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
@@ -149,9 +156,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.common.feedback.subscribe((data) => {
       let ref = this.registerDialog.open(FeedbackComponent, {
-        minWidth: '300px',
-        minHeight: '400px',
-        maxHeight: '500px'
+        minWidth: "300px",
+        minHeight: "400px",
+        maxHeight: "500px",
       });
 
       ref.afterClosed().subscribe((result) => {
@@ -183,7 +190,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
     }, 2000);
-
   }
 
   ngAfterViewInit() {
@@ -265,7 +271,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           width: "500px",
           height: "600px",
         });
-  
+
         ref.afterClosed().subscribe((result) => {
           this.appContext.isActiveInMeeting = false;
         });
@@ -395,7 +401,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showFeedbackDialog() {
-      this.common.feedback.next("");
+    this.common.feedback.next("");
   }
 
   scheduleMeeting() {
@@ -825,5 +831,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.appContext.showSnackBar("error", "Error", 2000);
       }
     });
+  }
+  
+  keepAppFG() {
+    this.isAppFG = false;
+    localStorage.setItem("isAppFG", "true");
   }
 }

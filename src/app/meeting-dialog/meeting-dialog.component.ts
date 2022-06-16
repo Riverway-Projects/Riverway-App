@@ -843,7 +843,7 @@ export class MeetingDialogComponent implements OnInit {
       Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n
       Join using Conference Code: *${this.otum}*`;
 
-      if (kind == "copy-clipboard" || kind == "iOS") {
+      if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -851,6 +851,9 @@ export class MeetingDialogComponent implements OnInit {
         $temp.remove();
 
         this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
+      }
+      else if (kind == "iOS") {
+        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`)
       }
       else if (kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
