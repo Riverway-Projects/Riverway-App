@@ -18,7 +18,7 @@ import { Participant } from "../controller/participant";
 export class ScreenshareComponent implements OnInit {
   @ViewChild("mic") mic: ElementRef;
   @ViewChild("micSlash") micSlash: ElementRef;
-  @ViewChild('tooltip') tooltip: any;
+  @ViewChild("tooltip") tooltip: any;
 
   @ViewChild("video") video: ElementRef;
   @ViewChild("videoSlash") videoSlash: ElementRef;
@@ -42,6 +42,8 @@ export class ScreenshareComponent implements OnInit {
   isRotate = false;
   selfUser: any = {};
   requestList: any = [];
+  isMute = false;
+  resize = false;
 
   constructor(
     public appContext: ContextService,
@@ -66,6 +68,18 @@ export class ScreenshareComponent implements OnInit {
       );
       maxIcon.click();
     }
+
+    document.addEventListener("mouseover", (event: any) => {
+      if (event.target.classList.contains("p-dialog-header-maximize-icon")) {
+        this.resize = true;
+      }
+    });
+
+    document.addEventListener("mouseout", (event: any) => {
+      if (event.target.classList.contains("p-dialog-header-maximize-icon")) {
+        this.resize = false;
+      }
+    });
 
     this.common.requestListObs.subscribe((data) => {
       if (data !== "request") {
@@ -103,5 +117,9 @@ export class ScreenshareComponent implements OnInit {
 
   approveUser(userUUID, type) {
     this.common.approveRequestObs.next({ userUUID, status: type });
+  }
+
+  showTooltip(value) {
+    this.isMute = value;
   }
 }

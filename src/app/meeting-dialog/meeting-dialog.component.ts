@@ -90,6 +90,7 @@ export class MeetingDialogComponent implements OnInit {
   display: Boolean = false;
   showconfirm: Boolean = true;
   isLandscapeMobileView: Boolean = false;
+  isToggleSS = false;
 
   isMaximized = false;
   myTime = {};
@@ -901,5 +902,8 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
+  }
+  toggleSS(value) {
+    this.isToggleSS = value;
   }
 }

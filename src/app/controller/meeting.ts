@@ -510,12 +510,8 @@ export class Meeting {
           this.verifyMeetingToken(meetingToken, res);
           if (meetingData.isOnlyScreen == 'true') {
             this.appContext.showSnackBar("success", `This is Screenshare only meeting. Video will be disabled.`, 5000);
-            this.appContext.showSnackBar("success", `Device OS may stop this app if you bring up another app. Come back to this app or click
-            on the join link in your invite, if you stop hearing others in the meeting`, 10000);
           } else {
             this.appContext.showSnackBar("success", `This is Video only meeting. Screenshare will be disabled.`, 5000);
-            this.appContext.showSnackBar("success", `Device OS may stop this app if you bring up another app. Come back to this app or click
-            on the join link in your invite, if you stop hearing others in the meeting`, 10000);
           }
 
           // });

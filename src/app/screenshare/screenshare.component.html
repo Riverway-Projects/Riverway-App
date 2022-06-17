@@ -7,13 +7,22 @@
       <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName}}</span>
       <div>
         <mat-icon (click)="minimizeScreen()">close</mat-icon>
-        <mat-icon (click)="toggleAV('audio')">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
-        <div style="position: relative;">
-          <mat-icon [matMenuTriggerFor]="request" class="bell-icon ssbell-breath" *ngIf="requestList.length">notifications</mat-icon>
-          <div class="reqTooltip"
-            style=" background: #999e; height: 20px; position: absolute; top: 15px; right: 65px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #000;">
-            Click to view Requests!
-          </div>
+        <div class="reqTooltip" *ngIf="resize"
+          style=" background: #99aa; height: 20px; width: 100px; position: absolute; top: 20px; right: -45px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
+          Resize window
+        </div>
+        <mat-icon (click)="toggleAV('audio')" (mouseover)="showTooltip(true)"
+          (mouseout)="showTooltip(false)">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+        <div class="reqTooltip" *ngIf="isMute"
+          style=" background: #99aa; height: 20px; width: 90px; position: absolute; top: -7px; right: 40px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
+          mute/unmute
+        </div>
+
+        <mat-icon [matMenuTriggerFor]="request" class="bell-icon ssbell-breath" *ngIf="requestList.length">
+          notifications</mat-icon>
+        <div class="reqTooltip" [matMenuTriggerFor]="request" *ngIf="requestList.length"
+          style=" background: #99aa; height: 20px; width: 150px; position: absolute; top: 10px; right: 60px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
+          Click to view Requests
         </div>
       </div>
     </div>
@@ -32,7 +41,7 @@
     </pinch-zoom>
   </div>
 
-  <mat-menu class="screenshare-request-menu" #request="matMenu">
+  <mat-menu class="screenshare-request-menu" #request="matMenu" style="clear:both;">
     <div disableRipple mat-menu-item *ngFor="let item of requestList"> {{item.userName}} <button mat-icon-button
         (click)="approveUser(item.userUUID, 'accepted')" color="accent">
         <mat-icon>done</mat-icon>

@@ -176,6 +176,4 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participant.fullView = !this.participant.fullView;
     console.log(this.participant.fullView)
   }
-
-  toggleAV(type) {}
 }
