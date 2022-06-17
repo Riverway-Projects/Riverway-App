@@ -19,12 +19,13 @@
         </div>
 
         <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length"
-          class="notification-bell breath" #tooltip="matTooltip" mat-raised-button
-          matTooltip="Click to approve participants"
-          aria-label="Button that displays a tooltip when focused or hovered over"
-          (click)="this.showJoinRequests = true;">
+          class="notification-bell breath" (click)="this.showJoinRequests = true;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{meetingFacade.approveList.length}}</span>
+          <div class="reqTooltip"
+            style=" background: #999; height: 22px;width: 165px;position: absolute; top: 25px; right: -1px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff;">
+            Click to view Requests!
+          </div>
         </div>
       </div>
     </div>
