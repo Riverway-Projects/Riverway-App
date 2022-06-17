@@ -24,6 +24,10 @@
       <i class="fa fa-bell"></i>
       <span class="bell-count">{{appContext.currentMeetingFacade.approveList.length}}
       </span>
+      <div class="reqTooltip"
+      style=" background: #999; height: 20px; width:150px; position: absolute; top: 20px; right: 10px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff;">
+      Click to view Requests!
+    </div>
     </div>
 
     <div class="leave-meeting-header d-flex" *ngIf="appContext.currentMeetingFacade">
