@@ -1,5 +1,5 @@
 <div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag ckR
-  cdkDragBoundary=".main-container-holder" *ngIf="meetingHandler" style="z-index: 100002;">
+  cdkDragBoundary=".main-container-holder" (window:resize)="handleResize($event)" *ngIf="meetingHandler" style="z-index: 100002;" (click)="bringFront()">
   <!-- <div style="display: flex; justify-content: center;">
         <mat-slider color="warn" class="chat-opacity" [(ngModel)]="ChatTransparency" (change)="setOpacity()" thumbLabel
             [displayWith]="formatLabel" tickInterval="10" step="10" min="0" max="100"></mat-slider> 

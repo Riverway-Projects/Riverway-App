@@ -1,27 +1,27 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
-    [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00' }">
+  [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00', 'participant-card-fullscreen': participant.fullView }">
 
-    <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" *ngIf="(participantFacade.connectionState != 'connected' ||
+  <mat-icon (click)="retryJoining()" [ngClass]="{'rotate': participantFacade.retryInitiated}" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()" class="retry-connection">refresh</mat-icon>
 
-    <mat-icon class="connection-lost" *ngIf="(participantFacade.connectionState != 'connected' ||
+  <mat-icon class="connection-lost" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()">wifi_off</mat-icon>
 
-    <div class="current-state pulse2" *ngIf="(participantFacade.connectionState != 'connected' ||
+  <div class="current-state pulse2" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()">
-        <span>{{participantFacade.currentConnectionState}}</span>
-    </div>
+    <span>{{participantFacade.currentConnectionState}}</span>
+  </div>
 
-    <!-- <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
+  <!-- <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
         <p>A.Sent - {{ participantFacade.stats.asent }}</p>
         <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
         <p>ICE - {{ participantFacade.iceConnectionState }}</p>
@@ -31,10 +31,10 @@
         <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
     </div> -->
 
-    <!-- <div class="debug-logs" *ngIf="showLogs && participantFacade?.connectionLogs">
+  <!-- <div class="debug-logs" *ngIf="showLogs && participantFacade?.connectionLogs">
         <p *ngFor="let item of participantFacade.connectionLogs">{{item}}</p>
     </div> -->
-    <!-- 
+  <!-- 
     <ng-template #volumeLevelPopover>
         <div class="pull-right">
         </div>
@@ -42,31 +42,31 @@
             tickInterval="10" step="10" min="0" max="200"></mat-slider>
     </ng-template> -->
 
-    <div class="participant-control-options">
-        <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
-            <label>
-                {{participant.userName}}
-            </label>
-            <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
-            <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
-        </span>
+  <div class="participant-control-options">
+    <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
+      <label title="Click to Rename">
+        {{participant.userName}}
+      </label>
+      <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
+      <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
+    </span>
 
 
-        <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam"
-            [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}"
-            (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}
-        </mat-icon>
-        <mat-icon class="more" style="background: #444;" [matMenuTriggerFor]="participantMenuOption">more_horiz
-        </mat-icon>
-        <!--
+    <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam"
+      [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}"
+      (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}
+    </mat-icon>
+    <mat-icon class="more" style="background: #444;" [matMenuTriggerFor]="participantMenuOption">more_horiz
+    </mat-icon>
+    <!--
             <span class="pi pi-window-maximize" *ngIf="fullscreenEnabled && participant['videoActive']"
             (click)="fullScreen()"></span>
             <span class="pin-participant" (click)="participant.togglePin()">
                 <i class="fa fa-thumb-tack"></i>
       </span> -->
 
-        <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
-            <!-- 
+    <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
+      <!-- 
           <button *ngIf="meetingHandler && meetingHandler.currentUser['isHost']" mat-menu-item
               (click)="showRenameParticipantBox()"><i class="fa fa-pencil"></i>Rename</button>
           <button *ngIf="pictureInPictureEnabled" mat-menu-item (click)="popoutVideo()"><i
@@ -75,33 +75,37 @@
           <button mat-menu-item (click)="participant.togglePin()"><i class="fa fa-thumb-tack"
                   style="margin-left: -10px;"></i>Pin participant</button>
                   -->
-            <button *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby" mat-menu-item
-                (click)="participantFacade.makeHost(participant.userUUID)">
-                <i class="fa fa-user-secret"></i>Make host</button>
-            <!-- <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="debuggerWindow()">
+      <button
+        *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
+        mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
+        <i class="fa fa-user-secret"></i>Make Host</button>
+      <!-- <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="debuggerWindow()">
                 <i class="fa fa-bug"></i>Debug
             </button> -->
-            <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="toggleLogs()">
-                <i class="fa fa-bug"></i>Logs
-            </button>
-            <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
-                <i class="fa fa-user"></i>Edit Pic
-            </button>
-            <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
-                *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
-                <i class="fa fa-trash"></i>Remove
-            </button>
-        </mat-menu>
-        <div class="participant-controls">
-            <mat-icon (click)="participantFacade.toggleAV('audio')"
-                [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}">
-                {{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-            <span class="chat-icon-part">
-                <mat-icon (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">chat</mat-icon>
-                <span class="badge badge-pill badge-danger"
-                    *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
-            </span>
-            <!--
+      <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
+        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore View': 'Full View'}}
+      </button>
+      <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
+        <i class="fa fa-user"></i>Edit Pic
+      </button>
+      <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="rename()">
+        <i class="fa fa-edit"></i>Rename
+      </button>
+      <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
+        *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
+        <i class="fa fa-trash"></i>Remove
+      </button>
+    </mat-menu>
+    <div class="participant-controls">
+      <mat-icon (click)="participantFacade.toggleAV('audio')"
+        [ngClass]="{'mic-active': participant?.state?.micActive, 'mic-inactive': !participant?.state?.micActive}">
+        {{participant?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
+      <span class="chat-icon-part">
+        <mat-icon (click)="openPrivateChat()" *ngIf="!participantFacade.isSelf()">chat</mat-icon>
+        <span class="badge badge-pill badge-danger"
+          *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
+      </span>
+      <!--
             <span (click)="meetingHandler.toggleSpeaker(meetingHandler && meetingHandler.isSpeakerOn)"
                 *ngIf="meetingHandler && (meetingHandler.currentUser.userUUID == participant.userUUID)"
                 title="Toggle participants volume">
@@ -114,9 +118,9 @@
                     [ngClass]="{'d-none': participant && participant.currentVolume !== 0}">/</span>
                 <i class="fa fa-volume-up" (click)="showVolumeMeter=true"></i>
             </span> -->
-        </div>
     </div>
-    <!--
+  </div>
+  <!--
     <video #participantVideo autoplay class="participant-video"
         [hidden]="participant && !participant['videoActive']"></video>
 
@@ -134,12 +138,12 @@
         {{participant.currentVolume}}%
     </p-dialog>
 </div> -->
-    <div class="d-flex justify-content-center align-items-center h-100">
-        <video #participantVideo autoplay class="participant-video"
-            [hidden]="!participant?.state?.videoActive == true"></video>
-        <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
-            src="assets/img/user.svg" />
-        <img *ngIf="participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
-            style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" />
-    </div>
+  <div class="d-flex justify-content-center align-items-center h-100">
+    <video #participantVideo autoplay class="participant-video"
+      [hidden]="!participant?.state?.videoActive == true"></video>
+    <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
+      src="assets/img/user.svg" />
+    <img *ngIf="participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
+      style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" />
+  </div>
 </div>

@@ -40,6 +40,7 @@ export class MeetingDialogComponent implements OnInit {
   // @ViewChild("whiteBoardContainer", { read: ViewContainerRef }) whiteBoardContainer: any;
 
   @ViewChild('modalRoot') screenShareRef: any;
+  @ViewChild('tooltip') tooltip: any;
 
   moment = moment;
   Number = Number;
@@ -89,6 +90,7 @@ export class MeetingDialogComponent implements OnInit {
   display: Boolean = false;
   showconfirm: Boolean = true;
   isLandscapeMobileView: Boolean = false;
+  isToggleSS = false;
 
   isMaximized = false;
   myTime = {};
@@ -226,6 +228,14 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
 
+    this.common.requestListObs.subscribe((data: any) => {
+      if (data && data.length > 0) {
+        setTimeout(() => {
+          this.tooltip.show();
+        }, 0);
+      }
+    })
+
   }
 
   allowHost(type) {
@@ -346,10 +356,10 @@ export class MeetingDialogComponent implements OnInit {
     this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
       let meetingDetails = newMeetingData.meetingData
       if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID) {
-        this.appContext.showSnackBar("error", `Meeting has been ended.`, 5000);
+        this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
         this.common.nextMessageAwait.next({
           main: 'Meeting Has Ended!',
-          sub: 'Meeting you are trying to join has been ended.'
+          sub: 'Meeting you are trying to join has ended.'
         })
         return
       } else {
@@ -834,7 +844,7 @@ export class MeetingDialogComponent implements OnInit {
       Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\n
       Join using Conference Code: *${this.otum}*`;
 
-      if (kind == "copy-clipboard" || kind == "iOS") {
+      if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -842,6 +852,9 @@ export class MeetingDialogComponent implements OnInit {
         $temp.remove();
 
         this.appContext.showSnackBar('success', `Copied To Clipboard`, 2000);
+      }
+      else if (kind == "iOS") {
+        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`)
       }
       else if (kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
@@ -889,5 +902,8 @@ export class MeetingDialogComponent implements OnInit {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
+  }
+  toggleSS(value) {
+    this.isToggleSS = value;
   }
 }

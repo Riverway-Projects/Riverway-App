@@ -7,7 +7,7 @@ import { ContextService } from "./../service/context.service";
 import { LoggerService } from "./../service/logger/logger.service";
 
 import { ListDialogComponent } from "./../list-dialog/list-dialog.component";
-// import { ScheduleConferenceComponent } from './../schedule-conference/schedule-conference.component';
+import { CommonService } from "./../service/common.service";
 
 // import * as _ from "lodash";
 
@@ -24,7 +24,9 @@ export class SidebarComponent implements OnInit {
     public appContext: ContextService,
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
-    private router?: Router
+    private router?: Router,
+    private common?: CommonService
+
   ) {
     // this.meetingModal();
     this.appContext.sidebarEvents.subscribe(data => {
@@ -238,5 +240,7 @@ export class SidebarComponent implements OnInit {
     this.appContext.sidebarActive = false;
   }
 
-
+  showFeedbackDialog() {
+    this.common.feedback.next("");
+  }
 }

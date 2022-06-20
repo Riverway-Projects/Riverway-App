@@ -461,7 +461,7 @@ export class ContextService {
 
       shareLinkTemplate = shareLinkTemplate + "\n" + timezone
 
-      if (data.kind == "copy-clipboard" || data.kind == "iOS") {
+      if (data.kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -469,6 +469,9 @@ export class ContextService {
         $temp.remove();
 
         this.showSnackBar('success', `Copied To Clipboard`, 2000);
+      }
+      else if (data.kind == "iOS") {
+        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`);
       }
       else if (data.kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);

@@ -96,21 +96,21 @@
 }
 
 .emoji-close {
-    top: 0;
-    right: 0;
-    z-index: 1;
-    width: 25px;
-    height: 31px;
-    cursor: pointer;
-    font-size: x-large;
-    position: absolute;
-    background-color: #903be7;
-    border-radius: 0 0px 0 24px;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  font-size: xx-small;
+  position: absolute;
+  background-color: #0077b6;
+  border-radius: 0 0px 0 24px;
 }
 
 .emoji-close > img {
-    margin-left: 6px;
-    margin-bottom: 17px;
+    margin-left: 5px;
+    margin-bottom: -3px;
 }
 
 .chat-popup-toggle {

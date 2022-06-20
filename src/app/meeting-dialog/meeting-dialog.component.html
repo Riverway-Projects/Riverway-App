@@ -1,6 +1,7 @@
 <p-dialog [(visible)]="display" [closable]="false" id="meeting-dialog" class="meeting-dialog" [maximizable]="true"
   [focusOnShow]="false" #meetingDialog (onResizeEnd)="onResizeEnd('Resized')" (onDragEnd)="onResizeEnd('Dragged')"
-  (onMaximize)="dialogMaximized($event)" [breakpoints]="{'640px': '100vw'}" [baseZIndex]="10000" (click)="meetingDialog.moveOnTop()">
+  (onMaximize)="dialogMaximized($event)" [breakpoints]="{'640px': '100vw'}" [baseZIndex]="999"
+  (click)="meetingDialog.moveOnTop()">
 
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
@@ -10,17 +11,25 @@
 
       <div class="dialog-controls d-flex">
         <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream">
-          <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
+          <mat-icon (click)="appContext.isShowScreenShare = true" (mouseover)="toggleSS(false)" (mouseout)="toggleSS(true)">screen_share</mat-icon>
+          <div class="toggleSS" (click)="appContext.isShowScreenShare = true" *ngIf="!isToggleSS"
+          style=" background: #fff; height: 15px; width: 155px; position: absolute; top: 22px; right: 40px; z-index: 1000; font-size: 10px; text-align: center; border-radius: 5px; color: #000; cursor: pointer;">
+          Toggle screenshare window
+        </div>
         </div>
         <div class="close-dialog">
           <i class="fa fa-times meeting-dialog-close-icon" (click)="leaveMeeting = true"></i>
           <!-- <i class="fa fa-user meeting-dialog-close-icon" (click)="testAddSelfCardUI()" style="padding: 0 20px;"></i> -->
         </div>
 
-        <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length" class="notification-bell breath"
-          (click)="this.showJoinRequests = true;">
+        <div *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length"
+          class="notification-bell breath" (click)="this.showJoinRequests = true;">
           <i class="fa fa-bell inline-grid"></i>
           <span>{{meetingFacade.approveList.length}}</span>
+          <div class="reqTooltip"
+            style=" background: #999; height: 22px;width: 165px;position: absolute; top: 25px; right: -1px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff;">
+            Click to view Requests!
+          </div>
         </div>
       </div>
     </div>
@@ -32,13 +41,16 @@
       <mat-icon>mic</mat-icon>
       <h3>Host wants to activate your {{hostUnmuting == 'audio' ? 'Microphone': 'Camera'}}.</h3>
       <div class="dialog-controls d-flex">
-        <button (click)="allowHost('allow')" style="margin-right: 10px;" class="text-white custom-button tiny primary">Allow</button>
+        <button (click)="allowHost('allow')" style="margin-right: 10px;"
+          class="text-white custom-button tiny primary">Allow</button>
         <button (click)="allowHost('reject')" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
       </div>
     </div>
 
-    <div (click)="toggleChatWindow()" class="chat-icon" cdkDragLockAxis="y" cdkDrag cdkDragBoundary=".sharing-container">
-      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)" style="margin-left: 30px;">{{totalChatCount}}</span>
+    <div (click)="toggleChatWindow()" class="chat-icon" cdkDragLockAxis="y" cdkDrag
+      cdkDragBoundary=".sharing-container">
+      <span class="badge badge-pill badge-danger" [hidden]="!(totalChatCount > 0)"
+        style="margin-left: 30px;">{{totalChatCount}}</span>
       <mat-icon>chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
@@ -48,7 +60,8 @@
     <div id="temp" style="display: none;"> </div> -->
 
     <div class="controls-cards">
-      <div class="landscape-controls" [ngClass]="{'d-none': isLandscapeMobileView, 'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'}">
+      <div class="landscape-controls"
+        [ngClass]="{'d-none': isLandscapeMobileView, 'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'}">
         <div class="control-item">
           <!-- <div class="host-wants-mute" *ngIf="visible">
             Host wants to unmute your mic.
@@ -58,9 +71,11 @@
             </p>
           </div> -->
           <span>
-            <mat-icon (click)="selfUserData.toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
+            <mat-icon (click)="selfUserData.toggleAV('audio')"
+              [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
               {{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-            <label [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive
+            <label
+              [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive
               ? 'Mute': 'Unmute'}}</label>
             <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
           </span>
@@ -79,11 +94,14 @@
           </span>
         </div>
 
-        <div class="control-item" (click)="selfUserData.toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
+        <div class="control-item" (click)="selfUserData.toggleAV('video')"
+          *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
           <span>
-            <mat-icon [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
+            <mat-icon
+              [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">
               {{currentUser?.state?.videoActive ? 'videocam': 'videocam_off'}}</mat-icon>
-            <label [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive
+            <label
+              [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive
               ? 'Stop Video': 'Start Video'}}</label>
           </span>
         </div>
@@ -100,9 +118,7 @@
       </div>
 
 
-      <div class="participant-cards-container" 
-        [ngStyle]="getVal()"
-        [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+      <div class="participant-cards-container" [ngStyle]="getVal()" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
           'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
@@ -121,37 +137,42 @@
     </div>
 
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
-      <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']" [meetingCreator]="meetingDetails['createdby']"></app-invite>
+      <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
+        [meetingCreator]="meetingDetails['createdby']"></app-invite>
     </div>
 
-    <div class="share-links showRequests" *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
+    <div class="share-links showRequests"
+      *ngIf="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests">
       <app-host-approval [meetingFacade]="meetingFacade" (hide)="showJoinRequests = false;"></app-host-approval>
     </div>
   </div>
 
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
-    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade" [participantCards]="participantCards"
-      (showInviteDialog)="showInvite = true;" [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
+    <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+      [participantCards]="participantCards" (showInviteDialog)="showInvite = true;"
+      [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
   </div>
 
   <mat-menu #micOptions="matMenu" yPosition="above">
     <button mat-menu-item disabled>Choose microphone:</button>
     <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
-      <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audioinput"
-        mat-menu-item [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }">{{item.label}}</button>
+      <button title="{{item.label}}" (click)="changeAccessory('audioinput', item.deviceId)"
+        *ngFor="let item of appContext.enumeratedDevices.audioinput" mat-menu-item
+        [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }">{{item.label}}</button>
     </div>
 
     <button mat-menu-item disabled>Choose Speaker:</button>
     <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
-      <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)" *ngFor="let item of appContext.enumeratedDevices.audiooutput"
-        mat-menu-item [ngClass]="{'highlight': appContext.currentSelectedDevice.speaker.deviceId == item.deviceId }">{{item.label}}</button>
+      <button title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
+        *ngFor="let item of appContext.enumeratedDevices.audiooutput" mat-menu-item
+        [ngClass]="{'highlight': appContext.currentSelectedDevice.speaker.deviceId == item.deviceId }">{{item.label}}</button>
     </div>
   </mat-menu>
 
   <mat-menu #shareMenuOptions="matMenu" yPosition="above">
     <button mat-menu-item (click)="drawIo()">Draw.io</button>
-    <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="meetingFacade.startScreenshare()"
-      [disabled]="appContext && appContext.screenshareStream">
+    <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'"
+      (click)="meetingFacade.startScreenshare()" [disabled]="appContext && appContext.screenshareStream">
       {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
     </button>
   </mat-menu>
@@ -166,12 +187,13 @@
 
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant" [participantCards]="participantCards"
-    [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
+  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
+    [participantCards]="participantCards" [meetingHandler]="this" (showInviteDialog)="showInvite = true;">
   </app-participants-list>
 </div>
 
-<p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog" [modal]="true" [baseZIndex]="12000">
+<p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog" [modal]="true"
+  [baseZIndex]="12000">
   <p-header>
     Profile
   </p-header>
@@ -179,9 +201,8 @@
   <div class="change-profile-text">Change Profile Pic</div>
   <div class="profile-dummy">
     <label class="chooseImage-label" for="chooseImage" style="position: relative;">
-      <img [src]="imgURL || selfUserData.participant?.profile" for="chooseImage"
-        alt="Select Image" />
-      <span style= "position:absolute; color: red; background: whitesmoke"><b>Select Image</b></span>
+      <img [src]="imgURL || selfUserData.participant?.profile" for="chooseImage" alt="Select Image" />
+      <span style="position:absolute; color: red; background: whitesmoke"><b>Select Image</b></span>
     </label>
   </div>
   <input #file type="file" style="display: none;" id="chooseImage" (change)="readURL(file.files)" />
@@ -189,7 +210,8 @@
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2 mr-1">
-        <button (click)="submitProfile()" style="margin-right: 10px;" class="text-white custom-button primary">Submit</button>
+        <button (click)="submitProfile()" style="margin-right: 10px;"
+          class="text-white custom-button primary">Submit</button>
       </div>
       <div class="cancel ml-2">
         <button (click)="showProfileChange = false" class="text-white custom-button error">Cancel</button>
@@ -198,8 +220,8 @@
   </div>
 </p-dialog>
 
-<app-awaitconfirm *ngIf="meetingFacade && showconfirm" (hide)="showconfirm = false" (retryJoinMeeting)="retryJoinMeeting()"
-  (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
+<app-awaitconfirm *ngIf="meetingFacade && showconfirm" (hide)="showconfirm = false"
+  (retryJoinMeeting)="retryJoinMeeting()" (cancelJoinRequest)="meetingFacade.cancelJoinMeetingReq()"></app-awaitconfirm>
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
@@ -211,14 +233,20 @@
 
   <br>
   <div class="text-center">Are you sure you want to leave this meeting?</div>
-  <div class="text-center" *ngIf="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" style="color: red; font-size: 14px;margin-bottom: 10px;">Please make someone host before you exit.</div>
+  <div class="text-center"
+    *ngIf="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID"
+    style="color: red; font-size: 14px;margin-bottom: 10px;">Please make someone host before you exit.</div>
   <div class="button-controllers mt-2">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2" *ngIf="selfUserData && selfUserData['userUUID'] == meetingDetails['createdby']">
-        <button [disabled]="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" (click)="closeDialog('endMeeting')" mat-button color="error">End Meeting</button>
+        <button
+          [disabled]="Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID"
+          (click)="closeDialog('endMeeting')" mat-button color="error">End Meeting</button>
       </div>
       <div class="cancel ml-2">
-        <button [disabled]=" Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID" (click)="closeDialog('leaveMeeting')" mat-button color="error">Leave Meeting</button>
+        <button
+          [disabled]=" Object.keys(participantCards).length > 1 && meetingDetails.createdby == appContext.currentUser.userUUID"
+          (click)="closeDialog('leaveMeeting')" mat-button color="error">Leave Meeting</button>
       </div>
     </div>
   </div>
@@ -231,7 +259,8 @@
   <br>
   <div class="row pl-3">
     <div class="col-8">
-      <input class="form-control" [(ngModel)]="meetingName" maxlength="20" placeholder="Rename Title" (keydown.enter)="renameMeetingTitle()" />
+      <input class="form-control" [(ngModel)]="meetingName" maxlength="20" placeholder="Rename Title"
+        (keydown.enter)="renameMeetingTitle()" />
     </div>
     <div class="col-2 text-center">
       <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameMeetingTitle()">
@@ -246,41 +275,38 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false" [dismissableMask]="true"
-  [modal]="true" [baseZIndex]="12000">
+<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Share invites
   </p-header>
 
-  <div class="social-icons invite-icons dialog">
-    <h2>Invite people to join this meeting.</h2>
-    <div class="icons">
-      <span class="whatsapp-social" (click)="shareLink('whatsapp')">
-        <img src="assets/img/whatsapp.svg">
-        WhatsApp
-      </span>
-      <span class="twitter-social" (click)="shareLink('twitter')">
-        <img src="assets/img/twitter.svg">
-        Twitter
-      </span>
-      <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
-        <img src="assets/img/sms.png">
-        SMS
-      </span>
-      <span class="document-social" (click)="shareLink('copy-clipboard')">
-        <img src="assets/img/document.svg">
-        Copy
-      </span>
-      <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
-      <span class="gmail-social" (click)="shareLink('gmail')">
-        <img src="assets/img/gmail.svg">
-        Mail
-      </span>
-      <span *ngIf="platform.IOS" class="gmail-social" (click)="shareLink('iOS')">
-        <img src="assets/img/iOS.png">
-        iOS
-      </span>
-    </div>
+  <div class="social-icons invite-icons dialog icons">
+    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
+      <img src="assets/img/whatsapp.svg">
+      WhatsApp
+    </span>
+    <span class="twitter-social" (click)="shareLink('twitter')">
+      <img src="assets/img/twitter.svg">
+      Twitter
+    </span>
+    <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
+      <img src="assets/img/sms.png">
+      SMS
+    </span>
+    <span class="document-social" (click)="shareLink('copy-clipboard')">
+      <img src="assets/img/document.svg">
+      Copy Invite
+    </span>
+    <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
+    <span class="gmail-social" (click)="shareLink('gmail')">
+      <img src="assets/img/gmail.svg">
+      Mail
+    </span>
+    <span class="iOS-social" (click)="shareLink('iOS')">
+      <img src="assets/img/iOS.png">
+      iOS
+    </span>
   </div>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
@@ -300,7 +326,8 @@
   <br>
   <div class="row px-3">
     <div class="col-8">
-      <input class="form-control" [(ngModel)]="rename" maxlength="18" placeholder="Rename Participant" (keydown.enter)="renameParticipant()" />
+      <input class="form-control" [(ngModel)]="rename" maxlength="18" placeholder="Rename Participant"
+        (keydown.enter)="renameParticipant()" />
     </div>
     <div class="col-2 text-center">
       <button class="btn btn-success" style="padding: 5px 10px;" (click)="renameParticipant()">
