@@ -46,6 +46,7 @@
     z-index: 1001;
     padding: 16px 16px 8px;
     border-radius: 4px;
+    width: 350px;
 }
 
 .fg-buttons{
@@ -138,8 +139,8 @@
 }
 
 .invite-icons.dialog {
-  flex-direction: column;
-  margin: 15px 0;
+  flex-direction: row;
+  margin: 15px 10px;
 }
 
 .invite-icons h2 {
