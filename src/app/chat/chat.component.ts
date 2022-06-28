@@ -148,7 +148,7 @@ export class ChatComponent implements OnInit {
 
   bringFront() {
     $(".p-dialog-mask").css("z-index", "500")
-    this.chatWindow.nativeElement.style.zIndex = "800";
+    this.chatWindow.nativeElement.style.zIndex = "1000";
   }
 
   fullScreenMode() {
