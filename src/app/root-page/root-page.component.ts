@@ -699,10 +699,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       let conferenceTopic = _.capitalize(meetingTopic);
       let shareLinkTemplate = `*${
         this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\nJoin using Conference Code: *${this.otum}*`;
+      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
