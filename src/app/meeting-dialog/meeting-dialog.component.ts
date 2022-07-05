@@ -691,7 +691,7 @@ export class MeetingDialogComponent implements OnInit {
       }, 300)
 
       setTimeout(() => {
-        this.chatComponentReference.moveOnTop();
+        this.chatComponentReference.bringFront();
       }, 0)
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";

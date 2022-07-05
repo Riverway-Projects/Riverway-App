@@ -27,7 +27,7 @@ export class InviteComponent implements OnInit {
     try {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let conferenceTopic = _.capitalize(this.meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");

@@ -5,7 +5,7 @@ const DefaultRTCPeerConnection = require('wrtc').RTCPeerConnection;
 const { RTCSessionDescription } = require('wrtc');
 
 import { environment } from '../../environments/environment';
-const TIME_TO_HOST_CANDIDATES = 3000;  // NOTE(mroberts): Too long.
+const TIME_TO_HOST_CANDIDATES = 3000;  // NOTE(mroberts): Too long. 
 
 export class ConnectionClient {
   options: any;
