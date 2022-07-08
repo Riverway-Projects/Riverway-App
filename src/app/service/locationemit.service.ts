@@ -108,6 +108,8 @@ export class LocationemitService implements OnDestroy {
 
 
   onLocationSuccess(location) {
+    // alert("onLocationSuccess");
+    console.log(location,"location")
     let latLng1 = {
       latLng: { lat: location.coords.latitude, lng: location.coords.longitude },
       accuracy: location.coords.accuracy, altitude: location.coords.altitude, altitudeAccuracy: location.coords.altitudeAccuracy,
@@ -124,6 +126,7 @@ export class LocationemitService implements OnDestroy {
       currentTS: new Date().getTime()
     };
 
+    console.log(latLng1,latLng2,"latLng2")
     this._locservice.updateLocation(latLng1);
     if (this._appContext.hmark[this.userObj['userUUID']]) {
       this._appContext.hmark[this.userObj['userUUID']].locationupdated(location);

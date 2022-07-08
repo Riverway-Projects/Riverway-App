@@ -80,12 +80,12 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     this.userData_ = userData;
 
     setTimeout(() => {
-      let marker = this.markerIWContainer.createComponent(factory);
+      // let marker = this.markerIWContainer.createComponent(factory);
       // const marker = factory.create(this.injector, [], null);
-      marker.instance.initIW(userData);
+      // marker.instance.initIW(userData);
 
       // this.initIW.emit(userData);
-      this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
+      // this.infowindow_ = marker.instance.getTtexUserInfowindowContent();
       // this.infoWindow = marker.instance.model;
       console.log("infowindow_  =========== " + this.infowindow_)
     }, 6000)
@@ -94,7 +94,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       setInterval(() => {
         if (!this.isLocChanged && this.infdiv != undefined) {
           console.log('Not Received');
-          this.infdiv.style = "display:block";
+          this.infdiv.style = "display:none";
           let data: any = { userUUID: this.userData_['userUUID'], lastSeen: this.lastSeen, changed: true };
           this.eventService.lastSeenSubject.next(data);
         }
@@ -424,150 +424,150 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     return 'data:image/jpg;base64,' + image;
   }
 
-  onAdd() {
-    try {
-      setTimeout(() => {
-        this._logger.debug("UI", "Marker onAdd Function Started.", { component: "Marker", clientFunction: "onAdd", userUUID: this.userData_['userUUID'] });
+  // onAdd() {
+  //   try {
+  //     setTimeout(() => {
+  //       this._logger.debug("UI", "Marker onAdd Function Started.", { component: "Marker", clientFunction: "onAdd", userUUID: this.userData_['userUUID'] });
 
-        $(".user_profile").hide();
+  //       $(".user_profile").hide();
 
-        this.div_ = document.createElement('div');
-        if (this.isSelf) {
-          this.div_.className = "customMarkerSelf";
-        }
-        else {
-          this.div_.className = "customMarker customMarker-" + this.userData_['userObject']['userUUID'].split('User:')[1];
-        }
-        var img = document.createElement('img');
-        var infdiv = document.createElement('div');
-        infdiv.className = "customMarkerInf";
-        var msgdiv = document.createElement('div'); // to show new notification
-        msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
-        this.infdiv = infdiv;
-        img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
-        $(img).css({ "width": "60px", "border-radius": "50%", "border": "6px solid blue" });
+  //       this.div_ = document.createElement('div');
+  //       if (this.isSelf) {
+  //         this.div_.className = "customMarkerSelf";
+  //       }
+  //       else {
+  //         this.div_.className = "customMarker customMarker-" + this.userData_['userObject']['userUUID'].split('User:')[1];
+  //       }
+  //       var img = document.createElement('img');
+  //       var infdiv = document.createElement('div');
+  //       infdiv.className = "customMarkerInf";
+  //       var msgdiv = document.createElement('div'); // to show new notification
+  //       msgdiv.className = "customMarkerMessage customMarkerMessage-" + this.userData_['userObject']['userUUID'].split('User:')[1];
+  //       this.infdiv = infdiv;
+  //       img.src = this.userData_['userObject'].userimg ? this.sanitizeImage(this.userData_['userObject'].userimg) : "assets/img/user-prof-pic.png";
+  //       $(img).css({ "width": "60px", "border-radius": "50%", "border": "6px solid blue" });
 
-        var marker_img = document.createElement('img');
-        marker_img.src = "assets/img/marker_img.png";
-        marker_img.style.width = "110px";
+  //       var marker_img = document.createElement('img');
+  //       marker_img.src = "assets/img/marker_img.png";
+  //       marker_img.style.width = "110px";
+  //       this.div_.style.display = 'none';
+  //       this.div_.style.position = 'absolute';
+  //       // this.div_.appendChild(marker_img);
+  //       this.div_.appendChild(img);
+  //       this.div_.appendChild(infdiv);
+  //       this.div_.appendChild(msgdiv);
+  //       this.div_.infowindow_ = this.infowindow_;
+  //       this.div_.appendChild(this.infowindow_);
+  //       var me = this;
 
-        this.div_.style.position = 'absolute';
-        // this.div_.appendChild(marker_img);
-        this.div_.appendChild(img);
-        this.div_.appendChild(infdiv);
-        this.div_.appendChild(msgdiv);
-        this.div_.infowindow_ = this.infowindow_;
-        this.div_.appendChild(this.infowindow_);
-        var me = this;
+  //       //to hide on click of close icon in InfoWindow
+  //       $(this.infowindow_).find('.teambox_edit_close').click((e) => {
+  //         // this.infowindow_.querySelector('.teambox_edit_close').addEventListener('click', (e) => {
+  //         e.preventDefault();
+  //         $(".chat_box").on("click", function () {
+  //           $(".chat_box").css('z-index', 0);
+  //           $(this).css('z-index', 1);
+  //         })
 
-        //to hide on click of close icon in InfoWindow
-        $(this.infowindow_).find('.teambox_edit_close').click((e) => {
-          // this.infowindow_.querySelector('.teambox_edit_close').addEventListener('click', (e) => {
-          e.preventDefault();
-          $(".chat_box").on("click", function () {
-            $(".chat_box").css('z-index', 0);
-            $(this).css('z-index', 1);
-          })
+  //         if (me.infowindow_.style.display == "block") {
+  //           me.isOpen = false;
+  //           me.infowindow_.style.display = "none";
+  //           me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
 
-          if (me.infowindow_.style.display == "block") {
-            me.isOpen = false;
-            me.infowindow_.style.display = "none";
-            me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+  //           // $("body").removeClass('bodynone');
 
-            // $("body").removeClass('bodynone');
+  //           if (window.matchMedia('(max-width: 767px)').matches) {
+  //             $('a.location_pin').css('display', 'flex');
+  //           }
+  //         } else {
+  //           me.isOpen = true;
+  //           me.infowindow_.style.display = "block";
 
-            if (window.matchMedia('(max-width: 767px)').matches) {
-              $('a.location_pin').css('display', 'flex');
-            }
-          } else {
-            me.isOpen = true;
-            me.infowindow_.style.display = "block";
+  //           me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
+  //           me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
 
-            me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
-            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+  //           me._appContext.groupCallCount = 0;
+  //           $(me.div_).find('.customMarkerMessage').css('display', 'none');
+  //           $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
+  //           $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
 
-            me._appContext.groupCallCount = 0;
-            $(me.div_).find('.customMarkerMessage').css('display', 'none');
-            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
-            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
+  //           me.markerPan(me.latLng_);
+  //         }
 
-            me.markerPan(me.latLng_);
-          }
+  //         google.maps.event.trigger(me, "click");
+  //       })
 
-          google.maps.event.trigger(me, "click");
-        })
+  //       this.infowindow_.style.display = "none";
 
-        this.infowindow_.style.display = "none";
+  //       this.panes = this.getPanes();
+  //       this.panes.overlayLayer.appendChild(this.div_);
+  //       this.panes.overlayMouseTarget.appendChild(this.div_);
+  //       google.maps.event.addDomListener(img, 'click', function (event) {
 
-        this.panes = this.getPanes();
-        this.panes.overlayLayer.appendChild(this.div_);
-        this.panes.overlayMouseTarget.appendChild(this.div_);
-        google.maps.event.addDomListener(img, 'click', function (event) {
+  //         $(".chat_box").on("click", function () {
+  //           $(".chat_box").css('z-index', 0);
+  //           $(this).css('z-index', 1);
+  //         })
 
-          $(".chat_box").on("click", function () {
-            $(".chat_box").css('z-index', 0);
-            $(this).css('z-index', 1);
-          })
+  //         if (me.infowindow_.style.display == "block") {
+  //           me.isOpen = false;
+  //           me.infowindow_.style.display = "none";
+  //           me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
 
-          if (me.infowindow_.style.display == "block") {
-            me.isOpen = false;
-            me.infowindow_.style.display = "none";
-            me.infoWindow.model.profilePage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+  //         } else {
+  //           me.isOpen = true;
+  //           me.infowindow_.style.display = "block";
 
-          } else {
-            me.isOpen = true;
-            me.infowindow_.style.display = "block";
+  //           me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
+  //           me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
+  //           me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
+  //           me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
 
-            me.infoWindow.model.profilePage.setAttribute('style', 'display:block;');
-            me.infoWindow.model.chatPage.setAttribute('style', 'display:none;');
-            me.infoWindow.model.call_accept_rejectPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.videoPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.audioPage.setAttribute('style', 'display:none');
-            me.infoWindow.model.chatPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.videoPageGroup.setAttribute('style', 'display:none;');
-            me.infoWindow.model.audioPageGroup.setAttribute("style", "display:none;");
+  //           $("." + this.userData_['userObject']['userUUID'].split('User:')[1]).css('display', 'none');
 
-            $("." + this.userData_['userObject']['userUUID'].split('User:')[1]).css('display', 'none');
+  //           me._appContext.groupCallCount = 0;
+  //           $(me.div_).find('.customMarkerMessage').css('display', 'none');
+  //           $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
+  //           $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
 
-            me._appContext.groupCallCount = 0;
-            $(me.div_).find('.customMarkerMessage').css('display', 'none');
-            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .phone`).css('display', 'none');
-            $(`.userlist-icons-${me._appContext.currentUser['userUUID'].split('User:')[1]} .video`).css('display', 'none');
+  //           me.markerPan(me.latLng_);
+  //           // $("body").addClass('bodynone');
+  //           if (window.matchMedia('(max-width: 767px)').matches) {
+  //             // $('a.location_pin').css('display', 'none');
+  //           }
+  //         }
 
-            me.markerPan(me.latLng_);
-            // $("body").addClass('bodynone');
-            if (window.matchMedia('(max-width: 767px)').matches) {
-              // $('a.location_pin').css('display', 'none');
-            }
-          }
-
-          google.maps.event.trigger(me, "click");
-        }.bind(this));
-      }, 6000)
-    } catch (error) {
-      this._logger.error("UI", "Angular exception handler inside onAdd() in merker.component", error, this._appContext.currentUser);
-    }
-  }
+  //         google.maps.event.trigger(me, "click");
+  //       }.bind(this));
+  //     }, 6000)
+  //   } catch (error) {
+  //     this._logger.error("UI", "Angular exception handler inside onAdd() in merker.component", error, this._appContext.currentUser);
+  //   }
+  // }
 
   iwClick(me) {
     this._logger.debug("UI", "Marker info window clicked", { component: "Marker", clientFunction: "iwClick", userUUID: this.userData_['userUUID'] });

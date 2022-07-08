@@ -74,7 +74,7 @@ import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
 // import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
-
+import { AgmCoreModule } from '@agm/core';
 
 // ngx-bootstrap imports
 import { PopoverModule } from 'ngx-bootstrap/popover';
@@ -131,6 +131,7 @@ import { GeofencemarkerComponent } from './geofence/geofencemarker/geofencemarke
 import { GeofenceinfowindowComponent } from './geofence/geofenceinfowindow/geofenceinfowindow.component';
 import { GeofenceshapeComponent } from './geofence/geofenceshape/geofenceshape.component';
 // import { FilterPipe } from './filter.pipe';
+import { ToastrModule } from 'ngx-toastr';
 import { Ng2SearchPipeModule } from 'ng2-search-filter';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { FeedbackModalComponent } from './feedback-modal/feedback-modal.component';
@@ -201,13 +202,31 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    AgmCoreModule.forRoot({
+      apiKey: 'AIzaSyDu98fEELb_sXzQ3bHCAPSYR3gub9ocLjs',
+      libraries: ['places','drawing']
+    }),
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
     FullCalendarModule,
     NgxMaterialTimepickerModule,
     IonicModule.forRoot(),
+    ToastrModule.forRoot(
 
+      {
+
+        timeOut: 1500,
+
+        positionClass: 'toast-top-center',
+
+        preventDuplicates: true,
+
+        closeButton: true
+
+      }
+
+    ),
     DragDropModule,
     MatSliderModule,
     MatButtonModule,

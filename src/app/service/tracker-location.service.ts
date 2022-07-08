@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { Utility } from 'src/assets/util';
-import * as io from 'socket.io-client';
+import io from 'socket.io-client';
 
 import { TrackerApiService } from './tracker-api.service';
 import { ContextService } from './context.service';
@@ -103,6 +103,7 @@ export class LocationEventService {
   }
 
   updateLocation(location) {
+    console.log(location,"location checking")
     this.socket.emit('userLocationUpdated', location);
   }
 

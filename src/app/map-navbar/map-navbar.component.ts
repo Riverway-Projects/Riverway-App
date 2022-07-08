@@ -57,6 +57,7 @@ export class MapNavbarComponent implements OnInit {
   isChecked;
   notificationData: any;
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
+ 
   chatComponentReference: any;
   chatComponentFactory: any;
   currentUser: any = {
@@ -776,11 +777,11 @@ export class MapNavbarComponent implements OnInit {
     this._appContext.makeRTCListen = { callType: rtcType, userUUID: userUUID };
     this._appContext.chatboxModal = true;
     try {
-      // this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
-      this.currentUser['userUUID'] = userUUID.value.userUUID;
+      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+      // this.currentUser['userUUID'] = userUUID.value.userUUID;
       this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
-      this.chatComponentReference.initializeChatHandler(this);
+      this.chatComponentReference.initializeChatHandler(this,'');
 
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";
@@ -805,8 +806,62 @@ export class MapNavbarComponent implements OnInit {
       this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "this.meetingDetails.meetingUUID");
     }
   }
-  
+  ngAfterViewInit() {
+    // alert("ngAfterinit")
+    try {
+      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+      this.chatComponentReference.initializeChatHandler(this,'map');
 
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
+
+      if (window.innerWidth > 1090) {
+        setTimeout(() => {
+          let offset = $(".meeting-dialog-close-icon").offset();
+          if (offset)
+            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+        }, 1000);
+      }
+
+      this.appContext.peermanager = new PeertoPeerManager(this.inject);
+      if (this.newMeeting == true) {
+        // this.startMeeting();
+      } else {
+        // this.joinMeeting();
+      }
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "");
+    }
+
+  }
+  privateChat(item) {
+    if (item.value.userUUID != this.currentUser['userUUID']) {
+      if (!this.chatComponentReference.showChatWindow) {
+        this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
+        setTimeout(() => {
+          $("#collapseExample .mat-form-field-wrapper").addClass("padding-bottom-0");
+          if (!$(this.chatComponentReference.chatWindow.nativeElement).find('.fa-check-square-o').length) {
+            $(this.chatComponentReference.chatWindow.nativeElement).find('.mat-select-value-text').prepend('<i class="fa fa-check-square-o"></i>');
+          }
+          if (window.innerWidth < 680) {
+            this.chatComponentReference.fullScreenMode();
+          }
+        }, 300)
+
+        setTimeout(() => {
+          $(this.chatComponentReference.chatWindow.nativeElement).find(".separator").not(':first').hide();
+        }, 100)
+      }
+      this.chatComponentReference.chatUser = item.value.userUUID;
+      this.chatComponentReference.selectedChatUser = item.value.userName;
+      this.chatComponentReference.chatUserselected = null;
+      this.chatComponentReference.loadChatHistory();
+    }
+  }
   getcommonvenue() {
     $("#get_directions").toggleClass('active');
     $("#get_direction_content").toggleClass("open");

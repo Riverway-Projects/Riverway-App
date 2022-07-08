@@ -317,7 +317,10 @@
 .chat_box .title_top_chat .call_action ul li a img{max-width: 20px;}
 .chat_box .sub_bottom_bx{ box-sizing: border-box; height: 320px; overflow: auto; width: 100%; }
 .chat_box.user_video .sub_bottom_bx{ display: grid; grid-template-columns: 50% 50%; width: 340px; }
-.chat_box.user_video .sub_bottom_bx.team_video_call{ display: block !important; width: 310px !important; }
+.chat_box.user_video .sub_bottom_bx.team_video_call{ display: block !important; 
+  /* width: 310px !important; */
+  width: 340px !important;
+} 
 .messages_list_sub{width: 100%;float: left;}
 .messages_list{width: 100%;display: table;padding: 12px 10px;border-bottom: 1px solid #f7f7f7;}
 .messages_list:last-child{border-bottom: none;}
@@ -589,6 +592,23 @@
 input.email_edit_input {
   padding-right: 75px;
 }
+/* .microphone_icon{
+  position: absolute;
+    bottom: 35px;
+    left: 65px;
+    height: 36px;
+    width: 36px;
+    line-height: 36px;
+    border: 1px solid #efefef;
+    border-radius: 50%;
+    text-align: center;
+    display: inline-block;
+}
+.audio_dial_btn{
+   position: absolute;
+    width: 45px;
+    left: 140px;
+} */
 @media only screen and (max-width: 1199px) {
   /* .header_sub{padding: 15px 25px;}*/
   .heade_title{min-width:350px;margin-left: 0;}

@@ -1,4 +1,4 @@
-<div class="map_main" id="ttexUserInfowindow" #ttexUserInfowindow>
+<div class="map_main" id="ttexUserInfowindow" #ttexUserInfowindow style="display: none;">
 
   <div class="chat_box teambox user_profile" id="team_user_profile">
     <div class="title_top_chat user_profile_top blue_c_bg">
@@ -253,11 +253,21 @@
 
     <div class="sub_bottom_bx team_video_call" style="background: #000">
       <video class="video_ref" playsinline autoplay loop muted>
+
         <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
+
+
+
       </video>
 
       <video class="video_ref1" width="100%" height="100%" playsinline autoplay loop>
+
+
+
         <!-- <source src="assets/img/sample_video.mp4" type="video/mp4"> -->
+
+
+
       </video>
 
       <audio tabindex="0" class="receiver_ring" preload="auto">
@@ -275,7 +285,10 @@
         <span class="btns video_mute">
           <div><i class="fa fa-video-camera fa-lg"></i></div>
         </span>
+
+
         <!-- <span class="btns full_screen"><div><i class="fa fa-expand fa-lg blue"></i></div></span> -->
+     
       </div>
       <span class="call_cut"><a href="javascript:void(0)"><img style="width: 100%" src="assets/img/audio_call_cut.png"
             alt=""></a></span>
@@ -402,7 +415,8 @@
         text-transform: capitalize;
         ">
         </div>
-        <div class="call_action">
+
+        <!-- <div class="call_action">
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
@@ -418,6 +432,25 @@
               <a href="javascript:void(0)" class="team_user_video_call">
                 <img src="assets/img/video_blue.png" alt="" />
               </a>
+            </li>
+          </ul>
+        </div> -->
+        <div class="call_action" style="margin-top:20px;padding-right: 15px;">
+          <ul class="call_action_ul">
+            <li>
+              <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                <i class="fa fa-comment fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                <i class="fa fa-phone fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                <i class="fa fa-video-camera fa-lg blue"></i>
+              </div>
             </li>
           </ul>
         </div>
@@ -452,7 +485,7 @@
             style="color: white; border: none; width: 150px; background: transparent; text-transform: capitalize;">
         </div>
 
-        <div class="call_action">
+        <!-- <div class="call_action">
           <ul>
             <li>
               <a href="javascript:void(0)" class="team_chat_view">
@@ -470,7 +503,28 @@
               </a>
             </li>
           </ul>
+        </div> -->
+        <div class="call_action" style="margin-top:20px;padding-right: 15px;">
+          <ul class="call_action_ul">
+            <li>
+              <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                <i class="fa fa-comment fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                <i class="fa fa-phone fa-lg blue"></i>
+              </div>
+            </li>
+            <li>
+              <div href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                <i class="fa fa-video-camera fa-lg blue"></i>
+              </div>
+            </li>
+          </ul>
         </div>
+
+
       </div>
     </div>
     <div class="sub_bottom_bx user_profile_bot calling_run">
@@ -506,17 +560,20 @@
     </div>
 
     <div class="sub_bottom_bx chat_view_sub">
-      <div class="audio team_call_list"></div>
+      <div class="audio team_call_list">
+        
+      </div>
     </div>
 
     <div class="groupbox_footer">
       <span class="btns audio_mute">
-        <div><i class="fa fa-microphone fa-lg"></i></div>
+        <div><i class="fa fa-microphone fa-lg  microphone_icon"></i></div>
       </span>
-      <span class="call_cut"><a href="javascript:void(0)"><img src="assets/img/audio_call_cut.png"
+      <span class="call_cut"><a href="javascript:void(0)">
+        <img class="audio_dial_btn" src="assets/img/audio_call_cut.png"
             alt="reject_call_icon"></a></span>
       <span class="btns audiopage_msg">
-        <div><i class="fa fa-envelope"></i></div>
+        <div><i class="fa fa-envelope  microphone_icon"></i></div>
       </span>
     </div>
 
@@ -540,6 +597,7 @@
   </div>
 
   <!-- group ongoing video call-->
+  
   <div class="chat_box groupbox user_ongoing_video" id="team_ongoing_group_call" style="display:none">
 
     <div class="title_top_chat">
@@ -603,6 +661,7 @@
   </div>
 
   <!-- team accept_reject_call-->
+
   <div class="chat_box groupbox accept_reject_call" id="accept_reject_call_group" style="display:none">
     <p style="font-size: 20px; text-align: center; padding-top: 20px;" class="callType"></p>
     <div class="sub_bottom_bx user_profile_bot calling_run" style="margin-top: 100px">
@@ -622,4 +681,5 @@
       </div>
     </div>
   </div>
+
 </div>

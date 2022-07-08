@@ -54,7 +54,8 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
     // this.initIW(this._appContext['currentUser']);
 
     // setTimeout(() => {
-      this._appContext['infoWindowContent'] = this.getTtexUserInfowindowContent();
+      this._appContext['infoWindowContent'] = null;
+      // this._appContext['infoWindowContent'] = this.getTtexUserInfowindowContent();
       console.log(this.infoWindowContent);
     // }, 300)
   }

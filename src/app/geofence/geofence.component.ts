@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 import { EventService } from '../service/event.service';
@@ -14,6 +14,8 @@ import { LoggerService } from '../service/logger/logger.service';
   styleUrls: ['./geofence.component.css', '../map/style-iw.css']
 })
 export class GeofenceComponent implements OnInit {
+  @Output() geofenceContinue = new EventEmitter<any>();
+
   maxGeofence = 5;
   isShowGeoFenceModalShow:boolean = false;
   searchText = "";
@@ -39,9 +41,13 @@ export class GeofenceComponent implements OnInit {
       this._appContext.geoFenceList = [];
       console.log(data,"draw data checking")
       let gfList = data['gfList'];
+      
       if (gfList.length > 0) {
         for(let i = 0; i < data['gfList']?.length;i++){
           console.log(data['gfList'][0],"gfList i checking");
+      //     let geofenceCenterArray = data['gfList'][i]['geofence'].fenceDetails['centre'].split(',');
+      // let geofenceinst = this.createGeoFence(fenceDetails, fenceObj, this._appContext.currentUser, geofenceCenterArray);
+      // this._appContext.geoFenceList[fenceObj['fenceId']] = { fenceDetails: fenceDetails, fenceObj: fenceObj, fenceInst: geofenceinst };
           //  this.createNewGeofence1(data['gfList'][i],[])
           setTimeout(()=>{
           this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
@@ -375,22 +381,24 @@ export class GeofenceComponent implements OnInit {
   createGeoFence(geofenceDetails, fenceObj, userObj, mapCenter) {
     // alert("create geofence")
     console.log(geofenceDetails, fenceObj, userObj, mapCenter,"ffdffg dfdddf")
-    if ($('#geofence_not'))
-      $('#geofence_not').css('display', 'none');
-    let factory = this.resolver.resolveComponentFactory(GeofenceshapeComponent);
-    let geofence = factory.create(this.injector, [], null);
-    geofence.instance.geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter);
-    return geofence.instance;
+    // if ($('#geofence_not'))
+    //   $('#geofence_not').css('display', 'none');
+    // let factory = this.resolver.resolveComponentFactory(GeofenceshapeComponent);
+    // let geofence = factory.create(this.injector, [], null);
+    // geofence.instance.geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter);
+    // return geofence.instance;
   }
  
   drawGeofence() {
-    // alert("draw geofence")
-    $(".modal").css("display", "none");
+    // alert("draw geofence");
     this.isShowGeoFenceModalShow = true;
+    $(".modal").css("display", "none");
+    
     console.log(this._appContext.map,this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
     // alert("continue") 
-    if (this._appContext.map) { 
+    // if (this._appContext.map) { 
       if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
+        // this.isShowGeoFenceModalShow = false;
         $('#geofence_limit').css('display', 'block')
         $('#geofence_limit').find('.close_notification_message').click(e => {
           $('#geofence_limit').css('display', 'none');
@@ -419,20 +427,23 @@ export class GeofenceComponent implements OnInit {
         return;
       }
 
-      let center = this._appContext.map.getCenter();
-      let fenceDetails = { fenceName: this.newGFName, type: "circle", centre: center.lat() + "," + center.lng(), radius: 300, visible: "true", active: "true" };
+      let center = {
+       lat:"12.9956245",lng:"77.6848065"
+      }
+      // this._appContext.map?.getCenter();
+      let fenceDetails = { fenceName: this.newGFName, type: "circle", centre: null, radius: 10, visible: "true", active: "true" };
       this.newGFName = "";
       // let userList = [];
       // for (let key in this._appContext.hmark) {
       //   userList.push({ "userId": key, "alert": "ring", "dist": 100, "distanceUnit": "m" });
       // }
       this.createNewGeofence(fenceDetails, []);
-      this.isShowGeoFenceModalShow = false;
-    } else {
-      console.log("Map not loaded");
-    }
-    this.closeModalWithComponent('isShowGeoFenceModalBox');
-  
+      // this.isShowGeoFenceModalShow = false;
+    // } else {
+    //   console.log("Map not loaded");
+    // }
+    // this.closeModalWithComponent('isShowGeoFenceModalBox');
+   
   }
   createNewGeofence1(fenceDetails, userList) {
     // alert("create newgeo1");
@@ -452,20 +463,22 @@ export class GeofenceComponent implements OnInit {
   };
 
   createNewGeofence(fenceDetails, userList) {
-    // alert("create newgeo");
+    alert("create newgeo");
     if(this._appContext.geoFenceList.length <= 5){
+     
     let gfData = { fenceDetails: fenceDetails, userList: userList };
-    this._api.getGeofence(gfData).subscribe(data => { 
-      console.log(data,"data checking")
-      this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
-      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-      this.drawGF(gfData.fenceDetails, data['obj']);
-      this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
-    });
+    this.geofenceContinue.emit(gfData);
+    // this._api.getGeofence(gfData).subscribe(data => { 
+    //   console.log(data,"data checking")
+    //   this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
+    //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    //   this.drawGF(gfData.fenceDetails, data['obj']);
+    //   this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
+    // });
     }else{
       // alert("morte than 5");
     }
-  
+    this.isShowGeoFenceModalShow = false;
   };
 
   // Hide Modal
@@ -515,9 +528,9 @@ export class GeofenceComponent implements OnInit {
   }
   
   getGFVisible(item) {
-    console.log(item,"checking")
+    // console.log(item,"checking")
     if(this.visibleVal === 'change') {
-      console.log("change")
+      // console.log("change")
     if (item.visible == "true") {
       return false;
     }
@@ -525,7 +538,7 @@ export class GeofenceComponent implements OnInit {
       return true;
     }
   }else{
-    console.log("normal")
+    // console.log("normal")
     if (item.visible == "true") {
       return true;
     }

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import * as io from "socket.io-client";
+import  io from "socket.io-client";
 import { Observable, Subject, of, BehaviorSubject } from "rxjs";
 import { Utility } from "src/assets/util";
 

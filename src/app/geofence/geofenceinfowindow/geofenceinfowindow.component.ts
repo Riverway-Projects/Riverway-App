@@ -49,6 +49,17 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
       this._appContext.currentgeoFenceObj,
       this._appContext.currentuserObj,
       "this._appContext.currentGofenceDetails info")
+      this.apiService.getAllUsers().subscribe((users) => {
+        // alert("all users api")
+        console.log(users,"get all users")
+        let userList = users['usersData'];
+        for (let user in userList) {
+          // exclude self user from gf list.
+          // if (userList[user]['userUUID'] != this.userObj['userUUID']) {
+          // this.addUserRow(userList[user]);
+          // }
+        }
+      });
   }
   // @ViewChild(DemocomponentComponent, { static: false }) hello: DemocomponentComponent;
   ngAfterViewInit() {

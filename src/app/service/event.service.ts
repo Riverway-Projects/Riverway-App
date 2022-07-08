@@ -1,7 +1,7 @@
 import { Observable, of, Subject } from "rxjs";
 import { Injectable } from "@angular/core";
 
-import * as io from "socket.io-client";
+import io from "socket.io-client";
 import { Utility } from "src/assets/util";
 
 import { ContextService } from "./context.service";
@@ -350,7 +350,8 @@ export class EventService {
     console.log("Socket Events Error:" + dataname, error);
   }
 
-  userAdded = () => {
+  userAdded() {
+    // alert("user added in event")
     return Observable.create(observer => {
       this.socket.on("UserAdded", message => {
         observer.next(message);
