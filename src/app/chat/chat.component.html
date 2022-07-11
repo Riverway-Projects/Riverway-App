@@ -1,6 +1,5 @@
-<div #chatWindow class="chat-window"  cdkDrag cdkDragBoundary=".main-container-holder"
-    (click)="moveOnTop()">
-    <!-- *ngIf="meetingHandler"  [class.d-none]="!showChatWindow"-->
+<div #chatWindow class="chat-window" [class.d-none]="!showChatWindow" cdkDrag cdkDragBoundary=".main-container-holder"
+    *ngIf="meetingHandler" (click)="moveOnTop()">
     <!-- cdkDrag cdkDragBoundary=".homepage-container" cdkDragHandle  [cdkDragFreeDragPosition]="dragPosition" -->
     <!-- [@openClose]="showChatWindow ? 'open' : 'closed'" -->
     <!-- style="transform: translate3d(-71px, 75px, 0px);" -->
@@ -15,9 +14,9 @@
             <!-- <span>Settings</span> -->
         </span>
         <span class="chat-mic fa fa-microphone pull-left ml-3" *ngIf="isDropup || isMobile"
-            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"></span>
+            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser?.userUUID)"></span>
         <span class="slash-mic" *ngIf="isDropup || isMobile" [ngClass]="{'d-none': appContext.currentUser?.state?.micActive}"
-            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)">/</span>
+            (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser?.userUUID)">/</span>
 
         <ng-template #chatSettingsOptions class="chat-settings-options">
             <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"
@@ -99,7 +98,7 @@
 
     <div class="chat-body" #chatBody [style.background-color]="chatWindowOpacity"
         [ngStyle]="{'padding-bottom': (isquote && this.isDropup) ? '65px' : '10px'}">
-        <p-scrollPanel [style]="{width: '100%', height: '99%'}" >
+        <p-scrollPanel [style]="{width: '100%', height: '99%'}" *ngIf="meetingHandler">
 
             <span class="chat-messages" *ngFor="let chat of chatMessages">
                 <!-- <div class="separator" *ngIf="moment(chat['timestamp']).isSame(today, 'day')">
@@ -240,17 +239,17 @@
                                     Select User
                                 </a>
                             </li>
-                            <li role="menuitem" *ngFor="let member of userList">
+                            <li role="menuitem" *ngFor="let member of meetingHandler.chatMembers">
                                 <a class="dropdown-item" href="javascript:" (click)="userSelected(member)">
                                     <!-- <i [hidden]="showAllBtn || !member.eventName" class="fa fa-users"></i>
                                         <i [hidden]="showAllBtn || !member.meetingName" class="fa fa-object-group"></i>
                                         {{ member.userName || member.eventName || member.meetingName }} -->
-                                    <i [hidden]="!member?.userName" class="fa fa-user-circle-o"></i>
-                                    {{ member?.userName }}
-                                    <!-- <span class="badge badge-pill badge-danger"
+                                    <i [hidden]="!member.participant.userName" class="fa fa-user-circle-o"></i>
+                                    {{ member.participant.userName }}
+                                    <span class="badge badge-pill badge-danger"
                                         *ngIf="member.userUUID && meetingHandler.participantCards[member.userUUID].chatCount">
                                         {{meetingHandler.participantCards[member.userUUID].chatCount}}
-                                    </span> -->
+                                    </span>
                                 </a>
                             </li>
                         </ul>

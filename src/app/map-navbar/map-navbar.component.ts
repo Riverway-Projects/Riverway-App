@@ -838,7 +838,7 @@ export class MapNavbarComponent implements OnInit {
     }
 
   }
-  privateChat(item) {
+  privateChat(item,chat) {
     if (item.value.userUUID != this.currentUser['userUUID']) {
       if (!this.chatComponentReference.showChatWindow) {
         this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;

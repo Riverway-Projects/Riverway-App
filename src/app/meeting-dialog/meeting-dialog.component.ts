@@ -197,11 +197,12 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    // alert("ngAfterinit")
     try {
       this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
       this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
       this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
-      this.chatComponentReference.initializeChatHandler(this);
+      this.chatComponentReference.initializeChatHandler(this,'');
 
       this.chatComponentReference.chatUser = "everyone";
       this.chatComponentReference.chatUserselected = "everyone";
@@ -658,6 +659,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   toggleChatWindow() {
+    // alert("toggleChatWindow")
     if (!this.chatComponentReference.showChatWindow) {
       this.chatComponentReference.showChatWindow = !this.chatComponentReference.showChatWindow;
       setTimeout(() => {

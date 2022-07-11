@@ -96,6 +96,7 @@ export class GlobalChatComponent implements OnInit {
   }
 
   initializeChatHandler(dialogHandler: any, meetingHandler: any) {
+    console.log(dialogHandler,meetingHandler,"meetingHandler global")
     this.dialogHandler = dialogHandler;
     this.meetingHandler = meetingHandler;
   }

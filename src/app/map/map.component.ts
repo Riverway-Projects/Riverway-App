@@ -117,7 +117,7 @@ mobileEditField:boolean = false;
   private geoCoder;
   currentPosition;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
-    private _appContext: ContextService, 
+    public _appContext: ContextService, 
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
     private emitservice: LocationemitService, public createGroupService: createGroupService,
@@ -792,7 +792,9 @@ getLat(data){
     }
 
   }
+  handleKeyUp(data){
 
+  }
 
   success(location) {
     console.log("++++++success");

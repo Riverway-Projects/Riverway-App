@@ -26,11 +26,11 @@ export class ChatComponent implements OnInit {
 
   constructor(private http: HttpClient, private api: ApiService, public appContext: ContextService,
     private logger: LoggerService, private rtc: RtcService, public platform: Platform, private breakpointObserver: BreakpointObserver, private cd: ChangeDetectorRef) { }
-    dialogHandler:any;
+
   meetingHandler: any;
   meetingUUID: string;
   showChatWindow: Boolean = false;
-userList = [];
+
   chatMessages = [];
   chatMessage: string;
 
@@ -85,7 +85,6 @@ userList = [];
   };
 
   ngOnInit(): void {
-    console.log(this.appContext['makeRTCListen'],"this.appContext checking")
     if (window.innerWidth < 680) {
       // this.ChatTransparency = 50;
       // this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)';
@@ -105,53 +104,32 @@ userList = [];
     }, 1500)
   }
 
-  // initializeChatHandler(meetingHandler: any) {
-  //   console.log(meetingHandler,"meetingHandler checking")
-  //   this.meetingHandler = meetingHandler;
-  //   this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
-  //   console.log(meetingHandler['usersList'],"meetingHandler?.usersList checking")
-
-  //   this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
-  //     //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
-  //     this.newMeetingMessage(messageData);
-  //   })
-
-  //   this.meetingHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
-  //     if (messageData.meetingUUID == this.meetingUUID) {
-  //       this.deleteMeetingMessage(messageData);
-  //     }
-  //   })
-
-  //   this.cd.detectChanges()
-  // }
-  initializeChatHandler(dialogHandler: any, meetingHandler: any) {
-    this.dialogHandler = dialogHandler;
+  initializeChatHandler(meetingHandler: any,type:any) {
+    console.log(type,"type")
+    console.log(meetingHandler,"meeting hander")
     this.meetingHandler = meetingHandler;
-    this.meetingUUID = dialogHandler['appContext']['meetingCheckData']['usermeetings'][0]['meetingUUID'];
-    console.log(this.meetingUUID,"this.meetingUUID checking")
-    // this.userList = dialogHandler['usersList']
-    console.log(this.dialogHandler,this.meetingHandler,"this.meetingHandler");
-    console.log(this.userList,"this.userList")
-    for(let key in dialogHandler['usersList']) {   //Pay attention to the 'in'
-      this.userList.push(dialogHandler['usersList'][key]);
-      // dataKeys.push(key);
-      console.log(dialogHandler['usersList'][key],"this.userList");
-      console.log(this.userList,"this.userList checking");
-      this.dialogHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
-              messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
-            this.newMeetingMessage(messageData);
-          })
-      
-          this.dialogHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
-            if (messageData.meetingUUID == this.meetingUUID) {
-              this.deleteMeetingMessage(messageData);
-            }
-          })
-      
-          this.cd.detectChanges()
-   }
+    if(type == 'map'){
+      this.meetingUUID = meetingHandler['appContext']['meetingCheckData']['allMeetings'][0]['meetingUUID'];
+      console.log(this.meetingUUID,"this.meetingUUID")
+    }else{
+      this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
+    }
+    
+  
+    this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
+      //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
+      this.newMeetingMessage(messageData);
+    })
 
+    this.meetingHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
+      if (messageData.meetingUUID == this.meetingUUID) {
+        this.deleteMeetingMessage(messageData);
+      }
+    })
+
+    this.cd.detectChanges()
   }
+
   moveOnTop() {
     let zIndex: string = $(".p-dialog").css("z-index");
     if (zIndex) {
@@ -214,7 +192,7 @@ userList = [];
     let isOpened = this.showChatWindow ? 'Opened' : 'Closed';
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} ${isOpened} Chat-Window for meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
       { meetingData: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser },
-      this.meetingHandler.meetingDetails.meetingUUID);
+      this.meetingUUID);
 
     this.moveOnTop();
   }
@@ -251,8 +229,9 @@ userList = [];
   }
 
   userSelected(member: any) {
+    console.log(member,"in chat")
     this.chatUserselected = null;
-    this.selectedChatUser = member.userName;
+    this.selectedChatUser = member.meetingName || member.participant.userName || member.eventName;
     this.chatUser = member.meetingName ? member.meetingUUID : member.userUUID ? member.userUUID : member.eventUUID;
     this.loadChatHistory();
   }
@@ -289,13 +268,13 @@ userList = [];
       this.api.updateUserDetails(this.chatSettings).subscribe(resp => {
         this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Updated chat-settings who was in Meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, chatSettings: this.chatSettings },
-          this.meetingHandler.meetingDetails.meetingUUID);
+          this.meetingUUID);
 
         this.appContext.showSnackBar('success', `Chat settings updated successfully.`, 2000);
       })
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside updateChatSettings( ) in chat.component",
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingUUID);
     }
   }
 
@@ -387,7 +366,7 @@ userList = [];
       });
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside deleteMsg( ) in chat.component",
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingUUID);
     }
   }
 
@@ -476,7 +455,7 @@ userList = [];
       }
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside deleteMeetingMessage( ) in chat.component",
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingUUID);
     }
   }
 
@@ -492,7 +471,7 @@ userList = [];
       // });
 
       this.sendMessage(chatMessage, autoPopup);
-      this.isquote = this.isquote ? false : true;
+      this.isquote = this.isquote ? false : false;
     } else {
       this.chatMessage = "";
     }
@@ -501,8 +480,6 @@ userList = [];
 
 
   sendMessage(chatMessage: string, autoPopup: string) {
-    console.log(chatMessage,autoPopup,"chat message")
-    debugger;
     try {
       let messageData = {
         message: chatMessage,
@@ -510,6 +487,7 @@ userList = [];
         chatType: this.chatUser == 'everyone' ? 'meeting' : 'individual',
         meetingUUID: this.meetingUUID,
         to: this.chatUser == 'everyone' ? this.meetingUUID : this.chatUser,
+        // to:this.chatUser,
         everyone: this.chatUser == 'everyone' ? true : false,
         from: this.appContext.currentUser.userUUID,
         fromName: this.appContext.currentUser.userName,
@@ -552,7 +530,7 @@ userList = [];
       }, 0)
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside sendMessage( ) in chat.component",
-        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler?.meetingDetails, errorDetails: error }, this.meetingHandler?.meetingDetails?.meetingUUID);
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingUUID);
     }
   }
 
@@ -625,7 +603,7 @@ userList = [];
 
         this.logger.info("UI", `User=>${this.appContext['currentUser']['userName']} Received a chat message from sender=>${messageData.fromName} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
           { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, chatDetails: messageData, chatSettings: this.chatSettings },
-          this.meetingHandler.meetingDetails.meetingUUID);
+          this.meetingUUID);
 
         setTimeout(() => {
           $(this.chatWindow.nativeElement).find(".separator").not(':first').hide();
@@ -634,7 +612,7 @@ userList = [];
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside newMeetingMessage( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
-        this.meetingHandler.meetingDetails.meetingUUID);
+        this.meetingUUID);
     }
   }
 
@@ -676,7 +654,7 @@ userList = [];
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside handleChatCount( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
-        this.meetingHandler.meetingDetails.meetingUUID);
+        this.meetingUUID);
     }
   }
 
@@ -742,7 +720,7 @@ userList = [];
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside translateMsg( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
-        this.meetingHandler.meetingDetails.meetingUUID);
+        this.meetingUUID);
     }
   }
 
@@ -780,20 +758,18 @@ userList = [];
     } catch (error) {
       this.logger.info("UI", "Angular unhandled exception inside DontTranslateMsg( ) in chat.component",
         { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error },
-        this.meetingHandler.meetingDetails.meetingUUID);
+        this.meetingUUID);
     }
   }
 
 
   sendMeetingMessage(messageData: any) {
-    alert("sendMeetingMessage");
-    console.log(messageData,"messageData checking")
     let chatRecipient = messageData.everyone ? 'everyone' : this.selectedChatUser;
     this.logger.info("UI", `User=>${this.appContext.currentUser.userName} Sent a chat Message to=>${chatRecipient} in meeting=>${this.meetingHandler.meetingDetails.meetingName}`,
-      { meetingDetails: this.dialogHandler['appContext']['meetingCheckData']['usermeetings'][0], currentUser: this.appContext.currentUser, messageData: messageData },
+      { meetingDetails: this.meetingHandler.meetingDetails, currentUser: this.appContext.currentUser, messageData: messageData },
       this.meetingUUID);
 
-    this.dialogHandler.meetingFacade.sendMessage(messageData);
+    this.meetingHandler.meetingFacade.sendMessage(messageData);
   }
 
 
@@ -955,8 +931,8 @@ userList = [];
       });
 
     } catch (error) {
-      // this.logger.info("UI", "Angular unhandled exception inside loadChatHistory( ) in chat.component",
-      //   { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler.meetingDetails, errorDetails: error }, this.meetingHandler.meetingDetails.meetingUUID);
+      this.logger.info("UI", "Angular unhandled exception inside loadChatHistory( ) in chat.component",
+        { currentUser: this.appContext['currrentUser'], meetingDetails: this.meetingHandler?.meetingDetails, errorDetails: error }, this.meetingUUID);
     }
   }
 

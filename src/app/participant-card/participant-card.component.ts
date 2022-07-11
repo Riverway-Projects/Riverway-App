@@ -116,8 +116,10 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   openPrivateChat() {
+    console.log(this.participantFacade['userUUID'],"this.participantFacade['userUUID']")
     this.participant['chatCount'] = 0;
     this.meetingHandler.privateChat(this.participantFacade['userUUID'])
+    console.log(this.meetingHandler.privateChat,"this.meetingHandler.privateChat ")
   }
 
   rename() {
