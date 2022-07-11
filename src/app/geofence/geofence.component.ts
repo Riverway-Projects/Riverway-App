@@ -36,39 +36,39 @@ export class GeofenceComponent implements OnInit {
     this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
     // this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
     // this.buzzMode.audio.play();
-    this._api.getAllGFDetails().subscribe(data => {
-      // alert("draw")
-      this._appContext.geoFenceList = [];
-      console.log(data,"draw data checking")
-      let gfList = data['gfList'];
+    // this._api.getAllGFDetails().subscribe(data => {
+    //   // alert("draw")
+    //   this._appContext.geoFenceList = [];
+    //   console.log(data,"draw data checking")
+    //   let gfList = data['gfList'];
       
-      if (gfList.length > 0) {
-        for(let i = 0; i < data['gfList']?.length;i++){
-          console.log(data['gfList'][0],"gfList i checking");
-      //     let geofenceCenterArray = data['gfList'][i]['geofence'].fenceDetails['centre'].split(',');
-      // let geofenceinst = this.createGeoFence(fenceDetails, fenceObj, this._appContext.currentUser, geofenceCenterArray);
-      // this._appContext.geoFenceList[fenceObj['fenceId']] = { fenceDetails: fenceDetails, fenceObj: fenceObj, fenceInst: geofenceinst };
-          //  this.createNewGeofence1(data['gfList'][i],[])
-          setTimeout(()=>{
-          this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
-      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-      this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
-    },500)
-    //   setTimeout(()=>{
-    //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
+    //   if (gfList.length > 0) {
+    //     for(let i = 0; i < data['gfList']?.length;i++){
+    //       console.log(data['gfList'][0],"gfList i checking");
+    //   //     let geofenceCenterArray = data['gfList'][i]['geofence'].fenceDetails['centre'].split(',');
+    //   // let geofenceinst = this.createGeoFence(fenceDetails, fenceObj, this._appContext.currentUser, geofenceCenterArray);
+    //   // this._appContext.geoFenceList[fenceObj['fenceId']] = { fenceDetails: fenceDetails, fenceObj: fenceObj, fenceInst: geofenceinst };
+    //       //  this.createNewGeofence1(data['gfList'][i],[])
+    //       setTimeout(()=>{
+    //       this._appContext.geoFenceList.push(data['gfList'][i]['geofence']['fenceDetails']);  
     //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-    //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
-    // },1000)
-      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
-        }
-        // gfList.forEach(gfDetails => {
-        //   console.log(gfDetails,"gfDetails checking")
-        //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
-          // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
+    //   this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
+    // },500)
+    // //   setTimeout(()=>{
+    // //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
+    // //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    // //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
+    // // },1000)
+    //   // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
+    //     }
+    //     // gfList.forEach(gfDetails => {
+    //     //   console.log(gfDetails,"gfDetails checking")
+    //     //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
+    //       // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
           
-        // });
-      }
-    })
+    //     // });
+    //   }
+    // })
     setTimeout(()=>{
       console.log(this._appContext,"this._appContext.currentUser cjhecking")
     console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking OUT SIDE")

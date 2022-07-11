@@ -300,6 +300,33 @@ console.log(newUser,"newUser")
           
         // });
       // }
+
+      if (this.gfListData.length > 0) {
+        for(let i = 0; i < this.gfListData?.length;i++){
+          console.log(this.gfListData[i],"gfList i checking");
+      //     let geofenceCenterArray = data['gfList'][i]['geofence'].fenceDetails['centre'].split(',');
+      // let geofenceinst = this.createGeoFence(fenceDetails, fenceObj, this._appContext.currentUser, geofenceCenterArray);
+      // this._appContext.geoFenceList[fenceObj['fenceId']] = { fenceDetails: fenceDetails, fenceObj: fenceObj, fenceInst: geofenceinst };
+          //  this.createNewGeofence1(data['gfList'][i],[])
+          setTimeout(()=>{
+          this._appContext.geoFenceList.push(this.gfListData[i]['geofence']['fenceDetails']);  
+      console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+      // this.drawGF(data['gfList'][i]['geofence'].fenceDetails, data['gfList'][i]['obj']);
+    },500)
+    //   setTimeout(()=>{
+    //   this._appContext.geoFenceList.push(data['gfList'][1]['geofence']['fenceDetails']);  
+    //   console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+    //   this.drawGF(data['gfList'][1]['geofence'].fenceDetails, data['gfList'][1]['obj']);
+    // },1000)
+      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfList[i]['geofence']['fenceDetails'] });
+        }
+        // gfList.forEach(gfDetails => {
+        //   console.log(gfDetails,"gfDetails checking")
+        //   // this.drawGF(gfDetails['geofence']['fenceDetails'], gfDetails['obj']);
+          // this.createNewGeofence(gfDetails['geofence']['fenceDetails'],[])
+          
+        // });
+      }
     })
   }
    public updateMarkers(msg:any){
@@ -737,7 +764,8 @@ getLat(data){
     this._api.getGeofence(gfData).subscribe(data => { 
       console.log(data,"data checking")
       this.gfListData.push(data);
-      // this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
+      console.log(this.gfListData,"this.gfListData after added")
+      this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
       // console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
       this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
