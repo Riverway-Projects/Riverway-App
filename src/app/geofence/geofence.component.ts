@@ -463,7 +463,7 @@ export class GeofenceComponent implements OnInit {
   };
 
   createNewGeofence(fenceDetails, userList) {
-    alert("create newgeo");
+    // alert("create newgeo");
     if(this._appContext.geoFenceList.length <= 5){
      
     let gfData = { fenceDetails: fenceDetails, userList: userList };
