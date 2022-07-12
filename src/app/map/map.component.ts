@@ -116,6 +116,7 @@ mobileEditField:boolean = false;
   public lng = 77.6848065;
   private geoCoder;
   currentPosition;
+  currgeofenceData;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     public _appContext: ContextService, 
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
@@ -206,7 +207,7 @@ console.log(newUser,"newUser")
   })
 
   
-  this.getAllGFlist();
+  // this.getAllGFlist();
   this._trackerUsers.locationPublished().subscribe((res:any)=>{
     console.log(res,"res geo")
   })
@@ -375,9 +376,10 @@ console.log(newUser,"newUser")
         return data;
       }
     }
-    onCircleClicked($event: MouseEvent) {
-      console.log($event,"on circle clicked");
-      
+    onCircleClicked($event: MouseEvent,data) {
+      console.log($event,data,"on circle clicked");
+      this.currgeofenceData = data;
+      this._appContext.geofenceinfowindowShow = true;
   }
   infoWindow(){
     // alert("mouse")
@@ -727,7 +729,7 @@ getLat(data){
       // this.userListData = userList;
 
     })
-
+    this.getAllGFlist();
 
     this._appContext.stopEmitLocation.subscribe((data) => {
       if (data == "") return;

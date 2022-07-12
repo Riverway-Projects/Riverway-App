@@ -225,7 +225,7 @@
   <ng-container *ngIf="gfListData?.length > 0">
   <agm-circle *ngFor="let item of gfListData" [latitude]="getCircleLat(item)" [longitude]="getCircleLng(item)" [radius]="getRadius(item.geofence.fenceDetails.radius)" [fillColor]="'red'"
   [circleDraggable]="false" [editable]="false" (dragEnd)="radiusDragEnd(item,$event)"
-    (radiusChange)="event('radiusChange',$event)" (circleClick)="onCircleClicked($event)"
+    (radiusChange)="event('radiusChange',$event)" (circleClick)="onCircleClicked($event,item)"
   >
 
   </agm-circle> 
@@ -250,7 +250,7 @@
 <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
 <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
 <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
-<app-geofenceinfowindow style="display: none;" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
+<app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
 <app-tip *ngIf="showTip"></app-tip>
 <!-- *ngIf="showTip"-->
 
