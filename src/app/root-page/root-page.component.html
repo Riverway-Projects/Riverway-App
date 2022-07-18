@@ -1,6 +1,7 @@
-<div class="homepage-container h-100 m-0 " [class.sidebar-active]="appContext.sidebarActive"
+<meta name="Unlimited Meetings" content="app-id=1545107625" app-arguments="unlimitedmeetings.com">
 
-[class.home-grid]="!appContext.isMobile">
+<div class="homepage-container h-100 m-0 " [class.sidebar-active]="appContext.sidebarActive"
+  [class.home-grid]="!appContext.isMobile">
   <div class="sidebar-backdrop" *ngIf="appContext.isMobile && appContext.sidebarActive"
     (click)="appContext.sidebarActive = false">
   </div>
@@ -13,22 +14,25 @@
 
     <div class="root-page align-items-center">
       <!-- *ngIf="appContext.currentUser" -->
-      <div class="meeting-handles"> 
+      <div class="meeting-handles">
         <div class="text-center">
           <img src="assets/img/2.webp" alt="Riverway Logo">
           <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
         </div>
 
         <div class="actions fadeInUp" style="margin-bottom: 10px;">
-          <button  [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting" (click)="showMeetingDialog()">
+          <button [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting"
+            (click)="showMeetingDialog()">
             Start Meeting
           </button>
-          <button [disabled]="appContext.isActiveInMeeting" (click)="scheduleMeeting()" class="custom-button small orange" id="schedule-meet">
+          <button [disabled]="appContext.isActiveInMeeting" (click)="scheduleMeeting()"
+            class="custom-button small orange" id="schedule-meet">
             Schedule Meeting
           </button>
         </div>
         <div class="actions" style="display:flex; justify-content: center;">
-          <button [disabled]="appContext.isActiveInMeeting" class="custom-button small primary-2" (click)="showJoinOTMUModal()" style="width: 50%">
+          <button [disabled]="appContext.isActiveInMeeting" class="custom-button small primary-2"
+            (click)="showJoinOTMUModal()" style="width: 50%">
             Join Meeting
           </button>
         </div>
@@ -47,15 +51,19 @@
                   <div class="created-by">Hosted By:
                     {{ getCreatorName(meeting) }}
                   </div>
-                  <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for: {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}}, {{moment(meeting.scheduleMeetStart).format("h:mm a")}} - {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
+                  <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for:
+                    {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},
+                    {{moment(meeting.scheduleMeetStart).format("h:mm a")}} -
+                    {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
                   <div class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
               <div class="actions-card">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" [class.pulse]="meeting.joinAnimation"
-                  (click)="joinMeeting(meeting.meetingUUID)">
-                  {{ meeting.meetingEnded == 'true' && meeting.createdby == appContext.currentUser.userUUID ? 'Restart': 'Join' }}
+                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                  [class.pulse]="meeting.joinAnimation" (click)="joinMeeting(meeting.meetingUUID)">
+                  {{ meeting.meetingEnded == 'true' && meeting.createdby == appContext.currentUser.userUUID ? 'Restart':
+                  'Join' }}
                 </button>
                 <div class="share" (click)="meetingInvite(meeting)">
                   <i class="fa fa-share-alt"></i>
@@ -246,7 +254,7 @@
         <img src="assets/img/gmail.svg">
         Mail
       </span>
-      <span *ngIf="platform.IOS" class="gmail-social" (click)="shareLink('iOS')">
+      <span class="iOS-social" (click)="shareLink('iOS')">
         <img src="assets/img/iOS.png">
         iOS
       </span>
@@ -266,7 +274,20 @@
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
 
-<button class="feedback-btn" (click)="showFeedbackDialog()" style="width: 100px; padding: 5px; position: fixed; bottom: 10px; right: 10px; border-radius: 15px;">
- Feedback
+<button class="feedback-btn" (click)="showFeedbackDialog()"
+  style="width: 100px; padding: 5px; position: fixed; bottom: 10px; right: 10px; border-radius: 15px;">
+  Feedback
 </button>
 
+<div class="keepAppForeground" *ngIf="isAppFG"> Device OS may stop this app if you bring up another app. Come back to this app or click
+  on the join link in your invite, if you stop hearing others in the meeting.
+
+  <div class="fg-buttons">
+    <button mat-button="" color="primary"
+      class="mat-focus-indicator mat-button mat-button-base mat-primary">
+      <span class="mat-button-wrapper" (click)="keepAppFG()">OK, GOT IT</span>
+      <span matripple="" class="mat-ripple mat-button-ripple"></span>
+      <span class="mat-button-focus-overlay"></span>
+    </button>
+  </div>
+</div>

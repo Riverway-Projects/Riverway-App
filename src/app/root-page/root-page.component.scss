@@ -36,6 +36,26 @@
   }
 }
 
+.keepAppForeground{
+  background-color: #fff !important;
+    box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    margin: 24px;
+    max-width: 430px;
+    z-index: 1001;
+    padding: 16px 16px 8px;
+    border-radius: 4px;
+    width: 350px;
+}
+
+.fg-buttons{
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px -8px 0 0;
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -120,8 +140,8 @@
 }
 
 .invite-icons.dialog {
-  flex-direction: column;
-  margin: 15px 0;
+  flex-direction: row;
+  margin: 15px 10px;
 }
 
 .invite-icons h2 {

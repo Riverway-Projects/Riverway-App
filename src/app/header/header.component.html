@@ -24,6 +24,10 @@
       <i class="fa fa-bell"></i>
       <span class="bell-count">{{appContext.currentMeetingFacade.approveList.length}}
       </span>
+      <div class="reqTooltip"
+      style=" background: #999; height: 20px; width:150px; position: absolute; top: 20px; right: 10px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
+      Click to view Requests!
+    </div>
     </div>
 
     <div class="leave-meeting-header d-flex" *ngIf="appContext.currentMeetingFacade">
@@ -33,6 +37,10 @@
     <div class="screenshare-dialog"
       *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
       <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
+      <div class="toggleSS" (click)="appContext.isShowScreenShare = true"
+          style=" background: #fff; height: 15px; width: 150px; position: absolute; top: 35px; right: 50px; z-index: 1000; font-size: 10px; text-align: center; border-radius: 5px; color: #000; cursor: pointer;">
+          Toggle screenshare window
+        </div>
     </div>
 
     <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
@@ -60,8 +68,11 @@
   <button mat-menu-item *ngIf="!appContext.currentUser?.email" (click)="handleAuth('login')">
     <span>Login</span>
   </button>
-  <button (click)="logout()" mat-menu-item *ngIf="appContext.currentUser?.userUUID">
+  <button (click)="logout()" mat-menu-item *ngIf="appContext.currentUser?.email">
     <span>Logout</span>
+  </button>
+  <button mat-menu-item (click)="showFeedbackDialog()">
+    <span>Feedback</span>
   </button>
 </mat-menu>
 

@@ -16,16 +16,12 @@
     </span>
     <span class="document-social" (click)="shareLink('copy-clipboard')">
       <img src="assets/img/document.svg">
-      Copy Invite
+      Copy
     </span>
     <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
     <span class="gmail-social" (click)="shareLink('gmail')">
       <img src="assets/img/gmail.svg">
       Mail
-    </span>
-    <span *ngIf="platform.IOS" class="gmail-social" (click)="shareLink('iOS')">
-      <img src="assets/img/iOS.png">
-      iOS
     </span>
   </div>
   <div class="direct-links">

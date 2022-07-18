@@ -1,3 +1,4 @@
+
 .fa {
     /* padding: 10px; */
     color: white;
@@ -39,6 +40,9 @@
     box-sizing: border-box;
     resize: both;
     overflow: hidden;
+    max-width: calc(100% - 20px); 
+    max-height: calc(100% - 20px); 
+    min-height: 590px !important;
 
     .card {
         border: none;
@@ -256,18 +260,18 @@
     top: 0;
     right: 0;
     z-index: 1;
-    width: 25px;
-    height: 31px;
+    width: 22px;
+    height: 22px;
     cursor: pointer;
-    font-size: x-large;
+    font-size: xx-small;
     position: absolute;
-    background-color: #333;
+    background-color: #0077b6;
     border-radius: 0 0px 0 24px;
 }
 
 .emoji-close > img {
-    margin-left: 6px;
-    margin-bottom: 17px;
+  margin-left: 5px;
+  margin-bottom: -3px;
 }
 
 .chat-popup-toggle, .chat-translator-toggle{
@@ -522,6 +526,11 @@ background-color: #ea4335;
 }
 
 .chat-settings-options {
+    position: absolute;
+    top: 490px;
+    left: 28px;
+    background: #fff;
+
     h6 {
         margin-bottom: 5px;
     }

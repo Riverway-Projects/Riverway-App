@@ -249,9 +249,7 @@ export class Meeting {
         this.screenSharePeers[data.userUUID].trackObservable.subscribe(track => {
           this.appContext.screenshareStream = { 
             stream: track.streams[0], 
-            user: { 
-              userName: this.meeting.participants[data.userUUID]?.userName || ''
-            } 
+            user: this.meeting.participants[data.userUUID]
           }
           this.common.screenShareStream.next('get')
         })

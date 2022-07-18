@@ -1,15 +1,19 @@
-import { Component, AfterViewInit, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import {
+  Component,
+  AfterViewInit,
+  ViewChild,
+  ChangeDetectorRef,
+} from "@angular/core";
+import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
-import { SoundMeter } from "./../portal/soundmeter"
-
+import { SoundMeter } from "./../portal/soundmeter";
+import { CommonService } from "../service/common.service";
 @Component({
-  selector: 'app-participant-card',
-  templateUrl: './participant-card.component.html',
-  styleUrls: ['./participant-card.component.scss'],
+  selector: "app-participant-card",
+  templateUrl: "./participant-card.component.html",
+  styleUrls: ["./participant-card.component.scss"],
 })
-
 export class ParticipantCardComponent implements AfterViewInit {
   @ViewChild("participantVideo") participantVideo;
 
@@ -23,11 +27,20 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   Object = Object;
 
-  constructor(public appContext: ContextService, public rtc: RtcService, private cd: ChangeDetectorRef) { }
+  constructor(
+    public appContext: ContextService,
+    public rtc: RtcService,
+    private cd: ChangeDetectorRef,
+    private common: CommonService
+  ) {}
 
   ngOnInit() {
-    this.participant = this.participantFacade['participant'];
-    console.log("card ngviewinit..", this.participantFacade, this.participantVideo);
+    this.participant = this.participantFacade["participant"];
+    console.log(
+      "card ngviewinit..",
+      this.participantFacade,
+      this.participantVideo
+    );
     this.participantFacade.cardRef = this;
   }
 
@@ -36,71 +49,89 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if (this.participantFacade.isSelf() == true && this.appContext.localStream) {
+    if (
+      this.participantFacade.isSelf() == true &&
+      this.appContext.localStream
+    ) {
       this.participantVideo.nativeElement.muted = true;
-      this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+      this.participantVideo.nativeElement.srcObject =
+        this.appContext.localStream;
     }
 
     setTimeout(() => {
-      this.cd.detectChanges()
+      this.cd.detectChanges();
     }, 0);
   }
 
   createObservers(meetingFacade) {
     try {
-      this.participantFacade.subscribers.push(this.participantFacade.onTrack().subscribe((remoteStream) => {
-        if (remoteStream) {
-
-          if (this.participantFacade.isSelf() == true) {
-            this.localStream = remoteStream;
-          }
-
-          setTimeout(() => {
-            if (this.participantVideo) {
-              this.participantVideo.nativeElement.srcObject = remoteStream.streams ? remoteStream.streams[0] : remoteStream;
-              this.rtc.userStateChange({ data: meetingFacade.selfUser.participant.state }, function () { })
+      this.participantFacade.subscribers.push(
+        this.participantFacade.onTrack().subscribe((remoteStream) => {
+          if (remoteStream) {
+            if (this.participantFacade.isSelf() == true) {
+              this.localStream = remoteStream;
             }
-          }, 500)
 
-          if (remoteStream.streams[0] && remoteStream.streams[0].getAudioTracks()?.length > 0) {
-            const soundMeter = new SoundMeter(new AudioContext());
-            soundMeter.connectToSource(remoteStream.streams[0], (e) => {
-              if (e) {
-                alert(e);
-                return;
+            setTimeout(() => {
+              if (this.participantVideo) {
+                this.participantVideo.nativeElement.srcObject =
+                  remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+                this.rtc.userStateChange(
+                  { data: meetingFacade.selfUser.participant.state },
+                  function () {}
+                );
               }
-              this.participantFacade.soundMeter = soundMeter
-            });
+            }, 500);
+
+            if (
+              remoteStream.streams[0] &&
+              remoteStream.streams[0].getAudioTracks()?.length > 0
+            ) {
+              const soundMeter = new SoundMeter(new AudioContext());
+              soundMeter.connectToSource(remoteStream.streams[0], (e) => {
+                if (e) {
+                  alert(e);
+                  return;
+                }
+                this.participantFacade.soundMeter = soundMeter;
+              });
+            }
           }
-        }
-      }))
+        })
+      );
 
-      this.participantFacade.subscribers.push(this.participantFacade.onScreenShare().subscribe((stream: any) => {
-        console.log("+++ GOT SCREEN SHARE in peer card", stream);
+      this.participantFacade.subscribers.push(
+        this.participantFacade.onScreenShare().subscribe((stream: any) => {
+          if (stream) {
+            this.appContext.screenshareStream = {
+              stream: stream[0],
+              user: this.participant,
+            };
+          } else {
+            // this.screenEl.nativeElement.srcObject = null;
+            // this.isDisableScreenShare = false;
+            this.appContext.screenshareStream = null;
+          }
+        })
+      );
 
-        if (stream) {
-          this.appContext.screenshareStream = {
-            stream: stream[0],
-            user: this.participant
-          };
-        } else {
-          // this.screenEl.nativeElement.srcObject = null;
-          // this.isDisableScreenShare = false;
-          this.appContext.screenshareStream = null;
-        }
-      }))
-
-      this.participantFacade.subscribers.push(this.participantFacade.onConnect().subscribe((data: any) => {
-        meetingFacade.attachScreen(this.participant);
-      }))
+      this.participantFacade.subscribers.push(
+        this.participantFacade.onConnect().subscribe((data: any) => {
+          meetingFacade.attachScreen(this.participant);
+        })
+      );
     } catch (error) {
-      this.meetingHandler.logger.error("UI", "Angular exception handler inside createObservers() in participant-card.component",
-        { error: error, participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
+      this.meetingHandler.logger.error(
+        "UI",
+        "Angular exception handler inside createObservers() in participant-card.component",
+        { error: error, participant: this.participantFacade.participant },
+        this.meetingHandler.meetingDetails.meetingUUID
+      );
     }
   }
 
   retryJoining() {
-    this.participantFacade.currentConnectionState = 'retrying...'
+    this.participantFacade.currentConnectionState = "retrying...";
     this.participantFacade.retry((response) => {
       console.log(response);
     });
@@ -108,16 +139,20 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retryInitiated = true;
     setTimeout(() => {
       this.participantFacade.retryInitiated = false;
-    // alert(this.participantFacade.currentConnectionState)
-    }, 3000)
+      // alert(this.participantFacade.currentConnectionState)
+    }, 3000);
 
-    this.meetingHandler.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
-      { participant: this.participantFacade.participant }, this.meetingHandler.meetingDetails.meetingUUID);
+    this.meetingHandler.logger.info(
+      "UI",
+      `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
+      { participant: this.participantFacade.participant },
+      this.meetingHandler.meetingDetails.meetingUUID
+    );
   }
 
   openPrivateChat() {
-    this.participant['chatCount'] = 0;
-    this.meetingHandler.privateChat(this.participantFacade['userUUID'])
+    this.participant["chatCount"] = 0;
+    this.meetingHandler.privateChat(this.participantFacade["userUUID"]);
   }
 
   rename() {
@@ -134,13 +169,11 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   debuggerWindow() {
     // Code here
-    this.showStats = !this.showStats
+    this.showStats = !this.showStats;
   }
 
-  toggleLogs() {
-    // Code here
-    this.showLogs = !this.showLogs
+  participantFullView() {
+    this.participant.fullView = !this.participant.fullView;
+    console.log(this.participant.fullView)
   }
-
-  toggleAV(type) { }
 }

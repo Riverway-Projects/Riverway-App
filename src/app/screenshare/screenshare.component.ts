@@ -9,7 +9,7 @@ import {
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
-
+import { Participant } from "../controller/participant";
 @Component({
   selector: "app-screenshare",
   templateUrl: "./screenshare.component.html",
@@ -18,6 +18,7 @@ import { CommonService } from "../service/common.service";
 export class ScreenshareComponent implements OnInit {
   @ViewChild("mic") mic: ElementRef;
   @ViewChild("micSlash") micSlash: ElementRef;
+  @ViewChild("tooltip") tooltip: any;
 
   @ViewChild("video") video: ElementRef;
   @ViewChild("videoSlash") videoSlash: ElementRef;
@@ -41,6 +42,8 @@ export class ScreenshareComponent implements OnInit {
   isRotate = false;
   selfUser: any = {};
   requestList: any = [];
+  isMute = false;
+  resize = false;
 
   constructor(
     public appContext: ContextService,
@@ -50,31 +53,50 @@ export class ScreenshareComponent implements OnInit {
     this.selfUser = this.appContext.selfUserRef;
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   ngAfterViewInit() {
-    this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
+    this.screenShareElement.nativeElement.srcObject =
+      this.appContext.screenshareStream.stream;
     this.screenSharedBy = this.appContext.screenshareStream.user.userName;
 
-    if (document.querySelector(".screenshare-dialog .p-dialog-header-maximize")) {
-      var maxIcon: HTMLElement = document.querySelector(".screenshare-dialog .p-dialog-header-maximize");
+    if (
+      document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
+    ) {
+      var maxIcon: HTMLElement = document.querySelector(
+        ".screenshare-dialog .p-dialog-header-maximize"
+      );
       maxIcon.click();
     }
+
+    document.addEventListener("mouseover", (event: any) => {
+      if (event.target.classList.contains("p-dialog-header-maximize-icon")) {
+        this.resize = true;
+      }
+    });
+
+    document.addEventListener("mouseout", (event: any) => {
+      if (event.target.classList.contains("p-dialog-header-maximize-icon")) {
+        this.resize = false;
+      }
+    });
 
     this.common.requestListObs.subscribe((data) => {
       if (data !== "request") {
         this.requestList = data;
+        setTimeout(() => {
+          this.tooltip.show();
+        }, 0);
       }
     });
 
     this.common.screenShareStream.subscribe((data: any) => {
       if (this.screenShareElement?.nativeElement) {
         this.appContext.isShowScreenShare = true;
-        this.screenShareElement.nativeElement.srcObject = this.appContext.screenshareStream.stream;
-
+        this.screenShareElement.nativeElement.srcObject =
+          this.appContext.screenshareStream.stream;
       }
     });
-    console.log("+++ SF", this.appContext.screensharePeerObj)
 
     this.common.requestListObs.next("request");
     this.cd.detectChanges();
@@ -95,5 +117,9 @@ export class ScreenshareComponent implements OnInit {
 
   approveUser(userUUID, type) {
     this.common.approveRequestObs.next({ userUUID, status: type });
+  }
+
+  showTooltip(value) {
+    this.isMute = value;
   }
 }

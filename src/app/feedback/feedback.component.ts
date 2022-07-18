@@ -43,6 +43,9 @@ export class FeedbackComponent implements OnInit {
     Validators.required,
     Validators.email,
   ]);
+  nameFormControl = new FormControl("", [
+    Validators.required
+  ]);
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
 
@@ -51,22 +54,22 @@ export class FeedbackComponent implements OnInit {
     private appContext: ContextService,
     public common: CommonService,
     public dialogRef: MatDialogRef<FeedbackComponent>
-  ) {}
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   submitForm() {
+    this.disabledButton = true;
     if (this.emailFormControl.value.trim() && this.feedbackFormControl.value.trim() !== "") {
-      this.api.userFeedback({ email: this.emailFormControl.value, content: this.feedbackFormControl.value }).subscribe(data => {
-        console.log("got response!");
+      this.api.userFeedback({ name: this.nameFormControl.value, email: this.emailFormControl.value, content: this.feedbackFormControl.value }).subscribe(data => {
+        this.appContext.showSnackBar(
+          "success",
+          "Thank you for your valuable feedback!",
+          2000
+        );
+        this.disabledButton = false;
+        this.dialogRef.close();
       })
-      this.appContext.showSnackBar(
-        "success",
-        "Thank you for your valuable feedback!",
-        2000
-      );
-      this.disabledButton = true;
-      this.dialogRef.close();
     }
   }
 

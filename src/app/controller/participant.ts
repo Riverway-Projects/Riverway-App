@@ -36,6 +36,7 @@ export class Participant {
   isSuperior = null
   iceGatheringState = false
   newMessageObs = new Subject();
+  fullView = false;
   onMeetingEnd = new Subject();
   stats: any = {}
   speech: any = {}

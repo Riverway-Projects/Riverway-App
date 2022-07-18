@@ -454,14 +454,14 @@ export class ContextService {
       let meetingLink = document.location.origin + "/joinconference?otum=" + data.otum;
       let meetingName = data.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.scheduleMeetStart).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format("h:mm a")} - ${moment(data.scheduleMeetEnd).format("h:mm a")}\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${data.otum}*`;
+      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.scheduleMeetStart).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format("h:mm a")} - ${moment(data.scheduleMeetEnd).format("h:mm a")}\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${data.otum}*`;
       
       console.log(data.date, data.scheduleMeetDate, data.start || data.scheduleMeetStart)
       let timezone = `\nUTC/GMT: ${moment.utc(data.scheduleMeetStart).format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).format("h:mm a")}\nIST: ${moment.utc(data.scheduleMeetStart).tz("Asia/Calcutta").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("Asia/Calcutta").format("h:mm a")}\nEST: ${moment.utc(data.scheduleMeetStart).tz("America/New_York").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("America/New_York").format("h:mm a")}`
 
       shareLinkTemplate = shareLinkTemplate + "\n" + timezone
 
-      if (data.kind == "copy-clipboard" || data.kind == "iOS") {
+      if (data.kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -469,6 +469,9 @@ export class ContextService {
         $temp.remove();
 
         this.showSnackBar('success', `Copied To Clipboard`, 2000);
+      }
+      else if (data.kind == "iOS") {
+        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`);
       }
       else if (data.kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);

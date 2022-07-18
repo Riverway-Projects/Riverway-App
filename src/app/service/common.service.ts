@@ -16,5 +16,6 @@ export class CommonService {
   createUser = new Subject();
   auth = new Subject();
   feedback = new Subject();
+  participantRename = new Subject()
   constructor() { }
 }

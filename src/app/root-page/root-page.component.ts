@@ -94,6 +94,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   registerForm: any;
   inviteMeetingData: any;
   disableJoinButtons = false;
+  isAppFG = false;
 
   constructor(
     private router: Router,
@@ -120,6 +121,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    
+    let isAppFGTrue = localStorage.getItem("isAppFG");
+    if (!isAppFGTrue) {
+      this.isAppFG = true;
+    }
+
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
@@ -143,15 +150,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.appContext.meetingInviteTrigger.subscribe((data) => {
       if (data) {
-        console.log("+++DATA", data);
         this.meetingInvite(data);
       }
     });
 
     this.common.feedback.subscribe((data) => {
       let ref = this.registerDialog.open(FeedbackComponent, {
-        width: "500px",
-        height: "600px",
+        minWidth: "300px",
+        minHeight: "400px",
+        maxHeight: "500px",
       });
 
       ref.afterClosed().subscribe((result) => {
@@ -183,7 +190,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
     }, 2000);
-
   }
 
   ngAfterViewInit() {
@@ -265,7 +271,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           width: "500px",
           height: "600px",
         });
-  
+
         ref.afterClosed().subscribe((result) => {
           this.appContext.isActiveInMeeting = false;
         });
@@ -395,7 +401,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showFeedbackDialog() {
-      this.common.feedback.next("");
+    this.common.feedback.next("");
   }
 
   scheduleMeeting() {
@@ -693,10 +699,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       let conferenceTopic = _.capitalize(meetingTopic);
       let shareLinkTemplate = `*${
         this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\nJoin using Conference Code: *${this.otum}*`;
+      }* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
@@ -825,5 +828,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.appContext.showSnackBar("error", "Error", 2000);
       }
     });
+  }
+  
+  keepAppFG() {
+    this.isAppFG = false;
+    localStorage.setItem("isAppFG", "true");
   }
 }

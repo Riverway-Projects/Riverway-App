@@ -27,9 +27,9 @@ export class InviteComponent implements OnInit {
     try {
       let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
       let conferenceTopic = _.capitalize(this.meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
 
-      if (kind == "copy-clipboard" || kind == "iOS") {
+      if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(shareLinkTemplate).select();
@@ -37,6 +37,9 @@ export class InviteComponent implements OnInit {
         $temp.remove();
 
         this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+      }
+      else if (kind == "iOS") {
+        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`)
       }
       else if (kind == "whatsapp") {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
