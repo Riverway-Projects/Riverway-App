@@ -745,6 +745,12 @@ export class ApiService {
     })
   }
 
+  sendSms(phone, isForgot = false) {
+    return this._http.post(`${this.util.getIotUrl('sendsms')}`, { phone, isForgot }, {
+      withCredentials: true
+    })
+  }
+
   verifyOTP(email, otp) {
     return this._http.post(`${this.util.getIotUrl('verifyemail')}`, { email, otp }, {
       withCredentials: true
@@ -757,6 +763,12 @@ export class ApiService {
     })
   }
 
+  verifySmsOTP(phone, otp) {
+    return this._http.post(`${this.util.getIotUrl('verifysmsotp')}`, { phone, otp }, {
+      withCredentials: true
+    })
+  }
+
   loginAsUser(email) {
     return this._http.post(`${this.util.getIotUrl('loginasuser')}`, { email }, {
       withCredentials: true
@@ -765,6 +777,18 @@ export class ApiService {
 
   login(data) {
     return this._http.post(`${this.util.getIotUrl('login')}`, data, {
+      withCredentials: true
+    })
+  }
+
+  loginSmsSend(data) {
+    return this._http.post(`${this.util.getIotUrl('loginsmssend')}`, data, {
+      withCredentials: true
+    })
+  }
+
+  loginSmsVerify(data) {
+    return this._http.post(`${this.util.getIotUrl('loginsmsverify')}`, data, {
       withCredentials: true
     })
   }
