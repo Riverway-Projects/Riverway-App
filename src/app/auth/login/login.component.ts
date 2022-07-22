@@ -23,8 +23,12 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
 export class LoginComponent implements OnInit {
   emailFormControl = new FormControl('', [Validators.required, Validators.email]);
   passwordFormControl = new FormControl('', [Validators.required]);
+  phoneNumberFormControl = new FormControl('', [Validators.required]);
+  otpFormControl = new FormControl('', [Validators.required]);
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
+  toggleEmail = false;
+  isLogin = 0
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService) { }
 
@@ -63,6 +67,32 @@ export class LoginComponent implements OnInit {
       })
   }
 
+  loginSms() {
+    this.disabledButton = true
+    this.api.loginSmsSend({ phone: this.phoneNumberFormControl.value })
+      .subscribe((data: any) => {
+        if (data.status) {
+          this.disabledButton = false
+          this.isLogin = 1;
+        }
+      })
+  }
+
+  loginOTPVerify() {
+    this.api.loginSmsVerify({ phone: this.phoneNumberFormControl.value, otp: this.otpFormControl.value }).subscribe((e: any) => {
+      if (e.status == 'success') {
+        location.reload();
+      } else {
+        this.disabledButton = false
+        this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
+      }
+    })
+  }
+
+  toggleEmailPhone() {
+    this.toggleEmail = !this.toggleEmail;
+  }
+
   cancel(): void {
     this.dialogRef.close();
     this.appContext.isActiveInMeeting = false;
@@ -70,17 +100,17 @@ export class LoginComponent implements OnInit {
 
   loginWithGoogle(): void {
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
-    .catch(data => {
-      this.socialAuth.signOut();
-      this.router.navigate(['login']);
-    });
+      .catch(data => {
+        this.socialAuth.signOut();
+        this.router.navigate(['login']);
+      });
   }
 
   loginWithFacebook(): void {
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
-    .catch(data => {
-      this.socialAuth.signOut();
-      this.router.navigate(['login']);
-    });
+      .catch(data => {
+        this.socialAuth.signOut();
+        this.router.navigate(['login']);
+      });
   }
 }
