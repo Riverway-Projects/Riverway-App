@@ -1,7 +1,6 @@
 <div class="login-dialog" style="width: 350px; height: 350px;">
   <h4>Login</h4>
-  <br>
-  <form  *ngIf="isLogin == 0">
+  <form *ngIf="isLogin == 0">
     <div *ngIf="toggleEmail">
       <mat-form-field class="w-100">
         <mat-label>Email Address *</mat-label>
@@ -27,10 +26,9 @@
       <mat-form-field class="w-100">
         <mat-label>Phone Number *</mat-label>
         <input type="text" matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"
-          placeholder="Enter phone number">
+          placeholder="Enter phone number with Country Code">
       </mat-form-field>
     </div>
-
     <div class="forgot-pass" (click)="toggleEmailPhone()">
       <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">{{ toggleEmail
         ? "Login with phone": "Login with email"}}</p>
@@ -41,8 +39,7 @@
         [disabled]="disabledButton || emailFormControl.hasError('email') || emailFormControl.hasError('required') || passwordFormControl.hasError('required')"
         (click)="login()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
 
-      <button *ngIf="!toggleEmail"
-        [disabled]="disabledButton || phoneNumberFormControl.hasError('required')"
+      <button *ngIf="!toggleEmail" [disabled]="disabledButton || phoneNumberFormControl.hasError('required')"
         (click)="loginSms()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
@@ -65,7 +62,7 @@
     </div>
   </form>
 
-  <div class="social-btn">
+  <div class="social-btn" style="margin-top: 20px;">
     <button (click)="loginWithGoogle()" mat-raised-button>
       Continue with <img src="assets/icons/googlelogo.svg" alt="">
     </button>

@@ -351,6 +351,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
 
+    this.isAppFG = true;
+    localStorage.setItem("isAppFG", "false");
+
     let logMsg;
     let meetingData = data["meetingData"];
     meetingData["meetingToken"] = data["meetingToken"];
