@@ -29,7 +29,7 @@ export class RegisterComponent implements OnInit {
   disabledButton = false;
   isRegisterWithGoogle = false;
   isRegisterWithFacebook = false;
-  toggleEmail = false;
+  toggleEmail = true;
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>, private socialAuth: SocialAuthService) { }
 
