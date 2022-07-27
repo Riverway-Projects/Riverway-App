@@ -746,7 +746,7 @@ export class ApiService {
   }
 
   sendSms(phone, isForgot = false) {
-    return this._http.post(`${this.util.getIotUrl('sendsms')}`, { phone, isForgot }, {
+    return this._http.post(`${this.util.getIotUrl('sendSms')}`, { phone, isForgot }, {
       withCredentials: true
     })
   }
