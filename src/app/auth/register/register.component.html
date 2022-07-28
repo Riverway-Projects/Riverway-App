@@ -34,26 +34,11 @@
       </mat-form-field>
     </div>
     <div *ngIf="!toggleEmail">
-      <!-- <table class="example-full-width" cellspacing="0">
-        <tr>
-          <td rowspan="10">
-            <mat-form-field>
-              <mat-label>Select</mat-label>
-              <mat-select>
-                <mat-option value="+91">India (+91)</mat-option>
-                <mat-option value="+1">USA (+1)</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </td>
-          <td rowspan="20"> -->
+
       <mat-form-field class="w-100">
-        <mat-label>Phone Number *</mat-label>
-        <input type="text" matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"
-          placeholder="Enter Phone number with Country Code">
+        <mat-label>Phone Number *</mat-label><br>
+        <input type="text" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
-      <!-- </td>
-        </tr>
-      </table> -->
     </div>
 
     <div *ngIf="toggleEmail" class="forgot-pass" (click)="cancel(); common.auth.next('forgot')">

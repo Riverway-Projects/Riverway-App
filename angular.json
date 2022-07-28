@@ -35,9 +35,10 @@
               }
             ],
             "styles": [
-              "src/global.scss"
+              "src/global.scss",
+               "node_modules/intl-tel-input/build/css/intlTelInput.css"
             ],
-            "scripts": []
+            "scripts": ["node_modules/intl-tel-input/build/js/intlTelInput.min.js"]
           },
           "configurations": {
             "production": {
