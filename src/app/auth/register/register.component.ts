@@ -22,12 +22,14 @@ export class RegisterComponent implements OnInit {
   nameFormControl = new FormControl(this.appContext.currentUser?.userName || '', [Validators.required]);
   passwordFormControl = new FormControl('', [Validators.required, Validators.minLength(6)]);
   confirmPasswordFormControl = new FormControl('', [Validators.required]);
+  phoneNumberFormControl = new FormControl('', [Validators.required]);
   otpFormControl = new FormControl('', [Validators.required]);
   matcher = new MyErrorStateMatcher();
   register = 0; // 0 is register form, 1 otp form
   disabledButton = false;
   isRegisterWithGoogle = false;
   isRegisterWithFacebook = false;
+  toggleEmail = true;
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<RegisterComponent>, private socialAuth: SocialAuthService) { }
 
@@ -60,34 +62,74 @@ export class RegisterComponent implements OnInit {
     })
   }
 
-  registerOTPVerify() {
+  submitFormPhone() {
     this.disabledButton = true
-    this.api.verifyEmailOTP(this.emailFormControl.value, this.otpFormControl.value).subscribe((e: any) => {
-      if (e.status) {
-        if (this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
-          // update user
-          this.api.createUserEmailUpdate({ userUUID: this.appContext.currentUser?.userUUID, userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
-            .subscribe(data => {
-              this.appContext.showSnackBar('info', 'Account created.', 2000);
-              location.reload();
-            })
-        } else {
-          this.api.createUser({ userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
-            .subscribe(data => {
-              this.appContext.showSnackBar('info', 'Account created.', 2000);
-              location.reload();
-            })
-        }
-      } else {
+
+    this.api.sendSms(this.phoneNumberFormControl.value).subscribe((e: any) => {
+      if (e.status == 200) {
+        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+        this.register = 1;
         this.disabledButton = false
-        this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
       }
     })
+  }
+
+  registerOTPVerify() {
+    this.disabledButton = true
+    if (this.toggleEmail) {
+      this.api.verifyEmailOTP(this.emailFormControl.value, this.otpFormControl.value).subscribe((e: any) => {
+        if (e.status) {
+          if (this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
+            // update user
+            this.api.createUserEmailUpdate({ userUUID: this.appContext.currentUser?.userUUID, userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
+              .subscribe(data => {
+                this.appContext.showSnackBar('info', 'Account created.', 2000);
+                location.reload();
+              })
+          } else {
+            this.api.createUser({ userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
+              .subscribe(data => {
+                this.appContext.showSnackBar('info', 'Account created.', 2000);
+                location.reload();
+              })
+          }
+        } else {
+          this.disabledButton = false
+          this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
+        }
+      })
+    } else {
+      this.api.verifySmsOTP(this.phoneNumberFormControl.value, this.otpFormControl.value).subscribe((e: any) => {
+        if (e.status) {
+          if (this.appContext.currentUser?.userUUID && !this.appContext.currentUser?.email) {
+            // update user
+            this.api.createUserEmailUpdate({ userUUID: this.appContext.currentUser?.userUUID, userName: this.nameFormControl.value, email: this.emailFormControl.value, password: this.passwordFormControl.value })
+              .subscribe(data => {
+                this.appContext.showSnackBar('info', 'Account created.', 2000);
+                location.reload();
+              })
+          } else {
+            this.api.createUser({ userName: this.nameFormControl.value, phone: this.phoneNumberFormControl.value })
+              .subscribe(data => {
+                this.appContext.showSnackBar('info', 'Account created.', 2000);
+                location.reload();
+              })
+          }
+        } else {
+          this.disabledButton = false
+          this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
+        }
+      })
+    }
   }
 
   cancel(): void {
     this.dialogRef.close();
     this.appContext.isActiveInMeeting = false;
+  }
+
+  toggleEmailPhone() {
+    this.toggleEmail = !this.toggleEmail;
   }
 
   loginWithGoogle(): void {
@@ -96,9 +138,9 @@ export class RegisterComponent implements OnInit {
       .catch(data => {
         console.log("Google Error: ", data)
         if (data.message.includes('signIn')) {
-          this.appContext.showSnackBar('error', 'Third-party cookies are blocked. Please allow cookies', 5000); 
+          this.appContext.showSnackBar('error', 'Third-party cookies are blocked. Please allow cookies', 5000);
         }
-    });
+      });
   }
 
   loginWithFacebook(): void {
@@ -106,12 +148,12 @@ export class RegisterComponent implements OnInit {
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
       .catch(data => {
         console.log("Facebook Error: ", data)
-      this.appContext.showSnackBar('error', 'Third-party cookies are blocked. Please allow cookies', 5000);
-    });
+        this.appContext.showSnackBar('error', 'Third-party cookies are blocked. Please allow cookies', 5000);
+      });
   }
 
   logoutGoogle() {
     this.socialAuth.signOut()
   }
-  
+
 }
