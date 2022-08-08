@@ -78,6 +78,10 @@ export class LoginComponent implements OnInit {
       })
   }
 
+  // getPhone() {
+  //   return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`
+  // }
+  
   loginOTPVerify() {
     this.api.loginSmsVerify({ phone: this.phoneNumberFormControl.value, otp: this.otpFormControl.value }).subscribe((e: any) => {
       if (e.status == 'success') {

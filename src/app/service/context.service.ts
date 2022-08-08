@@ -236,6 +236,7 @@ export class ContextService {
   isShowScreenShare: Boolean = true;
   debugWindowRef = null
   isActiveInMeeting = false
+  noTokenLogger = null
 
   constructor(
     private rtc: RtcService,
