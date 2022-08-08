@@ -9,6 +9,7 @@ import { ErrorStateMatcher } from "@angular/material/core";
 import { ApiService } from "./../../service/api.service";
 import { ContextService } from "./../../service/context.service";
 import { CommonService } from "./../../service/common.service";
+import { LoggerService } from "./../../service/logger/logger.service";
 import { MatDialogRef } from "@angular/material/dialog";
 import {
   SocialAuthService,
@@ -56,13 +57,15 @@ export class RegisterComponent implements OnInit {
   isRegisterWithGoogle = false;
   isRegisterWithFacebook = false;
   toggleEmail = true;
+  defaultCountry = 91
 
   constructor(
     private api: ApiService,
     private appContext: ContextService,
     public common: CommonService,
     public dialogRef: MatDialogRef<RegisterComponent>,
-    private socialAuth: SocialAuthService
+    private socialAuth: SocialAuthService,
+    private logger: LoggerService
   ) {}
 
   ngOnInit() {
@@ -102,21 +105,40 @@ export class RegisterComponent implements OnInit {
         this.appContext.showSnackBar("info", "OTP Sent", 2000);
         this.register = 1;
         this.disabledButton = false;
+      } else {
+        this.register = 0;
+        this.disabledButton = false;
+        this.appContext.showSnackBar("error", "Error", 2000);
       }
     });
+  }
+
+  onCountryChange(e) {
+    this.defaultCountry = e.dialCode
+  }
+
+  getPhone() {
+    return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`
   }
 
   submitFormPhone() {
     this.disabledButton = true;
     if (this.isValidPhone) {
+
+      let phone = this.getPhone().replace(/ /g, "")
       this.api
-        .sendSms(this.phoneNumberFormControl.value)
+        .sendSms(phone)
         .subscribe((e: any) => {
           if (e.status == 200) {
-            this.appContext.showSnackBar("info", "OTP Sent", 2000);
+            this.appContext.showSnackBar("info", `OTP Sent: ${phone}`, 2000);
+            this.logger.info("UI", `Registration - OTP Sent - ${phone}`, { phone });
             this.register = 1;
-            this.disabledButton = false;
+          } else {
+            this.appContext.showSnackBar("error", e.error.Details, 2000);
+            this.logger.error("UI", "Registration - " + e.error.Details, { phone });
           }
+
+          this.disabledButton = false;
         });
     }
   }
@@ -185,53 +207,37 @@ export class RegisterComponent implements OnInit {
           }
         });
     } else {
+
+      let phone = this.getPhone()
+
       this.api
         .verifySmsOTP(
-          this.phoneNumberFormControl.value,
+          phone,
           this.otpFormControl.value
         )
         .subscribe((e: any) => {
           if (e.status) {
-            if (
-              this.appContext.currentUser?.userUUID &&
-              !this.appContext.currentUser?.email
-            ) {
-              // update user
-              this.api
-                .createUserEmailUpdate({
-                  userUUID: this.appContext.currentUser?.userUUID,
-                  userName: this.nameFormControl.value,
-                  email: this.emailFormControl.value,
-                  password: this.passwordFormControl.value,
-                })
-                .subscribe((data) => {
-                  this.appContext.showSnackBar(
-                    "info",
-                    "Account created.",
-                    2000
-                  );
-                  location.reload();
-                });
-            } else {
-              this.api
-                .createUser({
-                  userName: this.nameFormControl.value,
-                  phone: this.phoneNumberFormControl.value,
-                })
-                .subscribe((data) => {
-                  this.appContext.showSnackBar(
-                    "info",
-                    "Account created.",
-                    2000
-                  );
-                  location.reload();
-                });
-            }
+            this.logger.info("UI", `Registration - OTP Verified`, { phone, otp: this.otpFormControl.value, name: this.nameFormControl.value });
+            this.api
+              .createUser({
+                userName: this.nameFormControl.value,
+                phone: phone,
+              })
+              .subscribe((data) => {
+                this.logger.info("UI", `Registration Success`, { phone, name: this.nameFormControl.value });
+                this.appContext.showSnackBar(
+                  "info",
+                  "Account created.",
+                  2000
+                );
+                location.reload();
+              });
           } else {
             this.disabledButton = false;
+            this.logger.error("UI", `Registration - ${e.error.Details} - ${phone}`, { phone, otp: this.otpFormControl.value, name: this.nameFormControl.value });
             this.appContext.showSnackBar(
               "error",
-              "Entered OTP is incorrect/ expired.",
+              e.error.Details || "Entered OTP is incorrect/ expired.",
               2000
             );
           }
