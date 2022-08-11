@@ -45,9 +45,7 @@ export class FeedbackComponent implements OnInit {
     Validators.required,
     Validators.email,
   ]);
-  nameFormControl = new FormControl("", [
-    Validators.required
-  ]);
+  nameFormControl = new FormControl("", [Validators.required]);
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
 
@@ -55,25 +53,41 @@ export class FeedbackComponent implements OnInit {
     private api: ApiService,
     private appContext: ContextService,
     public common: CommonService,
-    public logger : LoggerService,
+    public logger: LoggerService,
     public dialogRef: MatDialogRef<FeedbackComponent>
-  ) { }
+  ) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   submitForm() {
     this.disabledButton = true;
-    if (this.emailFormControl.value.trim() && this.feedbackFormControl.value.trim() !== "") {
-      this.api.userFeedback({ name: this.nameFormControl.value, email: this.emailFormControl.value, content: this.feedbackFormControl.value }).subscribe(data => {
-        this.appContext.showSnackBar(
-          "success",
-          "Thank you for your valuable feedback!",
-          2000
-        );
-        this.logger.info("UI", "Feedback Submitted", data)
-        this.disabledButton = false;
-        this.dialogRef.close();
-      })
+    this.logger.info("UI", "Feedback Submit Clicked", {});
+    
+    if (
+      this.emailFormControl.value.trim() &&
+      this.feedbackFormControl.value.trim() !== ""
+    ) {
+      this.api
+        .userFeedback({
+          name: this.nameFormControl.value,
+          email: this.emailFormControl.value,
+          content: this.feedbackFormControl.value,
+        })
+        .subscribe({
+          next: (data) => { 
+            this.appContext.showSnackBar(
+              "success",
+              "Thank you for your valuable feedback!",
+              2000
+            );
+            this.logger.info("UI", "Feedback Submitted", data);
+            this.disabledButton = false;
+            this.dialogRef.close();
+          },
+          error: error => {
+            this.logger.error("UI", "Error submitting the feedback.", error);
+          }
+        });
     }
   }
 

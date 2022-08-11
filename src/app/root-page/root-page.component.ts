@@ -379,6 +379,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showMeetingDialog() {
+    this.logger.info("UI", "Start meeting button clicked", {});
+
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
       this.appContext.currentUser
@@ -386,7 +388,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showCreateMeetingTopic = true;
       this.logger.info(
         "UI",
-        "show create-meeting dialog",
+        "Create-meeting dialog opened",
         this.appContext.meetingCheckData["user"]
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
@@ -395,7 +397,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       // this.showCreateUser = true;
       this.common.auth.next("register");
       this.appContext["nextDialog"] = "meeting";
-      this.logger.info("UI", "show create-user dialog", {});
+      this.logger.info("UI", "Register dialog opened", {});
     }
 
     this.appContext.isActiveInMeeting = true;
@@ -423,7 +425,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext["nextDialog"] = "schedule-meeting";
       this.logger.info(
         "UI",
-        "show create-user dialog (Triggered on-click of shedule-meeting)",
+        "show create-user dialog (Triggered on-click of schedule-meeting)",
         {}
       );
     }

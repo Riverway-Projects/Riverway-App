@@ -58,7 +58,7 @@
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
     <p class="mt-2">Already have an account? <b style="cursor: pointer;"
-        (click)="cancel(); common.auth.next('login')">Login</b></p>
+        (click)="cancel(); switchToLogin()">Login</b></p>
 
     <div class="social-btn">
       <button (click)="loginWithGoogle()" mat-raised-button>
