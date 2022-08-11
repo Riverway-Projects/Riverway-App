@@ -86,7 +86,8 @@ export class RegisterComponent implements OnInit {
   }
 
   submitForm() {
-    if (
+  
+  if (
       this.passwordFormControl.value.trim() !==
       this.confirmPasswordFormControl.value.trim()
     ) {
@@ -101,6 +102,11 @@ export class RegisterComponent implements OnInit {
     this.disabledButton = true;
 
     this.api.sendMail(this.emailFormControl.value).subscribe((e: any) => {
+      if (e.status == 409) {
+        this.appContext.showSnackBar("error", e.error, 2000);
+        this.register = 0;
+        this.disabledButton = false;
+      }
       if (e.status == 200) {
         this.appContext.showSnackBar("info", "OTP Sent", 2000);
         this.register = 1;
@@ -108,7 +114,7 @@ export class RegisterComponent implements OnInit {
       } else {
         this.register = 0;
         this.disabledButton = false;
-        this.appContext.showSnackBar("error", "Error", 2000);
+        this.appContext.showSnackBar("error", e.error, 2000);
       }
     });
   }

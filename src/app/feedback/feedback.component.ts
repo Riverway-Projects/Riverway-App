@@ -10,6 +10,8 @@ import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
 import { MatDialogRef } from "@angular/material/dialog";
+import { LoggerService } from "../service/logger/logger.service";
+
 import {
   SocialAuthService,
   GoogleLoginProvider,
@@ -53,6 +55,7 @@ export class FeedbackComponent implements OnInit {
     private api: ApiService,
     private appContext: ContextService,
     public common: CommonService,
+    public logger : LoggerService,
     public dialogRef: MatDialogRef<FeedbackComponent>
   ) { }
 
@@ -67,6 +70,7 @@ export class FeedbackComponent implements OnInit {
           "Thank you for your valuable feedback!",
           2000
         );
+        this.logger.info("UI", "Feedback Submitted", data)
         this.disabledButton = false;
         this.dialogRef.close();
       })

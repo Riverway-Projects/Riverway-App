@@ -40,11 +40,7 @@
         <input type="text" (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
     </div>
-
-    <div *ngIf="toggleEmail" class="forgot-pass" (click)="cancel(); common.auth.next('forgot')">
-      <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">Forgot
-        password</p>
-    </div>
+    
     <div class="forgot-pass" (click)="toggleEmailPhone()">
       <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">{{ toggleEmail
         ? "Register with phone": "Register with email"}}</p>

@@ -123,9 +123,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     
     let isAppFGTrue = localStorage.getItem("isAppFG");
-    if (!isAppFGTrue) {
-      this.isAppFG = true;
-    }
 
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
@@ -345,14 +342,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   meetingDataInput(data: any) {
+    if (this.appContext.isMobile) {
+      this.isAppFG = true;
+    localStorage.setItem("isAppFG", "false");
+    }
     this.showCreateMeetingTopic = false;
     this.meetingDetails = data["meetingData"];
     this.meetingToken = data["meetingToken"];
     this.newMeeting = true;
     this.showjoinoptions = true;
-
-    this.isAppFG = true;
-    localStorage.setItem("isAppFG", "false");
 
     let logMsg;
     let meetingData = data["meetingData"];
