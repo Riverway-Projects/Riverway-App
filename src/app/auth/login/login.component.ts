@@ -29,7 +29,8 @@ export class LoginComponent implements OnInit {
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
   toggleEmail = false;
-  isLogin = 0
+  isLogin = 0;
+  defaultCountry = 91;
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService, private logger: LoggerService) { }
 
@@ -76,7 +77,8 @@ export class LoginComponent implements OnInit {
 
   loginSms() {
     this.disabledButton = true
-    this.api.loginSmsSend({ phone: this.phoneNumberFormControl.value })
+    let phone = this.getPhone();
+    this.api.loginSmsSend({ phone })
       .subscribe({
         next: (data: any) => {
           if (data.status) {
@@ -103,12 +105,35 @@ export class LoginComponent implements OnInit {
     this.logger.info("UI", "Switched to register", {});
   }
 
-  // getPhone() {
-  //   return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`
-  // }
+  getPhone() {
+    return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`;
+  }
+
+  isValidPhone(phoneNumber) {
+    var found = phoneNumber.search(
+      /^(\+{1}\d{2,3}\s?[(]{1}\d{1,3}[)]{1}\s?\d+|\+\d{2,3}\s{1}\d+|\d+){1}[\s|-]?\d+([\s|-]?\d+){1,2}$/
+    );
+    if (found > -1) {
+      return true;
+    } else {
+      this.disabledButton = false;
+      this.appContext.showSnackBar("error", "Invalid phone number.", 2000);
+      return false;
+    }
+  }
+
+  onCountryChange(e) {
+    this.logger.info("UI", "Country code changed", {
+      previousCode: this.defaultCountry,
+      countryCode: e.dialCode,
+    });
+    this.defaultCountry = e.dialCode;
+  }
   
   loginOTPVerify() {
-    this.api.loginSmsVerify({ phone: this.phoneNumberFormControl.value, otp: this.otpFormControl.value }).subscribe((e: any) => {
+    let phone = this.getPhone();
+
+    this.api.loginSmsVerify({ phone, otp: this.otpFormControl.value }).subscribe((e: any) => {
       if (e.status == 'success') {
         this.logger.info("UI", `Login sms verified.`, {});
         location.reload();

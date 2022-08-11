@@ -6,9 +6,7 @@
       <mat-label>Name *</mat-label>
       <input type="text" matInput [formControl]="nameFormControl" [errorStateMatcher]="matcher"
         placeholder="Enter Name">
-      <!-- <div *ngIf="nameFormControl.hasError('email') && !nameFormControl.hasError('required')">
-          Please enter a valid email address
-        </div> -->
+
     </mat-form-field>
     <div *ngIf="toggleEmail">
       <mat-form-field class="w-100">
@@ -23,9 +21,7 @@
         <mat-label>Password *</mat-label>
         <input type="password" matInput [formControl]="passwordFormControl" [errorStateMatcher]="matcher"
           placeholder="Enter Password">
-        <!-- <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
-          Please enter a valid email address
-        </div> -->
+        
       </mat-form-field>
       <mat-form-field class="w-100">
         <mat-label>Confirm Password *</mat-label>

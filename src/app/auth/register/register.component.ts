@@ -248,10 +248,11 @@ export class RegisterComponent implements OnInit {
           if (e.status) {
             this.logger.info("UI", `SMS Registration - OTP Verified`, {
               name: this.nameFormControl.value,
-            });
+            }); 
             this.api
               .createUser({
                 userName: this.nameFormControl.value,
+                phone: phone
               })
               .subscribe((data) => {
                 this.logger.info("UI", `SMS Registration Success`, {

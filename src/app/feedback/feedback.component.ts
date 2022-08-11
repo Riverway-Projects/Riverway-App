@@ -85,6 +85,12 @@ export class FeedbackComponent implements OnInit {
             this.dialogRef.close();
           },
           error: error => {
+            this.disabledButton = false;
+            this.appContext.showSnackBar(
+              "error",
+              "Error submitting the feedback.",
+              2000
+            );
             this.logger.error("UI", "Error submitting the feedback.", error);
           }
         });
