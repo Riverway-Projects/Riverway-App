@@ -6,9 +6,7 @@
       <mat-label>Name *</mat-label>
       <input type="text" matInput [formControl]="nameFormControl" [errorStateMatcher]="matcher"
         placeholder="Enter Name">
-      <!-- <div *ngIf="nameFormControl.hasError('email') && !nameFormControl.hasError('required')">
-          Please enter a valid email address
-        </div> -->
+
     </mat-form-field>
     <div *ngIf="toggleEmail">
       <mat-form-field class="w-100">
@@ -23,9 +21,7 @@
         <mat-label>Password *</mat-label>
         <input type="password" matInput [formControl]="passwordFormControl" [errorStateMatcher]="matcher"
           placeholder="Enter Password">
-        <!-- <div *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
-          Please enter a valid email address
-        </div> -->
+        
       </mat-form-field>
       <mat-form-field class="w-100">
         <mat-label>Confirm Password *</mat-label>
@@ -40,11 +36,7 @@
         <input type="text" (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
     </div>
-
-    <div *ngIf="toggleEmail" class="forgot-pass" (click)="cancel(); common.auth.next('forgot')">
-      <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">Forgot
-        password</p>
-    </div>
+    
     <div class="forgot-pass" (click)="toggleEmailPhone()">
       <p style="font-size: small; text-decoration: underline; cursor: pointer; color: rgb(12, 185, 253);">{{ toggleEmail
         ? "Register with phone": "Register with email"}}</p>
@@ -62,7 +54,7 @@
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
     <p class="mt-2">Already have an account? <b style="cursor: pointer;"
-        (click)="cancel(); common.auth.next('login')">Login</b></p>
+        (click)="cancel(); switchToLogin()">Login</b></p>
 
     <div class="social-btn">
       <button (click)="loginWithGoogle()" mat-raised-button>

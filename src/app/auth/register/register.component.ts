@@ -57,7 +57,7 @@ export class RegisterComponent implements OnInit {
   isRegisterWithGoogle = false;
   isRegisterWithFacebook = false;
   toggleEmail = true;
-  defaultCountry = 91
+  defaultCountry = 91;
 
   constructor(
     private api: ApiService,
@@ -77,9 +77,15 @@ export class RegisterComponent implements OnInit {
             email: user.email,
             password: user.id,
           })
-          .subscribe((data) => {
-            this.appContext.showSnackBar("info", "Account created.", 2000);
-            location.reload();
+          .subscribe({
+            next: (data) => {
+              this.appContext.showSnackBar("info", "Account created.", 2000);
+              this.logger.info("UI", "Ouath login success", data);
+              location.reload();
+            },
+            error: (error) => {
+              this.logger.error("UI", "Ouath login error", error);
+            },
           });
       }
     });
@@ -101,45 +107,57 @@ export class RegisterComponent implements OnInit {
     this.disabledButton = true;
 
     this.api.sendMail(this.emailFormControl.value).subscribe((e: any) => {
-      if (e.status == 200) {
+      if (e.code == 409) {
+        this.appContext.showSnackBar("error", e.error, 2000);
+        this.register = 0;
+        this.disabledButton = false;
+        this.logger.error("UI", "Email already exists", e);
+      } else if (e.status == 200) {
         this.appContext.showSnackBar("info", "OTP Sent", 2000);
         this.register = 1;
         this.disabledButton = false;
+        this.logger.info("UI", "OTP sent to email", e);
       } else {
         this.register = 0;
         this.disabledButton = false;
-        this.appContext.showSnackBar("error", "Error", 2000);
+        this.appContext.showSnackBar("error", e.error, 2000);
+        this.logger.error("UI", "Failed to send OTP.", e);
       }
     });
   }
 
   onCountryChange(e) {
-    this.defaultCountry = e.dialCode
+    this.logger.info("UI", "Country code changed", {
+      previousCode: this.defaultCountry,
+      countryCode: e.dialCode,
+    });
+    this.defaultCountry = e.dialCode;
   }
 
   getPhone() {
-    return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`
+    return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`;
   }
 
   submitFormPhone() {
     this.disabledButton = true;
     if (this.isValidPhone) {
+      let phone = this.getPhone().replace(/ /g, "");
+      this.api.sendSms(phone).subscribe((e: any) => {
+        if (e.status == 200) {
+          this.appContext.showSnackBar("info", `OTP Sent: ${phone}`, 2000);
+          this.logger.info("UI", `Registration - OTP Sent - ${phone}`, {
+            phone,
+          });
+          this.register = 1;
+        } else {
+          this.appContext.showSnackBar("error", e.error.Details, 2000);
+          this.logger.error("UI", "Registration - " + e.error.Details, {
+            phone,
+          });
+        }
 
-      let phone = this.getPhone().replace(/ /g, "")
-      this.api
-        .sendSms(phone)
-        .subscribe((e: any) => {
-          if (e.status == 200) {
-            this.appContext.showSnackBar("info", `OTP Sent: ${phone}`, 2000);
-            this.logger.info("UI", `Registration - OTP Sent - ${phone}`, { phone });
-            this.register = 1;
-          } else {
-            this.appContext.showSnackBar("error", e.error.Details, 2000);
-            this.logger.error("UI", "Registration - " + e.error.Details, { phone });
-          }
-
-          this.disabledButton = false;
-        });
+        this.disabledButton = false;
+      });
     }
   }
 
@@ -150,21 +168,28 @@ export class RegisterComponent implements OnInit {
     if (found > -1) {
       return true;
     } else {
+      this.disabledButton = false;
+      this.appContext.showSnackBar("error", "Invalid phone number.", 2000);
       return false;
     }
   }
 
   registerOTPVerify() {
     this.disabledButton = true;
+
+    // email otp verification
     if (this.toggleEmail) {
       this.api
         .verifyEmailOTP(this.emailFormControl.value, this.otpFormControl.value)
         .subscribe((e: any) => {
           if (e.status) {
+            this.logger.info("UI", `Email OTP verification Success`, {});
+
             if (
               this.appContext.currentUser?.userUUID &&
               !this.appContext.currentUser?.email
             ) {
+              this.logger.info("UI", `Session Exists: update email`, {});
               // update user
               this.api
                 .createUserEmailUpdate({
@@ -189,6 +214,12 @@ export class RegisterComponent implements OnInit {
                   password: this.passwordFormControl.value,
                 })
                 .subscribe((data) => {
+                  this.logger.info(
+                    "UI",
+                    `User registration with email success.`,
+                    {}
+                  );
+
                   this.appContext.showSnackBar(
                     "info",
                     "Account created.",
@@ -201,40 +232,40 @@ export class RegisterComponent implements OnInit {
             this.disabledButton = false;
             this.appContext.showSnackBar(
               "error",
-              "Entered OTP is incorrect/ expired.",
+              "Entered Email OTP is incorrect/ expired.",
               2000
             );
+            this.logger.error("UI", `Entered OTP is incorrect/ expired.`, e);
           }
         });
     } else {
-
-      let phone = this.getPhone()
+      // sms otp verification
+      let phone = this.getPhone();
 
       this.api
-        .verifySmsOTP(
-          phone,
-          this.otpFormControl.value
-        )
+        .verifySmsOTP(phone, this.otpFormControl.value)
         .subscribe((e: any) => {
           if (e.status) {
-            this.logger.info("UI", `Registration - OTP Verified`, { phone, otp: this.otpFormControl.value, name: this.nameFormControl.value });
+            this.logger.info("UI", `SMS Registration - OTP Verified`, {
+              name: this.nameFormControl.value,
+            }); 
             this.api
               .createUser({
                 userName: this.nameFormControl.value,
-                phone: phone,
+                phone: phone
               })
               .subscribe((data) => {
-                this.logger.info("UI", `Registration Success`, { phone, name: this.nameFormControl.value });
-                this.appContext.showSnackBar(
-                  "info",
-                  "Account created.",
-                  2000
-                );
+                this.logger.info("UI", `SMS Registration Success`, {
+                  name: this.nameFormControl.value,
+                });
+                this.appContext.showSnackBar("info", "Account created.", 2000);
                 location.reload();
               });
           } else {
             this.disabledButton = false;
-            this.logger.error("UI", `Registration - ${e.error.Details} - ${phone}`, { phone, otp: this.otpFormControl.value, name: this.nameFormControl.value });
+            this.logger.error("UI", `SMS Registration - ${e.error.Details}`, {
+              name: this.nameFormControl.value,
+            });
             this.appContext.showSnackBar(
               "error",
               e.error.Details || "Entered OTP is incorrect/ expired.",
@@ -250,15 +281,33 @@ export class RegisterComponent implements OnInit {
     this.appContext.isActiveInMeeting = false;
   }
 
+  switchToLogin() {
+    this.common.auth.next("login");
+    this.logger.info("UI", "Switched to login", {});
+  }
+
   toggleEmailPhone() {
+    this.logger.info(
+      "UI",
+      this.toggleEmail
+        ? "Clicked Register with phone"
+        : "Clicked Register with email",
+      {}
+    );
     this.toggleEmail = !this.toggleEmail;
   }
 
   loginWithGoogle(): void {
     this.isRegisterWithGoogle = true;
+    this.logger.info("UI", "Clicked google button", {});
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID).catch((data) => {
       console.log("Google Error: ", data);
       if (data.message.includes("signIn")) {
+        this.logger.error(
+          "UI",
+          "Third-party cookies are blocked. Please allow cookies",
+          {}
+        );
         this.appContext.showSnackBar(
           "error",
           "Third-party cookies are blocked. Please allow cookies",
@@ -270,8 +319,14 @@ export class RegisterComponent implements OnInit {
 
   loginWithFacebook(): void {
     this.isRegisterWithGoogle = true;
+    this.logger.info("UI", "Clicked facebook button", {});
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID).catch((data) => {
       console.log("Facebook Error: ", data);
+      this.logger.error(
+        "UI",
+        "Third-party cookies are blocked. Please allow cookies",
+        {}
+      );
       this.appContext.showSnackBar(
         "error",
         "Third-party cookies are blocked. Please allow cookies",

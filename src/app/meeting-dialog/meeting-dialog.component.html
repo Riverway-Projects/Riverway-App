@@ -11,11 +11,12 @@
 
       <div class="dialog-controls d-flex">
         <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream">
-          <mat-icon (click)="appContext.isShowScreenShare = true" (mouseover)="toggleSS(false)" (mouseout)="toggleSS(true)">screen_share</mat-icon>
+          <mat-icon (click)="appContext.isShowScreenShare = true" (mouseover)="toggleSS(false)"
+            (mouseout)="toggleSS(true)">screen_share</mat-icon>
           <div class="toggleSS" (click)="appContext.isShowScreenShare = true" *ngIf="!isToggleSS"
-          style=" background: #fff; height: 15px; width: 155px; position: absolute; top: 22px; right: 40px; z-index: 1000; font-size: 10px; text-align: center; border-radius: 5px; color: #000; cursor: pointer;">
-          Toggle screenshare window
-        </div>
+            style=" background: #fff; height: 15px; width: 155px; position: absolute; top: 22px; right: 40px; z-index: 1000; font-size: 10px; text-align: center; border-radius: 5px; color: #000; cursor: pointer;">
+            Toggle screenshare window
+          </div>
         </div>
         <div class="close-dialog">
           <i class="fa fa-times meeting-dialog-close-icon" (click)="leaveMeeting = true"></i>
@@ -225,7 +226,7 @@
 <ng-template #chatContainer></ng-template>
 <ng-template #whiteBoardContainer></ng-template>
 
-<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+<p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog exitMeet" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Leave Meeting
@@ -296,7 +297,7 @@
     </span>
     <span class="document-social" (click)="shareLink('copy-clipboard')">
       <img src="assets/img/document.svg">
-      Copy 
+      Copy
     </span>
     <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
     <span class="gmail-social" (click)="shareLink('gmail')">
@@ -308,6 +309,14 @@
       iOS
     </span>
   </div>
+
+  <div class="direct-links">
+    <p (click)="shareLink('copy-link')" style="text-align: center;"> Copy Conference Link <mat-icon>content_copy</mat-icon>
+    </p>
+    <p (click)="shareLink('copy-code')" style="text-align: center;"> Conference Code: {{otum}} <mat-icon>content_copy</mat-icon>
+    </p>
+  </div>
+
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2">

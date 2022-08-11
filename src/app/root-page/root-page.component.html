@@ -38,18 +38,16 @@
         </div>
 
         <div class="list-container">
-          <div *ngFor="let meeting of appContext.recentMeetings">
+          <div *ngFor="let meeting of appContext.recentMeetings.slice(0,2)">
             <a class="each-meeting shadow-c mb-1"
               *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
-              <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
-              <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
               <span>
                 <div class="meeting-topic">
                   {{meeting.meetingName}}
                 </div>
                 <span style="font-size: 11px;">
                   <div class="created-by">Hosted By:
-                    {{ getCreatorName(meeting) }}
+                    {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
                   </div>
                   <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for:
                     {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},

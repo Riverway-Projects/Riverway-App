@@ -121,11 +121,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    
     let isAppFGTrue = localStorage.getItem("isAppFG");
-    if (!isAppFGTrue) {
-      this.isAppFG = true;
-    }
 
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
@@ -345,14 +341,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   meetingDataInput(data: any) {
+    if (this.appContext.isMobile) {
+      this.isAppFG = true;
+      localStorage.setItem("isAppFG", "false");
+    }
     this.showCreateMeetingTopic = false;
     this.meetingDetails = data["meetingData"];
     this.meetingToken = data["meetingToken"];
     this.newMeeting = true;
     this.showjoinoptions = true;
-
-    this.isAppFG = true;
-    localStorage.setItem("isAppFG", "false");
 
     let logMsg;
     let meetingData = data["meetingData"];
@@ -381,6 +378,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showMeetingDialog() {
+    this.logger.info("UI", "Start meeting button clicked", {});
+
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
       this.appContext.currentUser
@@ -388,7 +387,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showCreateMeetingTopic = true;
       this.logger.info(
         "UI",
-        "show create-meeting dialog",
+        "Create-meeting dialog opened",
         this.appContext.meetingCheckData["user"]
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
@@ -397,7 +396,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       // this.showCreateUser = true;
       this.common.auth.next("register");
       this.appContext["nextDialog"] = "meeting";
-      this.logger.info("UI", "show create-user dialog", {});
+      this.logger.info("UI", "Register dialog opened", {});
     }
 
     this.appContext.isActiveInMeeting = true;
@@ -408,6 +407,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
+    this.logger.info("UI", "Schedule meeting button clicked", {});
+
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
       this.appContext.currentUser
@@ -415,7 +416,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showScheduleMeeting = true;
       this.logger.info(
         "UI",
-        "show schedule-meeting dialog",
+        "Schedule-meeting dialog opened",
         this.appContext.meetingCheckData["user"]
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
@@ -425,7 +426,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext["nextDialog"] = "schedule-meeting";
       this.logger.info(
         "UI",
-        "show create-user dialog (Triggered on-click of shedule-meeting)",
+        "User not registered, Create User dialog opened",
         {}
       );
     }
@@ -443,6 +444,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showJoinOTMUModal(): void {
+    this.logger.info("UI", "Join meeting button clicked", {});
+
     if (
       this.appContext.currentUser ||
       Object.keys(this.appContext.meetingCheckData["user"]).length
@@ -450,7 +453,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showJoinOtumMeet = true;
       this.logger.info(
         "UI",
-        "Show join via OTMU modal-dialog",
+        "Join Meeting dialog opened",
         this.appContext.meetingCheckData["user"]
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
@@ -700,9 +703,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingTopic = this.meetingName;
       let conferenceTopic = _.capitalize(meetingTopic);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard" || kind == "iOS") {
         let $temp = $("<textarea></textarea>");
@@ -832,7 +833,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
   }
-  
+
   keepAppFG() {
     this.isAppFG = false;
     localStorage.setItem("isAppFG", "true");

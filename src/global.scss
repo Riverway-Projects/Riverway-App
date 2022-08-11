@@ -564,11 +564,15 @@ label {
 
 .invites-dialog {
   width: 480px;
-  height: 200px;
+  height: 260px;
 
   .p-dialog-content {
     height: inherit;
   }
+}
+
+.exitMeet {
+  height: 160px;
 }
 
 .rename-meeting-dialog {

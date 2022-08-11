@@ -24,9 +24,8 @@
 
     <div *ngIf="!toggleEmail">
       <mat-form-field class="w-100">
-        <mat-label>Phone Number *</mat-label>
-        <input type="text" matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"
-          placeholder="Enter phone number with Country Code">
+        <mat-label>Phone Number *</mat-label><br>
+        <input type="text" (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
     </div>
     <div class="forgot-pass" (click)="toggleEmailPhone()">
@@ -44,7 +43,7 @@
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
     <p class="mt-2">Don't have an account? <b style="cursor: pointer;"
-        (click)="cancel(); common.auth.next('register')">Create</b></p>
+        (click)="cancel(); switchToRegister()">Create</b></p>
   </form>
 
   <form *ngIf="isLogin == 1">
