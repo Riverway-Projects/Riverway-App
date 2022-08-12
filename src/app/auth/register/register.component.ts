@@ -108,9 +108,9 @@ export class RegisterComponent implements OnInit {
 
     this.api.sendMail(this.emailFormControl.value).subscribe((e: any) => {
       if (e.code == 409) {
-        this.appContext.showSnackBar("error", e.error, 2000);
         this.register = 0;
         this.disabledButton = false;
+        this.appContext.showSnackBar("error", e.msg, 2000);
         this.logger.error("UI", "Email already exists", e);
       } else if (e.status == 200) {
         this.appContext.showSnackBar("info", "OTP Sent", 2000);
