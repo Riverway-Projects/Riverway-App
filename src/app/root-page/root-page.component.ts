@@ -263,6 +263,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
 
       if (data == "forgot") {
+        this.logger.info("UI", "clicked on forgot password",{})
         let ref = this.registerDialog.open(ForgotPwdComponent, {
           width: "500px",
           height: "600px",

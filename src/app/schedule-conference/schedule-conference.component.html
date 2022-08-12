@@ -104,22 +104,18 @@
           <img src="assets/img/document.svg">
           Copy
         </span>
-        <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
+        <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
+        <mat-menu #copyOptions="matMenu" yPosition="above">
+          <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
+          <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
+        </mat-menu>
         <span class="gmail-social" (click)="shareLink('gmail')">
           <img src="assets/img/gmail.svg">
           Mail
         </span>
       </div>
-      <div class="direct-links">
-        <p (click)="shareLink('copy-link')"> Copy Conference Link <mat-icon>content_copy</mat-icon></p>
-        <p (click)="shareLink('copy-code')"> Conference Code: {{otum}} <mat-icon>content_copy</mat-icon></p>
-      </div>
     </div>
-
-    <mat-menu #copyOptions="matMenu" yPosition="above">
-      <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
-      <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
-    </mat-menu>
+    
   </div>
 
 </p-dialog>
