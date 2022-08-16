@@ -7,6 +7,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { CommonService } from './../../service/common.service'
 import { Router } from '@angular/router';
 import { SocialAuthService, GoogleLoginProvider, FacebookLoginProvider } from 'angularx-social-login';
+import { LoggerService } from './../../service/logger/logger.service';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -28,9 +29,10 @@ export class LoginComponent implements OnInit {
   matcher = new MyErrorStateMatcher();
   disabledButton = false;
   toggleEmail = false;
-  isLogin = 0
+  isLogin = 0;
+  defaultCountry = 91;
 
-  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService) { }
+  constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService, private logger: LoggerService) { }
 
   ngOnInit() {
     this.socialAuth.authState.subscribe(user => {
@@ -38,13 +40,16 @@ export class LoginComponent implements OnInit {
         this.api.login({ email: user.email, password: user.id })
           .subscribe((data: any) => {
             if (data.status == 'success') {
+              this.logger.info("UI", `Oauth login success`, {});
               location.reload();
             } else if (data.code == 404) {
               this.disabledButton = false
+              this.logger.error("UI", `Email or password is wrong.`, data);
               this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
             } else {
               this.disabledButton = false
-              this.appContext.showSnackBar('error', "Failed", 2000);
+              this.logger.error("UI", `Failed to login with email`, data);
+              this.appContext.showSnackBar('error', "Failed to login with email", 2000);
             }
           })
       }
@@ -56,40 +61,98 @@ export class LoginComponent implements OnInit {
     this.api.login({ email: this.emailFormControl.value, password: this.passwordFormControl.value })
       .subscribe((data: any) => {
         if (data.status == 'success') {
+          this.logger.info("UI", `Email login success`, {});
           location.reload();
         } else if (data.code == 404) {
           this.disabledButton = false
+          this.logger.error("UI", `Email or password is wrong.`, data);
           this.appContext.showSnackBar('error', "Email or password is wrong.", 2000);
         } else {
           this.disabledButton = false
-          this.appContext.showSnackBar('error', "Failed", 2000);
+          this.appContext.showSnackBar('error', "Failed to login with email", 2000);
+          this.logger.error("UI", `Failed to login with email`, data);
         }
       })
   }
 
   loginSms() {
     this.disabledButton = true
-    this.api.loginSmsSend({ phone: this.phoneNumberFormControl.value })
-      .subscribe((data: any) => {
-        if (data.status) {
+    let phone = this.getPhone();
+    this.api.loginSmsSend({ phone })
+      .subscribe({
+        next: (data: any) => {
+          if (data.status) {
+            this.appContext.showSnackBar('success', "SMS OTP Sent", 2000);
+            this.logger.info("UI", `Login sms sent.`, {});
+            this.isLogin = 1;
+          } else {
+            this.appContext.showSnackBar('error', data.error?.Details || data.msg, 2000);
+            this.logger.error("UI", data.error?.Details || data.msg, data);
+          }
+
           this.disabledButton = false
-          this.isLogin = 1;
+
+        },
+        error: error => {
+          this.appContext.showSnackBar('error', "Error sending sms otp", 2000);
+          this.logger.error("UI", `Error sending sms otp`, error);
         }
       })
   }
 
+  switchToRegister() {
+    this.common.auth.next("register");
+    this.logger.info("UI", "Switched to register", {});
+  }
+
+  getPhone() {
+    return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`;
+  }
+
+  isValidPhone(phoneNumber) {
+    var found = phoneNumber.search(
+      /^(\+{1}\d{2,3}\s?[(]{1}\d{1,3}[)]{1}\s?\d+|\+\d{2,3}\s{1}\d+|\d+){1}[\s|-]?\d+([\s|-]?\d+){1,2}$/
+    );
+    if (found > -1) {
+      return true;
+    } else {
+      this.disabledButton = false;
+      this.appContext.showSnackBar("error", "Invalid phone number.", 2000);
+      return false;
+    }
+  }
+
+  onCountryChange(e) {
+    this.logger.info("UI", "Country code changed", {
+      previousCode: this.defaultCountry,
+      countryCode: e.dialCode,
+    });
+    this.defaultCountry = e.dialCode;
+  }
+  
   loginOTPVerify() {
-    this.api.loginSmsVerify({ phone: this.phoneNumberFormControl.value, otp: this.otpFormControl.value }).subscribe((e: any) => {
+    let phone = this.getPhone();
+
+    this.api.loginSmsVerify({ phone, otp: this.otpFormControl.value }).subscribe((e: any) => {
       if (e.status == 'success') {
+        this.logger.info("UI", `Login sms verified.`, {});
         location.reload();
       } else {
         this.disabledButton = false
+        this.logger.error("UI", `Entered OTP is incorrect/ expired.`, {});
         this.appContext.showSnackBar('error', 'Entered OTP is incorrect/ expired.', 2000);
       }
     })
   }
 
   toggleEmailPhone() {
+    this.logger.info(
+      "UI",
+      this.toggleEmail
+        ? "Clicked Register with phone"
+        : "Clicked Register with email",
+      {}
+    );
     this.toggleEmail = !this.toggleEmail;
   }
 
@@ -99,18 +162,40 @@ export class LoginComponent implements OnInit {
   }
 
   loginWithGoogle(): void {
+    this.logger.info("UI", "Clicked continue with google", {});
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
       .catch(data => {
         this.socialAuth.signOut();
-        this.router.navigate(['login']);
+        // this.router.navigate(['login']);
+        this.logger.error(
+          "UI",
+          "Error oauth google login",
+          data
+        );
+        this.appContext.showSnackBar(
+          "error",
+          "Error oauth google login",
+          5000
+        );
       });
   }
 
   loginWithFacebook(): void {
+    this.logger.info("UI", "Clicked continue with facebook", {});
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
       .catch(data => {
         this.socialAuth.signOut();
-        this.router.navigate(['login']);
+        // this.router.navigate(['login']);
+        this.logger.error(
+          "UI",
+          "Error oauth facebook login",
+          data
+        );
+        this.appContext.showSnackBar(
+          "error",
+          "Error oauth facebook login",
+          5000
+        );
       });
   }
 }

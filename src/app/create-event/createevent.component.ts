@@ -107,8 +107,10 @@ export class CreateeventComponent implements OnInit {
               this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
             });
 
-            if (environment.environment == 'production' || environment.environment == 'testing')
-              this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
+            // if (environment.environment == 'production' || environment.environment == 'testing')
+            let tokenLogger =  this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] }, this.appContext.noTokenLogger);
+            console.log('token', tokenLogger);
+            
 
             this.logger.connectionObserver.subscribe(mydata => {
               this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
