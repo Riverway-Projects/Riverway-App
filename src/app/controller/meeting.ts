@@ -478,13 +478,14 @@ export class Meeting {
     });
   }
 
-  joinMeeting(meetingToken, selfUser, meetingData) {
+  joinMeeting(meetingToken, selfUser, meetingData) { 
     this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);
     this.meeting.meetingUUID = meetingData['meetingUUID']
     this.meeting.meetingTopic = meetingData['meetingName'];
     this.appContext.currentMeeting = meetingData;
-    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false }).subscribe((data) => { });
+
+    this.apiService.updateMeetingDetails({ meetingUUID: meetingData['meetingUUID'], leftMeeting: false, meetingEnded: false, restartedTime: meetingData.meetingEnded == "true" ? Date.now(): undefined }).subscribe((data) => { });
 
     return new Promise((res, rej) => {
       this.selfUser = new SelfUser(selfUser, this.meeting.meetingUUID, this.inject, this);
