@@ -19,7 +19,7 @@ export class CreatemeetingComponent implements OnInit {
   isOnlyScreen = "true"
   registerForm: FormGroup;
   disableCreateButton = false
-  isAgreed = this.appContext.currentUser.isAgreed == 'true' || false;
+  isAgreed = this.appContext.currentUser?.isAgreed == 'true' || false;
 
   constructor(private api: ApiService, private appContext: ContextService, private formBuilder: FormBuilder) { }
 

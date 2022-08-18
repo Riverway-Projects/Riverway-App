@@ -47,14 +47,16 @@
                 </div>
                 <span style="font-size: 11px;">
                   <div class="created-by">Hosted By:
-                    {{appContext.allUsersObj[meeting.createdby] && appContext.allUsersObj[meeting.createdby].userName}}
+                    {{meeting.createbyName || ''}}
                   </div>
                   <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for:
                     {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},
                     {{moment(meeting.scheduleMeetStart).format("h:mm a")}} -
                     {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
-                  <div class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
+                  <div *ngIf="!meeting['restartedTime']" class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                    <div *ngIf="meeting['restartedTime']" class="restarted-on created-on"><span>Restarted</span> Time:
+                      {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
               <div class="actions-card">
