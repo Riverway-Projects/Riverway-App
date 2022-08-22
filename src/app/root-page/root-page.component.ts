@@ -421,7 +421,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.logger.info("UI", "Schedule meeting button clicked", {});
 
-    if (!this.appContext.currentUser?.["userUUID"] || !this.appContext.meetingCheckData["user"]["userUUID"]) {
+    if (this.appContext.currentUser?.["userUUID"] && this.appContext.currentUser?.["isPhoneEmail"] === 'none'){
       this.common.auth.next("register");
       this.logger.info("UI", "Register dialog opened after user created", {});
       return;

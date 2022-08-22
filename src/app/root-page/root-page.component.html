@@ -56,7 +56,7 @@
                   <div *ngIf="!meeting['restartedTime']" class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
                     <div *ngIf="meeting['restartedTime']" class="restarted-on created-on"><span>Restarted</span> Time:
-                      {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                      {{ moment(Number(meeting['restartedTime'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
               <div class="actions-card">
