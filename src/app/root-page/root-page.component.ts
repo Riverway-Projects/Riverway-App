@@ -263,7 +263,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
 
       if (data == "forgot") {
-        this.logger.info("UI", "clicked on forgot password",{})
         let ref = this.registerDialog.open(ForgotPwdComponent, {
           width: "500px",
           height: "600px",
@@ -382,6 +381,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.logger.info("UI", "Start meeting button clicked", {});
 
     if (
+      !this.appContext.currentUser?.["email"] &&
+      !this.appContext.currentUser?.["phone"] &&
+      this.appContext.currentUser?.["userUUID"]
+    ) {
+      this.common.auth.next("register");
+      this.logger.info("UI", "Register dialog opened after user created", {});
+      return;
+    }
+
+    if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
       this.appContext.currentUser
     ) {
@@ -408,11 +417,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
+   console.log("MCD", this.appContext.meetingCheckData, "CU", this.appContext.currentUser);
+
     this.logger.info("UI", "Schedule meeting button clicked", {});
+
+    if (!this.appContext.currentUser?.["userUUID"] || this.appContext.currentUser?.["userUUID"] && this.appContext.currentUser?.["isPhoneEmail"] === 'none'){
+      this.common.auth.next("register");
+      this.logger.info("UI", "Register dialog opened after user created", {});
+      return;
+    }
+   console.log("***MCD", this.appContext.meetingCheckData, "***CU", this.appContext.currentUser);
 
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser
+      this.appContext.currentUser ||
+      this.appContext.meetingCheckData["user"]["email"]
     ) {
       this.showScheduleMeeting = true;
       this.logger.info(
