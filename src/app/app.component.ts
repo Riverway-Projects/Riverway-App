@@ -66,7 +66,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
 
-    if (environment.production) {
+    if (environment.environment == 'testing' || environment.environment == 'production') {
       window.console.log = () => {}
       window.console.error = () => {}
     }
