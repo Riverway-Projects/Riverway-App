@@ -203,7 +203,7 @@
 
 
 
-<app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
+<app-createmeeting *ngIf="showCreateMeetingTopic" (createMeetingOutput)="createMeetingInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
 
 <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
@@ -221,8 +221,6 @@
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
-
-
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">

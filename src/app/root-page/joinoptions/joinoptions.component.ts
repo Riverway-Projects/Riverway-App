@@ -32,7 +32,6 @@ export class JoinoptionsComponent implements OnInit {
   disableJoinButton = false;
   subscribers = [];
 
-
   constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService,  private rtc: RtcService, private common: CommonService) { }
 
   ngOnInit() {
@@ -69,7 +68,6 @@ export class JoinoptionsComponent implements OnInit {
 
     this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
       let meetingDetails = newMeetingData.meetingData
-    console.log(newMeetingData, "@@");
 
       if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID ) {
         this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
@@ -86,8 +84,6 @@ export class JoinoptionsComponent implements OnInit {
     this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' is Joining the meeting=>'${this.meetingDetails.meetingName}' with audio=>'${this.muteAudio}' & video=>'${kind}'.`,
       { currentuser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
     });
-    
-    
   }
 
   close() {
