@@ -317,7 +317,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
     this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
-      this.meetingDataInput(data);
+      this.createMeetingInput(data);
     });
   }
 
@@ -340,7 +340,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     );
   }
 
-  meetingDataInput(data: any) {
+  createMeetingInput(data: any) {
     if (this.appContext.isMobile) {
       this.isAppFG = true;
       localStorage.setItem("isAppFG", "false");
@@ -651,9 +651,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     console.log("event....fron join options AV input", event);
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
-    setTimeout(() => {
-      this.createMeetingDialog(event.cb); // event not going to be used.
-    }, Math.floor(Math.random() * (2000 - 500 + 1)) + 500);
+    this.createMeetingDialog(event.cb); // event not going to be used.
   }
 
   async createMeetingDialog(cb = null) {
