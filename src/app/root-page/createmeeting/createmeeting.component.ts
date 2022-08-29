@@ -11,7 +11,7 @@ import { ContextService } from '../../service/context.service';
 
 export class CreatemeetingComponent implements OnInit {
   @Output() hide = new EventEmitter<any>();
-  @Output() meetingData = new EventEmitter<any>();
+  @Output() createMeetingOutput = new EventEmitter<any>();
 
   display: Boolean = true;
   pattern = /^[0-9a-zA-z ]/;
@@ -45,13 +45,12 @@ export class CreatemeetingComponent implements OnInit {
 
     if (this.registerForm.value.meetingName && regex.test(this.registerForm.value.meetingName)
       && this.registerForm.value.meetingName.length > 2 && this.registerForm.value.meetingName.length < 24) {
-      setTimeout(() => {
         this.api.createMeeting(this.registerForm.value.meetingName).subscribe((meetingData: any) => {
           this.api.updateMeetingDetails({ meetingUUID: meetingData.meetingData.meetingUUID, isOnlyScreen: this.isOnlyScreen.toString() })
             .subscribe(scheduleMeetingData => {
               if(meetingData.meetingData)
                 meetingData.meetingData.isOnlyScreen = this.isOnlyScreen.toString()
-              this.meetingData.next(meetingData);
+              this.createMeetingOutput.next(meetingData);
               this.disableCreateButton = false
             })
 
@@ -59,7 +58,6 @@ export class CreatemeetingComponent implements OnInit {
               this.appContext.currentUser.isAgreed = this.isAgreed.toString()
             })
         })
-      }, 100);
     }
   }
 }

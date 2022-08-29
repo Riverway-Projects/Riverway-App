@@ -65,6 +65,12 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    if (environment.environment == 'testing' || environment.environment == 'production') {
+      window.console.log = () => {}
+      window.console.error = () => {}
+    }
+
     this.router.events.subscribe((event: Event) => {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
