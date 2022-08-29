@@ -60,7 +60,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
+                  "maximumWarning": "50mb",
                   "maximumError": "50mb"
                 }
               ]
@@ -84,7 +84,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
+                  "maximumWarning": "50mb",
                   "maximumError": "50mb"
                 }
               ]
@@ -102,7 +102,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
+                  "maximumWarning": "50mb",
                   "maximumError": "50mb"
                 }
               ]
