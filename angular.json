@@ -85,7 +85,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumError": "50mb"
                 }
               ]
             },
@@ -103,7 +103,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumError": "50mb"
                 }
               ]
             },
