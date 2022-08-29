@@ -38,25 +38,25 @@
         </div>
 
         <div class="list-container">
-          <div *ngFor="let meeting of appContext.recentMeetings">
+          <div *ngFor="let meeting of appContext.recentMeetings.slice(0,2)">
             <a class="each-meeting shadow-c mb-1"
               *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
-              <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
-              <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
               <span>
                 <div class="meeting-topic">
                   {{meeting.meetingName}}
                 </div>
                 <span style="font-size: 11px;">
                   <div class="created-by">Hosted By:
-                    {{ getCreatorName(meeting) }}
+                    {{meeting.createbyName || ''}}
                   </div>
                   <div class="created-on" *ngIf="meeting.type == 'scheduled'">Scheduled for:
                     {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},
                     {{moment(meeting.scheduleMeetStart).format("h:mm a")}} -
                     {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
-                  <div class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
+                  <div *ngIf="!meeting['restartedTime']" class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                    <div *ngIf="meeting['restartedTime']" class="restarted-on created-on"><span>Restarted</span> Time:
+                      {{ moment(Number(meeting['restartedTime'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
               <div class="actions-card">
@@ -203,7 +203,7 @@
 
 
 
-<app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
+<app-createmeeting *ngIf="showCreateMeetingTopic" (createMeetingOutput)="createMeetingInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
 
 <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
@@ -221,8 +221,6 @@
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
-
-
 
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">

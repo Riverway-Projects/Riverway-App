@@ -34,13 +34,18 @@ export class LoggerService {
     this.eventName = "New Event";
   }
 
-  loggerinit(token, data) {
+  loggerinit(token, data, noTokenSocket?) {
+
+    if(token != 'notoken' && noTokenSocket) {
+      noTokenSocket.disconnect();
+    }
+
     if (this.liveTrace == true) {
       var u = this.url + "?token=" + token + "&app=ConferencingApp";
       this.socket = io(this.url + "?token=" + token + "&app=ConferencingApp");
 
       this.socket.on("connect", () => {
-        console.log("Logger Socket Connected");
+        console.log("Logger Socket Connected", token == 'notoken' ? " - With No Token.": "");
         this.setData(data);
         this.loggersubscribe();
         this.connected = true;
@@ -63,6 +68,8 @@ export class LoggerService {
         console.log("Logger Socket Reconnect FAILED !!!!!");
       });
     }
+
+    return this.socket;
   }
 
   waitForConnection = () => {

@@ -40,6 +40,7 @@ export class PeerConnection {
   isScreenShareNego = false;
   participantRef: Participant;
   participant: any = {};
+  negotiationTimes = 0
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -50,6 +51,7 @@ export class PeerConnection {
     this.logger = inject.get(LoggerService);
     this.userUUID = userUUID;
     console.log(`[peerConnection][${this.userUUID}] Created new peerconnection.js object for ${this.userUUID}`);
+    this.participantRef?.connectionLogs.push(`Create new peerconnection object`)
   }
 
   async handleICE(data) {
@@ -59,6 +61,7 @@ export class PeerConnection {
       if (this.connection && this.connection.remoteDescription && this.connection.remoteDescription.type) {
         this.addIceCandidate(ice_candidate)
       } else {
+        this.participantRef.connectionLogs.push(`Add pending ICE`)
         this.pendingICECandidates.push(ice_candidate)
       }
     }
@@ -69,7 +72,7 @@ export class PeerConnection {
 
       var remote_description = data.session_description;
       this.logger.info("Facade", `Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${data.userUUID}`, { ...this.getConnectionStates(), session_description: data.session_description }, this.appContext.currentMeeting?.meetingUUID);
-      this.participantRef.connectionLogs.push('got sdp - ' + remote_description.type)
+      this.participantRef.connectionLogs.push(`Got SDP - ${remote_description.type}`)
 
       console.log(`[peerConnection][${this.userUUID}] Got ${remote_description.type == 'offer' ? 'Offer' : 'Answer'} from ${this.userName}`);
 
@@ -82,6 +85,7 @@ export class PeerConnection {
 
       if (offerCollision) {
         console.log(`[peerConnection][${this.userUUID}] Offer collision - ${this.userUUID} - ${data.userUUID}`);
+        this.participantRef.connectionLogs.push(`Offer collision`)
         await Promise.all([
           this.connection.setLocalDescription({ type: "rollback" }),
           this.connection.setRemoteDescription(remote_description)
@@ -93,6 +97,7 @@ export class PeerConnection {
         this.pendingICECandidates = []
       } else {
         await this.connection.setRemoteDescription(remote_description);
+        this.participantRef.connectionLogs.push(`Remote desc set`)
 
         this.pendingICECandidates.forEach(candidate => {
           console.log(`[peerConnection][${this.userUUID}] PROCESSING PENDING ICE`, candidate)
@@ -102,37 +107,45 @@ export class PeerConnection {
       }
       if (remote_description.type == "offer") {
         this.answer = await this.connection.createAnswer();
+        this.participantRef.connectionLogs.push('Created answer')
         if (this.connection.signalingState != "stable") {
           await this.connection.setLocalDescription(this.answer);
+          this.participantRef.connectionLogs.push(`Local answer desc set`)
         }
         this.sendSDP();
         console.log(`[peerConnection][${this.userUUID}] Created and Sending answer to ${this.userName}`);
-        this.participantRef.connectionLogs.push('Created answer')
         this.logger.info("Facade", `Created and Sending answer to ${this.userName}`, { ...this.getConnectionStates(), offer: this.offer, answer: this.answer }, this.appContext.currentMeeting?.meetingUUID);
       }
 
     } catch (e) {
       console.log(`[peerConnection][${this.userUUID}] SDP error`, e);
+      this.participantRef.connectionLogs.push('SDP error')
       // console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
     }
   }
 
   sendSDP(shouldNegotiate = false) {
-    this.retrySDPTimeout = setTimeout(() => {
-      this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription, shouldNegotiate, (data) => {
-        if (data && data === 'sdpsent') {
-          clearInterval(this.retrySDPTimeout);
-        } else if(data && data === 'usernotfound') {
+    if(this.retrySDPTimeout)
+      clearInterval(this.retrySDPTimeout);
+            
+    this.rtc.sendMeetingSDP(this.userUUID, this.connection.localDescription, shouldNegotiate, (data) => {
+      if(data && data === 'usernotfound') {
+        this.retrySDPTimeout = setTimeout(() => {
           this.sendSDP()
-        }
-      })
-    }, 2000);
+          this.participantRef.connectionLogs.push('Retrying send SDP')
+        }, 2000)
+      } else {
+        this.participantRef.connectionLogs.push('SDP sent - ' + this.connection.localDescription.type)
+      }
+    })
   }
 
   handleLeave(data) {
     if (this.disconnectObservable && !this.disconnectObservable.closed) {
       this.disconnectObservable.next(data);
     }
+
+    this.participantRef.connectionLogs.push('User left')
     this.appContext.removeJoiningLog(this.userUUID);
     this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'notConnected' }, data => { });
     this.participantRef.meetingFacade.connectedUsers = this.participantRef.meetingFacade.connectedUsers.filter(u => u !== this.userUUID)
@@ -148,6 +161,7 @@ export class PeerConnection {
     this.screenshareObservable = new Subject();
 
     console.log(`[peerConnection][${this.userUUID}] Observers created for ${this.userName}`);
+    this.participantRef.connectionLogs.push('creating observers')
   }
 
   createConnection(makeSuperior, participantRef) {
@@ -161,6 +175,7 @@ export class PeerConnection {
       this.connection.connectionID = Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       console.log(`[peerConnection][${this.userUUID}] Created new RTCPeerConnection for ${this.userName}, superior: ${makeSuperior}`, this.connection, this.participantRef);
       this.logger.info("Facade", `Create peer connection of ${this.userName}`, { ...this.getConnectionStates(), server: this.appContext.servers }, this.appContext.currentMeeting?.meetingUUID);
+      this.participantRef.connectionLogs.push('create connection')
       this.createObservers();
       resolve('done')
     })
@@ -173,22 +188,29 @@ export class PeerConnection {
       return;
     }
 
+    this.participantRef.connectionLogs.push('start connecting')
     console.log(`[peerConnection][${this.userUUID}] Attaching all webrtc events of ${this.userName}.`, this.connection);
 
+    // Negotitation
     this.connection.onnegotiationneeded = (event) => {
+      this.negotiationTimes++
+      this.participantRef.connectionLogs.push('negotiation started')
       console.log(`[peerConnection][${this.userUUID}] Negotiation - ${this.userName} - ${this.connection.iceGatheringState}`, this.connection);
       this.createOffer();
     }
 
+    // Signal state
     this.connection.onsignalingstatechange = (event) => {
+      this.participantRef.connectionLogs.push(`signal state - ${this.connection.signalingState}`)
       this.logger.info("Facade", `signallingState of ${this.userName} is ${this.connection.signalingState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
       this.participantRef.signalingState = this.connection.signalingState
     }
 
+    // Ice gathering state
     this.connection.onicegatheringstatechange = (event) => {
+      this.participantRef.connectionLogs.push(`ice gather state - ${this.connection.iceGatheringState}`)
       this.participantRef.iceGatheringState = this.connection.iceGatheringState
       this.participantRef.currentConnectionState = 'gathering ice...'
-      this.participantRef.connectionLogs.push('gathering ice...' + this.connection.iceGatheringState)
       if (this.connection.iceGatheringState == 'complete') {
         console.log(`[peerConnection][${this.userUUID}] ICE Gather State - ${this.userName} - ${this.connection.iceGatheringState}`);
         this.logger.info("Facade", `ICEGatheringState of ${this.userName} is ${this.connection.iceGatheringState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
@@ -196,13 +218,14 @@ export class PeerConnection {
       }
     }
 
+    // ICE connection state
     this.connection.oniceconnectionstatechange = (event) => {
       console.log(`[peerConnection][${this.userUUID}] ICE state - ${this.userName} - ${this.connection.iceConnectionState}`);
       this.logger.info("Facade", `ICEConnectionState ${this.userName} is ${this.connection.iceConnectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
       this.participantRef.iceConnectionState = this.connection.iceConnectionState
 
-      this.participantRef.currentConnectionState = 'ice connection ' + this.connection.iceConnectionState + '...'
-      this.participantRef.connectionLogs.push('ice connection ' + this.connection.iceConnectionState)
+      this.participantRef.currentConnectionState = 'ice connection - ' + this.connection.iceConnectionState + '...'
+      this.participantRef.connectionLogs.push('ice connection - ' + this.connection.iceConnectionState)
       if (this.connection.iceConnectionState === "disconnected" ||
         this.connection.iceConnectionState === "closed" ||
         this.connection.iceConnectionState === "failed") {
@@ -212,17 +235,20 @@ export class PeerConnection {
       }
     }
 
+    // ICE candidate error
     this.connection.onicecandidateerror = (event) => {
+      this.participantRef.connectionLogs.push('ice error - ' + event.errorText)
       console.log(`[peerConnection][${this.userUUID}] ICE Error of ${this.userName} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, event);
       // this.participantRef.connectionLogs.push(`ice error - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url}`)
       this.logger.info("Facade", `ICE Error of ${this.userName} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `, { ...this.getConnectionStates(), errorEvent: event, errorMsg: event.message, errorCode: event.errorCode, errorText: event.errorText }, this.appContext.currentMeeting?.meetingUUID);
     }
 
+    // Connection state
     this.connection.onconnectionstatechange = (event) => {
       this.logger.info("Facade", `ConnectionState of ${this.userName} is ${this.connection.connectionState}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
       this.participantRef.connectionState = this.connection.connectionState
       console.log(`[peerConnection][${this.userUUID}] connection state - ${this.userName} - ${this.connection.connectionState}`);
-      this.participantRef.connectionLogs.push('connection state ' + this.connection.iceConnectionState)
+      this.participantRef.connectionLogs.push('connection state - ' + this.connection.iceConnectionState)
       switch (this.connection.connectionState) {
         case "connected":
           if (this.connectObservable && !this.connectObservable.closed) {
@@ -235,6 +261,7 @@ export class PeerConnection {
           }
 
           this.participantRef.currentConnectionState = 'connected!'
+          this.logger.info("Facade", `Connection logs of ${this.appContext.currentUser.userName} <==> ${this.userName}`, { ...this.getConnectionStates(), negotiations: this.negotiationTimes, logs: this.participantRef.connectionLogs }, this.appContext.currentMeeting?.meetingUUID);
           break;
         case "failed":
           this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'failed' }, data => { });
@@ -248,14 +275,17 @@ export class PeerConnection {
       }
     }
 
+    // ICE candidate
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
         this.participantRef.currentConnectionState = 'generating ice'
+        this.participantRef.connectionLogs.push('generating ice and sending')
         // this.participantRef.connectionLogs.push('generating ice ')
         this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       }
     }
 
+    // On track
     this.connection.ontrack = (event: any) => {
       console.log(`[peerConnection][${this.userUUID}] ontrack - ${this.userName}`, event);
       this.participantRef.connectionLogs.push('ontrack - ' + event.track.kind)
@@ -389,7 +419,9 @@ export class PeerConnection {
         this.makingOffer = true;
         console.log(`[peerConnection][${this.userUUID}] Trying to create offer`);
         const offer = await this.connection.createOffer();
+        this.participantRef.connectionLogs.push('Created offer')
         if (this.connection.signalingState != "stable") {
+          this.participantRef.connectionLogs.push('Signal state is not stable')
           console.log(`[peerConnection][${this.userUUID}] Signalling state is not stable. Not sending offer to ${this.userName}`);
           return;
         }
@@ -397,7 +429,6 @@ export class PeerConnection {
         await this.connection.setLocalDescription(offer);
         this.sendSDP(true);
         console.log(`[peerConnection][${this.userUUID}] Created offer for ${this.userName}`);
-        this.participantRef.connectionLogs.push('Created offer')
         this.logger.info("Facade", `Created and Sending offer to ${this.userName}`, { ...this.getConnectionStates(), offer: offer }, this.appContext.currentMeeting?.meetingUUID);
         this.makingOffer = false
         this.isScreenShareNego = false;
@@ -407,7 +438,8 @@ export class PeerConnection {
         }
 
         if (!this.makeSuperior) {
-          console.log(`[peerConnection][${this.userUUID}] Waiting for answer from ${this.userName}`);
+          this.participantRef.connectionLogs.push('waiting for offer')
+          console.log(`[peerConnection][${this.userUUID}] Waiting for offer from ${this.userName}`);
         }
       }
     } catch (e) {
@@ -424,6 +456,7 @@ export class PeerConnection {
         tracks
           .forEach((track) => {
             let sender = this.connection.addTrack(track, stream)
+            this.participantRef.connectionLogs.push('adding track - ' + track.kind)
             console.log(`[peerConnection][${this.userUUID}] Added local track to ${this.userName} - ${track.kind}`, track);
             this.logger.info("Facade", `Added local track to ${this.userName} - ${track.kind}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
             if (track.kind == 'audio') {
@@ -445,6 +478,7 @@ export class PeerConnection {
         var split = ice_candidate.candidate.split(" ")
         // split[2] = 'tcp'
         // ice_candidate.candidate = split.join(" ")
+        this.participantRef.connectionLogs.push('adding ice')
         this.logger.info("Facade", `Got ICE from ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting?.meetingUUID);
         console.log(`[peerConnection][${this.userUUID}] Adding ICE - ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`, split);
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
@@ -505,6 +539,8 @@ export class PeerConnection {
       this.participantRef.connectionState = false
       this.participantRef.signalingState = false
       this.participantRef.iceGatheringState = false
+
+      this.participantRef.connectionLogs.push('connection is reset')
 
     } catch (e) {
       this.logger.error("Facade", `Angular exception handler inside reset() in peerconnection.ts Facade - ${this.userName}`, e.message);

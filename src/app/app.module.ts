@@ -130,6 +130,7 @@ import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
 import { SocialAuthService } from 'angularx-social-login';
+import {Ng2TelInputModule} from 'ng2-tel-input';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -248,6 +249,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     SelectButtonModule,
     PinchZoomModule,
     MatTooltipModule,
+    Ng2TelInputModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
 
   ],

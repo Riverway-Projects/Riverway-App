@@ -65,6 +65,12 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    if (environment.environment == 'testing' || environment.environment == 'production') {
+      window.console.log = () => {}
+      window.console.error = () => {}
+    }
+
     this.router.events.subscribe((event: Event) => {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
@@ -78,10 +84,16 @@ export class AppComponent implements OnInit {
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
+
+          if(!data?.user?.userUUID) {
+            this.appContext.noTokenLogger = this.logger.loggerinit('notoken', {});
+          }
+
           this.appContext.meetingCheckData = data;
 
           if (data.status != 'success') {
             this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+            this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
             this.router.navigate([""]);
           }
 
@@ -127,7 +139,7 @@ export class AppComponent implements OnInit {
               this.checkDataAvailable = true;
             })
             if (environment.environment == 'production' || environment.environment == 'testing')
-              this.logger.loggerinit(data['usrToken'], data);
+              this.logger.loggerinit(data['usrToken'], data, this.appContext.noTokenLogger);
           } else {
             this.checkDataAvailable = true;
           }
