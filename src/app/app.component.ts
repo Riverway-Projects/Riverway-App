@@ -10,7 +10,6 @@ import { Platform } from '@angular/cdk/platform';
 // import * as moment from 'moment';
 // import * as DetectWebRTC from 'detectrtc';
 
-import { NzNotificationService } from 'ng-zorro-antd/notification';
 // import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
 
 import { ApiService } from './service/api.service';
@@ -45,9 +44,6 @@ export class AppComponent implements OnInit {
     private event: EventService,
     private logger: LoggerService,
     private rtc: RtcService,
-
-    private notification: NzNotificationService,
-
     private injector: Injector,
     private router: Router,
     private route: ActivatedRoute

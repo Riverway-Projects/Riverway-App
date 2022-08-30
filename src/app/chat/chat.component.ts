@@ -127,7 +127,6 @@ export class ChatComponent implements OnInit {
     this.meetingHandler.meetingFacade
       .newGlobalMessageListner()
       .subscribe((messageData) => {
-        //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
         this.newMeetingMessage(messageData);
       });
 
@@ -143,7 +142,7 @@ export class ChatComponent implements OnInit {
   }
 
   bringFront() {
-    $(".p-dialog-mask").css("z-index", "500")
+    $(".p-dialog-mask").css("z-index", "500");
     this.chatWindow.nativeElement.style.zIndex = "1000";
   }
 
@@ -257,23 +256,6 @@ export class ChatComponent implements OnInit {
   formatLabel(value: number) {
     return value + "%";
   }
-
-  // setOpacity() {
-  //   switch (this.ChatTransparency) {
-  //     case 0: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.01)'; break;
-  //     case 10: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.10)'; break;
-  //     case 20: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.20)'; break;
-  //     case 30: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.30)'; break;
-  //     case 40: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.40)'; break;
-  //     case 50: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)'; break;
-  //     case 60: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.60)'; break;
-  //     case 70: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.70)'; break;
-  //     case 80: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.80)'; break;
-  //     case 90: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.90)'; break;
-  //     case 100: this.chatWindowOpacity = 'rgba(255, 255, 255, 0.99)'; break;
-  //     default: console.log("Invalid value of Transparency !");
-  //   }
-  // }
 
   userSelected(member: any) {
     this.chatUserselected = null;
@@ -485,49 +467,6 @@ export class ChatComponent implements OnInit {
     }
   }
 
-  /*
-  deleteChatFromGlobalChatDatastrucures(chat: any) {
-    // delete msg to global-chat data-structure too only if global-chat window is opened
-    if (this.appContext['globalChatComponent'].showChatWindow
-      && ((this.appContext['globalChatComponent'].chatUserselected && chat.everyone && this.appContext['globalChatComponent'].toppings.includes('Meeting'))
-        || (this.appContext['globalChatComponent'].chatUser == (!chat.everyone ? chat.to : chat['meetingUUID']))
-      )) {
-      this.appContext['globalChatComponent'].chatMessages = _.filter(this.appContext['globalChatComponent'].chatMessages, (messageData: any) => {
-        return chat.messageID != messageData.messageID;
-      });
-    }
-
-    // delete msg from global-chat data-structure too
-    if (this.appContext['globalChatComponent'].chatCache.size) {
-      var MeetingCachekeys = [], privateCachekeys = [];
-
-      this.appContext['globalChatComponent'].chatCache.forEach((value, key) => {
-        if (key.includes('Meeting')) {
-          MeetingCachekeys.push(key);
-        } else if (key.includes('User')) {
-          privateCachekeys.push(key);
-        }
-      });
-
-      if (MeetingCachekeys.length) {
-        MeetingCachekeys.forEach(element => {
-          this.appContext['globalChatComponent'].chatCache.set(element, _.filter(this.appContext['globalChatComponent'].chatCache.get(element), (messageData: any) => {
-            return chat.messageID != messageData.messageID;
-          }))
-        });
-      }
-
-      if (privateCachekeys.length) {
-        privateCachekeys.forEach(element => {
-          this.appContext['globalChatComponent'].chatCache.set(element, _.filter(this.appContext['globalChatComponent'].chatCache.get(element), (messageData: any) => {
-            return chat.messageID != messageData.messageID;
-          }))
-        });
-      }
-    }
-  }
-  */
-
   deleteMeetingMessage(messageData: any) {
     try {
       this.chatMessages = _.filter(this.chatMessages, (chat: any) => {
@@ -706,50 +645,43 @@ export class ChatComponent implements OnInit {
     }
   }
 
-  /*
-  addMsgToGlobalChatCacheDatastructures(messageData: any) {
-    // add msg to global-chat data-structure too
-    if (this.appContext['globalChatComponent'].chatCache.size) {
-      var MeetingCachekeys = [], privateCachekeys = [];
-
-      this.appContext['globalChatComponent'].chatCache.forEach((value, key) => {
-        if (this.chatUser == "everyone") {
-          if (key.includes('Meeting')) {
-            MeetingCachekeys.push(key);
-          }
-        } else {
-          if (key.includes('User')) {
-            privateCachekeys.push(key);
-          }
-        }
-      });
-
-      if (MeetingCachekeys.length) {
-        MeetingCachekeys.forEach(element => {
-          this.appContext['globalChatComponent'].chatCache.get(element).push(messageData);
-        });
-      }
-
-      if (privateCachekeys.length) {
-        privateCachekeys.forEach(element => {
-          this.appContext['globalChatComponent'].chatCache.get(element).push(messageData);
-        });
-      }
-    }
-
-    if (this.appContext['globalChatComponent'].showChatWindow
-      && ((this.appContext['globalChatComponent'].chatUserselected && messageData.everyone && this.appContext['globalChatComponent'].toppings.includes('Meeting'))
-        || (this.appContext['globalChatComponent'].chatUser == (!messageData.everyone ? messageData.to : messageData['meetingUUID']))
-      )) {
-      this.appContext['globalChatComponent'].chatMessages.push(messageData);
-
-      let globalChatScrollSelector = $("#global-chat").find('.chat-body');
-      $(globalChatScrollSelector).animate({ scrollTop: $(globalChatScrollSelector)[0].scrollHeight }, 'slow');
-    }
-  }
-  */
-
   newMeetingMessage(messageData: any) {
+
+    const messageClickHandler = (messageDataRef) => {
+      if (messageDataRef.everyone) {
+        this.showChatWindow = true;
+        this.everyoneChatCount = 0;
+        this.meetingHandler.totalChatCount = 0;
+      } else {
+        this.meetingHandler.meetingFacade["meeting"].participants[
+          messageDataRef.from
+        ].chatCount = 0;
+        this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
+        this.meetingHandler.totalChatCount = 0;
+        this.totalPrivateChatCount = 0;
+        this.meetingHandler.privateChat(messageDataRef.from);
+      }
+
+      this.appContext.showNotification(null);
+    }
+
+    if (this.appContext.currentUser?.autoPopup) {
+      this.appContext.showNotification(
+        {
+          title: messageData.everyone
+            ? `<b>${messageData.fromName}</b> sent a message on global`
+            : `<b>${messageData.fromName}</b> sent a message`,
+          body:
+            messageData.message.length > 100
+              ? messageData.message.substr(0, 100) + "..."
+              : messageData.message,
+          duration:
+            Number(this.appContext.currentUser?.autoPopupDelay || 5) * 1000,
+        },
+        messageClickHandler.bind(this, messageData)
+      );
+    }
+
     try {
       if (
         (messageData.everyone ||
@@ -821,17 +753,12 @@ export class ChatComponent implements OnInit {
 
   handleChatCount(messageData: any) {
     try {
-      // if (!this.appContext.currentUser.autoPopup) { // Increament chat-counts only if auto-popup chat is off
-
       if (
         (!this.showChatWindow && messageData.everyone) || // everyone == true
         (this.chatUser != "everyone" &&
           this.showChatWindow &&
           messageData.everyone)
       ) {
-        // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
-        //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
-
         this.everyoneChatCount++;
         this.meetingHandler.totalChatCount++;
         // }
@@ -845,9 +772,6 @@ export class ChatComponent implements OnInit {
           this.showChatWindow &&
           !messageData.everyone)
       ) {
-        // if (!this.appContext['globalChatComponent'].showChatWindow || (this.appContext['globalChatComponent'].showChatWindow && !this.appContext['globalChatComponent'].chatUserselected
-        //   && (!this.appContext['globalChatComponent'].chatUser || this.appContext['globalChatComponent'].chatUser != (messageData.everyone ? messageData['meetingUUID'] : messageData.from)))) {
-
         this.meetingHandler.totalChatCount++;
         this.totalPrivateChatCount++;
         if (
@@ -1185,10 +1109,6 @@ export class ChatComponent implements OnInit {
 
         if (this.everyoneChatCount) {
           this.everyoneChatCount = 0;
-
-          // Handle Global-chat counts
-          // this.appContext.totalChats -= this.appContext[this.meetingUUID];
-          // this.appContext[this.meetingUUID] = 0;
         }
 
         // Fetch from cache if pre-loaded for 'everyone' group

@@ -9,6 +9,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import * as _ from 'lodash';
 import { RtcService } from "./rtc.service";
 import { LoggerService } from "./../service/logger/logger.service";
+import { NzNotificationService } from 'ng-zorro-antd/notification';
 import { Platform } from '@angular/cdk/platform';
 import * as moment from 'moment';
 
@@ -95,7 +96,6 @@ export class ContextService {
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");
   getMeetingsTrigger = new BehaviorSubject("");
-  showNotification = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
   meetingInviteTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
@@ -243,7 +243,8 @@ export class ContextService {
     private route: Router,
     private logger: LoggerService,
     private message: NzMessageService,
-    private platform: Platform
+    private platform: Platform,
+    private notification: NzNotificationService,
     // @Inject(RollbarService) private rollbar: Rollbar
   ) {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
@@ -520,5 +521,18 @@ export class ContextService {
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, data.meetingUUID);
     }
+  }
+
+  showNotification(data?: any, cb?: any) {
+    if(!data)
+      this.notification.remove()
+      
+    this.notification
+      .blank(
+        data.title,
+        data.body,
+        { nzDuration: data.duration }
+      )
+      .onClick.subscribe(cb);
   }
 }
