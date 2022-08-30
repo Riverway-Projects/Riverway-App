@@ -648,19 +648,19 @@ export class ChatComponent implements OnInit {
   newMeetingMessage(messageData: any) {
 
     const messageClickHandler = (messageDataRef) => {
-      if (messageDataRef.everyone) {
-        this.showChatWindow = true;
-        this.everyoneChatCount = 0;
-        this.meetingHandler.totalChatCount = 0;
-      } else {
-        this.meetingHandler.meetingFacade["meeting"].participants[
-          messageDataRef.from
-        ].chatCount = 0;
-        this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
-        this.meetingHandler.totalChatCount = 0;
-        this.totalPrivateChatCount = 0;
-        this.meetingHandler.privateChat(messageDataRef.from);
-      }
+      // if (messageDataRef.everyone) {
+      //   this.showChatWindow = true;
+      //   this.everyoneChatCount = 0;
+      //   this.meetingHandler.totalChatCount = 0;
+      // } else {
+      //   this.meetingHandler.meetingFacade["meeting"].participants[
+      //     messageDataRef.from
+      //   ].chatCount = 0;
+      //   this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
+      //   this.meetingHandler.totalChatCount = 0;
+      //   this.totalPrivateChatCount = 0;
+      //   this.meetingHandler.privateChat(messageDataRef.from);
+      // }
 
       this.appContext.showNotification(null);
     }
