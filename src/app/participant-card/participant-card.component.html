@@ -139,7 +139,7 @@
     </p-dialog>
 </div> -->
   <div class="d-flex justify-content-center align-items-center h-100">
-    <video #participantVideo autoplay class="participant-video"
+    <video #participantVideo autoplay playsinline class="participant-video"
       [hidden]="!participant?.state?.videoActive == true"></video>
     <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
       src="assets/img/user.svg" />
