@@ -35,6 +35,10 @@ label {
     grid-template-columns: repeat(4, 1fr);
   }
 
+  &.col-5-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
   .mic-inactive, .video-inactive {
     color: #ea4335 !important;
   }
