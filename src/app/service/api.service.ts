@@ -799,6 +799,12 @@ export class ApiService {
     })
   }
 
+  deleteAccount() {
+    return this._http.post(`${this.util.getMeetingUrl('deleteAccount')}`, {}, {
+      withCredentials: true
+    })
+  }
+
   logout() {
     return this._http.post(`${this.util.getIotUrl('logout')}`, {}, {
       withCredentials: true
