@@ -31,6 +31,7 @@ import * as $ from "jquery";
 import * as moment from "moment";
 import { FeedbackComponent } from "../feedback/feedback.component";
 import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
+import { DeleteAccountComponent } from "../delete-account/delete-account.component";
 
 @Component({
   selector: "app-root-page",
@@ -159,6 +160,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
       ref.afterClosed().subscribe((result) => {
         this.appContext.isActiveInMeeting = false;
+      });
+    });
+
+    this.common.deleteAccount.subscribe(() => {
+      let ref = this.registerDialog.open(DeleteAccountComponent, {
+        minWidth: "300px",
+        minHeight: "200px",
+        maxHeight: "250px",
       });
     });
 
