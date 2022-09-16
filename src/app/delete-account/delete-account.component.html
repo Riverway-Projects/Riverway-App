@@ -1,0 +1,16 @@
+<div class="feedback-dialog" cdkResize cdkDragRootElement=".cdk-overlay-pane">
+  <h4>Delete Account</h4>
+  <form>
+    <div class="text-center">
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <b> Are you sure you want to Delete Account? </b>
+      <p>All meeting details will be lost! </p>
+    </div>
+    <div class="dialog-actions mt-3">
+      <button
+        [disabled]="disabledButton"
+        (click)="submitForm()" class="text-white ml-3 mr-1 custom-button tiny primary">Yes</button>
+      <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">No</button>
+    </div>
+  </form>
+</div>

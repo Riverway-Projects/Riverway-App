@@ -7,8 +7,8 @@ import QRCode from 'qrcode';
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
-import { environment } from './../../environments/environment'
-
+import { environment } from './../../environments/environment';
+import { DeleteAccountComponent } from "../delete-account/delete-account.component";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -90,9 +90,9 @@ export class HeaderComponent implements OnInit {
     this.promptEvent.prompt();
   }
 
-  // openDebug() {
-  //   this.common.debugOpen.next(true);
-  // }
+  showDeleteAccountDialog() {
+    this.common.deleteAccount.next("");
+  }
 
   handleAuth(type) {
     this.common.auth.next(type);

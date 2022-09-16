@@ -133,9 +133,12 @@ export class ParticipantCardComponent implements AfterViewInit {
   retryJoining() {
     this.participantFacade.currentConnectionState = "retrying...";
     this.participantFacade.retry((response) => {
-      if(!response.status && response.msg == 'usernotfound') {
-        this.appContext.showSnackBar('error', 'User not found!', 2000);
-        this.participantFacade.peermanager.handleLeave(this.participantFacade.userUUID, this.meetingHandler.meetingDetails);
+      if (!response.status && response.msg == "usernotfound") {
+        this.appContext.showSnackBar("error", "User not found!", 2000);
+        this.participantFacade.peermanager.handleLeave(
+          this.participantFacade.userUUID,
+          this.meetingHandler.meetingDetails
+        );
       }
       console.log(response);
     });
@@ -178,6 +181,61 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   participantFullView() {
     this.participant.fullView = !this.participant.fullView;
-    console.log(this.participant.fullView)
+    console.log(this.participant.fullView);
+  }
+
+  showProgressMessage(msg) {
+    console.log('asfas', msg);
+    
+    if (console && msg) {
+      if (typeof msg == "string") {
+        console.log(msg);
+      } else {
+        for (var i = 0; i < msg.length; i++) {
+          console.log(msg[i]);
+        }
+      }
+    }
+  }
+
+  initiateSpeedDetection() {
+    this.showProgressMessage("Loading the image, please wait...");
+    this.measureConnectionSpeed()
+  }
+
+  measureConnectionSpeed() {
+    var startTime, endTime;
+    var download = new Image();
+    download.onload = () => {
+      endTime = new Date().getTime();
+      showResults();
+    };
+
+    download.onerror = (err, msg) => {
+      this.showProgressMessage("Invalid image, or error downloading");
+    };
+
+    startTime = new Date().getTime();
+    var cacheBuster = "?nnn=" + startTime;
+    //JUST AN EXAMPLE, PLEASE USE YOUR OWN PICTURE!
+    var imageAddr =
+      "https://freetestdata.com/wp-content/uploads/2022/02/Free_Test_Data_1MB_JPG.jpg";
+    var downloadSize = 11534336; //bytes
+
+    download.src = imageAddr + cacheBuster;
+
+    const showResults = () => {
+      var duration = (endTime - startTime) / 1000;
+      var bitsLoaded = downloadSize * 8;
+      var speedBps: any = (bitsLoaded / duration).toFixed(2);
+      var speedKbps: any = (speedBps / 1024).toFixed(2);
+      var speedMbps: any = (speedKbps / 1024).toFixed(2);
+      this.showProgressMessage([
+        "Your connection speed is:",
+        speedBps + " bps",
+        speedKbps + " kbps",
+        speedMbps + " Mbps",
+      ]);
+    };
   }
 }

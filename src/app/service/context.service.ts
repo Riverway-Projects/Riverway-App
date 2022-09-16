@@ -5,12 +5,13 @@ import * as Bowser from "bowser";
 import { Observable } from "rxjs";
 import { BehaviorSubject } from "rxjs";
 // import * as DetectWebRTC from 'detectrtc';
-import { NzMessageService } from 'ng-zorro-antd/message';
-import * as _ from 'lodash';
+import { NzMessageService } from "ng-zorro-antd/message";
+import * as _ from "lodash";
 import { RtcService } from "./rtc.service";
 import { LoggerService } from "./../service/logger/logger.service";
-import { Platform } from '@angular/cdk/platform';
-import * as moment from 'moment';
+import { NzNotificationService } from "ng-zorro-antd/notification";
+import { Platform } from "@angular/cdk/platform";
+import * as moment from "moment";
 
 @Injectable({
   providedIn: "root",
@@ -31,7 +32,7 @@ export class ContextService {
         username: "riverway",
         credential: "Apollo13",
       },
-    ]
+    ],
   };
 
   totalChats: number = 0;
@@ -78,11 +79,10 @@ export class ContextService {
   filteredEvents = [];
   joiningLogs: any = {};
 
-
   sidebarActive: Boolean = true;
 
   eventList: [];
-  enumeratedDevices: any = {}
+  enumeratedDevices: any = {};
 
   // behaviors
   joinEventTrigger = new BehaviorSubject("");
@@ -95,7 +95,6 @@ export class ContextService {
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");
   getMeetingsTrigger = new BehaviorSubject("");
-  showNotification = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
   meetingInviteTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
@@ -105,7 +104,6 @@ export class ContextService {
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
 
-
   // tracker related observables
   currentlocation = new BehaviorSubject<any>(null);
   stopEmitLocation = new BehaviorSubject<string>("");
@@ -114,7 +112,6 @@ export class ContextService {
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
-
 
   // current selected user (friend)
   currentSelectedUser = null;
@@ -168,7 +165,7 @@ export class ContextService {
     screenShareStream: null,
     drawingStream: null,
     screenSharePeers: {},
-    drawingBoardPeers: {}
+    drawingBoardPeers: {},
   };
 
   screenshareStream = null;
@@ -187,7 +184,7 @@ export class ContextService {
   showJoinButton = false;
   meetingDialogsContainer;
   meetingType;
-  participantsSpeakings = []
+  participantsSpeakings = [];
   participantSpeakingTrigger;
   participantsSpeaking = Observable.create((observer) => {
     this.participantSpeakingTrigger = observer;
@@ -221,31 +218,32 @@ export class ContextService {
   userAVDevices = {};
   currentSelectedDevice: any = {
     mic: {
-      deviceId: 'default',
-      label: ''
+      deviceId: "default",
+      label: "",
     },
     speaker: {
-      deviceId: 'default',
-      label: ''
-    }
-  }
-  allDeviceStreams: any = {}
-  soundMeterObjs: any = {}
+      deviceId: "default",
+      label: "",
+    },
+  };
+  allDeviceStreams: any = {};
+  soundMeterObjs: any = {};
 
   selfUserRef: any = {};
   isShowScreenShare: Boolean = true;
-  debugWindowRef = null
-  isActiveInMeeting = false
-  noTokenLogger = null
+  debugWindowRef = null;
+  isActiveInMeeting = false;
+  noTokenLogger = null;
 
   constructor(
     private rtc: RtcService,
     private route: Router,
     private logger: LoggerService,
     private message: NzMessageService,
-    private platform: Platform
-    // @Inject(RollbarService) private rollbar: Rollbar
-  ) {
+    private platform: Platform,
+    private notification: NzNotificationService
+  ) // @Inject(RollbarService) private rollbar: Rollbar
+  {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
@@ -256,17 +254,14 @@ export class ContextService {
     peer.userUUID = userUUID;
 
     if (stream) {
-      stream
-        .getTracks()
-        .forEach((track) => {
-          let sender = peer.addTrack(track, stream)
-          if (track.kind == 'audio') {
-            peer.audioSender = sender;
-          } else if (track.kind == 'video') {
-            peer.videoSender = sender;
-          }
+      stream.getTracks().forEach((track) => {
+        let sender = peer.addTrack(track, stream);
+        if (track.kind == "audio") {
+          peer.audioSender = sender;
+        } else if (track.kind == "video") {
+          peer.videoSender = sender;
         }
-        );
+      });
 
       return peer;
     }
@@ -284,14 +279,13 @@ export class ContextService {
       peer.close();
 
       if (video && video.srcObject) {
-        video.srcObject.getTracks().forEach(t => t.stop());
+        video.srcObject.getTracks().forEach((t) => t.stop());
         video = null;
       }
     }
   }
 
-  resetLocalMeeting() {
-  }
+  resetLocalMeeting() {}
 
   stopLocalStream() {
     if (this.localStream && this.localStream.getTracks().length > 0)
@@ -303,10 +297,9 @@ export class ContextService {
     delete this.allUsersObj[userUUID];
   }
 
-  showToast(level, summary, detail) {
-  }
+  showToast(level, summary, detail) {}
 
-  sendLogs(logLevel = 'info', status, message, obj) {
+  sendLogs(logLevel = "info", status, message, obj) {
     // this.logger[logLevel ? logLevel : 'info'](status, message, obj);
     this.addLogsToUI(message);
     this.logs.push({ logLevel, status, message, obj });
@@ -319,24 +312,29 @@ export class ContextService {
       if (this.logger.connected) {
         let obj = this.logs.shift();
         if (obj)
-          this.logger[obj && obj.logLevel ? obj.logLevel : 'info'](obj.message, obj.obj);
+          this.logger[obj && obj.logLevel ? obj.logLevel : "info"](
+            obj.message,
+            obj.obj
+          );
 
         if (this.logs.length == 0) {
           clearInterval(this.logsInterval);
         }
       }
-    }, 1000)
+    }, 1000);
   }
 
   showSnackBar(type, message, duration, key?) {
     this.message[type](message, {
       nzDuration: duration,
-      key: key
+      key: key,
     });
   }
 
   showJoiningLog(userName) {
-    let messagID = this.message.loading(`${userName} is joining`, { nzDuration: 0 }).messageId;
+    let messagID = this.message.loading(`${userName} is joining`, {
+      nzDuration: 0,
+    }).messageId;
     this.joiningLogs[userName] = messagID;
   }
 
@@ -357,7 +355,7 @@ export class ContextService {
   }
 
   parseUAgent() {
-    return Bowser.getParser(window.navigator.userAgent)
+    return Bowser.getParser(window.navigator.userAgent);
   }
 
   getBrowser() {
@@ -370,19 +368,18 @@ export class ContextService {
 
   getPeerConnection() {
     return {
-      peer_connection: new RTCPeerConnection(this.servers)
-    }
+      peer_connection: new RTCPeerConnection(this.servers),
+    };
   }
 
   logoutUser() {
-    if (this.currentActiveMeeting)
-      this.currentActiveMeeting.disconnectUser();
+    if (this.currentActiveMeeting) this.currentActiveMeeting.disconnectUser();
     location.reload();
   }
 
   addTracksToPeer(peer, stream) {
     let senders = [];
-    stream.getTracks().forEach(track => {
+    stream.getTracks().forEach((track) => {
       let sender = peer.addTrack(track, stream);
       senders.push(sender);
     });
@@ -391,7 +388,7 @@ export class ContextService {
 
   addVideoTracksToPeer(peer, stream) {
     let senders = [];
-    stream.getVideoTracks().forEach(track => {
+    stream.getVideoTracks().forEach((track) => {
       let sender = peer.addTrack(track, stream);
       senders.push(sender);
     });
@@ -399,24 +396,41 @@ export class ContextService {
   }
 
   createSharePeer(displayStream, data, userUUID, kind) {
-    console.log("++++ CREATING SHARE PEER", displayStream, data, userUUID, kind, this.meetings.screenSharePeers);
-    if (kind == 'screen') {
+    console.log(
+      "++++ CREATING SHARE PEER",
+      displayStream,
+      data,
+      userUUID,
+      kind,
+      this.meetings.screenSharePeers
+    );
+    if (kind == "screen") {
       if (displayStream) {
         this.meetings.screenSharePeers[userUUID] = this.getPeerConnection();
-        this.meetings.screenSharePeers[userUUID].peer_connection['userUUID'] = userUUID;
-        this.addTracksToPeer(this.meetings.screenSharePeers[userUUID].peer_connection, displayStream);
+        this.meetings.screenSharePeers[userUUID].peer_connection["userUUID"] =
+          userUUID;
+        this.addTracksToPeer(
+          this.meetings.screenSharePeers[userUUID].peer_connection,
+          displayStream
+        );
       } else {
         this.meetings.screenSharePeers[userUUID] = this.getPeerConnection();
-        this.meetings.screenSharePeers[userUUID].peer_connection['userUUID'] = userUUID;
+        this.meetings.screenSharePeers[userUUID].peer_connection["userUUID"] =
+          userUUID;
       }
-    } else if (kind == 'drawing') {
+    } else if (kind == "drawing") {
       if (displayStream) {
         this.meetings.drawingBoardPeers[userUUID] = this.getPeerConnection();
-        this.meetings.drawingBoardPeers[userUUID].peer_connection['userUUID'] = userUUID;
-        this.addTracksToPeer(this.meetings.drawingBoardPeers[userUUID].peer_connection, displayStream);
+        this.meetings.drawingBoardPeers[userUUID].peer_connection["userUUID"] =
+          userUUID;
+        this.addTracksToPeer(
+          this.meetings.drawingBoardPeers[userUUID].peer_connection,
+          displayStream
+        );
       } else {
         this.meetings.drawingBoardPeers[userUUID] = this.getPeerConnection();
-        this.meetings.drawingBoardPeers[userUUID].peer_connection['userUUID'] = userUUID;
+        this.meetings.drawingBoardPeers[userUUID].peer_connection["userUUID"] =
+          userUUID;
       }
     }
   }
@@ -424,26 +438,33 @@ export class ContextService {
   playNotification(tone?) {
     try {
       let joinNotify = new Audio();
-      joinNotify.src = tone ? tone : 'assets/audio/doorbell.mp3';
+      joinNotify.src = tone ? tone : "assets/audio/doorbell.mp3";
       joinNotify.load();
       joinNotify.play();
     } catch (err) {
-      this.logger.error("Fascade", "Unhandled exception inside playNotification( ) in context.service.ts",
-        { currentUser: this.currentUser, meetingDetails: this.currentMeeting, error: err });
+      this.logger.error(
+        "Fascade",
+        "Unhandled exception inside playNotification( ) in context.service.ts",
+        {
+          currentUser: this.currentUser,
+          meetingDetails: this.currentMeeting,
+          error: err,
+        }
+      );
     }
   }
 
   addToUIRTCTest(event, data) {
-    let div = document.createElement('div');
-    div.className = 'message';
+    let div = document.createElement("div");
+    div.className = "message";
 
-    let span = document.createElement('span');
-    span.className = 'eventName';
+    let span = document.createElement("span");
+    span.className = "eventName";
     span.innerText = event;
     div.appendChild(span);
 
-    let p = document.createElement('p');
-    p.className = 'body';
+    let p = document.createElement("p");
+    p.className = "body";
     p.innerText = JSON.stringify(data);
     div.appendChild(p);
 
@@ -452,15 +473,46 @@ export class ContextService {
 
   copyInvite(data: any) {
     try {
-      let meetingLink = document.location.origin + "/joinconference?otum=" + data.otum;
+      let meetingLink =
+        document.location.origin + "/joinconference?otum=" + data.otum;
       let meetingName = data.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(data.scheduleMeetStart).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format("h:mm a")} - ${moment(data.scheduleMeetEnd).format("h:mm a")}\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${data.otum}*`;
-      
-      console.log(data.date, data.scheduleMeetDate, data.start || data.scheduleMeetStart)
-      let timezone = `\nUTC/GMT: ${moment.utc(data.scheduleMeetStart).format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).format("h:mm a")}\nIST: ${moment.utc(data.scheduleMeetStart).tz("Asia/Calcutta").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("Asia/Calcutta").format("h:mm a")}\nEST: ${moment.utc(data.scheduleMeetStart).tz("America/New_York").format("DD MMM YYYY h:mm a")} to ${moment.utc(data.scheduleMeetEnd).tz("America/New_York").format("h:mm a")}`
+      let shareLinkTemplate = `*${
+        this.currentUser.userName
+      }* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(
+        data.scheduleMeetStart
+      ).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format(
+        "h:mm a"
+      )} - ${moment(data.scheduleMeetEnd).format(
+        "h:mm a"
+      )}\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${
+        data.otum
+      }*`;
 
-      shareLinkTemplate = shareLinkTemplate + "\n" + timezone
+      console.log(
+        data.date,
+        data.scheduleMeetDate,
+        data.start || data.scheduleMeetStart
+      );
+      let timezone = `\nUTC/GMT: ${moment
+        .utc(data.scheduleMeetStart)
+        .format("DD MMM YYYY h:mm a")} to ${moment
+        .utc(data.scheduleMeetEnd)
+        .format("h:mm a")}\nIST: ${moment
+        .utc(data.scheduleMeetStart)
+        .tz("Asia/Calcutta")
+        .format("DD MMM YYYY h:mm a")} to ${moment
+        .utc(data.scheduleMeetEnd)
+        .tz("Asia/Calcutta")
+        .format("h:mm a")}\nEST: ${moment
+        .utc(data.scheduleMeetStart)
+        .tz("America/New_York")
+        .format("DD MMM YYYY h:mm a")} to ${moment
+        .utc(data.scheduleMeetEnd)
+        .tz("America/New_York")
+        .format("h:mm a")}`;
+
+      shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
       if (data.kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
@@ -469,15 +521,18 @@ export class ContextService {
         document.execCommand("copy");
         $temp.remove();
 
-        this.showSnackBar('success', `Copied To Clipboard`, 2000);
-      }
-      else if (data.kind == "iOS") {
-        window.open(`https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`);
-      }
-      else if (data.kind == "whatsapp") {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareLinkTemplate)}`);
-      }
-      else if (data.kind == "twitter") {
+        this.showSnackBar("success", `Copied To Clipboard`, 2000);
+      } else if (data.kind == "iOS") {
+        window.open(
+          `https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`
+        );
+      } else if (data.kind == "whatsapp") {
+        window.open(
+          `https://api.whatsapp.com/send?text=${encodeURIComponent(
+            shareLinkTemplate
+          )}`
+        );
+      } else if (data.kind == "twitter") {
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
             shareLinkTemplate
@@ -489,36 +544,57 @@ export class ContextService {
           &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
           // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
         } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(`mailto:?subject=&body=${encodeURIComponent(
-            shareLinkTemplate
-          )}`);
+          window.open(
+            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
+          );
         }
-      }
-      else if (data.kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(
-          shareLinkTemplate
-        )}`);
+      } else if (data.kind == "sms") {
+        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
       } else if (data.kind == "copy-link") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
         document.execCommand("copy");
         $temp.remove();
-        this.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+        this.showSnackBar("success", `Link Copied To Clipboard`, 2000);
       } else if (data.kind == "copy-code") {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(data.otum).select();
         document.execCommand("copy");
         $temp.remove();
-        this.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
+        this.showSnackBar(
+          "success",
+          `Conference Code Copied To Clipboard`,
+          2000
+        );
       }
 
-      this.logger.info("UI", `User=>'${this.currentUser.userName}' Shared a invite through ${data.kind} in the meeting => '${data.meetingName}'`,
-        { meetingData: this.currentMeeting, currentUser: this.currentUser, shareLinkTemplate: shareLinkTemplate },
-        data.meetingUUID);
+      this.logger.info(
+        "UI",
+        `User=>'${this.currentUser.userName}' Shared a invite through ${data.kind} in the meeting => '${data.meetingName}'`,
+        {
+          meetingData: this.currentMeeting,
+          currentUser: this.currentUser,
+          shareLinkTemplate: shareLinkTemplate,
+        },
+        data.meetingUUID
+      );
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error, data.meetingUUID);
+      this.logger.error(
+        "UI",
+        "Angular exception handler inside shareLink() in meeting-dialog.component",
+        error,
+        data.meetingUUID
+      );
     }
+  }
+
+  showNotification(data?: any, cb?: any) {
+    if (!data) this.notification.remove();
+
+    this.notification
+      .blank(data.title, data.body, { nzDuration: data.duration })
+      .onClick.subscribe(cb);
   }
 }
