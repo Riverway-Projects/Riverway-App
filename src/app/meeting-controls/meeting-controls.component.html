@@ -57,10 +57,10 @@
     </span>
   </div>
 
-  <div class="control-item">
+  <!-- <div class="control-item">
     <button *ngIf="!cStream" (click)="recordScreen()">Record</button>
     <button *ngIf="cStream" (click)="stopRecord()">Stop Record</button>
-  </div>
+  </div> -->
 
   <div class="control-item" (click)="toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
     <span>

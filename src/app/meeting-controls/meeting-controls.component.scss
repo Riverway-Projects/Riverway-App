@@ -29,15 +29,15 @@ label {
   margin: 0 !important;
   justify-content: space-evenly;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 
   &.col-4-grid {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  &.col-5-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
+  // &.col-5-grid {
+  //   grid-template-columns: repeat(5, 1fr);
+  // }
 
   .mic-inactive, .video-inactive {
     color: #ea4335 !important;
