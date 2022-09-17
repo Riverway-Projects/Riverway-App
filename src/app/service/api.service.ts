@@ -12,6 +12,7 @@ import { ContextService } from "./context.service";
 })
 export class ApiService {
   util: any;
+  cWindow: any = window;
 
   constructor(private _http: HttpClient, public appContext: ContextService, private event: EventService, private router: Router) {
     this.util = new Utility();
@@ -181,8 +182,10 @@ export class ApiService {
       }
     ).pipe(
       tap( // Log the result or error
-        data => {
-          console.log(data)
+        (data: any) => {
+          if(data.status == 'success') {
+            this.cWindow.localStorage.setItem("isRegistering", "2");
+          }
         },
         error => {
           console.log(error)
@@ -219,8 +222,10 @@ export class ApiService {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error
-        data => {
-          console.log(data)
+        (data: any) => {
+          if(data.status == 'success') {
+            this.cWindow.localStorage.setItem("isRegistering", "2");
+          }
         },
         error => {
           // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);

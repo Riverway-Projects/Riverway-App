@@ -99,12 +99,28 @@ export class AppComponent implements OnInit {
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
+          let isRegistering = localStorage.getItem("isRegistering");
 
           if (!data?.user?.userUUID) {
             this.appContext.noTokenLogger = this.logger.loggerinit(
               "notoken",
               {}
             );
+
+            // cookies or third-party cookies are blocked
+            
+            if(isRegistering && isRegistering == "2" ) {
+              this.appContext.showNotification({
+                title: 'Registration failed',
+                body: `Looks like your previous attempt to register has failed.
+                Please check if third-party cookies are blocked in your browser settings
+                <b>Settings -> Privacy and security -> Cookies and Other site data -> enable Allow all cookies</b>
+                `,
+                duration: 10000,
+                type: 'error',
+                placement: 'bottomLeft'
+              })
+            }
           }
 
           this.appContext.meetingCheckData = data;
@@ -120,6 +136,11 @@ export class AppComponent implements OnInit {
           }
 
           if (data?.user?.userUUID) {
+
+            if(isRegistering && isRegistering == "2" ) {
+              localStorage.removeItem('isRegistering')
+            }
+            
             // user exist case..
             this.api.getEvent().subscribe((data: any) => {
               this.appContext.eventData = data["data"]["eventData"];

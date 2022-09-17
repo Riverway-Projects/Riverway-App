@@ -48,6 +48,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   moment = moment;
   Number = Number;
+  cWindow: any = window;
 
   otp: number;
   subs = [];
@@ -250,6 +251,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.common.auth.subscribe((data) => {
       if (data == "register") {
+        this.cWindow.localStorage.setItem("isRegistering", "1");
         let ref = this.registerDialog.open(RegisterComponent, {
           width: "500px",
           height: "600px",
@@ -492,6 +494,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }, 300);
     } else {
       this.showCreateUser = true;
+      this.cWindow.localStorage.setItem("isRegistering", "1");
     }
   }
 

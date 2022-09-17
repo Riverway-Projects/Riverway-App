@@ -593,8 +593,7 @@ export class ContextService {
   showNotification(data?: any, cb?: any) {
     if (!data) this.notification.remove();
 
-    this.notification
-      .blank(data.title, data.body, { nzDuration: data.duration })
+    this.notification.create(data.type || 'info', data.title, data.body, { nzDuration: data.duration, nzPlacement: data.placement || 'topRight' })
       .onClick.subscribe(cb);
   }
 }
