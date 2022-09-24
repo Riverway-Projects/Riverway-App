@@ -840,17 +840,6 @@ export class ChatComponent implements OnInit {
                 // console.log(response)
               }
             });
-
-            /* =========  Auto-popup-chat ========== */
-            /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-            messageData['isMyMsg'] = false;
-            // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-  
-            this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-            this.autoPopupChatTimeout = setTimeout(() => {
-              this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-            }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-          }*/
           },
           (error) => {
             this.DontTranslateMsg(messageData);
@@ -894,17 +883,6 @@ export class ChatComponent implements OnInit {
           );
         }
       }
-
-      /* =========  Auto-popup-chat ========== */
-      /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-        messageData['isMyMsg'] = false;
-        // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-  
-        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-        this.autoPopupChatTimeout = setTimeout(() => {
-          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-        }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-      }*/
 
       let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-body");
       $(scrollSelector).animate(

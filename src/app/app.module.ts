@@ -66,13 +66,11 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { ModalModule } from 'ng-modal-lib';
-// import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
 import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
-// import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
 
 
@@ -80,8 +78,6 @@ import { CalendarModule } from 'primeng/calendar';
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
-// import { PerfectScrollbarModule, PERFECT_SCROLLBAR_CONFIG, PerfectScrollbarConfigInterface } from "ngx-perfect-scrollbar";
-
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -99,11 +95,9 @@ import { ParticipantCardComponent } from './participant-card/participant-card.co
 import { ParticipantsListComponent } from './participants-list/participants-list.component';
 
 import { ChatComponent } from './chat/chat.component';
-import { GlobalChatComponent } from './global-chat/global-chat.component';
 import { WhiteboardComponent } from './whiteboard/whiteboard.component';
 import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
-import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
 import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.component";
 import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
@@ -159,11 +153,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PrivacyPolicyComponent,
     NumberDirective,
     ChatComponent,
-    GlobalChatComponent,
     WhiteboardComponent,
     ListDialogComponent,
     ScreenshareComponent,
-    AutoPopupChatComponent,
     ScheduleConferenceComponent,
     AwaitconfirmComponent,
     CreatemeetingComponent,
