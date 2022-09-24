@@ -7,8 +7,7 @@
 
   <div class="chat-title text-center" cdkDragHandle>
 
-    <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions"
-      placement="bottom left" (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
+    <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
     </span>
     <mat-icon (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"
       class="slash-mic"
