@@ -29,6 +29,8 @@ export class JoinMeetingComponent {
     this.route.queryParams
       .subscribe(params => {
         let otum = params.otum;
+        console.log('meeting check join');
+        
         this.api.meetingCheck(otum).subscribe((data: any) => {
           this.meetingData = data;
           this.appContext.meetingCheckData = data

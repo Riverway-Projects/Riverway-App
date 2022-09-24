@@ -14,16 +14,6 @@ import {
 } from "@angular/router";
 
 import { Platform } from "@angular/cdk/platform";
-
-// import { Platform } from '@ionic/angular';
-// import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-// import { StatusBar } from '@ionic-native/status-bar/ngx';
-
-// import * as moment from 'moment';
-// import * as DetectWebRTC from 'detectrtc';
-
-// import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
-
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
@@ -99,6 +89,7 @@ export class AppComponent implements OnInit {
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
+
           let isRegistering = localStorage.getItem("isRegistering");
 
           if (!data?.user?.userUUID) {
@@ -142,9 +133,9 @@ export class AppComponent implements OnInit {
             }
             
             // user exist case..
-            this.api.getEvent().subscribe((data: any) => {
-              this.appContext.eventData = data["data"]["eventData"];
-            });
+            // this.api.getEvent().subscribe((data: any) => {
+            //   this.appContext.eventData = data["data"]["eventData"];
+            // }); 
 
             this.appContext.recentMeetings = data["allMeetings"];
             this.appContext.hostedMeetings =
@@ -488,6 +479,10 @@ export class AppComponent implements OnInit {
   }
 
   updateMeetingsList() {
+
+    if(!this.appContext.currentUser?.userUUID)
+      return
+
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
       this.appContext.recentMeetings = data["allMeetings"] || [];
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(

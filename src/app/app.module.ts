@@ -35,12 +35,10 @@ import { PinchZoomModule } from 'ngx-pinch-zoom';
 
 // material imports
 import {ErrorStateMatcher, ShowOnDirtyErrorStateMatcher} from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -129,7 +127,6 @@ import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
-import { SocialAuthService } from 'angularx-social-login';
 import {Ng2TelInputModule} from 'ng2-tel-input';
 
 @Injectable()
@@ -160,9 +157,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ParticipantCardComponent,
     ParticipantsListComponent,
     PrivacyPolicyComponent,
-
     NumberDirective,
-
     ChatComponent,
     GlobalChatComponent,
     WhiteboardComponent,
@@ -202,7 +197,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserAnimationsModule,
     FullCalendarModule,
     NgxMaterialTimepickerModule,
-    IonicModule.forRoot(),
+    // IonicModule.forRoot(),
 
     DragDropModule,
     MatSliderModule,
@@ -210,7 +205,6 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatCardModule,
     MatInputModule,
     MatToolbarModule,
-    MatSidenavModule,
     MatIconModule,
     MatDialogModule,
     // MatDialogRef,
@@ -248,7 +242,6 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ScrollPanelModule,
     SelectButtonModule,
     PinchZoomModule,
-    MatTooltipModule,
     Ng2TelInputModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
 
@@ -281,12 +274,12 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationemitService,
     LocationingestService,
   
-    StatusBar,
-    SplashScreen,
+    // StatusBar,
+    // SplashScreen,
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    // { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }
     
   ],

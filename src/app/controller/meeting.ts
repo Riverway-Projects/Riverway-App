@@ -8,7 +8,6 @@ import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from '@angular/core';
-import { tap, map } from 'rxjs/operators';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { Peermanager } from './peermanager';
 import { Backendpeer } from './backendpeer';
@@ -1073,10 +1072,6 @@ export class Meeting {
   renameUser(name) {
     this.selfUser.renameUser(name)
   }
-
-  // updateDisplayPicture(picture) {
-  //   this.selfUser.updateDisplayPicture(picture)
-  // }
 
   updateMeetingName(meetingName) {
     if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
