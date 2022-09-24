@@ -647,41 +647,6 @@ export class ChatComponent implements OnInit {
 
   newMeetingMessage(messageData: any) {
 
-    const messageClickHandler = (messageDataRef) => {
-      // if (messageDataRef.everyone) {
-      //   this.showChatWindow = true;
-      //   this.everyoneChatCount = 0;
-      //   this.meetingHandler.totalChatCount = 0;
-      // } else {
-      //   this.meetingHandler.meetingFacade["meeting"].participants[
-      //     messageDataRef.from
-      //   ].chatCount = 0;
-      //   this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
-      //   this.meetingHandler.totalChatCount = 0;
-      //   this.totalPrivateChatCount = 0;
-      //   this.meetingHandler.privateChat(messageDataRef.from);
-      // }
-
-      this.appContext.showNotification(null);
-    }
-
-    if (this.appContext.currentUser?.autoPopup) {
-      this.appContext.showNotification(
-        {
-          title: messageData.everyone
-            ? `<b>${messageData.fromName}</b> sent a message on global`
-            : `<b>${messageData.fromName}</b> sent a message`,
-          body:
-            messageData.message.length > 100
-              ? messageData.message.substr(0, 100) + "..."
-              : messageData.message,
-          duration:
-            Number(this.appContext.currentUser?.autoPopupDelay || 5) * 1000,
-        },
-        messageClickHandler.bind(this, messageData)
-      );
-    }
-
     try {
       if (
         (messageData.everyone ||
@@ -820,6 +785,7 @@ export class ChatComponent implements OnInit {
             messageData["nativeMessage"] = messageData["message"];
             messageData["message"] = response[0]["translations"][0]["text"];
 
+            this.showMessageNotification(messageData)
             if (messageData.everyone) {
               // && this.chatCache.get("everyoneChatCache")
               this.chatCache.get("everyoneChatCache").push(messageData);
@@ -905,6 +871,8 @@ export class ChatComponent implements OnInit {
   }
 
   DontTranslateMsg(messageData: any) {
+    this.showMessageNotification(messageData)
+
     try {
       if (messageData.everyone && this.chatCache.get("everyoneChatCache")) {
         this.chatCache.get("everyoneChatCache").push(messageData);
@@ -1252,6 +1220,49 @@ export class ChatComponent implements OnInit {
     });
   }
 
+  showMessageNotification(messageData) {
+
+    const messageClickHandler = (messageDataRef) => {
+      // if (messageDataRef.everyone) {
+      //   this.showChatWindow = true;
+      //   this.everyoneChatCount = 0;
+      //   this.meetingHandler.totalChatCount = 0;
+      // } else {
+      //   this.meetingHandler.meetingFacade["meeting"].participants[
+      //     messageDataRef.from
+      //   ].chatCount = 0;
+      //   this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
+      //   this.meetingHandler.totalChatCount = 0;
+      //   this.totalPrivateChatCount = 0;
+      //   this.meetingHandler.privateChat(messageDataRef.from);
+      // }
+
+      // this.appContext.showNotification(null);
+    }
+
+    if (this.appContext.currentUser?.autoPopup) {
+
+      let originalMessage = messageData.nativeMessage || messageData.message
+      let translatedMessage = messageData.nativeMessage ? messageData.message: ""
+
+      let finalMessage = translatedMessage ? `${translatedMessage} (${originalMessage})`: originalMessage
+
+      this.appContext.showNotification(
+        {
+          title: (messageData.everyone
+            ? `<b>${messageData.fromName}</b> sent a message on global`
+            : `<b>${messageData.fromName}</b> sent a message`),
+          body:
+            (finalMessage.length > 100
+              ? finalMessage.substr(0, 100) + "..."
+              : finalMessage) + `<br><small> ${moment(messageData["timestamp"]).format("hh:mm A")}</small>`,
+          duration:
+            Number(this.appContext.currentUser?.autoPopupDelay || 5) * 1000,
+        },
+        messageClickHandler.bind(this, messageData)
+      );
+    }
+  }
   //   onResize(event) {
   //   event.target.innerWidth;
   // }
