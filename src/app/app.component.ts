@@ -21,7 +21,7 @@ import { ContextService } from "./service/context.service";
 import { EventService } from "./service/event.service";
 import { environment } from "src/environments/environment";
 @Component({
-  selector: "app-root",
+  selector: "body[loading-root]",
   templateUrl: "app.component.html",
   styleUrls: ["app.component.scss"],
 })
@@ -99,18 +99,18 @@ export class AppComponent implements OnInit {
             );
 
             // cookies or third-party cookies are blocked
-            
-            if(isRegistering && isRegistering == "2" ) {
+
+            if (isRegistering && isRegistering == "2") {
               this.appContext.showNotification({
-                title: 'Registration failed',
+                title: "Registration failed",
                 body: `Looks like your previous attempt to register has failed.
                 Please check if third-party cookies are blocked in your browser settings
                 <b>Settings -> Privacy and security -> Cookies and Other site data -> enable Allow all cookies</b>
                 `,
                 duration: 10000,
-                type: 'error',
-                placement: 'bottomLeft'
-              })
+                type: "error",
+                placement: "bottomLeft",
+              });
             }
           }
 
@@ -127,15 +127,14 @@ export class AppComponent implements OnInit {
           }
 
           if (data?.user?.userUUID) {
-
-            if(isRegistering && isRegistering == "2" ) {
-              localStorage.removeItem('isRegistering')
+            if (isRegistering && isRegistering == "2") {
+              localStorage.removeItem("isRegistering");
             }
-            
+
             // user exist case..
             // this.api.getEvent().subscribe((data: any) => {
             //   this.appContext.eventData = data["data"]["eventData"];
-            // }); 
+            // });
 
             this.appContext.recentMeetings = data["allMeetings"];
             this.appContext.hostedMeetings =
@@ -479,9 +478,7 @@ export class AppComponent implements OnInit {
   }
 
   updateMeetingsList() {
-
-    if(!this.appContext.currentUser?.userUUID)
-      return
+    if (!this.appContext.currentUser?.userUUID) return;
 
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
       this.appContext.recentMeetings = data["allMeetings"] || [];

@@ -2,16 +2,11 @@ import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA} from '@angu
 import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { RouterModule, RouteReuseStrategy } from '@angular/router';
-// import { ServiceWorkerModule } from '@angular/service-worker';
+import { RouterModule } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
-
-import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
-import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
 
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
@@ -34,7 +29,7 @@ import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 import { PinchZoomModule } from 'ngx-pinch-zoom';
 
 // material imports
-import {ErrorStateMatcher, ShowOnDirtyErrorStateMatcher} from '@angular/material/core';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
 import { MatCardModule } from '@angular/material/card';

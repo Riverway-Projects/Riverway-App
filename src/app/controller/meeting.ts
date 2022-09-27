@@ -289,12 +289,15 @@ export class Meeting {
 
             pc.getStats().then(repo => {
               repo.forEach(report => {
+
+                
                 if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
                   if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
                 }
 
                 if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
                   if (participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
+                  console.log(`stats: ${report.frameWidth + 'x' + report.frameHeight} ${report.framesPerSecond}`, report);
                 }
 
                 if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
