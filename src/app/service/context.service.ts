@@ -240,6 +240,10 @@ export class ContextService {
   initialBandWidth = 1000
   reducePerUserBandwidth = 20 // initial bandwidth will be reduced by this percent for every new user
 
+  recorderAudCtx = new AudioContext();
+  recorderStrDest = this.recorderAudCtx.createMediaStreamDestination();
+  audioCtxNodes = {}
+
   constructor(
     private rtc: RtcService,
     private route: Router,

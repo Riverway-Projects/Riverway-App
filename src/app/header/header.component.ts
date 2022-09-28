@@ -8,7 +8,6 @@ import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment';
-import { DeleteAccountComponent } from "../delete-account/delete-account.component";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",

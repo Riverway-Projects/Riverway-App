@@ -172,14 +172,23 @@ export class MeetingControlsComponent implements OnInit {
 
   async recordScreen() {
     try {
-      this.cStream = await this.cNavigator.mediaDevices.getDisplayMedia({
+      let displayStream = await this.cNavigator.mediaDevices.getDisplayMedia({
         video: true,
-        audio: true,
         preferCurrentTab: true,
       });
 
+      this.appContext.audioCtxNodes["local"] = this.appContext.recorderAudCtx
+        .createMediaStreamSource(this.appContext.localStream)
+        .connect(this.appContext.recorderStrDest);
+
+      const mixedTracks = this.appContext.recorderStrDest.stream.getTracks()[0];
+      let displayVideoTrack = displayStream.getVideoTracks()[0];
+
+      this.cStream = new MediaStream([mixedTracks, displayVideoTrack]);
+
       this.mediaRec = new this.cWindow.MediaRecorder(this.cStream);
-      this.mediaRec.start(1000);
+      this.mediaRec.start(100);
+      this.mediaChunks = [];
 
       this.mediaRec.ondataavailable = (e) => {
         this.mediaChunks.push(e.data);
@@ -189,7 +198,6 @@ export class MeetingControlsComponent implements OnInit {
         console.log("data available after MediaRecorder.stop() called.");
         this.stopRecord();
       };
-
     } catch (err) {
       console.error(`Error: ${err}`);
     }
@@ -197,19 +205,24 @@ export class MeetingControlsComponent implements OnInit {
 
   stopRecord() {
     if (this.mediaRec.state != "inactive") this.mediaRec.stop();
-    this.cStream.getTracks().forEach((e) => e.stop());
 
-    var blob = new Blob(this.mediaChunks, {
-      type: "video/webm",
-    });
-    var url = URL.createObjectURL(blob);
-    var a: any = document.createElement("a");
-    document.body.appendChild(a);
-    a.style = "display: none";
-    a.href = url;
-    a.download = "test.webm";
-    a.click();
-    window.URL.revokeObjectURL(url);
-    this.cStream = null
+    console.log("record 3:", this.cStream);
+
+    if (this.cStream) {
+      this.cStream.getTracks().forEach((e) => e.stop());
+
+      var blob = new Blob(this.mediaChunks, {
+        type: "video/webm",
+      });
+      var url = URL.createObjectURL(blob);
+      var a: any = document.createElement("a");
+      document.body.appendChild(a);
+      a.style = "display: none";
+      a.href = url;
+      a.download = "test.webm";
+      a.click();
+      window.URL.revokeObjectURL(url);
+      this.cStream = null;
+    }
   }
 }

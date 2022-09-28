@@ -194,24 +194,14 @@ export class PeerConnection {
 
     this.participantRef.connectionLogs.push("User left");
     this.appContext.removeJoiningLog(this.userUUID);
-    this.rtc.sendConnectionStatus(
-      { userUUID: this.userUUID, status: "notConnected" },
-      (data) => {}
-    );
-    this.participantRef.meetingFacade.connectedUsers =
-      this.participantRef.meetingFacade.connectedUsers.filter(
-        (u) => u !== this.userUUID
-      );
-    this.logger.info(
-      "Facade",
-      `${this.userName} left/ reloaded the window.`,
-      { ...this.getConnectionStates(), ...data },
-      this.appContext.currentMeeting?.meetingUUID
-    );
-    console.log(
-      `[peerConnection][${this.userUUID}] handleLeave ${this.userName}`,
-      data
-    );
+    this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'notConnected' }, data => { });
+    this.participantRef.meetingFacade.connectedUsers = this.participantRef.meetingFacade.connectedUsers.filter(u => u !== this.userUUID)
+    this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, { ...this.getConnectionStates(), ...data }, this.appContext.currentMeeting?.meetingUUID);
+    console.log(`[peerConnection][${this.userUUID}] handleLeave ${this.userName}`, data);
+
+    if(this.appContext.audioCtxNodes[this.userUUID]) {
+      this.appContext.audioCtxNodes[this.userUUID].disconnect();
+    }
   }
 
   createObservers() {
