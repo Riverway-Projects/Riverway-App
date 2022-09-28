@@ -863,6 +863,10 @@ export class PeerConnection {
   setBandwidth(noOfPeers = 1) {
     try {
       let sender = this.getVideoSender();
+
+      if(!sender)
+        return
+        
       const parameters = sender.getParameters();
       if (!parameters.encodings) {
         parameters.encodings = [{}];
