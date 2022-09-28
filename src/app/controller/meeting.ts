@@ -294,10 +294,11 @@ export class Meeting {
             }
 
             getStats(pc, (report) => {
-              if (participantObj && participantObj.stats)
-                participantObj.stats.diff = report.video.bytesSent - participantObj.stats.report?.video?.bytesSent
+              if (participantObj && participantObj.stats) {
+                participantObj.stats.diff = report.video.bytesSent - participantObj.stats?.report?.video?.bytesSent
                 participantObj.stats.report = report
                 report.nomore()
+              }
             }, 0);
 
           } else {
@@ -310,7 +311,7 @@ export class Meeting {
             }
           }
         } catch (e) {
-          console.log("Eerror: ", e.message)
+          console.log("Error: ", e.message)
         }
       }
     }, 1000)
