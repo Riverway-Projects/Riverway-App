@@ -237,6 +237,8 @@ export class ContextService {
   noTokenLogger = null;
   environment = environment.environment
   debugParticipantCard = false
+  initialBandWidth = 1000
+  reducePerUserBandwidth = 20 // initial bandwidth will be reduced by this percent for every new user
 
   constructor(
     private rtc: RtcService,

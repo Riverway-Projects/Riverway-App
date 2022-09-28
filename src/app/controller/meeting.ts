@@ -264,7 +264,17 @@ export class Meeting {
       console.log(`[screenSharePeer][meeting.ts] screenShareListener`, data, this.screenSharePeers);
     }))
 
+    const adjustBandwidth = noOfPeers => {
+      for (let userUUID in this.appContext.peermanager.peers) {
+        let pco = this.appContext.peermanager.peers[userUUID];
+        pco.setBandwidth(noOfPeers);
+      }
+    }
+
     this.connectionCheckInterval = setInterval(() => {
+      let noOfPeers  = Object.keys(this.appContext.peermanager.peers).length
+      adjustBandwidth(noOfPeers)
+      
       for (let userUUID in this.appContext.peermanager.peers) {
         let pco = this.appContext.peermanager.peers[userUUID];
         let pc = pco.connection

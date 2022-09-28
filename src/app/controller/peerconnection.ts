@@ -850,27 +850,50 @@ export class PeerConnection {
     };
   }
 
-  setBandwidth(bandwidth: any = "unlimited") {
+  getBandwidth(noOfPeers) {
+    let bw = this.appContext.initialBandWidth;
+
+    for(let i = 0; i < noOfPeers; i++) {
+      bw = bw - (bw * (20 / 100))
+    }
+
+    return bw;
+  }
+
+  setBandwidth(noOfPeers = 1) {
     try {
       let sender = this.getVideoSender();
       const parameters = sender.getParameters();
       if (!parameters.encodings) {
         parameters.encodings = [{}];
       }
-      if (bandwidth === "unlimited") {
+
+      let currentBandwidth = parameters.encodings[0].maxBitrate
+      let newBandwidth;
+
+      if(noOfPeers == 1) {
+        newBandwidth = 'unlimited'
+      } else if(noOfPeers > 1) {
+        newBandwidth = this.getBandwidth(noOfPeers);
+      }
+
+      if(newBandwidth == 'unlimited' && !parameters.encodings[0].maxBitrate || currentBandwidth == newBandwidth * 1000)
+        return
+
+      if (newBandwidth === "unlimited") {
         delete parameters.encodings[0].maxBitrate;
       } else {
-        parameters.encodings[0].maxBitrate = bandwidth * 1000;
+        parameters.encodings[0].maxBitrate = newBandwidth * 1000;
       }
 
       sender
         .setParameters(parameters)
         .then(() => {
-          console.log("current params", sender.getParameters());
+          console.log("Bandwidth set: ", newBandwidth, sender.getParameters());
         })
         .catch((e) => console.error(e));
     } catch (e) {
-      alert("error setting param");
+      console.error(e)
     }
   }
 }
