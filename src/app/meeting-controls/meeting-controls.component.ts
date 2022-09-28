@@ -214,14 +214,14 @@ export class MeetingControlsComponent implements OnInit {
       this.cStream.getTracks().forEach((e) => e.stop());
 
       var blob = new Blob(this.mediaChunks, {
-        type: "video/mp4;codecs=avc1",
+        type: "video/webm",
       });
       var url = URL.createObjectURL(blob);
       var a: any = document.createElement("a");
       document.body.appendChild(a);
       a.style = "display: none";
       a.href = url;
-      a.download = "riverway.mp4";
+      a.download = "riverway.webm";
       a.click();
       window.URL.revokeObjectURL(url);
       this.cStream = null;
