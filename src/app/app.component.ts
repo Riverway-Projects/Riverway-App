@@ -64,9 +64,12 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+
     if (
+      !localStorage.getItem('enableLogs') && (
       environment.environment == "testing" ||
-      environment.environment == "production"
+      environment.environment == "production")
     ) {
       window.console.log = () => {};
       window.console.error = () => {};
