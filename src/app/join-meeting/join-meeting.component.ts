@@ -1,42 +1,49 @@
-import { Component } from '@angular/core';
-import { Output, EventEmitter } from '@angular/core';
-import { ActivatedRoute, Event, Router, RoutesRecognized } from '@angular/router';
+import { Component } from "@angular/core";
+import { Output, EventEmitter } from "@angular/core";
+import {
+  ActivatedRoute,
+  Event,
+  Router,
+  RoutesRecognized,
+} from "@angular/router";
 import { ApiService } from "./../service/api.service";
-import { ContextService } from '../service/context.service';
+import { ContextService } from "../service/context.service";
 import { RtcService } from "./../service/rtc.service";
-import { LoggerService } from './../service/logger/logger.service';
+import { LoggerService } from "./../service/logger/logger.service";
 
-import { environment } from 'src/environments/environment';
+import { environment } from "src/environments/environment";
 
 @Component({
-  selector: 'app-join-meeting',
-  templateUrl: './join-meeting.component.html',
-  styleUrls: ['./join-meeting.component.scss']
+  selector: "app-join-meeting",
+  templateUrl: "./join-meeting.component.html",
+  styleUrls: ["./join-meeting.component.scss"],
 })
-
 export class JoinMeetingComponent {
   @Output() hide = new EventEmitter<any>();
 
   username: string;
   meetingData: any;
-  isAgreed = this.appContext.currentUser?.isAgreed == 'true' || false;
+  isAgreed = this.appContext.currentUser?.isAgreed == "true" || false;
 
-  constructor(public appContext: ContextService, private api: ApiService, private rtc: RtcService, private logger: LoggerService,
-    private router: Router, private route: ActivatedRoute) {
-  }
+  constructor(
+    public appContext: ContextService,
+    private api: ApiService,
+    private rtc: RtcService,
+    private logger: LoggerService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit() {
-    this.route.queryParams
-      .subscribe(params => {
-        let otum = params.otum;
-        console.log('meeting check join');
-        
-        this.api.meetingCheck(otum).subscribe((data: any) => {
-          this.meetingData = data;
-          this.appContext.meetingCheckData = data
-        })
-      }
-    );
+    this.route.queryParams.subscribe((params) => {
+      let otum = params.otum;
+      console.log("meeting check join");
+
+      this.api.meetingCheck(otum).subscribe((data: any) => {
+        this.meetingData = data;
+        this.appContext.meetingCheckData = data;
+      });
+    });
   }
 
   close() {
@@ -50,28 +57,30 @@ export class JoinMeetingComponent {
       return;
     }
 
-    this.api.createUser({ userName: this.username}).subscribe(userData => {
-      this.appContext.currentUser = userData['userObject']['userObj'];
-      this.appContext.currentUser['translate'] = false;
-      this.appContext.currentUser['translateLanguage'] = "en";
-      this.appContext.currentUser['autoPopup'] = false;
-      this.appContext.currentUser['autoPopupDelay'] = "5";
+    this.api.createUser({ userName: this.username }).subscribe((userData) => {
+      // this.appContext.currentUser = userData['userObject']['userObj'];
+      // this.appContext.currentUser['translate'] = false;
+      // this.appContext.currentUser['translateLanguage'] = "en";
+      // this.appContext.currentUser['autoPopup'] = false;
+      // this.appContext.currentUser['autoPopupDelay'] = "5";
 
-      this.rtc.init(userData['userObject']['userObj']['token']);
-      this.rtc.waitUntilConnected().subscribe((data) => {
-        this.hide.next(true);
-      });
+      // this.rtc.init(userData['userObject']['userObj']['token']);
+      // this.rtc.waitUntilConnected().subscribe((data) => {
+      //   this.hide.next(true);
+      // });
 
-      this.api.updateUserDetails({ ...this.appContext.currentUser, userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
-        this.appContext.currentUser.isAgreed = this.isAgreed.toString()
-      })
+      // this.api.updateUserDetails({ ...this.appContext.currentUser, userUUID: this.appContext.currentUser.userUUID, isAgreed: this.isAgreed }).subscribe(resp => {
+      //   this.appContext.currentUser.isAgreed = this.isAgreed.toString()
+      // })
 
-      if (environment.environment == 'production' || environment.environment == 'testing')
-        this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] }, this.appContext.noTokenLogger);
+      // if (environment.environment == 'production' || environment.environment == 'testing')
+      //   this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] }, this.appContext.noTokenLogger);
 
-      this.logger.connectionObserver.subscribe(data => {
-        this.logger.info("UI", `New user=>'${this.username.trim()}' created`, userData['userObject']['userObj']);
-      });
+      // this.logger.connectionObserver.subscribe(data => {
+      //   this.logger.info("UI", `New user=>'${this.username.trim()}' created`, userData['userObject']['userObj']);
+      // });  
+
+      location.reload();
     });
   }
 }

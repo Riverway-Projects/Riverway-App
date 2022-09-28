@@ -185,6 +185,7 @@ export class ApiService {
         (data: any) => {
           if(data.status == 'success') {
             this.cWindow.localStorage.setItem("isRegistering", "2");
+            location.reload()
           }
         },
         error => {
