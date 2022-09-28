@@ -172,9 +172,11 @@ export class MeetingControlsComponent implements OnInit {
 
   async recordScreen() {
     try {
+      this.mediaChunks = [];
       let displayStream = await this.cNavigator.mediaDevices.getDisplayMedia({
         video: true,
-        preferCurrentTab: true,
+        audio: true
+        // preferCurrentTab: true,
       });
 
       this.appContext.audioCtxNodes["local"] = this.appContext.recorderAudCtx
@@ -187,10 +189,10 @@ export class MeetingControlsComponent implements OnInit {
       this.cStream = new MediaStream([mixedTracks, displayVideoTrack]);
 
       this.mediaRec = new this.cWindow.MediaRecorder(this.cStream);
-      this.mediaRec.start(100);
-      this.mediaChunks = [];
+      this.mediaRec.start(500);
 
       this.mediaRec.ondataavailable = (e) => {
+        console.log('ondataavail', e);
         this.mediaChunks.push(e.data);
       };
 
@@ -206,20 +208,20 @@ export class MeetingControlsComponent implements OnInit {
   stopRecord() {
     if (this.mediaRec.state != "inactive") this.mediaRec.stop();
 
-    console.log("record 3:", this.cStream);
+    console.log("record 3:", this.mediaChunks);
 
     if (this.cStream) {
       this.cStream.getTracks().forEach((e) => e.stop());
 
       var blob = new Blob(this.mediaChunks, {
-        type: "video/webm",
+        type: "video/mp4;codecs=avc1",
       });
       var url = URL.createObjectURL(blob);
       var a: any = document.createElement("a");
       document.body.appendChild(a);
       a.style = "display: none";
       a.href = url;
-      a.download = "test.webm";
+      a.download = "riverway.mp4";
       a.click();
       window.URL.revokeObjectURL(url);
       this.cStream = null;
