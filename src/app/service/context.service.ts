@@ -12,6 +12,7 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { NzNotificationService } from "ng-zorro-antd/notification";
 import { Platform } from "@angular/cdk/platform";
 import * as moment from "moment";
+import { environment } from "src/environments/environment";
 
 @Injectable({
   providedIn: "root",
@@ -234,6 +235,8 @@ export class ContextService {
   debugWindowRef = null;
   isActiveInMeeting = false;
   noTokenLogger = null;
+  environment = environment.environment
+  debugParticipantCard = false
 
   constructor(
     private rtc: RtcService,

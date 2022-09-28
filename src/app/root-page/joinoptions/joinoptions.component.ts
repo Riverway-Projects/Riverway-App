@@ -60,7 +60,7 @@ export class JoinoptionsComponent implements OnInit {
 
   // ngAfterViewInit() {
   //   setTimeout(() => {
-  //     this.joinMeeting('withoutVideo')
+  //     this.joinMeeting('withVideo')
   //   }, 0);
   // }
   joinMeeting(kind) {

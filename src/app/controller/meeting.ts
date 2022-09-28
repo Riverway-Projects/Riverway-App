@@ -9,15 +9,12 @@ import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from '@angular/core';
 import { Observable, BehaviorSubject, Subject } from 'rxjs';
-import { Peermanager } from './peermanager';
-import { Backendpeer } from './backendpeer';
 import { MockPeer } from './mockpeer';
-// import { PeertoPeerManager } from './peertopeermanager';
 import { ScreenSharePeerConnection } from './screensharepeerconnection';
-
 import { ErrorService } from './../service/error.service';
 import { Host } from './host'
 import { SoundMeter } from "./../portal/soundmeter"
+import getStats from 'getstats'
 
 class MeetingState {
   meetingUUID: string;
@@ -276,7 +273,6 @@ export class Meeting {
         try {
           if (pc) {
             if (participantObj) {
-
               if (participantObj.stats) {
                 participantObj.stats.timestamp = new Date().toLocaleString()
                 if (pc.connectionState == 'connected' && pc.iceConnectionState == 'connected') {
@@ -287,30 +283,14 @@ export class Meeting {
               }
             }
 
-            pc.getStats().then(repo => {
-              repo.forEach(report => {
+            getStats(pc, (report) => {
+              if (participantObj && participantObj.stats)
+                participantObj.stats.diff = report.video.bytesSent - participantObj.stats.report?.video?.bytesSent
+                participantObj.stats.report = report
+                report.nomore()
+            }, 0);
 
-                
-                if (report.type === 'outbound-rtp' && report.mediaType === 'audio') {
-                  if (participantObj && participantObj.stats) participantObj.stats.asent = report.bytesSent / 1000
-                }
-
-                if (report.type === 'outbound-rtp' && report.mediaType === 'video') {
-                  if (participantObj && participantObj.stats) participantObj.stats.vsent = report.bytesSent / 1000
-                  console.log(`stats: ${report.frameWidth + 'x' + report.frameHeight} ${report.framesPerSecond}`, report);
-                }
-
-                if (report.type === 'inbound-rtp' && report.mediaType === 'audio') {
-                  if (participantObj && participantObj.stats) participantObj.stats.areceived = report.bytesReceived / 1000
-                }
-
-                if (report.type === 'inbound-rtp' && report.mediaType === 'video') {
-                  if (participantObj && participantObj.stats) participantObj.stats.vreceived = report.bytesReceived / 1000
-                }
-              })
-            })
           } else {
-
             if (participantObj && participantObj.stats) {
               participantObj.stats.timestamp = new Date().toLocaleString()
               participantObj.stats.asent = '0'

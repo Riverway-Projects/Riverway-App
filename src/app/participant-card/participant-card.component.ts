@@ -22,7 +22,6 @@ export class ParticipantCardComponent implements AfterViewInit {
   participantFacade: any;
   participant: any = {};
   localStream = null;
-  showStats = false;
   showLogs = false;
 
   Object = Object;
@@ -172,11 +171,6 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   updateDisplayPicture() {
     this.meetingHandler.showProfileChange = true;
-  }
-
-  debuggerWindow() {
-    // Code here
-    this.showStats = !this.showStats;
   }
 
   participantFullView() {
