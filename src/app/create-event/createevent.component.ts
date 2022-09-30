@@ -94,8 +94,8 @@ export class CreateeventComponent implements OnInit {
             this.appContext.currentUser = data['data']['userData'];
             this.appContext.currentUser['translate'] = false;
             this.appContext.currentUser['translateLanguage'] = "en";
-            this.appContext.currentUser['autoPopup'] = false;
-            this.appContext.currentUser['autoPopupDelay'] = "5";
+            this.appContext.currentUser['autoPopup'] = true;
+            this.appContext.currentUser['autoPopupDelay'] = "3";
 
             this.rtc.init(data['data']['userData']['token']);
             this.rtc.waitUntilConnected().subscribe((data) => {

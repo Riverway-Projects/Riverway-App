@@ -115,6 +115,10 @@ export class AppComponent implements OnInit {
                 placement: "bottomLeft",
               });
             }
+
+            if(environment.environment == 'local') {
+              this.api.createDummyUser();
+            }
           }
 
           this.appContext.meetingCheckData = data;
@@ -165,13 +169,10 @@ export class AppComponent implements OnInit {
               this.appContext.currentUser["translateLanguage"] = "en";
             }
             if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = false;
-            } else {
-              this.appContext.currentUser["autoPopup"] =
-                data["user"]["autoPopup"] === "true";
+              this.appContext.currentUser["autoPopup"] = true;
             }
             if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "5";
+              this.appContext.currentUser["autoPopupDelay"] = "3";
             }
 
             if (data["usrToken"]) this.appContext.userToken = data["usrToken"];

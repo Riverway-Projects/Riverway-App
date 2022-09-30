@@ -29,7 +29,7 @@
             Duration (seconds)
             <select class="popup-duration-select" [(ngModel)]="appContext.currentUser.autoPopupDelay"
               (change)="updateChatSettings('autoPopupDelay')">
-              <option value="5">5</option>
+              <option value="3">3</option>
               <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
             </select>
           </div>
@@ -208,3 +208,15 @@
     </emoji-mart>
   </ng-template>
 </div>
+<p-toast key="message" (onClose)="messageClosed($event)" [baseZIndex]="5000">
+  <ng-template let-message pTemplate="message">
+      <div #timerbar class="timer-bar" [ngStyle]="{'animationDuration': message.data.duration/1000 + 's' }"></div>
+      <div (mouseover)="hover(timerbar, message.data.duration/1000 + 's')" (mouseout)="hoverOut(timerbar, message.data.duration/1000 + 's')">
+        <p><b>{{message.summary}}</b></p>
+        <p>{{message.detail}}</p>
+        <div>
+          <small>{{message.data.timestamp}}</small>
+        </div>
+      </div>
+  </ng-template>
+</p-toast>
