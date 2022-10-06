@@ -217,7 +217,7 @@ export class MeetingControlsComponent implements OnInit {
       this.mediaRec.start(600);
       let startTimer = setTimeout(() => {
         this.stopRecord(true)
-      }, 1000);
+      }, 3000);
 
       this.mediaRec.ondataavailable = (e) => {
         console.log(
