@@ -117,3 +117,17 @@ label {
 .badge-danger {
   background-color: #ea4335;
 }
+
+.recorder-not {
+
+  span {
+    mat-icon {
+      pointer-events: none;
+      color: #777;
+    }
+
+    label {
+      color: #777;
+    }
+  }
+}

@@ -84,6 +84,7 @@ export class AppComponent implements OnInit {
         if (
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||
+          event.state.url.startsWith("/recordings") ||
           event.state.url == "/privacy"
         ) {
           this.checkDataAvailable = true;

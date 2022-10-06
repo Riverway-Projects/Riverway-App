@@ -110,6 +110,7 @@ import { RegisterComponent } from './auth/register/register.component'
 import { LoginComponent } from './auth/login/login.component'
 import { FeedbackComponent } from './feedback/feedback.component';
 import { ForgotPwdComponent } from './auth/forgot-pwd/forgot-pwd.component';
+import { RecordingsComponent } from './recordings/recordings.component';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -168,7 +169,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     RegisterComponent,
     LoginComponent,
     FeedbackComponent,
-    ForgotPwdComponent
+    ForgotPwdComponent,
+    RecordingsComponent
   ],
   entryComponents: [],
   imports: [
