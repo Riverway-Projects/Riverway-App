@@ -213,8 +213,7 @@ export class MeetingControlsComponent implements OnInit {
 
       
       this.mediaRec = new this.cWindow.MediaRecorder(this.cStream);
-      console.log('[record]cstream', this.cStream, this.mediaRec);
-      this.mediaRec.start(600);
+      this.mediaRec.start(Math.floor((Math.random() * 700) + 400));
       let startTimer = setTimeout(() => {
         this.stopRecord(true)
       }, 3000);
