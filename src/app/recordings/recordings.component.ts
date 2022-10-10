@@ -16,7 +16,7 @@ export class RecordingsComponent implements OnInit {
   ngOnInit() {
     this.route.paramMap.subscribe((params) => {
       this.recordID = params.get("recordID");
-      this.recordUrl = `//${environment.rtcSocketURL}/recordings/${this.recordID}`
+      this.recordUrl = `${environment.rtcSocketURL}/recordings/${this.recordID}`
     });
   }
 }
