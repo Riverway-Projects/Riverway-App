@@ -42,7 +42,7 @@
            <input type="text" autocomplete="off" name="device" (keypress)="deviceIdEnter($event)" [readonly]="mapBtnEnable ? true:false" class="form-control device-input" [(ngModel)]="deviceId" placeholder="Enter Device ID" />
          </div>
          <div class="btn_close_send-map-device">
-        <button *ngIf="!mapBtnEnable" [disabled]="qrScanMessage.title == 'QR code scanned sucessfully' ? false:true" class="submit-btn un-map-btn" (click)="mapDevicePopup(i)" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
+        <button *ngIf="!mapBtnEnable" [disabled]="qrScanMessage.title == 'QR code scanned sucessfully' ? false:true" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
         <button *ngIf="mapBtnEnable" class="submit-btn un-map-btn"  [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
          </div>
          <div *ngIf="qrshow" class="email_error_message" >
@@ -82,8 +82,8 @@
   </div>
 
   <div class="scnner" [ngClass]="scannerShow ? 'scnner-show':'scnner'">
-    <ngx-scanner-qrcode #action="scanner" (data)="getResult($event,action,i)"></ngx-scanner-qrcode>
-    <span>{{output}}</span>
+    <ngx-scanner-qrcode #action="scanner" (data)="getResult($event,action)"></ngx-scanner-qrcode>
+    <!-- <span>{{output}}</span> -->
   </div>
 
 

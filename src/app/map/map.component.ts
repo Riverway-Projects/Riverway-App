@@ -1775,8 +1775,8 @@ export class MapUnmapDevicePopup implements OnInit {
     this.qrshow = false;
     this.qrScanMessage.title = "QR code scanned sucessfully"
   }
-  getResult(ev,data,user){
-    console.log(user,"user")
+  getResult(ev,data){
+ 
     console.log(typeof ev,ev,"ev type")
     console.log(data,"action")
     if(ev != '' && ev != null){
