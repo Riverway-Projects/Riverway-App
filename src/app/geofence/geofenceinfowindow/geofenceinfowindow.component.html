@@ -6,7 +6,7 @@
   <!--header start style="display: none;"-->
   <div class="row desktop_header">
     <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 order-first">
-      <mat-checkbox (click) = selectAllUser() class="example-margin select_all_mat_checkbox_pos">Select All</mat-checkbox>
+      <mat-checkbox (change) = selectAllUser($event) class="example-margin select_all_mat_checkbox_pos">Select All</mat-checkbox>
     </div>
     <div class="col-10 col-sm-10 col-md-10 col-lg-9 col-xl-9  heading">
       <div class="title_top_chat">
@@ -82,20 +82,22 @@
   <!----------------------delete geofence start-->
  
  <div  *ngIf="!selectAllUserisShow" class="row user_content_div">
-   <mat-accordion>
-    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">                      
-      <mat-expansion-panel-header>
+   <mat-accordion *ngFor="let item of userList;let i = index;">
+    <mat-expansion-panel >                      
+      <mat-expansion-panel-header #panelH >
         <mat-panel-title>
           <div class="chat_buzz_user_status">
             <!-- <label class="checkbox_container mr_r_10">
               <input type="checkbox">
               <span class="checkmark"></span>
-            </label> -->
-             <mat-checkbox class="example-margin mat_checkbox_pos"></mat-checkbox>
-          </div>
+            </label> [checked] = "getChecked(item)"(click)="panelH._toggle()"
+(click)="panelH._toggle()" (change)="inlineCheck($event,item,i)""selectedData[i]['userId'] != null ? true:false-->
+             <mat-checkbox id="check-{{i}}" [checked]="selectedData[i]['userId'] !=null ? true:false" (change)="inlineCheck($event,item,i)" class="example-margin mat_checkbox_pos" ></mat-checkbox>
+          
+            </div>
           <div class="chat_buzz_user profile_pic_pos">
             <img src="assets/img/user-prof-pic.png" alt="">
-            User 1
+           {{item?.userName}}  {{selectedData[i]['userId']}}
           </div> 
         </mat-panel-title>
         <mat-panel-description>
@@ -111,118 +113,82 @@
             <div class="distance_holder">
              <label class="text-muted popup_sub_heading">Distance to Alert</label>
              <div class="distance_input">
-              <input type="number" min="0" value="0" name="distance" id="alert_distance" class="alert_distance">
-              <select name="dist_unit" id="dist_unit" style="margin-left:10px">
-              <option value="km">KM</option>
+              <input type="number" min="0" [(ngModel)]="selectedData[i]['dist']" (input)="getDistance($event,i)" name="distance" id="alert_distance-{{i}}" class="alert_distance">
+              <select [(ngModel)]="selectedData[i]['distanceUnit']" (change)="getDistanceUnit($event.target.value,i)" name="dist_unit" id="dist_unit" >
               <option value="m">M</option>
+              <option value="km">KM</option>
              </select>
             </div>
            </div>
         <!-- <hr style="margin: 3px 0; border: 1px solid #5553 !important; width: 100%"> -->
            <div class="alert_types" style="display: flex;">
           <label class="text-muted popup_sub_heading no_pad mr_r_15">Approach:</label>
-          <p>
+          <!-- <p>
             <input type="radio" name="alert_type" class="alert_type_enter" id="alert_enter" checked value="enter">
             <label class="text-muted enter_label" for="alert_enter">Enter:</label>
           </p>
           <p>
             <input type="radio" name="alert_type" class="alert_type_exit" id="alert_exit" value="exit">
             <label class="text-muted exit_label" for="alert_exit">Exit:</label>
-          </p>
+          </p> -->
+          <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group" >
+          
+               <!-- <div class="tone"  *ngFor="let section of approachData" > -->
+
+                    <!-- <label class="checkbox_container mr_r_10">
+                      <input type="radio">
+                      <span class="checkmark"></span>
+                    </label> -->
+                    <mat-radio-button *ngFor="let section of approachData" [checked]="selectedData[i]['enterexit'] == section.title ? true:false" class="example-radio-button " [checked]=""  [value]="section"
+                    (change)="approachChange($event,section,i)">{{section.title}}</mat-radio-button>
+                
+                  
+                
+              <!-- </div> -->
+    
+          
+            <!-- </div> -->
+          </mat-radio-group>
            </div>
          </div>
         <div class="col-12">
           <label class="text-muted popup_sub_heading">Ring to Alert</label>
-          <div class="chat_buzz_status_list pos_inher" >
-            <a href="javascript:void(0)" title="Silent"  class="alert_mode active" id="silent">
-              <img src="assets/img/chat_buzz_default.png" />
+          <div class="chat_buzz_status_list pos_inher" id="globalAlert-{{i}}">
+            <a href="javascript:void(0)" *ngFor="let item of ringAlert;let ind=index"
+             title="{{item.title}}" (click)="getRingAlert(item,i,ind)"  class="alert_mode active" id="ring-{{i}}-{{ind}}">
+              <img src="{{item.name}}" />
             </a>
-            <a href="javascript:void(0)" title="Ring Only"  class="alert_mode" id="ring">
-              <img src="assets/img/chat_buzz_normal.png" />
-            </a>
-            <a href="javascript:void(0)" title="Vibrate Only"  class="alert_mode" id="vibrate">
-              <img src="assets/img/chat_buzz_hard.png" />
-            </a>
-            <a href="javascript:void(0)" title="Ring and Vibrate"  class="alert_mode " id="ring_vibrate">
-              <img src="assets/img/chat_buzz_extra_hard.png" />
-            </a>
+            <!-- [ngClass]="i && selectedItem == item.title ? 'active':''" -->
           </div>
         </div>
       </div>
         </div>
         <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 no_pad">
           <h5 class="popup_sub_heading text-muted">System ringtones</h5>
+         
           <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group" >
           <div class="list_of_tones">
-             <div class="tone" >
+             <div class="tone"  *ngFor="let section of ringtoneData" >
                <span class="option-text">
                 <span>
                   <!-- <label class="checkbox_container mr_r_10">
                     <input type="radio">
                     <span class="checkmark"></span>
                   </label> -->
-                  <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button>
+                  <mat-radio-button class="example-radio-button " [checked]="selectedData[i]['ringtone'] == section.ring ? true:false" class="example-radio-button "   [value]="section"   [value]="section"
+                  (change)="radioChange($event,section,i)"></mat-radio-button>
                 </span>
-                RTC Receiver</span>
+                {{section.name}}</span>
               <div class="play-sound">
                 <!-- <i class="fas fa-play play_icon "></i> -->
                 
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
+                <audio  controls preload="auto" data-source="section.ring">
+                  <source src="{{section.ring}}">
                 </audio>
               </div>
             </div>
   
-            <div class="tone">
-              <span class="option-text">
-                <span>
-                  <!-- <label class="checkbox_container mr_r_10">
-                    <input type="radio">
-                    <span class="checkmark"></span>
-                  </label> -->
-                  <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-                </span>
-                Out of Space Dog</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">
-                <span>
-                  <!-- <label class="checkbox_container mr_r_10">
-                    <input type="radio">
-                    <span class="checkmark"></span>
-                  </label> -->
-                  <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-                </span>
-                Slow Jingle Bells</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/slow-jingle-bells.ogg">
-                  <source src="assets/audio/slow-jingle-bells.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">
-                <span>
-                  <!-- <label class="checkbox_container mr_r_10">
-                    <input type="radio">
-                    <span class="checkmark"></span>
-                  </label> -->
-                  <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-                </span>
-                Two Turtle Doves</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/two-turtle-doves.ogg">
-                  <source src="assets/audio/two-turtle-doves.ogg">
-                </audio>
-              </div>
-            </div>
+        
           </div>
         </mat-radio-group>
         </div>     
@@ -231,236 +197,7 @@
     </mat-expansion-panel>
   </mat-accordion>
 
-  <mat-accordion>
-    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">                      
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <div class="chat_buzz_user_status">
-            <!-- <label class="checkbox_container mr_r_10">
-              <input type="checkbox">
-              <span class="checkmark"></span>
-            </label> -->
-             <mat-checkbox class="example-margin mat_checkbox_pos"></mat-checkbox>
-          </div>
-          <div class="chat_buzz_user profile_pic_pos">
-            <img src="assets/img/user-prof-pic.png" alt="">
-            User 2
-          </div> 
-        </mat-panel-title>
-        <mat-panel-description>
-          <!-- Currently I am {{panelOpenState ? 'open' : 'closed'}} -->
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-      <!-- <p>I'm visible because I am open</p> -->
-      <div class="container">
-      <div class="row">
-        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 no_pad">    
-          <div class="row">
-            <div class="col-12">
-            <div class="distance_holder">
-             <label class="text-muted popup_sub_heading">Distance to Alert</label>
-             <div class="distance_input">
-              <input type="number" min="0" value="0" name="distance" id="alert_distance" class="alert_distance">
-              <select name="dist_unit" id="dist_unit" style="margin-left:10px">
-              <option value="km">KM</option>
-              <option value="m">M</option>
-             </select>
-            </div>
-           </div>
-        <!-- <hr style="margin: 3px 0; border: 1px solid #5553 !important; width: 100%"> -->
-           <div class="alert_types" style="display: flex;">
-          <label class="text-muted popup_sub_heading no_pad mr_r_15">Approach:</label>
-          <p>
-            <input type="radio" name="alert_type" class="alert_type_enter" id="alert_enter" checked value="enter">
-            <label class="text-muted enter_label" for="alert_enter">Enter:</label>
-          </p>
-          <p>
-            <input type="radio" name="alert_type" class="alert_type_exit" id="alert_exit" value="exit">
-            <label class="text-muted exit_label" for="alert_exit">Exit:</label>
-          </p>
-           </div>
-         </div>
-        <div class="col-12">
-          <label class="text-muted popup_sub_heading">Ring to Alert</label>
-          <div class="chat_buzz_status_list pos_inher" >
-            <a href="javascript:void(0)" title="Silent"  class="alert_mode " id="silent">
-              <img src="assets/img/chat_buzz_default.png" />
-            </a>
-            <a href="javascript:void(0)" title="Ring Only"  class="alert_mode active" id="ring">
-              <img src="assets/img/chat_buzz_normal.png" />
-            </a>
-            <a href="javascript:void(0)" title="Vibrate Only"  class="alert_mode" id="vibrate">
-              <img src="assets/img/chat_buzz_hard.png" />
-            </a>
-            <a href="javascript:void(0)" title="Ring and Vibrate" class="alert_mode" id="ring_vibrate">
-              <img src="assets/img/chat_buzz_extra_hard.png" />
-            </a>
-          </div>
-        </div>
-      </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 no_pad">
-          <h5 class="popup_sub_heading text-muted">System ringtones</h5>
-          <div class="list_of_tones">
   
-  
-            <div class="tone" >
-              <span class="option-text">RTC Receiver</span>
-              <div class="play-sound">
-                <!-- <i class="fas fa-play play_icon "></i> -->
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Out of Space Dog</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Slow Jingle Bells</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/slow-jingle-bells.ogg">
-                  <source src="assets/audio/slow-jingle-bells.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Two Turtle Doves</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/two-turtle-doves.ogg">
-                  <source src="assets/audio/two-turtle-doves.ogg">
-                </audio>
-              </div>
-            </div>
-          </div>
-        </div>     
-      </div>
-    </div>
-    </mat-expansion-panel>
-  </mat-accordion>
-  <mat-accordion>
-    <mat-expansion-panel (opened)="panelOpenState = true" (closed)="panelOpenState = false">                      
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <div class="chat_buzz_user_status">
-            <!-- <label class="checkbox_container mr_r_10">
-              <input type="checkbox">
-              <span class="checkmark"></span>
-            </label> -->
-            <mat-checkbox class="example-margin mat_checkbox_pos"></mat-checkbox>
-          </div>
-          <div class="chat_buzz_user profile_pic_pos">
-            <img src="assets/img/user-prof-pic.png" alt="">
-            User 3
-          </div> 
-        </mat-panel-title>
-        <mat-panel-description>
-          <!-- Currently I am {{panelOpenState ? 'open' : 'closed'}} -->
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-      <!-- <p>I'm visible because I am open</p> -->
-      <div class="container">
-      <div class="row">
-        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 no_pad">    
-          <div class="row">
-            <div class="col-12">
-            <div class="distance_holder">
-             <label class="text-muted popup_sub_heading">Distance to Alert</label>
-             <div class="distance_input">
-              <input type="number" min="0" value="0" name="distance" id="alert_distance" class="alert_distance">
-              <select name="dist_unit" id="dist_unit" style="margin-left:10px">
-              <option value="km">KM</option>
-              <option value="m">M</option>
-             </select>
-            </div>
-           </div>
-        <!-- <hr style="margin: 3px 0; border: 1px solid #5553 !important; width: 100%"> -->
-           <div class="alert_types" style="display: flex;">
-          <label class="text-muted popup_sub_heading no_pad mr_r_15">Approach:</label>
-          <p>
-            <input type="radio" name="alert_type" class="alert_type_enter" id="alert_enter" checked value="enter">
-            <label class="text-muted enter_label" for="alert_enter">Enter:</label>
-          </p>
-          <p>
-            <input type="radio" name="alert_type" class="alert_type_exit" id="alert_exit" value="exit">
-            <label class="text-muted exit_label" for="alert_exit">Exit:</label>
-          </p>
-           </div>
-         </div>
-        <div class="col-12">
-          <label class="text-muted popup_sub_heading">Ring to Alert</label>
-          <div class="chat_buzz_status_list pos_inher" >
-            <a href="javascript:void(0)" title="Silent" class="alert_mode" id="silent">
-              <img src="assets/img/chat_buzz_default.png" />
-            </a>
-            <a href="javascript:void(0)" title="Ring Only" class="alert_mode" id="ring">
-              <img src="assets/img/chat_buzz_normal.png" />
-            </a>
-            <a href="javascript:void(0)" title="Vibrate Only"  class="alert_mode active" id="vibrate">
-              <img src="assets/img/chat_buzz_hard.png" />
-            </a>
-            <a href="javascript:void(0)" title="Ring and Vibrate"  class="alert_mode" id="ring_vibrate">
-              <img src="assets/img/chat_buzz_extra_hard.png" />
-            </a>
-          </div>
-        </div>
-      </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 no_pad">
-          <h5 class="popup_sub_heading text-muted">System ringtones</h5>
-          <div class="list_of_tones">
-  
-  
-            <div class="tone" >
-              <span class="option-text">RTC Receiver</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Out of Space Dog</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-                  <source src="assets/audio/webrtc_recivertone.ogg">
-                </audio>
-              </div>
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Slow Jingle Bells</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/slow-jingle-bells.ogg">
-                  <source src="assets/audio/slow-jingle-bells.ogg">
-                </audio>
-              </div>
-  
-            </div>
-  
-            <div class="tone">
-              <span class="option-text">Two Turtle Doves</span>
-              <div class="play-sound">
-                <audio  controls preload="auto" data-source="assets/audio/two-turtle-doves.ogg">
-                  <source src="assets/audio/two-turtle-doves.ogg">
-                </audio>
-              </div>
-            </div>
-          </div>
-        </div>     
-      </div>   
-    </div>
-    </mat-expansion-panel>
-  </mat-accordion>
 </div>
 
 <div *ngIf="selectAllUserisShow" class="row user_content_div pad_l_r_15">
@@ -473,118 +210,82 @@
         <div class="distance_holder">
          <label class="text-muted popup_sub_heading">Distance to Alert</label>
          <div class="distance_input">
-          <input type="number" min="0" value="0" name="distance" id="alert_distance" class="alert_distance">
-          <select name="dist_unit" id="dist_unit" style="margin-left:10px">
-          <option value="km">KM</option>
+          <input type="number" min="0"  (input)="getDistanceSel($event)" name="distance" id="alert_distance" class="alert_distance">
+          <select (change)="getDistanceUnitSel($event.target.value)" name="dist_unit" id="dist_unit" >
           <option value="m">M</option>
+          <option value="km">KM</option>
          </select>
         </div>
        </div>
     <!-- <hr style="margin: 3px 0; border: 1px solid #5553 !important; width: 100%"> -->
        <div class="alert_types" style="display: flex;">
       <label class="text-muted popup_sub_heading no_pad mr_r_15">Approach:</label>
-      <p>
+      <!-- <p>
         <input type="radio" name="alert_type" class="alert_type_enter" id="alert_enter" checked value="enter">
         <label class="text-muted enter_label" for="alert_enter">Enter:</label>
       </p>
       <p>
         <input type="radio" name="alert_type" class="alert_type_exit" id="alert_exit" value="exit">
         <label class="text-muted exit_label" for="alert_exit">Exit:</label>
-      </p>
+      </p> -->
+      <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group" >
+      
+           <!-- <div class="tone"  *ngFor="let section of approachData" > -->
+
+                <!-- <label class="checkbox_container mr_r_10">
+                  <input type="radio">
+                  <span class="checkmark"></span>
+                </label> -->
+                <mat-radio-button *ngFor="let section of approachData" class="example-radio-button "   [value]="section"
+                (change)="approachChangeSel($event,section)">{{section.title}}</mat-radio-button>
+            
+              
+            
+          <!-- </div> -->
+
+      
+        <!-- </div> -->
+      </mat-radio-group>
        </div>
      </div>
     <div class="col-12">
       <label class="text-muted popup_sub_heading">Ring to Alert</label>
       <div class="chat_buzz_status_list pos_inher" >
-        <a href="javascript:void(0)" title="Silent"  class="alert_mode active" id="silent">
-          <img src="assets/img/chat_buzz_default.png" />
+        <a href="javascript:void(0)" *ngFor="let item of ringAlert;let in=index"
+         title="{{item.title}}" (click)="getRingAlertSel(item)" [ngClass]="selectedItem == item.title ? 'active1':''" class="alert_mode" id="ring-{{in}}">
+          <img src="{{item.name}}" />
         </a>
-        <a href="javascript:void(0)" title="Ring Only"  class="alert_mode" id="ring">
-          <img src="assets/img/chat_buzz_normal.png" />
-        </a>
-        <a href="javascript:void(0)" title="Vibrate Only"  class="alert_mode" id="vibrate">
-          <img src="assets/img/chat_buzz_hard.png" />
-        </a>
-        <a href="javascript:void(0)" title="Ring and Vibrate"  class="alert_mode " id="ring_vibrate">
-          <img src="assets/img/chat_buzz_extra_hard.png" />
-        </a>
+
       </div>
     </div>
   </div>
     </div>
     <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 no_pad">
-      <label class="popup_sub_heading text-muted">System ringtones</label>
+      <h5 class="popup_sub_heading text-muted">System ringtones</h5>
+     
       <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group" >
-      <div class="list_of_tones list_of_tones_All_Users list_of_tones_all_users">
-         <div class="tone" >
+      <div class="list_of_tones">
+         <div class="tone"  *ngFor="let section of ringtoneData" >
            <span class="option-text">
             <span>
               <!-- <label class="checkbox_container mr_r_10">
                 <input type="radio">
                 <span class="checkmark"></span>
               </label> -->
-              <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button>
+              <mat-radio-button class="example-radio-button "   [value]="section"
+              (change)="radioChangeSel($event,section)"></mat-radio-button>
             </span>
-            RTC Receiver</span>
+            {{section.name}}</span>
           <div class="play-sound">
             <!-- <i class="fas fa-play play_icon "></i> -->
             
-            <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-              <source src="assets/audio/webrtc_recivertone.ogg">
+            <audio  controls preload="auto" data-source="section.ring">
+              <source src="{{section.ring}}">
             </audio>
           </div>
         </div>
 
-        <div class="tone">
-          <span class="option-text">
-            <span>
-              <!-- <label class="checkbox_container mr_r_10">
-                <input type="radio">
-                <span class="checkmark"></span>
-              </label> -->
-              <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-            </span>
-            Out of Space Dog</span>
-          <div class="play-sound">
-            <audio  controls preload="auto" data-source="assets/audio/webrtc_recivertone.ogg">
-              <source src="assets/audio/webrtc_recivertone.ogg">
-            </audio>
-          </div>
-        </div>
-
-        <div class="tone">
-          <span class="option-text">
-            <span>
-              <!-- <label class="checkbox_container mr_r_10">
-                <input type="radio">
-                <span class="checkmark"></span>
-              </label> -->
-              <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-            </span>
-            Slow Jingle Bells</span>
-          <div class="play-sound">
-            <audio  controls preload="auto" data-source="assets/audio/slow-jingle-bells.ogg">
-              <source src="assets/audio/slow-jingle-bells.ogg">
-            </audio>
-          </div>
-        </div>
-
-        <div class="tone">
-          <span class="option-text">
-            <span>
-              <!-- <label class="checkbox_container mr_r_10">
-                <input type="radio">
-                <span class="checkmark"></span>
-              </label> -->
-              <!-- <mat-radio-button class="example-radio-button "  [value]=""></mat-radio-button> -->
-            </span>
-            Two Turtle Doves</span>
-          <div class="play-sound">
-            <audio  controls preload="auto" data-source="assets/audio/two-turtle-doves.ogg">
-              <source src="assets/audio/two-turtle-doves.ogg">
-            </audio>
-          </div>
-        </div>
+    
       </div>
     </mat-radio-group>
     </div>     

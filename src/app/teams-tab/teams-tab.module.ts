@@ -2,7 +2,7 @@ import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+// import { FormsModule } from '@angular/forms';
 import { Tab3Page } from './tab3.page';
 
 import { TeamsRoutingModule } from './teams-routing.module'
@@ -39,7 +39,7 @@ import { HeaderNsidebarModule } from '../headerNsidebar.module';
   imports: [
     IonicModule,
     CommonModule,
-    FormsModule,
+    // FormsModule,
     TeamsRoutingModule,
     HeaderNsidebarModule,
 

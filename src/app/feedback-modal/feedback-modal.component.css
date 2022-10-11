@@ -54,3 +54,15 @@
 #isFeedbackModal .modal-content {
     margin-bottom: 60px;
 }
+
+/* media query start*/
+@media only screen and (max-width: 767px){
+#isFeedbackModal .modal-content {
+    overflow: scroll;
+    height: calc(88vh - 70px) !important;
+    margin-top: 8% !important;
+}
+.modal1{
+    z-index: 0 !important;
+}
+}

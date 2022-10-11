@@ -159,7 +159,7 @@ export class AppComponent implements OnInit {
 
     this.rtc.init(this.appContext.userToken);
     this.event.init(this.appContext.userToken);
-    this.trackerEvent.locationInit();
+    this.trackerEvent.listeners(this.appContext.userToken);
 
     this.rtc.waitUntilConnected().subscribe((data) => {
       console.log("connect to rtc ..existing user")

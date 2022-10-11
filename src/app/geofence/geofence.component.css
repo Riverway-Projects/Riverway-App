@@ -1,3 +1,27 @@
+/* The Modal */
+.modal1 {
+  /* display: none; */
+  position: fixed;
+  z-index: 1050;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgb(0, 0, 0);
+  background-color: rgba(0, 0, 0, 0.4);
+  transition: all ease 0.6s;
+}
+/* Modal Content */
+/* .modal_content {
+  background-color: #fefefe;
+  margin: 20px auto;
+  padding: 50px;
+  width: 790px;
+  position: relative;
+  transform: translateY(-50%);
+  top: 50%;
+} */
 /*************************************/
 /* GEO Fence start */
 /*************************************/
@@ -194,6 +218,106 @@ span.activenew {
     padding: 0px 15px;
     cursor: pointer;
 }
+/************ responsive table css start ***************/
+::ng-deep .responsive-table{
+  .table {
+    border: 1px solid #ccc;
+    border-collapse:collapse;
+    margin:0;
+    padding: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+  
+  table caption {
+    font-size: 1.5em;
+    margin: .5em 0 .75em;
+  }
+  
+  table tr {
+    background-color: #f8f8f8;
+    border: 1px solid #ddd;
+    padding: .35em;
+  }
+  
+  table th,
+  table td {
+    padding: .625em;
+    text-align: center;
+  }
+  
+  table th {
+    font-size: .85em;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  
+}
+.responsive-table{
+  height: 50vh !important;
+}
+@media screen and (max-width: 768px) {
+  ng-deep .popup-pos{
+    margin-top: 28% !important;
+  }
+  :ng-deep .geofence-details{
+    margin-top: 32% !important;
+    overflow-y: clip !important;
+  }
+  :ng-deep .responsive-table{
+    height: 200px !important;
+    overflow-y: scroll !important;
+  }
+  table {
+    border: 0;
+  }
+.text-right{
+  text-align: right;
+}
+  table caption {
+    font-size: 1.3em;
+  }
+  
+  table thead {
+    border: none;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+  
+  table tr {
+    border-bottom: 3px solid #ddd;
+    display: block;
+    margin-bottom: .625em;
+  }
+  
+  table td {
+    border-bottom: 1px solid #ddd;
+    display: block;
+    font-size: .8em;
+    text-align: right;
+  }
+  
+  table td::before {
+    /*
+    * aria-label has no advantage, it won't be read inside a table
+    content: attr(aria-label);
+    */
+    content: attr(data-label);
+    float: left;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  
+  table td:last-child {
+    border-bottom: 0;
+  }
+}
+/************ responsive table css end ***************/
 /*************************************/
 /* floating msg end */
 /*************************************/
@@ -214,4 +338,18 @@ span.activenew {
    margin-top: 70px;
    
   }
+}
+@media only screen and (max-width: 991px){
+::ng-deep .modal {
+    top: 10% !important;
+    z-index: 1050;
+    height: 82% !important;
+    overflow: hidden;
+    width: 93% !important;
+    margin-left: 3%;
+}
+.small-screen-heigh{
+  height: 70vh;
+  overflow-y: scroll;
+}
 }

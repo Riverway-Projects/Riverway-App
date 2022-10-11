@@ -446,6 +446,7 @@ export class TrackerApiService {
   }
 
   getGFUserList(userListGFId) {
+    // alert("gf")
     return this._http.post(this.GET_GEOFENCE_USERLIST, { gfUsrListId: userListGFId }, {
       withCredentials: true
     }).pipe(
@@ -612,6 +613,7 @@ export class TrackerApiService {
   }
 
   IOTMapDeviceToUser(deviceId, userId) {
+    console.log(deviceId,userId,"service mapto user")
     var url = this.util.getIotUrl('mapdevicetouser');
 
     return this._http.post(url, { deviceId: deviceId, userId: userId }, {
@@ -786,6 +788,7 @@ export class TrackerApiService {
   }
 
   mailSend(email) {
+    console.log(email,"email")
     var url = this.util.getIotUrl('sendmail');
     return this._http.post(url, { email: email }, {
       withCredentials: true
@@ -798,6 +801,7 @@ export class TrackerApiService {
   }
 
   verifyEmail(otp, email) {
+    console.log(otp, email,"otp, email")
     var url = this.util.getIotUrl('verifyemail');
     return this._http.post(url, { otp: otp, email: email }, {
       withCredentials: true

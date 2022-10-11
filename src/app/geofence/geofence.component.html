@@ -49,7 +49,7 @@
 
 <!-- Modal: GeoFency -->
 <!-- <div *ngIf="isShowGeoFenceModal"> -->
-<div *ngIf="isShowGeoFenceModalShow" class="" id="isShowGeoFenceModalBox" tabindex="-1" role="dialog" aria-labelledby="isShowGeoFenceModalBox"
+<div *ngIf="isShowGeoFenceModalShow" class="modal1 geofence-details popup-pos" id="isShowGeoFenceModalBox" tabindex="-1" role="dialog" aria-labelledby="isShowGeoFenceModalBox"
   >
   <div class="modal-dialog popup-top" role="document">
     <div class="modal-content">
@@ -77,33 +77,37 @@
             </div>
           </div>
         </div>
-        <div class="geo-fence-table">
+        <div class="geo-fence-table responsive-table">
           <table class="table table-borderless table-fixed">
             <thead>
               <tr>
                 <th scope="col">GEO FENCE NAME</th>
-                <th class="text-center" scope="col" width="150px">SHOW/HIDE</th>
-                <th class="text-center" scope="col" width="80px">ACTIVE</th>
+                <th class="text-center" scope="col" >SHOW/HIDE</th>
+                <th class="text-center" scope="col" >ACTIVE</th>
               </tr>
             </thead>
             <!-- | keyvalue | filter : searchText : '2'  || 'Geofence ' + (i + 1)-->
             <tbody *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
               <tr>
-                <td>
+                <td data-label="GEO FENCE NAME">
                   <span class="titlename"
                     (click)="panToGF(item.key)">{{item.fenceName}}</span>
                 </td>
-                <td class="text-center">
+                <td class="text-center" data-label="SHOW/HIDE">
+                  <div class="text-right">
                   <a href="javascript:void(0);" class="geo-fency-icon">
                     <i (click)="showHideGF(item,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
                   </a>
+                </div>
                 </td>
-                <td class="text-center">
+                <td class="text-center" data-label="ACTIVE">
+                  <div class="text-right">
                   <div class="custom_checkbox geo-check">
                     <input type="checkbox" id="{{item.fenceId}}"  [checked]="getChecked(item)"
                       (change)="setCheck(item.fenceId, $event)" />
                     <label for="{{item.fenceId}}"></label>
                   </div>
+                </div>
                 </td>
               </tr>
             </tbody>

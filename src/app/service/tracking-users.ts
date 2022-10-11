@@ -135,6 +135,19 @@ export class TrackingUsersService {
     console.log(data,"data in socket sendgflist")
     this.socket.emit('getgflist',data);
   }
+  browserlocationPublished(data){
+    console.log(data,"send the browser location")
+    // this.socket.emit('userIdReceived',);
+    this.socket.emit('locationPublishedFromBrowser',data);
+  }
+  sendUserLocationFromBrowser(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('sendUserLocationFromBrowser',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
   locationPublished(){
     // this.socket.emit('userIdReceived',);
     return new Observable((Subscriber)=>{

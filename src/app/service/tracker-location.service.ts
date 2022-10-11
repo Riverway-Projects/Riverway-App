@@ -24,64 +24,72 @@ export class LocationEventService {
     let utility = new Utility();
     this.url = utility.getLocationUrl('');
 
-    console.log(this.url, this._appContext.socketToken);
+    console.log(this.url, this._appContext,"testing token");
+    this.locationInit();
   }
-
+ 
   locationInit() {
-    this.listeners();
+    // this.listeners();
   }
 
-  listeners() {
+  listeners(token) {
+    alert("location socket")
+console.log(this._appContext,"this._appContext.socketToken");
+console.log(this.url,"url checking")
+this.socket = io(this.url, {
+  query: { token, device: 'web' },
+  transports : ['websocket']
+});
 
-    this.socket = io(this.url,
-      {
-        query: { token: this._appContext.socketToken },
-        transports: ['websocket'],
-        upgrade: false
-      });
 
+    // setInterval(() => {
+    //   if (!this.socket.connected) {
+    //     if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
+    //   }
+    // }, 500);
 
-    setInterval(() => {
-      if (!this.socket.connected) {
-        if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
-      }
-    }, 500);
-
-    this.socket.on('userLoc', function (data) {
-      console.log('tracker-location Socket +++');
-    })
-
-    this.socket.userLocationUpdatedObservers = {};
-
-    this.socket.on('userLoc', (location) => {
-      // var t = new Date().getTime() - location.currentTS;
-      console.log('Location Update from', location.userUUID, new Date().getTime() - location.currentTS + 'ms');
-      let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        observer.next(location);
-      }
-    });
+  
 
     this.socket.on('disconnect', (msg) => {
+      console.log("tracker-location socket",msg)
       this.logger.debug("UI", "tracker-location socket - disconnect called", msg);
     });
 
     this.socket.on('connect', () => {
       this.logger.debug("UI", "tracker-location Socket connected", "connected");
+      console.log("tracker-location socket connected")
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
     });
 
     this.socket.on('reconnecting', () => {
+      console.log("tracker-location socket reconnect" )
       this.logger.debug("UI", "socket Reconnecting", "Reconnecting");
     });
 
     this.socket.on('reconnect_error', () => {
+      console.log("tracker-location socket error")
       this.logger.debug("UI", "Socket Reconnect Error", "Reconnect Error");
     });
 
     this.socket.on('reconnect_failed', () => {
+      console.log("tracker-location socket reconnect failed" )
       this.logger.debug("UI", "Socket Reconnect Failed", "Reconnect Failed");
     });
+
+    // this.socket.on('userLoc', function (data) {
+    //   console.log('tracker-location Socket +++');
+    // })
+
+    // this.socket.userLocationUpdatedObservers = {};
+
+    // this.socket.on('userLoc', (location) => {
+    //   // var t = new Date().getTime() - location.currentTS;
+    //   console.log('Location Update from', location.userUUID, new Date().getTime() - location.currentTS + 'ms');
+    //   let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+    //   if (observer) {
+    //     observer.next(location);
+    //   }
+    // });
   }
 
   groupEventsSubscribe(data) {
@@ -103,8 +111,13 @@ export class LocationEventService {
   }
 
   updateLocation(location) {
-    console.log(location,"location checking")
+    console.log(location,"location checking venu")
     this.socket.emit('userLocationUpdated', location);
+  }
+  updateSocketLocation(location) {
+    alert("socketLoc service")
+    console.log(location,"socket location checking venu")
+    this.socket.emit('socketLoc', location);
   }
 
   userLocationUpdated = (userId) => {
@@ -113,5 +126,20 @@ export class LocationEventService {
     });
     return observervable
   }
-
+  getsocketlocation(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('locationPublished',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
+  userLoc(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('userLoc',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
 }

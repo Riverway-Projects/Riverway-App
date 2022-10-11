@@ -207,7 +207,7 @@
                 <!-- | filter : searchText; -->
                 <a (click)="panUser(item.value.userUUID, $event)">
                   <div class="userlist_dropdown">
-                    <div class="userPic_name">
+                    <div class="userPic_name" (click)="setMarkersPos(item)">
                       <span class="user_pic">
                         <img alt="Default User pic"
                           [src]="item.value.userimg ? getBackground(item.value.userimg) : 'assets/img/user-prof-pic.png'" />
@@ -255,7 +255,7 @@
     <!-- Share Modal Start -->
     <div class="modal fade" id="share_media_modal" tabindex="-1" role="dialog" aria-labelledby="share_media_modal"
       aria-hidden="true">
-      <div class="modal-dialog" role="document">
+      <div class="modal-dialog modal-dialog1" role="document">
         <div class="modal-content">
 
           <div class="modal-header clearfix">

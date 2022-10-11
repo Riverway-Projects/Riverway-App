@@ -1551,6 +1551,20 @@ ul#get_direction_content.newdid {
     max-height: calc(100vh - 320px);
   }
 }
+@media only screen and (max-width: 767px){
+  /* ::ng-deep #share_media_modal{ */
+    ::ng-deep #share_media_modal .modal-dialog1 {
+    position: fixed;
+    /* width: 100%; */
+    margin: 0;
+    height: calc(96vh - 70px) !important;
+    /* top: 70px; */
+    background: #fff;
+    overflow: auto;
+    max-width: 94% !important;
+  }
+ /* } */
+}
 /* Media query end  */
 @media only screen and (max-width: 359px) {
   .menu_holder_ul p {

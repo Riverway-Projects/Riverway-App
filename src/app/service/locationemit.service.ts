@@ -27,6 +27,8 @@ export class LocationemitService implements OnDestroy {
   }
 
   start() {
+    // alert("start")
+    console.log("start the service 1")
     this.userObj = this._appContext.currentUser;
     this.eventObj = this._appContext.eventData;
     if (this.userObj['deviceId'] != undefined) {
@@ -82,6 +84,7 @@ export class LocationemitService implements OnDestroy {
 
 
   startTimerLocationUpdate() {
+    console.log("location update fun 2")
     this._logger.debug("UI", "Start Location Emit From Web app", { component: "Map" });
     clearInterval(this.locationupdateid);
 
@@ -96,6 +99,7 @@ export class LocationemitService implements OnDestroy {
 
 
   getUpdatedUserLocation() {
+    console.log("update user location 3")
     this._logger.debug("UI", "getUpdatedUserLocation function", { clientFunction: "getUpdatedUserLocation", component: "Map" });
 
     if (navigator.geolocation) {
@@ -109,7 +113,7 @@ export class LocationemitService implements OnDestroy {
 
   onLocationSuccess(location) {
     // alert("onLocationSuccess");
-    console.log(location,"location")
+    console.log(location,"location 4")
     let latLng1 = {
       latLng: { lat: location.coords.latitude, lng: location.coords.longitude },
       accuracy: location.coords.accuracy, altitude: location.coords.altitude, altitudeAccuracy: location.coords.altitudeAccuracy,
@@ -126,7 +130,7 @@ export class LocationemitService implements OnDestroy {
       currentTS: new Date().getTime()
     };
 
-    console.log(latLng1,latLng2,"latLng2")
+    // console.log(latLng1,latLng2,"latLng2")
     this._locservice.updateLocation(latLng1);
     if (this._appContext.hmark[this.userObj['userUUID']]) {
       this._appContext.hmark[this.userObj['userUUID']].locationupdated(location);

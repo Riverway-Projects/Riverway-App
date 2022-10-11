@@ -78,14 +78,15 @@
 </agm-map> -->
 
 
-<agm-map *ngIf="userListData?.length > 0" [latitude]="lat" [longitude]="lng">
+<agm-map *ngIf="userListData?.length > 0" [latitude]="lat" [longitude]="lng" [zoom]="zoom"
+  (zoomChange)="zoomChange($event)">
     <ng-container *ngFor="let i of userListData;let ind = index">
     <agm-marker class="marker_pic"   
     (markerClick)="clickedMarker(i,infoWindow,ind)"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="" 
     [iconUrl]="
     {
-      url: '../../assets/img/profile_icon.svg',
+      url: i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg',
       scaledSize: {
           width: 60,
             height:60
@@ -93,24 +94,35 @@
   }"    
      >
      <agm-info-window #infoWindow class="chat_box ">
+       <div class="overflow-y-scroll">
+         
         <div class="chat_box teambox user_profile" id="team_user_profile">
-            <div class="title_top_chat user_profile_top blue_c_bg">
+            <div  class="title_top_chat user_profile_top blue_c_bg">
               <div class="chat_profile_top_inner">
-                <div class="profile_head" style="margin-top: 10px;width:100px;">
-                  <input [(ngModel)]="username" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+                <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;">
+                  <input [(ngModel)]="username" (focusout)="onFocusOutEventForUsername($event)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+                </div>
+                <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;color:#ffff;font-size: 14px;">
+                 {{i?.userName}}
                 </div>
                 <!-- <div class="teambox_edit_close">
                   <a href="javascript:void(0)">
                     <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                   </a>
                 </div> -->
-                <div class="call_action" style="margin-top:20px;padding-right: 15px;">
+                <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action" style="padding-right: 5px; margin-top:20px" >
+                  <!-- style="margin-top:20px;padding-right: 15px;" -->
                   <ul class="call_action_ul">
                     <li>
                       <div href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
                         <i class="fa fa-plus fa-lg blue"></i>
                       </div>
                     </li>
+                    <!-- <li>
+                      <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                        <i class="fa fa-qrcode fa-lg blue" (click)="getScanner(action)" [disabled]="action.isLoading"></i>
+                      </div>
+                    </li> -->
                     <li>
                       <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                         <i class="fa fa-comment fa-lg blue"></i>
@@ -130,11 +142,17 @@
                 </div>
               </div>
             </div>
-        
-            <div class="sub_bottom_bx user_profile_bot">
-              <div class="profile_user">
+        <!-- current user Image start here -->
+            <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
+              <!-- <div class="profile_user">
                 <img src="assets/img/default-user.png" alt="user_icon" />
-              </div>
+              </div> -->
+              <div class="profile_user">
+                <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile : 'assets/img/default-user.png'" />
+                <div class="maticoncam-div">
+                    <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
+                </div>
+            </div>
         
               <!-- <div class="team_info_list">
               <div class="list_type">Event Name :
@@ -145,79 +163,221 @@
               <!-- modified edit -->
               <h4 class="last-seen"></h4>
               <h4 class="profile-info"></h4>
-
+             
               
         
             </div>
+            <!-- current user Image end here -->
+            <!-- other user image start here -->
+            <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
+              <!-- <div class="profile_user">
+                <img src="assets/img/default-user.png" alt="user_icon" />
+              </div> -->
+              <div class="profile_user">
+                <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
+                <!-- <div class="maticoncam-div">
+                    <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
+                </div> -->
+            </div>
+        
+              <!-- <div class="team_info_list">
+              <div class="list_type">Event Name :
+              <span class="eventName"></span>
+            </div>
+          </div> -->
+        
+              <!-- modified edit -->
+              <h4 class="last-seen"></h4>
+              <h4 class="profile-info"></h4>
+             
+              
+        
+            </div>
+            <!-- other user image start here -->
           </div>
-           <!-- self user edit fields -->
-<div #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
-<div class="email_container team_info_edit_wrapper">
+           <!-- self user edit fields --> 
+<!-- current user HTML end -->
+<div *ngIf="i.userUUID == currentUserDataMap?.userUUID" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+<div class="email_container team_info_edit_wrapper" *ngIf="emailField">
+  <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()" >
   <div class="email_holder_new form_group" >
     <span class="email_label re_edit_email">
     </span>
     <div *ngIf="!emailEditField">
-      <a class="editEmail" href="javascript:void(0)" (click)="emailClick('email')">Enter your Email</a>
+      <a class="editEmail" href="javascript:void(0)" (click)="emailClick('email')">{{currentUserDataMap?.useremail ? currentUserDataMap?.useremail:'Enter your Email'}}</a>
     </div>
 
   </div>
 
   <div class="email_edit_field" *ngIf="emailEditField">
     <div class="form-group">
-      <input type="email" name="email" class="form-control email_edit_input" placeholder="Enter Your Email" />
+      <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email" />
       <div class="btn_close_send">
-        <button class="email_submit btn btn-secondary" (click)="checkfieds('email')"><i class="fa fa-check"></i></button>
-        <button class="email_cancel btn btn-secondary" (click)="checkfieds('email')"><i class="fa fa-times"></i></button>
+        <button [disabled]="!emailForm.valid" class="email_submit btn btn-secondary" (click)="emailSubmit()"><i class="fa fa-check"></i></button>
+        <button class="email_cancel btn btn-secondary" (click)="checkfieds('email',ind)"><i class="fa fa-times"></i></button>
       </div>
     </div>
+    <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
+      <p>{{getErrorEmail()}}</p>
+    </div>
   </div>
-  <div class="email_error_message" style="display: none; color: red">
-    <p>Please enter a valid email</p>
-  </div>
+  
+</form>
 </div>
 
-<div class="email_container team_info_edit_wrapper" id="otpedit">
-
-  <div class="otp_edit_field" style="display:none">
+<div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="otpField">
+  <form [formGroup]="otpForm" (ngSubmit)="otpngSubmit()">
+  <div class="otp_edit_field" >
     <div class="form-group">
-      <input type="" name="otp" class="form-control otp_edit_input" placeholder="Enter OTP" />
+      <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" />
       <div class="btn_close_send">
-        <button class="otp_submit btn btn-secondary"><i class="fa fa-check" (click)="checkfieds('')"></i></button>
-        <button class="otp_cancel btn btn-secondary"><i class="fa fa-times"></i></button>
+        <button class="otp_submit btn btn-secondary" [disabled]="!emailForm.valid" (click)="otpSubmit()"><i class="fa fa-check" ></i></button>
+        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i class="fa fa-times"></i></button>
       </div>
     </div>
   </div>
-  <div class="email_error_message" style="display: none; color: red">
-    <p>Incorrect OTP</p>
+  <div *ngIf="!otpForm.controls['otp'].valid && otpForm.controls['otp'].touched" class="email_error_message" style="color: red">
+    <p>{{otpmsg}}</p>
   </div>
+</form>
 </div>
 
 <div class="phone_container">
+  <form [formGroup]="mobileForm" (ngSubmit)="mobilengSubmit()">
   <div class="phone_holder">
     <span class="mobile_label re_edit_phone"></span>
     <div *ngIf="!mobileEditField">
-      <a class="editMobile" href="javascript:void(0)" (click)="emailClick('mobile')">Enter mobile number</a>
+      <a class="editMobile" href="javascript:void(0)" (click)="emailClick('mobile')">{{currentUserDataMap?.usermobile ? currentUserDataMap?.usermobile:'Please enter mobile number'}}</a>
     </div>
   </div>
 
   <div class="mobile_edit_field"  *ngIf="mobileEditField">
     <div class="form-group">
-      <input numbersOnly name="mobile" id="mobile_no" class="form-control mobile_edit_input"
-        placeholder="Enter your mobile" maxlength="10" />
+      <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no" class="mobile-input-email-otp form-control mobile_edit_input"
+        placeholder="Enter your mobile" />
       <div class="btn_close_send">
-        <button class="mobile_submit btn btn-secondary" (click)="checkfieds('mobile')"><i class="fa fa-check"></i></button>
-        <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile')"><i class="fa fa-times"></i></button>
+        <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid" (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
+        <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i class="fa fa-times"></i></button>
       </div>
     </div>
-    <div class="mobile_error_message" style="display: none; color: red">
-      <p>Please enter valid number</p>
+    <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched" class="mobile_error_message" style="color: red">
+      <p>{{getErrorMobile()}}</p>
     </div>
     <!-- <button class="mobile_submit">save</button> -->
   </div>
-
+</form>
+</div>
+<!--track location html start-->
+<div class="email_container team_info_edit_wrapper mr-0-mbl ">
+  <div class="email_holder_new form_group" >
+    <span class="email_label re_edit_email">
+    </span>
+    <!-- [ngClass]="mapDeviceScanShow ? 'popover-parent':'popover-parent1'" -->
+    <div class="popover-parent pad-10 margin-top-5" >
+      <span class="track-location-heading">Track location from:</span>
+      <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
+        <!-- [checked]="(deviceId == i?.deviceId && section.title == 'Mobile App') || (deviceId != i?.deviceId && section.title != 'Mobile App')  ? true:false " -->
+        <mat-radio-button *ngFor="let section of approachData" class="example-radio-button "  [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  [value]="section"
+        (change)="trackChangeSel($event,section)" 
+          >{{section.title}}</mat-radio-button>
+        <!-- [outsideClick]="true" placement="top" [popover]="section.title == 'Mobile App' ? popTemplateMobile:''"   -->
+      </mat-radio-group>
+      <!-- "section.title == 'Mobile' ? right : top" -->
+      <!-- section.title == 'Mobile' ? 'top right' : top -->
+      <ng-template  #popTemplateMobile>
+        <div class="pop-over-main-div">
+         <p class="mr-b-0">The tracker mobile app would ensure that the
+            location data is sent uninterrupted - even after switching away from it, 
+            or when the mobile is locked. Of course, you can turn it off in the mobile 
+            app when you don't want the locations to be sent.</p>
+        <div class="download-btn-div">
+          <p class="instal-text">Install Mobile App:</p>
+          <button class="download-btn"> <i class="fa fa-apple download-icon" aria-hidden="true"></i>Ios</button> 
+          <button class="download-btn"> <i class="fa fa-android download-icon" aria-hidden="true"></i>Android</button> 
+        </div>
+        </div>
+       </ng-template>
+       <!-- <ng-template  #popTemplateWeb>
+        <div class="pop-over-main-div">
+         <p class="mr-b-0">Locations for this user will be sent as captured by this browser.
+          Note: locations will not be sent if you switch away from this browser, or when the 
+          phone is locked. Using our mobile app will send locations data uninterrupted. 
+          Try it. (switch the radio button to mobile app option, which will reveal further details 
+          described as above)</p>
+        </div>
+       </ng-template> -->
+       <!-- <div class="custom-popover">
+        <div class="pop-over-main-div">
+          <p class="mr-b-0">The tracker mobile app would ensure that the
+             location data is sent uninterrupted - even after switching away from it, 
+             or when the mobile is locked. Of course, you can turn it off in the mobile 
+             app when you don't want the locations to be sent.</p>
+         <div class="download-btn-div">
+           <p class="instal-text">Install Mobile App:</p>
+           <button class="download-btn"> <i class="fa fa-apple download-icon" aria-hidden="true"></i>Ios</button> 
+           <button class="download-btn"> <i class="fa fa-android download-icon" aria-hidden="true"></i>Android</button> 
+         </div>
+         </div>
+       </div> -->
+    </div>
+  </div>
+</div>
+<!--track location html end-->
+<!--map device to user html start -->
+<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'" class="">
+ <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
+  Note: locations will not be sent if you switch away from this browser, or when the 
+  phone is locked. Using our mobile app will send locations data uninterrupted. 
+  Try it. (switch the radio button to mobile app option, which will reveal further details 
+  described as above)</p>
+ 
+</div>
+<div *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="">
+  <div class="map-device-btn">
+    <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
+     <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
+  </div>
+ 
 </div>
 
+
+<!--map device to user html end-->
 </div>
+<!-- current user HTML end -->
+<!-- other users html start -->
+<div *ngIf="i.userUUID != currentUserDataMap?.userUUID" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+  <div class="email_container team_info_edit_wrapper" >
+  
+    <div class="email_holder_new form_group" >
+      <span class="email_label re_edit_email">
+      </span>
+      <div>
+        <a class="editEmail" href="javascript:void(0)" >Email: {{i?.useremail ? i?.useremail:'NA'}}</a>
+      </div>
+  
+    </div>
+  
+  </div>
+  
+  <div class="phone_container">
+    
+    <div class="phone_holder">
+      <span class="mobile_label re_edit_phone"></span>
+      <div >
+        <a class="editMobile" href="javascript:void(0)" >Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
+      </div>
+    </div>
+  
+ 
+
+  </div>
+  
+  
+  <!--map device to user html end-->
+  </div>
+<!-- other users html end -->
+      </div>
+
 
       </agm-info-window>
     </agm-marker>
@@ -242,7 +402,7 @@
 </agm-map> -->
 <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-<map-navbar></map-navbar>
+<map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)"></map-navbar>
 <!-- <ng-template #markerContainer></ng-template> -->
 <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 
@@ -250,7 +410,7 @@
 <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
 <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
 <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
-<app-geofenceinfowindow  class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
+<app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
 <app-tip *ngIf="showTip"></app-tip>
 <!-- *ngIf="showTip"-->
 

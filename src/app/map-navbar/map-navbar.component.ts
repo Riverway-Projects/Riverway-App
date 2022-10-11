@@ -1,6 +1,6 @@
 import { NgForm } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, ComponentFactoryResolver, Injector, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, EventEmitter, Injector, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { RtcService } from '../service/rtc.service';
@@ -36,7 +36,7 @@ declare var openLinkFirefox: any;
 export class MapNavbarComponent implements OnInit {
   showInstallButton = true;
   appPromptEvent;
-
+  @Output() mapNavUserListDropdown = new EventEmitter<any>();
   // title = "TTEX";
   logo_url = "https://resource.riverway.in/static/images/ttlogo.png";
   personname;
@@ -1020,5 +1020,9 @@ export class MapNavbarComponent implements OnInit {
   showTipScreen() {
     $(".tips_popup").show();
     //  $(".header_sub").css("pointer-events","none");
+  }
+  setMarkersPos(item){
+    console.log(item,"dropdown data");
+    this.mapNavUserListDropdown.emit(item);
   }
 }

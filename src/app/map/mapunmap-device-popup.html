@@ -1,0 +1,97 @@
+
+<div *ngIf="!scannerShow"  class="container dialogsize">
+    <div class="row">
+      <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div>
+          <h2 class="Account_settingsbutton">Map Device</h2>
+        </div>
+        <div class="close-icon">
+          <mat-icon class="mat-icon  material-icons mat-icon-no-color" matDialogClose aria-hidden="true" type="button">
+            close </mat-icon>
+        </div>
+      </div>
+    </div>
+   <div class="row scroller">
+     <div *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="">
+       <div class="app-install-text-div">
+           <p class="text-justify mr-0">The tracker mobile app would ensure that the location data is sent 
+               uninterrupted - even after switching away from it, or when the mobile is locked. 
+               Of course, you can turn it off in the mobile app when you don't want the locations 
+               to be sent.
+          </p>
+         <div class="download-btn-div">
+            <span class="instal-text">Install Mobile App:</span>
+            <button mat-raised-button class="download-btn"><i class="fa fa-apple download-icon" aria-hidden="true"></i>IOS</button>
+            <button mat-raised-button class="download-btn"><i class="fa fa-android download-icon" aria-hidden="true"></i>Android</button>
+            <!-- <button class="download-btn"> </button> 
+            <button class="download-btn"> <i class="fa fa-android download-icon" aria-hidden="true"></i>Android</button> 
+          -->
+          </div>
+       
+          <div class="devider-line"></div>
+        </div>
+     <div class="device-input-div">
+        <div class="emiter-info-div">
+            <p class="">Open location emitter mobile app to register the device & get the associated QR code that is required to be scanned here</p>
+          </div>
+        <span class="device-lable-div">
+            <label class="device-id-text">Device ID:</label>
+        </span>
+       <div  class="email_edit_field1   no-pad" >
+         <div class="form-group">
+           <input type="text" autocomplete="off" name="device" (keypress)="deviceIdEnter($event)" [readonly]="mapBtnEnable ? true:false" class="form-control device-input" [(ngModel)]="deviceId" placeholder="Enter Device ID" />
+         </div>
+         <div class="btn_close_send-map-device">
+        <button *ngIf="!mapBtnEnable" [disabled]="qrScanMessage.title == 'QR code scanned sucessfully' ? false:true" class="submit-btn un-map-btn" (click)="mapDevicePopup(i)" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
+        <button *ngIf="mapBtnEnable" class="submit-btn un-map-btn"  [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
+         </div>
+         <div *ngIf="qrshow" class="email_error_message" >
+           <p [ngClass]="qrScanMessage.title == 'QR code scanned sucessfully' ? 'device-succesfully':'device-faild'" class="">{{qrScanMessage?.title}}</p>
+         </div>
+       </div>
+     </div>
+   </div>
+   <div  *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="email_container team_info_edit_wrapper qr-popover">
+     <!-- *ngIf ="mapDeviceScanShow" -->
+     <div class="email_holder_new form_group" >
+       <span class="email_label re_edit_email">
+       </span>
+       <div *ngIf="!mapBtnEnable" class="">
+         <p class="or-text">OR </p>
+         <!-- <p>Open location emitter mobile app to register the device & get the associated QR code that is required to be scanned here</p> -->
+         <a class="scan-qr-code-text" href="javascript:void(0)" 
+          (click)="getScanner(action);pop?.hide()" [disabled]="action.isLoading">Scan QR Code:</a>
+         <!-- <a class="editEmail click-here-scan-text" href="javascript:void(0)"  
+         [outsideClick]="true" placement="top" #pop="bs-popover"  [popover]="popTemplateQR" >Click Here </a> -->
+       </div>
+       <!-- <ng-template  #popTemplateQR>
+         <div class="pop-over-main-div-qr">
+          <p class="mr-b-0">Open location emitter mobile app to register the device & get the associated QR code that is required to be scanned here</p>
+         <div class="download-btn-div-qr">
+           <button class="download-btn-qr" (click)="getScanner(action);pop.hide()" [disabled]="action.isLoading">Scan QR Code</button> 
+        </div>
+         </div>
+        </ng-template> -->
+     </div>
+   </div>
+
+   <!--map device to user html end-->
+    </div>
+  
+   
+  </div>
+
+  <div class="scnner" [ngClass]="scannerShow ? 'scnner-show':'scnner'">
+    <ngx-scanner-qrcode #action="scanner" (data)="getResult($event,action,i)"></ngx-scanner-qrcode>
+    <span>{{output}}</span>
+  </div>
+
+
+
+
+
+
+
+
+
+

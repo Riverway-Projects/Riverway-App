@@ -37,9 +37,12 @@ export class EventService {
     // this.socket = io(this.url, {
     //   query: { token: token }
     // });
+    
     this.socket = io(this.url, {
       query: { token, device: 'web' },
+      transports : ['websocket']
     });
+    // this.socket = io(this.url, { transports : ['websocket'] });
 
     // if (this.subscribedata != null) {
     //   this.socket.emit("subscribe", this.subscribedata);
@@ -50,7 +53,7 @@ export class EventService {
   }
 
   listeners() {
-    debugger;
+    // debugger;
     this.socket.userLocationUpdatedObservers = {};
     this.socket.userDetailUpdatedObservers = {};
     this.socket.userRemovedObservers = {};
@@ -353,7 +356,8 @@ export class EventService {
   userAdded() {
     // alert("user added in event")
     return Observable.create(observer => {
-      this.socket.on("UserAdded", message => {
+      this.socket.on("UserAddedcl", message => {
+        console.log(message,"message")
         observer.next(message);
       });
     });

@@ -55,7 +55,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { FullCalendarModule } from '@fullcalendar/angular'; // must go before plugins
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-
+import { NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
 // antd imports
 import { NzNotificationModule } from 'ng-zorro-antd/notification';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
@@ -65,6 +65,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
+import { ImageCropperModule } from 'ngx-image-cropper';
 import { ModalModule } from 'ng-modal-lib';
 // import { ZXingScannerModule } from '@zxing/ngx-scanner';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
@@ -116,7 +117,7 @@ import { DebugWindowComponent } from "./portal/debug-window/debug-window.compone
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 
 // Tracker specific components
-import { MapComponent } from './map/map.component';
+import { CameraImagePopup, MapComponent,MapUnmapDevicePopup } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
 import { MapNavbarComponent } from './map-navbar/map-navbar.component';
@@ -194,16 +195,18 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     GeofenceinfowindowComponent,
     GeofenceshapeComponent,
     FeedbackModalComponent,
-    ReportIssueComponent
+    ReportIssueComponent,
+    CameraImagePopup,
+    MapUnmapDevicePopup
   ],
-  entryComponents: [GeofenceinfowindowComponent],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup],
   imports: [
     FormsModule,
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
     AgmCoreModule.forRoot({
-      apiKey: 'AIzaSyDu98fEELb_sXzQ3bHCAPSYR3gub9ocLjs',
+      apiKey: 'AIzaSyCw8Bgx1gjb59lAo5hhcz0Kf3HmTdqM4nQ', 
       libraries: ['places','drawing']
     }),
     ReactiveFormsModule,
@@ -211,6 +214,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserAnimationsModule,
     FullCalendarModule,
     NgxMaterialTimepickerModule,
+    ImageCropperModule,
     IonicModule.forRoot(),
     ToastrModule.forRoot(
 
@@ -255,7 +259,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     NzModalModule,
     NzInputModule,
     ModalModule,
-
+    NgxScannerQrcodeModule,
     PopoverModule.forRoot(),
     CarouselModule.forRoot(),
     BsDropdownModule.forRoot(),

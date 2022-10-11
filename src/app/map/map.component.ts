@@ -1,9 +1,11 @@
 import {
   Component, Injectable, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver,
-  Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter, ViewContainerRef
+  Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter, ViewContainerRef,
+  ChangeDetectorRef,
+  Inject
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-
+import { NgxScannerQrcodeComponent } from 'ngx-scanner-qrcode';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerApiService } from '../service/tracker-api.service';
@@ -21,6 +23,11 @@ import { environment } from '../../environments/environment';
 import { TrackingUsersService } from '../service/tracking-users';
 import { MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ApiService } from '../service/api.service';
+import { ImageCroppedEvent } from 'ngx-image-cropper';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { interval } from 'rxjs';
 
 
 
@@ -59,12 +66,12 @@ export class MapComponent {
   @Input('device') device: boolean = false;
   @Output() hide = new EventEmitter<boolean>();
   @Output() initMarker = new EventEmitter<any>();
-
+  @ViewChild('scanner', { static: true }) scanner: NgxScannerQrcodeComponent;
   @ViewChild('map') mapRef: ElementRef;
   @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
-
+  userListData:any = [];
   marker: any;
-  zoom: number;
+  zoom = 10;
   gfListData: any;
   eventObj: any;
   userObj: any;
@@ -94,7 +101,7 @@ export class MapComponent {
   @HostBinding('class.is-open')
   isOpen = false;
   //map new start
-  userListData;
+  
   username = "";
   markerCurrentUser;
   public mcar = 
@@ -117,15 +124,38 @@ mobileEditField:boolean = false;
   private geoCoder;
   currentPosition;
   currgeofenceData;
+  scannerShow:boolean = false;
+  approachData = [
+    {title:"Web App"},
+    {title:"Mobile App"}
+  ];
+  currentUserDataMap;
+  deviceId = "";
+  qrInputShow:boolean = false;
+  qrScanMessage ={
+    code:null,
+    title:null
+  }
+  mapDeviceScanShow:boolean = false;
+  qrshow: boolean;
+  emailForm: FormGroup;
+  mobileForm: FormGroup;
+  otpForm: FormGroup;
+  emailField:boolean = true;
+  otpField:boolean = false;
+  otpmsg = "otp field is required";
+  mobileLabel = "enter mobile number";
+  myInterval: any;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
-    public _appContext: ContextService, 
+    private apiService:ApiService,
+    public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
     private emitservice: LocationemitService, public createGroupService: createGroupService,
     private _locationservice: LocationService, private locservice: LocationEventService,
     private trackerEventService: EventService, private _event: EventService,
     private _trackerUsers:TrackingUsersService, private mapsAPILoader: MapsAPILoader,
-    private toastr: ToastrService
+    private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog
   ) {
 
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -160,11 +190,133 @@ mobileEditField:boolean = false;
 
 
   ngOnInit() {
+    this.emailField = true;
+    this. emailFormVal();
+    this.mobileFormVal();
+    this.otpFormVal();
     this.mapsAPILoader.load().then(() => {
-      this.setCurrentLocation();
-      this.geoCoder = new google.maps.Geocoder;
-      console.log(this.geoCoder,"this.geoCoder")
+      // this.setCurrentLocation();
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          // alert("posi")
+         console.log(position,"position");
+         console.log(position.coords)
+          this.currentPosition = position;
+          if(this.currentPosition){
+            // alert("current")
+          this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+            // alert("ngoninit")
+            // let userListData = users['usersData'];
+            // this.userListData = users['usersData'];
+            console.log(this._appContext.currentUser,"this._appContext.currentUser")
+            // console.log(this.userListData,"this.userListData checking map1")
+            let lati:any = this.currentPosition?.coords?.latitude
+            let long:any = this.currentPosition?.coords?.longitude
+          let lastLoc = {lat:lati,lng:long};
+          console.log(lastLoc,"lastLoc")
+            for(let i = 0;i< users['usersData']?.length;i++){
+              if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
+                // alert("match")
+                users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
+                this.currentUserDataMap = users['usersData'][i];
+                console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
+                if(this.currentUserDataMap?.trackFrom == undefined){
+                  this.currentUserDataMap["trackFrom"] = "Web App";
+                }
+                this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
+                this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
+                // console.log(users['usersData'][i],"users['usersData'][i]")
+                // if (this.userObj['lastLoc'] != undefined) {
+                //   let lastLoc = JSON.parse(this.userObj['lastLoc']);
+                //   users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
+                
+                // }
+              }
+            }
+            this.userListData = users['usersData']
+            console.log( this.userListData,"after  this.userListData");
+            //emit value in sequence every 1 second
+            // this.myInterval = interval(1000);
+            // const subscribe = source.subscribe(() => console.log(new Date()));
+            // setTimeout(()=>{
+              this.locservice.locationInit();
+              setInterval(()=>{
+                console.log(this.userListData,"this.userListData test")
+                // if(this.userListData?.length > 0){
+                  console.log("mmk");
+                  if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                      (position) => {
+                        if (position) {
+                          console.log(
+                            'Latitude: ' +
+                              position.coords.latitude +
+                              'Longitude: ' +
+                              position.coords.longitude
+                          );
+                          console.log(position,"position checking")
+                          this.lat = position.coords.latitude;
+                          this.lng = position.coords.longitude;
+                          console.log(this.lat);
+                          console.log(this.lng);
+                          console.log(this.userListData,"all users checking")
+                          for(let i = 0;i< this.userListData?.length;i++){
+                            if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
+                              console.log(this.userListData[i],"current user")
+                              // alert("match")
+                              // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
+                              // console.log(users['usersData'][i],"users['usersData'][i]")
+                              // if (this.userObj['lastLoc'] == undefined) {
+                                // let lastLoc = JSON.parse(this.userObj['lastLoc']);
+                                // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
+                                this.userListData[i].lastLoc = JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude });
+                                let latLng1 = {
+                                  latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
+                                  accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
+                                  heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
+                                  userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
+                                  currentTS: new Date().getTime()
+                                };
+                              // }
+                              console.log(this.userListData[i],"current user after location changing")
+                             console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
+                             console.log(latLng1,"latLng1")
+                              this.locservice.updateLocation(latLng1);
+                              // this.locservice.updateSocketLocation(latLng1);
+                              this._trackerUsers.browserlocationPublished([this.userListData[i]]);
+                            }
+                          }
+          
+                        }
+                      },
+                      (error) => console.log(error)
+                    );
+                  } else {
+                    alert('Geolocation is not supported by this browser.');
+                  // }
+                }
+                }, 2000);
+              // },10000)
+      //         this.myInterval = setInterval(function(){
+      //   console.log("mmk");
+      //   if ('geolocation' in navigator) {
+      //     navigator.geolocation.watchPosition((position) => {
+      //       // alert("posi")
+      //     //  console.log(position,"position ");
+      //      console.log(position.coords,"position loop")
+      //       // this.currentPosition = position;
+      //     })
+      //   }
+      // }, 2000);
+          })
+        }
+        });
+      }
+      // this.geoCoder = new google.maps.Geocoder;
+      // console.log(this.geoCoder,"this.geoCoder");
     });
+    console.log(this.userListData,"this.userListData test")
+   
    
     this._event.userAdded().subscribe((newUser: any) => {
       // alert("new user")
@@ -180,8 +332,62 @@ console.log(newUser,"newUser")
     }, error => {
       this._logger.debug("UI", "New User Added Error", { component: "Map" });
     });
+  //   this.locservice.getsocketlocation().subscribe((res:any) =>{
+  //     // this.mapshow = true;
+  //     // console.log(this.userData,"userData checking")
+  //   console.log(res,"get location from socketres checking");
+
+  // //   let lat = res.lat;
+  // //   let lng = res.lng;
+  // //   setTimeout(()=>{
+  // //   if(typeof lat === "string"){
+  // //     let num = parseFloat(lat);
+  // //     this.lat = num;
+  // //   }else{
+  // //     this.lat = lat;
+  // //   }
+  // //   if(typeof lng === "string"){
+  // //     let num = parseFloat(lng);
+  // //     this.lng = num;
+  // //   }else{
+  // //     this.lng = lng;
+  // //   }
+  // // },100)
+  // console.log("msg: "+JSON.stringify(res));
+  // this.updateMarkers(res);
+  // })
+//  this.locservice.userLoc().subscribe(res=>{
+//    alert("getting loc")
+//    console.log(res,"reciving loc")
+//  })
+this._trackerUsers.sendUserLocationFromBrowser().subscribe((res:any) =>{
+  // alert("reciving")
+  // this.mapshow = true;
+  // console.log(this.userData,"userData checking")
+console.log(res,"res checking from socket");
+for (let i = 0; i < this.userListData?.length;i++) {
+ if(res[0]?.userUUID == this.userListData[i]?.userUUID){
+   console.log("matching")
  
+   this.userListData[i].lastLoc = res[0].lastLoc;
+   console.log(this.userListData[i],"entry checking");
+   // this.headerData[i].Lat = msg[0].Lat;
+   // this.headerData[i].Lng = msg[0].Lng;
+   // this.headerData[i].name = msg[0].UserName;
+   // this.headerData[i].ImgUrl = msg[0].ImgUrl;
+   console.log(this.userListData[i],"updated")
+  
+ }
+ //  this.agmMarkers.push({
+ //    lat: parseFloat(msg.Lat),
+ //    lng: parseFloat(msg.Lng),
+ //    icn: this.mcar
+ //  });
+
+} 
+})
     this._trackerUsers.listen().subscribe((res:any) =>{
+      // alert("reciving")
       // this.mapshow = true;
       // console.log(this.userData,"userData checking")
     console.log(res,"res checking");
@@ -212,7 +418,207 @@ console.log(newUser,"newUser")
     console.log(res,"res geo")
   })
   }
-  private setCurrentLocation() {
+  emailFormVal() {
+    let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.emailForm = this.formBuilder.group({
+   
+      // 'companyPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+      'email': [null, [Validators.required, Validators.pattern(emailregex)]],
+      // 'companyAddress': [null, Validators.required]
+    });
+  }
+  mobileFormVal() {
+    // let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.mobileForm = this.formBuilder.group({
+   
+       'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+      // 'email': [null, [Validators.required, Validators.pattern(emailregex)]],
+      // 'companyAddress': [null, Validators.required]
+    });
+  }
+  otpFormVal() {
+    // let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.otpForm = this.formBuilder.group({
+   
+       'otp': [null, [Validators.required]],
+      // 'email': [null, [Validators.required, Validators.pattern(emailregex)]],
+      // 'companyAddress': [null, Validators.required]
+    });
+  }
+
+  getErrorEmail() {
+    return this.emailForm.get('email').hasError('required') ? 'Email is required' :
+      this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+     '';
+  }
+  getErrorMobile() {
+    return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
+      this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+     '';
+  }
+  emailSubmitng(){
+
+  }
+  otpngSubmit(){
+
+  }
+  mobilengSubmit(){
+
+  }
+  mobileSubmit(){
+    let currentUserData =  this._appContext.currentUser;
+          currentUserData['usermobile'] = this.mobileForm.value.mobile;
+    this.apiService.updateUserDetails(currentUserData).subscribe((data:any) => {
+      this.mobileEditField = false;
+      // this.mobileLabel = this.mobileForm.value.mobile;
+      console.log(data,"updated mobile");
+      if(this.currentUserDataMap?.userUUID == data?.userUUID){
+        this.currentUserDataMap = data;
+      }
+      // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+      this._logger.info("UI", "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markermobile: this.mobileForm.value.mobile });
+    });
+
+  }
+  emailSubmit(){
+  this.emailField = false;
+  this.otpField = true;
+  console.log(this.emailForm.value,"email value")
+  this._appContext.currentUser['useremail'] = this.emailForm.value.email;
+  this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
+    // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+    this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
+    console.log(data)
+  });
+  }
+  otpSubmit(){
+    console.log(this.otpForm.value)
+    this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
+      this._appContext.currentUser['useremail'] = this.emailForm.value.email;
+      this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
+      let currentUser;
+      console.log(data,"verify mail data");
+      if(data?.status == false){
+        this.otpForm.controls['otp'].setValue(null);   
+        this.otpForm.controls['otp'].setValidators(Validators.required);
+        this.otpmsg = "Invalid otp";
+      }else{
+          this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
+            console.log(data,"updated mail")
+            this.otpField = false;
+            this.emailField = true;
+            this.emailEditField = false;
+            // for(let i = 0;i < this.userListData?.length;i++){
+              if(this.currentUserDataMap?.userUUID == data?.userUUID){
+                this.currentUserDataMap = data;
+              }
+            // }
+            // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
+          })
+      }
+    });
+  }
+onFocusOutEventForUsername(ev){
+  console.log(ev.target.value,"user name checking");
+  if(ev.target.value != "" && this.currentUserDataMap?.userName != ev.target.value){
+    this._appContext.currentUser['userName'] = ev.target.value;
+    this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
+      this.username = ev.target.value;
+      this.currentUserDataMap = data;
+      this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markerusername: ev.target.value });
+    })
+  }else{
+    console.log("same")
+  }
+}
+  cameraimagepopup(i,ind) {
+    let dialogRef = this.dialog.open(CameraImagePopup,
+      {
+
+        data: [i,ind],
+         panelClass: 'customcamerimagepopup'
+      });
+      dialogRef.afterClosed().subscribe((result:any) => {
+        if(result?.events == 'editProfile'){
+          console.log(result,"result checking");
+          this._appContext.currentUser['userProfile'] = result?.data?.userPhoto;
+          this.currentUserDataMap['userProfile'] = result?.data?.userPhoto;
+          this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
+            console.log(data,"updated mail")
+            // for(let i = 0;i < this.userListData?.length;i++){
+              if(this.currentUserDataMap?.userUUID == data?.userUUID){
+                this.currentUserDataMap = data;
+              }
+            // }
+            // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], currentUserProfileUrl: result?.data?.userPhoto });
+          })
+        }else{
+          console.log("close")
+        }
+      })
+  }
+
+  mapDevicePopup() {
+    let dialogRef = this.dialog.open(MapUnmapDevicePopup,
+      {
+
+        data: [this.deviceId,this.mapDeviceScanShow,this.currentUserDataMap],
+         panelClass: 'mapUnmapPopup'
+      });
+      dialogRef.afterClosed().subscribe((result:any) => {
+        if(result?.events == 'mapDevice'){
+          this.mapDevicetoUser(result?.data);
+          // console.log(result,"result checking");
+          // this._appContext.currentUser['userProfile'] = result?.data?.userPhoto;
+          // this.currentUserDataMap['userProfile'] = result?.data?.userPhoto;
+          // this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
+          //   console.log(data,"updated mail")
+          //   // for(let i = 0;i < this.userListData?.length;i++){
+          //     if(this.currentUserDataMap?.userUUID == data?.userUUID){
+          //       this.currentUserDataMap = data;
+          //     }
+          //   // }
+          //   // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+          //   this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], currentUserProfileUrl: result?.data?.userPhoto });
+          // })
+        }else{
+          console.log("close")
+        }
+      })
+  }
+  zoomChange(ev){
+    console.log(ev,"zoom checking");
+    this.zoom = ev;
+  }
+  mapNavUserListDropdown(ev){
+    // alert("map")
+    console.log(ev,"user list in map");
+    
+    for(let i = 0;i < this.userListData?.length;i++){
+      // console.log(this.userListData[i],"this.userListData[i]")
+      if(this.userListData[i].userUUID == ev?.key){
+        console.log(this.userListData[i]?.lastLoc,"userName");
+        if(this.userListData[i]?.lastLoc != undefined){
+        let lastLoc = JSON.parse(this.userListData[i]?.lastLoc);
+        console.log(lastLoc,"lastLoc");
+       
+        this.lat = lastLoc?.lat;
+        this.lng = lastLoc?.lng;
+        this.zoom = 18;
+        }
+      }
+    }
+  }
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
+    
+     }
+  private setCurrentLocation() { 
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition((position) => {
         // alert("posi")
@@ -235,11 +641,34 @@ console.log(newUser,"newUser")
             if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
               // alert("match")
               users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-              console.log(users['usersData'][i],"users['usersData'][i]")
+              this.currentUserDataMap = users['usersData'][i];
+              console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
+              if(this.currentUserDataMap?.trackFrom == undefined){
+                this.currentUserDataMap["trackFrom"] = "Web App";
+              }
+              this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
+              this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
+              // console.log(users['usersData'][i],"users['usersData'][i]")
+              // if (this.userObj['lastLoc'] != undefined) {
+              //   let lastLoc = JSON.parse(this.userObj['lastLoc']);
+              //   users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
+              
+              // }
             }
           }
           this.userListData = users['usersData']
           console.log( this.userListData,"after  this.userListData")
+    //         this.myInterval = setInterval(function(){
+    //   console.log("mmk");
+    //   if ('geolocation' in navigator) {
+    //     navigator.geolocation.watchPosition((position) => {
+    //       // alert("posi")
+    //     //  console.log(position,"position ");
+    //      console.log(position.coords,"position loop")
+    //       // this.currentPosition = position;
+    //     })
+    //   }
+    // }, 2000);
         })
       }
       });
@@ -333,11 +762,12 @@ console.log(newUser,"newUser")
    public updateMarkers(msg:any){
     this.agmMarkers = [];
      for (let i = 0; i < this.userListData?.length;i++) {
+       console.log(msg[0],"msg[0]")
        console.log("entry.latlng.lat: "+msg[0].Lat); 
        console.log("entry.latlng.lng: "+msg[0].Lng); 
       //  let sp = this.userListData[i].userUUID.split(':');
       //  console.log(sp,"sp checking")
-      if(msg[0].UserId == this.userListData[i].userUUID){
+      if(msg[0].DeviceId == this.userListData[i].deviceId){
         console.log("matching")
         let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
         this.userListData[i].lastLoc = JSON.stringify(lastLoc)
@@ -363,7 +793,8 @@ console.log(newUser,"newUser")
     if(msg[0].FenceResult != ""){
       for(let gi = 0; gi < this.gfListData?.length;gi++){
         if(msg[0].FenceId === this.gfListData[gi].geofence?.fenceDetails?.fenceId){
-          this.toastr.success(`${msg[0].UserName} ${this.gfListData[gi].geofence?.fenceDetails?.fenceName} ${msg[0].FenceResult}`);
+          // ${this.userListData[i].UserName}
+          this.toastr.success(` ${this.gfListData[gi].geofence?.fenceDetails?.fenceName} ${msg[0].FenceResult}`);
         }
       }
      
@@ -387,10 +818,100 @@ console.log(newUser,"newUser")
   close() {
     this.hide.emit(true);
   } 
+  getScanner(data){
+    // alert("get")
+    this.scannerShow = true;
+  
+      data.start();
+    // action.toggleCamera();
+  }
+  getResult(ev,data,user){
+    console.log(user,"user")
+    console.log(typeof ev,ev,"ev type")
+    console.log(data,"action")
+    if(ev != '' && ev != null){
+      let sp = ev.split('$');
+      if(sp[0] === "#riverway"){
+        // alert("valid");
+        this.qrInputShow = true;
+        this.qrshow = true;
+        this.qrScanMessage.code = 1;
+        this.qrScanMessage.title = "QR code scanned sucessfully"
+        this.deviceId = sp[1];
+        // IOTMapDeviceToUser
+        
+       
+        // setTimeout(()=>{
+        //   this.qrshow = false;
+        // },5000)
+        
+      }else{
+        this.qrInputShow = true;
+        // alert("invalid");
+        this.qrshow = true;
+        this.qrScanMessage.code = 0;
+        this.deviceId = "";
+        this.qrScanMessage.title = "Invalid QR code";
+        // setTimeout(()=>{
+        //   this.qrshow = false;
+        // },5000)
+      }
+      console.log(ev,"scanner data");
+      // scanner.toggleCamera();
+      this.scannerShow = false;
+   
+        data.stop();
+  
+    }else{
+console.log("else")
+    }
+   
+  }
+ 
+  mapDevicetoUser(deviceId){
+    console.log(deviceId,"data checking");
+    this._api.IOTMapDeviceToUser(deviceId,this.currentUserDataMap?.userUUID).subscribe((res:any)=>{
+      console.log(res,"res checking");
+      if(res.status == 200){
+        this.toastr.success('Map device to user sucessfully');
+        this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+          // alert("ngoninit")
+          // let userListData = users['usersData'];
+          // this.userListData = users['usersData'];
+          console.log(this._appContext.currentUser,"this._appContext.currentUser")
+          // console.log(this.userListData,"this.userListData checking map1")
+          let lati:any = this.currentPosition?.coords?.latitude
+          let long:any = this.currentPosition?.coords?.longitude
+        let lastLoc = {lat:lati,lng:long};
+        console.log(lastLoc,"lastLoc")
+          for(let i = 0;i< users['usersData']?.length;i++){
+            if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
+              // alert("match")
+              // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
+              // console.log(users['usersData'][i],"users['usersData'][i]")
+              // if (this.userObj['lastLoc'] == undefined) {
+                // let lastLoc = JSON.parse(this.userObj['lastLoc']);
+                // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
+                users['usersData'][i].lastLoc = JSON.stringify({ lat: lati, lng: long });
+              // }
+            }
+          }
+          this.userListData = users['usersData']
+          console.log( this.userListData,"after  this.userListData")
+        })
+      }
+      
+      
+    })
+  }
   //map start
 getLat(data){
   if(data != undefined || data != null){
     let lat = JSON.parse(data);
+    // console.log(lat.lat,"lat.lat")
+    // if(typeof lat.lat == "string"){
+
+    // }
     return lat.lat;
   }else{
     return null;
@@ -400,6 +921,7 @@ getLat(data){
   getLng(data){
     if(data != undefined || data != null){
     let lat = JSON.parse(data);
+    // console.log(lat.lng,"lat.lng")
     return lat.lng;
     }
     else{
@@ -409,13 +931,21 @@ getLat(data){
     clickedMarker(m,infowindow, i){
       this.markerCurrentUser = m;
       this.username = m.userName;
+      this.deviceId = m?.deviceId ? m?.deviceId : '';
+      console.log(this.deviceId,typeof this.deviceId,"device id checking")
       console.log(m,i,"map checking");
       console.log(m,"device map checking");
+      if(this.deviceId != ""){
+        this.mapDeviceScanShow = true;
+      }else{
+        this.mapDeviceScanShow = false;
+      }
+      
       // this.lat = m.lat;
       // this.lng = m.lng;
     // this.devicedata = m;
     if (this.previous) {
-      this.previous.close();
+      this.previous?.close();
   }
   
   this.previous = infowindow;
@@ -442,13 +972,42 @@ getLat(data){
       }
     
     }
-    checkfieds(data){
+    checkfieds(data,ind){
       if(data == 'email'){
+        this.emailField = true;
         this.emailEditField = false;
+        var email = document.getElementsByClassName("email_edit_input")[0];
+        console.log(email,"email checking")
       }else if(data == 'mobile'){
         this.mobileEditField = false;
+      }else if(data == 'otp'){
+        this.otpField = false;
+        this.emailField = true;
+        this.emailEditField = false;
       }
     }
+
+  validateEmail(sEmail) {
+    var reEmail = /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/;
+    if (!sEmail.match(reEmail)) {
+      return false;
+    }
+    return true;
+  }
+
+  sanitizeImage(image) {
+    return 'data:image/jpg;base64,' + image;
+  }
+
+  validatePhone(event) {
+    var charCode = event.which || event.keyCode;
+    console.log(charCode)
+
+    if (charCode > 47 && charCode < 58)
+      return true;
+    else
+      return false;
+  }
     getCircleLat(item){
       let spl = item?.geofence?.fenceDetails?.centre.split(',');
       // console.log(spl,"lat")
@@ -463,6 +1022,58 @@ getLat(data){
       // alert("radiusChange")
       console.log(ev,"ev ")
     }
+    trackChangeSel(ev,data){
+      console.log(ev,data,"track checking");
+      if(data.title === 'Mobile App'){
+        // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
+        this.mapDeviceScanShow = true;
+        
+      }else{
+        this.mapDeviceScanShow = false; 
+        this.qrInputShow = false;
+      }
+      this._appContext.currentUser['trackFrom'] = data.title;
+      this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
+        this.currentUserDataMap = data;
+        this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
+      })
+    }
+    //info window email,mobile start here
+  //   emailSubMit() {
+
+  //     var email_error_message = selfUserPart.getElementsByClassName('email_error_message')[0];
+  //     globalModal.loaderModal.setAttribute('style', 'display:block'); // show loader
+  //     email_error_message.setAttribute("style", "display:none");
+  //     var email = (<HTMLInputElement>email_edit_input).value;
+
+  //     if (!this.validateEmail(email.trim())) {
+  //       globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+  //       email_error_message.setAttribute("style", "display:block");
+  //       return;
+  //     }
+
+  //     email_holder.setAttribute('style', 'display:block');
+  //     editEmail.setAttribute('style', 'display:none');
+  //     email_edit_field.setAttribute('style', 'display:none');
+
+  //     console.log(otpEditField);
+  //     $("#otpedit").show();
+  //     otpEditField.setAttribute('style', 'display:block');
+  //     let currentUserData = this.userData_;
+  //     currentUserData['useremail'] = email;
+
+  //     this.apiService.mailSend(email).subscribe((data) => {
+  //       globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
+  //       this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this.userData_['userUUID'], markeremail: email });
+  //       console.log(data)
+  //     });
+
+  //     emailEditField.setAttribute('style', 'display:none');
+  //     emailLabel.setAttribute('style', 'display:block');
+  //     (<HTMLInputElement>emailLabel).innerHTML = email;
+  //   }.bind(this));
+  // }
+    //info window email,mobile end here
   /* 
   $('#appsrc').click(function () {
     document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
@@ -607,7 +1218,7 @@ getLat(data){
     };
     //      this._logger.debug(2002, "Google Map Options", { component: "Map", googleMapsOptions: mapOptions, clientFunction: "ngOnInit" });
 
-    this.map = new google.maps.Map(this.mapRef.nativeElement, mapOptions);
+    this.map = new google.maps.Map(this.mapRef?.nativeElement, mapOptions);
     this._appContext.map = this.map;
 
     google.maps.event.addListener(this.map, 'zoom_changed', (event) => {
@@ -662,6 +1273,8 @@ getLat(data){
     */
 
     this._event.userAdded().subscribe((newUser: any) => {
+      // alert("new user after");
+      console.log(newUser,"newUser")
       if (newUser['userObject']['userUUID'] != this.userObj.userUUID && !this._appContext.hmark[newUser['userObject']['userUUID']]) {
         this._logger.debug("UI", "New User Added to the group.", { newUser: newUser, component: "Map" });
         newUser['eventObject'] = this.eventObj;
@@ -827,6 +1440,7 @@ getLat(data){
   }
 
   success(location) {
+    alert("sucess")
     console.log("++++++success");
     this._logger.debug("UI", "Received Self User Location Successfully.", { clientFunction: "success", component: "Map", latLng: { lat: location.coords.latitude, lng: location.coords.longitude } });
     this.first = false;
@@ -1027,3 +1641,189 @@ getLat(data){
 
   
 }
+
+
+@Component({
+  selector: 'camera-image-popup',
+  templateUrl: './camera-image-popup.html',
+  styleUrls: ['./map.component.scss']
+})
+
+export class CameraImagePopup implements OnInit {
+  constructor(public dialogRef: MatDialogRef<CameraImagePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService) { }
+  imageChangedEvent: any = '';
+  croppedImage: any = '';
+  AccountOlddata: any;
+  base64profilephoto: any;
+  imageFormat: string = '';
+
+  profilephotoobj: {  userPhoto: string };
+  ngOnInit(): void {
+
+    console.log(this.data, "popup data checking");
+ 
+  }
+
+  cropImage: boolean = false;
+  fileChangeEvent(event: any): void {
+    this.imageChangedEvent = event;
+    this.cropImage = true;
+    const file: File = event.target.files[0];
+    console.log(file);
+    var pattern = "image/*";
+    var reader = new FileReader();
+    const fileType = file.type;
+    if (!file.type.match(pattern)) {
+      alert('invalid format');
+      this.cropImage = false;
+      return;
+    }
+    this.imageFormat = fileType.substr(fileType.lastIndexOf('/') + 1);
+  }
+
+  onFileDropped($event) {
+    // this.prepareFilesList($event);
+    this.cropImage = true;
+  }
+
+  imageCropped(event: ImageCroppedEvent) {
+    // console.debug("*****************");
+
+    // console.debug(file);
+
+    this.croppedImage = event.base64;
+    console.debug(this.croppedImage);
+    // this.base64profilephoto= this.croppedImage.split(',')[1];
+    // console.debug(this.base64profilephoto);    
+    // console.debug(event, "image check");
+  }
+
+
+  imageLoaded() {
+    // show cropper
+
+  }
+  cropperReady() {
+    // cropper ready
+  }
+  loadImageFailed() {
+    // show message
+  }
+  apply() {
+    if (this.croppedImage != "") {
+     
+
+      this.profilephotoobj = {
+        userPhoto: this.croppedImage
+      }
+
+      console.log(this.profilephotoobj);
+      this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
+
+    }
+
+    else {
+      this.dialogRef.close();
+    }
+    this.cropImage = false;
+  }
+}
+
+//map or unmap device popup start here
+@Component({
+  selector: 'mapunmap-device-popup',
+  templateUrl: './mapunmap-device-popup.html',
+  styleUrls: ['./map.component.scss']
+})
+
+export class MapUnmapDevicePopup implements OnInit {
+  scannerShow: boolean;
+  mapBtnEnable:boolean = false;
+  currentUserDataMap;
+  deviceId: any;
+  qrScanMessage ={
+    code:null,
+    title:null
+  }
+  qrInputShow: boolean;
+  qrshow: boolean;
+  constructor(public dialogRef: MatDialogRef<MapUnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService) { }
+
+  ngOnInit(): void {
+    this.deviceId = this.data[0];
+    this.currentUserDataMap = this.data[2];
+    console.log(this.data, "popup data checking");
+    if(this.deviceId != ''){
+      this.mapBtnEnable = true;
+    }else{
+      this.mapBtnEnable = false;
+    }
+  }
+
+  
+  
+  getScanner(data){
+    // alert("get")
+    this.scannerShow = true;
+  
+      data?.start();
+    // action.toggleCamera();
+  }
+  deviceIdEnter(ev){
+    console.log(ev,"ev checking")
+    console.log(ev.target.value,"ev val checking")
+    this.qrshow = false;
+    this.qrScanMessage.title = "QR code scanned sucessfully"
+  }
+  getResult(ev,data,user){
+    console.log(user,"user")
+    console.log(typeof ev,ev,"ev type")
+    console.log(data,"action")
+    if(ev != '' && ev != null){
+      let sp = ev.split('$');
+      if(sp[0] === "#riverway"){
+        // alert("valid");
+        this.qrInputShow = false;
+        this.qrshow = true;
+        this.qrScanMessage.code = 1;
+        this.qrScanMessage.title = "QR code scanned sucessfully"
+        this.deviceId = sp[1];
+      
+        // IOTMapDeviceToUser
+        
+       
+        // setTimeout(()=>{
+        //   this.qrshow = false;
+        // },5000)
+        
+      }else{
+        this.qrInputShow = true;
+        // alert("invalid");
+        this.qrshow = true;
+        this.qrScanMessage.code = 0;
+        this.deviceId = "";
+        this.mapBtnEnable = false;
+        this.qrScanMessage.title = "Invalid QR code";
+        // setTimeout(()=>{
+        //   this.qrshow = false;
+        // },5000)
+      }
+      console.log(ev,"scanner data");
+      // scanner.toggleCamera();
+      this.scannerShow = false;
+   
+        data.stop();
+  
+    }else{
+console.log("else")
+    }
+    // this.mapBtnEnable = true;
+   
+  }
+
+  mapDevicePopup() {
+      this.dialogRef.close({ events: 'mapDevice',data: this.deviceId});
+  }
+}
+
+//map or unmap device end here
