@@ -79,10 +79,10 @@
 
 
 <agm-map *ngIf="userListData?.length > 0" [latitude]="lat" [longitude]="lng" [zoom]="zoom"
-  (zoomChange)="zoomChange($event)">
+  (zoomChange)="zoomChange($event)" 
+  >
     <ng-container *ngFor="let i of userListData;let ind = index">
-    <agm-marker class="marker_pic"   
-    (zoomChange)="changeMapZoom($event)" 
+    <agm-marker class="marker_pic" 
     (markerClick)="clickedMarker(i,infoWindow,ind)"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="" 
     [iconUrl]="

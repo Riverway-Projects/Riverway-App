@@ -288,7 +288,14 @@ mobileEditField:boolean = false;
                              console.log(latLng1,"latLng1")
                               // this.locservice.updateLocation(latLng1);
                               // this.locservice.updateSocketLocation(latLng1);
+                            let comp = JSON.parse(this.userListData[i].lastLoc);
+                            if(comp?.lat == latLng1?.latLng?.lat && comp?.lng == latLng1?.latLng?.lng){
+                              console.log("prev and current same");
+                            }else{
+                              console.log("prev and current not same");
                               this._trackerUsers.browserlocationPublished(sendData);
+                            }
+                              
                             }
                           }
           
@@ -426,6 +433,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   changeMapZoom(e: any): any {
     this.zoom = e;
   }
+
   emailFormVal() {
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
@@ -604,11 +612,11 @@ onFocusOutEventForUsername(ev){
     this.zoom = ev;
   }
   mapNavUserListDropdown(ev){
-    // alert("map")
+    alert("map")
     console.log(ev,"user list in map");
     
     for(let i = 0;i < this.userListData?.length;i++){
-      // console.log(this.userListData[i],"this.userListData[i]")
+      console.log(this.userListData[i],"this.userListData[i]")
       if(this.userListData[i].userUUID == ev?.key){
         console.log(this.userListData[i]?.lastLoc,"userName");
         if(this.userListData[i]?.lastLoc != undefined){
@@ -617,7 +625,7 @@ onFocusOutEventForUsername(ev){
        
         this.lat = lastLoc?.lat;
         this.lng = lastLoc?.lng;
-        this.zoom = 16;
+        this.zoom = 18;
         }
       }
     }
