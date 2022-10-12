@@ -269,7 +269,12 @@ mobileEditField:boolean = false;
                               // if (this.userObj['lastLoc'] == undefined) {
                                 // let lastLoc = JSON.parse(this.userObj['lastLoc']);
                                 // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
-                                this.userListData[i].lastLoc = JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude });
+                                // this.userListData[i].lastLoc = 
+                                let sendData = [{
+                                  userUUID:this.userListData[i].userUUID,
+                                  lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
+                            }
+                          ]
                                 let latLng1 = {
                                   latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
                                   accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -281,9 +286,9 @@ mobileEditField:boolean = false;
                               console.log(this.userListData[i],"current user after location changing")
                              console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
                              console.log(latLng1,"latLng1")
-                              this.locservice.updateLocation(latLng1);
+                              // this.locservice.updateLocation(latLng1);
                               // this.locservice.updateSocketLocation(latLng1);
-                              this._trackerUsers.browserlocationPublished([this.userListData[i]]);
+                              this._trackerUsers.browserlocationPublished(sendData);
                             }
                           }
           
@@ -417,6 +422,9 @@ for (let i = 0; i < this.userListData?.length;i++) {
   this._trackerUsers.locationPublished().subscribe((res:any)=>{
     console.log(res,"res geo")
   })
+  }
+  changeMapZoom(e: any): any {
+    this.zoom = e;
   }
   emailFormVal() {
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
@@ -609,7 +617,7 @@ onFocusOutEventForUsername(ev){
        
         this.lat = lastLoc?.lat;
         this.lng = lastLoc?.lng;
-        this.zoom = 18;
+        this.zoom = 16;
         }
       }
     }
