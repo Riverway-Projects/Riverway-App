@@ -119,8 +119,8 @@ radiusLong = 77.6848065;
 previous: any;
 emailEditField:boolean = false;
 mobileEditField:boolean = false;
-  public lat = 12.9956245;
-  public lng = 77.6848065;
+  public lat:any;
+  public lng:any;
   private geoCoder;
   currentPosition;
   currgeofenceData;
@@ -217,6 +217,8 @@ mobileEditField:boolean = false;
             for(let i = 0;i< users['usersData']?.length;i++){
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
                 // alert("match")
+                this.lat = lati;
+                this.lng = long;
                 users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['usersData'][i];
                 console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
@@ -255,10 +257,10 @@ mobileEditField:boolean = false;
                               position.coords.longitude
                           );
                           console.log(position,"position checking")
-                          this.lat = position.coords.latitude;
-                          this.lng = position.coords.longitude;
-                          console.log(this.lat);
-                          console.log(this.lng);
+                          // this.lat = position.coords.latitude;
+                          // this.lng = position.coords.longitude;
+                          // console.log(this.lat);
+                          // console.log(this.lng);
                           console.log(this.userListData,"all users checking")
                           for(let i = 0;i< this.userListData?.length;i++){
                             if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
