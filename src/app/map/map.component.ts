@@ -241,7 +241,7 @@ mobileEditField:boolean = false;
             // this.myInterval = interval(1000);
             // const subscribe = source.subscribe(() => console.log(new Date()));
             // setTimeout(()=>{
-              this.locservice.locationInit();
+              // this.locservice.locationInit();
               setInterval(()=>{
                 console.log(this.userListData,"this.userListData test")
                 // if(this.userListData?.length > 0){
@@ -288,7 +288,7 @@ mobileEditField:boolean = false;
                               console.log(this.userListData[i],"current user after location changing")
                              console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
                              console.log(latLng1,"latLng1")
-                              // this.locservice.updateLocation(latLng1);
+                              this.locservice.updateLocation(latLng1);
                               // this.locservice.updateSocketLocation(latLng1);
                             let comp = JSON.parse(this.userListData[i].lastLoc);
                             if(comp?.lat == latLng1?.latLng?.lat && comp?.lng == latLng1?.latLng?.lng){
@@ -1570,13 +1570,14 @@ getLat(data){
   };
 
   createCM(latLng, userDetails) {
-    this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
+    // this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
 
-    let factory = this.resolver.resolveComponentFactory(MarkerComponent);
-    let marker = this.markerContainer.createComponent(factory);
+    // let factory = this.resolver.resolveComponentFactory(MarkerComponent);
+    // let marker = this.markerContainer.createComponent(factory);
     // let marker = factory.create(this.injector, [], null);
-    marker.instance.initCM(latLng, userDetails);
-    return marker.instance;
+    // marker.instance.initCM(latLng, userDetails);
+    // return marker.instance;
+    return null;
   }
 
   userMapSocketLoad(data, userinfo) {
