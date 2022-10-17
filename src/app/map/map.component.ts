@@ -296,6 +296,7 @@ mobileEditField:boolean = false;
                             }else{
                               console.log("prev and current not same");
                               this._trackerUsers.browserlocationPublished(sendData);
+                              this.locservice.updateLocation(latLng1);
                             }
                               
                             }
