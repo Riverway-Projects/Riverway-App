@@ -25,6 +25,7 @@ import { LocationingestService } from "./service/locationingest.service";
 import { NumberDirective } from './service/numbers-only.directive';
 
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
+import { EmojiModule } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { environment } from '../environments/environment';
 import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 // import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
@@ -231,7 +232,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ScrollPanelModule,
     SelectButtonModule,
     PinchZoomModule,
-    Ng2TelInputModule
+    Ng2TelInputModule,
+    EmojiModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
 
   ],

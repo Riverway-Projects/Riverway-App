@@ -7,13 +7,15 @@
 
   <div class="chat-title text-center" cdkDragHandle>
 
-    <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
+    <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions"
+      (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
     </span>
     <mat-icon (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"
       class="slash-mic"
       [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">
       {{appContext.currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-      <mat-icon  [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true" class="g-translate">g_translate</mat-icon>
+    <mat-icon [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true"
+      class="g-translate">g_translate</mat-icon>
 
 
     <ng-template #chatSettingsOptions>
@@ -59,8 +61,10 @@
     </ng-template>
     <span>Chat</span>
     <span class="chat-close fa fa-times" (click)="toggleChatWindow()"></span>
-    <span class="chat-full-screen pi pi-window-maximize" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
-    <span class="chat-full-screen pi pi-window-minimize d-none" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-maximize" *ngIf="!this.appContext.isMobile"
+      (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-minimize d-none" *ngIf="!this.appContext.isMobile"
+      (click)="fullScreenMode()"></span>
     <br>
   </div>
 
@@ -210,13 +214,46 @@
 </div>
 <p-toast key="message" (onClose)="messageClosed($event)" [baseZIndex]="5000">
   <ng-template let-message pTemplate="message">
-      <div #timerbar class="timer-bar" [ngStyle]="{'animationDuration': message.data.duration/1000 + 's' }"></div>
-      <div (mouseover)="hover(timerbar, message.data.duration/1000 + 's')" (mouseout)="hoverOut(timerbar, message.data.duration/1000 + 's')">
-        <p><b>{{message.summary}}</b></p>
-        <p>{{message.detail}}</p>
+    <div (mouseover)="hover(timerbar, message.data.duration/1000 + 's')"
+      (mouseout)="hoverOut(timerbar, message.data.duration/1000 + 's')">
+      <div class="message-container">
+        <div #timerbar class="timer-bar" [ngStyle]="{'animationDuration': message.data.duration/1000 + 's' }"></div>
         <div>
-          <small>{{message.data.timestamp}}</small>
+          <p><b>{{message.summary}}</b></p>
+          <p>{{message.detail}}</p>
+          <div>
+            <small>{{message.data.timestamp}}</small>
+          </div>
         </div>
       </div>
+      <div class="reply-inline-container">
+        <div class="emojis-list">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":+1:" set="facebook" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":heart:" set="facebook" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":joy:" set="facebook" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_smiling_face:"
+            set="facebook" size="32"></ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":laughing:" set="facebook" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":open_mouth:" set="facebook"
+            size="32"></ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_frowning_face:"
+            set="facebook" size="32"></ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":rage:" set="facebook" size="32">
+          </ngx-emoji>
+        </div>
+        <div #replyContainer class="reply-input">
+          <button class="reply-inline" (click)="toggleInlineMsg(replyContainer)">reply</button>
+          <div class="reply-input-btn">
+            <input placeholder="Enter message" (keyup.enter)="sendMessageInline(message, '3', inputtext)" #inputtext
+              type="text">
+            <button type="submit" (click)="sendMessageInline(message, '3', inputtext)" class="send-inline">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </ng-template>
 </p-toast>

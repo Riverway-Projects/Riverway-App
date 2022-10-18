@@ -647,6 +647,92 @@ export class ChatComponent implements OnInit {
     }
   }
 
+  sendMessageInline(chatMessage: any, autoPopup: string, el) {
+
+    let inlineMsgData = chatMessage.data.messageData || {}
+    let message = el.emoji ? el.emoji.native : el.value
+
+    if(message.trim().length <= 0) {
+      return
+    }
+    
+    
+    try {
+      let messageData = {
+        message: message,
+        timestamp: Date.now(),
+        chatType: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? "meeting" : "individual",
+        meetingUUID: this.meetingUUID,
+        to: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? this.meetingUUID : inlineMsgData.from,
+        everyone: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? true : false,
+        from: this.appContext.currentUser.userUUID,
+        fromName: this.appContext.currentUser.userName,
+        messageID:
+          moment.utc(this.initialUtcTime).unix() +
+          (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
+      };
+
+
+      messageData["replyMsg"] = inlineMsgData.message;
+      messageData["replyName"] = inlineMsgData.fromName;
+      messageData["replyTime"] = moment(inlineMsgData.timestamp).format("hh:mm A") ;
+
+      this.sendMeetingMessage(messageData);
+      el.value = ""
+      let removeId = chatMessage.data.msgId;
+      $(`.${removeId} .p-toast-icon-close-icon`).click();
+      
+      messageData["isMyMsg"] = true;
+
+      // this.addMsgToGlobalChatCacheDatastructures(messageData);
+      if (inlineMsgData.everyone == true || inlineMsgData.everyone == "true") {
+        this.chatCache.get("everyoneChatCache").push(messageData);
+      } else {
+        this.chatCache.get(messageData.to).push(messageData);
+      }
+      this.chatMessages.push(messageData);
+
+      if (autoPopup) {
+        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(
+          messageData
+        );
+        this.meetingHandler.autoPopupChatReference.showChatControls = false;
+        setTimeout(() => {
+          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
+        }, this.appContext.currentUser.autoPopupDelay * 1000);
+      }
+
+      let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-body");
+      $(scrollSelector).animate(
+        { scrollTop: $(scrollSelector)[0].scrollHeight },
+        "slow"
+      );
+      // new Audio('assets/audio/dew_drops.mp3').play();
+
+      setTimeout(() => {
+        $(this.chatWindow.nativeElement)
+          .find(".separator")
+          .not(":first")
+          .hide();
+      }, 0);
+    } catch (error) {
+      this.logger.info(
+        "UI",
+        "Angular unhandled exception inside sendMessage( ) in chat.component",
+        {
+          currentUser: this.appContext["currrentUser"],
+          meetingDetails: this.meetingHandler.meetingDetails,
+          errorDetails: error,
+        },
+        this.meetingHandler.meetingDetails.meetingUUID
+      );
+    }
+  }
+
+  toggleInlineMsg(el) {
+    el.classList.toggle('reply-show')
+  }
+
   newMeetingMessage(messageData: any) {
     try {
       if (
@@ -1254,6 +1340,7 @@ export class ChatComponent implements OnInit {
           duration:
             Number(this.appContext.currentUser?.autoPopupDelay || 3) * 1000,
           msgId: msgId,
+          messageData
         },
         messageClickHandler.bind(this, messageData)
       );

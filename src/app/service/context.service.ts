@@ -611,7 +611,7 @@ export class ContextService {
   showMessageNotification(data?: any, cb?: any) {
     this.primeMsgService.add({
       key: "message",
-      data: { timestamp: data.timestamp, duration: data.duration, msgId: data.msgId },
+      data: { timestamp: data.timestamp, duration: data.duration, msgId: data.msgId, messageData: data.messageData },
       severity: data.type || "info",
       summary: data.title,
       detail: data.body,

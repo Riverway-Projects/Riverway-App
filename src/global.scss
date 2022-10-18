@@ -198,6 +198,71 @@ p-toast[key="message"] .p-toast-message.custom-message {
     margin-bottom: 2px;
     text-align: left;
   }
+
+  .custom-message-content {
+    flex-direction: column;
+  }
+
+  .reply-inline-container {
+    width: 100%;
+
+   .emojis-list {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-top: 5px;
+
+      ngx-emoji {
+        margin-right: 10px;
+        transition: .1s;
+        cursor: pointer;
+
+        &:hover {
+          transform: scale(1.1);
+        }
+      }
+   }
+
+   .reply-input {
+      margin-top: 5px;
+
+      button {
+        width: 80px;
+        border-radius: 6px;
+        height: 35px;
+      }
+
+      input {
+        height: 35px;
+        background: none;
+        border: 1px solid #0002;
+        border-radius: 6px;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        width: calc(100% - 80px);
+        padding: 0 10px;
+      }
+
+      button.send-inline {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+
+      .reply-input-btn {
+        display: none;
+      }
+
+      &.reply-show {
+        .reply-input-btn {
+          display: block;
+        }
+
+        .reply-inline {
+          display: none;
+        }
+      }
+   }
+  }
 }
 
 html,
