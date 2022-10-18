@@ -4,7 +4,6 @@ import { Router } from "@angular/router";
 import * as Bowser from "bowser";
 import { Observable } from "rxjs";
 import { BehaviorSubject } from "rxjs";
-// import * as DetectWebRTC from 'detectrtc';
 import { NzMessageService } from "ng-zorro-antd/message";
 import * as _ from "lodash";
 import { RtcService } from "./rtc.service";
@@ -12,6 +11,7 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { NzNotificationService } from "ng-zorro-antd/notification";
 import { Platform } from "@angular/cdk/platform";
 import * as moment from "moment";
+import { MessageService } from "primeng/api";
 import { environment } from "src/environments/environment";
 
 @Injectable({
@@ -237,14 +237,14 @@ export class ContextService {
   debugWindowRef = null;
   isActiveInMeeting = false;
   noTokenLogger = null;
-  environment = environment.environment
-  debugParticipantCard = false
-  initialBandWidth = 1000
-  reducePerUserBandwidth = 20 // initial bandwidth will be reduced by this percent for every new user
+  environment = environment.environment;
+  debugParticipantCard = false;
+  initialBandWidth = 1000;
+  reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
   recorderAudCtx = new AudioContext();
   recorderStrDest = this.recorderAudCtx.createMediaStreamDestination();
-  audioCtxNodes = {}
+  audioCtxNodes = {};
 
   constructor(
     private rtc: RtcService,
@@ -252,9 +252,9 @@ export class ContextService {
     private logger: LoggerService,
     private message: NzMessageService,
     private platform: Platform,
-    private notification: NzNotificationService
-  ) // @Inject(RollbarService) private rollbar: Rollbar
-  {
+    private notification: NzNotificationService,
+    private primeMsgService: MessageService // @Inject(RollbarService) private rollbar: Rollbar
+  ) {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
@@ -606,5 +606,20 @@ export class ContextService {
 
     this.notification.create(data.type || 'info', data.title, data.body, { nzDuration: data.duration, nzPlacement: data.placement || 'topRight' })
       .onClick.subscribe(cb);
+  }
+
+  showMessageNotification(data?: any, cb?: any) {
+    this.primeMsgService.add({
+      key: "message",
+      data: { timestamp: data.timestamp, duration: data.duration, msgId: data.msgId },
+      severity: data.type || "info",
+      summary: data.title,
+      detail: data.body,
+      life: data.duration,
+      styleClass: "custom-message",
+      contentStyleClass: `custom-message-content ${data.msgId}`
+    });
+
+    return data.msgId
   }
 }

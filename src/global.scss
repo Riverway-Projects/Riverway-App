@@ -29,7 +29,6 @@
 // For more information: https://material.angular.io/guide/theming
 @import "~@angular/material/theming";
 @import "variables";
-
 @include mat-core();
 $standalone-primary: mat-palette($custom-primary-color, 0);
 $standalone-accent: mat-palette($custom-accent-color, 0);
@@ -150,6 +149,55 @@ body .p-accordion .p-accordion-content {
 body .p-toast .p-toast-message.p-toast-message-success {
   background: $primary-color;
   color: white;
+}
+
+@keyframes reducewidth {
+  0% {
+    width: 100%;
+  }
+
+  100% {
+    width: 0%;
+  }
+}
+
+p-toast[key="message"] .p-toast {
+  opacity: 1 !important;
+  width: 360px !important;
+}
+
+p-toast[key="message"] .p-toast-message.custom-message {
+  background: #fff !important;
+  border-radius: 0;
+
+  .p-toast-icon-close {
+    top: 10px;
+    right: 10px;
+    position: absolute;
+
+    .pi:hover {
+      color: #555;
+    }
+  }
+
+  .timer-bar {
+    width: 100%;
+    height: 4px;
+    position: absolute;
+    background: #0077b6;
+    left: 0;
+    bottom: 0;
+    animation-name: reducewidth;
+    animation-duration: 3s;
+    animation-iteration-count: 1;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  p {
+    margin-bottom: 2px;
+    text-align: left;
+  }
 }
 
 html,

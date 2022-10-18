@@ -593,13 +593,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               this.appContext.currentUser["translateLanguage"] = "en";
             }
             if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = false;
-            } else {
-              this.appContext.currentUser["autoPopup"] =
-                data["user"]["autoPopup"] === "true";
+              this.appContext.currentUser["autoPopup"] = true;
             }
             if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "5";
+              this.appContext.currentUser["autoPopupDelay"] = "3";
             }
 
             this.checkdata = data;

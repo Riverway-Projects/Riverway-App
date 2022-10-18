@@ -12,6 +12,8 @@ import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 // Tracker specific services
 import { TrackerApiService } from "./service/tracker-api.service";
@@ -196,7 +198,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatToolbarModule,
     MatIconModule,
     MatDialogModule,
-    // MatDialogRef,
+    ToastModule,
     MatMenuModule,
     MatSlideToggleModule,
     MatDatepickerModule,
@@ -224,8 +226,6 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PickerModule,
     // ZXingScannerModule,
     CanvasWhiteboardModule,
-
-    // ToastModule,
     DialogModule,
     CalendarModule,
     ScrollPanelModule,
@@ -262,6 +262,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationService,
     LocationemitService,
     LocationingestService,
+    MessageService,
   
     // StatusBar,
     // SplashScreen,
