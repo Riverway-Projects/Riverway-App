@@ -63,6 +63,7 @@ export class JoinoptionsComponent implements OnInit {
   //     this.joinMeeting('withVideo')
   //   }, 0);
   // }
+
   joinMeeting(kind) {
     this.disableJoinButton = true;
 

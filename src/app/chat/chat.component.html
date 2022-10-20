@@ -150,7 +150,7 @@
             <mat-radio-button *ngIf="meetingHandler.chatMembers.length > 0" (click)="triggerUserSelect()"
               [disabled]="!meetingHandler.chatMembers.length" [hidden]="!showUserlist">
             </mat-radio-button>
-  
+
             <div style="" class="btn-group" *ngIf="meetingHandler.chatMembers.length > 0" dropdown dropup="true"
               [hidden]="!showUserlist">
               <button id="button-custom-html" dropdownToggle type="button" class="btn dropdown-toggle text-capitalize"
@@ -228,22 +228,28 @@
       </div>
       <div class="reply-inline-container">
         <div class="emojis-list">
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":+1:" set="facebook" size="32">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":+1:" size="32">
           </ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":heart:" set="facebook" size="32">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":heart:" size="32">
           </ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":joy:" set="facebook" size="32">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":joy:" size="32">
           </ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_smiling_face:"
-            set="facebook" size="32"></ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":laughing:" set="facebook" size="32">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_smiling_face:" size="32">
           </ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":open_mouth:" set="facebook"
-            size="32"></ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_frowning_face:"
-            set="facebook" size="32"></ngx-emoji>
-          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":rage:" set="facebook" size="32">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":laughing:" size="32">
           </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":open_mouth:" size="32"></ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_frowning_face:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":rage:" size="32">
+          </ngx-emoji>
+          <mat-icon class="more" (click)="toggleInlineEmojiMart(emojiMartInline)">more_horiz</mat-icon>
+        </div>
+        <div class="emoji-mart-container" #emojiMartInline>
+          <emoji-mart [exclude]="emojiCategoryExclude" perLine="5" sheetSize="64"
+          (emojiSelect)="sendMessageInline(message, '3', $event)" [exclude]='emojiCategoryExclude' [showPreview]="false"
+          [enableSearch]="false">
+        </emoji-mart>
         </div>
         <div #replyContainer class="reply-input">
           <button class="reply-inline" (click)="toggleInlineMsg(replyContainer)">reply</button>

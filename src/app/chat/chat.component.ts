@@ -51,8 +51,7 @@ export class ChatComponent implements OnInit {
   chatMessage: string;
 
   chatTranslationLang = [];
-  // ChatTransparency: number = 100;
-  emojiCategoryExclude = ["Flags"];
+  emojiCategoryExclude = ["flags", "recent"];
   chatWindowOpacity: string = "rgba(255, 255, 255, 0.99)";
 
   selectedChatUser: string = "Select user";
@@ -692,16 +691,6 @@ export class ChatComponent implements OnInit {
       }
       this.chatMessages.push(messageData);
 
-      if (autoPopup) {
-        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(
-          messageData
-        );
-        this.meetingHandler.autoPopupChatReference.showChatControls = false;
-        setTimeout(() => {
-          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-        }, this.appContext.currentUser.autoPopupDelay * 1000);
-      }
-
       let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-body");
       $(scrollSelector).animate(
         { scrollTop: $(scrollSelector)[0].scrollHeight },
@@ -731,6 +720,14 @@ export class ChatComponent implements OnInit {
 
   toggleInlineMsg(el) {
     el.classList.toggle('reply-show')
+  }
+
+  toggleInlineEmojiMart(el) {
+    if(!el.classList.contains('mart-show') && $('.mart-show')) {
+      $('.mart-show').removeClass('mart-show');
+    }
+
+    el.classList.toggle('mart-show')
   }
 
   newMeetingMessage(messageData: any) {

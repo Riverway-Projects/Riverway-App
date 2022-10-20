@@ -206,24 +206,45 @@ p-toast[key="message"] .p-toast-message.custom-message {
   .reply-inline-container {
     width: 100%;
 
-   .emojis-list {
+    .emojis-list {
       display: flex;
       align-items: center;
       width: 100%;
       margin-top: 5px;
+      margin-bottom: 10px;
 
-      ngx-emoji {
-        margin-right: 10px;
-        transition: .1s;
+      ngx-emoji,
+      .more {
+        margin-right: 5px;
+        transition: 0.1s;
         cursor: pointer;
 
         &:hover {
           transform: scale(1.1);
         }
       }
-   }
 
-   .reply-input {
+      .more {
+        margin-right: 0px;
+      }
+    }
+
+    .emoji-mart-container {
+      display: none;
+      &.mart-show {
+        display: block;
+      }
+    }
+
+    emoji-mart {
+      .emoji-mart-dark {
+        width: 100% !important;
+        height: 200px;
+        overflow: hidden;
+      }
+    }
+
+    .reply-input {
       margin-top: 5px;
 
       button {
@@ -261,7 +282,7 @@ p-toast[key="message"] .p-toast-message.custom-message {
           display: none;
         }
       }
-   }
+    }
   }
 }
 
