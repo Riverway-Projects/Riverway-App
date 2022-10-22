@@ -485,7 +485,7 @@ export class PeerConnection {
 
         this.logger.info(
           "Facade",
-          `Generating ICE of ${this.userName}`,
+          `Generating ICE for ${this.userName} - ${event.candidate.type}`,
           { ...this.getConnectionStates(), candidate: event.candidate },
           this.appContext.currentMeeting?.meetingUUID
         );
