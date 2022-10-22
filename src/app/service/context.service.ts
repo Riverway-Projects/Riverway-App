@@ -30,7 +30,7 @@ export class ContextService {
           "turn:116.203.129.198:3478",
           "turn:116.203.180.250:3478",
           "turn:116.203.105.59:3478",
-          "turn:116.203.115.132:3478"
+          "turn:116.203.115.132:3478",
         ],
         username: "riverway",
         credential: "Apollo13",
@@ -604,22 +604,39 @@ export class ContextService {
   showNotification(data?: any, cb?: any) {
     if (!data) this.notification.remove();
 
-    this.notification.create(data.type || 'info', data.title, data.body, { nzDuration: data.duration, nzPlacement: data.placement || 'topRight' })
+    this.notification
+      .create(data.type || "info", data.title, data.body, {
+        nzDuration: data.duration,
+        nzPlacement: data.placement || "topRight",
+      })
       .onClick.subscribe(cb);
   }
 
   showMessageNotification(data?: any, cb?: any) {
     this.primeMsgService.add({
       key: "message",
-      data: { timestamp: data.timestamp, duration: data.duration, msgId: data.msgId, messageData: data.messageData },
+      data: {
+        timestamp: data.timestamp,
+        duration: data.duration,
+        msgId: data.msgId,
+        messageData: data.messageData,
+      },
       severity: data.type || "info",
       summary: data.title,
       detail: data.body,
       life: data.duration,
       styleClass: "custom-message",
-      contentStyleClass: `custom-message-content ${data.msgId}`
+      contentStyleClass: `custom-message-content ${data.msgId}`,
     });
 
-    return data.msgId
+    return data.msgId;
+  }
+
+  formatOtum(otum: string = "") {
+    return Array.from(otum).reduce(
+      (a: string, i, id) =>
+        id + 4 <= otum.length && id != 0 && id % 3 == 0 ? a + " " + i : a + i,
+      ""
+    );
   }
 }
