@@ -69,6 +69,7 @@ export class MapComponent {
   @ViewChild('scanner', { static: true }) scanner: NgxScannerQrcodeComponent;
   @ViewChild('map') mapRef: ElementRef;
   @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
+  browserInterval;
   userListData:any = [];
   marker: any;
   zoom = 10;
@@ -200,7 +201,15 @@ mobileEditField:boolean = false;
         navigator.geolocation.getCurrentPosition((position) => {
           // alert("posi")
          console.log(position,"position");
-         console.log(position.coords)
+         console.log(position.coords);
+         let latLng2 = {
+          latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
+          accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
+          heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
+          userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
+          currentTS: new Date().getTime()
+        };
+        this.locservice.updateLocation(latLng2);
           this.currentPosition = position;
           if(this.currentPosition){
             // alert("current")
@@ -237,80 +246,13 @@ mobileEditField:boolean = false;
             }
             this.userListData = users['usersData']
             console.log( this.userListData,"after  this.userListData");
+            this.trackFromBrowser();
             //emit value in sequence every 1 second
             // this.myInterval = interval(1000);
             // const subscribe = source.subscribe(() => console.log(new Date()));
             // setTimeout(()=>{
               // this.locservice.locationInit();
-              setInterval(()=>{
-                console.log(this.userListData,"this.userListData test")
-                // if(this.userListData?.length > 0){
-                  console.log("mmk");
-                  if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition(
-                      (position) => {
-                        if (position) {
-                          console.log(
-                            'Latitude: ' +
-                              position.coords.latitude +
-                              'Longitude: ' +
-                              position.coords.longitude
-                          );
-                          console.log(position,"position checking")
-                          // this.lat = position.coords.latitude;
-                          // this.lng = position.coords.longitude;
-                          // console.log(this.lat);
-                          // console.log(this.lng);
-                          console.log(this.userListData,"all users checking")
-                          for(let i = 0;i< this.userListData?.length;i++){
-                            if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-                              console.log(this.userListData[i],"current user")
-                              // alert("match")
-                              // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-                              // console.log(users['usersData'][i],"users['usersData'][i]")
-                              // if (this.userObj['lastLoc'] == undefined) {
-                                // let lastLoc = JSON.parse(this.userObj['lastLoc']);
-                                // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
-                                // this.userListData[i].lastLoc = 
-                                let sendData = [{
-                                  userUUID:this.userListData[i].userUUID,
-                                  lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-                            }
-                          ]
-                                let latLng1 = {
-                                  latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
-                                  accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-                                  heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-                                  userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
-                                  currentTS: new Date().getTime()
-                                };
-                              // }
-                              console.log(this.userListData[i],"current user after location changing")
-                             console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
-                             console.log(latLng1,"latLng1")
-                              // this.locservice.updateLocation(latLng1);
-                              // this.locservice.updateSocketLocation(latLng1);
-                            let comp = JSON.parse(this.userListData[i].lastLoc);
-                            if(comp?.lat == latLng1?.latLng?.lat && comp?.lng == latLng1?.latLng?.lng){
-                              console.log("prev and current same");
-                            }else{
-                              console.log("prev and current not same");
-                              this._trackerUsers.browserlocationPublished(sendData);
-                              this.locservice.updateLocation(latLng1);
-                            }
-                              
-                            }
-                          }
-          
-                        }
-                      },
-                      (error) => console.log(error)
-                    );
-                  } else {
-                    alert('Geolocation is not supported by this browser.');
-                  // }
-                }
-                }, 2000);
+             
               // },10000)
       //         this.myInterval = setInterval(function(){
       //   console.log("mmk");
@@ -379,6 +321,7 @@ this._trackerUsers.sendUserLocationFromBrowser().subscribe((res:any) =>{
   // alert("reciving")
   // this.mapshow = true;
   // console.log(this.userData,"userData checking")
+  if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap["trackFrom"] == "Web App"){
 console.log(res,"res checking from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res[0]?.userUUID == this.userListData[i]?.userUUID){
@@ -399,8 +342,12 @@ for (let i = 0; i < this.userListData?.length;i++) {
  //    icn: this.mcar
  //  });
 
-} 
+    } 
+  }else{
+
+  }
 })
+
     this._trackerUsers.listen().subscribe((res:any) =>{
       // alert("reciving")
       // this.mapshow = true;
@@ -423,8 +370,12 @@ for (let i = 0; i < this.userListData?.length;i++) {
   //     this.lng = lng;
   //   }
   // },100)
-  console.log("msg: "+JSON.stringify(res));
-  this.updateMarkers(res);
+      if(this.currentUserDataMap["trackFrom"] == "Mobile App"){
+      console.log("msg: "+JSON.stringify(res));
+      this.updateMarkers(res);
+      }else{
+        
+      }
   })
 
   
@@ -432,6 +383,83 @@ for (let i = 0; i < this.userListData?.length;i++) {
   this._trackerUsers.locationPublished().subscribe((res:any)=>{
     console.log(res,"res geo")
   })
+  }
+  trackFromBrowser(){
+    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap["trackFrom"] == "Web App"){
+     alert("coming from browser")
+      this.browserInterval = setInterval(()=>{
+        console.log(this.userListData,"this.userListData test")
+        // if(this.userListData?.length > 0){
+          console.log("mmk");
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (position) => {
+                if (position) {
+                  console.log(
+                    'Latitude: ' +
+                      position.coords.latitude +
+                      'Longitude: ' +
+                      position.coords.longitude
+                  );
+                  console.log(position,"position checking")
+                  // this.lat = position.coords.latitude;
+                  // this.lng = position.coords.longitude;
+                  // console.log(this.lat);
+                  // console.log(this.lng);
+                  console.log(this.userListData,"all users checking")
+                  for(let i = 0;i< this.userListData?.length;i++){
+                    if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
+                      console.log(this.userListData[i],"current user")
+                      // alert("match")
+                      // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
+                      // console.log(users['usersData'][i],"users['usersData'][i]")
+                      // if (this.userObj['lastLoc'] == undefined) {
+                        // let lastLoc = JSON.parse(this.userObj['lastLoc']);
+                        // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
+                        // this.userListData[i].lastLoc = 
+                        let sendData = [{
+                          userUUID:this.userListData[i].userUUID,
+                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
+                    }
+                  ]
+                        let latLng1 = {
+                          latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
+                          accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
+                          heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
+                          userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
+                          currentTS: new Date().getTime()
+                        };
+                      // }
+                      console.log(this.userListData[i],"current user after location changing")
+                    console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
+                    console.log(latLng1,"latLng1")
+                      // this.locservice.updateLocation(latLng1);
+                      // this.locservice.updateSocketLocation(latLng1);
+                    let comp = JSON.parse(this.userListData[i].lastLoc);
+                    if(comp?.lat == latLng1?.latLng?.lat && comp?.lng == latLng1?.latLng?.lng){
+                      console.log("prev and current same");
+                    }else{
+                      console.log("prev and current not same");
+                      this._trackerUsers.browserlocationPublished(sendData);
+                      this.locservice.updateLocation(latLng1);
+                    }
+                      
+                    }
+                  }
+  
+                }
+              },
+              (error) => console.log(error)
+            );
+          } else {
+            alert('Geolocation is not supported by this browser.');
+          // }
+        }
+        }, 2000);
+  }else{
+    alert("coming from mobile")
+    clearInterval(this.browserInterval);
+  }
   }
   changeMapZoom(e: any): any {
     this.zoom = e;
@@ -1055,6 +1083,7 @@ getLat(data){
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
         this.currentUserDataMap = data;
         this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
+        this.trackFromBrowser();
       })
     }
     //info window email,mobile start here
@@ -1461,11 +1490,20 @@ getLat(data){
   success(location) {
     alert("sucess")
     console.log("++++++success");
+    console.log(this._appContext,"current user")
     this._logger.debug("UI", "Received Self User Location Successfully.", { clientFunction: "success", component: "Map", latLng: { lat: location.coords.latitude, lng: location.coords.longitude } });
     this.first = false;
     this.errorFlag = true;
     let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
     let latLng = new google.maps.LatLng(location.coords.latitude, location.coords.longitude);
+    let latLng2 = {
+      latLng: { lat: location.coords.latitude, lng: location.coords.longitude },
+      accuracy: location.coords.accuracy, altitude: location.coords.altitude, altitudeAccuracy: location.coords.altitudeAccuracy,
+      heading: location.coords.heading, speed: location.coords.speed, loctimestamp: location.coords.timestamp,
+      userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
+      currentTS: new Date().getTime()
+    };
+    this.locservice.updateLocation(latLng2);
     // console.log(this.markerComponent);
     this.map.setCenter(latLng);
 
@@ -1474,7 +1512,8 @@ getLat(data){
 
     this.initMarker.emit({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     //this.sendUserLocationOnInterval();
-    this.emitservice.start();
+    // this.emitservice.start();
+
     // if(this.userObj.hasOwnProperty('androidCheck'))
     // {
     //   if(!this.userObj['androidCheck']) {
@@ -1609,6 +1648,7 @@ getLat(data){
     // if (this.locationupdateid) {
     //   clearInterval(this.locationupdateid);
     // }
+    clearInterval(this.browserInterval);
   }
 
 
