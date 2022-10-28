@@ -4,8 +4,9 @@ import { LoggerService } from "../service/logger/logger.service";
 import { ContextService } from "../service/context.service";
 import { ErrorService } from "../service/error.service";
 import { RtcService } from "../service/rtc.service";
-import { Observable, Subject } from "rxjs";
+import { Subject } from "rxjs";
 import { Participant } from "./participant";
+import { environment } from "src/environments/environment";
 const cWindow: any = window;
 
 export class PeerConnection {
@@ -43,6 +44,7 @@ export class PeerConnection {
   participant: any = {};
   negotiationTimes = 0;
   generatedICE = []; // all the ICE generated
+  iceErrorInterval = null
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -388,6 +390,18 @@ export class PeerConnection {
         `[peerConnection][${this.userUUID}] ICE Error of ${this.userName} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `,
         event
       );
+
+      if(environment.environment !== 'local') {
+        if(this.iceErrorInterval) {
+          clearTimeout(this.iceErrorInterval);
+        }
+  
+        this.participantRef.currentConnectionState = "Connection may be unstable";
+        this.iceErrorInterval = setTimeout(() => {
+          this.participantRef.currentConnectionState = ""
+        }, 10000);
+      }
+      
       // this.participantRef.connectionLogs.push(`ice error - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url}`)
       this.logger.info(
         "Facade",
@@ -481,7 +495,6 @@ export class PeerConnection {
         this.generatedICE.push(event.candidate);
         this.participantRef.currentConnectionState = "generating ice";
         this.participantRef.connectionLogs.push("generating ice and sending");
-        // this.participantRef.connectionLogs.push('generating ice ')
 
         this.logger.info(
           "Facade",
@@ -499,6 +512,18 @@ export class PeerConnection {
             { ...this.getConnectionStates(), candidates: this.generatedICE },
             this.appContext.currentMeeting?.meetingUUID
           );
+
+
+          if(environment.environment !== 'local') {
+            this.appContext.showNotification({
+              title: `Unable to reach servers`,
+              body: `Connection with <b>${this.userName}</b> could be unstable.
+              Please try changing network or retry after sometime or leave a feedback in the menu.`,
+              duration: 10000,
+              type: "error",
+              placement: "bottomLeft",
+            });
+          }
         }
 
         // if(!this.hasRelayCandidates(this.generatedICE)) {

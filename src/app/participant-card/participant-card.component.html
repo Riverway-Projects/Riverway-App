@@ -16,6 +16,7 @@
   <div class="current-state pulse2" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
+        participantFacade.currentConnectionState == 'Connection may be unstable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()">
     <span>{{participantFacade.currentConnectionState}}</span>
