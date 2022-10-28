@@ -216,8 +216,9 @@ export class TrackerApiService {
 
 
   getAllUsers(eventId = '') {
+    console.log(eventId,"eventId")
     // TODO: Should return list of user objects from Redis by Event ID
-    if (eventId == '') {
+    // if (eventId == '') {
       return this._http.get(this.GET_ALL_USERS_END_POINT, {
         withCredentials: true
       }).pipe(
@@ -226,16 +227,16 @@ export class TrackerApiService {
           error => this.error('getAllUsers', error)
         )
       );
-    } else {
-      return this._http.post(this.GET_ALL_USERS_EVENT_END_POINT, { eventId: eventId }, {
-        withCredentials: true
-      }).pipe(
-        tap( // Log the result or error
-          data => this.log('getAllUsersForEvent', data),
-          error => this.error('getAllUsersForEvent`', error)
-        )
-      );
-    }
+    // } else {
+    //   return this._http.post(this.GET_ALL_USERS_EVENT_END_POINT, { eventId: eventId }, {
+    //     withCredentials: true
+    //   }).pipe(
+    //     tap( // Log the result or error
+    //       data => this.log('getAllUsersForEvent', data),
+    //       error => this.error('getAllUsersForEvent`', error)
+    //     )
+    //   );
+    // }
   }
 
   removeUser() {
