@@ -203,7 +203,7 @@ mobileEditField:boolean = false;
          console.log(position,"position");
          console.log(position.coords);
          let latLng2 = {
-          latLng: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
+          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
           heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
           userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
@@ -388,28 +388,28 @@ for (let i = 0; i < this.userListData?.length;i++) {
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap["trackFrom"] == "Web App"){
      alert("coming from browser")
       this.browserInterval = setInterval(()=>{
-        console.log(this.userListData,"this.userListData test")
+        // console.log(this.userListData,"this.userListData test")
         // if(this.userListData?.length > 0){
-          console.log("mmk");
+          // console.log("mmk");
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
               (position) => {
                 if (position) {
-                  console.log(
-                    'Latitude: ' +
-                      position.coords.latitude +
-                      'Longitude: ' +
-                      position.coords.longitude
-                  );
-                  console.log(position,"position checking")
+                  // console.log(
+                  //   'Latitude: ' +
+                  //     position.coords.latitude +
+                  //     'Longitude: ' +
+                  //     position.coords.longitude
+                  // );
+                  // console.log(position,"position checking")
                   // this.lat = position.coords.latitude;
                   // this.lng = position.coords.longitude;
                   // console.log(this.lat);
                   // console.log(this.lng);
-                  console.log(this.userListData,"all users checking")
+                  // console.log(this.userListData,"all users checking")
                   for(let i = 0;i< this.userListData?.length;i++){
                     if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-                      console.log(this.userListData[i],"current user")
+                      // console.log(this.userListData[i],"current user")
                       // alert("match")
                       // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                       // console.log(users['usersData'][i],"users['usersData'][i]")
@@ -423,16 +423,16 @@ for (let i = 0; i < this.userListData?.length;i++) {
                     }
                   ]
                         let latLng1 = {
-                          latLng: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
+                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
                           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
                           heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
                           userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
                           currentTS: new Date().getTime()
                         };
                       // }
-                      console.log(this.userListData[i],"current user after location changing")
-                    console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
-                    console.log(latLng1,"latLng1")
+                    //   console.log(this.userListData[i],"current user after location changing")
+                    // console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
+                    // console.log(latLng1,"latLng1")
                       // this.locservice.updateLocation(latLng1);
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
@@ -1490,14 +1490,14 @@ getLat(data){
   success(location) {
     alert("sucess")
     console.log("++++++success");
-    console.log(this._appContext,"current user")
+    // console.log(this._appContext,"current user")
     this._logger.debug("UI", "Received Self User Location Successfully.", { clientFunction: "success", component: "Map", latLng: { lat: location.coords.latitude, lng: location.coords.longitude } });
     this.first = false;
     this.errorFlag = true;
     let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
     let latLng = new google.maps.LatLng(location.coords.latitude, location.coords.longitude);
     let latLng2 = {
-      latLng: JSON.stringify({ lat: location.coords.latitude, lng: location.coords.longitude }),
+      lastLoc: JSON.stringify({ lat: location.coords.latitude, lng: location.coords.longitude }),
       accuracy: location.coords.accuracy, altitude: location.coords.altitude, altitudeAccuracy: location.coords.altitudeAccuracy,
       heading: location.coords.heading, speed: location.coords.speed, loctimestamp: location.coords.timestamp,
       userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
