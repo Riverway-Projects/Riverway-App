@@ -203,7 +203,7 @@ mobileEditField:boolean = false;
          console.log(position,"position");
          console.log(position.coords);
          let latLng2 = {
-          latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
+          latLng: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
           heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
           userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
@@ -423,7 +423,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
                     }
                   ]
                         let latLng1 = {
-                          latLng: { lat: position.coords.latitude, lng: position.coords.longitude },
+                          latLng: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
                           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
                           heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
                           userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
@@ -436,7 +436,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
                       // this.locservice.updateLocation(latLng1);
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
-                    if(comp?.lat == latLng1?.latLng?.lat && comp?.lng == latLng1?.latLng?.lng){
+                    if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
                       console.log("prev and current same");
                     }else{
                       console.log("prev and current not same");
@@ -1497,7 +1497,7 @@ getLat(data){
     let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
     let latLng = new google.maps.LatLng(location.coords.latitude, location.coords.longitude);
     let latLng2 = {
-      latLng: { lat: location.coords.latitude, lng: location.coords.longitude },
+      latLng: JSON.stringify({ lat: location.coords.latitude, lng: location.coords.longitude }),
       accuracy: location.coords.accuracy, altitude: location.coords.altitude, altitudeAccuracy: location.coords.altitudeAccuracy,
       heading: location.coords.heading, speed: location.coords.speed, loctimestamp: location.coords.timestamp,
       userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
