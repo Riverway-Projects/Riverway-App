@@ -2,21 +2,18 @@ import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA} from '@angu
 import { BrowserModule } from "@angular/platform-browser";
 import { HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { RouterModule, RouteReuseStrategy } from '@angular/router';
-// import { ServiceWorkerModule } from '@angular/service-worker';
+import { RouterModule } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
 
-import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
-import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
-
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 // Tracker specific services
 import { TrackerApiService } from "./service/tracker-api.service";
@@ -28,19 +25,18 @@ import { LocationingestService } from "./service/locationingest.service";
 import { NumberDirective } from './service/numbers-only.directive';
 
 import { PickerModule } from '@ctrl/ngx-emoji-mart';
+import { EmojiModule } from '@ctrl/ngx-emoji-mart/ngx-emoji';
 import { environment } from '../environments/environment';
 import { CanvasWhiteboardModule } from 'ng2-canvas-whiteboard';
 // import { rollbarFactory, RollbarErrorHandler, RollbarService } from './rollbar';
 import { PinchZoomModule } from 'ngx-pinch-zoom';
 
 // material imports
-import {ErrorStateMatcher, ShowOnDirtyErrorStateMatcher} from '@angular/material/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
 import { MatButtonModule } from "@angular/material/button";
 import { MatSliderModule } from '@angular/material/slider';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -68,13 +64,11 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { ModalModule } from 'ng-modal-lib';
-// import { ZXingScannerModule } from '@zxing/ngx-scanner';
 
 //PrimeNG imports
 import { DialogModule } from "primeng/dialog";
 import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
-// import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
 
 
@@ -82,8 +76,6 @@ import { CalendarModule } from 'primeng/calendar';
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
-// import { PerfectScrollbarModule, PERFECT_SCROLLBAR_CONFIG, PerfectScrollbarConfigInterface } from "ngx-perfect-scrollbar";
-
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -101,11 +93,9 @@ import { ParticipantCardComponent } from './participant-card/participant-card.co
 import { ParticipantsListComponent } from './participants-list/participants-list.component';
 
 import { ChatComponent } from './chat/chat.component';
-import { GlobalChatComponent } from './global-chat/global-chat.component';
 import { WhiteboardComponent } from './whiteboard/whiteboard.component';
 import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
-import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
 import { ScheduleConferenceComponent } from "./schedule-conference/schedule-conference.component";
 import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.component";
 import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
@@ -123,13 +113,13 @@ import { RegisterComponent } from './auth/register/register.component'
 import { LoginComponent } from './auth/login/login.component'
 import { FeedbackComponent } from './feedback/feedback.component';
 import { ForgotPwdComponent } from './auth/forgot-pwd/forgot-pwd.component';
+import { RecordingsComponent } from './recordings/recordings.component';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
-import { SocialAuthService } from 'angularx-social-login';
 import {Ng2TelInputModule} from 'ng2-tel-input';
 
 @Injectable()
@@ -160,15 +150,11 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ParticipantCardComponent,
     ParticipantsListComponent,
     PrivacyPolicyComponent,
-
     NumberDirective,
-
     ChatComponent,
-    GlobalChatComponent,
     WhiteboardComponent,
     ListDialogComponent,
     ScreenshareComponent,
-    AutoPopupChatComponent,
     ScheduleConferenceComponent,
     AwaitconfirmComponent,
     CreatemeetingComponent,
@@ -186,7 +172,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     RegisterComponent,
     LoginComponent,
     FeedbackComponent,
-    ForgotPwdComponent
+    ForgotPwdComponent,
+    RecordingsComponent
   ],
   entryComponents: [],
   imports: [
@@ -202,7 +189,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserAnimationsModule,
     FullCalendarModule,
     NgxMaterialTimepickerModule,
-    IonicModule.forRoot(),
+    // IonicModule.forRoot(),
 
     DragDropModule,
     MatSliderModule,
@@ -210,10 +197,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatCardModule,
     MatInputModule,
     MatToolbarModule,
-    MatSidenavModule,
     MatIconModule,
     MatDialogModule,
-    // MatDialogRef,
+    ToastModule,
     MatMenuModule,
     MatSlideToggleModule,
     MatDatepickerModule,
@@ -241,15 +227,13 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PickerModule,
     // ZXingScannerModule,
     CanvasWhiteboardModule,
-
-    // ToastModule,
     DialogModule,
     CalendarModule,
     ScrollPanelModule,
     SelectButtonModule,
     PinchZoomModule,
-    MatTooltipModule,
-    Ng2TelInputModule
+    Ng2TelInputModule,
+    EmojiModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
 
   ],
@@ -280,13 +264,14 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LocationService,
     LocationemitService,
     LocationingestService,
+    MessageService,
   
-    StatusBar,
-    SplashScreen,
+    // StatusBar,
+    // SplashScreen,
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    // { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }
     
   ],

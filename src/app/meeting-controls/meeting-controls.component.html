@@ -31,7 +31,7 @@
     <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
 </mat-menu>
 
-<div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView, 'col-5-grid': appContext.currentMeeting?.isOnlyScreen == 'true' }">
+<div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView, 'col-6-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
   <div class="control-item">
     <span>
       <p class="mic-icon">
@@ -57,10 +57,12 @@
     </span>
   </div>
 
-  <!-- <div class="control-item">
-    <button *ngIf="!cStream" (click)="recordScreen()">Record</button>
-    <button *ngIf="cStream" (click)="stopRecord()">Stop Record</button>
-  </div> -->
+  <div class="control-item" [title]="!isMediaRecorderAvailable ? 'record': 'Recording not available'" [ngClass]="{'recorder-not': !isMediaRecorderAvailable }" >
+    <span>
+      <mat-icon (click)="cStream ? stopRecord() : recordScreen()">{{cStream ? 'stop': 'fiber_manual_record'}}</mat-icon>
+      <label>{{cStream ? 'Stop Record': 'Start Record'}}</label>
+    </span>
+  </div>
 
   <div class="control-item" (click)="toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
     <span>

@@ -14,16 +14,6 @@ import {
 } from "@angular/router";
 
 import { Platform } from "@angular/cdk/platform";
-
-// import { Platform } from '@ionic/angular';
-// import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-// import { StatusBar } from '@ionic-native/status-bar/ngx';
-
-// import * as moment from 'moment';
-// import * as DetectWebRTC from 'detectrtc';
-
-// import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
-
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
@@ -31,7 +21,7 @@ import { ContextService } from "./service/context.service";
 import { EventService } from "./service/event.service";
 import { environment } from "src/environments/environment";
 @Component({
-  selector: "app-root",
+  selector: "body[loading-root]",
   templateUrl: "app.component.html",
   styleUrls: ["app.component.scss"],
 })
@@ -74,9 +64,12 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+
     if (
+      !localStorage.getItem('enableLogs') && (
       environment.environment == "testing" ||
-      environment.environment == "production"
+      environment.environment == "production")
     ) {
       window.console.log = () => {};
       window.console.error = () => {};
@@ -91,6 +84,7 @@ export class AppComponent implements OnInit {
         if (
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||
+          event.state.url.startsWith("/recordings") ||
           event.state.url == "/privacy"
         ) {
           this.checkDataAvailable = true;
@@ -100,11 +94,32 @@ export class AppComponent implements OnInit {
         this.api.meetingCheck(otum).subscribe((data: any) => {
           console.log("meetingcheck ...", data);
 
+          let isRegistering = localStorage.getItem("isRegistering");
+
           if (!data?.user?.userUUID) {
             this.appContext.noTokenLogger = this.logger.loggerinit(
               "notoken",
               {}
             );
+
+            // cookies or third-party cookies are blocked
+
+            if (isRegistering && isRegistering == "2") {
+              this.appContext.showNotification({
+                title: "Registration failed",
+                body: `Looks like your previous attempt to register has failed.
+                Please check if third-party cookies are blocked in your browser settings
+                <b>Settings -> Privacy and security -> Cookies and Other site data -> enable Allow all cookies</b>
+                `,
+                duration: 10000,
+                type: "error",
+                placement: "bottomLeft",
+              });
+            }
+
+            if(environment.environment == 'local') {
+              this.api.createDummyUser();
+            }
           }
 
           this.appContext.meetingCheckData = data;
@@ -120,10 +135,14 @@ export class AppComponent implements OnInit {
           }
 
           if (data?.user?.userUUID) {
+            if (isRegistering && isRegistering == "2") {
+              localStorage.removeItem("isRegistering");
+            }
+
             // user exist case..
-            this.api.getEvent().subscribe((data: any) => {
-              this.appContext.eventData = data["data"]["eventData"];
-            });
+            // this.api.getEvent().subscribe((data: any) => {
+            //   this.appContext.eventData = data["data"]["eventData"];
+            // });
 
             this.appContext.recentMeetings = data["allMeetings"];
             this.appContext.hostedMeetings =
@@ -151,13 +170,10 @@ export class AppComponent implements OnInit {
               this.appContext.currentUser["translateLanguage"] = "en";
             }
             if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = false;
-            } else {
-              this.appContext.currentUser["autoPopup"] =
-                data["user"]["autoPopup"] === "true";
+              this.appContext.currentUser["autoPopup"] = true;
             }
             if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "5";
+              this.appContext.currentUser["autoPopupDelay"] = "3";
             }
 
             if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
@@ -467,6 +483,8 @@ export class AppComponent implements OnInit {
   }
 
   updateMeetingsList() {
+    if (!this.appContext.currentUser?.userUUID) return;
+
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
       this.appContext.recentMeetings = data["allMeetings"] || [];
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(

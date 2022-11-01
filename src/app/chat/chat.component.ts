@@ -18,6 +18,7 @@ import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
+import { v4 as uuidv4 } from "uuid";
 
 @Component({
   selector: "app-chat",
@@ -50,8 +51,7 @@ export class ChatComponent implements OnInit {
   chatMessage: string;
 
   chatTranslationLang = [];
-  // ChatTransparency: number = 100;
-  emojiCategoryExclude = ["Flags"];
+  emojiCategoryExclude = ["flags", "recent"];
   chatWindowOpacity: string = "rgba(255, 255, 255, 0.99)";
 
   selectedChatUser: string = "Select user";
@@ -92,6 +92,7 @@ export class ChatComponent implements OnInit {
   today = new Date();
 
   isMyMsg;
+  msgPopCount = [];
 
   headerOptions = {
     headers: new HttpHeaders({
@@ -106,7 +107,7 @@ export class ChatComponent implements OnInit {
       // this.chatWindowOpacity = 'rgba(255, 255, 255, 0.50)';
       this.isMobile = true;
     }
-    for (let i = 10; i <= 60; i += 5) {
+    for (let i = 6; i <= 60; i += 3) {
       this.autoPopupDelay.push(i + "");
     }
 
@@ -645,43 +646,91 @@ export class ChatComponent implements OnInit {
     }
   }
 
-  newMeetingMessage(messageData: any) {
+  sendMessageInline(chatMessage: any, autoPopup: string, el) {
 
-    const messageClickHandler = (messageDataRef) => {
-      // if (messageDataRef.everyone) {
-      //   this.showChatWindow = true;
-      //   this.everyoneChatCount = 0;
-      //   this.meetingHandler.totalChatCount = 0;
-      // } else {
-      //   this.meetingHandler.meetingFacade["meeting"].participants[
-      //     messageDataRef.from
-      //   ].chatCount = 0;
-      //   this.meetingHandler.participantCards[messageDataRef.from].chatCount = 0;
-      //   this.meetingHandler.totalChatCount = 0;
-      //   this.totalPrivateChatCount = 0;
-      //   this.meetingHandler.privateChat(messageDataRef.from);
-      // }
+    let inlineMsgData = chatMessage.data.messageData || {}
+    let message = el.emoji ? el.emoji.native : el.value
 
-      this.appContext.showNotification(null);
+    if(message.trim().length <= 0) {
+      return
     }
+    
+    
+    try {
+      let messageData = {
+        message: message,
+        timestamp: Date.now(),
+        chatType: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? "meeting" : "individual",
+        meetingUUID: this.meetingUUID,
+        to: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? this.meetingUUID : inlineMsgData.from,
+        everyone: inlineMsgData.everyone == true || inlineMsgData.everyone == "true" ? true : false,
+        from: this.appContext.currentUser.userUUID,
+        fromName: this.appContext.currentUser.userName,
+        messageID:
+          moment.utc(this.initialUtcTime).unix() +
+          (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
+      };
 
-    if (this.appContext.currentUser?.autoPopup) {
-      this.appContext.showNotification(
+
+      messageData["replyMsg"] = inlineMsgData.message;
+      messageData["replyName"] = inlineMsgData.fromName;
+      messageData["replyTime"] = moment(inlineMsgData.timestamp).format("hh:mm A") ;
+
+      this.sendMeetingMessage(messageData);
+      el.value = ""
+      let removeId = chatMessage.data.msgId;
+      $(`.${removeId} .p-toast-icon-close-icon`).click();
+      
+      messageData["isMyMsg"] = true;
+
+      // this.addMsgToGlobalChatCacheDatastructures(messageData);
+      if (inlineMsgData.everyone == true || inlineMsgData.everyone == "true") {
+        this.chatCache.get("everyoneChatCache").push(messageData);
+      } else {
+        this.chatCache.get(messageData.to).push(messageData);
+      }
+      this.chatMessages.push(messageData);
+
+      let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-body");
+      $(scrollSelector).animate(
+        { scrollTop: $(scrollSelector)[0].scrollHeight },
+        "slow"
+      );
+      // new Audio('assets/audio/dew_drops.mp3').play();
+
+      setTimeout(() => {
+        $(this.chatWindow.nativeElement)
+          .find(".separator")
+          .not(":first")
+          .hide();
+      }, 0);
+    } catch (error) {
+      this.logger.info(
+        "UI",
+        "Angular unhandled exception inside sendMessage( ) in chat.component",
         {
-          title: messageData.everyone
-            ? `<b>${messageData.fromName}</b> sent a message on global`
-            : `<b>${messageData.fromName}</b> sent a message`,
-          body:
-            messageData.message.length > 100
-              ? messageData.message.substr(0, 100) + "..."
-              : messageData.message,
-          duration:
-            Number(this.appContext.currentUser?.autoPopupDelay || 5) * 1000,
+          currentUser: this.appContext["currrentUser"],
+          meetingDetails: this.meetingHandler.meetingDetails,
+          errorDetails: error,
         },
-        messageClickHandler.bind(this, messageData)
+        this.meetingHandler.meetingDetails.meetingUUID
       );
     }
+  }
 
+  toggleInlineMsg(el) {
+    el.classList.toggle('reply-show')
+  }
+
+  toggleInlineEmojiMart(el) {
+    if(!el.classList.contains('mart-show') && $('.mart-show')) {
+      $('.mart-show').removeClass('mart-show');
+    }
+
+    el.classList.toggle('mart-show')
+  }
+
+  newMeetingMessage(messageData: any) {
     try {
       if (
         (messageData.everyone ||
@@ -700,23 +749,16 @@ export class ChatComponent implements OnInit {
         }
 
         if (
-          this.appContext.currentUser.translate &&
-          this.appContext.currentUser.translateLanguage != "en" &&
           !Number.isInteger(parseInt(messageData.message)) &&
           messageData.message.length > 1 &&
           messageData.message.length <= 100 &&
           this.translationCharCount + messageData.message.length <
             this.environment.translatorCharLimit
         ) {
-          //  || (messageData.message.charCodeAt(0) < 250 && messageData.message.length == 2)   (condition is to check is it an emoji)
-
           this.translateMsg(messageData);
         } else {
           this.DontTranslateMsg(messageData);
         }
-
-        // if (notificationAlert == true)
-        // new Audio('assets/audio/filling-your-inbox.ogg').play();
 
         this.logger.info(
           "UI",
@@ -797,7 +839,7 @@ export class ChatComponent implements OnInit {
         "UI",
         "Angular unhandled exception inside handleChatCount( ) in chat.component",
         {
-          currentUser: this.appContext["currrentUser"],
+          currentUser: this.appContext["currentUser"],
           meetingDetails: this.meetingHandler.meetingDetails,
           errorDetails: error,
         },
@@ -807,10 +849,28 @@ export class ChatComponent implements OnInit {
   }
 
   translateMsg(messageData: any) {
+    let browserLocale = navigator.language;
+    let isEnglish = browserLocale.startsWith("en-") || browserLocale == "en";
+    let translationLanguage = "en";
+
+    if (!this.appContext.currentUser.translate) {
+      translationLanguage = isEnglish ? "en" : browserLocale;
+    } else if (
+      this.appContext.currentUser.translate &&
+      this.appContext.currentUser.translateLanguage != "en"
+    ) {
+      translationLanguage = this.appContext.currentUser.translateLanguage;
+    }
+
+    if (translationLanguage == "en") {
+      this.DontTranslateMsg(messageData);
+      return;
+    }
+
     try {
       this.http
         .post(
-          `${environment.translatorApiURL}?api-version=3.0&to=${this.appContext.currentUser.translateLanguage} `,
+          `${environment.translatorApiURL}?api-version=3.0&to=${translationLanguage} `,
           [{ text: messageData["message"] }],
           this.headerOptions
         )
@@ -820,6 +880,7 @@ export class ChatComponent implements OnInit {
             messageData["nativeMessage"] = messageData["message"];
             messageData["message"] = response[0]["translations"][0]["text"];
 
+            this.showMessageNotification(messageData);
             if (messageData.everyone) {
               // && this.chatCache.get("everyoneChatCache")
               this.chatCache.get("everyoneChatCache").push(messageData);
@@ -874,17 +935,6 @@ export class ChatComponent implements OnInit {
                 // console.log(response)
               }
             });
-
-            /* =========  Auto-popup-chat ========== */
-            /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-            messageData['isMyMsg'] = false;
-            // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-  
-            this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-            this.autoPopupChatTimeout = setTimeout(() => {
-              this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-            }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-          }*/
           },
           (error) => {
             this.DontTranslateMsg(messageData);
@@ -905,6 +955,8 @@ export class ChatComponent implements OnInit {
   }
 
   DontTranslateMsg(messageData: any) {
+    this.showMessageNotification(messageData);
+
     try {
       if (messageData.everyone && this.chatCache.get("everyoneChatCache")) {
         this.chatCache.get("everyoneChatCache").push(messageData);
@@ -926,17 +978,6 @@ export class ChatComponent implements OnInit {
           );
         }
       }
-
-      /* =========  Auto-popup-chat ========== */
-      /*if (this.meetingHandler.currentUser.autoPopup) {// && !this.showChatWindow
-        messageData['isMyMsg'] = false;
-        // messageData['time'] = moment(messageData['timestamp']).format("hh:mm A");
-  
-        this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.push(messageData);
-        this.autoPopupChatTimeout = setTimeout(() => {
-          this.meetingHandler.autoPopupChatReference.autoPopupChatMessages.shift();
-        }, this.meetingHandler.currentUser.autoPopupDelay * 1000)
-      }*/
 
       let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-body");
       $(scrollSelector).animate(
@@ -1252,7 +1293,61 @@ export class ChatComponent implements OnInit {
     });
   }
 
-  //   onResize(event) {
-  //   event.target.innerWidth;
-  // }
+  hover(timerbar, time) {
+    if (timerbar) {
+      $(timerbar).css("animation", "none");
+    }
+  }
+
+  hoverOut(timerbar, time) {
+    if (timerbar) {
+      $(timerbar).css("animation", `reducewidth ${time} linear forwards`);
+    }
+  }
+
+  messageClosed($event) {
+    this.msgPopCount = this.msgPopCount.filter(id => id != $event.message.data.msgId)
+  }
+
+  showMessageNotification(messageData) {
+    const messageClickHandler = (messageDataRef) => {
+    };
+
+    if (this.appContext.currentUser?.autoPopup) {
+      let originalMessage = messageData.nativeMessage || messageData.message;
+      let translatedMessage = messageData.nativeMessage
+        ? messageData.message
+        : "";
+
+      let finalMessage = translatedMessage
+        ? `${translatedMessage} (${originalMessage})`
+        : originalMessage;
+
+      let msgId = uuidv4().substr(0, 7);
+      this.appContext.showMessageNotification(
+        {
+          title: messageData.everyone
+            ? `${messageData.fromName} sent a message on global`
+            : `${messageData.fromName} sent a message`,
+          body:
+            finalMessage.length > 100
+              ? finalMessage.substr(0, 100) + "..."
+              : finalMessage,
+          timestamp: moment(messageData["timestamp"]).format("hh:mm A"),
+          duration:
+            Number(this.appContext.currentUser?.autoPopupDelay || 3) * 1000,
+          msgId: msgId,
+          messageData
+        },
+        messageClickHandler.bind(this, messageData)
+      );
+
+      if (this.msgPopCount.length > 2) {
+        let removeId = this.msgPopCount.splice(0, 1)[0];
+        $(`.${removeId} .p-toast-icon-close-icon`).click();
+      }
+
+      this.msgPopCount.push(msgId);
+    }
+  }
 }

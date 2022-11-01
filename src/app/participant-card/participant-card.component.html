@@ -16,20 +16,30 @@
   <div class="current-state pulse2" *ngIf="(participantFacade.connectionState != 'connected' ||
         participantFacade.iceConnectionState != 'connected' ||  
         participantFacade.signalingState != 'stable' ||
+        participantFacade.currentConnectionState == 'Connection may be unstable' ||
         participantFacade.iceGatheringState != 'complete') && 
         !participantFacade.isSelf()">
     <span>{{participantFacade.currentConnectionState}}</span>
   </div>
 
-  <!-- <div class="debug-report" *ngIf="showStats && participantFacade && participantFacade.stats">
-        <p>A.Sent - {{ participantFacade.stats.asent }}</p>
-        <p>A.Rec - {{ participantFacade.stats.areceived }}</p>
-        <p>ICE - {{ participantFacade.iceConnectionState }}</p>
-        <p>Conn - {{ participantFacade.connectionState }}</p>
-        <p>Signal - {{ participantFacade.signalingState }}</p>
-        <p>Gather - {{ participantFacade.iceGatheringState }}</p>
-        <p>Voice - {{ participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) }}</p>
-    </div> -->
+  <div class="debug-report" *ngIf="appContext.debugParticipantCard && !participantFacade.isSelf() && participantFacade && participantFacade.stats">
+    <p>A.Sent - {{ participantFacade.stats.report?.audio?.bytesSent/1000 }}</p>
+    <p>A.Rec - {{ participantFacade.stats.report?.audio?.bytesReceived/1000 }}</p>
+    <p>A.Lat - {{ participantFacade.stats.report?.audio?.latency }}</p>
+
+    <p>V.Sent - {{ participantFacade.stats.report?.video?.bytesSent /1000 }}</p>
+    <p>V.Rec - {{ participantFacade.stats.report?.video?.bytesReceived/1000 }}</p>
+    <p>V.Lat - {{ participantFacade.stats.report?.video?.latency }}</p>
+    <p>V.BW - {{ participantFacade.stats.diff / 1000 }} kb</p>
+
+    <p>V.Sent Res - {{ participantFacade.stats.report?.resolutions?.send.width + 'x' +
+      participantFacade.stats.report?.resolutions?.send.height }}</p>
+    <p>V.Recv Res - {{ participantFacade.stats.report?.resolutions?.recv.width + 'x' +
+      participantFacade.stats.report?.resolutions?.recv.height }}</p>
+
+    <p>avail.S BW - {{ participantFacade.stats.report?.bandwidth?.availableSendBandwidth / 1000}}</p>
+    <p>Conn - {{ participantFacade.connectionState }}</p>
+  </div>
 
   <!-- <div class="debug-logs" *ngIf="showLogs && participantFacade?.connectionLogs">
         <p *ngFor="let item of participantFacade.connectionLogs">{{item}}</p>
@@ -79,9 +89,10 @@
         *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
         mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
         <i class="fa fa-user-secret"></i>Make Host</button>
-      <!-- <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="debuggerWindow()">
-                <i class="fa fa-bug"></i>Debug
-            </button> -->
+      <button mat-menu-item *ngIf="participantFacade.isSelf() && appContext.environment !='production'"
+        (click)="appContext.debugParticipantCard = !appContext.debugParticipantCard">
+        <i class="fa fa-bug"></i>Debug
+      </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
         <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore View': 'Full View'}}
       </button>

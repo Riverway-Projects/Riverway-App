@@ -22,7 +22,6 @@ export class ParticipantCardComponent implements AfterViewInit {
   participantFacade: any;
   participant: any = {};
   localStream = null;
-  showStats = false;
   showLogs = false;
 
   Object = Object;
@@ -74,8 +73,11 @@ export class ParticipantCardComponent implements AfterViewInit {
 
             setTimeout(() => {
               if (this.participantVideo) {
-                this.participantVideo.nativeElement.srcObject =
-                  remoteStream.streams ? remoteStream.streams[0] : remoteStream;
+                const stream = remoteStream.streams ? remoteStream.streams[0] : remoteStream
+                this.participantVideo.nativeElement.srcObject = stream
+
+                this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.recorderAudCtx.createMediaStreamSource(stream).connect(this.appContext.recorderStrDest)
+                
                 this.rtc.userStateChange(
                   { data: meetingFacade.selfUser.participant.state },
                   function () {}
@@ -172,11 +174,6 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   updateDisplayPicture() {
     this.meetingHandler.showProfileChange = true;
-  }
-
-  debuggerWindow() {
-    // Code here
-    this.showStats = !this.showStats;
   }
 
   participantFullView() {

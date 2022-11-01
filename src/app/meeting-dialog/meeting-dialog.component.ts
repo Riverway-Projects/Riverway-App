@@ -231,7 +231,8 @@ export class MeetingDialogComponent implements OnInit {
     this.common.requestListObs.subscribe((data: any) => {
       if (data && data.length > 0) {
         setTimeout(() => {
-          this.tooltip.show();
+          if(this.tooltip)
+            this.tooltip.show();
         }, 0);
       }
     })

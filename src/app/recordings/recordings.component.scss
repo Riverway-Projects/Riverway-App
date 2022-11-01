@@ -1,0 +1,12 @@
+.recording-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100%;
+  
+  video {
+    width: 80%;
+    height: 90vh;
+  }
+}

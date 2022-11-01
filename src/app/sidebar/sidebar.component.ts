@@ -9,8 +9,6 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { ListDialogComponent } from "./../list-dialog/list-dialog.component";
 import { CommonService } from "./../service/common.service";
 
-// import * as _ from "lodash";
-
 @Component({
   selector: "app-sidebar",
   templateUrl: "./sidebar.component.html",

@@ -828,6 +828,10 @@ export class RtcService {
     this.socket.disconnect();
   }
 
+  sendBlob(data) {
+    this.socket.emit('blobs', data)
+  }
+
   resetSubs(userUUID) {
     // debugger
     if (this.socket.iceCandidateObservers[userUUID]) {

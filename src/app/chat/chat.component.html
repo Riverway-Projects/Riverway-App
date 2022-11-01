@@ -8,13 +8,14 @@
   <div class="chat-title text-center" cdkDragHandle>
 
     <span class="chat-settings fa fa-cog pull-left" [outsideClick]="true" [popover]="chatSettingsOptions"
-      placement="bottom left" (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
+      (click)="translateClicked = false" *ngIf="meetingHandler && meetingHandler.currentUser">
     </span>
     <mat-icon (click)="meetingHandler.meetingFacade.toggleAV('audio', appContext.currentUser.userUUID)"
       class="slash-mic"
       [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">
       {{appContext.currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-      <mat-icon  [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true" class="g-translate">g_translate</mat-icon>
+    <mat-icon [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true"
+      class="g-translate">g_translate</mat-icon>
 
 
     <ng-template #chatSettingsOptions>
@@ -30,7 +31,7 @@
             Duration (seconds)
             <select class="popup-duration-select" [(ngModel)]="appContext.currentUser.autoPopupDelay"
               (change)="updateChatSettings('autoPopupDelay')">
-              <option value="5">5</option>
+              <option value="3">3</option>
               <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
             </select>
           </div>
@@ -60,8 +61,10 @@
     </ng-template>
     <span>Chat</span>
     <span class="chat-close fa fa-times" (click)="toggleChatWindow()"></span>
-    <span class="chat-full-screen pi pi-window-maximize" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
-    <span class="chat-full-screen pi pi-window-minimize d-none" *ngIf="!this.appContext.isMobile" (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-maximize" *ngIf="!this.appContext.isMobile"
+      (click)="fullScreenMode()"></span>
+    <span class="chat-full-screen pi pi-window-minimize d-none" *ngIf="!this.appContext.isMobile"
+      (click)="fullScreenMode()"></span>
     <br>
   </div>
 
@@ -147,7 +150,7 @@
             <mat-radio-button *ngIf="meetingHandler.chatMembers.length > 0" (click)="triggerUserSelect()"
               [disabled]="!meetingHandler.chatMembers.length" [hidden]="!showUserlist">
             </mat-radio-button>
-  
+
             <div style="" class="btn-group" *ngIf="meetingHandler.chatMembers.length > 0" dropdown dropup="true"
               [hidden]="!showUserlist">
               <button id="button-custom-html" dropdownToggle type="button" class="btn dropdown-toggle text-capitalize"
@@ -209,3 +212,54 @@
     </emoji-mart>
   </ng-template>
 </div>
+<p-toast key="message" (onClose)="messageClosed($event)" [baseZIndex]="5000">
+  <ng-template let-message pTemplate="message">
+    <div (mouseover)="hover(timerbar, message.data.duration/1000 + 's')"
+      (mouseout)="hoverOut(timerbar, message.data.duration/1000 + 's')">
+      <div class="message-container">
+        <div #timerbar class="timer-bar" [ngStyle]="{'animationDuration': message.data.duration/1000 + 's' }"></div>
+        <div>
+          <p><b>{{message.summary}}</b></p>
+          <p>{{message.detail}}</p>
+          <div>
+            <small>{{message.data.timestamp}}</small>
+          </div>
+        </div>
+      </div>
+      <div class="reply-inline-container">
+        <div class="emojis-list">
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":+1:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":heart:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":joy:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_smiling_face:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":laughing:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":open_mouth:" size="32"></ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":slightly_frowning_face:" size="32">
+          </ngx-emoji>
+          <ngx-emoji (emojiClick)="sendMessageInline(message, '3', $event)" emoji=":rage:" size="32">
+          </ngx-emoji>
+          <mat-icon class="more" (click)="toggleInlineEmojiMart(emojiMartInline)">more_horiz</mat-icon>
+        </div>
+        <div class="emoji-mart-container" #emojiMartInline>
+          <emoji-mart [exclude]="emojiCategoryExclude" perLine="5" sheetSize="64"
+          (emojiSelect)="sendMessageInline(message, '3', $event)" [exclude]='emojiCategoryExclude' [showPreview]="false"
+          [enableSearch]="false">
+        </emoji-mart>
+        </div>
+        <div #replyContainer class="reply-input">
+          <button class="reply-inline" (click)="toggleInlineMsg(replyContainer)">reply</button>
+          <div class="reply-input-btn">
+            <input placeholder="Enter message" (keyup.enter)="sendMessageInline(message, '3', inputtext)" #inputtext
+              type="text">
+            <button type="submit" (click)="sendMessageInline(message, '3', inputtext)" class="send-inline">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-toast>

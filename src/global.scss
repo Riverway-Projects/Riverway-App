@@ -29,7 +29,6 @@
 // For more information: https://material.angular.io/guide/theming
 @import "~@angular/material/theming";
 @import "variables";
-
 @include mat-core();
 $standalone-primary: mat-palette($custom-primary-color, 0);
 $standalone-accent: mat-palette($custom-accent-color, 0);
@@ -150,6 +149,141 @@ body .p-accordion .p-accordion-content {
 body .p-toast .p-toast-message.p-toast-message-success {
   background: $primary-color;
   color: white;
+}
+
+@keyframes reducewidth {
+  0% {
+    width: 100%;
+  }
+
+  100% {
+    width: 0%;
+  }
+}
+
+p-toast[key="message"] .p-toast {
+  opacity: 1 !important;
+  width: 360px !important;
+}
+
+p-toast[key="message"] .p-toast-message.custom-message {
+  background: #fff !important;
+  border-radius: 0;
+
+  .p-toast-icon-close {
+    top: 10px;
+    right: 10px;
+    position: absolute;
+
+    .pi:hover {
+      color: #555;
+    }
+  }
+
+  .timer-bar {
+    width: 100%;
+    height: 4px;
+    position: absolute;
+    background: #0077b6;
+    left: 0;
+    bottom: 0;
+    animation-name: reducewidth;
+    animation-duration: 3s;
+    animation-iteration-count: 1;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  p {
+    margin-bottom: 2px;
+    text-align: left;
+  }
+
+  .custom-message-content {
+    flex-direction: column;
+  }
+
+  .reply-inline-container {
+    width: 100%;
+
+    .emojis-list {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-top: 5px;
+      margin-bottom: 10px;
+
+      ngx-emoji,
+      .more {
+        margin-right: 5px;
+        transition: 0.1s;
+        cursor: pointer;
+
+        &:hover {
+          transform: scale(1.1);
+        }
+      }
+
+      .more {
+        margin-right: 0px;
+      }
+    }
+
+    .emoji-mart-container {
+      display: none;
+      &.mart-show {
+        display: block;
+      }
+    }
+
+    emoji-mart {
+      .emoji-mart-dark {
+        width: 100% !important;
+        height: 200px;
+        overflow: hidden;
+      }
+    }
+
+    .reply-input {
+      margin-top: 5px;
+
+      button {
+        width: 80px;
+        border-radius: 6px;
+        height: 35px;
+      }
+
+      input {
+        height: 35px;
+        background: none;
+        border: 1px solid #0002;
+        border-radius: 6px;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        width: calc(100% - 80px);
+        padding: 0 10px;
+      }
+
+      button.send-inline {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+
+      .reply-input-btn {
+        display: none;
+      }
+
+      &.reply-show {
+        .reply-input-btn {
+          display: block;
+        }
+
+        .reply-inline {
+          display: none;
+        }
+      }
+    }
+  }
 }
 
 html,
@@ -296,6 +430,7 @@ body .p-sidebar .p-sidebar-close {
   position: absolute !important;
   top: -480px !important;
   left: -30px !important;
+  width: 300px;
 }
 
 .popover-arrow::after,
