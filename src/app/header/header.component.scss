@@ -209,3 +209,11 @@
     display: flex !important;
   }
 }
+
+.header-user {
+  span {
+    font-weight: bold !important;
+  }
+
+  cursor: default;
+}

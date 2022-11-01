@@ -48,6 +48,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   moment = moment;
   Number = Number;
+  cWindow: any = window;
 
   otp: number;
   subs = [];
@@ -250,6 +251,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.common.auth.subscribe((data) => {
       if (data == "register") {
+        this.cWindow.localStorage.setItem("isRegistering", "1");
         let ref = this.registerDialog.open(RegisterComponent, {
           width: "500px",
           height: "600px",
@@ -492,6 +494,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }, 300);
     } else {
       this.showCreateUser = true;
+      this.cWindow.localStorage.setItem("isRegistering", "1");
     }
   }
 
@@ -590,13 +593,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               this.appContext.currentUser["translateLanguage"] = "en";
             }
             if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = false;
-            } else {
-              this.appContext.currentUser["autoPopup"] =
-                data["user"]["autoPopup"] === "true";
+              this.appContext.currentUser["autoPopup"] = true;
             }
             if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "5";
+              this.appContext.currentUser["autoPopupDelay"] = "3";
             }
 
             this.checkdata = data;

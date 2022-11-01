@@ -4,7 +4,6 @@ import { Router } from "@angular/router";
 import * as Bowser from "bowser";
 import { Observable } from "rxjs";
 import { BehaviorSubject } from "rxjs";
-// import * as DetectWebRTC from 'detectrtc';
 import { NzMessageService } from "ng-zorro-antd/message";
 import * as _ from "lodash";
 import { RtcService } from "./rtc.service";
@@ -12,6 +11,8 @@ import { LoggerService } from "./../service/logger/logger.service";
 import { NzNotificationService } from "ng-zorro-antd/notification";
 import { Platform } from "@angular/cdk/platform";
 import * as moment from "moment";
+import { MessageService } from "primeng/api";
+import { environment } from "src/environments/environment";
 
 @Injectable({
   providedIn: "root",
@@ -28,6 +29,8 @@ export class ContextService {
           "turn:116.203.199.95:3478",
           "turn:116.203.129.198:3478",
           "turn:116.203.180.250:3478",
+          "turn:116.203.105.59:3478",
+          "turn:116.203.115.132:3478",
         ],
         username: "riverway",
         credential: "Apollo13",
@@ -234,6 +237,14 @@ export class ContextService {
   debugWindowRef = null;
   isActiveInMeeting = false;
   noTokenLogger = null;
+  environment = environment.environment;
+  debugParticipantCard = false;
+  initialBandWidth = 1000;
+  reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
+
+  recorderAudCtx = new AudioContext();
+  recorderStrDest = this.recorderAudCtx.createMediaStreamDestination();
+  audioCtxNodes = {};
 
   constructor(
     private rtc: RtcService,
@@ -241,9 +252,9 @@ export class ContextService {
     private logger: LoggerService,
     private message: NzMessageService,
     private platform: Platform,
-    private notification: NzNotificationService
-  ) // @Inject(RollbarService) private rollbar: Rollbar
-  {
+    private notification: NzNotificationService,
+    private primeMsgService: MessageService // @Inject(RollbarService) private rollbar: Rollbar
+  ) {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
@@ -594,7 +605,38 @@ export class ContextService {
     if (!data) this.notification.remove();
 
     this.notification
-      .blank(data.title, data.body, { nzDuration: data.duration })
+      .create(data.type || "info", data.title, data.body, {
+        nzDuration: data.duration,
+        nzPlacement: data.placement || "topRight",
+      })
       .onClick.subscribe(cb);
+  }
+
+  showMessageNotification(data?: any, cb?: any) {
+    this.primeMsgService.add({
+      key: "message",
+      data: {
+        timestamp: data.timestamp,
+        duration: data.duration,
+        msgId: data.msgId,
+        messageData: data.messageData,
+      },
+      severity: data.type || "info",
+      summary: data.title,
+      detail: data.body,
+      life: data.duration,
+      styleClass: "custom-message",
+      contentStyleClass: `custom-message-content ${data.msgId}`,
+    });
+
+    return data.msgId;
+  }
+
+  formatOtum(otum: string = "") {
+    return Array.from(otum).reduce(
+      (a: string, i, id) =>
+        id + 4 <= otum.length && id != 0 && id % 3 == 0 ? a + " " + i : a + i,
+      ""
+    );
   }
 }
