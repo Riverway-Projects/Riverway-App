@@ -209,7 +209,7 @@ mobileEditField:boolean = false;
           userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
           currentTS: new Date().getTime()
         };
-        this.locservice.updateLocation(latLng2);
+        // this.locservice.updateLocation(latLng2);
           this.currentPosition = position;
           if(this.currentPosition){
             // alert("current")
