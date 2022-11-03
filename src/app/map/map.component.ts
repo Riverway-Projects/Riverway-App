@@ -819,7 +819,7 @@ onFocusOutEventForUsername(ev){
       //  let sp = this.userListData[i].userUUID.split(':');
       //  console.log(sp,"sp checking")
       if(this.userListData[i]?.trackFrom != "Web App" && msg[0].DeviceId == this.userListData[i].deviceId){
-        alert("mobile matching")
+        // alert("mobile matching")
         console.log("matching")
         let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
         this.userListData[i].lastLoc = JSON.stringify(lastLoc)
