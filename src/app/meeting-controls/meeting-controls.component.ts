@@ -32,9 +32,7 @@ export class MeetingControlsComponent implements OnInit {
   visible = false;
   cNavigator: any = window.navigator;
   mediaRec: any;
-  mediaChunks = [];
   cWindow: any = window;
-  cStream: any;
   isMediaRecorderAvailable = !!this.cWindow.MediaRecorder;
   displayMedia = null;
 
@@ -231,7 +229,6 @@ export class MeetingControlsComponent implements OnInit {
             this.mediaRec.state,
             this.mediaRec
           );
-          this.mediaChunks.push(e);
           e.arrayBuffer().then((buf) => {
             this.rtc.sendBlob(buf); // socket IO
           });
@@ -239,10 +236,10 @@ export class MeetingControlsComponent implements OnInit {
       };
 
       this.rtc.sendBlob({ start: true });
-      this.mediaChunks = [];
 
       this.displayMedia = await this.cNavigator.mediaDevices.getDisplayMedia({
         video: true,
+        audio: false
       });
 
       const node = this.appContext.recorderAudCtx.createMediaStreamSource(
