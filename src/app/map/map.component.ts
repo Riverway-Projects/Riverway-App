@@ -943,7 +943,7 @@ console.log("else")
 
               // }
               this.deviceId = deviceId;
-              this.userListData['deviceId'] = deviceId;
+              this.userListData[i]['deviceId'] = deviceId;
             }
           }
          
