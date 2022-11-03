@@ -321,10 +321,10 @@ this._trackerUsers.sendUserLocationFromBrowser().subscribe((res:any) =>{
   // alert("reciving")
   // this.mapshow = true;
   // console.log(this.userData,"userData checking")
-  if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
+  // if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
 console.log(res,"res checking from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
- if(res[0]?.userUUID == this.userListData[i]?.userUUID){
+ if((this.userListData[i]?.trackFrom == undefined || this.userListData[i]?.trackFrom == "Web App" ) && res[0]?.userUUID == this.userListData[i]?.userUUID){
    console.log("matching")
  
    this.userListData[i].lastLoc = res[0].lastLoc;
@@ -335,7 +335,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
    // this.headerData[i].ImgUrl = msg[0].ImgUrl;
    console.log(this.userListData[i],"updated")
   
- }
+//  }
  //  this.agmMarkers.push({
  //    lat: parseFloat(msg.Lat),
  //    lng: parseFloat(msg.Lng),
@@ -343,16 +343,18 @@ for (let i = 0; i < this.userListData?.length;i++) {
  //  });
 
     } 
-  }else{
-
   }
+  // else{
+
+  // }
 })
 
     this._trackerUsers.listen().subscribe((res:any) =>{
-      // alert("reciving")
+      alert("reciving")
       // this.mapshow = true;
       // console.log(this.userData,"userData checking")
     console.log(res,"res checking from mobile");
+    console.log(this.currentUserDataMap,"this.currentUserDataMap from mobile")
 
   //   let lat = res.lat;
   //   let lng = res.lng;
@@ -370,13 +372,13 @@ for (let i = 0; i < this.userListData?.length;i++) {
   //     this.lng = lng;
   //   }
   // },100)
-      if(this.currentUserDataMap?.trackFrom == "Mobile App"){
-        alert("logic work out from mobile")
+      // if(this.currentUserDataMap?.trackFrom == "Mobile App"){
+        // alert("logic work out from mobile")
       console.log("msg: "+JSON.stringify(res));
       this.updateMarkers(res);
-      }else{
+      // }else{
         
-      }
+      // }
   })
 
   
@@ -816,7 +818,7 @@ onFocusOutEventForUsername(ev){
        console.log(this.userListData[i],"this.userListData[i] checking the device id")
       //  let sp = this.userListData[i].userUUID.split(':');
       //  console.log(sp,"sp checking")
-      if(msg[0].DeviceId == this.userListData[i].deviceId){
+      if(this.userListData[i]?.trackFrom != "Web App" && msg[0].DeviceId == this.userListData[i].deviceId){
         console.log("matching")
         let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
         this.userListData[i].lastLoc = JSON.stringify(lastLoc)
