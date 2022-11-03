@@ -64,6 +64,7 @@
     "primeicons": "^4.1.0",
     "primeng": "^12.0.1",
     "qrcode": "^1.4.4",
+    "recordrtc": "^5.6.2",
     "rollbar": "^2.24.0",
     "rxjs": "~7.2.0",
     "socket.io-client": "^4.1.3",
