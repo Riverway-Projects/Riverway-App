@@ -110,11 +110,11 @@ this.socket = io(this.url, {
     this.socket.emit('unsubscribeuser', data);
   }
 
-  updateLocation(location) {
+  updateLocation = (location) => {
     console.log(location,"location checking venu")
     this.socket.emit('userLocationUpdated', location);
   }
-  updateSocketLocation(location) {
+  updateSocketLocation = (location) => {
     alert("socketLoc service")
     console.log(location,"socket location checking venu")
     this.socket.emit('socketLoc', location);
