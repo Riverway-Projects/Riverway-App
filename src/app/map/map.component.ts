@@ -352,7 +352,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
       // alert("reciving")
       // this.mapshow = true;
       // console.log(this.userData,"userData checking")
-    console.log(res,"res checking");
+    console.log(res,"res checking from mobile");
 
   //   let lat = res.lat;
   //   let lng = res.lng;
@@ -812,6 +812,7 @@ onFocusOutEventForUsername(ev){
        console.log(msg[0],"msg[0]")
        console.log("entry.latlng.lat: "+msg[0].Lat); 
        console.log("entry.latlng.lng: "+msg[0].Lng); 
+       console.log(this.userListData[i],"this.userListData[i] checking the device id")
       //  let sp = this.userListData[i].userUUID.split(':');
       //  console.log(sp,"sp checking")
       if(msg[0].DeviceId == this.userListData[i].deviceId){
@@ -921,31 +922,32 @@ console.log("else")
       console.log(res,"res checking");
       if(res.status == 200){
         this.toastr.success('Map device to user sucessfully');
-        this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+        // this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
           // alert("ngoninit")
           // let userListData = users['usersData'];
           // this.userListData = users['usersData'];
           console.log(this._appContext.currentUser,"this._appContext.currentUser")
           // console.log(this.userListData,"this.userListData checking map1")
-          let lati:any = this.currentPosition?.coords?.latitude
-          let long:any = this.currentPosition?.coords?.longitude
-        let lastLoc = {lat:lati,lng:long};
-        console.log(lastLoc,"lastLoc")
-          for(let i = 0;i< users['usersData']?.length;i++){
-            if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
+        //   let lati:any = this.currentPosition?.coords?.latitude
+        //   let long:any = this.currentPosition?.coords?.longitude
+        // let lastLoc = {lat:lati,lng:long};
+        // console.log(lastLoc,"lastLoc")
+          for(let i = 0;i< this.userListData?.length;i++){
+            if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
               // alert("match")
               // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
               // console.log(users['usersData'][i],"users['usersData'][i]")
               // if (this.userObj['lastLoc'] == undefined) {
                 // let lastLoc = JSON.parse(this.userObj['lastLoc']);
                 // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
-                users['usersData'][i].lastLoc = JSON.stringify({ lat: lati, lng: long });
+
               // }
+              this.userListData['deviceId'] = deviceId;
             }
           }
-          this.userListData = users['usersData']
-          console.log( this.userListData,"after  this.userListData")
-        })
+         
+          console.log( this.userListData,"after  this.userListData map device to user")
+        // })
       }
       
       

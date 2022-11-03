@@ -97,7 +97,7 @@ export class TrackingUsersService {
   listen(){
     // this.socket.emit('userIdReceived',);
     return new Observable((Subscriber)=>{
-      this.socket.on('sendUserLocation',(data:any)=>{
+      this.socket.on('sendUserLocationFromMobile',(data:any)=>{
         Subscriber.next(data)
       })
     })
