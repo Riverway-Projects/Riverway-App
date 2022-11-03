@@ -237,34 +237,31 @@ export class MeetingControlsComponent implements OnInit {
 
       this.rtc.sendBlob({ start: true });
 
-      this.displayMedia = await this.cNavigator.mediaDevices.getDisplayMedia({
+      let displayStream = await this.cNavigator.mediaDevices.getDisplayMedia({
         video: true,
-        audio: false
       });
 
-      const node = this.appContext.recorderAudCtx.createMediaStreamSource(
+      this.appContext.audioCtx = new AudioContext();
+      this.appContext.recorderDestination =
+        this.appContext.audioCtx.createMediaStreamDestination();
+      const localAudioSource = this.appContext.audioCtx.createMediaStreamSource(
         this.appContext.localStream
       );
-      this.appContext.audioCtxNodes["local"] = node.connect(
-        this.appContext.recorderStrDest
-      );
+      localAudioSource.connect(this.appContext.recorderDestination);
 
-      const mixedAudioTrackStream: any = this.appContext.recorderStrDest.stream;
       const singleAudioStream = this.getMixedAudioStream([
-        mixedAudioTrackStream,
+        this.appContext.recorderDestination.stream,
       ]);
 
-      singleAudioStream.addTrack(this.displayMedia.getVideoTracks()[0]);
-      this.displayMedia = singleAudioStream;
-      this.displayMedia.getVideoTracks()[0].onended = () => {
+      singleAudioStream.addTrack(displayStream.getVideoTracks()[0]);
+      singleAudioStream.getVideoTracks()[0].onended = () => {
         this.stopRecord();
       };
 
+      this.displayMedia = singleAudioStream;
+
       this.mediaRec = RecordRTC(this.displayMedia, recorder_option);
       this.mediaRec.startRecording();
-      this.mediaRec.getBlob = function (blob) {
-        console.log("blob", blob);
-      };
     } catch (err) {
       console.error(`Error: ${err}`);
     }
@@ -272,23 +269,23 @@ export class MeetingControlsComponent implements OnInit {
 
   stopRecord(timeout = false) {
     if (this.displayMedia)
-      this.displayMedia.getVideoTracks().forEach((e) => e.stop());
+      this.displayMedia.getTracks().forEach((e) => e.stop());
 
     this.mediaRec.stopRecording(async (audioVideoWebMURL) => {
+      // let data = await fetch(audioVideoWebMURL);
+      // let file = await data.blob();
 
-      let data = await fetch(audioVideoWebMURL);
-      let file = await data.blob()
+      // const url = URL.createObjectURL(file);
+      // const a: any = document.createElement("a");
+      // document.body.appendChild(a);
+      // a.style = "display: none";
+      // a.href = url;
+      // a.download = "riverway.webm";
+      // a.click();
+      // window.URL.revokeObjectURL(url);
 
-      const url = URL.createObjectURL(file);
-      const a: any = document.createElement("a");
-      document.body.appendChild(a);
-      a.style = "display: none";
-      a.href = url;
-      a.download = "riverway.webm";
-      a.click();
-      window.URL.revokeObjectURL(url);
-
-      this.mediaRec = null;
+      this.mediaRec.reset();
+      this.mediaRec.destroy();
       this.displayMedia = null;
 
       setTimeout(() => {
