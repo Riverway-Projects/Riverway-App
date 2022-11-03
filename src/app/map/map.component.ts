@@ -321,7 +321,7 @@ this._trackerUsers.sendUserLocationFromBrowser().subscribe((res:any) =>{
   // alert("reciving")
   // this.mapshow = true;
   // console.log(this.userData,"userData checking")
-  if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap["trackFrom"] == "Web App"){
+  if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
 console.log(res,"res checking from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res[0]?.userUUID == this.userListData[i]?.userUUID){
@@ -370,7 +370,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   //     this.lng = lng;
   //   }
   // },100)
-      if(this.currentUserDataMap["trackFrom"] == "Mobile App"){
+      if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Mobile App"){
       console.log("msg: "+JSON.stringify(res));
       this.updateMarkers(res);
       }else{
@@ -385,7 +385,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   })
   }
   trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap["trackFrom"] == "Web App"){
+    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
      alert("coming from browser")
       this.browserInterval = setInterval(()=>{
         // console.log(this.userListData,"this.userListData test")
@@ -1086,7 +1086,12 @@ getLat(data){
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
         this.currentUserDataMap = data;
         this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
-        this.trackFromBrowser();
+        if(this.currentUserDataMap?.trackFrom == "Web App"){
+          this.trackFromBrowser();
+        }else{
+          clearInterval(this.browserInterval);
+        }
+        
       })
     }
     //info window email,mobile start here
