@@ -942,6 +942,7 @@ console.log("else")
                 // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
 
               // }
+              this.deviceId = deviceId;
               this.userListData['deviceId'] = deviceId;
             }
           }
