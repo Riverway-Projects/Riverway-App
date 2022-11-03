@@ -250,31 +250,12 @@ export class MeetingControlsComponent implements OnInit {
       );
 
       const mixedAudioTrackStream: any = this.appContext.recorderStrDest.stream;
-      let audioPlayer = null;
+      const singleAudioStream = this.getMixedAudioStream([
+        mixedAudioTrackStream,
+      ]);
 
-      console.log("display strea", mixedAudioTrackStream);
-
-      if (
-        mixedAudioTrackStream &&
-        mixedAudioTrackStream.getAudioTracks &&
-        mixedAudioTrackStream.getAudioTracks().length
-      ) {
-
-        var singleAudioStream = this.getMixedAudioStream([
-          mixedAudioTrackStream,
-        ]);
-        if (typeof singleAudioStream == "boolean") {
-          // isError = true;
-          // stopStream();
-          alert(
-            "Something went Wrong. Important! Restart your Browser or Reload Nimbus Capture extension."
-          );
-          return;
-        }
-        singleAudioStream.addTrack(this.displayMedia.getVideoTracks()[0]);
-        this.displayMedia = singleAudioStream;
-      }
-
+      singleAudioStream.addTrack(this.displayMedia.getVideoTracks()[0]);
+      this.displayMedia = singleAudioStream;
       this.displayMedia.getVideoTracks()[0].onended = () => {
         this.stopRecord();
       };
@@ -294,6 +275,19 @@ export class MeetingControlsComponent implements OnInit {
       this.displayMedia.getVideoTracks().forEach((e) => e.stop());
 
     this.mediaRec.stopRecording(async (audioVideoWebMURL) => {
+
+      let data = await fetch(audioVideoWebMURL);
+      let file = await data.blob()
+
+      const url = URL.createObjectURL(file);
+      const a: any = document.createElement("a");
+      document.body.appendChild(a);
+      a.style = "display: none";
+      a.href = url;
+      a.download = "riverway.webm";
+      a.click();
+      window.URL.revokeObjectURL(url);
+
       this.mediaRec = null;
       this.displayMedia = null;
 
