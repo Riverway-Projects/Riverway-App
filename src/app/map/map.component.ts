@@ -371,6 +371,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   //   }
   // },100)
       if(this.currentUserDataMap?.trackFrom == "Mobile App"){
+        alert("logic work out from mobile")
       console.log("msg: "+JSON.stringify(res));
       this.updateMarkers(res);
       }else{
