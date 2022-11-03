@@ -370,7 +370,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   //     this.lng = lng;
   //   }
   // },100)
-      if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Mobile App"){
+      if(this.currentUserDataMap?.trackFrom == "Mobile App"){
       console.log("msg: "+JSON.stringify(res));
       this.updateMarkers(res);
       }else{
