@@ -217,10 +217,10 @@ export class MeetingControlsComponent implements OnInit {
         type: "video",
         disableLogs: false,
         mimeType: "video/webm;codecs=vp8",
-        audioBitsPerSecond: 128000,
-        videoBitsPerSecond: 128000,
+        // audioBitsPerSecond: 128000,
+        // videoBitsPerSecond: 128000,
         frameRate: 20,
-        timeSlice: 1000,
+        timeSlice: 500,
         // video: { width: 1290, height: 720 },
         ondataavailable: (e) => {
           console.log(
