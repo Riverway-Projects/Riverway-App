@@ -1089,12 +1089,17 @@ getLat(data){
       this._appContext.currentUser['trackFrom'] = data.title;
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
         this.currentUserDataMap = data;
+        this._api.getAllUsers('').subscribe(res=>{
+          console.log(res,"res change selection");
+          this.userListData = res['usersData'];
+          if(this.currentUserDataMap?.trackFrom == "Web App"){
+            this.trackFromBrowser();
+          }else{
+            clearInterval(this.browserInterval);
+          }
+        })
         this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
-        if(this.currentUserDataMap?.trackFrom == "Web App"){
-          this.trackFromBrowser();
-        }else{
-          clearInterval(this.browserInterval);
-        }
+        
         
       })
     }
