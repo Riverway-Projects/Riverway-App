@@ -28,6 +28,8 @@ import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { interval } from 'rxjs';
+import { TrackerEventService } from '../service/tracker-event.service';
+import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 
 
 
@@ -156,7 +158,8 @@ mobileEditField:boolean = false;
     private _locationservice: LocationService, private locservice: LocationEventService,
     private trackerEventService: EventService, private _event: EventService,
     private _trackerUsers:TrackingUsersService, private mapsAPILoader: MapsAPILoader,
-    private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog
+    private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
+    private trackerApiSocketService: TrackerApiSocketService
   ) {
 
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -214,6 +217,20 @@ mobileEditField:boolean = false;
           if(this.currentPosition){
             // alert("current")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+            let userList = users['usersData'];
+            debugger;
+            for (let user in userList) {
+              if (userList[user]['userUUID'] != this.userObj['userUUID']) {
+                var sdata = { eventId: this._appContext.eventData['eventUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
+                if (this._appContext.iotadmin == true) {
+                  this.locservice.userEventsSubscribe(sdata);
+                  this._event.userEventsSubscribe(sdata);
+                }
+            
+      
+              }
+              this._appContext.userDict[userList[user]['userUUID']] = userList[user];
+            }
             // alert("ngoninit")
             // let userListData = users['usersData'];
             // this.userListData = users['usersData'];
@@ -289,6 +306,11 @@ console.log(newUser,"newUser")
     }, error => {
       this._logger.debug("UI", "New User Added Error", { component: "Map" });
     });
+
+    this.trackerApiSocketService.userAddedToGroup().subscribe(res=>{
+      alert("reciving socket");
+      console.log(res,"reciving socket ");
+    })
   //   this.locservice.getsocketlocation().subscribe((res:any) =>{
   //     // this.mapshow = true;
   //     // console.log(this.userData,"userData checking")

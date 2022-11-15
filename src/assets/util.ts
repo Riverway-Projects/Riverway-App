@@ -20,6 +20,9 @@ export class Utility {
   getSocketUrl(socketNameSpace) {
     return this.trackerEventSocketUrl;
   }
+  getTrackerApiSocketUrl(socketNameSpace){
+    return this.apiURL + '/' + socketNameSpace;
+  }
 
   getApiUrl(apiName) {
     return this.apiURL + '/api/tracker/' + apiName;

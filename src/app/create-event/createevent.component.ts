@@ -9,6 +9,8 @@ import { LoggerService } from "../service/logger/logger.service";
 import { LocationEventService } from '../service/tracker-location.service';
 
 import { environment } from 'src/environments/environment';
+import { TrackerEventService } from "../service/tracker-event.service";
+import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
 
 @Component({
   selector: "app-createevent",
@@ -41,7 +43,9 @@ export class CreateeventComponent implements OnInit {
     private logger: LoggerService,
     public appContext: ContextService,
     private activatedRoute: ActivatedRoute,
-    private locationService: LocationEventService
+    private locationService: LocationEventService,
+    private trackerEventService: TrackerEventService,
+    private trackerApiSocketService: TrackerApiSocketService
   ) { }
 
   ngOnInit() {
@@ -99,6 +103,7 @@ export class CreateeventComponent implements OnInit {
             this.appContext.currentUser['autoPopupDelay'] = "5";
 
             this.rtc.init(data['data']['userData']['token']);
+            this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             this.rtc.waitUntilConnected().subscribe((data) => {
               this.hide.next(true);
               this.nextDialog.next(true);
@@ -124,6 +129,7 @@ export class CreateeventComponent implements OnInit {
 
   joinGroup() {
     this.api.joinNewUserByLink(this.appContext.newEvent.username).subscribe(data => {
+      console.log(data,"data checking join group")
       if (data['status'] == 202) {
         this.appContext.currentUser = data['data']['userData'];
         this.appContext.currentUser['translate'] = false;
@@ -132,8 +138,14 @@ export class CreateeventComponent implements OnInit {
         this.appContext.currentUser['autoPopupDelay'] = "5";
 
         this.rtc.init(data['data']['userData']['token']);
+        this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
+        this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(this.appContext.userToken);
         this.locationService.locationInit();
+        this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
+          alert("call")
+          console.log(res,"res join event")
+        })
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.emit(true);
           this.nextDialog.emit(true);

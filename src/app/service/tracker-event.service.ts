@@ -24,7 +24,7 @@ export class TrackerEventService {
 
   eventInit(token) {
     if (this.socket)
-      return;
+      return; 
 
     this.socket = io(this.url, {
       query: { token: token },
@@ -61,6 +61,37 @@ export class TrackerEventService {
     this.socket.userLocationUpdatedObservers = {};
     this.socket.userDetailUpdatedCMObservers = {};
 
+   
+    this.socket.on('connect', () => {
+      console.log("tracker api socket service conected")
+      this.logger.debug("Fascade", "tracker event socket connected", { user: this.appContext.currentUser });
+      if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
+      if (this.subscribedata != null) this.socket.emit('subscribeuser', this.subscribedata);
+    });
+
+    this.socket.on('reconnecting', () => {
+      console.log("tracker api socket service reconnecting")
+      this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
+    });
+
+    this.socket.on('error', () => {
+      this.logger.debug("Fascade", "socket connect Error Reconnecting", { user: this.appContext.currentUser });
+    });
+
+    this.socket.on('connecting', () => {
+      console.log("tracker api socket service error")
+      //this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
+    });
+
+    this.socket.on('reconnect_error', () => {
+      console.log("tracker api socket service reconnect error ")
+      this.logger.debug("Fascade", "Socket Reconnect Error", { user: this.appContext.currentUser });
+    });
+
+    this.socket.on('reconnect_failed', () => {
+      console.log("tracker api socket service reconnect failed")
+      this.logger.debug("Fascade", "Socket Reconnect Failed", { user: this.appContext.currentUser });
+    });
     this.socket.on('userLoc', (location) => {
       // console.log('Not Expected on this socket::Location Update from',location.userUUID);
       //  let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
@@ -68,7 +99,6 @@ export class TrackerEventService {
       //    observer.next(location);
       //  }
     });
-
     this.socket.on('UserUpdated', (user) => {
       let observer = this.socket.userDetailUpdatedObservers[user.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
       let observer1 = this.socket.userDetailUpdatedCMObservers[user.userUUID];
@@ -158,31 +188,7 @@ export class TrackerEventService {
       this.logger.debug("Fascade", "tracker event socket - disconnect called", msg);
     });
 
-    this.socket.on('connect', () => {
-      this.logger.debug("Fascade", "tracker event socket connected", { user: this.appContext.currentUser });
-      if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
-      if (this.subscribedata != null) this.socket.emit('subscribeuser', this.subscribedata);
-    });
-
-    this.socket.on('reconnecting', () => {
-      this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
-    });
-
-    this.socket.on('error', () => {
-      this.logger.debug("Fascade", "socket connect Error Reconnecting", { user: this.appContext.currentUser });
-    });
-
-    this.socket.on('connecting', () => {
-      //this.logger.debug("Fascade", "socket Reconnecting", { user: this.appContext.currentUser });
-    });
-
-    this.socket.on('reconnect_error', () => {
-      this.logger.debug("Fascade", "Socket Reconnect Error", { user: this.appContext.currentUser });
-    });
-
-    this.socket.on('reconnect_failed', () => {
-      this.logger.debug("Fascade", "Socket Reconnect Failed", { user: this.appContext.currentUser });
-    });
+    
 
     this.socket.on('publishGfAg', (data) => {
       this.socket.emit('publishGf', data);
@@ -232,6 +238,14 @@ export class TrackerEventService {
         observer.next(message);
       })
     });
+  }
+  userAddedToGroup(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('UserAddedcl',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
   }
 
   thresEnter = (userId) => {
