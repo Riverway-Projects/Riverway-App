@@ -156,4 +156,18 @@ export class TrackingUsersService {
       })
     })
   }
+
+  userAddedEmit(userobj){
+    console.log(userobj,"send the browser location")
+    // this.socket.emit('userIdReceived',);
+    this.socket.emit('userAddedCl',userobj);
+  }
+  userAddedOn(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('userJoinedCl',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
 }

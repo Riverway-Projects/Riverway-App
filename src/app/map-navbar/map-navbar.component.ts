@@ -19,6 +19,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { environment } from '../../environments/environment';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 import { ChatComponent } from '../chat/chat.component';
+import { TrackingUsersService } from '../service/tracking-users';
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -69,7 +70,7 @@ export class MapNavbarComponent implements OnInit {
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService,
     public resolver: ComponentFactoryResolver,private inject: Injector,
-    private logger: LoggerService) {
+    private logger: LoggerService, private _trackerUsers:TrackingUsersService) {
 
     this.notificationData = { caller: null, type: null, callType: null };
     this.userObj = appContext.currentUser;
@@ -91,7 +92,18 @@ export class MapNavbarComponent implements OnInit {
         }
       }, 10);
     });
-
+    this._trackerUsers.userAddedOn().subscribe((res:any) =>{
+      alert("recived");
+      console.log(res,"user reciving new");
+      this._appContext.userDict[res['userUUID']] = res;
+      let userObj = res;
+      let userUUID = userObj['userUUID'];
+      this.usersList[userUUID] = userObj;
+      this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+      this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+      // this.userAddedAudio();
+     })
     appContext.userListUpdated.subscribe((userList: any) => {
       if (userList == "") return;
       this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });

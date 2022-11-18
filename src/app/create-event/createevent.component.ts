@@ -11,6 +11,7 @@ import { LocationEventService } from '../service/tracker-location.service';
 import { environment } from 'src/environments/environment';
 import { TrackerEventService } from "../service/tracker-event.service";
 import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
+import { TrackingUsersService } from "../service/tracking-users";
 
 @Component({
   selector: "app-createevent",
@@ -45,7 +46,8 @@ export class CreateeventComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private locationService: LocationEventService,
     private trackerEventService: TrackerEventService,
-    private trackerApiSocketService: TrackerApiSocketService
+    private trackerApiSocketService: TrackerApiSocketService,
+    private trackingUsersSocketService: TrackingUsersService
   ) { }
 
   ngOnInit() {
@@ -136,16 +138,17 @@ export class CreateeventComponent implements OnInit {
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
-
+        this.trackingUsersSocketService.userAddedEmit(data['data']['userData'])
         this.rtc.init(data['data']['userData']['token']);
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(this.appContext.userToken);
-        this.locationService.locationInit();
-        this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
-          alert("call")
-          console.log(res,"res join event")
-        })
+        // this.locationService.locationInit();
+        // this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
+        //   alert("call")
+        //   console.log(res,"res join event");
+        //   // this.trackingUsersSocketService.userAddedEmit(res?.)
+        // })
         this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.emit(true);
           this.nextDialog.emit(true);

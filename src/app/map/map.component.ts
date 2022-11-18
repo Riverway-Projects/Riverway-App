@@ -291,7 +291,13 @@ mobileEditField:boolean = false;
     });
     console.log(this.userListData,"this.userListData test")
    
-   
+    this._trackerUsers.userAddedOn().subscribe((res:any) =>{
+     alert("recived");
+     console.log(res,"user reciving new");
+      this.userListData.push(res);
+      console.log(this.userListData,"this.userListData new user"); 
+    })
+    
     this._event.userAdded().subscribe((newUser: any) => {
       // alert("new user")
 console.log(newUser,"newUser")
@@ -340,7 +346,7 @@ console.log(newUser,"newUser")
 //    console.log(res,"reciving loc")
 //  })
 this._trackerUsers.sendUserLocationFromBrowser().subscribe((res:any) =>{
-  // alert("reciving")
+  // alert("reciving from browser")
   // this.mapshow = true;
   // console.log(this.userData,"userData checking")
   // if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
@@ -411,7 +417,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   }
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
-     alert("coming from browser")
+    //  alert("coming from browser")
       this.browserInterval = setInterval(()=>{
         // console.log(this.userListData,"this.userListData test")
         // if(this.userListData?.length > 0){
@@ -462,7 +468,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
                     if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
-                      console.log("prev and current same");
+                      // console.log("prev and current same");
                     }else{
                       console.log("prev and current not same");
                       this._trackerUsers.browserlocationPublished(sendData);
@@ -482,7 +488,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
         }
         }, 2000);
   }else{
-    alert("coming from mobile")
+    // alert("coming from mobile")
     clearInterval(this.browserInterval);
   }
   }
@@ -668,7 +674,7 @@ onFocusOutEventForUsername(ev){
     this.zoom = ev;
   }
   mapNavUserListDropdown(ev){
-    alert("map")
+    // alert("map")
     console.log(ev,"user list in map");
     
     for(let i = 0;i < this.userListData?.length;i++){
@@ -1542,6 +1548,12 @@ getLat(data){
       userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
       currentTS: new Date().getTime()
     };
+    let sendData = [{
+      userUUID:this.userObj['userUUID'],
+      lastLoc: JSON.stringify({ lat: location.coords.latitude, lng:location.coords.longitude })
+    }
+    ]
+    this._trackerUsers.browserlocationPublished(sendData);
     this.locservice.updateLocation(latLng2);
     // console.log(this.markerComponent);
     this.map.setCenter(latLng);
