@@ -238,7 +238,7 @@ export class ContextService {
   noTokenLogger = null;
   environment = environment.environment;
   debugParticipantCard = false;
-  initialBandWidth = 1000;
+  initialBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
   audioCtx = null
