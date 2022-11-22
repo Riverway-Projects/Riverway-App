@@ -244,6 +244,30 @@ export class ContextService {
   audioCtx = null
   recorderDestination = null
   audioCtxNodes = {};
+  avConstraints = {
+    video: {
+      width: {
+        min: "300",
+        max: "640",
+      }, 
+      height: {
+        min: "200",
+        max: "480",
+      },
+      frameRate: {
+        max: "15",
+      },
+    }
+  }
+
+  screenShareConstraints = {
+    video: {
+      width: 1280,
+      height: 720,
+      frameRate: 18,
+    }, 
+    audio: false
+  }
 
   constructor(
     private rtc: RtcService,
