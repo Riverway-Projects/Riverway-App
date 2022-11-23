@@ -109,6 +109,7 @@ export class ParticipantCardComponent implements AfterViewInit {
               stream: stream[0],
               user: this.participant,
             };
+            console.log('got screen', this.appContext.screenshareStream );
           } else {
             // this.screenEl.nativeElement.srcObject = null;
             // this.isDisableScreenShare = false;
