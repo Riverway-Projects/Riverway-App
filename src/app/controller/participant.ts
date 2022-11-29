@@ -1,17 +1,15 @@
-
-import { LocalmediaService } from '../service/localmedia.service';
-import { ApiService } from '../service/api.service';
+import { LocalmediaService } from "../service/localmedia.service";
+import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
-import { LoggerService } from '../service/logger/logger.service';
-import { CommonService } from '../service/common.service';
-import { Injector } from '@angular/core';
-import { Subject } from 'rxjs';
+import { LoggerService } from "../service/logger/logger.service";
+import { CommonService } from "../service/common.service";
+import { Injector } from "@angular/core";
+import { Subject } from "rxjs";
 // import { Peermanager } from './peermanager';
-import { RtcService } from '../service/rtc.service';
-import { Meeting } from './meeting'
+import { RtcService } from "../service/rtc.service";
+import { Meeting } from "./meeting";
 
 export class Participant {
-
   participant: any = {};
   apiService: ApiService;
   appContext: ContextService;
@@ -28,23 +26,23 @@ export class Participant {
   subscribers = [];
   videoEl: HTMLElement;
   retryInitiated = false;
-  retryCount = 0
-  retryInitiatedAt = 0
-  iceConnectionState = false
-  connectionState = false
-  signalingState = false
-  isSuperior = null
-  iceGatheringState = false
+  retryCount = 0;
+  retryInitiatedAt = 0;
+  iceConnectionState = false;
+  connectionState = false;
+  signalingState = false;
+  isSuperior = null;
+  iceGatheringState = false;
   newMessageObs = new Subject();
   fullView = false;
   onMeetingEnd = new Subject();
-  stats: any = {}
-  speech: any = {}
-  soundMeter: any = {}
+  stats: any = {};
+  speech: any = {};
+  soundMeter: any = {};
   meetingFacade: Meeting;
   isOnline: Boolean = false;
   cardRef: any = {};
-  currentConnectionState: string = "connecting..."
+  currentConnectionState: string = "connecting...";
   connectionLogs = [];
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
@@ -58,79 +56,135 @@ export class Participant {
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
-    console.log("+++ PM ", this.peermanager)
-    this.userUUID = this.participant['userUUID'];
-    this.userName = this.participant['userName'];
+    console.log("+++ PM ", this.peermanager);
+    this.userUUID = this.participant["userUUID"];
+    this.userName = this.participant["userName"];
     this.meetingFacade = meetingFacade;
-    console.log("partcipant constructor ..", this.userUUID, this.participant, meetingUUID);
+    console.log(
+      "partcipant constructor ..",
+      this.userUUID,
+      this.participant,
+      meetingUUID
+    );
 
-    console.log(`[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`, this);
+    console.log(
+      `[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`,
+      this
+    );
 
     if (this.participant.state == undefined) this.participant.state = {};
 
-    this.subscribers.push(this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
-      console.log(`[WEBRTC] ICE Handler`);
-      this.peermanager.handleICE(this.userUUID, data);
-    }))
+    this.subscribers.push(
+      this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
+        console.log(`[WEBRTC] ICE Handler`);
+        this.peermanager.handleICE(this.userUUID, data);
+      })
+    );
 
-    this.subscribers.push(this.rtc.meetingSDPListener(this.userUUID).subscribe(async (data: any) => {
-      console.log(`[WEBRTC] SDP Handler`);
-      this.peermanager.handleSDP(this.userUUID, data);
-    }))
+    this.subscribers.push(
+      this.rtc
+        .meetingSDPListener(this.userUUID)
+        .subscribe(async (data: any) => {
+          console.log(`[WEBRTC] SDP Handler`);
+          this.peermanager.handleSDP(this.userUUID, data);
+        })
+    );
 
-    this.subscribers.push(this.rtc.leaveMeetingListener(this.userUUID).subscribe(async (data: any) => {
-      this.connectionLogs.push('leave meeting')
+    this.subscribers.push(
+      this.rtc
+        .leaveMeetingListener(this.userUUID)
+        .subscribe(async (data: any) => {
+          this.connectionLogs.push("leave meeting");
 
-      if (this.peermanager.handleLeave)
-        this.peermanager.handleLeave(this.userUUID, data);
-    }))
+          if (this.peermanager.handleLeave)
+            this.peermanager.handleLeave(this.userUUID, data);
+        })
+    );
 
-    this.subscribers.push(this.rtc.endMeetingListener(this.userUUID).subscribe(async (data: any) => {
-      this.connectionLogs.push('end meeting')
-      this.onMeetingEnd.next(data)
-    }))
+    this.subscribers.push(
+      this.rtc
+        .endMeetingListener(this.userUUID)
+        .subscribe(async (data: any) => {
+          this.connectionLogs.push("end meeting");
+          this.onMeetingEnd.next(data);
+        })
+    );
 
-    this.subscribers.push(this.rtc.newMeetingMessageListner(this.userUUID).subscribe(async (data: any) => {
-      this.connectionLogs.push('new message')
-      this.newMessageObs.next(data);
-    }))
-    
-    this.subscribers.push(this.rtc.hostChangeListener(this.userUUID).subscribe(async (data: any) => {
-      this.meetingFacade.meeting.createdby = this.userUUID
-      this.meetingFacade.meetingData.createdby = this.userUUID
-      this.appContext.showSnackBar("success", "You are the host now.", 2000);
-    }))
+    this.subscribers.push(
+      this.rtc
+        .newMeetingMessageListner(this.userUUID)
+        .subscribe(async (data: any) => {
+          this.connectionLogs.push("new message");
+          this.newMessageObs.next(data);
+        })
+    );
 
-    this.subscribers.push(this.rtc.peerStatusListener(this.userUUID).subscribe(async (data: any) => {
-      if (data.audioStatus && this.participant.state.micActive != data.audioStatus) {
-        this.participant.state.micActive = data.audioStatus
-      }
+    this.subscribers.push(
+      this.rtc
+        .hostChangeListener(this.userUUID)
+        .subscribe(async (data: any) => {
+          this.meetingFacade.meeting.createdby = this.userUUID;
+          this.meetingFacade.meetingData.createdby = this.userUUID;
+          this.appContext.showSnackBar(
+            "success",
+            "You are the host now.",
+            2000
+          );
+        })
+    );
 
-      if (data.videoStatus && this.participant.state.videoActive != data.videoStatus) {
-        this.participant.state.videoActive = data.videoStatus
-      }
+    this.subscribers.push(
+      this.rtc
+        .peerStatusListener(this.userUUID)
+        .subscribe(async (data: any) => {
+          if (
+            data.audioStatus &&
+            this.participant.state.micActive != data.audioStatus
+          ) {
+            this.participant.state.micActive = data.audioStatus;
+          }
 
-      if (data.userName && this.participant.userName != data.userName) {
-        // this.participant.userName = data.userName
-      }
-    }))
+          if (
+            data.videoStatus &&
+            this.participant.state.videoActive != data.videoStatus
+          ) {
+            this.participant.state.videoActive = data.videoStatus;
+          }
 
-    this.subscribers.push(this.rtc.hostChangeStateObsListener(this.userUUID).subscribe(async (hostChangeData) => {
-      if (hostChangeData.type == 'toggle-av') {
-        if (hostChangeData.toggleType == 'audio') {
-          if (!this.meetingFacade.selfUser.participant.state.micActive)
-            this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
-          else
-            this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
-        } else if (hostChangeData.toggleType == 'video') {
-          if (!this.meetingFacade.selfUser.participant.state.videoActive)
-            this.common.hostWantsTounMuteObs.next({ ...hostChangeData, state: this.meetingFacade.selfUser.participant.state, fromRTC: true })
-          else
-            this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
-        }
-        return;
-      }
-    }))
+          if (data.userName && this.participant.userName != data.userName) {
+            // this.participant.userName = data.userName
+          }
+        })
+    );
+
+    this.subscribers.push(
+      this.rtc
+        .hostChangeStateObsListener(this.userUUID)
+        .subscribe(async (hostChangeData) => {
+          if (hostChangeData.type == "toggle-av") {
+            if (hostChangeData.toggleType == "audio") {
+              if (!this.meetingFacade.selfUser.participant.state.micActive)
+                this.common.hostWantsTounMuteObs.next({
+                  ...hostChangeData,
+                  state: this.meetingFacade.selfUser.participant.state,
+                  fromRTC: true,
+                });
+              else
+                this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+            } else if (hostChangeData.toggleType == "video") {
+              if (!this.meetingFacade.selfUser.participant.state.videoActive)
+                this.common.hostWantsTounMuteObs.next({
+                  ...hostChangeData,
+                  state: this.meetingFacade.selfUser.participant.state,
+                  fromRTC: true,
+                });
+              else
+                this.meetingFacade.selfUser.toggleAV(hostChangeData.toggleType);
+            }
+            return;
+          }
+        })
+    );
   }
 
   connect(addPeerData, meetingUUID) {
@@ -147,33 +201,32 @@ export class Participant {
 
   onTrack() {
     console.log("Track Received in participant .... manager", this.peermanager);
-    return this.peermanager.onTrack(this.userUUID)
+    return this.peermanager.onTrack(this.userUUID);
   }
 
   onConnect() {
-    return this.peermanager.connectObservable(this.userUUID)
+    return this.peermanager.connectObservable(this.userUUID);
   }
 
-
   onDisConnect() {
-    return this.peermanager.disconnectObservable(this.userUUID)
+    return this.peermanager.disconnectObservable(this.userUUID);
   }
 
   onMeetingEndObs() {
-    return this.onMeetingEnd
+    return this.onMeetingEnd;
   }
 
   onScreenShare() {
-    return this.peermanager.onScreenShare(this.userUUID)
+    return this.peermanager.onScreenShare(this.userUUID);
   }
 
   onRetry() {
-    return this.peermanager.retryObservable(this.userUUID)
+    return this.peermanager.retryObservable(this.userUUID);
   }
 
   retry(cb) {
-    this.connectionLogs.push('retrying...')
-    this.rtc.retryConnection(this.userUUID, cb)
+    this.connectionLogs.push("retrying...");
+    this.rtc.retryConnection(this.userUUID, cb);
   }
 
   getUUID() {
@@ -185,84 +238,115 @@ export class Participant {
   }
 
   newMessageListen() {
-    return this.newMessageObs
+    return this.newMessageObs;
   }
 
   onRename() {
     // Code here
   }
 
-  removeParticipant(kind = 'block') {
+  removeParticipant(kind = "block") {
     // Code here
     this.rtc.removeParticipant(this.userUUID, kind);
     console.log("removeParticipant");
   }
 
   userStateChangeObsListener() {
-    this.rtc.userStateChangeObsListener(this.userUUID).subscribe(async (userStateData) => {
-      if (userStateData['changes']['data'] != undefined) {
-        this.dispatchIncoming(userStateData);
-      }
-    })
+    this.rtc
+      .userStateChangeObsListener(this.userUUID)
+      .subscribe(async (userStateData) => {
+        if (userStateData["changes"]["data"] != undefined) {
+          this.dispatchIncoming(userStateData);
+        }
+      });
 
     return this.userStateChangeObs;
   }
 
   dispatchIncoming(userStateData) {
     try {
-      console.log("[ToggleAV] despatchIncoming .....", userStateData, this.participant);
+      console.log(
+        "[ToggleAV] despatchIncoming .....",
+        userStateData,
+        this.participant
+      );
 
-      this.logger.info("UI", `user updated received - ${userStateData.changes.type || 'AV Change'} - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`, { userStateData: userStateData, participantData: this.participant }, this.meetingUUID);
+      this.logger.info(
+        "UI",
+        `user updated received - ${
+          userStateData.changes.type || "AV Change"
+        } - mic : ${userStateData.changes.data?.micActive}, video : ${
+          userStateData.changes.data?.videoActive
+        }`,
+        { userStateData: userStateData, participantData: this.participant },
+        this.meetingUUID
+      );
 
-      this.participant.state = { ...this.participant.state, ...userStateData['changes']['data'] };
+      this.participant.state = {
+        ...this.participant.state,
+        ...userStateData["changes"]["data"],
+      };
 
-      if (userStateData.changes.type == 'profile-change') {
+      if (userStateData.changes.type == "profile-change") {
         if (userStateData.changes?.data?.profile) {
-          this.participant.profile = userStateData.changes?.data?.profile
+          this.participant.profile = userStateData.changes?.data?.profile;
         } else {
-          this.participant.profile = ''
+          this.participant.profile = "";
         }
 
-        this.connectionLogs.push('profile change')
+        this.connectionLogs.push("profile change");
       }
 
       if (userStateData.changes.type == "name-change") {
         this.userName = userStateData.changes?.data?.userName || this.userName;
-        this.connectionLogs.push(`Name change : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
-        this.participant.userName = this.userName
-        this.connectionLogs.push('name change - ' + this.userName)
+        this.connectionLogs.push(
+          `Name change : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
+        );
+        this.participant.userName = this.userName;
+        this.connectionLogs.push("name change - " + this.userName);
       }
 
       if (!userStateData.changes.type) {
-        this.connectionLogs.push(`AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`)
+        this.connectionLogs.push(
+          `AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
+        );
       }
 
-      this.userStateChangeObs.next({ ...this.participant, type: userStateData['changes'].type });
+      this.userStateChangeObs.next({
+        ...this.participant,
+        type: userStateData["changes"].type,
+      });
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
   }
 
   reset() {
     this.peermanager.reset(this.userUUID);
-    this.subscribers.map(sub => sub && sub.unsubscribe())
+    this.subscribers.map((sub) => sub && sub.unsubscribe());
   }
 
   makeHost(userUUID) {
-    this.meetingFacade.makeHost(userUUID)
+    this.meetingFacade.makeHost(userUUID);
   }
 
   toggleAV(type) {
     // self user can't mute others. host can
-    if (this.appContext.currentMeeting.createdby == this.meetingFacade.selfUser.userUUID) {
+    if (
+      this.appContext.currentMeeting.createdby ==
+      this.meetingFacade.selfUser.userUUID
+    ) {
       console.log("[ToggleAV] toggle AV participant", this.userUUID, type);
       // if (type == 'video') {
       //   this.participant.state.videoActive = !this.participant.state.videoActive
       // } else {
       //   this.participant.state.micActive = !this.participant.state.micActive
-      // } 
+      // }
       // this.dispatchOutgoing('toggleAV');
-      this.rtc.hostChangeState({ type: 'toggle-av', userUUID: this.userUUID, toggleType: type }, function () { })
+      this.rtc.hostChangeState(
+        { type: "toggle-av", userUUID: this.userUUID, toggleType: type },
+        function () {}
+      );
       this.userStateChangeObs.next(this.participant);
     }
   }

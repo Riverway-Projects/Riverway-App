@@ -29,9 +29,9 @@ export class LocalmediaService {
   getDisplayMedia() {
     let navigator: any = window.navigator;
     if (navigator.getDisplayMedia) {
-      return navigator.getDisplayMedia({ video: true });
+      return navigator.getDisplayMedia(this.appContext.screenShareConstraints);
     } else if (navigator.mediaDevices.getDisplayMedia) {
-      return navigator.mediaDevices.getDisplayMedia({ video: true });
+      return navigator.mediaDevices.getDisplayMedia(this.appContext.screenShareConstraints);
     }
   }
 
@@ -51,19 +51,7 @@ export class LocalmediaService {
       };
 
       if (meetingDetails?.isOnlyScreen == "false") {
-        constraints.video = {
-          width: {
-            min: "300",
-            max: "640",
-          },
-          height: {
-            min: "200",
-            max: "480",
-          },
-          frameRate: {
-            max: "15",
-          },
-        };
+        constraints.video = this.appContext.avConstraints.video
       }
 
       navigator.mediaDevices

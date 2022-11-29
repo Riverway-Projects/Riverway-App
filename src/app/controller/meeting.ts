@@ -1196,22 +1196,24 @@ export class Meeting {
     }
 
     try {
-      this.screenShareStream = await this.media.getDisplayMedia({
-        video: {
-          width: 1280,
-          height: 720,
-          frameRate: 24,
-        },
-        audio: false,
-      });
+      this.screenShareStream = await this.media.getDisplayMedia();
       this.rtc.screenShare({ type: "start" });
-      // console.log("+++ STREAM", this.screenShareStream)
+      let screenShareTrack = this.screenShareStream.getVideoTracks()[0]
+
+      let settings = {
+        settings: screenShareTrack.getSettings(),
+        constraints: screenShareTrack.getConstraints(),
+        capabilities: screenShareTrack.getCapabilities()
+      }
+
+      console.log("+++ STREAM", this.screenShareStream, settings)
+
       this.logger.info(
         "Facade",
         `Screenshare starting - ${
           this.selfUser.userName || this.selfUser.userUUID
         }`,
-        {},
+        settings,
         this.meeting.meetingUUID
       );
 
@@ -1238,7 +1240,19 @@ export class Meeting {
       //   });
       // }
     } catch (err) {
-      console.error("Error: " + err);
+      console.dir(err);
+      this.appContext.showSnackBar(
+        "error",
+        err.message,
+        2000
+      );
+
+      this.logger.info(
+        "Facade",
+        `Error - ${err.message}`,
+        this.appContext.screenShareConstraints,
+        this.meeting.meetingUUID
+      );
     }
   }
 

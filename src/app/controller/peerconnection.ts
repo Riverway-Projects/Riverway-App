@@ -948,6 +948,8 @@ export class PeerConnection {
       let currentBandwidth = parameters.encodings[0].maxBitrate;
       let newBandwidth;
 
+      console.log('bandwidth', currentBandwidth, noOfPeers);
+      
       if (noOfPeers == 1) {
         newBandwidth = "unlimited";
       } else if (noOfPeers > 1) {
