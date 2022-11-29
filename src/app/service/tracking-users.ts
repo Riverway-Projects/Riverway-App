@@ -145,6 +145,7 @@ export class TrackingUsersService {
   receivingLocationFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('sendUserLocation',(data:any)=>{
+        console.log(data,"location data check from socket")
         Subscriber.next(data)
       })
     })

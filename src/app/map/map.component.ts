@@ -349,9 +349,9 @@ mobileEditField:boolean = false;
 this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
 console.log(res,"res checking from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
- if(res[0]?.userUUID == this.userListData[i]?.userUUID){
+ if(res?.userUUID == this.userListData[i]?.userUUID){
    console.log("matching")
-   this.userListData[i].lastLoc = res[0].lastLoc;
+   this.userListData[i].lastLoc = res?.lastLoc;
    console.log(this.userListData[i],"entry checking");
     } 
   }
