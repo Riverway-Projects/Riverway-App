@@ -135,10 +135,22 @@ export class TrackingUsersService {
     console.log(data,"data in socket sendgflist")
     this.socket.emit('getgflist',data);
   }
+//changed to single emit
   browserlocationPublished(data){
     console.log(data,"send the browser location")
     // this.socket.emit('userIdReceived',);
-    this.socket.emit('locationPublishedFromBrowser',data);
+    //change the event name to single emiting location streaming
+    this.socket.emit('userLocationUpdated',data);
+  }
+  receivingLocationFromSocket(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('sendUserLocation',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
+  trackFromUpdated(data){
+    this.socket.emit('trackFromUpdated',data);
   }
   sendUserLocationFromBrowser(){
     // this.socket.emit('userIdReceived',);
@@ -148,6 +160,7 @@ export class TrackingUsersService {
       })
     })
   }
+
   locationPublished(){
     // this.socket.emit('userIdReceived',);
     return new Observable((Subscriber)=>{

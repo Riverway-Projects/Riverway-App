@@ -93,7 +93,7 @@ export class MapNavbarComponent implements OnInit {
       }, 10);
     });
     this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-      alert("recived");
+      // alert("recived");
       console.log(res,"user reciving new");
       this._appContext.userDict[res['userUUID']] = res;
       let userObj = res;

@@ -103,7 +103,7 @@ export class CreateeventComponent implements OnInit {
             this.appContext.currentUser['translateLanguage'] = "en";
             this.appContext.currentUser['autoPopup'] = false;
             this.appContext.currentUser['autoPopupDelay'] = "5";
-
+            this.appContext.currentUser['trackFrom'] = "Web App";
             this.rtc.init(data['data']['userData']['token']);
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             this.rtc.waitUntilConnected().subscribe((data) => {
@@ -138,6 +138,7 @@ export class CreateeventComponent implements OnInit {
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
+        this.appContext.currentUser['trackFrom'] = "Web App";
         this.trackingUsersSocketService.userAddedEmit(data['data']['userData'])
         this.rtc.init(data['data']['userData']['token']);
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);

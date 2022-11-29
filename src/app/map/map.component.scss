@@ -4686,3 +4686,30 @@ and (-webkit-min-device-pixel-ratio: 3) {
 }
 
 //map device popup css end
+
+::ng-deep .gm-style div[aria-hidden = "true"] {
+  background-color: #393939 !important;
+  color:#fff !important;
+  padding: 5px;
+  margin-left: 10px;
+  border-radius: 5px;
+  position: relative;
+  bottom: 50px;
+}
+::ng-deep .gm-style div[aria-hidden = "true"]:after {
+  content:'';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 0;
+  height: 0;
+  border-top: solid 5px #393939;
+  border-left: solid 5px transparent;
+  border-right: solid 5px transparent;
+}
+.image-marker{
+  height: 50px;
+  width: 50px;
+}

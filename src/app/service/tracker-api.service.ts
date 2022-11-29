@@ -227,6 +227,7 @@ export class TrackerApiService {
           error => this.error('getAllUsers', error)
         )
       );
+      //we have discussed with maya, maya said to use getallusers route every time.
     // } else {
     //   return this._http.post(this.GET_ALL_USERS_EVENT_END_POINT, { eventId: eventId }, {
     //     withCredentials: true
