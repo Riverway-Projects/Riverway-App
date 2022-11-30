@@ -54,7 +54,7 @@ export class TrackingUsersService {
 
     //testing end
    
-    this.socket = io('https://elpislocationservice.herokuapp.com/', { transports : ['websocket'] });
+    this.socket = io('https://locstream.riverway.in/', { transports : ['websocket'] });
     this.socket.on("disconnect", (msg:any) => {
       console.log("tracker users Socket disconnect called", msg);
       //if(this.connected == true)
