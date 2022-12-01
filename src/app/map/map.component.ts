@@ -451,7 +451,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
                           "userName": this.userObj['userName'],
                           "userUUID": this.userObj['userUUID'],
                           "eventId": this.eventObj['eventUUID'],
-                          "trackFrom": this.userObj['trackFrom'],
+                          "trackFrom": "Web App",
                           "currentTS": new Date().getTime()
                         }
                       // }
@@ -1560,7 +1560,7 @@ getLat(data){
       "userName": this.userObj['userName'],
       "userUUID": this.userObj['userUUID'],
       "eventId": this.eventObj['eventUUID'],
-      "trackFrom": this.userObj['trackFrom'],
+      "trackFrom": "Web App",
       "currentTS": new Date().getTime()
     }
     this._trackerUsers.browserlocationPublished(obj);

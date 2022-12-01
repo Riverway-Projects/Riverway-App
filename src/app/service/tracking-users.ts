@@ -151,6 +151,7 @@ export class TrackingUsersService {
     })
   }
   trackFromUpdated(data){
+    console.log(data,"data track from updated socket")
     this.socket.emit('trackFromUpdated',data);
   }
   sendUserLocationFromBrowser(){
