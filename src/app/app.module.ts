@@ -205,8 +205,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    // AIzaSyCw8Bgx1gjb59lAo5hhcz0Kf3HmTdqM4nQ
     AgmCoreModule.forRoot({
-      apiKey: 'AIzaSyCw8Bgx1gjb59lAo5hhcz0Kf3HmTdqM4nQ', 
+      apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
       libraries: ['places','drawing']
     }),
     ReactiveFormsModule,
@@ -303,7 +304,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
   ],
   bootstrap: [AppComponent],
-  // schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class AppModule { }
