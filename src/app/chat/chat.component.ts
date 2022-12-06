@@ -594,6 +594,7 @@ export class ChatComponent implements OnInit {
         messageData["replyMsg"] = this.quoteMsg;
         messageData["replyName"] = this.quoteUser;
         messageData["replyTime"] = this.quoteTime;
+        messageData["replyMessageID"] = messageData.messageID;
       }
 
       this.sendMeetingMessage(messageData);
@@ -675,6 +676,7 @@ export class ChatComponent implements OnInit {
       messageData["replyMsg"] = inlineMsgData.message;
       messageData["replyName"] = inlineMsgData.fromName;
       messageData["replyTime"] = moment(inlineMsgData.timestamp).format("hh:mm A") ;
+      messageData["replyMessageID"] = messageData.messageID; 
 
       this.sendMeetingMessage(messageData);
       el.value = ""
