@@ -99,7 +99,7 @@ export class RtcService {
   }
 
   sendPeerStatus(data) {
-    this.socket.emit("peerStatus", data)
+    // this.socket.emit("peerStatus", data)
   }
 
   peerStatusListener(userUUID) {
@@ -701,7 +701,7 @@ export class RtcService {
   }
 
   sendPing(data) {
-    this.socket.emit("ping-c", data)
+    // this.socket.emit("ping-c", data)
   }
 
   pongListener() {
