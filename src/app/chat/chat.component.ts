@@ -78,6 +78,7 @@ export class ChatComponent implements OnInit {
   quoteMsg: string;
   quoteUser: string;
   quoteTime: string;
+  quoteMsgId: string;
 
   initialUtcTime: number;
   initialLocalTime: number;
@@ -355,9 +356,11 @@ export class ChatComponent implements OnInit {
   }
 
   replyMsg(chat: any) {
+    console.log("CHAT",chat);
     this.isquote = true;
     this.quoteMsg = chat.message;
     this.quoteUser = chat.fromName;
+    this.quoteMsgId = chat.messageID;
     this.quoteTime = moment(chat["timestamp"]).format("hh:mm A");
 
     let scrollSelector = $(this.chatWindow.nativeElement).find(".chat-writing");
@@ -594,7 +597,7 @@ export class ChatComponent implements OnInit {
         messageData["replyMsg"] = this.quoteMsg;
         messageData["replyName"] = this.quoteUser;
         messageData["replyTime"] = this.quoteTime;
-        messageData["replyMessageID"] = messageData.messageID;
+        messageData["replyMessageID"] = this.quoteMsgId;
       }
 
       this.sendMeetingMessage(messageData);
