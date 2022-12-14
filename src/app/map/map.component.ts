@@ -370,14 +370,14 @@ for(let i = 0;i < this.userListData?.length;i++){
   var t2 = this.userListData[i].currentTS;
   var dif = Math.abs(t1.getTime() - t2) / 1000;
   console.log(dif,this.userListData[i].userName,"fifferenece")
-  if((this.userListData[i].currentTS - d.getTime())/1000 < 6){
+  if((this.userListData[i].currentTS - d.getTime())/1000 > 6){
     // alert("not reciving")
     this.userListData[i]['isStatus'] = true;
-    this.getIconUrl(this.userListData[i]);
+    // this.getIconUrl(this.userListData[i]);
   }else{
     // alert("reciving")
     this.userListData[i]['isStatus'] = false;
-    this.getIconUrl(this.userListData[i]);
+    // this.getIconUrl(this.userListData[i]);
   }
 }
 },6000)
