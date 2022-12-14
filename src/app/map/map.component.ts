@@ -370,7 +370,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   var t2 = this.userListData[i].currentTS;
   var dif = Math.abs(t1.getTime() - t2) / 1000;
   console.log(dif,this.userListData[i].userName,"fifferenece")
-  if((this.userListData[i].currentTS - d.getTime())/1000 > 6){
+  if(dif > 6){
     // alert("not reciving")
     this.userListData[i]['isStatus'] = true;
     // this.getIconUrl(this.userListData[i]);
