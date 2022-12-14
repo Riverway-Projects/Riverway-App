@@ -373,11 +373,11 @@ for(let i = 0;i < this.userListData?.length;i++){
   if((this.userListData[i].currentTS - d.getTime())/1000 < 6){
     // alert("not reciving")
     this.userListData[i]['isStatus'] = true;
-    // this.getIconUrl(this.userListData[i]);
+    this.getIconUrl(this.userListData[i]);
   }else{
     // alert("reciving")
     this.userListData[i]['isStatus'] = false;
-    // this.getIconUrl(this.userListData[i]);
+    this.getIconUrl(this.userListData[i]);
   }
 }
 },6000)
@@ -420,8 +420,9 @@ for(let i = 0;i < this.userListData?.length;i++){
   // })
   }
   getIconUrl(i){
-    // console.log(i,"recive")
-    // alert("test");
+    //  alert("test");
+    console.log(i,"recive")
+   
     if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false){
       return '../../assets/img/current_profile_icon.svg';
     }else if(i.userUUID != this.currentUserDataMap?.userUUID && i?.isStatus == false){
