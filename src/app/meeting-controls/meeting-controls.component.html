@@ -57,7 +57,7 @@
     </span>
   </div>
 
-  <div class="control-item" [title]="!isMediaRecorderAvailable ? 'record': 'Recording not available'" [ngClass]="{'recorder-not': !isMediaRecorderAvailable }" >
+  <div class="control-item" [title]="!!isMediaRecorderAvailable ? 'Record': 'Recording not available'" [ngClass]="{'recorder-not': !isMediaRecorderAvailable }" >
     <span>
       <mat-icon (click)="displayMedia ? stopRecord() : recordScreen()">{{displayMedia ? 'stop': 'fiber_manual_record'}}</mat-icon>
       <label>{{displayMedia ? 'Stop Record': 'Start Record'}}</label>
