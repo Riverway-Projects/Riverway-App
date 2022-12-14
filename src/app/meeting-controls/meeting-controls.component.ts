@@ -272,17 +272,17 @@ export class MeetingControlsComponent implements OnInit {
       this.displayMedia.getTracks().forEach((e) => e.stop());
 
     this.mediaRec.stopRecording(async (audioVideoWebMURL) => {
-      // let data = await fetch(audioVideoWebMURL);
-      // let file = await data.blob();
+      let data = await fetch(audioVideoWebMURL);
+      let file = await data.blob();
 
-      // const url = URL.createObjectURL(file);
-      // const a: any = document.createElement("a");
-      // document.body.appendChild(a);
-      // a.style = "display: none";
-      // a.href = url;
-      // a.download = "riverway.webm";
-      // a.click();
-      // window.URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(file);
+      const a: any = document.createElement("a");
+      document.body.appendChild(a);
+      a.style = "display: none";
+      a.href = url;
+      a.download = `${this.meetingFacade.meetingData["meetingName"]}.webm`;
+      a.click();
+      window.URL.revokeObjectURL(url);
 
       this.mediaRec.reset();
       this.mediaRec.destroy();
