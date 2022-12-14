@@ -185,4 +185,13 @@ export class TrackingUsersService {
       })
     })
   }
+  sendUpdatedUserDetail(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('sendUpdatedUserDetail',(data:any)=>{
+        alert("on")
+        Subscriber.next(data)
+      })
+    })
+  }
 }

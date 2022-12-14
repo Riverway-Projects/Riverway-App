@@ -77,17 +77,17 @@
   </agm-marker>
 </agm-map> -->
 
-
+<!-- i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg' -->
 <agm-map *ngIf="userListData?.length > 0" [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
-    <agm-marker class="marker_pic" 
+    <agm-marker class="marker_pic" animation="BOUNCE "
     (markerClick)="clickedMarker(i,infoWindow,ind)"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName" 
     [iconUrl]="
     {
-      url: i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg',
+      url: getIconUrl(i),
       scaledSize: {
           width: 60,
             height:60

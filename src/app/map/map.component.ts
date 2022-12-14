@@ -261,6 +261,7 @@ mobileEditField:boolean = false;
                 
                 // }
               }
+              users['usersData'][i]['isStatus'] = false;
             }
             this.userListData = users['usersData']
             console.log( this.userListData,"after  this.userListData");
@@ -298,7 +299,11 @@ mobileEditField:boolean = false;
       this.userListData.push(res);
       console.log(this.userListData,"this.userListData new user"); 
     })
-    
+
+    this._trackerUsers.sendUpdatedUserDetail().subscribe(res=>{
+      alert("user update")
+      console.log(res,"detils socket")
+    })
     // this._event.userAdded().subscribe((newUser: any) => {
     //   // alert("new user")
     //     console.log(newUser,"newUser")
@@ -352,11 +357,30 @@ for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
    console.log("matching")
    this.userListData[i].lastLoc = res?.lastLoc;
+   this.userListData[i].currentTS = res?.currentTS;
    console.log(this.userListData[i],"entry checking");
     } 
   }
 })
 
+setInterval(()=>{
+let d = new Date();
+for(let i = 0;i < this.userListData?.length;i++){
+  var t1 = new Date();
+  var t2 = this.userListData[i].currentTS;
+  var dif = Math.abs(t1.getTime() - t2) / 1000;
+  console.log(dif,this.userListData[i].userName,"fifferenece")
+  if((this.userListData[i].currentTS - d.getTime())/1000 < 6){
+    // alert("not reciving")
+    this.userListData[i]['isStatus'] = true;
+    // this.getIconUrl(this.userListData[i]);
+  }else{
+    // alert("reciving")
+    this.userListData[i]['isStatus'] = false;
+    // this.getIconUrl(this.userListData[i]);
+  }
+}
+},6000)
   //   this._trackerUsers.listen().subscribe((res:any) =>{
   //     // alert("reciving")
   //     // this.mapshow = true;
@@ -394,6 +418,19 @@ for (let i = 0; i < this.userListData?.length;i++) {
   // this._trackerUsers.locationPublished().subscribe((res:any)=>{
   //   console.log(res,"res geo")
   // })
+  }
+  getIconUrl(i){
+    // console.log(i,"recive")
+    // alert("test");
+    if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false){
+      return '../../assets/img/current_profile_icon.svg';
+    }else if(i.userUUID != this.currentUserDataMap?.userUUID && i?.isStatus == false){
+      return '../../assets/img/profile_icon.svg'
+    }else if(i?.isStatus == true){
+      return '../../assets/img/current_profile_icon_red.svg';
+    }
+
+   
   }
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
@@ -454,6 +491,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
                           "trackFrom": "Web App",
                           "currentTS": new Date().getTime()
                         }
+                        console.log(obj,"obj cheking")
                       // }
                     //   console.log(this.userListData[i],"current user after location changing")
                     // console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
@@ -628,6 +666,7 @@ onFocusOutEventForUsername(ev){
           console.log(result,"result checking");
           this._appContext.currentUser['userProfile'] = result?.data?.userPhoto;
           this.currentUserDataMap['userProfile'] = result?.data?.userPhoto;
+          console.log(this._appContext.currentUser,"this._appContext.currentUser profile")
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             console.log(data,"updated mail")
             // for(let i = 0;i < this.userListData?.length;i++){

@@ -12,7 +12,8 @@
 
     <div class="root-page align-items-center">
       <!-- *ngIf="appContext.currentUser" -->
-      <div class="meeting-handles">
+      <!--Udhay sir told to hide this meeting app UI on 5-12-2022 start-->
+      <!-- <div class="meeting-handles">
         <div class="text-center">
           <img src="assets/img/2.webp" alt="Riverway Logo">
           <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
@@ -40,8 +41,8 @@
           <div *ngFor="let meeting of appContext.recentMeetings">
             <a class="each-meeting shadow-c mb-1"
               *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)">
-              <!-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> -->
-              <!-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> -->
+              !-- <a *ngIf="meeting['meetingName']" class="each-meeting shadow-c mb-1"> --
+              !-- <a *ngIf="meeting.meetingUUID !== (appContext.currentActiveMeeting && appContext.currentActiveMeeting.meetingUUID)"> --
               <span>
                 <div class="meeting-topic">
                   {{meeting.meetingName}}
@@ -71,7 +72,7 @@
           </div>
         </div>
 
-        <!-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
+        !-- <div class="list-container mb-2" *ngIf="appContext.ongoingMeetings.length">
           <ng-container *ngFor="let meeting of appContext.ongoingMeetings">
             <a class="each-meeting shadow-c mb-1">
               <span>
@@ -96,7 +97,7 @@
               </div>
             </a>
           </ng-container>
-        </div> -->
+        </div> --
 
         <button class="custom-button-tiny primary"
           *ngIf="appContext.recentMeetings?.length || appContext.ongoingMeetings?.length"
@@ -154,11 +155,11 @@
             </div>
           </ng-template>
         </nz-modal>
-      </div>
-
-      <div class="tracker-handles">
+      </div> -->
+     <!--Udhay sir told to hide this meeting app UI on 5-12-2022 end-->
+      <div class="tracker-handles full-width">
         <div class="text-center">
-          <img src="assets/img/tracker-logo.png" alt="Riverway Logo">
+          <img src="assets/img/2.webp" alt="Riverway Logo">
           <div class="welcome-sub">Keep track of which is where when in a group, and only for as long as you and others
             in group want - and connect with them.</div>
         </div>
