@@ -300,9 +300,19 @@ mobileEditField:boolean = false;
       console.log(this.userListData,"this.userListData new user"); 
     })
 
-    this._trackerUsers.sendUpdatedUserDetail().subscribe(res=>{
-      alert("user update")
-      console.log(res,"detils socket")
+    this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
+      // alert("user update") 
+      console.log(res,"detils socket");
+      if(res?.userUUID != this._appContext.currentUser.userUUID){
+      for (let i = 0; i < this.userListData?.length;i++) {
+        if(res?.userUUID == this.userListData[i]?.userUUID){
+          this.userListData[i].userName = res?.userName;
+          this.userListData[i].userProfile = res?.userProfile;
+          this.userListData[i].usermobile = res?.usermobile;
+          this.userListData[i].useremail = res?.useremail;
+          } 
+         }
+        }
     })
     // this._event.userAdded().subscribe((newUser: any) => {
     //   // alert("new user")
@@ -352,13 +362,13 @@ mobileEditField:boolean = false;
 //    console.log(res,"reciving loc")
 //  })
 this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-console.log(res,"res checking from socket");
+// console.log(res,"res checking from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
-   console.log("matching")
+  //  console.log("matching")
    this.userListData[i].lastLoc = res?.lastLoc;
    this.userListData[i].currentTS = res?.currentTS;
-   console.log(this.userListData[i],"entry checking");
+  //  console.log(this.userListData[i],"entry checking");
     } 
   }
 })
@@ -369,7 +379,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   var t1 = new Date();
   var t2 = this.userListData[i].currentTS;
   var dif = Math.abs(t1.getTime() - t2) / 1000;
-  console.log(dif,this.userListData[i].userName,"fifferenece")
+  // console.log(dif,this.userListData[i].userName,"fifferenece")
   if(dif > 6){
     // alert("not reciving")
     this.userListData[i]['isStatus'] = true;
@@ -421,7 +431,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   getIconUrl(i){
     //  alert("test");
-    console.log(i,"recive")
+    // console.log(i,"recive")
    
     if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false){
       return '../../assets/img/current_profile_icon.svg';
@@ -492,7 +502,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "trackFrom": "Web App",
                           "currentTS": new Date().getTime()
                         }
-                        console.log(obj,"obj cheking")
+                        // console.log(obj,"obj cheking")
                       // }
                     //   console.log(this.userListData[i],"current user after location changing")
                     // console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")

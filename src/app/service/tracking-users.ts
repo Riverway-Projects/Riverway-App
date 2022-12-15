@@ -189,7 +189,7 @@ export class TrackingUsersService {
     // this.socket.emit('userIdReceived',);
     return new Observable((Subscriber)=>{
       this.socket.on('sendUpdatedUserDetail',(data:any)=>{
-        alert("on")
+        // alert("on")
         Subscriber.next(data)
       })
     })
