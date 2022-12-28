@@ -194,4 +194,13 @@ export class TrackingUsersService {
       })
     })
   }
+  greyColorMarkerSocket(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('GreyOutMarker',(data:any)=>{
+        // alert("on")
+        Subscriber.next(data)
+      })
+    })
+  }
 }

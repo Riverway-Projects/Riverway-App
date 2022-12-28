@@ -78,22 +78,41 @@
 </agm-map> -->
 
 <!-- i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg' -->
-<agm-map *ngIf="userListData?.length > 0" [latitude]="lat" [longitude]="lng" [zoom]="zoom"
+<!-- [iconUrl]="
+{
+  url: getIconUrl(i),
+  scaledSize: {
+      width: 60,
+        height:60
+  }
+}"     -->
+<agm-map *ngIf="userListData?.length > 0"  [fitBounds]="true" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
-    <agm-marker class="marker_pic" animation="BOUNCE "
+    <agm-overlay class="marker_pic" animation="BOUNCE " 
     (markerClick)="clickedMarker(i,infoWindow,ind)"
-    [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName" 
-    [iconUrl]="
-    {
-      url: getIconUrl(i),
-      scaledSize: {
-          width: 60,
-            height:60
-      }
-  }"    
-     >
+    [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
+    >
+
+    <div class="block">
+      <!-- <strong style="color:white;">{{ind}}</strong>
+      <img class="image-marker" style="cursor: pointer;" src="{{getIconUrl(i)}}" /> -->
+      <!-- <div class="pin">
+        <div class="pin-circle">
+            <div class="value">
+              <img class="profile-pic" src="https://as1.ftcdn.net/v2/jpg/03/46/83/96/1000_F_346839683_6nAPzbhpSkIpb8pmAwufkC7c5eD7wYws.jpg"/>
+              </div>
+          </div>
+      </div> -->
+<div class="marker-parent-div" >
+  <img class="profile-pic" src="{{i.userProfile ? i.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+<div class="marker" [style.background]="getIconUrl(i)"> 
+ 
+</div>
+<span class="beacon"></span>
+</div>
+    </div>
      <agm-info-window #infoWindow class="chat_box ">
        <div class="overflow-y-scroll">
          
@@ -381,7 +400,11 @@
 
 
       </agm-info-window>
-    </agm-marker>
+    </agm-overlay>
+    <agm-marker  [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [visible]="false" [agmFitBounds]="fitboundShow">
+      
+  </agm-marker>
+    
   </ng-container>
   <ng-container *ngIf="gfListData?.length > 0">
   <agm-circle *ngFor="let item of gfListData" [latitude]="getCircleLat(item)" [longitude]="getCircleLng(item)" [radius]="getRadius(item.geofence.fenceDetails.radius)" [fillColor]="'red'"
@@ -403,7 +426,8 @@
 </agm-map> -->
 <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-<map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)"></map-navbar>
+<map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)"
+(showAllMarkersEmit)="showAllMarkers()"></map-navbar>
 <!-- <ng-template #markerContainer></ng-template> -->
 <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 

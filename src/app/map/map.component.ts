@@ -30,7 +30,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { interval } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
-
+import { GoogleMapsAPIWrapper, AgmMap, LatLngBounds, LatLngBoundsLiteral} from '@agm/core';
 
 
 
@@ -130,7 +130,7 @@ mobileEditField:boolean = false;
   scannerShow:boolean = false;
   approachData = [
     {title:"Web App"},
-    {title:"Mobile App"}
+    {title:"Mobile App"} 
   ];
   currentUserDataMap;
   deviceId = "";
@@ -149,6 +149,8 @@ mobileEditField:boolean = false;
   otpmsg = "otp field is required";
   mobileLabel = "enter mobile number";
   myInterval: any;
+  fitboundShow:boolean = true;
+  @ViewChild('AgmMap') agmMap: AgmMap;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -262,6 +264,7 @@ mobileEditField:boolean = false;
                 // }
               }
               users['usersData'][i]['isStatus'] = false;
+              users['usersData'][i]['isGreyOut'] = false;
             }
             this.userListData = users['usersData']
             console.log( this.userListData,"after  this.userListData");
@@ -372,6 +375,16 @@ for (let i = 0; i < this.userListData?.length;i++) {
     } 
   }
 })
+this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
+  // console.log(res,"res checking from socket");
+  for (let i = 0; i < this.userListData?.length;i++) {
+   if(res?.userUUID == this.userListData[i]?.userUUID){
+    //  console.log("matching")
+     this.userListData[i]['isGreyOut'] = res?.isGreyOut;
+    
+      } 
+    }
+  })
 
 setInterval(()=>{
 let d = new Date();
@@ -429,16 +442,23 @@ for(let i = 0;i < this.userListData?.length;i++){
   //   console.log(res,"res geo")
   // })
   }
-  getIconUrl(i){
+  getIconUrl(i){ 
     //  alert("test");
     // console.log(i,"recive")
    
-    if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false){
-      return '../../assets/img/current_profile_icon.svg';
-    }else if(i.userUUID != this.currentUserDataMap?.userUUID && i?.isStatus == false){
-      return '../../assets/img/profile_icon.svg'
-    }else if(i?.isStatus == true){
-      return '../../assets/img/current_profile_icon_red.svg';
+    if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false && i?.isGreyOut == false){
+      // return '../../assets/img/current_profile_icon.svg';
+      return 'green';
+    }else if(i.userUUID != this.currentUserDataMap?.userUUID && i?.isStatus == false &&  i?.isGreyOut == false){
+      // return '../../assets/img/profile_icon.svg'
+      return 'blue';
+
+    }else if(i?.isStatus == true && i?.isGreyOut == false){
+      // return '../../assets/img/current_profile_icon_red.svg';
+      return 'red';
+    }else if(i?.isGreyOut == true){
+      // return '../../assets/img/current_profile_icon_red.svg';
+      return 'gray';
     }
 
    
@@ -542,6 +562,27 @@ for(let i = 0;i < this.userListData?.length;i++){
       return data?.userProfile;
     }
     
+  }
+  showAllMarkers(){
+    alert("map component");
+    // this.agmMap.fitBounds.
+    // this.agmMap.mapReady.subscribe(map => {
+      // alert("calling")
+      const bounds = new google.maps.LatLngBounds();
+      for (const mm of this.userListData) {
+        console.log(mm,"mm");
+        let lastloc = JSON.parse(mm.lastLoc)
+        bounds.extend(new google.maps.LatLng(lastloc.lat, lastloc.lng));
+      }
+      // map.fitBounds(bounds);
+    // });
+  
+    this.fitboundShow = false;
+    setTimeout(()=>{
+      this.fitboundShow = true;
+    },100)
+    
+
   }
   changeMapZoom(e: any): any {
     this.zoom = e;

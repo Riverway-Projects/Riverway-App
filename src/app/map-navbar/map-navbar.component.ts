@@ -38,6 +38,7 @@ export class MapNavbarComponent implements OnInit {
   showInstallButton = true;
   appPromptEvent;
   @Output() mapNavUserListDropdown = new EventEmitter<any>();
+  @Output() showAllMarkersEmit =  new EventEmitter<any>();
   // title = "TTEX";
   logo_url = "https://resource.riverway.in/static/images/ttlogo.png";
   personname;
@@ -733,6 +734,8 @@ export class MapNavbarComponent implements OnInit {
   }
 
   panAllUsers() {
+    alert("pan all");
+
     this._logger.info("UI", 'Show All Markers On Map Called.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     this.appContext.panAllUsers.next("pan");
   }
@@ -1036,5 +1039,8 @@ export class MapNavbarComponent implements OnInit {
   setMarkersPos(item){
     console.log(item,"dropdown data");
     this.mapNavUserListDropdown.emit(item);
+  }
+  showAllMarkers(){
+    this.showAllMarkersEmit.emit();
   }
 }

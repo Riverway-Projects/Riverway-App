@@ -75,8 +75,8 @@ import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
 // import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
-import { AgmCoreModule } from '@agm/core';
-
+import { AgmCoreModule, GoogleMapsAPIWrapper } from '@agm/core';
+import { AgmOverlays } from "agm-overlays"
 // ngx-bootstrap imports
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -210,6 +210,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
       apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
       libraries: ['places','drawing']
     }),
+    AgmOverlays,
     ReactiveFormsModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
@@ -301,7 +302,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     { provide: ErrorHandler, useClass: MyErrorHandler },
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
-    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy }
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    GoogleMapsAPIWrapper
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
