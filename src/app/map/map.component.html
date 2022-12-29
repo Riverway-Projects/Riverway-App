@@ -86,7 +86,7 @@
         height:60
   }
 }"     -->
-<agm-map *ngIf="userListData?.length > 0"  [fitBounds]="true" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
+<agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">

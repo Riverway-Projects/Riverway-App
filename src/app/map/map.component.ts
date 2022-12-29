@@ -149,7 +149,7 @@ mobileEditField:boolean = false;
   otpmsg = "otp field is required";
   mobileLabel = "enter mobile number";
   myInterval: any;
-  fitboundShow:boolean = true;
+  fitboundShow:boolean = false;
   @ViewChild('AgmMap') agmMap: AgmMap;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
@@ -568,18 +568,18 @@ for(let i = 0;i < this.userListData?.length;i++){
     // this.agmMap.fitBounds.
     // this.agmMap.mapReady.subscribe(map => {
       // alert("calling")
-      const bounds = new google.maps.LatLngBounds();
-      for (const mm of this.userListData) {
-        console.log(mm,"mm");
-        let lastloc = JSON.parse(mm.lastLoc)
-        bounds.extend(new google.maps.LatLng(lastloc.lat, lastloc.lng));
-      }
+      // const bounds = new google.maps.LatLngBounds();
+      // for (const mm of this.userListData) {
+      //   console.log(mm,"mm");
+      //   let lastloc = JSON.parse(mm.lastLoc)
+      //   bounds.extend(new google.maps.LatLng(lastloc.lat, lastloc.lng));
+      // }
       // map.fitBounds(bounds);
     // });
   
-    this.fitboundShow = false;
+    this.fitboundShow = true;
     setTimeout(()=>{
-      this.fitboundShow = true;
+      this.fitboundShow = false;
     },100)
     
 
