@@ -151,6 +151,7 @@ mobileEditField:boolean = false;
   myInterval: any;
   fitboundShow:boolean = false;
   @ViewChild('AgmMap') agmMap: AgmMap;
+  
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -446,14 +447,14 @@ for(let i = 0;i < this.userListData?.length;i++){
     //  alert("test");
     // console.log(i,"recive")
    
-    if(i.userUUID == this.currentUserDataMap?.userUUID && i?.isStatus == false && i?.isGreyOut == false){
+    if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       // return '../../assets/img/current_profile_icon.svg';
       return 'green';
-    }else if(i.userUUID != this.currentUserDataMap?.userUUID && i?.isStatus == false &&  i?.isGreyOut == false){
+    }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       // return '../../assets/img/profile_icon.svg'
       return 'blue';
 
-    }else if(i?.isStatus == true && i?.isGreyOut == false){
+    }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       // return '../../assets/img/current_profile_icon_red.svg';
       return 'red';
     }else if(i?.isGreyOut == true){
