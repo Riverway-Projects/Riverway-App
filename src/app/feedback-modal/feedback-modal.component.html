@@ -2,6 +2,7 @@
 <div class="modal1  feedback-modal" id="isFeedbackModal" tabindex="-1" role="dialog"
   aria-labelledby="isFeedbackModal" aria-hidden="true">
   <div class="modal-dialog" role="document">
+    <!-- modal-content -->
     <div class="modal-content">
       <div class="modal-header clearfix">
         <h4 class="modal-title pull-left">Feedback</h4>
@@ -11,7 +12,7 @@
         </button>
       </div>
       <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
-        <div class="modal-body">
+        <div class="modal-body body-content">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
             <div class="form-group">
               <label>Comment</label>
@@ -65,7 +66,7 @@
         </div>
         <div class="modal-footer">
           <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
-          <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right">Submit</button>
+          <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
         </div>
       </form>
       <!-- <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">

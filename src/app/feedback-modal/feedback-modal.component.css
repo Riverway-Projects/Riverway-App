@@ -6,8 +6,10 @@
     /* display: none; */
     width: 100%;
     height: 100%;
+    /* height: 80%; */
     overflow-x: hidden;
-    overflow-y: auto;
+    /* overflow-y: auto; */
+    overflow-y: clip;
     outline: 0;
 }
 
@@ -65,4 +67,12 @@
 .modal1{
     z-index: 0 !important;
 }
+.mbl-btn{
+    width: 100%;
 }
+}
+@media screen and (max-width: 800px) and (min-width: 600px) {
+   .body-content {
+    height: 400px !important;
+    }
+  }

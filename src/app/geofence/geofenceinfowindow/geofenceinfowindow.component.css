@@ -806,7 +806,9 @@ a.buzz_criteria_logo {
 .tab_Mbl_header{
   display: none;
 }
-
+.display-flex{
+  display: flex;
+}
 /******************************************/
   /*Geofence Configuration Popup End*/
 /******************************************/
@@ -855,6 +857,12 @@ a.buzz_criteria_logo {
     /* margin-bottom: 100px; */
     padding-bottom: 225px;
   }
+  .display-flex{
+    display: block !important;
+  }
+.full-width{
+  width: 100% !important;
+}
 
 }
 

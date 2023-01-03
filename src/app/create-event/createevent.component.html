@@ -17,7 +17,7 @@
   </p-header>
 
   <div class="content">
-    <img src="assets/img/2.webp" alt="Riverway_Logo" style="padding: 14px">
+    <img src="assets/img/2.webp" class="riverway-logo" alt="Riverway_Logo " style="padding: 14px" >
 
     <div class="createevent-holder">
       <div class="event-card">
@@ -78,10 +78,10 @@
                     <input matInput placeholder="Enter Group Name" (keyup.enter)="create()"
                       name="appContext.newEvent.roomname" [(ngModel)]="appContext.newEvent.roomname" maxlength="22" />
                   </mat-form-field>
-                </div> -->
+                </div> *ngIf="appContext?.eventData?.eventCreatorName == undefined"-->
               </div>
               <div class="dialog-actions">
-                <button (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                <button  (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                   <!-- Group -->
                 </button>

@@ -11,7 +11,7 @@ aria-labelledby="isReportIssueModal" aria-hidden="true">
         </button>
       </div>
       <form [formGroup]="ReportIssueForm" (ngSubmit)="FormreportIssueData()">
-        <div class="modal-body">
+        <div class="modal-body body-content ">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
             <div class="form-group">
               <label>Comment</label>
@@ -65,7 +65,7 @@ aria-labelledby="isReportIssueModal" aria-hidden="true">
         </div>
         <div class="modal-footer">
           <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isReportIssueModal')">Save changes</button> -->
-          <button class="btn btn-primary mr_b_10 float-right">Submit</button>
+          <button class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
         </div>
       </form>
     </div>

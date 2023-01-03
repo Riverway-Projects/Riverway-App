@@ -31,7 +31,7 @@ export class CreateeventComponent implements OnInit {
   emailAddress: string = '';
   otumUserName: string = '';
   disableSubmit = false;
-
+adminSubmitShow:boolean = true;
   // showScanner: Boolean = false;
   joinExisting: Boolean = false;
   // scannerEnabled: Boolean = true;
@@ -93,6 +93,7 @@ export class CreateeventComponent implements OnInit {
         this.appContext.showLoader = true;
         this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
           if (data['status'] == "success") {
+            this.adminSubmitShow = false;
             if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
             this.appContext.showLoader = false;
             this.appContext.eventData = data.data.eventData;

@@ -151,7 +151,7 @@ mobileEditField:boolean = false;
   myInterval: any;
   fitboundShow:boolean = false;
   @ViewChild('AgmMap') agmMap: AgmMap;
-  
+  an = "DROP";
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,

@@ -460,6 +460,8 @@ p-dialog.screenshare-dialog .p-dialog {
 p-dialog.meeting-dialog .p-dialog-header {
   cursor: move;
   padding: 5px;
+  position: fixed;
+  top: 0px;
 }
 
 .group-Members-dialog {
@@ -1203,6 +1205,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   .schedule-dialog > div > .p-dialog {
     .p-dialog-header {
       display: flex !important;
+
     }
   }
 
@@ -1438,4 +1441,8 @@ select:focus {
   100% {
     background-color: #ebe6ff;
   }
+}
+::ng-deep .fixed-header{
+  position: fixed !important;
+  top: 0px !important;
 }

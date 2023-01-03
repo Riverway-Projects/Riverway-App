@@ -13,10 +13,12 @@
 .customMarkerSelf{
   display: block;
 }
+.form-group{
+  position: relative;
+}
 .my-google-map {
   position: initial !important;
 }
-
 .floating__map__pin {
   position: absolute;
   right: 60px;
@@ -739,7 +741,7 @@ position: relative;
 float: right;
 position: absolute;
 bottom: 0px;
-right: 10px;
+right: 0px;
 }
 .btn_close_send-map-device{
   float: right;
@@ -3372,6 +3374,9 @@ max-height: 400px !important;
 .pad-10{
   padding: 10px;
 }
+.pad-l-r-10{
+  padding: 0px 10px;
+}
 .no-pad{
   padding: 0 !important;
 }
@@ -4808,64 +4813,67 @@ width: 50px;
 //   -webkit-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
 //   box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
 // }
-.beacon {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: 3em;
-  width: 3em;
-  border-radius: 50%;
-  -webkit-transform: translateX(-50%);
-  -o-transform: translateX(-50%);
-  -moz-transform: translateX(-50%);
-  -ms-transform: translateX(-50%);
-  transform: translateX(-50%);
-  z-index: -1
-}
 
-.beacon:before,
-.beacon:after {
-  position: absolute;
-  content: "";
-  height: 3em;
-  width: 3em;
-/*   left: 0;
-  top: 0; */
-  left: 15px;
-  top: 50px;
-  background-color: transparent;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #ed1f34;
-  -webkit-animation: active 2s infinite linear;
-  -moz-animation: active 2s infinite linear;
-  animation: active 2s infinite linear;
-}
 
-.beacon:after {
-  -moz-animation-delay: 1s;
-  -webkit-animation-delay: 1s;
-  animation-delay: 1s;
-}
 
-@-webkit-keyframes active {
-  0% {
-    -webkit-transform: scale(.1);
-    opacity: 1;
-  }
-  100% {
-    -webkit-transform: scale(2.5);
-    opacity: 0;
-  }
-}
+// .beacon {
+//   position: absolute;
+//   top: 50%;
+//   left: 50%;
+//   height: 3em;
+//   width: 3em;
+//   border-radius: 50%;
+//   -webkit-transform: translateX(-50%);
+//   -o-transform: translateX(-50%);
+//   -moz-transform: translateX(-50%);
+//   -ms-transform: translateX(-50%);
+//   transform: translateX(-50%);
+//   z-index: -1
+// }
 
-@keyframes active {
-  0% {
-    transform: scale(.1);
-    transform: box-shadow(0px 0px 0px 1px #ed1f34);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
-  }
-}
+// .beacon:before,
+// .beacon:after {
+//   position: absolute;
+//   content: "";
+//   height: 3em;
+//   width: 3em;
+// /*   left: 0;
+//   top: 0; */
+//   left: 15px;
+//   top: 50px;
+//   background-color: transparent;
+//   border-radius: 50%;
+//   box-shadow: 0 0 0 3px #ed1f34;
+//   -webkit-animation: active 2s infinite linear;
+//   -moz-animation: active 2s infinite linear;
+//   animation: active 2s infinite linear;
+// }
+
+// .beacon:after {
+//   -moz-animation-delay: 1s;
+//   -webkit-animation-delay: 1s;
+//   animation-delay: 1s;
+// }
+
+// @-webkit-keyframes active {
+//   0% {
+//     -webkit-transform: scale(.1);
+//     opacity: 1;
+//   }
+//   100% {
+//     -webkit-transform: scale(2.5);
+//     opacity: 0;
+//   }
+// }
+
+// @keyframes active {
+//   0% {
+//     transform: scale(.1);
+//     transform: box-shadow(0px 0px 0px 1px #ed1f34);
+//     opacity: 1;
+//   }
+//   100% {
+//     transform: scale(2.5);
+//     opacity: 0;
+//   }
+// }

@@ -5,7 +5,7 @@
 [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
 
-<p-header class="tracker-header">
+<p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">
             &nbsp; Tracker
@@ -90,7 +90,7 @@
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
-    <agm-overlay class="marker_pic" animation="BOUNCE " 
+    <agm-overlay class="marker_pic" [animation]="an" 
     (markerClick)="clickedMarker(i,infoWindow,ind)"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
     >
@@ -293,7 +293,7 @@
     <span class="email_label re_edit_email">
     </span>
     <!-- [ngClass]="mapDeviceScanShow ? 'popover-parent':'popover-parent1'" -->
-    <div class="popover-parent pad-10 margin-top-5" >
+    <div class="popover-parent pad-l-r-10 margin-top-5" >
       <span class="track-location-heading">Track location from:</span>
       <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
         <!-- [checked]="(deviceId == i?.deviceId && section.title == 'Mobile App') || (deviceId != i?.deviceId && section.title != 'Mobile App')  ? true:false " -->
