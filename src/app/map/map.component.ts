@@ -537,6 +537,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                       console.log("prev and current not same");
                       this._trackerUsers.browserlocationPublished(obj);
                       this.locservice.updateLocation(latLng1);
+                      this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }
                       
                     }
