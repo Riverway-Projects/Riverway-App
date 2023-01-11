@@ -81,7 +81,7 @@
                 </div> *ngIf="appContext?.eventData?.eventCreatorName == undefined"-->
               </div>
               <div class="dialog-actions">
-                <button  (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                <button *ngIf="appContext?.eventData?.eventCreatorName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                   <!-- Group -->
                 </button>
