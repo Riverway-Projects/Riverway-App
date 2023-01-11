@@ -76,6 +76,7 @@ export class ParticipantCardComponent implements AfterViewInit {
                 const stream = remoteStream.streams ? remoteStream.streams[0] : remoteStream
                 this.participantVideo.nativeElement.srcObject = stream
 
+                if(this.appContext.audioCtx)
                 this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.audioCtx.createMediaStreamSource(stream).connect(this.appContext.recorderDestination)
                 
                 this.rtc.userStateChange(
