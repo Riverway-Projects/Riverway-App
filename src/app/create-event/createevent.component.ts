@@ -144,7 +144,8 @@ adminSubmitShow:boolean = true;
         this.rtc.init(data['data']['userData']['token']);
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
-        this.event.init(this.appContext.userToken);
+        this.event.init(data['data']['userData']['token']);
+        this.locationService.listeners(data['data']['userData']['token']); 
         // this.locationService.locationInit();
         // this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
         //   alert("call")

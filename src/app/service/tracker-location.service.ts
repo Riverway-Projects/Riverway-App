@@ -34,12 +34,12 @@ export class LocationEventService {
 
   listeners(token) {
     alert("location socket")
-console.log(this._appContext,"this._appContext.socketToken");
-console.log(this.url,"url checking")
-this.socket = io(this.url, {
-  query: { token, device: 'web' },
-  transports : ['websocket']
-});
+    console.log(this._appContext,"this._appContext.socketToken");
+    console.log(this.url,"url checking")
+    this.socket = io(this.url, {
+      query: { token, device: 'web' },
+      transports : ['websocket']
+    });
 
 
     // setInterval(() => {
@@ -47,9 +47,9 @@ this.socket = io(this.url, {
     //     if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
     //   }
     // }, 500);
-
   
 
+    
     this.socket.on('disconnect', (msg) => {
       console.log("tracker-location socket",msg)
       this.logger.debug("UI", "tracker-location socket - disconnect called", msg);
@@ -80,7 +80,7 @@ this.socket = io(this.url, {
     //   console.log('tracker-location Socket +++');
     // })
 
-    // this.socket.userLocationUpdatedObservers = {};
+    this.socket.userLocationUpdatedObservers = {};
 
     // this.socket.on('userLoc', (location) => {
     //   // var t = new Date().getTime() - location.currentTS;
