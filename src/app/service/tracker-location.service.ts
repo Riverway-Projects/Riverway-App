@@ -34,12 +34,18 @@ export class LocationEventService {
 
   listeners(token) {
     alert("location socket")
-    console.log(this._appContext,"this._appContext.socketToken");
-    console.log(this.url,"url checking")
+    let utility = new Utility();
+    this.url = utility.getLocationUrl('');
     this.socket = io(this.url, {
-      query: { token, device: 'web' },
-      transports : ['websocket']
+      query: { token: token },
+      transports: ['websocket'],
+      upgrade: false
+      // reconnection: true,
+      // reconnectionDelay: 1000,
+      // reconnectionDelayMax: 5000,
+      // reconnectionAttempts: Infinity
     });
+
 
 
     // setInterval(() => {
