@@ -692,7 +692,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       if(data?.status == false){
        this.mobileOtpForm.controls['otp'].setValue(null);   
        this.mobileOtpForm.controls['otp'].setValidators(Validators.required);
-        this.otpmsg = "Invalid otp";
+        this.otpmsg = "Invalid OTP";
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             console.log(data,"updated mail")
@@ -735,7 +735,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       if(data?.status == false){
         this.otpForm.controls['otp'].setValue(null);   
         this.otpForm.controls['otp'].setValidators(Validators.required);
-        this.otpmsg = "Invalid otp";
+        this.otpmsg = "Invalid OTP";
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             console.log(data,"updated mail")
