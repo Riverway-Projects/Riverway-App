@@ -33,7 +33,7 @@ export class LocationEventService {
   }
 
   listeners(token) {
-    alert("location socket")
+    // alert("location socket")
     let utility = new Utility();
     this.url = utility.getLocationUrl('');
     this.socket = io(this.url, {
@@ -121,7 +121,7 @@ export class LocationEventService {
     this.socket.emit('userLocationUpdated', location);
   }
   updateSocketLocation = (location) => {
-    alert("socketLoc service")
+    // alert("socketLoc service")
     console.log(location,"socket location checking venu")
     this.socket.emit('socketLoc', location);
   }

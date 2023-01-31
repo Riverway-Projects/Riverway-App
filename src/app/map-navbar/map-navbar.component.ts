@@ -734,7 +734,7 @@ export class MapNavbarComponent implements OnInit {
   }
 
   panAllUsers() {
-    alert("pan all");
+    // alert("pan all");
 
     this._logger.info("UI", 'Show All Markers On Map Called.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     this.appContext.panAllUsers.next("pan");

@@ -231,12 +231,12 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
   inlineCheck(ev,data,i){
     console.log(this.selectedData,ev,data,i,"ev data checking");
     if(ev.checked == true){
-      alert("checked")
+      // alert("checked")
       // let   userWatchData = { "userId": data?.userUUID, "isCustomRingtoneSet":null, "enterexit": null, "alert": null, "dist": null, distanceUnit: null, "thres": false, "fence": false, ringtone: null };
       this.selectedData[i]['userId'] = data?.userUUID;
       console.log(this.selectedData,"after filter")
     }else{
-      alert("un checked")
+      // alert("un checked")
       this.selectedData[i]['userId'] = null;
       console.log(this.selectedData,"after filter")
     }
@@ -252,7 +252,7 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
     console.log(this.selectedData,"select all dist")
   }
   getDistanceUnitSel(value){
-    alert("unit")
+    // alert("unit")
     console.log(value,"value,i")
     for(let i = 0;i < this.userList?.length;i++){
       this.selectedData[i]['distanceUnit'] = value;
@@ -291,7 +291,7 @@ console.log(event,data,"ring tone data checking");
     console.log(this.selectedData,"dist")
   }
   getDistanceUnit(value,i){
-    alert("unit")
+    // alert("unit")
     console.log(value,i,"value,i")
       this.selectedData[i]['distanceUnit'] = value;
       console.log(this.selectedData," this.selectedData")
@@ -322,7 +322,7 @@ console.log(event,data,"ring tone data checking");
     document.getElementById(`ring-${i}-${ind}`).style.border = "2px solid #00000082";
   }
   saveGeofenceUsers(){
-alert("save");
+// alert("save");
 console.log(this.selectedData,"save before selected data");
 let fil = this.selectedData.filter((item) =>  {return item.userId != null});
 console.log(fil,"save after selected data");

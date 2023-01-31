@@ -801,6 +801,18 @@ export class TrackerApiService {
       )
     );
   }
+  smsSend(phone) {
+    console.log(phone,"phone")
+    var url = this.util.getIotUrl('sendSms');
+    return this._http.post(url, { phone: phone }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
 
   verifyEmail(otp, email) {
     console.log(otp, email,"otp, email")
@@ -814,7 +826,18 @@ export class TrackerApiService {
       )
     );
   }
-
+  verifySms(otp, phone) {
+    console.log(otp, phone,"otp, phone")
+    var url = this.util.getIotUrl('verifysmsotp');
+    return this._http.post(url, { otp: otp, phone: phone }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send sms', data),
+        error => this.error('error in send sms', error)
+      )
+    );
+  }
   verifyEmailAccount(otp, email) {
     var url = this.util.getIotUrl('verifyemailaccount');
     return this._http.post(url, { otp: otp, email: email }, {

@@ -339,7 +339,7 @@ export class EventService {
   }
 
   userEventsSubscribe(data) {
-    alert("event socket data")
+    // alert("event socket data")
     this.subscribedata = data;
     setTimeout(() => {
       this.socket.emit("subscribeuser", data);

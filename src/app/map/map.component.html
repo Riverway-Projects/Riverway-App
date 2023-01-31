@@ -252,7 +252,7 @@
     <div class="form-group">
       <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" />
       <div class="btn_close_send">
-        <button class="otp_submit btn btn-secondary" [disabled]="!emailForm.valid" (click)="otpSubmit()"><i class="fa fa-check" ></i></button>
+        <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid" (click)="otpSubmit()"><i class="fa fa-check" ></i></button>
         <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i class="fa fa-times"></i></button>
       </div>
     </div>
@@ -263,7 +263,7 @@
 </form>
 </div>
 
-<div class="phone_container">
+<div class="phone_container" *ngIf="mobileField">
   <form [formGroup]="mobileForm" (ngSubmit)="mobilengSubmit()">
   <div class="phone_holder">
     <span class="mobile_label re_edit_phone"></span>
@@ -288,6 +288,25 @@
   </div>
 </form>
 </div>
+
+<!-- phone number otp start -->
+<div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="mobileOtp">
+  <form [formGroup]="mobileOtpForm" (ngSubmit)="mobileotpngSubmit()">
+  <div class="otp_edit_field" >
+    <div class="form-group">
+      <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" />
+      <div class="btn_close_send">
+        <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid" (click)="mobileOtpSubmit()"><i class="fa fa-check" ></i></button>
+        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i class="fa fa-times"></i></button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!mobileOtpForm.controls['otp'].valid && mobileOtpForm.controls['otp'].touched" class="email_error_message" style="color: red">
+    <p>{{otpmsg}}</p>
+  </div>
+</form>
+</div>
+<!-- phone number otp end -->
 <!--track location html start-->
 <div class="email_container team_info_edit_wrapper mr-0-mbl ">
   <div class="email_holder_new form_group" >
