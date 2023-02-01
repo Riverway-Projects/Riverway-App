@@ -247,6 +247,7 @@
 
 .g-translate {
     left: 75px;
+    font-size: 20px;
 }
 
 .chat-opacity {
@@ -459,6 +460,25 @@ select + i.fa {
     height: 30px;
     margin: 0 10px 5px;
     cursor: pointer;
+}
+
+.translate-text{
+    display: flex;
+    position: absolute;
+    left: 70px;
+    font-size: 20px;
+    flex-direction: column;
+    top: 5px;
+    align-items: center;
+
+    mat-icon {
+        position: static;
+        margin-bottom: -5px;
+    }
+
+    span {
+        font-size: 10px;
+    }
 }
 
 .fa-commenting-o {

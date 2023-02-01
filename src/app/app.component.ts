@@ -147,7 +147,7 @@ export class AppComponent implements OnInit {
             this.appContext.recentMeetings = data["allMeetings"];
             this.appContext.hostedMeetings =
               this.appContext.recentMeetings.filter(
-                (obj) => obj.createdby == data["user"]["userUUID"]
+                (obj) => obj.createdby == data["user"]["userUUID"] 
               );
             this.appContext.ongoingMeetings =
               this.appContext.recentMeetings.filter(
