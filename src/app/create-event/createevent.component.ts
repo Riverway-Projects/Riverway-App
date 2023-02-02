@@ -92,6 +92,7 @@ adminSubmitShow:boolean = true;
       if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
         this.appContext.showLoader = true;
         this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
+          this.logger.info("UI","created admin",data,"NA",true);
           if (data['status'] == "success") {
             this.adminSubmitShow = false;
             if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
