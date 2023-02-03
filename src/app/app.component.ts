@@ -144,7 +144,7 @@ export class AppComponent implements OnInit {
             //   this.appContext.eventData = data["data"]["eventData"];
             // });
 
-            this.appContext.recentMeetings = data["allMeetings"];
+            this.appContext.recentMeetings = data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
             this.appContext.hostedMeetings =
               this.appContext.recentMeetings.filter(
                 (obj) => obj.createdby == data["user"]["userUUID"] 
@@ -486,7 +486,7 @@ export class AppComponent implements OnInit {
     if (!this.appContext.currentUser?.userUUID) return;
 
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
-      this.appContext.recentMeetings = data["allMeetings"] || [];
+      this.appContext.recentMeetings = data['allMeetings'] ? data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)) : []
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.createdby == data["user"]["userUUID"]
       );
