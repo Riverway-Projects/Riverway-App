@@ -46,6 +46,7 @@ export class SelfUser extends Participant {
   }
 
   async toggleAV(type) {
+    this.appContext.toggleAVPending = true;
     console.log("toggle Av self user..", this.peermanager.peers, this.appContext.localStream.getVideoTracks(), type)
     if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
       console.log("to do toggle  ..", this.participant.state)
@@ -87,7 +88,9 @@ export class SelfUser extends Participant {
 
       console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
-
+      setTimeout(() => {
+        this.appContext.toggleAVPending = false;
+      }, 200);
     }
 
 

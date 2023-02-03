@@ -1470,18 +1470,18 @@ export class Meeting {
       if (!showAll)
         this.appContext.recentMeetings = data["allMeetings"].filter(
           (obj) => obj.meetingUUID !== this.meeting.meetingUUID
-        );
-      else this.appContext.recentMeetings = data["allMeetings"];
+        ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
+      else this.appContext.recentMeetings = data["allMeetings"].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
 
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.createdby == data["user"]["userUUID"]
-      );
+      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
       this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.meetingEnded != "true"
-      );
+      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
       this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
         (obj) => obj.type == "scheduled"
-      );
+      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
     });
   }
 }

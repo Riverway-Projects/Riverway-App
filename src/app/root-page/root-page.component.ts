@@ -123,6 +123,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    if (navigator.userAgent.match(/Android/i)
+    || navigator.userAgent.match(/webOS/i)
+    || navigator.userAgent.match(/iPhone/i)
+    || navigator.userAgent.match(/iPad/i)
+    || navigator.userAgent.match(/iPod/i)
+    || navigator.userAgent.match(/BlackBerry/i)
+    || navigator.userAgent.match(/Windows Phone/i)) {
+      this.appContext.showSnackBar(
+        "warning",
+        `For a better experience, it is advised to connect via a desktop or laptop with a reliable network.`,
+        5000
+      );
+    }
     let isAppFGTrue = localStorage.getItem("isAppFG");
 
     window.addEventListener("beforeinstallprompt", (event) => {

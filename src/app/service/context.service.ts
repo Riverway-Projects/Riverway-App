@@ -106,6 +106,7 @@ export class ContextService {
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
+  toggleAVPending = false
 
   // tracker related observables
   currentlocation = new BehaviorSubject<any>(null);
