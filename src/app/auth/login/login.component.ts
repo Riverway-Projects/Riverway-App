@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ViewChild } from "@angular/core";
 import { FormControl, FormGroupDirective, NgForm, Validators } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { ApiService } from './../../service/api.service'
@@ -22,6 +23,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
   styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
+  @ViewChild('phonenumberinput') phoneNumberInputRef: any;
   emailFormControl = new FormControl('', [Validators.required, Validators.email]);
   passwordFormControl = new FormControl('', [Validators.required]);
   phoneNumberFormControl = new FormControl('', [Validators.required]);
@@ -54,6 +56,13 @@ export class LoginComponent implements OnInit {
           })
       }
     })
+  }
+
+  ngAfterViewInit() {
+    console.log(this.phoneNumberInputRef)
+    setTimeout(() => {
+      this.phoneNumberInputRef.nativeElement.focus()
+    }, 200);
   }
 
   login() {
