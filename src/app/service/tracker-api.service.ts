@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
+import { LoggerService } from './logger/logger.service';
 
 @Injectable({
   providedIn: 'root'
@@ -59,7 +60,7 @@ export class TrackerApiService {
   DeviceDetail: any;
 
 
-  constructor(private _http: HttpClient) {
+  constructor(private _http: HttpClient, private _logger: LoggerService) {
     this.util = new Utility();
     var utility = this.util;
     this.BRANCH_IO_LINK = 'https://api2.branch.io/v1/url';
@@ -103,6 +104,7 @@ export class TrackerApiService {
 
   error(dataname, error) {
     console.log('Api Events Error:' + dataname, error);
+    this._logger.error("ui","Api Events Error",{data:dataname,error:error})
   }
 
   check(otu?: string) {

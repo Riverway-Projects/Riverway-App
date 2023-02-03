@@ -224,6 +224,7 @@ mobileEditField:boolean = false;
         };
         // this.locservice.updateLocation(latLng2);
           this.currentPosition = position;
+          this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
             // alert("current")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
@@ -277,35 +278,16 @@ mobileEditField:boolean = false;
             console.log( this.userListData,"after  this.userListData");
             this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
             this.trackFromBrowser();
-            //emit value in sequence every 1 second
-            // this.myInterval = interval(1000);
-            // const subscribe = source.subscribe(() => console.log(new Date()));
-            // setTimeout(()=>{
-              // this.locservice.locationInit();
-             
-              // },10000)
-      //         this.myInterval = setInterval(function(){
-      //   console.log("mmk");
-      //   if ('geolocation' in navigator) {
-      //     navigator.geolocation.watchPosition((position) => {
-      //       // alert("posi")
-      //     //  console.log(position,"position ");
-      //      console.log(position.coords,"position loop")
-      //       // this.currentPosition = position;
-      //     })
-      //   }
-      // }, 2000);
+          
           })
         }
         });
       }
-      // this.geoCoder = new google.maps.Geocoder;
-      // console.log(this.geoCoder,"this.geoCoder");
+      
     });
     console.log(this.userListData,"this.userListData test")
    
     this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-    //  alert("recived");
      console.log(res,"user reciving new");
      this._logger.info("UI", "user added group socket triggered this._trackerUsers.userAddedOn()", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       this.userListData.push(res);
@@ -313,8 +295,8 @@ mobileEditField:boolean = false;
     })
 
     this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-      // alert("user update") 
       console.log(res,"detils socket");
+      this._logger.info("UI","user details updated Recived from socket",{data:res})
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
         if(res?.userUUID == this.userListData[i]?.userUUID){
@@ -326,66 +308,18 @@ mobileEditField:boolean = false;
          }
         }
     })
-    // this._event.userAdded().subscribe((newUser: any) => {
-    //   // alert("new user")
-    //     console.log(newUser,"newUser")
-    //   if (newUser['userObject']['userUUID'] != this.userObj.userUUID && !this._appContext.hmark[newUser['userObject']['userUUID']]) {
-    //     this._logger.debug("UI", "New User Added to the group.", { newUser: newUser, component: "Map" });
-    //     newUser['eventObject'] = this.eventObj;
-      
-    //     // let marker = this.createCM(null, newUser);
-    //     // this._appContext.hmark[newUser['userObject']['userUUID']] = marker;
-    //     this._appContext.userDict[newUser['userObject']['userUUID']] = newUser['userObject'];
-    //   }
-    // }, error => {
-    //   this._logger.debug("UI", "New User Added Error", { component: "Map" });
-    // });
-
-    // this.trackerApiSocketService.userAddedToGroup().subscribe(res=>{
-    //   // alert("reciving socket");
-    //   console.log(res,"reciving socket ");
-    // })
-  //   this.locservice.getsocketlocation().subscribe((res:any) =>{
-  //     // this.mapshow = true;
-  //     // console.log(this.userData,"userData checking")
-  //   console.log(res,"get location from socketres checking");
-
-  // //   let lat = res.lat;
-  // //   let lng = res.lng;
-  // //   setTimeout(()=>{
-  // //   if(typeof lat === "string"){
-  // //     let num = parseFloat(lat);
-  // //     this.lat = num;
-  // //   }else{
-  // //     this.lat = lat;
-  // //   }
-  // //   if(typeof lng === "string"){
-  // //     let num = parseFloat(lng);
-  // //     this.lng = num;
-  // //   }else{
-  // //     this.lng = lng;
-  // //   }
-  // // },100)
-  // console.log("msg: "+JSON.stringify(res));
-  // this.updateMarkers(res);
-  // })
-//  this.locservice.userLoc().subscribe(res=>{
-//    alert("getting loc")
-//    console.log(res,"reciving loc")
-//  })
+   
 this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-// console.log(res,"res checking from socket");
+  this._logger.info("UI","location reciving from socket",{data:res})
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
-  //  console.log("matching")
    this.userListData[i].lastLoc = res?.lastLoc;
    this.userListData[i].currentTS = res?.currentTS;
-  //  console.log(this.userListData[i],"entry checking");
     } 
   }
 })
 this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
-  // console.log(res,"res checking from socket");
+  this._logger.info("UI","grey color marker res from socket",{data:res})
   for (let i = 0; i < this.userListData?.length;i++) {
    if(res?.userUUID == this.userListData[i]?.userUUID){
     //  console.log("matching")
@@ -401,72 +335,23 @@ for(let i = 0;i < this.userListData?.length;i++){
   var t1 = new Date();
   var t2 = this.userListData[i].currentTS;
   var dif = Math.abs(t1.getTime() - t2) / 1000;
-  // console.log(dif,this.userListData[i].userName,"fifferenece")
   if(dif > 6){
-    // alert("not reciving")
     this.userListData[i]['isStatus'] = true;
-    // this.getIconUrl(this.userListData[i]);
   }else{
-    // alert("reciving")
     this.userListData[i]['isStatus'] = false;
-    // this.getIconUrl(this.userListData[i]);
   }
 }
 },6000)
-  //   this._trackerUsers.listen().subscribe((res:any) =>{
-  //     // alert("reciving")
-  //     // this.mapshow = true;
-  //     // console.log(this.userData,"userData checking")
-  //   console.log(res,"res checking from mobile");
-  //   console.log(this.currentUserDataMap,"this.currentUserDataMap from mobile")
-
-  // //   let lat = res.lat;
-  // //   let lng = res.lng;
-  // //   setTimeout(()=>{
-  // //   if(typeof lat === "string"){
-  // //     let num = parseFloat(lat);
-  // //     this.lat = num;
-  // //   }else{
-  // //     this.lat = lat;
-  // //   }
-  // //   if(typeof lng === "string"){
-  // //     let num = parseFloat(lng);
-  // //     this.lng = num;
-  // //   }else{
-  // //     this.lng = lng;
-  // //   }
-  // // },100)
-  //     // if(this.currentUserDataMap?.trackFrom == "Mobile App"){
-  //       // alert("logic work out from mobile")
-  //     console.log("msg: "+JSON.stringify(res));
-  //     this.updateMarkers(res);
-  //     // }else{
-        
-  //     // }
-  // })
-
   
-  // this.getAllGFlist();
-  // this._trackerUsers.locationPublished().subscribe((res:any)=>{
-  //   console.log(res,"res geo")
-  // })
   }
   getIconUrl(i){ 
-    //  alert("test");
-    // console.log(i,"recive")
-   
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      // return '../../assets/img/current_profile_icon.svg';
       return 'green';
     }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      // return '../../assets/img/profile_icon.svg'
       return 'blue';
-
     }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      // return '../../assets/img/current_profile_icon_red.svg';
       return 'red';
     }else if(i?.isGreyOut == true){
-      // return '../../assets/img/current_profile_icon_red.svg';
       return 'gray';
     }
 
@@ -474,42 +359,18 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
-    //  alert("coming from browser")
+      this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
       this.browserInterval = setInterval(()=>{
-        // console.log(this.userListData,"this.userListData test")
-        // if(this.userListData?.length > 0){
-          // console.log("mmk");
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
               (position) => {
                 if (position) {
-                  // console.log(
-                  //   'Latitude: ' +
-                  //     position.coords.latitude +
-                  //     'Longitude: ' +
-                  //     position.coords.longitude
-                  // );
-                  // console.log(position,"position checking")
-                  // this.lat = position.coords.latitude;
-                  // this.lng = position.coords.longitude;
-                  // console.log(this.lat);
-                  // console.log(this.lng);
-                  // console.log(this.userListData,"all users checking")
                   for(let i = 0;i< this.userListData?.length;i++){
                     if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-                      // console.log(this.userListData[i],"current user")
-                      // alert("match")
-                      // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-                      // console.log(users['usersData'][i],"users['usersData'][i]")
-                      // if (this.userObj['lastLoc'] == undefined) {
-                        // let lastLoc = JSON.parse(this.userObj['lastLoc']);
-                        // users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
-                        // this.userListData[i].lastLoc = 
                         let sendData = [{
-                          userUUID:this.userListData[i].userUUID,
-                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-                    }
-                  ]
+                                          userUUID:this.userListData[i].userUUID,
+                                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
+                                        }]
                         let latLng1 = {
                           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
                           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -540,12 +401,13 @@ for(let i = 0;i < this.userListData?.length;i++){
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
                     if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
-                      // console.log("prev and current same");
+                      this._logger.info("UI", "it's not sending location to socket from map component why bec curr and prev same loc", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }else{
                       console.log("prev and current not same");
+                      this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                       this._trackerUsers.browserlocationPublished(obj);
                       this.locservice.updateLocation(latLng1);
-                      this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
+                      
                     }
                       
                     }
@@ -556,12 +418,14 @@ for(let i = 0;i < this.userListData?.length;i++){
               (error) => console.log(error)
             );
           } else {
+            this._logger.error("UI","Geolocation is not supported by this browser",{},"");
             alert('Geolocation is not supported by this browser.');
           // }
         }
         }, 2000);
   }else{
     // alert("coming from mobile")get
+    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser})
     clearInterval(this.browserInterval);
   }
   }
