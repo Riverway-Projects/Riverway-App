@@ -2,6 +2,8 @@ import { Injectable } from "@angular/core";
 import  io from "socket.io-client";
 import { Observable, Subject, of, BehaviorSubject } from "rxjs";
 import { Utility } from "src/assets/util";
+import { LoggerService } from "./logger/logger.service";
+import { ContextService } from "./context.service";
 
 @Injectable()
 export class RtcService {
@@ -19,7 +21,7 @@ export class RtcService {
   waitForConnectionTrigger = new Subject();
 
 
-  constructor() {
+  constructor(private _logger:LoggerService, public appContext: ContextService) {
   }
 
   init(token) {
@@ -47,6 +49,7 @@ export class RtcService {
 
     this.socket.on("disconnect", (msg) => {
       console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
+      this._logger.error("UI","RTC Socket disconnect called",{data:this.appContext?.currentUser,errorMsg:msg});
       //if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
       this.disconnectedObs.next(true);
@@ -55,33 +58,40 @@ export class RtcService {
 
     this.socket.on("reconnecting", () => {
       console.log("RTC Socket Reconnecting .... ");
+      this._logger.error("UI","RTC Socket Reconnecting .... ",{data:this.appContext?.currentUser});
       this.disconnectedObs.next(true);
       this.connected = false;
     });
 
     this.socket.on("reconnect_error", () => {
       console.log("RTC Socket Reconnect ERROR !");
+      this._logger.error("UI","RTC Socket Reconnect ERROR !",{data:this.appContext?.currentUser});
     });
 
     this.socket.on("reconnect_failed", () => {
       console.log("RTC Socket Reconnect FAILED !!!!!");
+      this._logger.error("UI","RTC Socket Reconnect FAILED !!!!!",{data:this.appContext?.currentUser});
     });
 
     this.socket.on("connect", () => {
       console.log("RTC Socket Connected");
+      this._logger.info("UI","RTC Socket Connected",{data:this.appContext?.currentUser});
       this.connected = true;
       if (this.firstTimeConnect) {
         this.waitForConnectionTrigger.next("reconnected");
+        this._logger.error("UI","RTC Socket reconnected",{data:this.appContext?.currentUser});
         this.reconnectedObs.next(true);
       } else {
         this.firstTimeConnect = true
         this.waitForConnectionTrigger.next("connected");
+        this._logger.info("UI","RTC Socket Connected",{data:this.appContext?.currentUser});
         this.connectedObs.next(true);
       }
     });
 
     this.socket.on("error", (data) => {
       console.log("RTC Socket error connection .... ", data);
+      this._logger.error("UI","RTC Socket error connection .... ",{data:this.appContext?.currentUser});
     });
 
   }
@@ -102,8 +112,10 @@ export class RtcService {
     let sub = new Subject();
     this.socket.peerStatus[userUUID] = sub;
     console.log("[RTC_SERVICE] peerStatus listener added ", userUUID)
+    this._logger.info("UI","[RTC_SERVICE] peerStatus listener added",{data:userUUID});
     this.socket.on("peerStatus", (data) => {
       if (data.userUUID === userUUID && this.socket.peerStatus[data.userUUID]) {
+        this._logger.info("UI","[RTC_SERVICE] peerStatus on method",{data:data})
         this.socket.peerStatus[data.userUUID].next(data);
       }
     });
@@ -117,9 +129,11 @@ export class RtcService {
     let sub = new Subject();
     this.socket.iceCandidateObservers[userUUID] = sub;
     console.log("[RTC_SERVICE] meetingIceCandidate listener added ", userUUID)
+    this._logger.info("UI","[RTC_SERVICE] meetingIceCandidate listener added ",{data:userUUID});
     this.socket.on("meetingIceCandidate", (data) => {
       if (data.userUUID === userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
         console.log("[RTC_SERVICE] got meetingIceCandidate", data.userUUID)
+        this._logger.info("UI","[RTC_SERVICE] got meetingIceCandidate",{data:data});
         this.socket.iceCandidateObservers[data.userUUID].next(data);
       }
     });
@@ -134,9 +148,11 @@ export class RtcService {
     let sub = new Subject();
     this.socket.sdpObservers[userUUID] = sub;
     console.log("[RTC_SERVICE] meetingSDPListener listener added ", userUUID)
+    this._logger.info("UI","[RTC_SERVICE] meetingSDPListener listener added",{data:userUUID})
     this.socket.on("meetingSDP", (data) => {
       if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
         console.log("[RTC_SERVICE] meetingSDPListener listener got ", userUUID, data)
+        this._logger.info("UI","[RTC_SERVICE] meetingSDPListener listener got",{data:data})
         this.socket.sdpObservers[data.userUUID].next(data);
       }
     });

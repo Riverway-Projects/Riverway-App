@@ -6,6 +6,7 @@ import { tap } from 'rxjs/operators';
 import { Utility } from "src/assets/util";
 import { EventService } from "./event.service";
 import { ContextService } from "./context.service";
+import { LoggerService } from './logger/logger.service';
 
 @Injectable({
   providedIn: "root"
@@ -13,10 +14,14 @@ import { ContextService } from "./context.service";
 export class ApiService {
   util: any;
 
-  constructor(private _http: HttpClient, public appContext: ContextService, private event: EventService, private router: Router) {
+  constructor(private _http: HttpClient, public appContext: ContextService, private event: EventService, private router: Router,
+    private logger:LoggerService) {
     this.util = new Utility();
   }
-
+  error(dataname, error) {
+    console.log('Api Events Error:' + dataname, error);
+    this.logger.error("UI","Tracker Api Events Error",{data:dataname,error:error})
+  }
   check(otu?: string) {
     return this._http.post(
       `${this.util.getApiUrl('check')}`,
@@ -32,6 +37,7 @@ export class ApiService {
         error => {
           // this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
           console.error(error)
+          this.error("check api",error)
         }
       )
     );
@@ -49,6 +55,7 @@ export class ApiService {
           },
           error => {
             // this.appContext.showSnackBar("error", "meetingCheck 1 error: " + error.message, 5000);
+            this.error("meetingcheck api",error)
             console.error(error)
           }
         )
@@ -64,6 +71,7 @@ export class ApiService {
           },
           error => {
             // this.appContext.showSnackBar("error", "meetingCheck 2 error: " + error.message, 5000);
+            this.error("meetingcheck This is added as payload for POST is mandatory.",error)
             console.error(error)
           }
         )
@@ -82,6 +90,7 @@ export class ApiService {
         },
         error => {
           // this.appContext.showSnackBar("error", "approvalRequest error: " + error.message, 5000);
+          this.error("approvalRequest api",error);
           console.error(error)
         }
       )
@@ -99,6 +108,7 @@ export class ApiService {
         },
         error => {
           // this.appContext.showSnackBar("error", "approveRequest error: " + error.message, 5000);
+          this.error("approveRequest",error)
           console.error(error)
         }
       )
@@ -118,6 +128,7 @@ export class ApiService {
         },
         error => {
           // this.appContext.showSnackBar("error", "checkIfApproved error: " + error.message, 5000);
+          this.error("checkIfApproved",error)
           console.error(error)
         }
       )
@@ -145,6 +156,7 @@ export class ApiService {
         },
         error => {
           // this.appContext.showSnackBar("error", "authenticate error: " + error.message, 5000);
+          this.error("authenticate",error)
           console.error(error)
         }
       )
@@ -161,6 +173,7 @@ export class ApiService {
         },
         error => {
           // this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 5000);
+          this.error("getMeetingToken",error)
           console.error(error)
         }
       )
@@ -185,6 +198,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("createeum",error)
           console.log(error)
         }
       )
@@ -209,6 +223,7 @@ export class ApiService {
         error => {
           // this.appContext.showSnackBar("error", "getEvent error: " + error.message, 5000);
           // console.error(error)
+          this.error("geteudet",error)
         }
       )
     );
@@ -223,6 +238,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("createUser",error)
           // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
           console.error(error)
         }
@@ -239,6 +255,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getuserdetails",error)
           // this.appContext.showSnackBar("error", "getUser error: " + error.message, 5000);
           console.error(error)
         }
@@ -255,6 +272,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getuserdetails",error)
           // this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
           console.error(error)
         }
@@ -271,6 +289,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getUserMeetingState",error)
           // this.appContext.showSnackBar("error", "getUserMeetingState error: " + error.message, 5000);
           console.error(error)
         }
@@ -287,6 +306,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("updateUserMeetingState",error)
           // this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
           console.error(error)
         }
@@ -303,6 +323,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("updateUserMeetingState",error)
           // this.appContext.showSnackBar("error", "updateUserMeetingStateByOther error: " + error.message, 5000);
           console.error(error)
         }
@@ -317,7 +338,7 @@ export class ApiService {
     }).pipe(
       tap( // Log the result or error
         data => console.log('removeUser', data),
-        error => console.error('removeUser', error)
+        error => this.error('removeUser', error)
       )
     );
   }
@@ -331,6 +352,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("generateotu",error)
           // this.appContext.showSnackBar("error", "generateOneTimeURL error: " + error.message, 5000);
           console.error(error)
         }
@@ -352,6 +374,7 @@ export class ApiService {
        
         },
         error => {
+          this.error("joinusev",error)
           console.log(error)
         }
       )
@@ -372,6 +395,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
+            this.error("getAllUsersForEvent",error)
             // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
             console.error(error)
           }
@@ -392,6 +416,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
+            this.error("settransmsg",error)
             // this.appContext.showSnackBar("error", "updateTranslatedMsg error: " + error.message, 5000);
             console.error(error)
           }
@@ -408,6 +433,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("gettransmsg",error)
           // this.appContext.showSnackBar("error", "getTranslatedMsg error: " + error.message, 5000);
           console.error(error)
         }
@@ -424,6 +450,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("updateUserDetails",error)
           // this.appContext.showSnackBar("error", "updateUserDetails error: " + error.message, 5000);
           console.error(error)
         }
@@ -440,6 +467,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getMultiGroupChat",error)
           // this.appContext.showSnackBar("error", "getMultiGroupMessageHistory error: " + error.message, 5000);
           console.error(error)
         }
@@ -456,6 +484,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getgroupchat",error)
           // this.appContext.showSnackBar("error", "getGroupChatHistory error: " + error.message, 5000);
           console.error(error)
         }
@@ -472,6 +501,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getuserchat",error)
           // this.appContext.showSnackBar("error", "getChatHistory error: " + error.message, 5000);
           console.error(error)
         }
@@ -488,6 +518,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("deletechat",error)
           // this.appContext.showSnackBar("error", "deleteChatMessage error: " + error.message, 5000);
           console.error(error)
         }
@@ -524,6 +555,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("createEventWU",error)
           console.log(error)
         }
       )
@@ -542,6 +574,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getAllEvents",error)
           console.log(error)
         }
       )
@@ -566,6 +599,7 @@ export class ApiService {
             // this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
           }
           console.error(error)
+          this.error("createMeeting",error)
         }
       )
     );
@@ -582,6 +616,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getAllMeetings",error)
           // this.appContext.showSnackBar("error", "getAllMeetings error: " + error.message, 5000);
           console.error(error)
         }
@@ -604,6 +639,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getMyMeetings",error)
           // this.appContext.showSnackBar("error", "getMyMeetings error: " + error.message, 5000);
           console.error(error)
         }
@@ -622,6 +658,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getAllUsersForMeeting",error)
           // this.appContext.showSnackBar("error", "getAllUsersForMeeting error: " + error.message, 5000);
           console.error(error)
         }
@@ -640,6 +677,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getMeetingDetails",error)
           // this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
           console.error(error)
         }
@@ -658,6 +696,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("updateMeetingDetails",error)
           // this.appContext.showSnackBar("error", "updateMeetingDetails error: " + error.message, 5000);
           console.error(error)
         }
@@ -678,6 +717,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("generateOTU",error)
           // this.appContext.showSnackBar("error", "getMeetingOTMU error: " + error.message, 5000);
           console.error(error)
         }
@@ -696,6 +736,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("joinMeeting",error)
           // this.appContext.showSnackBar("error", "joinMeeting error: " + error.message, 5000);
           console.error(error)
         }
@@ -714,6 +755,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("getMeetingIDOTU",error)
           // this.appContext.showSnackBar("error", "getMeetingUUIDByOTMU error: " + error.message, 5000);
           console.error(error)
         }
@@ -754,6 +796,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
+          this.error("leaveMeeting",error)
           // this.appContext.showSnackBar("error", "leaveMeeting error: " + error.message, 5000);
           console.error(error)
         }

@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import io from 'socket.io-client';
 import { Observable, Subscriber } from 'rxjs';
 import { Utility } from 'src/assets/util';
+import { LoggerService } from './logger/logger.service';
+import { ContextService } from './context.service';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +14,7 @@ export class TrackerApiSocketService {
     private url;
     private socket;
 
-  constructor(public http:HttpClient) { 
+  constructor(public http:HttpClient,private logger:LoggerService,public appContext: ContextService) { 
     let utility = new Utility();
     this.url = utility.getTrackerApiSocketUrl('');
   }
@@ -67,26 +69,30 @@ export class TrackerApiSocketService {
       });
     this.socket.on("disconnect", (msg:any) => {
       console.log("tracker api Socket new disconnect called", msg);
+      this.logger.error("UI","tracker api Socket new disconnect called",{data:this.appContext?.currentUser,msg:msg});
       //if(this.connected == true)
    
     });
 
     this.socket.on("reconnecting", () => {
       console.log("tracker api Socket new Reconnecting .... ");
+      this.logger.error("UI","tracker api Socket new Reconnecting .... ",{data:this.appContext?.currentUser});
       ;
     });
 
     this.socket.on("reconnect_error", () => {
       console.log("tracker api Socket new Reconnect ERROR !");
+      this.logger.error("UI","tracker api Socket new Reconnect ERROR ! ",{data:this.appContext?.currentUser});
     });
 
     this.socket.on("reconnect_failed", () => {
       console.log("tracker api Socket new Reconnect FAILED !!!!!");
+      this.logger.error("UI","tracker api Socket new Reconnect FAILED !!!!! ",{data:this.appContext?.currentUser});
     });
 
     this.socket.on("connect", () => {
       console.log("tracker api Socket new Connected");
-     
+      this.logger.info("UI","tracker api Socket new Connected ",{data:this.appContext?.currentUser});
     });
     this.socket.on('sendUserLocation', (location:any) => {
       console.log(location,"tracker  new location")

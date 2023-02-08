@@ -238,7 +238,6 @@ mobileEditField:boolean = false;
                   this._event.userEventsSubscribe(sdata);
                 }
             
-      
               }
               this._appContext.userDict[userList[user]['userUUID']] = userList[user];
             }
@@ -289,7 +288,7 @@ mobileEditField:boolean = false;
    
     this._trackerUsers.userAddedOn().subscribe((res:any) =>{
      console.log(res,"user reciving new");
-     this._logger.info("UI", "user added group socket triggered this._trackerUsers.userAddedOn()", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+     this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       this.userListData.push(res);
       console.log(this.userListData,"this.userListData new user"); 
     })
@@ -401,7 +400,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
                     if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
-                      this._logger.info("UI", "it's not sending location to socket from map component why bec curr and prev same loc", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
+                      this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }else{
                       console.log("prev and current not same");
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
@@ -418,7 +417,7 @@ for(let i = 0;i < this.userListData?.length;i++){
               (error) => console.log(error)
             );
           } else {
-            this._logger.error("UI","Geolocation is not supported by this browser",{},"");
+            this._logger.error("UI","Geolocation is not supported by this browser",{data:this._appContext?.currentUser},"");
             alert('Geolocation is not supported by this browser.');
           // }
         }
@@ -438,25 +437,11 @@ for(let i = 0;i < this.userListData?.length;i++){
     
   }
   showAllMarkers(){
-    alert("map component");
-    // this.agmMap.fitBounds.
-    // this.agmMap.mapReady.subscribe(map => {
-      // alert("calling")
-      // const bounds = new google.maps.LatLngBounds();
-      // for (const mm of this.userListData) {
-      //   console.log(mm,"mm");
-      //   let lastloc = JSON.parse(mm.lastLoc)
-      //   bounds.extend(new google.maps.LatLng(lastloc.lat, lastloc.lng));
-      // }
-      // map.fitBounds(bounds);
-    // });
-  
     this.fitboundShow = true;
     setTimeout(()=>{
       this.fitboundShow = false;
     },100)
     
-
   }
   changeMapZoom(e: any): any {
     this.zoom = e;
@@ -466,40 +451,25 @@ for(let i = 0;i < this.userListData?.length;i++){
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.emailForm = this.formBuilder.group({
-   
-      // 'companyPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
-      'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      // 'companyAddress': [null, Validators.required]
+      'email': [null, [Validators.required, Validators.pattern(emailregex)]]
     });
   }
   mobileFormVal() {
-    // let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.mobileForm = this.formBuilder.group({
-   
-       'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
-      // 'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      // 'companyAddress': [null, Validators.required]
+       'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]]
     });
   }
   otpFormVal() {
-    // let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.otpForm = this.formBuilder.group({
-   
-       'otp': [null, [Validators.required]],
-      // 'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      // 'companyAddress': [null, Validators.required]
+       'otp': [null, [Validators.required]]
     });
   }
   mobileOtpFormVal() {
-    // let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.mobileOtpForm = this.formBuilder.group({
-   
-       'otp': [null, [Validators.required]],
-      // 'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      // 'companyAddress': [null, Validators.required]
+       'otp': [null, [Validators.required]]
     });
   }
   getErrorEmail() {
@@ -529,22 +499,10 @@ for(let i = 0;i < this.userListData?.length;i++){
     this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
       console.log(data,"sms data checking")
       // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-      this._logger.info("UI", "Self Marker InfoWindow Edited mobile", { component: "map component info window", userUUID: this._appContext.currentUser['userUUID'], markermobile: this.mobileForm.value.mobile });
+     // this._logger.info("UI", "Self Marker InfoWindow mobile number changed by sms otp", { component: "map component info window", userUUID: this._appContext.currentUser['userUUID'], markermobile: this.mobileForm.value.mobile });
       console.log(data)
     });
-    // let currentUserData =  this._appContext.currentUser;
-    //       currentUserData['usermobile'] = this.mobileForm.value.mobile;
-    // this.apiService.updateUserDetails(currentUserData).subscribe((data:any) => {
-    //   this.mobileEditField = false;
-    //   // this.mobileLabel = this.mobileForm.value.mobile;
-    //   console.log(data,"updated mobile");
-    //   if(this.currentUserDataMap?.userUUID == data?.userUUID){
-    //     this.currentUserDataMap = data;
-    //   }
-    //   // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-    //   this._logger.info("UI", "Self Marker InfoWindow Edited Mobile Number", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markermobile: this.mobileForm.value.mobile });
-    // });
-
+    
   }
   mobileOtpSubmit(){
     console.log(this.mobileOtpForm.value)
@@ -570,7 +528,7 @@ for(let i = 0;i < this.userListData?.length;i++){
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
+            this._logger.info("UI", "Self Marker InfoWindow changed mobile no sucessfully", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
           })
       }
     });
@@ -585,7 +543,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   this._appContext.currentUser['useremail'] = this.emailForm.value.email;
   this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
     // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-    this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
+    //this._logger.info("UI", "Self Marker InfoWindow changed email by email otp", { component: "map", userUUID: this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
     console.log(data)
   });
   }
@@ -613,7 +571,7 @@ for(let i = 0;i < this.userListData?.length;i++){
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
+            this._logger.info("UI", "Self Marker InfoWindow changed E-Mail sucessfully", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
           })
       }
     });
@@ -626,7 +584,7 @@ onFocusOutEventForUsername(ev){
     this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
       this.username = ev.target.value;
       this.currentUserDataMap = data;
-      this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'], markerusername: ev.target.value });
+      this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
     })
   }else{
     console.log("same")
@@ -653,7 +611,7 @@ onFocusOutEventForUsername(ev){
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow Edited E-Mail", { component: "Markeriw", userUUID:  this._appContext.currentUser['userUUID'], currentUserProfileUrl: result?.data?.userPhoto });
+            this._logger.info("UI", "Self Marker InfoWindow profile picture", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
           })
         }else{
           console.log("close")
@@ -974,6 +932,7 @@ console.log("else")
       console.log(res,"res checking");
       if(res.status == 200){
         this.toastr.success('Map device to user sucessfully');
+        this._logger.info("UI","Map device to user sucessfully",{userUUID:this._appContext.currentUser.userUUID,deviceID:"deviceId"})
         // this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
           // alert("ngoninit")
           // let userListData = users['usersData'];
@@ -1143,7 +1102,7 @@ getLat(data){
       this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
         this.currentUserDataMap = data;
-        this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "Markeriw", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
+        this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
         
         
       })
@@ -1487,11 +1446,13 @@ getLat(data){
     gfData.fenceDetails.centre = `${lati},${long}`
     console.log(gfData,"after ev checking")
     this._api.getGeofence(gfData).subscribe(data => { 
+      this._logger.info("UI","geofence added",{data:data})
       console.log(data,"data checking")
       this.gfListData.push(data);
       console.log(this.gfListData,"this.gfListData after added")
       this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
-      // console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
+      // console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking");
+      this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData})
       this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
       // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
@@ -1888,7 +1849,8 @@ export class MapUnmapDevicePopup implements OnInit {
   }
   qrInputShow: boolean;
   qrshow: boolean;
-  constructor(public dialogRef: MatDialogRef<MapUnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService) { }
+  constructor(public dialogRef: MatDialogRef<MapUnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
+  private _logger:LoggerService) { }
 
   ngOnInit(): void {
     this.deviceId = this.data[0];
@@ -1915,6 +1877,7 @@ export class MapUnmapDevicePopup implements OnInit {
     console.log(ev.target.value,"ev val checking")
     this.qrshow = false;
     this.qrScanMessage.title = "QR code scanned sucessfully"
+    this._logger.info("UI","QR code scanned sucessfully",{userUUID:this.currentUserDataMap?.userUUID})
   }
   getResult(ev,data){
  
@@ -1927,7 +1890,8 @@ export class MapUnmapDevicePopup implements OnInit {
         this.qrInputShow = false;
         this.qrshow = true;
         this.qrScanMessage.code = 1;
-        this.qrScanMessage.title = "QR code scanned sucessfully"
+        this.qrScanMessage.title = "QR code scanned sucessfully";
+        
         this.deviceId = sp[1];
       
         // IOTMapDeviceToUser

@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 // import * as io from 'socket.io-client';
 import io from 'socket.io-client';
 import { Observable, Subscriber } from 'rxjs';
+import { LoggerService } from './logger/logger.service';
+import { ContextService } from './context.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +13,7 @@ export class TrackingUsersService {
   public socket: any;
   public socket1: any;
 
-  constructor(public http:HttpClient) { 
+  constructor(public http:HttpClient,private logger:LoggerService,private appcontext:ContextService) { 
     this.init();
   }
   init() {
@@ -57,25 +59,30 @@ export class TrackingUsersService {
     this.socket = io('https://locservice.onrender.com/', { transports : ['websocket'] });
     this.socket.on("disconnect", (msg:any) => {
       console.log("tracker users Socket disconnect called", msg);
+      this.logger.error("UI","tracker users Socket disconnect called",{data:this.appcontext?.currentUser,msg:msg});
       //if(this.connected == true)
    
     });
 
     this.socket.on("reconnecting", () => {
       console.log("tracker users Socket Reconnecting .... ");
-      ;
+      this.logger.error("UI","tracker users Socket Reconnecting .... ",{data:this.appcontext?.currentUser});
+      
     });
 
     this.socket.on("reconnect_error", () => {
       console.log("tracker users Socket Reconnect ERROR !");
+      this.logger.error("UI","tracker users Socket Reconnect ERROR !",{data:this.appcontext?.currentUser});
     });
 
     this.socket.on("reconnect_failed", () => {
       console.log("tracker users Socket Reconnect FAILED !!!!!");
+      this.logger.error("UI","tracker users Socket Reconnect FAILED !!!!!",{data:this.appcontext?.currentUser});
     });
 
     this.socket.on("connect", () => {
       console.log("tracker users Socket Connected");
+      this.logger.error("UI","tracker users Socket Connected",{data:this.appcontext?.currentUser});
      
     });
     this.socket.on('sendUserLocation', (location:any) => {
@@ -132,7 +139,8 @@ export class TrackingUsersService {
   }
 
   sendGfList(data){
-    console.log(data,"data in socket sendgflist")
+    console.log(data,"data in socket sendgflist");
+    this.logger.info("UI","[tracking users] getgflist emit",{data:data})
     this.socket.emit('getgflist',data);
   }
 //changed to single emit
@@ -140,6 +148,7 @@ export class TrackingUsersService {
     console.log(data,"send the browser location")
     // this.socket.emit('userIdReceived',);
     //change the event name to single emiting location streaming
+    this.logger.info("UI","[tracking users] userLocationUpdated emit",{data:data})
     this.socket.emit('userLocationUpdated',data);
   }
   receivingLocationFromSocket(){
@@ -152,6 +161,7 @@ export class TrackingUsersService {
   }
   trackFromUpdated(data){
     console.log(data,"data track from updated socket")
+    this.logger.info("UI","[tracking users] trackFromUpdated emit",{data:data})
     this.socket.emit('trackFromUpdated',data);
   }
   sendUserLocationFromBrowser(){
@@ -175,6 +185,7 @@ export class TrackingUsersService {
   userAddedEmit(userobj){
     console.log(userobj,"send the browser location")
     // this.socket.emit('userIdReceived',);
+    this.logger.info("UI","[tracking users] userAddedCl emit",{data:userobj})
     this.socket.emit('userAddedCl',userobj);
   }
   userAddedOn(){

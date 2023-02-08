@@ -66,6 +66,7 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
     console.log(this.currgeofenceData,"currgeofenceData")
     this.apiService.getAllUsers().subscribe((users) => {
            // alert("all users api")
+           this._logger.info("UI","getting all users",{component:"geofenceinfowindow",data:users})
             console.log(users,"get all users")
             this.userList = users['usersData'];
             let   userWatchData = { "userId": null, "isCustomRingtoneSet":null, "enterexit": null, "alert": null, "dist": null, distanceUnit: null, "thres": false, "fence": false, ringtone: null };
@@ -79,6 +80,7 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
           });
 
           this.apiService.getGFUserList(this.currgeofenceData.obj.userListId).subscribe((users) => {
+            this._logger.info("UI","getting geofence users list from api",{component:"geofenceinfowindow",userListId:this.currgeofenceData.obj.userListId,data:users})
             console.log(users,"getgfuser list res")
             let userList = users['usrList'];
             let userList1 = JSON.stringify(users['usrList']);

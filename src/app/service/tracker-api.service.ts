@@ -104,7 +104,7 @@ export class TrackerApiService {
 
   error(dataname, error) {
     console.log('Api Events Error:' + dataname, error);
-    this._logger.error("ui","Api Events Error",{data:dataname,error:error})
+    this._logger.error("UI","Tracker Api Events Error",{data:dataname,error:error})
   }
 
   check(otu?: string) {

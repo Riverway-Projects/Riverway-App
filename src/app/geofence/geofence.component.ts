@@ -580,6 +580,7 @@ export class GeofenceComponent implements OnInit {
         if(this._appContext.geoFenceList[i]?.fenceId == gfId) {
           this._appContext.geoFenceList[i].active = true;
           this._api.updateGeofence(this._appContext.geoFenceList[i]?.fenceId, this._appContext.geoFenceList[i]).subscribe(data => {
+            this._logger.info("UI","geofence data updated",{component:"geofence component",data:data});
             // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
             console.log(data,"if update geofence")
           })
@@ -596,6 +597,7 @@ export class GeofenceComponent implements OnInit {
           this._appContext.geoFenceList[i].active = false;
           this._api.updateGeofence(this._appContext.geoFenceList[i]?.fenceId, this._appContext.geoFenceList[i]).subscribe(data => {
             // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+            this._logger.info("UI","geofence data updated",{component:"geofence component",data:data});
             console.log(data,"else update geofence")
           })
         }

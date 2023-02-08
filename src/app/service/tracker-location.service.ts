@@ -58,11 +58,11 @@ export class LocationEventService {
     
     this.socket.on('disconnect', (msg) => {
       console.log("tracker-location socket",msg)
-      this.logger.debug("UI", "tracker-location socket - disconnect called", msg);
+      this.logger.debug("UI", "tracker-location socket - disconnect called", {data:this._appContext?.currentUser,msg:msg});
     });
 
     this.socket.on('connect', () => {
-      this.logger.debug("UI", "tracker-location Socket connected", "connected");
+      this.logger.debug("UI", "tracker-location Socket connected", {data:this._appContext?.currentUser});
       console.log("tracker-location socket connected")
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
     });
@@ -74,12 +74,12 @@ export class LocationEventService {
 
     this.socket.on('reconnect_error', () => {
       console.log("tracker-location socket error")
-      this.logger.debug("UI", "Socket Reconnect Error", "Reconnect Error");
+      this.logger.debug("UI", "Socket Reconnect Error",{data:this._appContext?.currentUser});
     });
 
     this.socket.on('reconnect_failed', () => {
       console.log("tracker-location socket reconnect failed" )
-      this.logger.debug("UI", "Socket Reconnect Failed", "Reconnect Failed");
+      this.logger.debug("UI", "Socket Reconnect Failed",{data:this._appContext?.currentUser});
     });
 
     // this.socket.on('userLoc', function (data) {
@@ -117,12 +117,13 @@ export class LocationEventService {
   }
 
   updateLocation = (location) => {
-    console.log(location,"location checking venu")
+    this.logger.info("UI","[tracker location service]userLocationUpdated emit",{data:location})
     this.socket.emit('userLocationUpdated', location);
   }
   updateSocketLocation = (location) => {
     // alert("socketLoc service")
     console.log(location,"socket location checking venu")
+    this.logger.info("UI","[tracker location service]socketLoc emit",{data:location})
     this.socket.emit('socketLoc', location);
   }
 

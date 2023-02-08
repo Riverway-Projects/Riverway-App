@@ -72,6 +72,7 @@ export class EventService {
     this.socket.userDetailUpdatedCMObservers = {};
     this.socket.on("disconnect", (msg) => {
       console.log("EVENT Socket disconnect called", msg, this.firstTimeConnect);
+      this.logger.error("UI","EVENT Socket disconnect called",{data:this.appContext?.currentUser,msg:msg})
       //if(this.connected == true)
       this.waitForConnectionTrigger.next("disconnected");
       this.disconnectedObs.next(true);
@@ -80,32 +81,39 @@ export class EventService {
 
     this.socket.on("reconnecting", () => {
       console.log("EVENT Socket Reconnecting .... ");
+      this.logger.error("UI","EVENT Socket Reconnecting .... ",{data:this.appContext?.currentUser})
       this.disconnectedObs.next(true);
       this.connected = false;
     });
 
     this.socket.on("reconnect_error", () => {
+      this.logger.error("UI","EVENT Socket reconnect_error .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Reconnect ERROR !");
     });
 
     this.socket.on("reconnect_failed", () => {
+      this.logger.error("UI","EVENT Socket reconnect_failed .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Reconnect FAILED !!!!!");
     });
 
     this.socket.on("connect", () => {
+      this.logger.info("UI","EVENT Socket connect .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Connected");
       this.connected = true;
       if (this.firstTimeConnect) {
+        this.logger.error("UI","EVENT Socket reconnected .... ",{data:this.appContext?.currentUser})
         this.waitForConnectionTrigger.next("reconnected");
         this.reconnectedObs.next(true);
       } else {
         this.firstTimeConnect = true
+        this.logger.info("UI","EVENT Socket connected .... ",{data:this.appContext?.currentUser})
         this.waitForConnectionTrigger.next("connected");
         this.connectedObs.next(true);
       }
     });
 
     this.socket.on("error", (data) => {
+      this.logger.error("UI","EVENT Socket error connection ....",{data:this.appContext?.currentUser,msg:data})
       console.log("EVENT Socket error connection .... ", data);
     });
     // this.socket.on("UserRemoved", user => {
