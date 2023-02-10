@@ -35,7 +35,6 @@ export class LoggerService {
   }
 
   loggerinit(token, data) {
-    alert("logger init");
     console.log(token,data,"token data")
     if (this.liveTrace == true) {
       var u = this.url + "?token=" + token + "&app=ConferencingApp";
