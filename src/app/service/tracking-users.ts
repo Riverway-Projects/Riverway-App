@@ -214,4 +214,10 @@ export class TrackingUsersService {
       })
     })
   }
+  userDetailsUpdateEmit(userobj){
+    console.log(userobj,"send the browser location")
+    // this.socket.emit('userIdReceived',);
+    this.logger.info("UI","[tracking users] userDetailUpdated emit",{data:userobj})
+    this.socket.emit('userDetailUpdated',userobj);
+  }
 }

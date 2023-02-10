@@ -517,6 +517,7 @@ for(let i = 0;i < this.userListData?.length;i++){
         this.otpmsg = "Invalid OTP";
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
+            this._trackerUsers.userDetailsUpdateEmit(data);
             console.log(data,"updated mail")
             this.mobileOtp = false;
             this.mobileField = true;
@@ -561,6 +562,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             console.log(data,"updated mail")
+            this._trackerUsers.userDetailsUpdateEmit(data);
             this.otpField = false;
             this.emailField = true;
             this.emailEditField = false;
@@ -582,6 +584,7 @@ onFocusOutEventForUsername(ev){
     this._appContext.currentUser['userName'] = ev.target.value;
     this.userObj = this._appContext.currentUser;
     this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
+      this._trackerUsers.userDetailsUpdateEmit(data);
       this.username = ev.target.value;
       this.currentUserDataMap = data;
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
@@ -604,6 +607,7 @@ onFocusOutEventForUsername(ev){
           this.currentUserDataMap['userProfile'] = result?.data?.userPhoto;
           console.log(this._appContext.currentUser,"this._appContext.currentUser profile")
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
+            this._trackerUsers.userDetailsUpdateEmit(data);
             console.log(data,"updated mail")
             // for(let i = 0;i < this.userListData?.length;i++){
               if(this.currentUserDataMap?.userUUID == data?.userUUID){
@@ -1101,6 +1105,7 @@ getLat(data){
       this.userObj = this._appContext.currentUser;
       this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
+        this._trackerUsers.userDetailsUpdateEmit(data);
         this.currentUserDataMap = data;
         this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
         
