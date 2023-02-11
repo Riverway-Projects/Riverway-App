@@ -359,6 +359,13 @@ export class Meeting {
         let pco = this.appContext.peermanager.peers[userUUID];
         pco.setBandwidth(noOfPeers);
       }
+
+      if(this.screenShareStream) {
+        for (let userUUID in this.screenSharePeers) {
+          let pco = this.screenSharePeers[userUUID];
+          pco.setBandwidth(noOfPeers);
+        }
+      }
     };
 
     this.connectionCheckInterval = setInterval(() => {
@@ -1196,7 +1203,7 @@ export class Meeting {
     }
 
     try {
-      this.screenShareStream = await this.media.getDisplayMedia();
+      this.screenShareStream = await this.media.getDisplayMedia(); 
       this.rtc.screenShare({ type: "start" });
       let screenShareTrack = this.screenShareStream.getVideoTracks()[0]
 

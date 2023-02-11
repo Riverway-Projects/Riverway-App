@@ -240,6 +240,7 @@ export class ContextService {
   environment = environment.environment;
   debugParticipantCard = false;
   initialBandWidth = 2000;
+  initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
   audioCtx = null
@@ -265,8 +266,7 @@ export class ContextService {
     video: {
       width: 1280,
       height: 720,
-      frameRate: 18,
-    }, 
+    },
     audio: false
   }
 
