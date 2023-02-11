@@ -270,6 +270,8 @@ export class ContextService {
     audio: false
   }
 
+  retryPeers = {};
+
   constructor(
     private rtc: RtcService,
     private route: Router,
@@ -478,7 +480,7 @@ export class ContextService {
       joinNotify.play();
     } catch (err) {
       this.logger.error(
-        "Fascade",
+        "Facade",
         "Unhandled exception inside playNotification( ) in context.service.ts",
         {
           currentUser: this.currentUser,
@@ -662,5 +664,9 @@ export class ContextService {
         id + 4 <= otum.length && id != 0 && id % 3 == 0 ? a + " " + i : a + i,
       ""
     );
+  }
+
+  removeTokenFromMeetingData(meeting) {
+    return { ...meeting, meetingToken: undefined }
   }
 }
