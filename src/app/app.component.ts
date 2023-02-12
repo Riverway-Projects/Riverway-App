@@ -106,12 +106,12 @@ export class AppComponent implements OnInit {
 
             if (isRegistering && isRegistering == "2") {
               this.appContext.showNotification({
-                title: "Registration failed",
-                body: `Looks like your previous attempt to register has failed.
-                Please check if third-party cookies are blocked in your browser settings
-                <b>Settings -> Privacy and security -> Cookies and Other site data -> enable Allow all cookies</b>
+                title: "Enable Cookie to complete registeration ",
+                body: `It appears that your previous attempt to register was unsuccessful.
+                Please check your browser's settings to see if third-party cookies are blocked
+                <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
                 `,
-                duration: 10000,
+                duration: 50000,
                 type: "error",
                 placement: "bottomLeft",
               });
