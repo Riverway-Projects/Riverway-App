@@ -156,7 +156,7 @@ export class LoggerService {
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data
       },
     };
     item.data['clientDetails'] = this.browserDetails;
@@ -185,14 +185,14 @@ export class LoggerService {
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data
       },
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
   }
 
-  info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
+  info(module: string, message: string, data: any = {}, meetingUUID?: string, includeClientDetails?: boolean) {
     if(message.trim().length <= 0) {
       return;
     }
@@ -213,7 +213,7 @@ export class LoggerService {
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data
       },
     };
     if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
