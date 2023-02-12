@@ -58,7 +58,7 @@ export class LocalmediaService {
         .getUserMedia(constraints)
         .then(async (stream: MediaStream) => {
           this.logger.info(
-            "Fascade",
+            "Facade",
             "Self stream in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -89,7 +89,6 @@ export class LocalmediaService {
             },
             ""
           );
-          console.log("+++ +GOT MEDIA", stream, stream.getTracks());
 
           this.mediaAvailable.next(stream);
           this.appContext.localStream = stream;
@@ -97,7 +96,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -200,7 +199,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -272,7 +271,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -375,7 +374,7 @@ export class LocalmediaService {
           console.error("== got error enumerateDevices devices", e);
           this.logger.error(
             "Facade",
-            "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade",
+            "Angular exception handler inside getEnumeratedDevices() in meeting.ts Facade",
             e
           );
           reject(e);

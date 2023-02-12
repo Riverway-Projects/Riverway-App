@@ -638,6 +638,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData["meetingUUID"];
     this.meeting.meetingTopic = meetingData["meetingName"];
     this.appContext.currentMeeting = meetingData;
+    this.logger.setMeeting(meetingData);
 
     this.apiService
       .updateMeetingDetails({
@@ -685,7 +686,7 @@ export class Meeting {
 
             this.logger.info(
               "Facade",
-              `Join meeting ${this.meeting.meetingUUID}`,
+              `Join meeting successful`,
               this.selfUser.participant,
               this.meeting.meetingUUID
             );
@@ -1014,7 +1015,10 @@ export class Meeting {
           //   this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
           //   return
           // }
-
+          if(this.appContext.peermanager.peers[meetingData.joinee]?.connection?.connectionState == 'connected') {
+            return;
+          }
+          
           this.logger.info(
             "Facade",
             `addMeetingPeer listener for ${meetingData.joinee} - ${
@@ -1190,7 +1194,7 @@ export class Meeting {
         console.error("== got error enumerateDevices devices", e);
         this.logger.error(
           "Facade",
-          "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade",
+          "Angular exception handler inside getEnumeratedDevices() in meeting.ts facade",
           e
         );
       });

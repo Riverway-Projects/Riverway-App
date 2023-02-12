@@ -94,8 +94,7 @@ export class PeerConnection {
       var remote_description = data.session_description;
       this.logger.info(
         "Facade",
-        `Got ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
-          this.userName
+        `Got ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${this.userName
         }`,
         {
           ...this.getConnectionStates(),
@@ -108,8 +107,7 @@ export class PeerConnection {
       );
 
       console.log(
-        `[peerConnection][${this.userUUID}] Got ${
-          remote_description.type == "offer" ? "Offer" : "Answer"
+        `[peerConnection][${this.userUUID}] Got ${remote_description.type == "offer" ? "Offer" : "Answer"
         } from ${this.userName}`
       );
 
@@ -209,7 +207,7 @@ export class PeerConnection {
     this.appContext.removeJoiningLog(this.userUUID);
     this.rtc.sendConnectionStatus(
       { userUUID: this.userUUID, status: "notConnected" },
-      (data) => {}
+      (data) => { }
     );
     this.participantRef.meetingFacade.connectedUsers =
       this.participantRef.meetingFacade.connectedUsers.filter(
@@ -330,7 +328,7 @@ export class PeerConnection {
         `ice gather state - ${this.connection.iceGatheringState}`
       );
       this.participantRef.iceGatheringState = this.connection.iceGatheringState;
-      this.participantRef.currentConnectionState = "gathering ice...";
+      // this.participantRef.currentConnectionState = "gathering ice...";
 
       this.logger.info(
         "Facade",
@@ -343,8 +341,7 @@ export class PeerConnection {
         console.log(
           `[peerConnection][${this.userUUID}] ICE Gather State - ${this.userName} - ${this.connection.iceGatheringState}`
         );
-        this.participantRef.currentConnectionState =
-          "gathering ice complete...";
+        // this.participantRef.currentConnectionState = "gathering ice complete...";
       }
     };
 
@@ -362,8 +359,8 @@ export class PeerConnection {
       this.participantRef.iceConnectionState =
         this.connection.iceConnectionState;
 
-      this.participantRef.currentConnectionState =
-        "ice connection - " + this.connection.iceConnectionState + "...";
+      // this.participantRef.currentConnectionState =
+      //   "ice connection - " + this.connection.iceConnectionState + "...";
       this.participantRef.connectionLogs.push(
         "ice connection - " + this.connection.iceConnectionState
       );
@@ -379,7 +376,7 @@ export class PeerConnection {
           { ...this.getConnectionStates() },
           this.appContext.currentMeeting?.meetingUUID
         );
-        this.connection.restartIce();
+        // this.connection.restartIce();
       }
     };
 
@@ -391,17 +388,17 @@ export class PeerConnection {
         event
       );
 
-      if(environment.environment !== 'local') {
-        if(this.iceErrorInterval) {
+      if (environment.environment !== 'local') {
+        if (this.iceErrorInterval) {
           clearTimeout(this.iceErrorInterval);
         }
-  
-        this.participantRef.currentConnectionState = "Connection may be unstable";
-        this.iceErrorInterval = setTimeout(() => {
-          this.participantRef.currentConnectionState = ""
-        }, 10000);
+
+        // this.participantRef.currentConnectionState = "Connection may be unstable";
+        // this.iceErrorInterval = setTimeout(() => {
+          // this.participantRef.currentConnectionState = ""
+        // }, 10000);
       }
-      
+
       // this.participantRef.connectionLogs.push(`ice error - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url}`)
       this.logger.info(
         "Facade",
@@ -439,7 +436,7 @@ export class PeerConnection {
           }
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "connected" },
-            (data) => {}
+            (data) => { }
           );
           this.appContext.removeJoiningLog(this.userUUID);
           if (
@@ -452,7 +449,7 @@ export class PeerConnection {
             );
           }
 
-          this.participantRef.currentConnectionState = "connected!";
+          // this.participantRef.currentConnectionState = "connected!";
           this.logger.info(
             "Facade",
             `Connection logs of ${this.appContext.currentUser.userName} <==> ${this.userName}`,
@@ -465,25 +462,28 @@ export class PeerConnection {
           );
           // this.setBandwidth(cWindow.bandwidth);
           cWindow.setBandwidth = this.setBandwidth.bind(this);
+          this.participantRef.resetRetry();
+          delete this.appContext.retryPeers[this.userUUID];
           break;
         case "failed":
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "failed" },
-            (data) => {}
+            (data) => { }
           );
         case "closed":
-          this.participantRef.currentConnectionState =
-            "peer connection " + this.connection.iceConnectionState + "...";
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "closed" },
-            (data) => {}
+            (data) => { }
           );
+
           this.participantRef.meetingFacade.connectedUsers =
             this.participantRef.meetingFacade.connectedUsers.filter(
               (u) => u !== this.userUUID
             );
-          this.connection.restartIce();
-          this.retryObservable.next("retry");
+
+          if(this.makeSuperior) {
+            this.participantRef.retryJoining();
+          }
           break;
       }
     };
@@ -493,7 +493,7 @@ export class PeerConnection {
 
       if (event.candidate) {
         this.generatedICE.push(event.candidate);
-        this.participantRef.currentConnectionState = "generating ice";
+        // this.participantRef.currentConnectionState = "generating ice";
         this.participantRef.connectionLogs.push("generating ice and sending");
 
         this.logger.info(
@@ -505,7 +505,7 @@ export class PeerConnection {
 
         this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       } else {
-        if(!this.hasNatOrRelayCandidates(this.generatedICE)) {
+        if (!this.hasNatOrRelayCandidates(this.generatedICE)) {
           this.logger.info(
             "Facade",
             `No relay or srflx candidates - ${this.userName} - connection may not happen`,
@@ -514,7 +514,7 @@ export class PeerConnection {
           );
 
 
-          if(environment.environment !== 'local') {
+          if (environment.environment !== 'local') {
             this.appContext.showNotification({
               title: `Unable to reach servers`,
               body: `Connection with <b>${this.userName}</b> could be unstable.
@@ -949,7 +949,7 @@ export class PeerConnection {
       let newBandwidth;
 
       console.log('bandwidth', currentBandwidth, noOfPeers);
-      
+
       if (noOfPeers == 1) {
         newBandwidth = "unlimited";
       } else if (noOfPeers > 1) {

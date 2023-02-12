@@ -124,12 +124,16 @@ import {Ng2TelInputModule} from 'ng2-tel-input';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
-  constructor(public logger: LoggerService) { }
+  constructor(public logger: LoggerService, public appContext: ContextService) { }
 
   handleError(err) {
-    console.error(err);
-    this.logger.error("UI", 'Angular Global Unhandled errors', { error: err['message'] });
-  }
+    if(err.message.indexOf('NG0100') > -1) {
+      return
+    }
+
+    console.error("Error: ", err, this.appContext);
+    this.logger.error("UI", `Global error - ${err.message}`, { error: err.message, stack: err.stack });
+  } 
 }
 
 FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);

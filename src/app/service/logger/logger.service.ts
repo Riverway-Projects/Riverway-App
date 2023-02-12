@@ -22,6 +22,7 @@ export class LoggerService {
   userUUID: string;
   eventUUID: string;
   userName: string;
+  meetingDetails: any = {};
   eventName: string;
   data: any;
   connected = false;
@@ -36,7 +37,7 @@ export class LoggerService {
 
   loggerinit(token, data, noTokenSocket?) {
 
-    if(token != 'notoken' && noTokenSocket) {
+    if (token != 'notoken' && noTokenSocket) {
       noTokenSocket.disconnect();
     }
 
@@ -45,7 +46,7 @@ export class LoggerService {
       this.socket = io(this.url + "?token=" + token + "&app=ConferencingApp");
 
       this.socket.on("connect", () => {
-        console.log("Logger Socket Connected", token == 'notoken' ? " - With No Token.": "");
+        console.log("Logger Socket Connected", token == 'notoken' ? " - With No Token." : "");
         this.setData(data);
         this.loggersubscribe();
         this.connected = true;
@@ -130,7 +131,14 @@ export class LoggerService {
     }
   }
 
+  setMeeting(meeting: string) {
+    this.meetingDetails = meeting;
+  }
+
   error(module: string, message: string, data: any, meetingUUID?: string) {
+    if(message.trim().length <= 0) {
+      return;
+    }
     var item = {
       logMessage: message,
       app: "Riverway App",
@@ -141,7 +149,7 @@ export class LoggerService {
       logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
@@ -151,11 +159,15 @@ export class LoggerService {
         data: data
       },
     };
+    item.data['clientDetails'] = this.browserDetails;
     if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
   }
 
   debug(module: string, message: string, data: any, meetingUUID?: string) {
+    if(message.trim().length <= 0) {
+      return;
+    }
     var item = {
       logMessage: message,
       log: "FE-angular",
@@ -166,7 +178,7 @@ export class LoggerService {
       Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
@@ -181,6 +193,9 @@ export class LoggerService {
   }
 
   info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
+    if(message.trim().length <= 0) {
+      return;
+    }
     var item = {
       logMessage: message,
       log: "FE-angular",
@@ -191,7 +206,7 @@ export class LoggerService {
       logCode: 100,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,

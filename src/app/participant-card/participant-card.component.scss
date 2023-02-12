@@ -90,6 +90,9 @@
   right: 13px;
   font-size: 30px;
   color: #bbb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   z-index: 1;
 }
 
@@ -262,4 +265,21 @@ mat-icon {
   height: 100%;
   background: #444;
   z-index: 2;
+}
+
+.no-mouse {
+  pointer-events: none;
+}
+
+.rotate {
+  animation: rotation 2s infinite linear;
+}
+
+@keyframes rotation {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(359deg);
+  }
 }
