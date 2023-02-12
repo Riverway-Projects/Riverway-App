@@ -29,9 +29,9 @@ export class LocalmediaService {
   getDisplayMedia() {
     let navigator: any = window.navigator;
     if (navigator.getDisplayMedia) {
-      return navigator.getDisplayMedia({ video: true });
+      return navigator.getDisplayMedia(this.appContext.screenShareConstraints);
     } else if (navigator.mediaDevices.getDisplayMedia) {
-      return navigator.mediaDevices.getDisplayMedia({ video: true });
+      return navigator.mediaDevices.getDisplayMedia(this.appContext.screenShareConstraints);
     }
   }
 
@@ -51,26 +51,14 @@ export class LocalmediaService {
       };
 
       if (meetingDetails?.isOnlyScreen == "false") {
-        constraints.video = {
-          width: {
-            min: "300",
-            max: "640",
-          },
-          height: {
-            min: "200",
-            max: "480",
-          },
-          frameRate: {
-            max: "15",
-          },
-        };
+        constraints.video = this.appContext.avConstraints.video
       }
 
       navigator.mediaDevices
         .getUserMedia(constraints)
         .then(async (stream: MediaStream) => {
           this.logger.info(
-            "Fascade",
+            "Facade",
             "Self stream in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -101,7 +89,6 @@ export class LocalmediaService {
             },
             ""
           );
-          console.log("+++ +GOT MEDIA", stream, stream.getTracks());
 
           this.mediaAvailable.next(stream);
           this.appContext.localStream = stream;
@@ -109,7 +96,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -212,7 +199,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -284,7 +271,7 @@ export class LocalmediaService {
         })
         .catch((error) => {
           this.logger.error(
-            "Fascade",
+            "Facade",
             "Error in getUserMedia( ) inside localmedia.service.ts",
             {
               currentUser: this.appContext.currentUser,
@@ -387,7 +374,7 @@ export class LocalmediaService {
           console.error("== got error enumerateDevices devices", e);
           this.logger.error(
             "Facade",
-            "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade",
+            "Angular exception handler inside getEnumeratedDevices() in meeting.ts Facade",
             e
           );
           reject(e);

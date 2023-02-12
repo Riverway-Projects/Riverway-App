@@ -1,18 +1,17 @@
 import { Participant } from "./participant";
 import { SelfUser } from "./selfuser";
-import { of } from 'rxjs';
-import { ApiService } from '../service/api.service';
-import { RtcService } from '../service/rtc.service';
-import { LoggerService } from '../service/logger/logger.service';
+import { of } from "rxjs";
+import { ApiService } from "../service/api.service";
+import { RtcService } from "../service/rtc.service";
+import { LoggerService } from "../service/logger/logger.service";
 import { ContextService } from "../service/context.service";
-import { Injector } from '@angular/core';
-import { tap, map } from 'rxjs/operators';
-import { Observable, BehaviorSubject, Subject } from 'rxjs';
+import { Injector } from "@angular/core";
+import { tap, map } from "rxjs/operators";
+import { Observable, BehaviorSubject, Subject } from "rxjs";
 
-import { ErrorService } from './../service/error.service';
-import {Meeting} from './meeting'
-import {PeerConnection} from './peerconnection';
-
+import { ErrorService } from "./../service/error.service";
+import { Meeting } from "./meeting";
+import { PeerConnection } from "./peerconnection";
 
 export class ScreenSharer {
   // Concept: Update State in this object and inform GUI
@@ -25,41 +24,34 @@ export class ScreenSharer {
   meeting: Meeting;
   peers = [];
 
-    constructor(private inject: Injector,meeting:Meeting) {
-      this.apiService = inject.get(ApiService);
-      this.appContext = inject.get(ContextService);
-      this.rtc = inject.get(RtcService);
-      //  this.participant = new Participant(inject);
-      this.logger = inject.get(LoggerService);
-      this.error = inject.get(ErrorService);
-      this.meeting = meeting;
-    }
+  constructor(private inject: Injector, meeting: Meeting) {
+    this.apiService = inject.get(ApiService);
+    this.appContext = inject.get(ContextService);
+    this.rtc = inject.get(RtcService);
+    //  this.participant = new Participant(inject);
+    this.logger = inject.get(LoggerService);
+    this.error = inject.get(ErrorService);
+    this.meeting = meeting;
+  }
 
-    connect(stream) {
-
-      let selfUser = this.appContext.currentUser;
-      let participants = this.meeting.getParticipants();
-      console.log("object keyes..",Object.keys(participants))
-      Object.keys(participants).map((targetUUID) => {
-
-
-      if(targetUUID == selfUser['userUUID']) { console.log("self user return");return;}
-
+  connect(stream) {
+    let selfUser = this.appContext.currentUser;
+    let participants = this.meeting.getParticipants();
+    console.log("object keyes..", Object.keys(participants));
+    Object.keys(participants).map((targetUUID) => {
+      if (targetUUID == selfUser["userUUID"]) {
+        console.log("self user return");
+        return;
+      }
 
       this.peers[targetUUID] = new PeerConnection(targetUUID, this.inject);
       this.peers[targetUUID].addTracks(stream);
       this.peers[targetUUID].connect(false);
-
-
-   });
-   let data = {from:selfUser['userUUID']};
-     console.log("sending screenshare data..",data);
-   this.rtc.screenShare(data);
-    }
-
-    disconnect() {
-
-    }
-
-
+    });
+    let data = { from: selfUser["userUUID"] };
+    console.log("sending screenshare data..", data);
+    this.rtc.screenShare(data);
   }
+
+  disconnect() {}
+}

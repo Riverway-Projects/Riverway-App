@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ViewChild } from "@angular/core";
 import { FormControl, FormGroupDirective, NgForm, Validators } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { ApiService } from './../../service/api.service'
@@ -22,6 +23,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
   styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
+  @ViewChild('phonenumberinput') phoneNumberInputRef: any;
   emailFormControl = new FormControl('', [Validators.required, Validators.email]);
   passwordFormControl = new FormControl('', [Validators.required]);
   phoneNumberFormControl = new FormControl('', [Validators.required]);
@@ -54,6 +56,13 @@ export class LoginComponent implements OnInit {
           })
       }
     })
+  }
+
+  ngAfterViewInit() {
+    console.log(this.phoneNumberInputRef)
+    setTimeout(() => {
+      this.phoneNumberInputRef.nativeElement.focus()
+    }, 200);
   }
 
   login() {
@@ -129,7 +138,7 @@ export class LoginComponent implements OnInit {
     });
     this.defaultCountry = e.dialCode;
   }
-  
+
   loginOTPVerify() {
     let phone = this.getPhone();
 
@@ -137,6 +146,14 @@ export class LoginComponent implements OnInit {
       if (e.status == 'success') {
         this.logger.info("UI", `Login sms verified.`, {});
         location.reload();
+      } else if (e.error_2factor && e.error_2factor.Status == 'Error') {
+        this.disabledButton = false
+        this.logger.error("UI", e.error_2factor.Details, e);
+        this.appContext.showSnackBar('error', e.error_2factor.Details, 2000);
+      } else if (e.code == 404) {
+        this.disabledButton = false
+        this.logger.error("UI", `Phone is not registered.`, e);
+        this.appContext.showSnackBar('error', "Phone is not registered. Please register", 2000);
       } else {
         this.disabledButton = false
         this.logger.error("UI", `Entered OTP is incorrect/ expired.`, {});

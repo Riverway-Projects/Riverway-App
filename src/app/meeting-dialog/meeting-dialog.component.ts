@@ -214,7 +214,7 @@ export class MeetingDialogComponent implements OnInit {
         setTimeout(() => {
           let offset = $(".meeting-dialog-close-icon").offset();
           // if (offset)
-            // this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+          // this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
         }, 1000);
       }
 
@@ -231,7 +231,7 @@ export class MeetingDialogComponent implements OnInit {
     this.common.requestListObs.subscribe((data: any) => {
       if (data && data.length > 0) {
         setTimeout(() => {
-          if(this.tooltip)
+          if (this.tooltip)
             this.tooltip.show();
         }, 0);
       }
@@ -313,14 +313,7 @@ export class MeetingDialogComponent implements OnInit {
         return;
       }
 
-      // this.addVideoControls(participantFacade);
-
-      let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID ? "(Self-card)" : "";
-      this.logger.info("UI", `Participant=>"${participantFacade.participant.userName}"${isSelf} Added to 
-    meeting=>"${this.meetingDetails.meetingName}" UI for user=>"${this.appContext.currentUser.userName}"`,
-        { meetingData: this.meetingDetails, participantData: participantFacade.participant, currentUser: this.appContext.currentUser },
-        this.meetingDetails['meetingUUID']);
-      // this.calculateConstraint();
+      let isSelf = participantFacade.participant.userUUID == this.appContext.currentUser.userUUID;
 
       let participantDyRef = this.participantsContainer.createComponent(this.participantComponentFactory);
       let participantRef = participantDyRef.instance
@@ -344,7 +337,7 @@ export class MeetingDialogComponent implements OnInit {
       if (participantFacade.isSelf()) {
         this['selfFacade'] = participantFacade
       }
-
+      this.logger.info("UI", isSelf ? 'Self card added to UI' : `Participant '${participantFacade.participant.userName}' added to UI.`, { participantData: participantFacade.participant });
       this.keyBoardShortcuts();
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside addParticipant() in meeting-dialog.component", { error: error, participant: participantFacade }, this.meetingDetails.meetingUUID);
@@ -353,7 +346,7 @@ export class MeetingDialogComponent implements OnInit {
 
 
   async joinMeeting() {
-    
+
     this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
       let meetingDetails = newMeetingData.meetingData
       if (meetingDetails.meetingEnded == 'true' && meetingDetails.createdby !== this.appContext.currentUser.userUUID) {
@@ -367,7 +360,7 @@ export class MeetingDialogComponent implements OnInit {
         try {
           let isJoinedMeeting = this.meetingFacade.joinMeeting(this.token, this.appContext.currentUser, this.meetingDetails);
           this.hostFacade = this.meetingFacade.getHost();
-    
+
           if (isJoinedMeeting) {
             this.meetingOperation('joined');
           }
@@ -376,7 +369,7 @@ export class MeetingDialogComponent implements OnInit {
         }
       }
     })
-      
+
   }
 
 
@@ -424,14 +417,13 @@ export class MeetingDialogComponent implements OnInit {
     try {
       let isHost = this.appContext.currentUser.userUUID == this.meetingDetails.createdby ? '(Host)' : "";
 
-      this.approvalTimeout = setTimeout(() => {
-        this.logger.info("UI", `User=>"${this.appContext.currentUser['userName']}" is awaiting host confiration for meeting=>"${this.meetingDetails.meetingName}"`,
-          { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
-      }, 1000);
+      // this.approvalTimeout = setTimeout(() => {
+      //   this.logger.info("UI", `Awaiting for host confirmation`, { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
+      // }, 1000);
 
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
-        { CurrentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails['meetingUUID']);
+      // this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
+      //   { });
 
       this.meetingFacade.requestQueueListListener().subscribe(data => {
         console.log("...........user ..", data)
@@ -454,9 +446,7 @@ export class MeetingDialogComponent implements OnInit {
         }, 0);
       }
 
-      // if (this.appContext.currentUser.userUUID == this.meetingDetails.createdby) {
       this.addParticipant(this.selfUserData);
-      // }
     } catch (error) {
       this.logger.error("UI", "Angular exception handler inside meetingflow() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
     }
@@ -733,7 +723,7 @@ export class MeetingDialogComponent implements OnInit {
         }
       })
 
-      if(!isSet) {
+      if (!isSet) {
         this.appContext.showSnackBar("error", `Error selecting speaker!`, 2000);
       } else {
         this.appContext.currentSelectedDevice.speaker.deviceId = deviceId

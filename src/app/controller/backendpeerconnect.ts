@@ -130,7 +130,7 @@ export class ConnectionClient {
       console.log("returning...", this.localPeerConnection, this.userIDMap);
       return { peer: this.localPeerConnection, id: this.userIDMap };
     } catch (error) {
-      this.logger.error("Fascade", "Angular exception handler inside createConnection() in backendpeerconnection.ts fascade", error);
+      this.logger.error("Facade", "Angular exception handler inside createConnection() in backendpeerconnection.ts Facade", error);
     }
   }
 
@@ -176,7 +176,7 @@ export class ConnectionClient {
       console.log("returning...", this.localPeerConnection, this.userIDMap);
       return { peer: this.localPeerConnection, id: this.userIDMap };
     } catch (error) {
-      this.logger.error("Fascade", "Angular exception handler inside updateConnection() in backendpeerconnection.ts fascade", error);
+      this.logger.error("Facade", "Angular exception handler inside updateConnection() in backendpeerconnection.ts Facade", error);
     }
   }
 

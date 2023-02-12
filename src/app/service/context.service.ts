@@ -26,11 +26,10 @@ export class ContextService {
     iceServers: [
       {
         urls: [
-          "turn:116.203.199.95:3478",
-          "turn:116.203.129.198:3478",
-          "turn:116.203.180.250:3478",
-          "turn:116.203.105.59:3478",
-          "turn:116.203.115.132:3478",
+          "turn:turn.riverway.in:80",
+          "turn:turn.riverway.in:443",
+          "stun:stun.riverway.in:80",
+          "stun:stun.riverway.in:443",
         ],
         username: "riverway",
         credential: "Apollo13",
@@ -240,12 +239,38 @@ export class ContextService {
   noTokenLogger = null;
   environment = environment.environment;
   debugParticipantCard = false;
-  initialBandWidth = 1000;
+  initialBandWidth = 2000;
+  initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
   audioCtx = null
   recorderDestination = null
   audioCtxNodes = {};
+  avConstraints = {
+    video: {
+      width: {
+        min: "300",
+        max: "640",
+      }, 
+      height: {
+        min: "200",
+        max: "480",
+      },
+      frameRate: {
+        max: "15",
+      },
+    }
+  }
+
+  screenShareConstraints = {
+    video: {
+      width: 1280,
+      height: 720,
+    },
+    audio: false
+  }
+
+  retryPeers = {};
 
   constructor(
     private rtc: RtcService,
@@ -455,7 +480,7 @@ export class ContextService {
       joinNotify.play();
     } catch (err) {
       this.logger.error(
-        "Fascade",
+        "Facade",
         "Unhandled exception inside playNotification( ) in context.service.ts",
         {
           currentUser: this.currentUser,
@@ -639,5 +664,9 @@ export class ContextService {
         id + 4 <= otum.length && id != 0 && id % 3 == 0 ? a + " " + i : a + i,
       ""
     );
+  }
+
+  removeTokenFromMeetingData(meeting) {
+    return { ...meeting, meetingToken: undefined }
   }
 }
