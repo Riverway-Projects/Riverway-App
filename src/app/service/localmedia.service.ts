@@ -119,16 +119,6 @@ export class LocalmediaService {
           res(stream);
         })
         .catch((error) => {
-          this.logger.error(
-            "Facade",
-            "Error in getUserMedia( ) inside localmedia.service.ts",
-            {
-              currentUser: this.appContext.currentUser,
-              meetingDetails: this.appContext.currentMeeting,
-              error: error,
-            }
-          );
-
           if (
             error.name == "NotFoundError" ||
             error.name == "DevicesNotFoundError"
@@ -176,11 +166,10 @@ export class LocalmediaService {
             //other errors
           }
 
-          this.logger.info(
+          this.logger.error(
             "Facade",
-            "Got Media Error",
-            { errorMsg: error.message, errorObj: error, errorName: error.name },
-            ""
+            "getUserMedia error",
+            { errorMsg: error.message, errorName: error.name, stack: error.stack }
           );
         });
     });
@@ -396,11 +385,10 @@ export class LocalmediaService {
           }
         })
         .catch((e) => {
-          console.error("== got error enumerateDevices devices", e);
           this.logger.error(
             "Facade",
-            "Angular exception handler inside getEnumeratedDevices() in meeting.ts Facade",
-            { message: e.message }
+            "enumerateDevices error",
+            { errorMsg: e.message, errorName: e.name, stack: e.stack }
           );
           reject(e);
         });
