@@ -135,7 +135,7 @@ export class LoggerService {
     this.meetingDetails = meeting;
   }
 
-  error(module: string, message: string, data: any, meetingUUID?: string) {
+  error(module: string, message: string, data: any = {}, meetingUUID?: string) {
     if(message.trim().length <= 0) {
       return;
     }

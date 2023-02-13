@@ -403,6 +403,8 @@ export class LocalmediaService {
         }
       }
     }
+
+    return {}
   }
 
   getSelectedVideoInputDevice() {
