@@ -124,12 +124,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     if (navigator.userAgent.match(/Android/i)
-    || navigator.userAgent.match(/webOS/i)
-    || navigator.userAgent.match(/iPhone/i)
-    || navigator.userAgent.match(/iPad/i)
-    || navigator.userAgent.match(/iPod/i)
-    || navigator.userAgent.match(/BlackBerry/i)
-    || navigator.userAgent.match(/Windows Phone/i)) {
+      || navigator.userAgent.match(/webOS/i)
+      || navigator.userAgent.match(/iPhone/i)
+      || navigator.userAgent.match(/iPad/i)
+      || navigator.userAgent.match(/iPod/i)
+      || navigator.userAgent.match(/BlackBerry/i)
+      || navigator.userAgent.match(/Windows Phone/i)) {
       this.appContext.showSnackBar(
         "warning",
         `For a better experience, it is advised to connect via a desktop or laptop with a reliable network.`,
@@ -212,19 +212,25 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    if (!navigator.cookieEnabled)
+    if (!navigator.cookieEnabled) {
       this.appContext.showSnackBar(
         "error",
         `Please enable cookies in browser setting`,
         5000
       );
+      this.logger.info(
+        "UI",
+        "Cookies are not enabled.",
+        {},
+        null,
+        true
+      );
+    }
 
     this.subs.map((sub) => sub.unsubscribe());
     this.logger.info(
       "UI",
-      !this.appContext.currentUser
-        ? "Root Page Initiated"
-        : `Root Page for user=>'${this.appContext.currentUser.userName}'`,
+      "Root page initiated",
       {}
     );
 
@@ -308,8 +314,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     return meeting.createdby == this.appContext.currentUser?.userUUID
       ? this.appContext.currentUser.userName
       : this.appContext.allUsers?.filter(
-          (m) => m.userUUID === meeting.createdby
-        )[0]?.userName;
+        (m) => m.userUUID === meeting.createdby
+      )[0]?.userName;
   }
 
   openMeetingsListDialog() {
@@ -375,24 +381,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.newMeeting = true;
     this.showjoinoptions = true;
 
-    let logMsg;
     let meetingData = data["meetingData"];
     meetingData["meetingToken"] = data["meetingToken"];
-    if (data["meetingToken"]) {
-      this.appContext.newlyCreatedMeetings.push(meetingData);
-      logMsg = "created new";
-    } else {
-      logMsg = "is joining the";
-    }
+    this.logger.setMeeting(meetingData);
 
     this.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser.userName}' ${logMsg} meeting=>'${data["meetingData"]["meetingName"]}' from Root-page`,
+      `Created a ${meetingData.isOnlyScreen ? 'screenshare' : 'video'} meeting '${data["meetingData"]["meetingName"]}'`,
       {
-        meetingData: this.meetingDetails,
-        currentUser: this.appContext.currentUser,
+        meetingData: this.appContext.removeTokenFromMeetingData(this.meetingDetails),
       },
-      this.meetingDetails["meetingUUID"],
+      null,
       true
     );
   }
@@ -441,16 +440,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-   console.log("MCD", this.appContext.meetingCheckData, "CU", this.appContext.currentUser);
+    console.log("MCD", this.appContext.meetingCheckData, "CU", this.appContext.currentUser);
 
     this.logger.info("UI", "Schedule meeting button clicked", {});
 
-    if (!this.appContext.currentUser?.["userUUID"] || this.appContext.currentUser?.["userUUID"] && this.appContext.currentUser?.["isPhoneEmail"] === 'none'){
+    if (!this.appContext.currentUser?.["userUUID"] || this.appContext.currentUser?.["userUUID"] && this.appContext.currentUser?.["isPhoneEmail"] === 'none') {
       this.common.auth.next("login");
       this.logger.info("UI", "Login dialog opened after user created", {});
       return;
     }
-   console.log("***MCD", this.appContext.meetingCheckData, "***CU", this.appContext.currentUser);
+    console.log("***MCD", this.appContext.meetingCheckData, "***CU", this.appContext.currentUser);
 
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
@@ -548,7 +547,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.isActiveInMeeting = false;
   }
 
-  onSignIn(user) {}
+  onSignIn(user) { }
 
   hideJoinMeetingDialog(isAccepted = true) {
     if (isAccepted) {
@@ -569,7 +568,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otmuJoin() {
     this.otumEntered = true;
     if (
-      this.registerForm.value.otum.length == 10 &&
+      this.registerForm.value.otum.trim().length == 10 &&
       Number.isInteger(parseInt(this.registerForm.value.otum))
     ) {
       this.isConfirmLoading = true;
@@ -619,17 +618,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             this.meetingDetails = data["ongoing"];
             this.meetingToken = data["meetingToken"];
 
-            // if (data['user']['userUUID'] != data['ongoing']['createdby']) { // Not a host
-            //   this.showjoinoptions = true;
-            // } else {
             this.showjoinoptions = true;
-            // }
 
             this.logger.info(
               "UI",
-              `User=>'${data["user"]["userName"]}' Joined meeting=>'${this.meetingDetails["meetingName"]}' via conference code=>'${this.registerForm.value.otum}'`,
-              { currentUser: data["user"], meetingData: this.meetingDetails },
-              this.meetingUUID
+              `${data["user"]["userName"]}' joined '${this.meetingDetails["meetingName"]}' via conference code '${this.registerForm.value.otum}'`
             );
           } else if (data.status == "failure") {
             this.inputConferenceCode.nativeElement.value = "";
@@ -639,10 +632,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               "Invalid Conference Code",
               2000
             );
-            this.logger.info(
+            this.logger.error(
               "UI",
-              `User=>'${this.appContext.currentUser["userName"]}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
-              { currentUser: this.appContext.currentUser }
+              `Invalid Conference Code: ${this.registerForm.value.otum}`
             );
           }
         });
@@ -650,7 +642,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    // this.showjoinoptions = true;
     if ($event == "approved") {
       this.showconfirm = false;
       this.showJoinOtumMeet = false;
@@ -660,7 +651,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinReqRejected($event) {
     this.showjoinoptions = false;
-    // this.showconfirm = false;
   }
 
   async createMeetingDialogOtum(event) {
@@ -850,7 +840,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.api
           .updateUserDetails({
             ...this.appContext.allUsersObj[
-              this.appContext.currentUser.userUUID
+            this.appContext.currentUser.userUUID
             ],
             verifiedemail: this.emailAddress,
           })

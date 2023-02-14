@@ -14,6 +14,7 @@ import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 import { SoundMeter } from "./../portal/soundmeter";
+import * as Bowser from "bowser";
 import getStats from "getstats";
 
 class MeetingState {
@@ -359,11 +360,21 @@ export class Meeting {
         let pco = this.appContext.peermanager.peers[userUUID];
         pco.setBandwidth(noOfPeers);
       }
+
+      if (this.screenShareStream) {
+        for (let userUUID in this.screenSharePeers) {
+          let pco = this.screenSharePeers[userUUID];
+          pco.setBandwidth(noOfPeers);
+        }
+      }
     };
 
     this.connectionCheckInterval = setInterval(() => {
       let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
       adjustBandwidth(noOfPeers);
+
+      // getStats don't support Safari, We can skip for Safari.
+      if (this.getPlatformDetails().browser_name == "Safari") return;
 
       for (let userUUID in this.appContext.peermanager.peers) {
         let pco = this.appContext.peermanager.peers[userUUID];
@@ -631,6 +642,7 @@ export class Meeting {
     this.meeting.meetingUUID = meetingData["meetingUUID"];
     this.meeting.meetingTopic = meetingData["meetingName"];
     this.appContext.currentMeeting = meetingData;
+    this.logger.setMeeting(meetingData);
 
     this.apiService
       .updateMeetingDetails({
@@ -678,7 +690,7 @@ export class Meeting {
 
             this.logger.info(
               "Facade",
-              `Join meeting ${this.meeting.meetingUUID}`,
+              `Join meeting successful`,
               this.selfUser.participant,
               this.meeting.meetingUUID
             );
@@ -1007,6 +1019,12 @@ export class Meeting {
           //   this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
           //   return
           // }
+          if (
+            this.appContext.peermanager.peers[meetingData.joinee]?.connection
+              ?.connectionState == "connected"
+          ) {
+            return;
+          }
 
           this.logger.info(
             "Facade",
@@ -1183,7 +1201,7 @@ export class Meeting {
         console.error("== got error enumerateDevices devices", e);
         this.logger.error(
           "Facade",
-          "Angular exception handler inside getEnumeratedDevices() in meeting.ts fascade",
+          "Angular exception handler inside getEnumeratedDevices() in meeting.ts facade",
           e
         );
       });
@@ -1198,15 +1216,15 @@ export class Meeting {
     try {
       this.screenShareStream = await this.media.getDisplayMedia();
       this.rtc.screenShare({ type: "start" });
-      let screenShareTrack = this.screenShareStream.getVideoTracks()[0]
+      let screenShareTrack = this.screenShareStream.getVideoTracks()[0];
 
       let settings = {
         settings: screenShareTrack.getSettings(),
         constraints: screenShareTrack.getConstraints(),
-        capabilities: screenShareTrack.getCapabilities()
-      }
+        capabilities: screenShareTrack.getCapabilities(),
+      };
 
-      console.log("+++ STREAM", this.screenShareStream, settings)
+      console.log("+++ STREAM", this.screenShareStream, settings);
 
       this.logger.info(
         "Facade",
@@ -1241,11 +1259,7 @@ export class Meeting {
       // }
     } catch (err) {
       console.dir(err);
-      this.appContext.showSnackBar(
-        "error",
-        err.message,
-        2000
-      );
+      this.appContext.showSnackBar("error", err.message, 2000);
 
       this.logger.info(
         "Facade",
@@ -1482,20 +1496,46 @@ export class Meeting {
   updateMeetingsList(showAll) {
     this.apiService.meetingCheck(this.otum).subscribe((data: any) => {
       if (!showAll)
-        this.appContext.recentMeetings = data["allMeetings"].filter(
-          (obj) => obj.meetingUUID !== this.meeting.meetingUUID
-        ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
-      else this.appContext.recentMeetings = data["allMeetings"].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
+        this.appContext.recentMeetings = data["allMeetings"]
+          .filter((obj) => obj.meetingUUID !== this.meeting.meetingUUID)
+          .sort(
+            (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+          );
+      else
+        this.appContext.recentMeetings = data["allMeetings"].sort(
+          (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+        );
 
-      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
-        (obj) => obj.createdby == data["user"]["userUUID"]
-      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
-      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(
-        (obj) => obj.meetingEnded != "true"
-      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
-      this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
-        (obj) => obj.type == "scheduled"
-      ).sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS))
+      this.appContext.hostedMeetings = this.appContext.recentMeetings
+        .filter((obj) => obj.createdby == data["user"]["userUUID"])
+        .sort(
+          (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+        );
+      this.appContext.ongoingMeetings = this.appContext.recentMeetings
+        .filter((obj) => obj.meetingEnded != "true")
+        .sort(
+          (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+        );
+      this.appContext.scheduledMeetingsList = data["allMeetings"]
+        .filter((obj) => obj.type == "scheduled")
+        .sort(
+          (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+        );
     });
+  }
+
+  getPlatformDetails() {
+    const browserObj: any = Bowser.getParser(window.navigator.userAgent);
+
+    return {
+      _ua: browserObj["_ua"],
+      os_name: browserObj["parsedResult"]["os"]["name"],
+      os_version: browserObj["parsedResult"]["os"]["version"],
+      platform_vendor: browserObj["parsedResult"]["platform"]["vendor"],
+      platform_type: browserObj["parsedResult"]["platform"]["type"],
+      engine_name: browserObj["parsedResult"]["engine"]["name"],
+      browser_name: browserObj["parsedResult"]["browser"]["name"],
+      browser_version: browserObj["parsedResult"]["browser"]["version"],
+    };
   }
 }

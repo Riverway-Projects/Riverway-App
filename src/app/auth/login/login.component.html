@@ -39,7 +39,7 @@
         (click)="login()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
 
       <button *ngIf="!toggleEmail" [disabled]="disabledButton || phoneNumberFormControl.hasError('required')"
-        (click)="loginSms()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
+        (click)="loginSms()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
     <p class="mt-2">Don't have an account? <b style="cursor: pointer;"
@@ -56,7 +56,7 @@
 
     <div class="dialog-actions mt-3">
       <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="loginOTPVerify()"
-        class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
+        class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
       <button (click)="isLogin = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
     </div>
   </form>

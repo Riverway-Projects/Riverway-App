@@ -240,6 +240,7 @@ export class ContextService {
   environment = environment.environment;
   debugParticipantCard = false;
   initialBandWidth = 2000;
+  initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
   audioCtx = null
@@ -265,10 +266,11 @@ export class ContextService {
     video: {
       width: 1280,
       height: 720,
-      frameRate: 18,
-    }, 
+    },
     audio: false
   }
+
+  retryPeers = {};
 
   constructor(
     private rtc: RtcService,
@@ -478,7 +480,7 @@ export class ContextService {
       joinNotify.play();
     } catch (err) {
       this.logger.error(
-        "Fascade",
+        "Facade",
         "Unhandled exception inside playNotification( ) in context.service.ts",
         {
           currentUser: this.currentUser,
@@ -662,5 +664,9 @@ export class ContextService {
         id + 4 <= otum.length && id != 0 && id % 3 == 0 ? a + " " + i : a + i,
       ""
     );
+  }
+
+  removeTokenFromMeetingData(meeting) {
+    return { ...meeting, meetingToken: undefined }
   }
 }

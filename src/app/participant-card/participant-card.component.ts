@@ -145,13 +145,7 @@ export class ParticipantCardComponent implements AfterViewInit {
         );
       }
       console.log(response);
-    });
-
-    this.participantFacade.retryInitiated = true;
-    setTimeout(() => {
-      this.participantFacade.retryInitiated = false;
-      // alert(this.participantFacade.currentConnectionState)
-    }, 3000);
+    }, true);
 
     this.meetingHandler.logger.info(
       "UI",

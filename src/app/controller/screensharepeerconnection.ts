@@ -193,7 +193,7 @@ export class ScreenSharePeerConnection {
           // this.appContext.removeJoiningLog(this.userUUID);
           break;
         case "failed":
-          // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'failed' }, data => { });
+        // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'failed' }, data => { });
         case "closed":
           // this.rtc.sendConnectionStatus({ userUUID: this.userUUID, status: 'closed' }, data => { });
           this.connection.restartIce()
@@ -414,6 +414,75 @@ export class ScreenSharePeerConnection {
       signalingState: this.connection.signalingState,
       iceConnectionState: this.connection.iceConnectionState,
       superior: this.makeSuperior
+    }
+  }
+
+  getAllSenders() {
+    return this.connection.getSenders();
+  }
+
+  getVideoSender() {
+    let sender = this.getAllSenders().filter(
+      (sender) => sender.track && sender.track.kind == "video"
+    )[0];
+    if (sender) {
+      return sender;
+    }
+  }
+
+  getBandwidth(noOfPeers) {
+    let bw = this.appContext.initialScreenBandWidth;
+
+    for (let i = 0; i < noOfPeers; i++) {
+      bw = bw - bw * (10 / 100);
+    }
+
+    return bw;
+  }
+
+  setBandwidth(noOfPeers = 1) {
+    
+    try {
+      let sender = this.getVideoSender();
+      if (!sender) return;
+      console.log("[screen]", sender)
+
+      const parameters = sender.getParameters();
+      if (!parameters.encodings) {
+        parameters.encodings = [{}];
+      }
+
+      let currentBandwidth = parameters.encodings[0].maxBitrate;
+      let newBandwidth;
+
+      console.log('[screen] bandwidth', currentBandwidth, noOfPeers);
+
+      if (noOfPeers == 1) {
+        newBandwidth = "unlimited";
+      } else if (noOfPeers > 1) {
+        newBandwidth = this.getBandwidth(noOfPeers);
+      }
+
+      if (
+        (newBandwidth == "unlimited" && !parameters.encodings[0].maxBitrate) ||
+        currentBandwidth == newBandwidth * 1000
+      )
+        return;
+
+      if (newBandwidth === "unlimited") {
+        delete parameters.encodings[0].maxBitrate;
+      } else {
+        parameters.encodings[0].maxBitrate = newBandwidth * 1000;
+      }
+
+      sender
+        .setParameters(parameters)
+        .then(() => {
+          console.log("[screen] Bandwidth set: ", newBandwidth, sender.getParameters());
+        })
+        .catch((e) => console.error(e));
+    } catch (e) {
+      console.error(e);
     }
   }
 }

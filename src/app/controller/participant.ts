@@ -96,6 +96,8 @@ export class Participant {
         .subscribe(async (data: any) => {
           this.connectionLogs.push("leave meeting");
 
+          if (this.appContext.retryPeers[this.userUUID])
+            delete this.appContext.retryPeers[this.userUUID];
           if (this.peermanager.handleLeave)
             this.peermanager.handleLeave(this.userUUID, data);
         })
@@ -193,6 +195,30 @@ export class Participant {
 
   startConnection(addPeerData, meetingUUID) {
     this.peermanager.startConnection(addPeerData, meetingUUID);
+    this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
+      this.retryCount++;
+      this.retryInitiated = true;
+    });
+  }
+
+  retryJoining() {
+    if (this.participant.connectionState == "connected") return;
+    // this.currentConnectionState = "retrying...";
+    this.retry((response) => {});
+
+    this.retryInitiated = true;
+    this.logger.info(
+      "Facade",
+      `Auto retry connection (${
+        this.appContext.retryPeers[this.userUUID]?.count
+      }) with ${this.participant.userName}`,
+      {}
+    );
+  }
+
+  resetRetry() {
+    this.retryCount = 0;
+    this.retryInitiated = false;
   }
 
   addAnswer(addPeerData) {
@@ -220,13 +246,97 @@ export class Participant {
     return this.peermanager.onScreenShare(this.userUUID);
   }
 
-  onRetry() {
-    return this.peermanager.retryObservable(this.userUUID);
+  retry(cb, isManual = false) {
+    if (isManual) {
+      // for manual retry, try once for every click.
+      this.rtc.retryConnection(this.userUUID, cb);
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying...",
+        retrying: true,
+        isAuto: false,
+        done: false,
+      };
+
+      setTimeout(() => {
+        if (this.participant.connectionState !== "connected") {
+          this.appContext.retryPeers[this.userUUID] = {
+            count: 0,
+            message: "Retry failed. Try again.",
+            retrying: false,
+            isAuto: false,
+            done: true,
+          };
+          this.logger.info(
+            "Facade",
+            `Manual retry failed with ${this.participant.userName}`,
+            {}
+          );
+        }
+      }, 10000);
+      return;
+    }
+
+    // auto 5 tries.
+    if (this.appContext.retryPeers[this.userUUID]?.retrying) return;
+
+    if (this.appContext.retryPeers[this.userUUID]?.done) {
+      return;
+    }
+
+    if (!this.appContext.retryPeers[this.userUUID]) {
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying(1)",
+        retrying: true,
+        isAuto: true,
+        done: false,
+      };
+    }
+
+    this.rtc.retryConnection(this.userUUID, cb);
+    this.appContext.retryPeers[this.userUUID].count++;
+    this.appContext.retryPeers[this.userUUID].message = `Retrying(${
+      this.appContext.retryPeers[this.userUUID].count
+    })`;
+    this.retryConnection();
   }
 
-  retry(cb) {
-    this.connectionLogs.push("retrying...");
-    this.rtc.retryConnection(this.userUUID, cb);
+  retryConnection() {
+    if (this.participant.connectionState == "connected") return;
+
+    if (this.appContext.retryPeers[this.userUUID]?.count >= 5) {
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying failed",
+        retrying: false,
+        isAuto: true,
+        done: true,
+      };
+      this.appContext.retryPeers[this.userUUID].message =
+        "Auto retry failed. Please try manual retry button.";
+      this.appContext.peermanager.peers[this.userUUID].connection.close();
+      this.logger.info(
+        "Facade",
+        `Auto retry failed with ${this.participant.userName}`,
+        {}
+      );
+      return;
+    }
+
+    setTimeout(() => {
+      if (
+        this.participant.connectionState !== "connected" &&
+        this.appContext.retryPeers[this.userUUID]
+      ) {
+        this.rtc.retryConnection(this.userUUID, () => {});
+        this.appContext.retryPeers[this.userUUID].count++;
+        this.appContext.retryPeers[this.userUUID].message = `Retrying(${
+          this.appContext.retryPeers[this.userUUID].count
+        })`;
+        this.retryConnection();
+      }
+    }, 10000);
   }
 
   getUUID() {
