@@ -195,23 +195,23 @@ export class Participant {
 
   startConnection(addPeerData, meetingUUID) {
     this.peermanager.startConnection(addPeerData, meetingUUID);
-    this.peermanager.retryObservable(this.userUUID).subscribe(data => {
+    this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
       this.retryCount++;
       this.retryInitiated = true;
     });
   }
 
   retryJoining() {
-    if(this.participant.connectionState == 'connected')
-      return;
+    if (this.participant.connectionState == "connected") return;
     // this.currentConnectionState = "retrying...";
-    this.retry((response) => {
-    });
+    this.retry((response) => {});
 
     this.retryInitiated = true;
     this.logger.info(
       "Facade",
-      `Auto retry connection (${this.appContext.retryPeers[this.userUUID]?.count}) with ${this.participant.userName}`,
+      `Auto retry connection (${
+        this.appContext.retryPeers[this.userUUID]?.count
+      }) with ${this.participant.userName}`,
       {}
     );
   }
@@ -247,14 +247,26 @@ export class Participant {
   }
 
   retry(cb, isManual = false) {
-
-    if (isManual) { // for manual retry, try once for every click.
+    if (isManual) {
+      // for manual retry, try once for every click.
       this.rtc.retryConnection(this.userUUID, cb);
-      this.appContext.retryPeers[this.userUUID] = { count: 0, message: "Retrying...", retrying: true, isAuto: false, done: false }
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying...",
+        retrying: true,
+        isAuto: false,
+        done: false,
+      };
 
       setTimeout(() => {
-        if (this.participant.connectionState !== 'connected') {
-          this.appContext.retryPeers[this.userUUID] = { count: 0, message: "Retry failed. Try again.", retrying: false, isAuto: false, done: true }
+        if (this.participant.connectionState !== "connected") {
+          this.appContext.retryPeers[this.userUUID] = {
+            count: 0,
+            message: "Retry failed. Try again.",
+            retrying: false,
+            isAuto: false,
+            done: true,
+          };
           this.logger.info(
             "Facade",
             `Manual retry failed with ${this.participant.userName}`,
@@ -262,34 +274,47 @@ export class Participant {
           );
         }
       }, 10000);
-      return
+      return;
     }
 
     // auto 5 tries.
-    if (this.appContext.retryPeers[this.userUUID]?.retrying)
-      return
+    if (this.appContext.retryPeers[this.userUUID]?.retrying) return;
 
     if (this.appContext.retryPeers[this.userUUID]?.done) {
-      return
+      return;
     }
 
     if (!this.appContext.retryPeers[this.userUUID]) {
-      this.appContext.retryPeers[this.userUUID] = { count: 0, message: "Retrying(1)", retrying: true, isAuto: true, done: false }
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying(1)",
+        retrying: true,
+        isAuto: true,
+        done: false,
+      };
     }
 
     this.rtc.retryConnection(this.userUUID, cb);
-    this.appContext.retryPeers[this.userUUID].count++
-    this.appContext.retryPeers[this.userUUID].message = `Retrying(${this.appContext.retryPeers[this.userUUID].count})`
+    this.appContext.retryPeers[this.userUUID].count++;
+    this.appContext.retryPeers[this.userUUID].message = `Retrying(${
+      this.appContext.retryPeers[this.userUUID].count
+    })`;
     this.retryConnection();
   }
 
   retryConnection() {
-    if(this.participant.connectionState == 'connected')
-      return;
+    if (this.participant.connectionState == "connected") return;
 
     if (this.appContext.retryPeers[this.userUUID]?.count >= 5) {
-      this.appContext.retryPeers[this.userUUID] = { count: 0, message: "Retrying failed", retrying: false, isAuto: true, done: true }
-      this.appContext.retryPeers[this.userUUID].message = "Auto retry failed. Please try manual retry button.";
+      this.appContext.retryPeers[this.userUUID] = {
+        count: 0,
+        message: "Retrying failed",
+        retrying: false,
+        isAuto: true,
+        done: true,
+      };
+      this.appContext.retryPeers[this.userUUID].message =
+        "Auto retry failed. Please try manual retry button.";
       this.appContext.peermanager.peers[this.userUUID].connection.close();
       this.logger.info(
         "Facade",
@@ -300,10 +325,15 @@ export class Participant {
     }
 
     setTimeout(() => {
-      if (this.participant.connectionState !== 'connected' && this.appContext.retryPeers[this.userUUID]) {
-        this.rtc.retryConnection(this.userUUID, () => { });
-        this.appContext.retryPeers[this.userUUID].count++
-        this.appContext.retryPeers[this.userUUID].message = `Retrying(${this.appContext.retryPeers[this.userUUID].count})`
+      if (
+        this.participant.connectionState !== "connected" &&
+        this.appContext.retryPeers[this.userUUID]
+      ) {
+        this.rtc.retryConnection(this.userUUID, () => {});
+        this.appContext.retryPeers[this.userUUID].count++;
+        this.appContext.retryPeers[this.userUUID].message = `Retrying(${
+          this.appContext.retryPeers[this.userUUID].count
+        })`;
         this.retryConnection();
       }
     }, 10000);
@@ -353,8 +383,10 @@ export class Participant {
 
       this.logger.info(
         "UI",
-        `user updated received - ${userStateData.changes.type || "AV Change"
-        } - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive
+        `user updated received - ${
+          userStateData.changes.type || "AV Change"
+        } - mic : ${userStateData.changes.data?.micActive}, video : ${
+          userStateData.changes.data?.videoActive
         }`,
         { userStateData: userStateData, participantData: this.participant },
         this.meetingUUID
@@ -423,7 +455,7 @@ export class Participant {
       // this.dispatchOutgoing('toggleAV');
       this.rtc.hostChangeState(
         { type: "toggle-av", userUUID: this.userUUID, toggleType: type },
-        function () { }
+        function () {}
       );
       this.userStateChangeObs.next(this.participant);
     }
