@@ -1,0 +1,24 @@
+import config from '../config/config';
+
+export const environment = {
+  app: "mutrack",
+  production: false,
+  environment: 'development',
+  iotURL: 'https://iot.riverway.in',
+  apiURL: 'https://api.riverway.in',
+  rtcSocketURL: 'https://rtc.riverway.in',
+  eventSocketURL: 'https://socket.riverway.in',
+  loggerSocketURL: 'https://logger.riverway.in',
+  conferenceServer:'https://mediat.riverway.in',
+  trackerEventSocketURL: 'https://socket.riverway.in',
+
+
+  translatorCharLimit: 5000,
+  translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
+  googleMapKey: 'QUl6YVN5Q3c4Qmd4MWdqYjU5bEFvNWhoY3owS2YzSG1UZHFNNG5R', //Encoded key
+  translatorLangListURL: 'https://api.cognitive.microsofttranslator.com/languages?api-version=3.0&scope=translation',
+  translatorApiURL: 'https://api.cognitive.microsofttranslator.com/translate',
+  rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
+  version: config(),
+  enableLocalLog: false
+};
