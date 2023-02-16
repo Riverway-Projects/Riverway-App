@@ -23,5 +23,6 @@ export const environment = {
   translatorLangListURL: 'https://api.cognitive.microsofttranslator.com/languages?api-version=3.0&scope=translation',
   translatorApiURL: 'https://api.cognitive.microsofttranslator.com/translate',
   rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
-  version: config()
+  version: config(),
+  enableLocalLog: false
 };
