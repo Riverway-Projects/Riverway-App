@@ -5,12 +5,18 @@ export const environment = {
   production: true,
   environment: 'production',
   iotURL: "https://iot.riverway.in",
-  apiURL: 'https://rest.riverway.in',
-  eventSocketURL: 'https://event.riverway.in',
-  rtcSocketURL: 'https://rtcevent.riverway.in',
-  loggerSocketURL: 'https://log.riverway.in',
+  // apiURL: 'https://rest.riverway.in',
+  // eventSocketURL: 'https://event.riverway.in',
+  // rtcSocketURL: 'https://rtcevent.riverway.in',
+  // loggerSocketURL: 'https://log.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
+
+  apiURL: 'https://api.unlimitedmeetings.com',
+  rtcSocketURL: 'https://rtc.unlimitedmeetings.com',
+  eventSocketURL: 'https://socket.unlimitedmeetings.com',
+  loggerSocketURL: 'https://logger.unlimitedmeetings.com',
+
 
   translatorCharLimit: 5000,  // ==>  chars/user/session
   translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
