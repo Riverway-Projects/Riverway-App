@@ -21,5 +21,5 @@ export const environment = {
   translatorApiURL: "https://api.cognitive.microsofttranslator.com/translate",
   rollbarToken: "d24e88f49cf040f8b4ad6a250442e221",
   version: config(),
-  enableLocalLog: false,
+  enableLocalLog: false
 };
