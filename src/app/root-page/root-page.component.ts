@@ -387,7 +387,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.logger.info(
       "UI",
-      `Created a ${ meetingData.isOnlyScreen ? 'screenshare': 'video' } meeting '${data["meetingData"]["meetingName"]}'`,
+      `Created a ${meetingData.isOnlyScreen ? 'screenshare' : 'video'} meeting '${data["meetingData"]["meetingName"]}'`,
       {
         meetingData: this.appContext.removeTokenFromMeetingData(this.meetingDetails),
       },
@@ -568,7 +568,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   otmuJoin() {
     this.otumEntered = true;
     if (
-      this.registerForm.value.otum.length == 10 &&
+      this.registerForm.value.otum.trim().length == 10 &&
       Number.isInteger(parseInt(this.registerForm.value.otum))
     ) {
       this.isConfirmLoading = true;
@@ -618,17 +618,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             this.meetingDetails = data["ongoing"];
             this.meetingToken = data["meetingToken"];
 
-            // if (data['user']['userUUID'] != data['ongoing']['createdby']) { // Not a host
-            //   this.showjoinoptions = true;
-            // } else {
             this.showjoinoptions = true;
-            // }
 
             this.logger.info(
               "UI",
-              `User=>'${data["user"]["userName"]}' Joined meeting=>'${this.meetingDetails["meetingName"]}' via conference code=>'${this.registerForm.value.otum}'`,
-              { currentUser: data["user"], meetingData: this.meetingDetails },
-              this.meetingUUID
+              `${data["user"]["userName"]}' joined '${this.meetingDetails["meetingName"]}' via conference code '${this.registerForm.value.otum}'`
             );
           } else if (data.status == "failure") {
             this.inputConferenceCode.nativeElement.value = "";
@@ -638,10 +632,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               "Invalid Conference Code",
               2000
             );
-            this.logger.info(
+            this.logger.error(
               "UI",
-              `User=>'${this.appContext.currentUser["userName"]}' trying to join meeting via conference code=>'${this.registerForm.value.otum}' is invalid`,
-              { currentUser: this.appContext.currentUser }
+              `Invalid Conference Code: ${this.registerForm.value.otum}`
             );
           }
         });
@@ -649,7 +642,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   joinReqApproved($event) {
-    // this.showjoinoptions = true;
     if ($event == "approved") {
       this.showconfirm = false;
       this.showJoinOtumMeet = false;
@@ -659,7 +651,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinReqRejected($event) {
     this.showjoinoptions = false;
-    // this.showconfirm = false;
   }
 
   async createMeetingDialogOtum(event) {
