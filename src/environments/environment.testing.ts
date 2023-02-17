@@ -13,7 +13,7 @@ export const environment = {
   trackerEventSocketURL: 'https://socket.riverway.in',
 
   apiURL: 'https://rest.unlimitedmeetings.com',
-  rtcSocketURL: 'https://rtc.unlimitedmeetings.com',
+  rtcSocketURL: 'https://rtcevent.unlimitedmeetings.com',
   eventSocketURL: 'https://socket.unlimitedmeetings.com',
   loggerSocketURL: 'https://log.unlimitedmeetings.com',
 
