@@ -12,10 +12,10 @@ export const environment = {
   conferenceServer:'https://mediat.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
 
-  apiURL: 'https://api.unlimitedmeetings.com',
-  rtcSocketURL: 'https://rtc.unlimitedmeetings.com',
+  apiURL: 'https://rest.unlimitedmeetings.com',
+  rtcSocketURL: 'https://rtcevent.unlimitedmeetings.com',
   eventSocketURL: 'https://socket.unlimitedmeetings.com',
-  loggerSocketURL: 'https://logger.unlimitedmeetings.com',
+  loggerSocketURL: 'https://log.unlimitedmeetings.com',
 
   translatorCharLimit: 5000,
   translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
