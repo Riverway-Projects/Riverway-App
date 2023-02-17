@@ -12,7 +12,7 @@ export const environment = {
   conferenceServer:'https://mediat.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
 
-  apiURL: 'https://api.unlimitedmeetings.com',
+  apiURL: 'https://rest.unlimitedmeetings.com',
   rtcSocketURL: 'https://rtc.unlimitedmeetings.com',
   eventSocketURL: 'https://socket.unlimitedmeetings.com',
   loggerSocketURL: 'https://logger.unlimitedmeetings.com',
