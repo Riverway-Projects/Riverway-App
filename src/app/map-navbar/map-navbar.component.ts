@@ -2,7 +2,7 @@ import { NgForm } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
 import { Component, ComponentFactoryResolver, EventEmitter, Injector, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RtcService } from '../service/rtc.service';
 import { ApiService } from '../service/api.service';
 import { ContextService } from '../service/context.service';
@@ -20,6 +20,7 @@ import { environment } from '../../environments/environment';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 import { ChatComponent } from '../chat/chat.component';
 import { TrackingUsersService } from '../service/tracking-users';
+import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -71,7 +72,7 @@ export class MapNavbarComponent implements OnInit {
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService,
     public resolver: ComponentFactoryResolver,private inject: Injector,
-    private logger: LoggerService, private _trackerUsers:TrackingUsersService) {
+    private logger: LoggerService, private _trackerUsers:TrackingUsersService,public dialog: MatDialog) {
 
     this.notificationData = { caller: null, type: null, callType: null };
     this.userObj = appContext.currentUser;
@@ -565,24 +566,20 @@ export class MapNavbarComponent implements OnInit {
   }
 
   exitEvent() {
-    $(".screen_loder_wrapper").css('display', 'block');
-    this._logger.info("UI", 'exitEvent called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    // $(".screen_loder_wrapper").css('display', 'block');
+    // this._logger.info("UI", 'exitEvent called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
-    let userObj = this._appContext.currentUser;
-    let data = { "eventId": this._appContext.eventObj['eventUUID'] };
-    this._location.groupEventsUnsubscribe(data);
-    //  this._api.updateUserDetails(userObj).subscribe(() => {
-
-
-    this._api.removeUser().subscribe((data) => {
-      this._logger.info("UI", 'Remove User Response Received', { data });
-      if (data['status'] == 200) {
-        this.EVENTNAME = "";
-        this.appContext.exitevent.next("exit");
-        //  this.route.navigate(['/']);
-      }
-    });
-    //  });
+    // let userObj = this._appContext.currentUser;
+    // let data = { "eventId": this._appContext.eventObj['eventUUID'] };
+    // this._location.groupEventsUnsubscribe(data);
+    // this._api.removeUser().subscribe((data) => {
+    //   this._logger.info("UI", 'Remove User Response Received', { data });
+    //   if (data['status'] == 200) {
+    //     this.EVENTNAME = "";
+    //     this.appContext.exitevent.next("exit");
+    //   }
+    // });
+    this.comingSoonPopup();
   }
 
   geofenceModal() {
@@ -767,7 +764,8 @@ export class MapNavbarComponent implements OnInit {
   }
 
   getApp() {
-    $('.menu_btn').trigger("click");
+    this.comingSoonPopup();
+   // $('.menu_btn').trigger("click");
     //  setTimeout(function() {
     //  $('#get_app').toggleClass('show in');
     //  }, 3000);
@@ -783,7 +781,15 @@ export class MapNavbarComponent implements OnInit {
     this.appContext.mapDirections.setusertraveltarget(uuid);
   }
 
-
+  comingSoonPopup(){
+    this.dialog.open(FeatureComingSoonComponent,
+      {
+        width:'400px',
+        height:'300px',
+        panelClass: 'feature-coming-popup',
+       
+      }); 
+  }
   makeRTC(userUUID, rtcType) {
     console.log(userUUID, rtcType,"userUUID, rtcType checking")
     $(".team_search").slideToggle("slow");
@@ -969,10 +975,12 @@ export class MapNavbarComponent implements OnInit {
     }
     if (ModalStatusCall === "GetDirection") {
       $('#isShowGetDirection').toggleClass('show in');
+     this.comingSoonPopup();
     }
     // Manage Direction Modal Call
     if (ModalStatusCall === "ManageDirection") {
       $('#isShowManageDirection').toggleClass('show in');
+      this.comingSoonPopup();
     }
     // ShareSocialMedia Modal Call
     if (ModalStatusCall === "ShareMediaModal") {
@@ -1010,14 +1018,18 @@ export class MapNavbarComponent implements OnInit {
     if (ModalStatusCall === "isFeedbackModal") {
       // $('#isFeedbackModal').toggleClass('show in');
       // alert("feedback")
-      this._appContext.feedbackModal = true;
+      //venu commented below line
+      // this._appContext.feedbackModal = true;
+      this.comingSoonPopup();
     }
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isReportIssueModal") {
       // $('#isReportIssueModal').toggleClass('show in');
       // alert("issue report")
-      this._appContext.reportIssueModal = true;
+      //venu commented below line
+      //this._appContext.reportIssueModal = true;
+      this.comingSoonPopup();
     }
 
   }

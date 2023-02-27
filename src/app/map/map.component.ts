@@ -31,6 +31,7 @@ import { interval } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 import { GoogleMapsAPIWrapper, AgmMap, LatLngBounds, LatLngBoundsLiteral} from '@agm/core';
+import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 
 
 
@@ -155,7 +156,10 @@ mobileEditField:boolean = false;
   fitboundShow:boolean = false;
   @ViewChild('AgmMap') agmMap: AgmMap;
   an = "DROP";
-
+  agmInfoShow:boolean = false;
+  statusShow:boolean = false;
+  StatusData;
+  timeGap: any;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -338,6 +342,7 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.userListData[i]['isStatus'] = true;
   }else{
     this.userListData[i]['isStatus'] = false;
+   // this.statusShowClose();
   }
 }
 },6000)
@@ -349,9 +354,9 @@ for(let i = 0;i < this.userListData?.length;i++){
     }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       return 'blue';
     }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      return 'red';
+      return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
     }else if(i?.isGreyOut == true){
-      return 'gray';
+      return 'red';
     }
 
    
@@ -400,7 +405,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                       // this.locservice.updateSocketLocation(latLng1);
                     let comp = JSON.parse(this.userListData[i].lastLoc);
                     if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
-                      this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
+                      // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }else{
                       console.log("prev and current not same");
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
@@ -578,7 +583,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       }
     });
   }
-onFocusOutEventForUsername(ev){
+onFocusOutEventForUsername(ev){ 
   console.log(ev.target.value,"user name checking");
   if(ev.target.value != "" && this.currentUserDataMap?.userName != ev.target.value){
     this._appContext.currentUser['userName'] = ev.target.value;
@@ -586,7 +591,7 @@ onFocusOutEventForUsername(ev){
     this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
       this._trackerUsers.userDetailsUpdateEmit(data);
       this.username = ev.target.value;
-      this.currentUserDataMap = data;
+      this.currentUserDataMap = data; 
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
     })
   }else{
@@ -644,18 +649,31 @@ onFocusOutEventForUsername(ev){
   }
   mapNavUserListDropdown(ev){
     // alert("map")
+    this.zoom = null;
     console.log(ev,"user list in map");
+    let len = this.userListData?.length - 1;
     
     for(let i = 0;i < this.userListData?.length;i++){
       console.log(this.userListData[i],"this.userListData[i]")
       if(this.userListData[i].userUUID == ev?.key){
+       // this.userListData[i].lastLoc = '{"lat":17.5398827,"lng":78.3765099}' 
+      
         console.log(this.userListData[i]?.lastLoc,"userName");
         if(this.userListData[i]?.lastLoc != undefined){
-        let lastLoc = JSON.parse(this.userListData[i]?.lastLoc);
+        let lastLoc = JSON.parse(this.userListData[i]?.lastLoc );
         console.log(lastLoc,"lastLoc");
-       
+       let data = this.userListData[i];
+       this.userListData.splice(i,1);
+       this.userListData[len] = data;
+       let final = this.userListData;
+       this.userListData = [];
+       setTimeout(()=>{
+
+       this.userListData = final;
+      },0)
+       console.log(this.userListData,"change data");
         this.lat = lastLoc?.lat;
-        this.lng = lastLoc?.lng;
+        this.lng = lastLoc?.lng; 
         this.zoom = 18;
         }
       }
@@ -827,7 +845,18 @@ getLat(data){
       return null;
     }
     }
+    comingSoonPopup(){
+      this.dialog.open(FeatureComingSoonComponent,
+        {
+          width:'400px',
+          height:'300px',
+          panelClass: 'feature-coming-popup',
+         
+        }); 
+    }
     clickedMarker(m,infowindow, i){
+     
+      this.agmInfoShow = true;
       this.markerCurrentUser = m;
       this.username = m.userName;
       this.deviceId = m?.deviceId ? m?.deviceId : '';
@@ -839,14 +868,48 @@ getLat(data){
       }else{
         this.mapDeviceScanShow = false;
       }
-    if (this.previous) {
-      this.previous?.close();
-  }
+  //   if (this.previous) {
+  //     this.previous?.close();
+  // }
   
   this.previous = infowindow;
   
     }
-
+    statusShowFun(data){
+      this.statusShow = true;
+      let t1 = new Date();
+      let t2 = data?.currentTS;
+     let gap =  Math.abs(t1.getTime() - t2) / 1000;
+     if(gap < 60){
+       this.timeGap = Math.floor(gap) + 'secs';
+     }
+     if(gap >= 60 && gap < 3600){
+       let hour = Math.floor(gap / 60);
+      
+       this.timeGap = hour + 'mins'
+     }
+     if(gap >= 3600 && gap < 86400){
+      let day = Math.floor(gap / 3600);
+      this.timeGap = day + 'hours'
+    }
+    if(gap >= 86400){
+      let day = Math.floor(gap / 86400);
+      this.timeGap = day + 'days'
+    }
+      // this.timeGap
+    }
+    statusShowClose(){
+      this.statusShow = false;
+    }
+    agmInfoCloseFun(){
+      this.agmInfoShow = false;
+    }
+    getTimeGap(i){
+      console.log(i,"i")
+      var t1 = new Date();
+      var t2 = i?.currentTS;
+      return Math.abs(t1.getTime() - t2) / 1000;
+    }
     radiusDragEnd(item,$event: any) {
       console.log(item,$event,"radius drag end");
       this.radiusLat = $event.coords.lat;

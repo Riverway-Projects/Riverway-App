@@ -18,7 +18,7 @@ import { CommonService } from "./../service/common.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
-import { MatDialog } from "@angular/material/dialog";
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
@@ -26,6 +26,7 @@ import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.compone
 import * as _ from "lodash";
 import * as $ from "jquery";
 import * as moment from "moment";
+import { FeatureComingSoonComponent } from "../feature-coming-soon/feature-coming-soon.component";
 
 @Component({
   selector: "app-root-page",
@@ -752,5 +753,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.appContext.showSnackBar("error", "Error", 2000);
       }
     });
+  }
+  trackDeliveries(){
+    this.debugDialog.open(FeatureComingSoonComponent,
+      {
+        width:'400px',
+        height:'300px',
+        panelClass: 'feature-coming-popup',
+       
+      }); 
   }
 }

@@ -137,6 +137,7 @@ import { Ng2SearchPipeModule } from 'ng2-search-filter';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { FeedbackModalComponent } from './feedback-modal/feedback-modal.component';
 import { ReportIssueComponent } from './report-issue/report-issue.component';
+import { FeatureComingSoonComponent } from './feature-coming-soon/feature-coming-soon.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -197,9 +198,10 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     FeedbackModalComponent,
     ReportIssueComponent,
     CameraImagePopup,
-    MapUnmapDevicePopup
+    MapUnmapDevicePopup,
+    FeatureComingSoonComponent
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,FeatureComingSoonComponent],
   imports: [
     FormsModule,
     BrowserModule,

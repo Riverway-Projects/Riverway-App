@@ -166,12 +166,15 @@
 
         <div class="btn-handles">
           <div class="actions fadeInUp" style="margin: 10px auto;">
-            <button class="tracker-deliveries-btn" id="TrackDeliveries" #track_deliveries_tooltip="matTooltip"
-              matTooltip="This feature is under contruction!" (click)="track_deliveries_tooltip.show()">
+            <!-- (click)="track_deliveries_tooltip.show()" -->
+            <button class="tracker-deliveries-btn" id="TrackDeliveries" 
+               (click)="trackDeliveries()">
               Track deliveries
             </button>
-            <button (click)="where_Im_tooltip.show()" #where_Im_tooltip="matTooltip"
-              matTooltip="This feature is under contruction!" matTooltipPosition="above" class="custom-button small"
+            <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
+#where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
+            <button (click)="trackDeliveries()" 
+               matTooltipPosition="above" class="custom-button small"
               id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
               Let others know where I'm
             </button>

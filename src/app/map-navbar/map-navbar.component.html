@@ -228,14 +228,18 @@
 
                   <span class="actions" *ngIf="item.value.userUUID != userObj.userUUID">
                     <!-- *ngIf="item.value.userUUID!=userObj.userUUID" -->
-                    <a (click)="makeRTC(item.value.userUUID, 'audio')" class="action-thumb"><img
+                    <!-- (click)="makeRTC(item.value.userUUID, 'audio')" -->
+                    <a (click)="comingSoonPopup()" class="action-thumb"><img
                         src="../../assets/img/phone-call.svg" alt=""></a>
-                    <a (click)="makeRTC(item.value.userUUID, 'video')" class="action-thumb"><img
+                        <!-- (click)="makeRTC(item.value.userUUID, 'video')" -->
+                    <a (click)="comingSoonPopup()"  class="action-thumb"><img
                         src="../../assets/img/facetime-button.svg" alt=""></a>
-                    <a (click)="privateChat(item, 'chat')" class="action-thumb"><img
+                        <!-- (click)="privateChat(item, 'chat')"  -->
+                    <a (click)="comingSoonPopup()" class="action-thumb"><img
                         src="../../assets/img/chat_orange.png" alt=""></a>
+                        <!-- (click)="removeUserFromEvent(item.value.userUUID)" -->
                         <span *ngIf="userObj.userUUID !== item.value.userUUID"
-                        (click)="removeUserFromEvent(item.value.userUUID)"><i class="fa fa-trash"></i></span>    
+                        (click)="comingSoonPopup()"><i class="fa fa-trash"></i></span>    
                   </span>
                 </a>
                 <!-- <div class="custom_checkbox" (click)="groupMemberSelected"

@@ -90,11 +90,38 @@
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
+     
     <agm-overlay class="marker_pic" [animation]="an" 
-    (markerClick)="clickedMarker(i,infoWindow,ind)"
+    [markerClickable]="false"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
     >
-
+    <div class="tooltiptextlocation" *ngIf="statusShow">
+      <div class="teambox_edit_close" (click)="agmInfoCloseFun()">
+        <a href="javascript:void(0)">
+          <img class="btn_close" src="assets/img/close_edit.png" (click)="statusShowClose()" alt="close_icon" />
+        </a>
+      </div>
+      <div class="last-location-not-sent">
+        <p>Last Location Details:</p>
+        <p>{{timeGap}}</p>
+        <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">user location not sent since last few secs but user is still active</p>
+        <p *ngIf="i?.isGreyOut == true">User has become inactive</p>
+      </div>
+    <!-- <div class="user-inactive">
+      <p>User has become inactive</p>
+      <p>Last Location Details:</p>
+      <p>:{{timeGap}}</p>
+    </div> -->
+ 
+    </div>
+    <div (click)="statusShowFun(i)" *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)" class="last-location-delay-icon">
+      <mat-icon>error_outline</mat-icon>
+      <!-- <mat-icon>close</mat-icon> -->
+    </div>
+    <div (click)="statusShowFun(i)" *ngIf="i?.isGreyOut == true" class="last-location-delay-icon">
+      <!-- <mat-icon>error_outline</mat-icon> -->
+      <mat-icon>close</mat-icon>
+    </div>
     <div class="block">
       <!-- <strong style="color:white;">{{ind}}</strong>
       <img class="image-marker" style="cursor: pointer;" src="{{getIconUrl(i)}}" /> -->
@@ -105,32 +132,34 @@
               </div>
           </div>
       </div> -->
-<div class="marker-parent-div " >
+<div class="marker-parent-div " (click)="clickedMarker(i,infoWindow,ind)">
   <span class="tooltiptext">{{i?.userName}}</span>
-  <img class="profile-pic" src="{{i.userProfile ? i.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+  
+  <img class="profile-pic"  src="{{i.userProfile ? i.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
 <div class="marker" [style.background]="getIconUrl(i)"> 
+ 
  
 </div>
 <span class="beacon"></span>
 </div>
     </div>
-     <agm-info-window #infoWindow class="chat_box ">
+     <agm-info-window *ngIf="agmInfoShow" class="chat_box ">
        <div class="overflow-y-scroll">
          
         <div class="chat_box teambox user_profile" id="team_user_profile">
             <div  class="title_top_chat user_profile_top blue_c_bg">
               <div class="chat_profile_top_inner">
                 <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;">
-                  <input [(ngModel)]="username" (focusout)="onFocusOutEventForUsername($event)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+                  <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
                 </div>
                 <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;color:#ffff;font-size: 14px;">
                  {{i?.userName}}
                 </div>
-                <!-- <div class="teambox_edit_close">
+                <div class="teambox_edit_close" (click)="agmInfoCloseFun()">
                   <a href="javascript:void(0)">
                     <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                   </a>
-                </div> -->
+                </div>
                 <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action" style="padding-right: 5px; margin-top:20px" >
                   <!-- style="margin-top:20px;padding-right: 15px;" -->
                   <ul class="call_action_ul">
@@ -145,17 +174,17 @@
                       </div>
                     </li> -->
                     <li>
-                      <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                      <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                         <i class="fa fa-comment fa-lg blue"></i>
                       </div>
                     </li>
                     <li>
-                      <div href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                      <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
                         <i class="fa fa-phone fa-lg blue"></i>
                       </div>
                     </li>
                     <li>
-                      <div href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                      <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
                         <i class="fa fa-video-camera fa-lg blue"></i>
                       </div>
                     </li>
