@@ -542,7 +542,7 @@ export class PeerConnection {
           muted: event.track.muted,
           readyState: event.track.readyState,
         },
-        settings: event.track.getSettings(),
+        settings: event.track?.getSettings(),
       });
       if (this.trackObservable && !this.trackObservable.closed) {
         this.trackObservable.next(event);
@@ -579,7 +579,7 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
           }
         );
       };
@@ -611,7 +611,7 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
           }
         );
@@ -641,7 +641,7 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
           }
         );
@@ -671,7 +671,7 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
           }
         );
