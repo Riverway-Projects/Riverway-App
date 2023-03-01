@@ -188,7 +188,8 @@ export class AppComponent implements OnInit {
             if (
               environment.enableLocalLog ||
               environment.environment == "production" ||
-              environment.environment == "testing"
+              environment.environment == "testing" ||
+              environment.environment == "development"
             ) {
               this.logger.loggerinit(
                 this.appContext.userToken,
