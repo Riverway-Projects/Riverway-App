@@ -566,7 +566,7 @@ export class PeerConnection {
       event.streams[0].oninactive = (e) => {
         this.logger.info(
           "Facade",
-          `Track is inactive of ${this.userName} - ${e.target.kind}`,
+          `Stream is inactive of ${this.userName} - ${e.target.kind}`,
           {
             ...this.getConnectionStates(),
             kind: e.target.kind,
@@ -578,8 +578,7 @@ export class PeerConnection {
               label: e.target.label,
               muted: e.target.muted,
               readyState: e.target.readyState,
-            },
-            settings: e.target?.getSettings(),
+            }
           }
         );
       };
