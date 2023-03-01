@@ -352,6 +352,7 @@ select::-ms-expand {
 }
 
 select {
+    padding-left: 10px;
     -webkit-appearance: none;
     -moz-appearance: none;
 }
@@ -569,9 +570,19 @@ select+i.fa {
         border-bottom-left-radius: 5px;
     }
 }
+.translateContainer .translateChatSettingOption{
+    position: absolute;
+    top: 245px;
+    left: -175px;
+    width: 225px;
+    background: #fff;
+    padding: 10px !important;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
 
 .chat-settings-options {
     position: absolute;
+    width: 220px;
     top: 490px;
     left: 28px;
     background: #fff;
@@ -593,7 +604,7 @@ select+i.fa {
     }
 
     .translation-language-select {
-        width: 100px;
+        width: 200px;
         cursor: pointer;
         padding: 0 5px;
         margin-left: 10px;
