@@ -1016,6 +1016,10 @@ app-participant {
   align-items: center;
 }
 
+.ant-message {
+  z-index: 10000;
+}
+
 @keyframes breath {
   0% {
     opacity: 0;
