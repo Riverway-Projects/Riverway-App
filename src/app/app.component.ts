@@ -93,6 +93,7 @@ export class AppComponent implements OnInit {
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
           if(data.status == 'failed') {
+            this.checkDataAvailable = true;
             this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
             return;
           }
