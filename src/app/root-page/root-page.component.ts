@@ -624,7 +624,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               "UI",
               `${data["user"]["userName"]}' joined '${this.meetingDetails["meetingName"]}' via conference code '${this.registerForm.value.otum}'`
             );
-          } else if (data.status == "failure") {
+          } else if (data.status == "failed") {
             this.inputConferenceCode.nativeElement.value = "";
             this.otumEntered = false;
             this.appContext.showSnackBar(
