@@ -92,6 +92,11 @@ export class AppComponent implements OnInit {
         }
 
         this.api.meetingCheck(otum).subscribe((data: any) => {
+          if(data.status == 'failed') {
+            this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+            return;
+          }
+
           console.log("meetingcheck ...", data);
 
           let isRegistering = localStorage.getItem("isRegistering");
@@ -420,6 +425,11 @@ export class AppComponent implements OnInit {
     if (!this.appContext.currentUser?.userUUID) return;
 
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
+      if(data.status == 'failed') {
+        this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+        return;
+      }
+      
       this.appContext.recentMeetings = data['allMeetings'] ? data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)) : []
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.createdby == data["user"]["userUUID"]

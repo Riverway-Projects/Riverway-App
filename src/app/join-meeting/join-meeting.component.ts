@@ -40,6 +40,11 @@ export class JoinMeetingComponent {
       console.log("meeting check join");
 
       this.api.meetingCheck(otum).subscribe((data: any) => {
+        if(data.status == 'failed') {
+          this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+          return;
+        }
+        
         this.meetingData = data;
         this.appContext.meetingCheckData = data;
       });
