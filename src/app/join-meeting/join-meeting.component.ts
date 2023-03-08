@@ -52,6 +52,10 @@ export class JoinMeetingComponent {
   }
 
   joinConference() {
+    if (!this.isAgreed) {
+      return;
+    }
+
     if (this.username.trim().length == 0) {
       this.username = "";
       return;

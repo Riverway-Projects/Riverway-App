@@ -57,7 +57,7 @@
             </div>
 
             <div class="dialog-actions">
-              <button [disabled]="!isAgreed" (click)="joinConference();" class="text-white custom-button tiny primary"
+              <button [disabled]="!isAgreed || username.length <= 0" (click)="joinConference();" class="text-white custom-button tiny primary"
                 color="accent">
                 Join Meeting
               </button>
