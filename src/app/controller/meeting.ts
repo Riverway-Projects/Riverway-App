@@ -712,6 +712,11 @@ export class Meeting {
 
             // });
           } else {
+            this.appContext.showSnackBar(
+              "error",
+              `Couldn't join meeting.`,
+              5000
+            );
             rej("Couldn't join meeting.");
           }
         });
