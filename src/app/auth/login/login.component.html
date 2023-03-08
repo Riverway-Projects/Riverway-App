@@ -50,12 +50,12 @@
     <p>Please enter the OTP sent to <b>{{phoneNumberFormControl.value}}</b></p>
     <mat-form-field class="w-100">
       <mat-label>OTP *</mat-label>
-      <input type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
+      <input autofocus type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
         placeholder="{{toggleEmail ? 'Enter OTP sent to your mail.': 'Enter OTP sent to your phone.'}}">
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
-      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="loginOTPVerify()"
+      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="loginOTPVerify()" 
         class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
       <button (click)="isLogin = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
     </div>
