@@ -141,6 +141,7 @@ export class LoginComponent implements OnInit {
 
   loginOTPVerify() {
     let phone = this.getPhone();
+    this.disabledButton = true;
 
     this.api.loginSmsVerify({ phone, otp: this.otpFormControl.value }).subscribe((e: any) => {
       if (e.status == 'success') {

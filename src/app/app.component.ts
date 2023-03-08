@@ -36,6 +36,7 @@ export class AppComponent implements OnInit {
   private visited;
   private otum;
   checkDataAvailable: Boolean = false;
+  isMeetingCheckCalled = false;
 
   constructor(
     private platform: Platform,
@@ -64,8 +65,6 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-
-
     if (
       !localStorage.getItem('enableLogs') && (
         environment.environment == "testing" ||
@@ -91,7 +90,9 @@ export class AppComponent implements OnInit {
           return;
         }
 
+        this.isMeetingCheckCalled = true;
         this.api.meetingCheck(otum).subscribe((data: any) => {
+          this.isMeetingCheckCalled = false;
           if(data.status == 'failed') {
             this.checkDataAvailable = true;
             this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
