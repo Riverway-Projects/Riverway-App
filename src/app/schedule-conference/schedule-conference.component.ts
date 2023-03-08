@@ -85,6 +85,11 @@ export class ScheduleConferenceComponent {
   showCalender() {
     this.showFullCalendar = true;
     this.api.meetingCheck("").subscribe((data: any) => {
+      if(data.status == 'failed') {
+        this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+        return;
+      }
+      
       this.allMeetingDetails = data['allMeetings'] || [];
       this.renderItems();
     })
