@@ -4864,7 +4864,8 @@ width: 50px;
 
  .tooltiptextlocation {
   width: 250px;
-  height: 150px;
+  // height: 150px;
+  height: 80px;
   background-color: #ffffff;
   color: #000;
   text-align: center;
@@ -4891,7 +4892,13 @@ width: 50px;
   border-style: solid;
   border-color: #858282 transparent transparent transparent;
 }
-
+.last-location-delay-text{
+  color: red;
+}
+.close-btn-icon{
+  cursor: pointer;
+  z-index: 99;
+}
 //location issue msg css end
 
 // .marker:after {

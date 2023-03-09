@@ -30,7 +30,7 @@ export const environment = {
   environment: 'production',
   iotURL: "https://iot.riverway.in",
   apiURL: 'https://rest.unlimitedmeetings.com',
-  eventSocketURL: 'https://socket.unlimitedmeetings.com',
+  eventSocketURL: 'https://socket.riverway.in',
   rtcSocketURL: 'https://rtcevent.unlimitedmeetings.com',
   loggerSocketURL: 'https://log.unlimitedmeetings.com',
   conferenceServer:'https://mediat.riverway.in',

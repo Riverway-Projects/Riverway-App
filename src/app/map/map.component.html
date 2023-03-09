@@ -95,17 +95,17 @@
     [markerClickable]="false"
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
     >
-    <div class="tooltiptextlocation" *ngIf="statusShow">
-      <div class="teambox_edit_close" (click)="agmInfoCloseFun()">
-        <a href="javascript:void(0)">
-          <img class="btn_close" src="assets/img/close_edit.png" (click)="statusShowClose()" alt="close_icon" />
+    <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
+      <div class="teambox_edit_close close-btn-icon" (click)="statusShowClose(ind)">
+        <a href="javascript:void(0)" >
+          <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
         </a>
       </div>
       <div class="last-location-not-sent">
-        <p>Last Location Details:</p>
-        <p>{{timeGap}}</p>
-        <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">user location not sent since last few secs but user is still active</p>
-        <p *ngIf="i?.isGreyOut == true">User has become inactive</p>
+        <p>User Name: <span class="last-location-delay-text">{{i?.userName}}</span></p>
+        <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
+        <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">user location not sent since last few <span class="last-location-delay-text">{{timeGap}}</span> but user is still active</p>
+        <p *ngIf="i?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
       </div>
     <!-- <div class="user-inactive">
       <p>User has become inactive</p>
@@ -114,11 +114,11 @@
     </div> -->
  
     </div>
-    <div (click)="statusShowFun(i)" *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)" class="last-location-delay-icon">
+    <div (click)="statusShowFun(i,ind)" *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)" class="last-location-delay-icon">
       <mat-icon>error_outline</mat-icon>
       <!-- <mat-icon>close</mat-icon> -->
     </div>
-    <div (click)="statusShowFun(i)" *ngIf="i?.isGreyOut == true" class="last-location-delay-icon">
+    <div (click)="statusShowFun(i,ind)" *ngIf="i?.isGreyOut == true" class="last-location-delay-icon">
       <!-- <mat-icon>error_outline</mat-icon> -->
       <mat-icon>close</mat-icon>
     </div>
@@ -143,7 +143,7 @@
 <span class="beacon"></span>
 </div>
     </div>
-     <agm-info-window *ngIf="agmInfoShow" class="chat_box ">
+     <agm-info-window *ngIf="i?.infoSelected" class="chat_box ">
        <div class="overflow-y-scroll">
          
         <div class="chat_box teambox user_profile" id="team_user_profile">
@@ -155,7 +155,7 @@
                 <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;color:#ffff;font-size: 14px;">
                  {{i?.userName}}
                 </div>
-                <div class="teambox_edit_close" (click)="agmInfoCloseFun()">
+                <div class="teambox_edit_close " (click)="agmInfoCloseFun(ind)">
                   <a href="javascript:void(0)">
                     <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                   </a>

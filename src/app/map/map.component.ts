@@ -276,6 +276,9 @@ mobileEditField:boolean = false;
               }
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
+              users['usersData'][i]['infoSelected'] = false;
+              users['usersData'][i]['errorSelected'] = false;
+              users['usersData'][i]['locationDelaySelected'] = false;
             }
             this.userListData = users['usersData']
             console.log( this.userListData,"after  this.userListData");
@@ -293,7 +296,13 @@ mobileEditField:boolean = false;
     this._trackerUsers.userAddedOn().subscribe((res:any) =>{
      console.log(res,"user reciving new");
      this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
-      this.userListData.push(res);
+      let useradded = res;
+      useradded['isStatus'] = false;
+      useradded['isGreyOut'] = false;
+      useradded['infoSelected'] = false;
+      useradded['errorSelected'] = false;
+      useradded['locationDelaySelected'] = false;
+     this.userListData.push(useradded);
       console.log(this.userListData,"this.userListData new user"); 
     })
 
@@ -327,6 +336,9 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
    if(res?.userUUID == this.userListData[i]?.userUUID){
     //  console.log("matching")
      this.userListData[i]['isGreyOut'] = res?.isGreyOut;
+     if(res?.isGreyOut == false){
+      this.userListData[i]['errorSelected'] = false;
+     }
     
       } 
     }
@@ -342,6 +354,7 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.userListData[i]['isStatus'] = true;
   }else{
     this.userListData[i]['isStatus'] = false;
+    this.userListData[i]['errorSelected'] = false;
    // this.statusShowClose();
   }
 }
@@ -856,7 +869,11 @@ getLat(data){
     }
     clickedMarker(m,infowindow, i){
      
-      this.agmInfoShow = true;
+     for(let i = 0; i < this.userListData?.length;i++){
+       if(this.userListData[i].userUUID == m?.userUUID){
+        this.userListData[i].infoSelected = true;
+       }
+     }
       this.markerCurrentUser = m;
       this.username = m.userName;
       this.deviceId = m?.deviceId ? m?.deviceId : '';
@@ -872,11 +889,11 @@ getLat(data){
   //     this.previous?.close();
   // }
   
-  this.previous = infowindow;
+  // this.previous = infowindow;
   
     }
-    statusShowFun(data){
-      this.statusShow = true;
+    statusShowFun(data,i){
+     this.userListData[i]['errorSelected'] = true;
       let t1 = new Date();
       let t2 = data?.currentTS;
      let gap =  Math.abs(t1.getTime() - t2) / 1000;
@@ -898,11 +915,12 @@ getLat(data){
     }
       // this.timeGap
     }
-    statusShowClose(){
-      this.statusShow = false;
+    statusShowClose(i){
+      this.userListData[i]['errorSelected'] = false;
     }
-    agmInfoCloseFun(){
-      this.agmInfoShow = false;
+    agmInfoCloseFun(i){
+      //alert("close")
+      this.userListData[i].infoSelected = false;
     }
     getTimeGap(i){
       console.log(i,"i")
