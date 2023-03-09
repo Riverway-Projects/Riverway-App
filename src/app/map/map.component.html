@@ -96,7 +96,7 @@
     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
     >
     <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
-      <div class="teambox_edit_close" (click)="statusShowClose(ind)">
+      <div class="teambox_edit_close delay-msg" (click)="statusShowClose(ind)">
         <a href="javascript:void(0)" >
           <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
         </a>
@@ -155,7 +155,7 @@
                 <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;color:#ffff;font-size: 14px;">
                  {{i?.userName}}
                 </div>
-                <div class="teambox_edit_close " (click)="agmInfoCloseFun(ind)">
+                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
                   <a href="javascript:void(0)">
                     <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                   </a>
