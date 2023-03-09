@@ -739,13 +739,11 @@ export class ApiService {
       );
   }
 
-  createMeeting(meetingTopic) {
+  createMeeting(meetingObject) {
     return this._http
-      .post(
-        `${this.util.getMeetingUrl("createMeeting")}`,
-        { meetingName: meetingTopic },
-        { withCredentials: true }
-      )
+      .post(`${this.util.getMeetingUrl("createMeeting")}`, meetingObject, {
+        withCredentials: true,
+      })
       .pipe(
         tap(
           // Log the result or error
@@ -1086,6 +1084,7 @@ export class ApiService {
   }
 
   createDummyUser() {
+    return;
     let randomKey = Math.floor(Math.random() * 1000 + 1);
     let userName = "user" + randomKey;
     let email = `user${randomKey}@test.com`;
@@ -1096,7 +1095,11 @@ export class ApiService {
           email: email,
           password: "111111",
         }).subscribe((data) => {
-          this.appContext.showSnackBar("info", `dummy user ${userName} created`, 2000);
+          this.appContext.showSnackBar(
+            "info",
+            `dummy user ${userName} created`,
+            2000
+          );
           setTimeout(() => {
             location.reload();
           }, 2000);

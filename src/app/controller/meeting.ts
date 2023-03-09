@@ -712,6 +712,11 @@ export class Meeting {
 
             // });
           } else {
+            this.appContext.showSnackBar(
+              "error",
+              `Couldn't join meeting.`,
+              5000
+            );
             rej("Couldn't join meeting.");
           }
         });
@@ -1005,10 +1010,10 @@ export class Meeting {
             this.logger.info(
               "Facade",
               `Already Received Peer request for ${meetingData.joinee}`,
-              meetingData,
-              this.meeting.meetingUUID
+              meetingData
             );
-            // this.receivedPeerRq[meetingData.joinee] = false;
+            this.receivedPeerRq[meetingData.joinee] = false;
+            delete this.receivedPeerRq[meetingData.joinee];
             cb();
             return;
           }

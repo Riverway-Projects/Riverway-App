@@ -12,7 +12,7 @@ import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
-import RecordRTC from "recordrtc";
+import RecordRTC from "recordrtc"; 
 
 @Component({
   selector: "app-meeting-controls",
@@ -35,6 +35,7 @@ export class MeetingControlsComponent implements OnInit {
   cWindow: any = window;
   isMediaRecorderAvailable = !!this.cWindow.MediaRecorder;
   displayMedia = null;
+  isDesktop = false;
 
   constructor(
     public appContext: ContextService,
@@ -51,6 +52,8 @@ export class MeetingControlsComponent implements OnInit {
       this.currentUser = data;
       console.log("received in meeting controls", data);
     });
+
+    this.isDesktop = this.meetingFacade.getPlatformDetails().platform_type == 'desktop'
   }
 
   toggleAV(type: string) {
