@@ -305,7 +305,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     // needed for snackbars to appear on top.
-    document.body.appendChild(document.querySelector('nz-message-container'))
+    if(document.querySelector('nz-message-container'))
+      document.body.appendChild(document.querySelector('nz-message-container'))
   }
 
   ngOnDestroy() {
