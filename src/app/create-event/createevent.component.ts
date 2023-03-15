@@ -105,10 +105,12 @@ export class CreateeventComponent implements OnInit {
               this.appContext.currentUser["autoPopup"] = true;
               this.appContext.currentUser["autoPopupDelay"] = "3";
 
+              this.appContext.showGlobalLoader = true;
               this.rtc.init(data["data"]["userData"]["token"]);
               this.rtc.waitUntilConnected().subscribe((data) => {
                 this.hide.next(true);
                 this.nextDialog.next(true);
+                this.appContext.showGlobalLoader = false;
               });
 
               this.api.generateOneTimeURL().subscribe((otu) => {
