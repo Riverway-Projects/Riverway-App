@@ -271,6 +271,7 @@ export class ContextService {
   }
 
   retryPeers = {};
+  showGlobalLoader = false;
 
   constructor(
     private rtc: RtcService,

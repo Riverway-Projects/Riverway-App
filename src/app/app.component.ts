@@ -36,7 +36,6 @@ export class AppComponent implements OnInit {
   private visited;
   private otum;
   checkDataAvailable: Boolean = false;
-  isMeetingCheckCalled = false;
 
   constructor(
     private platform: Platform,
@@ -90,9 +89,9 @@ export class AppComponent implements OnInit {
           return;
         }
 
-        this.isMeetingCheckCalled = true;
+        this.appContext.showGlobalLoader = true;
         this.api.meetingCheck(otum).subscribe((data: any) => {
-          this.isMeetingCheckCalled = false;
+          this.appContext.showGlobalLoader = false;
           if(data.status == 'failed') {
             this.checkDataAvailable = true;
             this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
@@ -186,11 +185,13 @@ export class AppComponent implements OnInit {
             if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
             else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
 
+            this.appContext.showGlobalLoader = true;
             this.rtc.init(this.appContext.userToken);
 
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user");
               this.checkDataAvailable = true;
+              this.appContext.showGlobalLoader = false;
             });
             if (
               environment.enableLocalLog ||
