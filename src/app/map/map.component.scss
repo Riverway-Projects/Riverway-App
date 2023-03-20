@@ -359,7 +359,7 @@ cursor: pointer;
 background-color: #fff;
 border-radius: 8px;
 box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.1);
-height: 384px;
+height: 10px !important;
 position: relative;
 top: -300px;
 transform: translateY(-30%);
@@ -439,6 +439,7 @@ position: relative;
 // }
 ::ng-deep .gm-style .gm-style-iw-c {
 padding: 0px !important;
+// box-shadow: none !important;
 }
 ::ng-deep .gm-ui-hover-effect{
 position: absolute !important; 
@@ -899,7 +900,7 @@ color:red;
 
 .chat_box{
   box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.1);
-  height: 332px;
+  height: 10px;
   width: 310px;
   top: -260px;
   left: 65px;
@@ -4839,8 +4840,8 @@ width: 50px;
   border-radius: 50%;
   background-color: #f00;
   position: absolute;
-  z-index: 9999;
-  left: 9px;
+  z-index: 1;
+  left: 7px;
   bottom: 48px;
   color: #fffdfd;
   text-align: center;
@@ -4852,7 +4853,7 @@ width: 50px;
   background-color: #f00;
   position: absolute;
   z-index: 1;
-  left: 9px;
+  left: 7px;
   bottom: 48px;
   color: #fffdfd;
   text-align: center;
@@ -4860,6 +4861,7 @@ width: 50px;
 ::ng-deep .gm-ui-hover-effect{
   display: none !important;
 }
+
 //location issue msg css start
 
  .tooltiptextlocation {
@@ -4908,7 +4910,24 @@ width: 50px;
     top: 0px !important;
   }
 }
+//info window bottom arrow start
+// ::ng-deep  .gm-style .gm-style-iw-tc::after {
+// display: none !important;
+// }
 
+// .bottom-arrow{
+//   background: #fff;
+//   -webkit-clip-path: polygon(0 0,50% 100%,100% 0);
+//   clip-path: polygon(0 0,50% 100%,100% 0);
+//   content: "";
+//   height: 12px;
+//   left: 0;
+//   position: absolute;
+//   top: -1px;
+//   width: 25px;
+// }
+
+//info window bottom arrow end
 
 
 // .marker:after {
@@ -4991,3 +5010,32 @@ width: 50px;
 //     opacity: 0;
 //   }
 // }
+::ng-deep .view-link{
+  display: none !important;
+}
+
+::ng-deep .address{
+  display: none !important;
+}
+// ::ng-deep .gm-style-iw-d{
+//   display: none !important;
+// }
+// ::ng-deep .gm-style-iw-tc{
+// display: none !important;
+// }
+// // sebm-google-map-container
+// ::ng-deep .height{
+//   height: 10px !important
+// }
+
+//   #custom-infowindow {
+//   ::ng-deep .gm-style-iw-d{
+//     display: block !important;
+// }
+// } 
+//   #custom-infowindow {
+//   ::ng-deep .gm-style-iw-tc{
+//     display: block !important;
+//   }
+
+// } 
