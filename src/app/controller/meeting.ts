@@ -694,7 +694,6 @@ export class Meeting {
               this.selfUser.participant,
               this.meeting.meetingUUID
             );
-            // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {...this.selfUser.participant, isBlocked: 'false'}).subscribe((data) => {})
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {
               this.appContext.showSnackBar(
@@ -1018,12 +1017,6 @@ export class Meeting {
             return;
           }
 
-          // this.appContext.removeJoiningLog(meetingData.joinee);
-          // this.appContext.showJoiningLog(meetingData.joinee);
-          // if (meetingData.retrying && !meetingData.makeSuperior) {
-          //   this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
-          //   return
-          // }
           if (
             this.appContext.peermanager.peers[meetingData.joinee]?.connection
               ?.connectionState == "connected"
@@ -1098,8 +1091,6 @@ export class Meeting {
 
   getJSON() {
     let pdata = [];
-    //  console.log("participants array length::",this.meeting.participants.length);
-    //  this.meeting.participants.forEach(p => {
     for (var key in this.meeting.participants) {
       let p = this.meeting.participants[key];
       pdata[p.getUUID()] = p.getJSON();
@@ -1254,14 +1245,6 @@ export class Meeting {
         },
         false
       );
-
-      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-      //     let pc = this.appContext.peermanager.peers[userUUID];
-      //     pc.isScreenShareNego = true;
-      //     pc.addTracks(this.screenShareStream);
-      //   });
-      // }
     } catch (err) {
       console.dir(err);
       this.appContext.showSnackBar("error", err.message, 2000);
@@ -1282,20 +1265,16 @@ export class Meeting {
         this.appContext.peermanager.peers &&
         this.appContext.peermanager.peers[participant.userUUID]
       ) {
-        let pc =
-          this.appContext.peermanager.peers[participant.userUUID].connection;
-        console.log("+++PART");
+        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
 
         let isScreenShareExists = false;
         pc.getSenders().forEach((sender) => {
           if (sender.track && sender.track.kind == "video") {
             isScreenShareExists = true;
-            console.log("+++PART exist");
           }
         });
 
         if (!isScreenShareExists) {
-          console.log("+++PART adding");
           this.appContext.peermanager.peers[
             participant.userUUID
           ].isScreenShareNego = true;
@@ -1461,7 +1440,6 @@ export class Meeting {
 
         resolve("done");
         console.log("+++ audioinput", deviceId, stream);
-        console.log("+++ videoinput", deviceId);
       }
     });
   }
