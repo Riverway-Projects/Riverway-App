@@ -85,7 +85,7 @@ export class ScreenshareComponent implements OnInit {
       if (data !== "request") {
         this.requestList = data;
         setTimeout(() => {
-          this.tooltip.show();
+          if (this.tooltip) this.tooltip.show();
         }, 0);
       }
     });

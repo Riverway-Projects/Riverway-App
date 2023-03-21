@@ -60,6 +60,12 @@ export class PeerConnection {
     this.participantRef?.connectionLogs.push(
       `Create new peerconnection object`
     );
+
+    this.logger.info(
+      "Facade",
+      `Create new peerconnection object`,
+      { ...this.getConnectionStates(), candidates: this.generatedICE }
+    );
   }
 
   hasRelayCandidates = (listOfCandidates) => {
@@ -94,7 +100,7 @@ export class PeerConnection {
       var remote_description = data.session_description;
       this.logger.info(
         "Facade",
-        `Got ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
+        `Got SDP - ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
           this.userName
         }`,
         {
@@ -897,6 +903,7 @@ export class PeerConnection {
         type: type,
         superior: this.makeSuperior,
         component: "peerconnection",
+        rtcConnected: this.rtc.connected
       };
     }
 
@@ -909,6 +916,7 @@ export class PeerConnection {
       iceConnectionState: this.connection.iceConnectionState,
       superior: this.makeSuperior,
       component: "peerconnection",
+      rtcConnected: this.rtc.connected
     };
   }
 
