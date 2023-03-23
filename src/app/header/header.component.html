@@ -72,6 +72,11 @@
   <button mat-menu-item *ngIf="appContext.currentUser && appContext.currentUser?.isPhoneEmail !== 'none'" (click)="showDeleteAccountDialog() ">
     <span>Delete Account</span>
   </button>
+  <button mat-menu-item (click)="openDebug()">
+    <i class="fa fa-code-fork"></i>
+    <span>Debug</span>
+  </button>
+
 </mat-menu>
 
 <nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"
