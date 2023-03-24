@@ -265,4 +265,9 @@ export class HeaderComponent implements OnInit {
   showFeedbackDialog() {
     this.common.feedback.next("");
   }
+
+  openDebug() {
+    this.common.debugOpen.next(true);
+  }
+
 }

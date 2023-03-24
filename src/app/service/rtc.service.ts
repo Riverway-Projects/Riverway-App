@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { io } from 'socket.io-client';
 import { Observable, Subject, of, BehaviorSubject } from 'rxjs';
 import { Utility } from 'src/assets/util';
+import { LoggerService } from './logger/logger.service'
 
 @Injectable()
 export class RtcService {
@@ -18,8 +19,7 @@ export class RtcService {
   disconnectedObs = new Subject();
   waitForConnectionTrigger = new Subject();
 
-
-  constructor() {
+  constructor(private logger: LoggerService) {
   }
 
   init(token) {
@@ -52,20 +52,42 @@ export class RtcService {
       this.waitForConnectionTrigger.next('disconnected');
       this.disconnectedObs.next(true);
       this.connected = false;
+      this.logger.info(
+        "Service",
+        `RTC disconnect`,
+        { connected: this.connected  }
+      );
     });
 
     this.socket.on('reconnecting', () => {
       console.log('RTC Socket Reconnecting .... ');
       this.disconnectedObs.next(true);
       this.connected = false;
+      this.logger.info(
+        "Service",
+        `RTC reconnecting`,
+        { connected: this.connected  }
+      );
     });
 
-    this.socket.on('reconnect_error', () => {
+    this.socket.on('reconnect_error', (e) => {
       console.log('RTC Socket Reconnect ERROR !');
+      this.connected = false;
+      this.logger.info(
+        "Service",
+        `RTC Socket Reconnect ERROR!`,
+        { connected: this.connected, error: e.message }
+      );
     });
 
-    this.socket.on('reconnect_failed', () => {
+    this.socket.on('reconnect_failed', (e) => {
+      this.connected = false;
       console.log('RTC Socket Reconnect FAILED !!!!!');
+      this.logger.info(
+        "Service",
+        `RTC Socket Reconnect FAILED!`,
+        { connected: this.connected, error: e.message }
+      );
     });
 
     this.socket.on('connect', () => {
@@ -79,13 +101,29 @@ export class RtcService {
         this.waitForConnectionTrigger.next('connected');
         this.connectedObs.next(true);
       }
+
+      this.logger.info(
+        "Service",
+        `RTC Socket connected`,
+        { connected: this.connected }
+      );
     });
 
     this.socket.on('error', (data) => {
       console.log('RTC Socket error connection .... ', data);
+      this.logger.info(
+        "Service",
+        `RTC Socket error connection`,
+        { connected: this.connected }
+      );
     });
 
     this.socket.on('newConnectionOpened', (data) => {
+      this.logger.info(
+        "Service",
+        `New session detected in another window.`,
+        { connected: this.connected, data }
+      );
       if (document.querySelector('.new-session')) {
         document.querySelector('.new-session').classList.add('show');
       }
