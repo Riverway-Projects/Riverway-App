@@ -331,7 +331,7 @@
 
 .parts-desk-3-4 {
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 50% 50%;
+  grid-template-rows: 50% 50% !important;
 }
 
 .parts-desk-5-rest {
@@ -341,56 +341,56 @@
 .parts-desk-5-6 {
   &.parts-maximized {
     grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-7-8 {
   &.parts-maximized {
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-9-10 {
   &.parts-maximized {
     grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-11-12 {
   &.parts-maximized {
     grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-13-14 {
   &.parts-maximized {
     grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-15-16 {
   &.parts-maximized {
     grid-template-columns: repeat(8, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-17-18 {
   &.parts-maximized {
     grid-template-columns: repeat(9, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
 .parts-desk-19-20 {
   &.parts-maximized {
     grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: 50% 50%;
+    grid-template-rows: 50% 50% !important;
   }
 }
 
