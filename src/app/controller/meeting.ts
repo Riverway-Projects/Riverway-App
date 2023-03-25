@@ -8,7 +8,7 @@ import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from "@angular/core";
-import { Observable, BehaviorSubject, Subject } from "rxjs";
+import { Subject } from "rxjs";
 import { MockPeer } from "./mockpeer";
 import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
@@ -88,6 +88,7 @@ export class Meeting {
   screenShareStream = null;
   connectedUsers = [];
   screenSharePeers = {};
+  onDeviceChangeCalled = false;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -112,7 +113,10 @@ export class Meeting {
     this.appContext.currentMeetingFacade = this;
 
     navigator.mediaDevices.ondevicechange = (event) => {
-      this.getEnumeratedDevices(true);
+      if (!this.onDeviceChangeCalled) {
+        this.getEnumeratedDevices(true);
+        this.onDeviceChangeCalled = true;
+      }
     };
 
     this.getEnumeratedDevices(false);
@@ -491,7 +495,11 @@ export class Meeting {
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
-          alert(e);
+          this.logger.error(
+            "Facade",
+            `Error connecting to sound meter`,
+            { error: e.message }
+          );
           return;
         }
       });
@@ -664,7 +672,11 @@ export class Meeting {
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
-          alert(e);
+          this.logger.error(
+            "Facade",
+            `Error connecting to sound meter`,
+            { error: e.message }
+          );
           return;
         }
       });
@@ -1189,9 +1201,14 @@ export class Meeting {
                 );
             });
           }
-        }
 
+          this.logger.info("Facade", `IO device added/ removed.`, {
+            devices: this.appContext.enumeratedDevices,
+          });
+
+        }
         console.log("+++ enumerateDevices", this.appContext.enumeratedDevices);
+        this.onDeviceChangeCalled = false;
       })
       .catch((e) => {
         console.error("== got error enumerateDevices devices", e);
@@ -1336,16 +1353,18 @@ export class Meeting {
   async handleIO(type, deviceId) {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
-        let oldAudioTrack = this.appContext.localStream.getAudioTracks()[0];
-        oldAudioTrack.stop();
+        this.appContext.localStream
+          .getTracks()
+          .forEach((track) => track.stop());
+
         this.appContext.localStream = await this.media.getStreamByID(
           deviceId,
           null
         );
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
-          this.selfUser.cardRef.participantVideo.nativeElement =
-            this.appContext.localStream;
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
         if (this.selfUser) {
@@ -1358,7 +1377,11 @@ export class Meeting {
         const soundMeter = new SoundMeter(new AudioContext());
         soundMeter.connectToSource(this.appContext.localStream, (e) => {
           if (e) {
-            alert(e);
+            this.logger.error(
+              "Facade",
+              `Error connecting to sound meter`,
+              { error: e.message }
+            );
             return;
           }
           if (this.selfUser) this.selfUser.soundMeter = soundMeter;
@@ -1382,39 +1405,38 @@ export class Meeting {
                 if (sender) {
                   try {
                     await sender.replaceTrack(newAudioTrack);
-                    console.log("++ +TRACK  REPLACED", userUUID, newAudioTrack);
                     this.logger.info(
                       "Facade",
-                      `[WEBRTC] Track replaced for ${userUUID}`,
-                      newAudioTrack,
-                      this.meeting.meetingUUID
+                      `Audio input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
+                      { deviceId: newAudioTrack.id, label: newAudioTrack.label, userUUID, userName: this.appContext.peermanager.peers[userUUID]?.userName }
                     );
                     resolve("done");
                   } catch (e) {
                     console.log(
-                      "++ +TRACK ReplaceERROR ",
+                      "+++ TRACK ReplaceERROR ",
                       userUUID,
                       newAudioTrack
                     );
-                    this.logger.info(
+                    this.logger.error(
                       "Facade",
-                      `[WEBRTC] Track replace error for ${userUUID}`,
-                      newAudioTrack,
-                      this.meeting.meetingUUID
+                      `Audio input change error ${userUUID}`,
+                      { deviceId: newAudioTrack.id, label: newAudioTrack.label }
                     );
                     reject(e);
                   }
+                } else {
+                  resolve("done");
                 }
+              } else {
+                resolve("done");
               }
-
-              console.log("+++ PEER CONNECTION", pc);
             }
           );
         }
+          resolve("done");
 
-        console.log("+++ audioinput", deviceId);
         this.storeDevices(deviceId);
-        this.getEnumeratedDevices(false, false);
+        // this.getEnumeratedDevices(false, false); 
       } else if (type == "videoinput") {
         let stream = await this.media.getStreamByID(null, deviceId);
         let newVideoTrack = stream.getVideoTracks()[0];
