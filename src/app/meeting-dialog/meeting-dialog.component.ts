@@ -201,8 +201,8 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     if (
-      screen.orientation.type == "landscape-primary" ||
-      screen.orientation.type == "landscape-secondary"
+      screen.orientation?.type == "landscape-primary" ||
+      screen.orientation?.type == "landscape-secondary"
     ) {
       if (window.innerWidth < window.innerHeight) {
         return {
