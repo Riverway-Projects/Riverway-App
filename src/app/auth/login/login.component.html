@@ -25,7 +25,7 @@
     <div *ngIf="!toggleEmail">
       <mat-form-field class="w-100">
         <mat-label>Phone Number *</mat-label><br>
-        <input type="text" (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
+        <input type="text" autofocus #phonenumberinput (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
     </div>
     <div class="forgot-pass" (click)="toggleEmailPhone()">
@@ -39,7 +39,7 @@
         (click)="login()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
 
       <button *ngIf="!toggleEmail" [disabled]="disabledButton || phoneNumberFormControl.hasError('required')"
-        (click)="loginSms()" class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
+        (click)="loginSms()" class="text-white ml-3 mr-1 custom-button tiny primary">Submit</button>
       <button (click)="cancel()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
     </div>
     <p class="mt-2">Don't have an account? <b style="cursor: pointer;"
@@ -50,13 +50,13 @@
     <p>Please enter the OTP sent to <b>{{phoneNumberFormControl.value}}</b></p>
     <mat-form-field class="w-100">
       <mat-label>OTP *</mat-label>
-      <input type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
+      <input autofocus type="text" matInput [formControl]="otpFormControl" [errorStateMatcher]="matcher"
         placeholder="{{toggleEmail ? 'Enter OTP sent to your mail.': 'Enter OTP sent to your phone.'}}">
     </mat-form-field>
 
     <div class="dialog-actions mt-3">
-      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="loginOTPVerify()"
-        class="text-white ml-3 mr-1 custom-button tiny primary">Register</button>
+      <button [disabled]="disabledButton || otpFormControl.hasError('required')" (click)="loginOTPVerify()" 
+        class="text-white ml-3 mr-1 custom-button tiny primary">Login</button>
       <button (click)="isLogin = 0" class="text-white ml-3 mr-1 custom-button tiny error">Back</button>
     </div>
   </form>

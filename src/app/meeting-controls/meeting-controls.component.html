@@ -18,9 +18,9 @@
 </mat-menu>
 
 <mat-menu #shareMenuOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="drawIo()">Draw.io</button>
-  <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
-    {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
+  <button mat-menu-item (click)="drawIo()">Whiteboard (Draw.io)</button>
+  <button mat-menu-item *ngIf="isDesktop && appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()" [disabled]="appContext && appContext.screenshareStream">
+    {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}} 
   </button>
 </mat-menu>
 
@@ -32,7 +32,7 @@
 </mat-menu>
 
 <div class="bottom-control-panel" [ngClass]="{'d-none': isLandscapeMobileView, 'col-6-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
-  <div class="control-item">
+  <div class="control-item" [ngClass]="{'av-pending': appContext.toggleAVPending }">
     <span>
       <p class="mic-icon">
         <mat-icon (click)="toggleAV('audio')" [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}" >{{currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
@@ -57,12 +57,12 @@
     </span>
   </div>
 
-  <div class="control-item" [title]="!isMediaRecorderAvailable ? 'record': 'Recording not available'" [ngClass]="{'recorder-not': !isMediaRecorderAvailable }" >
+  <!-- <div class="control-item" [title]="!!isMediaRecorderAvailable ? 'Record': 'Recording not available'" [ngClass]="{'recorder-not': !isMediaRecorderAvailable }" >
     <span>
-      <mat-icon (click)="cStream ? stopRecord() : recordScreen()">{{cStream ? 'stop': 'fiber_manual_record'}}</mat-icon>
-      <label>{{cStream ? 'Stop Record': 'Start Record'}}</label>
+      <mat-icon (click)="displayMedia ? stopRecord() : recordScreen()">{{displayMedia ? 'stop': 'fiber_manual_record'}}</mat-icon>
+      <label>{{displayMedia ? 'Stop Record': 'Start Record'}}</label>
     </span>
-  </div>
+  </div> -->
 
   <div class="control-item" (click)="toggleAV('video')" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
     <span>

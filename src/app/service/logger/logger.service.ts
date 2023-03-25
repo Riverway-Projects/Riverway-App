@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
-import { Platform } from '@angular/cdk/platform';
-
+import { Platform } from "@angular/cdk/platform";
+import { ErrorLog } from "./../../types/ErrorLog.type";
 import { BehaviorSubject, Observable } from "rxjs";
 import { Utility } from "src/assets/util";
 
@@ -13,7 +13,6 @@ import { environment } from "../../../environments/environment";
 @Injectable({
   providedIn: "root",
 })
-
 export class LoggerService {
   private url;
   private socket;
@@ -22,11 +21,12 @@ export class LoggerService {
   userUUID: string;
   eventUUID: string;
   userName: string;
+  meetingDetails: any = {};
   eventName: string;
   data: any;
   connected = false;
   browserDetails: any;
-  connectionObserver = new BehaviorSubject("");;
+  connectionObserver = new BehaviorSubject("");
 
   constructor(private platform: Platform) {
     this.url = new Utility().getLoggerURL();
@@ -35,21 +35,23 @@ export class LoggerService {
   }
 
   loggerinit(token, data, noTokenSocket?) {
-
-    if(token != 'notoken' && noTokenSocket) {
+    if (token != "notoken" && noTokenSocket) {
       noTokenSocket.disconnect();
     }
 
     if (this.liveTrace == true) {
-      var u = this.url + "?token=" + token + "&app=ConferencingApp";
+      let u = this.url + "?token=" + token + "&app=ConferencingApp";
       this.socket = io(this.url + "?token=" + token + "&app=ConferencingApp");
 
       this.socket.on("connect", () => {
-        console.log("Logger Socket Connected", token == 'notoken' ? " - With No Token.": "");
+        console.log(
+          "Logger Socket Connected",
+          token == "notoken" ? " - With No Token." : ""
+        );
         this.setData(data);
         this.loggersubscribe();
         this.connected = true;
-        this.connectionObserver.next('');
+        this.connectionObserver.next("");
       });
 
       this.socket.on("disconnect", (msg) => {
@@ -84,9 +86,13 @@ export class LoggerService {
   }
 
   loggersubscribe() {
-    if (this.data == undefined) return;
+    if (this.data == undefined) {
+      return;
+    }
     console.log("Logger subscribing to", this.data);
-    if (this.liveTrace == true && this.socket) this.socket.emit("subscribe", this.data);
+    if (this.liveTrace == true && this.socket) {
+      this.socket.emit("subscribe", this.data);
+    }
   }
 
   setData(data: any) {
@@ -115,94 +121,132 @@ export class LoggerService {
         console.log(this.data);
       }
 
+      const browserObj: any = Bowser.getParser(window.navigator.userAgent);
+
       this.browserDetails = {
-        "_ua": Bowser.getParser(window.navigator.userAgent)['_ua'],
-        "os_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['name'],
-        "os_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['os']['version'],
-        "platform_vendor": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['vendor'],
-        "platform_type": Bowser.getParser(window.navigator.userAgent)['parsedResult']['platform']['type'],
-        "engine_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['engine']['name'],
-        "browser_name": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['name'],
-        "browser_version": Bowser.getParser(window.navigator.userAgent)['parsedResult']['browser']['version'],
+        _ua: browserObj._ua,
+        os_name: browserObj.parsedResult.os.name,
+        os_version: browserObj.parsedResult.os.version,
+        platform_vendor: browserObj.parsedResult.platform.vendor,
+        platform_type: browserObj.parsedResult.platform.type,
+        engine_name: browserObj.parsedResult.engine.name,
+        browser_name: browserObj.parsedResult.browser.name,
+        browser_version: browserObj.parsedResult.browser.version,
       };
     } catch (error) {
-      this.error("UI", "Angular exception handler inside logger.service.ts", { error: error });
+      this.error("UI", "Angular exception handler inside logger.service.ts", {
+        error,
+      });
     }
   }
 
-  error(module: string, message: string, data: any, meetingUUID?: string) {
-    var item = {
+  setMeeting(meeting: string) {
+    this.meetingDetails = meeting;
+  }
+
+  error(module: string, message: string, data: any = {}, meetingUUID?: string) {
+    if (message.trim().length <= 0) {
+      return;
+    }
+    let item = {
       logMessage: message,
       app: "Riverway App",
       log: "FE-angular",
       logType: "error",
-      module: module,
-      Appversion: "1.12",//environment.version,
+      module,
+      Appversion: "1.12", // environment.version,
       logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data,
       },
     };
-    if (this.TRACE) console.error(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
+    item.data.clientDetails = this.browserDetails;
+    if (this.TRACE) {
+      console.error(item);
+    }
+    if (this.liveTrace == true && this.socket) {
+      this.socket.emit("log.error", JSON.stringify(item));
+    }
   }
 
   debug(module: string, message: string, data: any, meetingUUID?: string) {
-    var item = {
+    if (message.trim().length <= 0) {
+      return;
+    }
+    let item = {
       logMessage: message,
       log: "FE-angular",
       logType: "debug",
       logCode: 300,
       app: "Riverway App",
-      module: module,
+      module,
       Appversion: environment.version,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data,
       },
     };
-    if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
+    if (this.TRACE) {
+      console.log(item);
+    }
+    if (this.liveTrace == true && this.socket) {
+      this.socket.emit("log.debug", JSON.stringify(item));
+    }
   }
 
-  info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
-    var item = {
+  info(
+    module: string,
+    message: string,
+    data: any = {},
+    meetingUUID?: string,
+    includeClientDetails?: boolean
+  ) {
+    if (message.trim().length <= 0) {
+      return;
+    }
+    let item = {
       logMessage: message,
       log: "FE-angular",
       logType: "info",
       app: "Riverway App",
-      module: module,
-      Appversion: "1.12",//environment.version,
+      module,
+      Appversion: "1.12", // environment.version,
       logCode: 100,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      meetingUUID: this.meetingDetails.meetingUUID || meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
       data: {
-        data: data
+        ...data,
       },
     };
-    if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
-    if (this.TRACE) console.log(item);
-    if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
+    if (includeClientDetails) {
+      item.data.clientDetails = this.browserDetails;
+    }
+    if (this.TRACE) {
+      console.log(item);
+    }
+    if (this.liveTrace == true && this.socket) {
+      this.socket.emit("log.info", JSON.stringify(item));
+    }
   }
 }

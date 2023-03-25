@@ -12,6 +12,7 @@ import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 import { ApiService } from "../service/api.service";
 import { RtcService } from "../service/rtc.service";
+import RecordRTC from "recordrtc"; 
 
 @Component({
   selector: "app-meeting-controls",
@@ -31,10 +32,10 @@ export class MeetingControlsComponent implements OnInit {
   visible = false;
   cNavigator: any = window.navigator;
   mediaRec: any;
-  mediaChunks = [];
   cWindow: any = window;
-  cStream: any;
-  isMediaRecorderAvailable = !!this.cWindow.MediaRecorder
+  isMediaRecorderAvailable = !!this.cWindow.MediaRecorder;
+  displayMedia = null;
+  isDesktop = false;
 
   constructor(
     public appContext: ContextService,
@@ -51,6 +52,8 @@ export class MeetingControlsComponent implements OnInit {
       this.currentUser = data;
       console.log("received in meeting controls", data);
     });
+
+    this.isDesktop = this.meetingFacade.getPlatformDetails().platform_type == 'desktop'
   }
 
   toggleAV(type: string) {
@@ -173,120 +176,131 @@ export class MeetingControlsComponent implements OnInit {
     this.meetingFacade.startScreenshare();
   }
 
+  getMixedAudioStream(arrayOfMediaStreams) {
+    let context = null;
+    try {
+      context = new AudioContext();
+    } catch (e) {
+      console.log(e);
+      return false;
+    }
+
+    var audioSources = [];
+
+    var gainNode = context.createGain();
+    gainNode.connect(context.destination);
+    gainNode.gain.value = 0;
+
+    var audioTracksLength = 0;
+    arrayOfMediaStreams.forEach(function (stream) {
+      if (!stream.getAudioTracks().length) {
+        return;
+      }
+      audioTracksLength++;
+
+      var audioSource = context.createMediaStreamSource(stream);
+      audioSource.connect(gainNode);
+      audioSources.push(audioSource);
+    });
+
+    if (!audioTracksLength) {
+      return;
+    }
+
+    var mediaStreamDestination = context.createMediaStreamDestination();
+    audioSources.forEach(function (audioSource) {
+      audioSource.connect(mediaStreamDestination);
+    });
+    return mediaStreamDestination.stream;
+  }
+
   async recordScreen() {
     try {
-      this.rtc.sendBlob({ start: true })
-      this.mediaChunks = [];
-      const displayStream = await this.cNavigator.mediaDevices.getDisplayMedia({
+      var recorder_option = {
+        type: "video",
+        disableLogs: false,
+        mimeType: "video/webm;codecs=vp8",
+        // audioBitsPerSecond: 128000,
+        // videoBitsPerSecond: 128000,
+        frameRate: 20,
+        timeSlice: 500,
+        // video: { width: 1290, height: 720 },
+        ondataavailable: (e) => {
+          console.log(
+            "[record] ondataavail",
+            e,
+            this.mediaRec.state,
+            this.mediaRec
+          );
+          e.arrayBuffer().then((buf) => {
+            this.rtc.sendBlob(buf); // socket IO
+          });
+        },
+      };
+
+      this.rtc.sendBlob({ start: true });
+
+      let displayStream = await this.cNavigator.mediaDevices.getDisplayMedia({
         video: true,
-        // audio: true
-        // preferCurrentTab: true,
       });
 
-      const node = this.appContext.recorderAudCtx.createMediaStreamSource(
+      this.appContext.audioCtx = new AudioContext();
+      this.appContext.recorderDestination =
+        this.appContext.audioCtx.createMediaStreamDestination();
+      const localAudioSource = this.appContext.audioCtx.createMediaStreamSource(
         this.appContext.localStream
       );
-      this.appContext.audioCtxNodes["local"] = node.connect(
-        this.appContext.recorderStrDest
-      );
+      localAudioSource.connect(this.appContext.recorderDestination);
 
-      const mixedTracks = this.appContext.recorderStrDest.stream.getTracks()[0];
-      const displayVideoTrack = displayStream.getVideoTracks()[0];
+      const singleAudioStream = this.getMixedAudioStream([
+        this.appContext.recorderDestination.stream,
+      ]);
 
-      try {
-        this.cStream = new MediaStream([mixedTracks, displayVideoTrack]);
-      } catch (e) {
-        console.log("[record] error", e);
-      }
-
-      displayStream.addEventListener(
-        "inactive",
-        () => {
-          displayStream.getTracks().forEach((e) => e.stop());
-          this.stopRecord();
-          if (this.appContext.audioCtxNodes["local"]) {
-            this.appContext.audioCtxNodes["local"].disconnect();
-          }
-        },
-        false
-      );
-
-      
-      this.mediaRec = new this.cWindow.MediaRecorder(this.cStream);
-      this.mediaRec.start(Math.floor((Math.random() * 700) + 400));
-      let startTimer = setTimeout(() => {
-        this.stopRecord(true)
-      }, 3000);
-
-      this.mediaRec.ondataavailable = (e) => {
-        console.log(
-          "[record] ondataavail",
-          e.data,
-          this.mediaRec.state,
-          this.mediaRec
-        );
-        this.mediaChunks.push(e.data);
-        e.data.arrayBuffer().then(buf => {
-          this.rtc.sendBlob(buf)  // socket IO
-        })
-        // this.rtc.sendBlob(new Uint8Array(e.data));
+      singleAudioStream.addTrack(displayStream.getVideoTracks()[0]);
+      singleAudioStream.getVideoTracks()[0].onended = () => {
+        this.stopRecord();
       };
 
-      this.mediaRec.onstop = (e) => {
-        console.log(
-          "[record]data available after MediaRecorder.stop() called.", e
-        );
-      };
+      this.displayMedia = singleAudioStream;
 
-      this.mediaRec.onwarning = (e) => {
-        console.log('warning');
-      }
-
-      this.mediaRec.onerror = (e) => {
-        console.log('error');
-      }
-
-      this.mediaRec.onpause = (e) => {
-        console.log('pause');
-      }
-
-      this.mediaRec.onstart = (e) => {
-        this.appContext.showSnackBar('success', 'Recording started', 2000);
-        if(startTimer) {
-          clearTimeout(startTimer)
-          startTimer = null
-        }
-      }
+      this.mediaRec = RecordRTC(this.displayMedia, recorder_option);
+      this.mediaRec.startRecording();
     } catch (err) {
       console.error(`Error: ${err}`);
     }
   }
 
   stopRecord(timeout = false) {
-    if (this.mediaRec.state != "inactive") this.mediaRec.stop();
+    if (this.displayMedia)
+      this.displayMedia.getTracks().forEach((e) => e.stop());
 
-    if(timeout) {
-      this.appContext.showSnackBar('error', 'Recording cannot be started', 4000);
-    }
+    this.mediaRec.stopRecording(async (audioVideoWebMURL) => {
+      let data = await fetch(audioVideoWebMURL);
+      let file = await data.blob();
 
-    if (this.cStream) {
-      // const blob = new Blob(this.mediaChunks, {
-      //   type: "video/webm",
-      // });
-      // const url = URL.createObjectURL(blob);
-      // const a: any = document.createElement("a");
-      // document.body.appendChild(a);
-      // a.style = "display: none";
-      // a.href = url;
-      // a.download = "riverway.webm";
-      // a.click();
-      // window.URL.revokeObjectURL(url);
-      this.cStream.getVideoTracks().forEach((e) => e.stop());
-      this.cStream = null;
+      const url = URL.createObjectURL(file);
+      const a: any = document.createElement("a");
+      document.body.appendChild(a);
+      a.style = "display: none";
+      a.href = url;
+      a.download = `${this.meetingFacade.meetingData["meetingName"]}.webm`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+
+      this.mediaRec.reset();
+      this.mediaRec.destroy();
+      this.displayMedia = null;
+
       setTimeout(() => {
-        this.rtc.sendBlob({ stop: true })
-        if(!timeout) {this.cWindow.open(`${location.origin}/recordings/${btoa(this.meetingFacade.meetingData["meetingUUID"])}` )}
+        this.rtc.sendBlob({ stop: true });
+        if (!timeout) {
+          this.cWindow.open(
+            `${location.origin}/recordings/${btoa(
+              this.meetingFacade.meetingData["meetingUUID"]
+            )}`
+          );
+        }
       }, 0);
-    }
+    });
   }
 }

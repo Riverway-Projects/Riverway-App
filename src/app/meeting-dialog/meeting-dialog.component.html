@@ -171,7 +171,7 @@
   </mat-menu>
 
   <mat-menu #shareMenuOptions="matMenu" yPosition="above">
-    <button mat-menu-item (click)="drawIo()">Draw.io</button>
+    <button mat-menu-item (click)="drawIo()">Whiteboard (Draw.io)</button>
     <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'"
       (click)="meetingFacade.startScreenshare()" [disabled]="appContext && appContext.screenshareStream">
       {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}

@@ -44,7 +44,7 @@ export class PeerConnection {
   participant: any = {};
   negotiationTimes = 0;
   generatedICE = []; // all the ICE generated
-  iceErrorInterval = null
+  iceErrorInterval = null;
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -59,6 +59,12 @@ export class PeerConnection {
     );
     this.participantRef?.connectionLogs.push(
       `Create new peerconnection object`
+    );
+
+    this.logger.info(
+      "Facade",
+      `Create new peerconnection object`,
+      { ...this.getConnectionStates(), candidates: this.generatedICE }
     );
   }
 
@@ -94,14 +100,13 @@ export class PeerConnection {
       var remote_description = data.session_description;
       this.logger.info(
         "Facade",
-        `Got ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
+        `Got SDP - ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
           this.userName
         }`,
         {
           ...this.getConnectionStates(),
           session_description: data.session_description,
-        },
-        this.appContext.currentMeeting?.meetingUUID
+        }
       );
       this.participantRef.connectionLogs.push(
         `Got SDP - ${remote_description.type}`
@@ -167,14 +172,16 @@ export class PeerConnection {
             ...this.getConnectionStates(),
             offer: this.offer,
             answer: this.answer,
-          },
-          this.appContext.currentMeeting?.meetingUUID
+          }
         );
       }
     } catch (e) {
       console.log(`[peerConnection][${this.userUUID}] SDP error`, e);
       this.participantRef.connectionLogs.push("SDP error");
-      // console.error("Angular exception handler inside handleSDP() in peerconnection.ts Facade", e);
+      console.error(
+        "Angular exception handler inside handleSDP() in peerconnection.ts Facade",
+        {test: '22' ,}
+      );
     }
   }
 
@@ -259,12 +266,10 @@ export class PeerConnection {
         this.connection,
         this.participantRef
       );
-      this.logger.info(
-        "Facade",
-        `Create peer connection of ${this.userName}`,
-        { ...this.getConnectionStates(), server: this.appContext.servers },
-        this.appContext.currentMeeting?.meetingUUID
-      );
+      this.logger.info("Facade", `Create peer connection of ${this.userName}`, {
+        ...this.getConnectionStates(),
+        server: this.appContext.servers,
+      });
       this.participantRef.connectionLogs.push("create connection");
       this.createObservers();
       resolve("done");
@@ -279,8 +284,7 @@ export class PeerConnection {
       this.logger.info(
         "Facade",
         `Connection not available of ${this.userName}`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
       return;
     }
@@ -302,11 +306,10 @@ export class PeerConnection {
       this.logger.info(
         "Facade",
         `Negotiation needed for ${this.userName}, ${this.negotiationTimes} negotiated`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
       this.pendingICECandidates = [];
-      this.generatedICE = []
+      this.generatedICE = [];
       this.createOffer();
     };
 
@@ -318,8 +321,7 @@ export class PeerConnection {
       this.logger.info(
         "Facade",
         `signallingState of ${this.userName} is ${this.connection.signalingState}`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
       this.participantRef.signalingState = this.connection.signalingState;
     };
@@ -330,21 +332,19 @@ export class PeerConnection {
         `ice gather state - ${this.connection.iceGatheringState}`
       );
       this.participantRef.iceGatheringState = this.connection.iceGatheringState;
-      this.participantRef.currentConnectionState = "gathering ice...";
+      // this.participantRef.currentConnectionState = "gathering ice...";
 
       this.logger.info(
         "Facade",
         `ICEGatheringState of ${this.userName} is ${this.connection.iceGatheringState}`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
 
       if (this.connection.iceGatheringState == "complete") {
         console.log(
           `[peerConnection][${this.userUUID}] ICE Gather State - ${this.userName} - ${this.connection.iceGatheringState}`
         );
-        this.participantRef.currentConnectionState =
-          "gathering ice complete...";
+        // this.participantRef.currentConnectionState = "gathering ice complete...";
       }
     };
 
@@ -356,14 +356,13 @@ export class PeerConnection {
       this.logger.info(
         "Facade",
         `ICEConnectionState ${this.userName} is ${this.connection.iceConnectionState}`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
       this.participantRef.iceConnectionState =
         this.connection.iceConnectionState;
 
-      this.participantRef.currentConnectionState =
-        "ice connection - " + this.connection.iceConnectionState + "...";
+      // this.participantRef.currentConnectionState =
+      //   "ice connection - " + this.connection.iceConnectionState + "...";
       this.participantRef.connectionLogs.push(
         "ice connection - " + this.connection.iceConnectionState
       );
@@ -373,13 +372,10 @@ export class PeerConnection {
         this.connection.iceConnectionState === "closed" ||
         this.connection.iceConnectionState === "failed"
       ) {
-        this.logger.info(
-          "Facade",
-          `Restarting ICE of ${this.userName}`,
-          { ...this.getConnectionStates() },
-          this.appContext.currentMeeting?.meetingUUID
-        );
-        this.connection.restartIce();
+        this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
+          ...this.getConnectionStates(),
+        });
+        // this.connection.restartIce();
       }
     };
 
@@ -391,19 +387,19 @@ export class PeerConnection {
         event
       );
 
-      if(environment.environment !== 'local') {
-        if(this.iceErrorInterval) {
+      if (environment.environment !== "local") {
+        if (this.iceErrorInterval) {
           clearTimeout(this.iceErrorInterval);
         }
-  
-        this.participantRef.currentConnectionState = "Connection may be unstable";
-        this.iceErrorInterval = setTimeout(() => {
-          this.participantRef.currentConnectionState = ""
-        }, 10000);
+
+        // this.participantRef.currentConnectionState = "Connection may be unstable";
+        // this.iceErrorInterval = setTimeout(() => {
+        // this.participantRef.currentConnectionState = ""
+        // }, 10000);
       }
-      
+
       // this.participantRef.connectionLogs.push(`ice error - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url}`)
-      this.logger.info(
+      this.logger.error(
         "Facade",
         `ICE Error of ${this.userName} - ${event.errorText}(${event.errorCode}) - Host: ${event.hostCandidate} - URL: ${event.url} `,
         {
@@ -412,8 +408,7 @@ export class PeerConnection {
           errorMsg: event.message,
           errorCode: event.errorCode,
           errorText: event.errorText,
-        },
-        this.appContext.currentMeeting?.meetingUUID
+        }
       );
     };
 
@@ -422,8 +417,7 @@ export class PeerConnection {
       this.logger.info(
         "Facade",
         `ConnectionState of ${this.userName} is ${this.connection.connectionState}`,
-        { ...this.getConnectionStates() },
-        this.appContext.currentMeeting?.meetingUUID
+        { ...this.getConnectionStates() }
       );
       this.participantRef.connectionState = this.connection.connectionState;
       console.log(
@@ -452,7 +446,7 @@ export class PeerConnection {
             );
           }
 
-          this.participantRef.currentConnectionState = "connected!";
+          // this.participantRef.currentConnectionState = "connected!";
           this.logger.info(
             "Facade",
             `Connection logs of ${this.appContext.currentUser.userName} <==> ${this.userName}`,
@@ -465,6 +459,8 @@ export class PeerConnection {
           );
           // this.setBandwidth(cWindow.bandwidth);
           cWindow.setBandwidth = this.setBandwidth.bind(this);
+          this.participantRef.resetRetry();
+          delete this.appContext.retryPeers[this.userUUID];
           break;
         case "failed":
           this.rtc.sendConnectionStatus(
@@ -472,40 +468,39 @@ export class PeerConnection {
             (data) => {}
           );
         case "closed":
-          this.participantRef.currentConnectionState =
-            "peer connection " + this.connection.iceConnectionState + "...";
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "closed" },
             (data) => {}
           );
+
           this.participantRef.meetingFacade.connectedUsers =
             this.participantRef.meetingFacade.connectedUsers.filter(
               (u) => u !== this.userUUID
             );
-          this.connection.restartIce();
-          this.retryObservable.next("retry");
+
+          if (this.makeSuperior) {
+            this.participantRef.retryJoining();
+          }
           break;
       }
     };
 
     // ICE candidate
     this.connection.onicecandidate = (event: any) => {
-
       if (event.candidate) {
         this.generatedICE.push(event.candidate);
-        this.participantRef.currentConnectionState = "generating ice";
+        // this.participantRef.currentConnectionState = "generating ice";
         this.participantRef.connectionLogs.push("generating ice and sending");
 
         this.logger.info(
           "Facade",
           `Generating ICE for ${this.userName} - ${event.candidate.type}`,
-          { ...this.getConnectionStates(), candidate: event.candidate },
-          this.appContext.currentMeeting?.meetingUUID
+          { ...this.getConnectionStates(), candidate: event.candidate }
         );
 
         this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       } else {
-        if(!this.hasNatOrRelayCandidates(this.generatedICE)) {
+        if (!this.hasNatOrRelayCandidates(this.generatedICE)) {
           this.logger.info(
             "Facade",
             `No relay or srflx candidates - ${this.userName} - connection may not happen`,
@@ -513,8 +508,7 @@ export class PeerConnection {
             this.appContext.currentMeeting?.meetingUUID
           );
 
-
-          if(environment.environment !== 'local') {
+          if (environment.environment !== "local") {
             this.appContext.showNotification({
               title: `Unable to reach servers`,
               body: `Connection with <b>${this.userName}</b> could be unstable.
@@ -530,7 +524,7 @@ export class PeerConnection {
         //   console.log('[peerConnection2] GENERATE2 no relay candidates');
         // }
 
-        this.generatedICE = []
+        this.generatedICE = [];
       }
     };
 
@@ -541,45 +535,21 @@ export class PeerConnection {
         event
       );
       this.participantRef.connectionLogs.push("ontrack - " + event.track.kind);
-      // if (event.track.kind == 'video') {
-      //   this.logger.info("Facade", `Got Screenshare from ${this.userName}`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
-      //   event.streams[0].onremovetrack = (e) => {
-      //     if (e.track.kind == 'video') {
-      //       // screensharing video removed;
-      //       this.logger.info("Facade", `${this.userName} ended screenshare`, { ...this.getConnectionStates() }, this.appContext.currentMeeting?.meetingUUID);
 
-      //       if (this.screenshareObservable && !this.screenshareObservable.closed) {
-      //         this.screenshareObservable.next(null);
-      //       }
-
-      //     }
-      //   }
-      //   if (this.screenshareObservable && !this.screenshareObservable.closed) {
-      //     this.screenshareObservable.next(event.streams);
-      //   }
-      //   return;
-      // }
-
-      this.logger.info(
-        "Facade",
-        `onTrack Peerconnection.ts - ${this.userName} - ${event.track.kind}`,
-        {
-          ...this.getConnectionStates(),
+      this.logger.info("Facade", `On track`, {
+        ...this.getConnectionStates(),
+        kind: event.track.kind,
+        track: {
+          contentHint: event.track.contentHint,
+          enabled: event.track.enabled,
+          id: event.track.id,
           kind: event.track.kind,
-          track: {
-            contentHint: event.track.contentHint,
-            enabled: event.track.enabled,
-            id: event.track.id,
-            kind: event.track.kind,
-            label: event.track.label,
-            muted: event.track.muted,
-            readyState: event.track.readyState,
-          },
-          settings: event.track.getSettings(),
-          // cap/abilities: event.track.getCapabilities()
+          label: event.track.label,
+          muted: event.track.muted,
+          readyState: event.track.readyState,
         },
-        this.appContext.currentMeeting?.meetingUUID
-      );
+        settings: event.track?.getSettings(),
+      });
       if (this.trackObservable && !this.trackObservable.closed) {
         this.trackObservable.next(event);
       }
@@ -589,9 +559,39 @@ export class PeerConnection {
       //   console.log(e);
       // };
 
-      // event.streams[0].onaddtrack = (e) => { alert('onaddtrack'); console.log(e); }
-      // event.streams[0].oninactive = (e) => { alert('oninactive'); console.log(e); }
-      // event.streams[0].onremovetrack = (e) => { alert('onremovetrack'); console.log(e); }
+      console.log("[strack]", event);
+
+      event.streams[0].onactive = (e) => {
+        alert("onactive");
+        console.log(e);
+      };
+      event.streams[0].onaddtrack = (e) => {
+        alert("onaddtrack");
+        console.log(e);
+      };
+      event.streams[0].oninactive = (e) => {
+        this.logger.info(
+          "Facade",
+          `Stream is inactive of ${this.userName}`,
+          {
+            ...this.getConnectionStates(),
+            kind: e.target.kind,
+            track: {
+              contentHint: e.target.contentHint,
+              enabled: e.target.enabled,
+              id: e.target.id,
+              kind: e.target.kind,
+              label: e.target.label,
+              muted: e.target.muted,
+              readyState: e.target.readyState,
+            }
+          }
+        );
+      };
+      event.streams[0].onremovetrack = (e) => {
+        alert("onremovetrack");
+        console.log(e);
+      };
 
       event.track.onended = (e) => {
         console.log(
@@ -616,10 +616,9 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
-          },
-          this.appContext.currentMeeting?.meetingUUID
+          }
         );
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
@@ -647,10 +646,9 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
-          },
-          this.appContext.currentMeeting?.meetingUUID
+          }
         );
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
@@ -678,10 +676,9 @@ export class PeerConnection {
               muted: e.target.muted,
               readyState: e.target.readyState,
             },
-            settings: e.target.getSettings(),
+            settings: e.target?.getSettings(),
             // capabilities: e.target.getCapabilities()
-          },
-          this.appContext.currentMeeting?.meetingUUID
+          }
         );
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
@@ -727,8 +724,7 @@ export class PeerConnection {
         this.logger.info(
           "Facade",
           `Created and Sending offer to ${this.userName}`,
-          { ...this.getConnectionStates(), offer: offer },
-          this.appContext.currentMeeting?.meetingUUID
+          { ...this.getConnectionStates(), offer: offer }
         );
         this.makingOffer = false;
         this.isScreenShareNego = false;
@@ -751,7 +747,7 @@ export class PeerConnection {
       this.logger.error(
         "Facade",
         `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userName}`,
-        e.message
+        { sfs: 'test' }
       );
     }
   }
@@ -805,8 +801,7 @@ export class PeerConnection {
         this.logger.info(
           "Facade",
           `Got ICE from ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`,
-          { ...this.getConnectionStates(), ice_candidate },
-          this.appContext.currentMeeting?.meetingUUID
+          { ...this.getConnectionStates(), ice_candidate }
         );
         console.log(
           `[peerConnection][${this.userUUID}] Adding ICE - ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`,
@@ -861,7 +856,7 @@ export class PeerConnection {
         this.connection.onconnectionstatechange = null;
         this.connection.onicecandidate = null;
         this.connection.close();
-        // this.connection = null
+
         console.log(
           `[peerConnection][${this.userUUID}] Resetting peer connection of ${this.userName}`,
           this.participantRef,
@@ -870,9 +865,7 @@ export class PeerConnection {
 
         this.logger.info(
           "Facade",
-          `Resetting peer connection of ${this.userName}`,
-          {},
-          this.appContext.currentMeeting?.meetingUUID
+          `Resetting peer connection of ${this.userName}`
         );
 
         this.trackObservable.unsubscribe();
@@ -898,8 +891,7 @@ export class PeerConnection {
     } catch (e) {
       this.logger.error(
         "Facade",
-        `Angular exception handler inside reset() in peerconnection.ts Facade - ${this.userName}`,
-        e.message
+        `Peer connection reset error - ${this.userName}`
       );
     }
   }
@@ -907,20 +899,24 @@ export class PeerConnection {
   getConnectionStates(type = "webRTCCoreEvent") {
     if (!this.connection) {
       return {
-        userUUID: this.userUUID,
+        of: this.userUUID,
         type: type,
         superior: this.makeSuperior,
+        component: "peerconnection",
+        rtcConnected: this.rtc.connected
       };
     }
 
     return {
-      userUUID: this.userUUID,
+      of: this.userUUID,
       type: type,
       connectionState: this.connection.connectionState,
       iceGatheringState: this.connection.iceGatheringState,
       signalingState: this.connection.signalingState,
       iceConnectionState: this.connection.iceConnectionState,
       superior: this.makeSuperior,
+      component: "peerconnection",
+      rtcConnected: this.rtc.connected
     };
   }
 
@@ -947,6 +943,8 @@ export class PeerConnection {
 
       let currentBandwidth = parameters.encodings[0].maxBitrate;
       let newBandwidth;
+
+      console.log("bandwidth", currentBandwidth, noOfPeers);
 
       if (noOfPeers == 1) {
         newBandwidth = "unlimited";

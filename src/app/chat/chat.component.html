@@ -14,12 +14,15 @@
       class="slash-mic"
       [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">
       {{appContext.currentUser?.state?.micActive ? 'mic': 'mic_off'}}</mat-icon>
-    <mat-icon [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true"
-      class="g-translate">g_translate</mat-icon>
+    <div class="translateContainer">
+      <mat-icon [outsideClick]="true" [popover]="chatSettingsOptions" (click)="translateClicked = true"
+        class="g-translate">g_translate</mat-icon>
+      <span class="translate" (click)="translateClicked = true" [outsideClick]="true"
+        [popover]="chatSettingsOptions">Translate</span>
+    </div>
 
-
-    <ng-template #chatSettingsOptions>
-      <div class="chat-settings-options">
+    <ng-template #translateChatSettingOption>
+      <div class="translateChatSettingOption chat">
         <div class="chat-section" *ngIf="!translateClicked">
           <h6>Auto pop-up chat</h6>
           <div class="pl">
@@ -39,13 +42,15 @@
         <!-- Time format<br> -->
         <div class="chat-section" *ngIf="meetingHandler">
           <h6>Translation</h6>
+          <h6 style="font-size:12px; color:darkred">Enable translation and select the language you want to receive chat
+            messages in.</h6>
           <div class="pl flex-v-center">
             Enable <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
               (change)="updateChatSettings('translate')">
             </mat-slide-toggle>
           </div>
-          <div class="pl flex-v-center">
-            Select Language <select class="translation-language-select"
+          <div>
+            Select Language <select class="translation-language-select" style="width: 200px;"
               [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
               (change)="updateChatSettings('translateLanguage')">
               <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
@@ -53,9 +58,53 @@
             </select>
           </div>
         </div>
-        <div style="color: red;">
-          <span style="font-size: 11px;"><b>Note: </b> Translations are limited to 100 characters per message
-            and {{environment.translatorCharLimit}} characters per session.</span>
+        <div style="color: red; line-height: initial; padding-top: 10px;">
+          <span style="font-size: 11px;"><b>Note: </b> 100 characters are the maximum character limit for translations
+            per communication and {{environment.translatorCharLimit}} characters per session.</span>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #chatSettingsOptions>
+      <div class="chat-settings-options chat">
+        <div class="chat-section" *ngIf="!translateClicked">
+          <h6>Auto pop-up chat</h6>
+          <div class="pl">
+            Enable <mat-slide-toggle class="chat-popup-toggle" [(ngModel)]="appContext.currentUser.autoPopup"
+              (change)="updateChatSettings('autoPopup')">
+            </mat-slide-toggle>
+          </div>
+          <div class="pl">
+            Duration (seconds)
+            <select class="popup-duration-select" [(ngModel)]="appContext.currentUser.autoPopupDelay"
+              (change)="updateChatSettings('autoPopupDelay')">
+              <option value="3">3</option>
+              <option [value]="duration" *ngFor="let duration of autoPopupDelay">{{duration}}</option>
+            </select>
+          </div>
+        </div>
+        <!-- Time format<br> -->
+        <div class="chat-section" *ngIf="meetingHandler">
+          <h6>Translation</h6>
+          <h6 style="font-size:12px; color:darkred">Enable translation and select the language you want to receive chat
+            messages in.</h6>
+          <div class="pl flex-v-center">
+            Enable <mat-slide-toggle class="chat-translator-toggle" [(ngModel)]="appContext.currentUser.translate"
+              (change)="updateChatSettings('translate')">
+            </mat-slide-toggle>
+          </div>
+          <div>
+            Select Language <select class="translation-language-select" style="width: 190px; font-size: 14px;"
+              [(ngModel)]="appContext.currentUser.translateLanguage" *ngIf="chatTranslationLang.length"
+              (change)="updateChatSettings('translateLanguage')">
+              <option [value]="language['shortName']" *ngFor="let language of chatTranslationLang">
+                {{language['name']}} - {{language['nativeName']}}</option>
+            </select>
+          </div>
+        </div>
+        <div style="color: red; line-height: initial; padding-top: 10px;">
+          <span style="font-size: 11px;"><b>Note: </b> 100 characters are the maximum character limit for translations
+            per communication and {{environment.translatorCharLimit}} characters per session.</span>
         </div>
       </div>
     </ng-template>
@@ -178,6 +227,13 @@
           </span>
         </mat-radio-group>
       </div>
+
+      <div class="translateContainer" style="position: absolute; right: 10px; width: 80px;">
+        <mat-icon [outsideClick]="true" [popover]="translateChatSettingOption" (click)="translateClicked = true"
+          class="g-translate" style="left: 45px; background-color: #36abe0;">g_translate</mat-icon>
+        <span class="translate" style="position: relative;left: 20px;bottom: -29px;font-size: 10px;"
+          (click)="translateClicked = true">Translate</span>
+      </div>
     </div>
 
     <div class="row reply" *ngIf="isquote">
@@ -247,9 +303,9 @@
         </div>
         <div class="emoji-mart-container" #emojiMartInline>
           <emoji-mart [exclude]="emojiCategoryExclude" perLine="5" sheetSize="64"
-          (emojiSelect)="sendMessageInline(message, '3', $event)" [exclude]='emojiCategoryExclude' [showPreview]="false"
-          [enableSearch]="false">
-        </emoji-mart>
+            (emojiSelect)="sendMessageInline(message, '3', $event)" [exclude]='emojiCategoryExclude'
+            [showPreview]="false" [enableSearch]="false">
+          </emoji-mart>
         </div>
         <div #replyContainer class="reply-input">
           <button class="reply-inline" (click)="toggleInlineMsg(replyContainer)">reply</button>

@@ -76,7 +76,8 @@ export class ParticipantCardComponent implements AfterViewInit {
                 const stream = remoteStream.streams ? remoteStream.streams[0] : remoteStream
                 this.participantVideo.nativeElement.srcObject = stream
 
-                this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.recorderAudCtx.createMediaStreamSource(stream).connect(this.appContext.recorderStrDest)
+                if(this.appContext.audioCtx)
+                this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.audioCtx.createMediaStreamSource(stream).connect(this.appContext.recorderDestination)
                 
                 this.rtc.userStateChange(
                   { data: meetingFacade.selfUser.participant.state },
@@ -109,6 +110,7 @@ export class ParticipantCardComponent implements AfterViewInit {
               stream: stream[0],
               user: this.participant,
             };
+            console.log('got screen', this.appContext.screenshareStream );
           } else {
             // this.screenEl.nativeElement.srcObject = null;
             // this.isDisableScreenShare = false;
@@ -143,13 +145,7 @@ export class ParticipantCardComponent implements AfterViewInit {
         );
       }
       console.log(response);
-    });
-
-    this.participantFacade.retryInitiated = true;
-    setTimeout(() => {
-      this.participantFacade.retryInitiated = false;
-      // alert(this.participantFacade.currentConnectionState)
-    }, 3000);
+    }, true);
 
     this.meetingHandler.logger.info(
       "UI",

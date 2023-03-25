@@ -82,8 +82,8 @@ export class JoinoptionsComponent implements OnInit {
     }
     
     this.userInput.next({ audioKind: this.muteAudio, videoKind: kind, cb: () => { this.disableJoinButton = false } });
-    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' is Joining the meeting=>'${this.meetingDetails.meetingName}' with audio=>'${this.muteAudio}' & video=>'${kind}'.`,
-      { currentuser: this.appContext.currentUser, meetingDetails: this.meetingDetails }, this.meetingDetails.meetingUUID);
+    this.logger.info("UI", `Joining meeting '${this.meetingDetails.meetingName}'`,
+      { audio: this.muteAudio, video: kind });
     });
   }
 

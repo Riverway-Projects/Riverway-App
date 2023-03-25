@@ -64,15 +64,13 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-
-
     if (
       !localStorage.getItem('enableLogs') && (
-      environment.environment == "testing" ||
-      environment.environment == "production")
+        environment.environment == "testing" ||
+        environment.environment == "production")
     ) {
-      window.console.log = () => {};
-      window.console.error = () => {};
+      window.console.log = () => { };
+      window.console.error = () => { };
     }
 
     this.router.events.subscribe((event: Event) => {
@@ -91,7 +89,15 @@ export class AppComponent implements OnInit {
           return;
         }
 
+        this.appContext.showGlobalLoader = true;
         this.api.meetingCheck(otum).subscribe((data: any) => {
+          this.appContext.showGlobalLoader = false;
+          if(data.status == 'failed') {
+            this.checkDataAvailable = true;
+            this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+            return;
+          }
+
           console.log("meetingcheck ...", data);
 
           let isRegistering = localStorage.getItem("isRegistering");
@@ -106,18 +112,18 @@ export class AppComponent implements OnInit {
 
             if (isRegistering && isRegistering == "2") {
               this.appContext.showNotification({
-                title: "Registration failed",
-                body: `Looks like your previous attempt to register has failed.
-                Please check if third-party cookies are blocked in your browser settings
-                <b>Settings -> Privacy and security -> Cookies and Other site data -> enable Allow all cookies</b>
+                title: "Enable Cookie to complete registeration ",
+                body: `It appears that your previous attempt to register was unsuccessful.
+                Please check your browser's settings to see if third-party cookies are blocked
+                <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
                 `,
-                duration: 10000,
+                duration: 50000,
                 type: "error",
                 placement: "bottomLeft",
               });
             }
 
-            if(environment.environment == 'local') {
+            if (environment.environment == 'local') {
               this.api.createDummyUser();
             }
           }
@@ -144,7 +150,7 @@ export class AppComponent implements OnInit {
             //   this.appContext.eventData = data["data"]["eventData"];
             // });
 
-            this.appContext.recentMeetings = data["allMeetings"];
+            this.appContext.recentMeetings = data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
             this.appContext.hostedMeetings =
               this.appContext.recentMeetings.filter(
                 (obj) => obj.createdby == data["user"]["userUUID"]
@@ -179,21 +185,26 @@ export class AppComponent implements OnInit {
             if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
             else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
 
+            this.appContext.showGlobalLoader = true;
             this.rtc.init(this.appContext.userToken);
 
             this.rtc.waitUntilConnected().subscribe((data) => {
               console.log("connect to rtc ..existing user");
               this.checkDataAvailable = true;
+              this.appContext.showGlobalLoader = false;
             });
             if (
+              environment.enableLocalLog ||
               environment.environment == "production" ||
-              environment.environment == "testing"
-            )
+              environment.environment == "testing" ||
+              environment.environment == "development"
+            ) {
               this.logger.loggerinit(
-                data["usrToken"],
+                this.appContext.userToken,
                 data,
                 this.appContext.noTokenLogger
               );
+            }
           } else {
             this.checkDataAvailable = true;
           }
@@ -298,107 +309,40 @@ export class AppComponent implements OnInit {
       }
     });
 
-    setTimeout(() => {}, 1000);
 
     document.addEventListener("visibilitychange", (event) => {
       if (this.appContext.currentUser) {
-        if (this.appContext["currentMeeting"]) {
-          if (document.visibilityState === "visible") {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' switched back this site who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'.`,
-              {
-                currentUser: this.appContext.currentUser,
-                meetingData: this.appContext["currentMeeting"],
-                eventData: {
-                  eventName: "visibilitychange",
-                  eventState: document.visibilityState,
-                },
-              },
-              this.appContext["currentMeeting"]["meetingUUID"]
-            );
-          } else {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' switched away from this site who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'.`,
-              {
-                currentUser: this.appContext.currentUser,
-                meetingData: this.appContext["currentMeeting"],
-                eventData: {
-                  eventName: "visibilitychange",
-                  eventState: document.visibilityState,
-                },
-              },
-              this.appContext["currentMeeting"]["meetingUUID"]
-            );
-            // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
-          }
+        if (document.visibilityState === "visible") {
+          this.logger.info(
+            "UI",
+            "Switched back",
+            {}
+          );
         } else {
-          // User not in meeting
-          if (document.visibilityState === "visible") {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' switched back this site.`,
-              {
-                currentUser: this.appContext.currentUser,
-                eventData: {
-                  eventName: "visibilitychange",
-                  eventState: document.visibilityState,
-                },
-              }
-            );
-          } else {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' switched away from this site.`,
-              {
-                currentUser: this.appContext.currentUser,
-                eventData: {
-                  eventName: "visibilitychange",
-                  eventState: document.visibilityState,
-                },
-              }
-            );
-            // 'User navigated to a new page, switched to other tab, closed the tab, minimized or closed the browser, OR, on mobile, switched from the browser to a different app.'
-          }
+          this.logger.info(
+            "UI",
+            "Switched away",
+            {}
+          );
         }
       }
     });
 
     window.addEventListener("keydown", (event) => {
-      if (this.appContext.currentUser) {
-        if (this.appContext["currentMeeting"]) {
-          if (
-            (event.metaKey && (event.key == "r" || event.key == "R")) ||
-            (event.ctrlKey && (event.key == "r" || event.key == "R"))
-          ) {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}' Reloaded the browser`,
-              {
-                currentUser: this.appContext.currentUser,
-                meetingData: this.appContext["currentMeeting"],
-                eventData: { eventName: "keydown", eventDetails: event },
-              }
-            );
+      if (
+        (event.metaKey && (event.key == "r" || event.key == "R")) ||
+        (event.ctrlKey && (event.key == "r" || event.key == "R"))
+      ) {
+        this.logger.info(
+          "UI",
+          `Reloaded the browser`,
+          {
+            currentUser: this.appContext.currentUser,
+            meetingData: this.appContext["currentMeeting"],
+            eventData: { eventName: "keydown", eventDetails: event },
           }
-        } else {
-          if (
-            (event.metaKey && (event.key == "r" || event.key == "R")) ||
-            (event.ctrlKey && (event.key == "r" || event.key == "R"))
-          ) {
-            this.logger.info(
-              "UI",
-              `User=>'${this.appContext.currentUser.userName}' Reloaded the browser`,
-              {
-                currentUser: this.appContext.currentUser,
-                eventData: { eventName: "keydown", eventDetails: event },
-              }
-            );
-          }
-        }
+        );
       }
-      // window.location.reload();
     });
 
     window.addEventListener("beforeunload", (event) => {
@@ -413,7 +357,7 @@ export class AppComponent implements OnInit {
 
               this.logger.info(
                 "UI",
-                `User=>'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'.`,
+                `'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'.`,
                 {
                   currentUser: this.appContext.currentUser,
                   meetingData: this.appContext["currentMeeting"],
@@ -430,10 +374,9 @@ export class AppComponent implements OnInit {
         } else {
           this.logger.info(
             "UI",
-            `User=>'${
-              this.appContext.currentUser
-                ? this.appContext.currentUser.userName
-                : ""
+            `'${this.appContext.currentUser
+              ? this.appContext.currentUser.userName
+              : ""
             }' closed the browser tab/window manually.`,
             { currentUser: this.appContext.currentUser }
           );
@@ -444,10 +387,9 @@ export class AppComponent implements OnInit {
     window.addEventListener("unload", (event) => {
       this.logger.info(
         "UI",
-        `User=>'${
-          this.appContext.currentUser
-            ? this.appContext.currentUser.userName
-            : ""
+        `'${this.appContext.currentUser
+          ? this.appContext.currentUser.userName
+          : ""
         }' Unloaded the browser.`,
         {
           currentUser: this.appContext.currentUser,
@@ -477,7 +419,7 @@ export class AppComponent implements OnInit {
     this.windowEvents();
 
     if (!sessionStorage.getItem("refresh")) {
-      location.reload(true);
+      location.reload();
       sessionStorage.setItem("refresh", "true");
     }
   }
@@ -486,7 +428,12 @@ export class AppComponent implements OnInit {
     if (!this.appContext.currentUser?.userUUID) return;
 
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
-      this.appContext.recentMeetings = data["allMeetings"] || [];
+      if(data.status == 'failed') {
+        this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+        return;
+      }
+      
+      this.appContext.recentMeetings = data['allMeetings'] ? data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)) : []
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.createdby == data["user"]["userUUID"]
       );
