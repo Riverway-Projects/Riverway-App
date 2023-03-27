@@ -531,9 +531,7 @@ export class Meeting {
                   : false,
             };
 
-            // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(this.meeting.token, resolve, false);
-            // });
           });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -828,7 +826,7 @@ export class Meeting {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
       this.apiService
-        .getUser(meetingData.joinee)
+        .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
         .subscribe(async (userData: any) => {
           let userObj = userData.userDetails;
           if (userObj != undefined && meetingData.joinee) {
