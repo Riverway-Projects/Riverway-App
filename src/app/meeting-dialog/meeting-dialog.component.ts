@@ -194,15 +194,13 @@ export class MeetingDialogComponent implements OnInit {
   getVal() {
     if (Object.keys(this.participantCards).length <= 6) return {};
 
-    if (screen.orientation.type == "portrait-primary") {
+    if (screen?.orientation?.type == "portrait-primary") {
       return {
         "grid-template-rows": `repeat(${Math.ceil(
           Object.keys(this.participantCards).length / 2
         )}, 33.33%)`,
       };
-    }
-
-    if (
+    } else if (
       screen.orientation?.type == "landscape-primary" ||
       screen.orientation?.type == "landscape-secondary"
     ) {
@@ -218,6 +216,12 @@ export class MeetingDialogComponent implements OnInit {
         "grid-template-rows": `repeat(${Math.ceil(
           Object.keys(this.participantCards).length / 3
         )}, 50%)`,
+      };
+    } else {
+      return {
+        "grid-template-rows": `repeat(${Math.ceil(
+          Object.keys(this.participantCards).length / 2
+        )}, 33.33%)`,
       };
     }
   }
