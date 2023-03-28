@@ -747,7 +747,7 @@ export class PeerConnection {
       this.logger.error(
         "Facade",
         `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userName}`,
-        { sfs: 'test' }
+        { e: e.message }
       );
     }
   }
