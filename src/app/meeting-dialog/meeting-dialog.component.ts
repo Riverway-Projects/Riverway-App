@@ -73,6 +73,7 @@ export class MeetingDialogComponent implements OnInit {
 
   showInvite: Boolean = false;
   leaveMeeting: Boolean = false;
+  cWindow: any = window;
   showRenameBox: Boolean = false;
 
   rename: string;
@@ -175,6 +176,7 @@ export class MeetingDialogComponent implements OnInit {
         this.closeDialog("leaveMeeting");
       }
     });
+    this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
     // let max = 7;
     // let i = 1;
