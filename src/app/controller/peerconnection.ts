@@ -261,6 +261,8 @@ export class PeerConnection {
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.connection.connectionID =
         Math.floor(Math.random() * (100 - 0 + 1)) + 0;
+      this.participantRef.connectionLogs = [];
+      this.participantRef.connectionLogs.push('Connection ID: ' + this.connection.connectionID);
       console.log(
         `[peerConnection][${this.userUUID}] Created new RTCPeerConnection for ${this.userName}, superior: ${makeSuperior}`,
         this.connection,
@@ -454,8 +456,7 @@ export class PeerConnection {
               ...this.getConnectionStates(),
               negotiations: this.negotiationTimes,
               logs: this.participantRef.connectionLogs,
-            },
-            this.appContext.currentMeeting?.meetingUUID
+            }
           );
           // this.setBandwidth(cWindow.bandwidth);
           cWindow.setBandwidth = this.setBandwidth.bind(this);
@@ -481,6 +482,16 @@ export class PeerConnection {
           if (this.makeSuperior) {
             this.participantRef.retryJoining();
           }
+
+          this.logger.info(
+            "Facade",
+            `Connection logs of ${this.appContext.currentUser.userName} <==> ${this.userName}`,
+            {
+              ...this.getConnectionStates(),
+              negotiations: this.negotiationTimes,
+              logs: this.participantRef.connectionLogs,
+            }
+          );
           break;
       }
     };
@@ -747,7 +758,7 @@ export class PeerConnection {
       this.logger.error(
         "Facade",
         `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userName}`,
-        { sfs: 'test' }
+        { e: e.message }
       );
     }
   }

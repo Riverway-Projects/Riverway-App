@@ -463,9 +463,6 @@ export class Participant {
 
   dispatchOutgoing() {
     console.log(this.meetingUUID, this.participant);
-    // this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
-    //   // By other means host. only host can call this function.
-    // });
   }
 
   isSelf() {
