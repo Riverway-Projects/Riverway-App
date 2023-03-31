@@ -1053,8 +1053,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error(
         "UI",
         "Angular exception handler inside closeDialog() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
+        { stack: error.stack, error: error.message }
       );
     }
   }
