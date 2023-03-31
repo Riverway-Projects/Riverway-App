@@ -143,15 +143,21 @@ export class RegisterComponent implements OnInit {
     if (this.isValidPhone) {
       let phone = this.getPhone().replace(/ /g, "");
       this.api.sendSms(phone).subscribe((e: any) => {
-        if (e.status == 200) {
+        if (e.status == 409) {
+          this.register = 0;
+          this.disabledButton = false;
+          this.appContext.showSnackBar("error", e.msg, 2000);
+          this.logger.error("UI", "Phone number already exists", e);
+        }
+        else if (e.status == 200) {
           this.appContext.showSnackBar("info", `OTP Sent: ${phone}`, 2000);
           this.logger.info("UI", `Registration - OTP Sent - ${phone}`, {
             phone,
           });
           this.register = 1;
         } else {
-          this.appContext.showSnackBar("error", e.error.Details, 2000);
-          this.logger.error("UI", "Registration - " + e.error.Details, {
+          this.appContext.showSnackBar("error", e.error, 2000);
+          this.logger.error("UI", "Registration - " + e.error, {
             phone,
           });
         }
