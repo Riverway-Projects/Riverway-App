@@ -134,9 +134,7 @@ export class LoggerService {
         browser_version: browserObj.parsedResult.browser.version,
       };
     } catch (error) {
-      this.error("UI", "Angular exception handler inside logger.service.ts", {
-        error,
-      });
+      this.error("UI", "Angular exception handler inside logger.service.ts", { stack: error.stack, error: error.message });
     }
   }
 

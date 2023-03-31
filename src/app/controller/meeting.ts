@@ -1178,7 +1178,7 @@ export class Meeting {
         this.appContext.enumeratedDevices = {};
 
         for (let i = 0; i < devices.length; i++) {
-          if (!this.appContext.enumeratedDevices[devices[i].kind])
+          if (!this.appContext.enumeratedDevices[devices[i]?.kind])
             this.appContext.enumeratedDevices[devices[i].kind] = [];
           this.appContext.enumeratedDevices[devices[i].kind].push(devices[i]);
         }
