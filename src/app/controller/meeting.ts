@@ -89,6 +89,7 @@ export class Meeting {
   connectedUsers = [];
   screenSharePeers = {};
   onDeviceChangeCalled = false;
+  cwindow: any = window;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -660,25 +661,69 @@ export class Meeting {
       })
       .subscribe((data) => {});
 
-    return new Promise((res, rej) => {
+    return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
         selfUser,
         this.meeting.meetingUUID,
         this.inject,
         this
       );
-      const soundMeter = new SoundMeter(new AudioContext());
-      soundMeter.connectToSource(this.appContext.localStream, function (e) {
-        if (e) {
-          this.logger.error(
-            "Facade",
-            `Error connecting to sound meter`,
-            { error: e.message }
-          );
-          return;
+
+      const audioContext = new AudioContext();
+      audioContext.onstatechange = (event: any) => {
+        console.log("++++ audioxctc ", event.target.state)
+      }
+
+      await audioContext.audioWorklet.addModule('/assets/meter-worklet-processor.js')
+      const node = new AudioWorkletNode(audioContext, 'meter-worklet-processor');
+
+      let microphone = audioContext.createMediaStreamSource(this.appContext.localStream);
+      this.cwindow.ctx = audioContext;
+      
+      node.onprocessorerror = event => {
+        console.error("process error", event)
+      }
+
+      node.port.onmessage  = event => {
+        let _volume = 0
+        let _sensibility = 5 // Just to add any sensibility to our ecuation
+        if (event.data.volume) {
+          _volume = event.data.volume;
+          this.selfUser.soundMeter = ((_volume * 100) / _sensibility).toFixed(2);
+
+          for(let item in this.appContext.peermanager.peers) {
+            if(this.appContext.peermanager.peers[item]?.dataChannel) {
+              this.appContext.peermanager.peers[item]?.dataChannel.send(this.selfUser.soundMeter);
+            }
+          }
         }
-      });
-      this.selfUser.soundMeter = soundMeter;
+      }
+
+      node.port.onmessageerror  = event => {
+        let _volume = 0
+        // let _sensibility = 5 // Just to add any sensibility to our ecuation
+
+        console.log("+++++ erro event", event)
+        // if (event.data.volume)
+        //     _volume = event.data.volume;
+        // leds((_volume * 100) / _sensibility)
+    }
+
+    microphone.connect(node).connect(audioContext.destination)
+
+      // const soundMeter = new SoundMeter(new AudioContext());
+      
+      // soundMeter.connectToSource(this.appContext.localStream, function (e) {
+      //   if (e) {
+      //     this.logger.error(
+      //       "Facade",
+      //       `Error connecting to sound meter`,
+      //       { error: e.message }
+      //     );
+      //     return;
+      //   }
+      // });
+      // this.selfUser.soundMeter = soundMeter;
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
         .subscribe(async (joinedData: any) => {
@@ -1213,7 +1258,7 @@ export class Meeting {
         this.logger.error(
           "Facade",
           "Angular exception handler inside getEnumeratedDevices() in meeting.ts facade",
-          e
+          { stack: e.stack, error: e.message }
         );
       });
   }

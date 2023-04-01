@@ -272,6 +272,7 @@ export class ContextService {
 
   retryPeers = {};
   showGlobalLoader = false;
+  cWindow: any = window;
 
   constructor(
     private rtc: RtcService,
@@ -285,6 +286,7 @@ export class ContextService {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
+    this.cWindow.appContext = this;
   }
 
   createMeetingPeer(userUUID, stream) {

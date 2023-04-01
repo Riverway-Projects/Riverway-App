@@ -38,7 +38,7 @@ export class Participant {
   onMeetingEnd = new Subject();
   stats: any = {};
   speech: any = {};
-  soundMeter: any = {};
+  soundMeter: any = 0;
   meetingFacade: Meeting;
   isOnline: Boolean = false;
   cardRef: any = {};

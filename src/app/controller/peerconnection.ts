@@ -45,6 +45,7 @@ export class PeerConnection {
   negotiationTimes = 0;
   generatedICE = []; // all the ICE generated
   iceErrorInterval = null;
+  dataChannel = null;
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -61,11 +62,10 @@ export class PeerConnection {
       `Create new peerconnection object`
     );
 
-    this.logger.info(
-      "Facade",
-      `Create new peerconnection object`,
-      { ...this.getConnectionStates(), candidates: this.generatedICE }
-    );
+    this.logger.info("Facade", `Create new peerconnection object`, {
+      ...this.getConnectionStates(),
+      candidates: this.generatedICE,
+    });
   }
 
   hasRelayCandidates = (listOfCandidates) => {
@@ -100,9 +100,9 @@ export class PeerConnection {
       var remote_description = data.session_description;
       this.logger.info(
         "Facade",
-        `Got SDP - ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
-          this.userName
-        }`,
+        `Got SDP - ${
+          remote_description.type == "offer" ? "Offer" : "Answer"
+        } from ${this.userName}`,
         {
           ...this.getConnectionStates(),
           session_description: data.session_description,
@@ -180,7 +180,7 @@ export class PeerConnection {
       this.participantRef.connectionLogs.push("SDP error");
       console.error(
         "Angular exception handler inside handleSDP() in peerconnection.ts Facade",
-        {test: '22' ,}
+        { test: "22" }
       );
     }
   }
@@ -262,7 +262,9 @@ export class PeerConnection {
       this.connection.connectionID =
         Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       this.participantRef.connectionLogs = [];
-      this.participantRef.connectionLogs.push('Connection ID: ' + this.connection.connectionID);
+      this.participantRef.connectionLogs.push(
+        "Connection ID: " + this.connection.connectionID
+      );
       console.log(
         `[peerConnection][${this.userUUID}] Created new RTCPeerConnection for ${this.userName}, superior: ${makeSuperior}`,
         this.connection,
@@ -581,23 +583,19 @@ export class PeerConnection {
         console.log(e);
       };
       event.streams[0].oninactive = (e) => {
-        this.logger.info(
-          "Facade",
-          `Stream is inactive of ${this.userName}`,
-          {
-            ...this.getConnectionStates(),
+        this.logger.info("Facade", `Stream is inactive of ${this.userName}`, {
+          ...this.getConnectionStates(),
+          kind: e.target.kind,
+          track: {
+            contentHint: e.target.contentHint,
+            enabled: e.target.enabled,
+            id: e.target.id,
             kind: e.target.kind,
-            track: {
-              contentHint: e.target.contentHint,
-              enabled: e.target.enabled,
-              id: e.target.id,
-              kind: e.target.kind,
-              label: e.target.label,
-              muted: e.target.muted,
-              readyState: e.target.readyState,
-            }
-          }
-        );
+            label: e.target.label,
+            muted: e.target.muted,
+            readyState: e.target.readyState,
+          },
+        });
       };
       event.streams[0].onremovetrack = (e) => {
         alert("onremovetrack");
@@ -695,6 +693,27 @@ export class PeerConnection {
       };
     };
 
+    this.connection.ondatachannel = (event) => {
+      this.dataChannel = event.channel;
+
+      this.dataChannel.addEventListener("open", (event) => {
+        console.log("[Datachannel] datachannel opened :", event.data);
+      });
+
+      this.dataChannel.addEventListener("message", (event) => {
+        console.log("[Datachannel] Received message:", event.data);
+        this.participantRef.soundMeter = Number(event.data);
+      });
+
+      this.dataChannel.addEventListener("close", () => {
+        console.log("[Datachannel] Data channel closed");
+      });
+
+      this.dataChannel.addEventListener("error", (error) => {
+        console.error("[Datachannel] Data channel error:", error);
+      });
+    };
+
     if (this.appContext.localStream) {
       console.log(
         `[peerConnection][${this.userUUID}] Local Stream Exists for ${this.userName}`,
@@ -739,6 +758,34 @@ export class PeerConnection {
         );
         this.makingOffer = false;
         this.isScreenShareNego = false;
+
+        if (!this.dataChannel) {
+          this.dataChannel = this.connection.createDataChannel(
+            "myDataChannel",
+            {
+              ordered: true, // not guaranteed to arrive in order
+              maxPacketLifeTime: 3000, // maximum lifespan of a packet
+            }
+          );
+
+          // Set up event listeners
+          this.dataChannel.addEventListener("open", () => {
+            console.log("[Datachannel] Data channel opened");
+          });
+
+          this.dataChannel.addEventListener("message", (event) => {
+            console.log("[Datachannel] Received message:", event.data);
+            this.participantRef.soundMeter = Number(event.data);
+          });
+
+          this.dataChannel.addEventListener("close", () => {
+            console.log("[Datachannel] Data channel closed");
+          });
+
+          this.dataChannel.addEventListener("error", (error) => {
+            console.error("[Datachannel] Data channel error:", error);
+          });
+        }
       } else {
         if (this.makingOffer) {
           console.log(
@@ -914,7 +961,7 @@ export class PeerConnection {
         type: type,
         superior: this.makeSuperior,
         component: "peerconnection",
-        rtcConnected: this.rtc.connected
+        rtcConnected: this.rtc.connected,
       };
     }
 
@@ -927,7 +974,7 @@ export class PeerConnection {
       iceConnectionState: this.connection.iceConnectionState,
       superior: this.makeSuperior,
       component: "peerconnection",
-      rtcConnected: this.rtc.connected
+      rtcConnected: this.rtc.connected,
     };
   }
 
