@@ -496,11 +496,9 @@ export class Meeting {
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
-          this.logger.error(
-            "Facade",
-            `Error connecting to sound meter`,
-            { error: e.message }
-          );
+          this.logger.error("Facade", `Error connecting to sound meter`, {
+            error: e.message,
+          });
           return;
         }
       });
@@ -671,48 +669,60 @@ export class Meeting {
 
       const audioContext = new AudioContext();
       audioContext.onstatechange = (event: any) => {
-        console.log("++++ audioxctc ", event.target.state)
-      }
+        console.log("++++ audioxctc ", event.target.state);
+      };
 
-      await audioContext.audioWorklet.addModule('/assets/meter-worklet-processor.js')
-      const node = new AudioWorkletNode(audioContext, 'meter-worklet-processor');
+      await audioContext.audioWorklet.addModule(
+        "/assets/meter-worklet-processor.js"
+      );
+      const node = new AudioWorkletNode(
+        audioContext,
+        "meter-worklet-processor"
+      );
 
-      let microphone = audioContext.createMediaStreamSource(this.appContext.localStream);
+      let microphone = audioContext.createMediaStreamSource(
+        this.appContext.localStream
+      );
+      let track = this.appContext.localStream.getAudioTracks()[0];
+
       this.cwindow.ctx = audioContext;
-      
-      node.onprocessorerror = event => {
-        console.error("process error", event)
-      }
 
-      node.port.onmessage  = event => {
-        let _volume = 0
-        let _sensibility = 5 // Just to add any sensibility to our ecuation
+      node.onprocessorerror = (event) => {
+        console.error("process error", event);
+      };
+
+      node.port.onmessage = (event) => {
+        let _volume = 0;
+        let _sensibility = 5; // Just to add any sensibility to our ecuation
         if (event.data.volume) {
-          _volume = event.data.volume;
-          this.selfUser.soundMeter = ((_volume * 100) / _sensibility).toFixed(2);
+          let audioLevel = (_volume = event.data.volume);
+          audioLevel = ((_volume * 100) / _sensibility).toFixed(2);
+          this.selfUser.soundMeter = audioLevel;
 
-          for(let item in this.appContext.peermanager.peers) {
-            if(this.appContext.peermanager.peers[item]?.dataChannel) {
-              this.appContext.peermanager.peers[item]?.dataChannel.send(this.selfUser.soundMeter);
+          for (let item in this.appContext.peermanager.peers) {
+            if (this.appContext.peermanager.peers[item]) {
+              this.appContext.peermanager.peers[item].sendData({ audioLevel });
             }
           }
         }
-      }
+      };
 
-      node.port.onmessageerror  = event => {
-        let _volume = 0
+      node.port.onmessageerror = (event) => {
+        let _volume = 0;
         // let _sensibility = 5 // Just to add any sensibility to our ecuation
 
-        console.log("+++++ erro event", event)
+        console.log("+++++ erro event", event);
         // if (event.data.volume)
         //     _volume = event.data.volume;
         // leds((_volume * 100) / _sensibility)
-    }
+      };
 
-    microphone.connect(node).connect(audioContext.destination)
-
+      microphone.connect(node).connect(audioContext.destination);
+      if (!track?.enabled) {
+// /        audioContext.suspend();
+      }
       // const soundMeter = new SoundMeter(new AudioContext());
-      
+
       // soundMeter.connectToSource(this.appContext.localStream, function (e) {
       //   if (e) {
       //     this.logger.error(
@@ -1248,7 +1258,6 @@ export class Meeting {
           this.logger.info("Facade", `IO device added/ removed.`, {
             devices: this.appContext.enumeratedDevices,
           });
-
         }
         console.log("+++ enumerateDevices", this.appContext.enumeratedDevices);
         this.onDeviceChangeCalled = false;
@@ -1325,7 +1334,8 @@ export class Meeting {
         this.appContext.peermanager.peers &&
         this.appContext.peermanager.peers[participant.userUUID]
       ) {
-        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
+        let pc =
+          this.appContext.peermanager.peers[participant.userUUID].connection;
 
         let isScreenShareExists = false;
         pc.getSenders().forEach((sender) => {
@@ -1406,7 +1416,8 @@ export class Meeting {
         );
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
-          this.selfUser.cardRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
+            this.appContext.localStream;
 
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
@@ -1420,11 +1431,9 @@ export class Meeting {
         const soundMeter = new SoundMeter(new AudioContext());
         soundMeter.connectToSource(this.appContext.localStream, (e) => {
           if (e) {
-            this.logger.error(
-              "Facade",
-              `Error connecting to sound meter`,
-              { error: e.message }
-            );
+            this.logger.error("Facade", `Error connecting to sound meter`, {
+              error: e.message,
+            });
             return;
           }
           if (this.selfUser) this.selfUser.soundMeter = soundMeter;
@@ -1451,7 +1460,13 @@ export class Meeting {
                     this.logger.info(
                       "Facade",
                       `Audio input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
-                      { deviceId: newAudioTrack.id, label: newAudioTrack.label, userUUID, userName: this.appContext.peermanager.peers[userUUID]?.userName }
+                      {
+                        deviceId: newAudioTrack.id,
+                        label: newAudioTrack.label,
+                        userUUID,
+                        userName:
+                          this.appContext.peermanager.peers[userUUID]?.userName,
+                      }
                     );
                     resolve("done");
                   } catch (e) {
@@ -1476,10 +1491,10 @@ export class Meeting {
             }
           );
         }
-          resolve("done");
+        resolve("done");
 
         this.storeDevices(deviceId);
-        // this.getEnumeratedDevices(false, false); 
+        // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
         let stream = await this.media.getStreamByID(null, deviceId);
         let newVideoTrack = stream.getVideoTracks()[0];

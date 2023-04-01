@@ -207,6 +207,10 @@ export class PeerConnection {
     );
   }
 
+  sendData(data) {
+    this.dataChannel.send(JSON.stringify(data));
+  }
+
   handleLeave(data) {
     if (this.disconnectObservable && !this.disconnectObservable.closed) {
       this.disconnectObservable.next(data);
@@ -702,7 +706,8 @@ export class PeerConnection {
 
       this.dataChannel.addEventListener("message", (event) => {
         console.log("[Datachannel] Received message:", event.data);
-        this.participantRef.soundMeter = Number(event.data);
+        let parsed = JSON.parse(event.data);
+        this.participantRef.soundMeter = Number(parsed.audioLevel);
       });
 
       this.dataChannel.addEventListener("close", () => {
@@ -775,7 +780,8 @@ export class PeerConnection {
 
           this.dataChannel.addEventListener("message", (event) => {
             console.log("[Datachannel] Received message:", event.data);
-            this.participantRef.soundMeter = Number(event.data);
+            let parsed = JSON.parse(event.data);
+            this.participantRef.soundMeter = Number(parsed.audioLevel);
           });
 
           this.dataChannel.addEventListener("close", () => {
