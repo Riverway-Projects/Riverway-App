@@ -208,7 +208,8 @@ export class PeerConnection {
   }
 
   sendData(data) {
-    this.dataChannel.send(JSON.stringify(data));
+    if(this.dataChannel)
+      this.dataChannel.send(JSON.stringify(data));
   }
 
   handleLeave(data) {
@@ -950,6 +951,7 @@ export class PeerConnection {
       this.participantRef.connectionState = false;
       this.participantRef.signalingState = false;
       this.participantRef.iceGatheringState = false;
+      this.dataChannel = null;
 
       this.participantRef.connectionLogs.push("connection is reset");
     } catch (e) {
