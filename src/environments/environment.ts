@@ -7,10 +7,11 @@ export const environment = {
   apiURL: "//localhost:3000",
   rtcSocketURL: "//localhost:3100",
   iotURL: "https://iot.riverway.in",
-  eventSocketURL: "//localhost:9899",
-  loggerSocketURL: "https://logger.riverway.in",
-  conferenceServer: "https://mediat.riverway.in",
-  trackerEventSocketURL: "https://socket.riverway.in",
+  eventSocketURL: '//localhost:9899',
+  // loggerSocketURL: 'https://logger.riverway.in',
+  conferenceServer:'https://mediat.riverway.in',
+  trackerEventSocketURL: 'https://socket.riverway.in',
+  loggerSocketURL: 'https://logger.unlimitedmeetings.com',
 
   translatorCharLimit: 5000, // ==>  chars/user/session
   translatorKey: "NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=", // Encoded key
@@ -20,5 +21,5 @@ export const environment = {
   translatorApiURL: "https://api.cognitive.microsofttranslator.com/translate",
   rollbarToken: "d24e88f49cf040f8b4ad6a250442e221",
   version: config(),
-  enableLocalLog: false,
+  enableLocalLog: false
 };
