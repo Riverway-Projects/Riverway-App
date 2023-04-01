@@ -1,5 +1,5 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
-  [ngClass]="{'speaking': participant?.state?.micActive && participantFacade.soundMeter > 0.2, 'participant-card-fullscreen': participant.fullView }">
+  [ngClass]="{'speaking': participant?.state?.micActive && participantFacade.soundMeter > 8, 'participant-card-fullscreen': participant.fullView }">
 
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"

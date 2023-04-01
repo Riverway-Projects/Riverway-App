@@ -73,11 +73,11 @@ export class SelfUser extends Participant {
       console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
 
-      // if(this.appContext.localStream.getAudioTracks()[0].enabled) {
-      //   this.cwindow.ctx.resume();
-      // } else {
-      //   this.cwindow.ctx.suspend();
-      // }
+      if(this.appContext.localStream.getAudioTracks()[0].enabled) {
+        this.cwindow.ctx.resume();
+      } else {
+        this.cwindow.ctx.suspend();
+      }
 
       this.participant.state.micActive = !this.participant.state.micActive;
 

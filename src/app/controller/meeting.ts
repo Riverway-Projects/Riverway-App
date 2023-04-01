@@ -692,11 +692,8 @@ export class Meeting {
       };
 
       node.port.onmessage = (event) => {
-        let _volume = 0;
-        let _sensibility = 5; // Just to add any sensibility to our ecuation
         if (event.data.volume) {
-          let audioLevel = (_volume = event.data.volume);
-          audioLevel = ((_volume * 100) / _sensibility).toFixed(2);
+          let audioLevel = event.data.volume;
           this.selfUser.soundMeter = audioLevel;
 
           for (let item in this.appContext.peermanager.peers) {
@@ -718,9 +715,9 @@ export class Meeting {
       };
 
       microphone.connect(node).connect(audioContext.destination);
-      if (!track?.enabled) {
-// /        audioContext.suspend();
-      }
+      // if (!track?.enabled) {
+      //   audioContext.suspend();
+      // }
       // const soundMeter = new SoundMeter(new AudioContext());
 
       // soundMeter.connectToSource(this.appContext.localStream, function (e) {
