@@ -13,7 +13,7 @@ import { MockPeer } from "./mockpeer";
 import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
-import { SoundMeter } from "./../portal/soundmeter";
+// import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
 import getStats from "getstats";
 
@@ -493,16 +493,16 @@ export class Meeting {
       );
       this.selfUser.setasHost();
 
-      const soundMeter = new SoundMeter(new AudioContext());
-      soundMeter.connectToSource(this.appContext.localStream, function (e) {
-        if (e) {
-          this.logger.error("Facade", `Error connecting to sound meter`, {
-            error: e.message,
-          });
-          return;
-        }
-      });
-      this.selfUser.soundMeter = soundMeter;
+      // const soundMeter = new SoundMeter(new AudioContext());
+      // soundMeter.connectToSource(this.appContext.localStream, function (e) {
+      //   if (e) {
+      //     this.logger.error("Facade", `Error connecting to sound meter`, {
+      //       error: e.message,
+      //     });
+      //     return;
+      //   }
+      // });
+      // this.selfUser.soundMeter = soundMeter;
       this.host = new Host(this.inject, this);
       console.log("host ..", this.host);
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
@@ -683,7 +683,6 @@ export class Meeting {
       let microphone = audioContext.createMediaStreamSource(
         this.appContext.localStream
       );
-      let track = this.appContext.localStream.getAudioTracks()[0];
 
       this.cwindow.ctx = audioContext;
 
@@ -1422,19 +1421,21 @@ export class Meeting {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
-        if (this.selfUser?.soundMeter) {
-          this.selfUser.soundMeter.stop();
-        }
-        const soundMeter = new SoundMeter(new AudioContext());
-        soundMeter.connectToSource(this.appContext.localStream, (e) => {
-          if (e) {
-            this.logger.error("Facade", `Error connecting to sound meter`, {
-              error: e.message,
-            });
-            return;
-          }
-          if (this.selfUser) this.selfUser.soundMeter = soundMeter;
-        });
+        // if (this.selfUser?.soundMeter) {
+        //   this.selfUser.soundMeter.stop();
+        // }
+        // const soundMeter = new SoundMeter(new AudioContext());
+        // soundMeter.connectToSource(this.appContext.localStream, (e) => {
+        //   if (e) {
+        //     this.logger.error("Facade", `Error connecting to sound meter`, {
+        //       error: e.message,
+        //     });
+        //     return;
+        //   }
+        //   if (this.selfUser) this.selfUser.soundMeter = soundMeter;
+        // });
+
+
 
         if (
           newAudioTrack &&

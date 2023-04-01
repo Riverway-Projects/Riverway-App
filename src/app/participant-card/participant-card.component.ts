@@ -7,7 +7,7 @@ import {
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
-import { SoundMeter } from "./../portal/soundmeter";
+// import { SoundMeter } from "./../portal/soundmeter";
 import { CommonService } from "../service/common.service";
 import { LoggerService } from "../service/logger/logger.service";
 @Component({
@@ -88,23 +88,23 @@ export class ParticipantCardComponent implements AfterViewInit {
               }
             }, 500);
 
-            if (
-              remoteStream.streams[0] &&
-              remoteStream.streams[0].getAudioTracks()?.length > 0
-            ) {
-              const soundMeter = new SoundMeter(new AudioContext());
-              soundMeter.connectToSource(remoteStream.streams[0], (e) => {
-                if (e) {
-                  this.logger.error(
-                    "Facade",
-                    `Error connecting to sound meter`,
-                    { error: e.message }
-                  );
-                  return;
-                }
-                this.participantFacade.soundMeter = soundMeter;
-              });
-            }
+            // if (
+            //   remoteStream.streams[0] &&
+            //   remoteStream.streams[0].getAudioTracks()?.length > 0
+            // ) {
+            //   // const soundMeter = new SoundMeter(new AudioContext());
+            //   // soundMeter.connectToSource(remoteStream.streams[0], (e) => {
+            //   //   if (e) {
+            //   //     this.logger.error(
+            //   //       "Facade",
+            //   //       `Error connecting to sound meter`,
+            //   //       { error: e.message }
+            //   //     );
+            //   //     return;
+            //   //   }
+            //   //   this.participantFacade.soundMeter = soundMeter;
+            //   // });
+            // }
           }
         })
       );
