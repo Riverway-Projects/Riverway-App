@@ -74,9 +74,9 @@ export class SelfUser extends Participant {
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
 
       if(this.appContext.localStream.getAudioTracks()[0].enabled) {
-        this.cwindow.ctx.resume();
+        this.appContext.audioLevelCtx.resume();
       } else {
-        this.cwindow.ctx.suspend();
+        this.appContext.audioLevelCtx.suspend();
       }
 
       this.participant.state.micActive = !this.participant.state.micActive;

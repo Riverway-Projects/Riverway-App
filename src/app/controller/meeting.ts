@@ -667,69 +667,8 @@ export class Meeting {
         this
       );
 
-      const audioContext = new AudioContext();
-      audioContext.onstatechange = (event: any) => {
-        console.log("++++ audioxctc ", event.target.state);
-      };
+      this.appContext.createAudioMeter(this.selfUser);
 
-      await audioContext.audioWorklet.addModule(
-        "/assets/meter-worklet-processor.js"
-      );
-      const node = new AudioWorkletNode(
-        audioContext,
-        "meter-worklet-processor"
-      );
-
-      let microphone = audioContext.createMediaStreamSource(
-        this.appContext.localStream
-      );
-
-      this.cwindow.ctx = audioContext;
-
-      node.onprocessorerror = (event) => {
-        console.error("process error", event);
-      };
-
-      node.port.onmessage = (event) => {
-        if (event.data.volume) {
-          let audioLevel = event.data.volume;
-          this.selfUser.soundMeter = audioLevel;
-
-          for (let item in this.appContext.peermanager.peers) {
-            if (this.appContext.peermanager.peers[item]) {
-              this.appContext.peermanager.peers[item].sendData({ audioLevel });
-            }
-          }
-        }
-      };
-
-      node.port.onmessageerror = (event) => {
-        let _volume = 0;
-        // let _sensibility = 5 // Just to add any sensibility to our ecuation
-
-        console.log("+++++ erro event", event);
-        // if (event.data.volume)
-        //     _volume = event.data.volume;
-        // leds((_volume * 100) / _sensibility)
-      };
-
-      microphone.connect(node).connect(audioContext.destination);
-      // if (!track?.enabled) {
-      //   audioContext.suspend();
-      // }
-      // const soundMeter = new SoundMeter(new AudioContext());
-
-      // soundMeter.connectToSource(this.appContext.localStream, function (e) {
-      //   if (e) {
-      //     this.logger.error(
-      //       "Facade",
-      //       `Error connecting to sound meter`,
-      //       { error: e.message }
-      //     );
-      //     return;
-      //   }
-      // });
-      // this.selfUser.soundMeter = soundMeter;
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
         .subscribe(async (joinedData: any) => {
@@ -1421,22 +1360,10 @@ export class Meeting {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
-        // if (this.selfUser?.soundMeter) {
-        //   this.selfUser.soundMeter.stop();
-        // }
-        // const soundMeter = new SoundMeter(new AudioContext());
-        // soundMeter.connectToSource(this.appContext.localStream, (e) => {
-        //   if (e) {
-        //     this.logger.error("Facade", `Error connecting to sound meter`, {
-        //       error: e.message,
-        //     });
-        //     return;
-        //   }
-        //   if (this.selfUser) this.selfUser.soundMeter = soundMeter;
-        // });
+        console.log("Creating audio meter");
+        this.appContext.createAudioMeter(this.selfUser);
 
-
-
+        console.log("created audio meter");
         if (
           newAudioTrack &&
           this.appContext.peermanager &&
