@@ -11,7 +11,7 @@ let audio_constraint: any = {
   autoGainControl: true,
   noiseSuppression: true,
   sampleSize: 16,
-  channelCount: 2,
+  channelCount: 1,
   volume: 1.0,
 };
 
@@ -38,17 +38,16 @@ export class LocalmediaService {
   }
 
   getMedia(audioType, videoType: string, meetingDetails?: any) {
-
     return new Promise(async (res, rej) => {
-      let defaultInputDevice: any = await this.getEnumeratedDevices();
-      console.log("+++++ [screen]", defaultInputDevice)
-      this.appContext.currentSelectedDevice.mic.deviceId = defaultInputDevice ?? 'default';
+      // let defaultInputDevice: any = await this.getEnumeratedDevices();
+      // console.log("+++++ [screen]", defaultInputDevice)
+      this.appContext.currentSelectedDevice.mic.deviceId = 'default';
 
-      if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
-        audio_constraint.deviceId = defaultInputDevice
-          ? { exact: defaultInputDevice }
-          : undefined;
-      }
+      // if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
+      //   audio_constraint.deviceId = defaultInputDevice
+      //     ? { exact: defaultInputDevice }
+      //     : undefined;
+      // }
 
       var constraints: any = {
         audio: audio_constraint,
@@ -61,12 +60,14 @@ export class LocalmediaService {
       navigator.mediaDevices
         .getUserMedia(constraints)
         .then(async (stream: MediaStream) => {
+          await this.getEnumeratedDevices();
+
           let meta = { audio: {}, video: {} };
           let audioTrack = stream.getAudioTracks()[0];
           meta.audio = {
-            capabilites: audioTrack.getCapabilities(),
-            constraints: audioTrack.getConstraints(),
-            settings: audioTrack.getSettings()
+            capabilites: audioTrack?.getCapabilities(),
+            constraints: audioTrack?.getConstraints(),
+            settings: audioTrack?.getSettings()
           }
 
           if (!audioType) {
@@ -351,38 +352,41 @@ export class LocalmediaService {
       navigator.mediaDevices
         .enumerateDevices()
         .then(async (devices) => {
+          console.log("+++++devices", devices)
           for (let i = 0; i < devices.length; i++) {
             if (!this.allDevices[devices[i].kind]) this.allDevices[devices[i].kind] = [];
-
             this.allDevices[devices[i].kind].push(devices[i]);
 
             // choose a communications input device
-            if (
-              devices[i].kind == "audioinput" &&
-              devices[i].deviceId == "communications"
-            ) {
-              communicationDevice = devices[i];
-            }
+            // if (
+            //   devices[i].kind == "audioinput" &&
+            //   devices[i].deviceId == "communications"
+            // ) {
+            //   communicationDevice = devices[i];
+            // }
 
             // choose a default input device
-            if (
-              devices[i].kind == "audioinput" &&
-              devices[i].deviceId == "default"
-            ) {
-              defaultDevice = devices[i];
-            }
+            // if (
+            //   devices[i].kind == "audioinput" &&
+            //   devices[i].deviceId == "default"
+            // ) {
+            //   defaultDevice = devices[i];
+            // }
           }
 
           // if we have communication device use that if not use default.
-          if (communicationDevice) {
-            resolve(communicationDevice.deviceId);
-          } else {
-            if (defaultDevice) {
-              resolve("default");
-            } else {
-              resolve(this.allDevices["audioinput"][0].deviceId);
-            }
-          }
+          // if (communicationDevice) {
+          //   resolve(communicationDevice.deviceId);
+          // } else {
+          //   if (defaultDevice) {
+          //     resolve("default");
+          //   } else {
+          //     resolve(this.allDevices["audioinput"][0].deviceId);
+          //   }
+          // }
+
+            resolve('');
+
         })
         .catch((e) => {
           this.logger.error(

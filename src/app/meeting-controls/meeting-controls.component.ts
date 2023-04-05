@@ -55,7 +55,8 @@ export class MeetingControlsComponent implements OnInit {
       console.log("received in meeting controls", data);
     });
 
-    this.isDesktop = this.meetingFacade.getPlatformDetails().platform_type == 'desktop'
+    this.isDesktop =
+      this.meetingFacade.getPlatformDetails().platform_type == "desktop";
   }
 
   toggleAV(type: string) {
@@ -107,7 +108,7 @@ export class MeetingControlsComponent implements OnInit {
     this.showInviteDialog.emit();
   }
 
-  async changeAccessory(type, deviceId) {
+  async changeAccessory(type, deviceId, label) {
     if (type == "audiooutput") {
       let isSet = false;
       document.querySelectorAll("video").forEach((v: any) => {
@@ -123,23 +124,28 @@ export class MeetingControlsComponent implements OnInit {
         this.appContext.currentSelectedDevice.speaker.deviceId = deviceId;
       }
     } else {
+      this.meetingFacade.logger.info("UI", `Input device change requested`, {
+        type,
+        deviceId,
+        label
+      });
       await this.meetingFacade.handleIO(type, deviceId);
-      console.log(
-        " Current Handle IO",
-        this.meetingFacade.selfUser.userUUID,
-        this.participantCards[this.meetingFacade.selfUser.userUUID]
-          .participantVideo.nativeElement
-      );
-      if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
-        this.participantCards[
-          this.meetingFacade.selfUser.userUUID
-        ].participantVideo.nativeElement.srcObject =
-          this.appContext.localStream;
-        this.participantCards[
-          this.meetingFacade.selfUser.userUUID
-        ].participantVideo.nativeElement.muted = true;
-        // this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
-      }
+      // console.log(
+      //   " Current Handle IO",
+      //   this.meetingFacade.selfUser.userUUID,
+      //   this.participantCards[this.meetingFacade.selfUser.userUUID]
+      //     .participantVideo.nativeElement
+      // );
+      // if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
+      // this.participantCards[
+      //   this.meetingFacade.selfUser.userUUID
+      // ].participantVideo.nativeElement.srcObject =
+      //   this.appContext.localStream;
+      // this.participantCards[
+      //   this.meetingFacade.selfUser.userUUID
+      // ].participantVideo.nativeElement.muted = true;
+      // this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
+      // }
     }
   }
 
@@ -171,8 +177,7 @@ export class MeetingControlsComponent implements OnInit {
       {
         currentUser: this.appContext.currentUser,
         meetingDetails: this.meetingFacade.meetingData,
-      },
-      this.meetingFacade.meetingData["meetingUUID"]
+      }
     );
 
     this.meetingFacade.startScreenshare();

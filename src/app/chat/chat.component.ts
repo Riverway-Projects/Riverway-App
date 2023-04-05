@@ -195,7 +195,7 @@ export class ChatComponent implements OnInit {
         this.chatTranslationLang,
         translatorLanguages
       );
-      console.log(this.chatTranslationLang);
+      // console.log(this.chatTranslationLang);
     });
   }
 

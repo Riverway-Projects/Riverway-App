@@ -1,7 +1,7 @@
 <mat-menu #micOptions="matMenu" yPosition="above">
   <div mat-menu-item disabled>Choose microphone:</div>
   <div *ngIf="appContext && appContext.enumeratedDevices.audioinput">
-    <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId)"
+    <div title="{{item.label}}" class="input-holder" (click)="changeAccessory('audioinput', item.deviceId, item.label)"
       *ngFor="let item of appContext.enumeratedDevices.audioinput"
       [ngClass]="{'highlight': appContext.currentSelectedDevice.mic.deviceId == item.deviceId }" mat-menu-item>
       {{item.label}}
@@ -12,10 +12,8 @@
 
   <div mat-menu-item disabled>Choose Speaker:</div>
   <div *ngIf="appContext && appContext.enumeratedDevices.audiooutput">
-    <div title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId)"
-      *ngFor="let item of appContext.enumeratedDevices.audiooutput"
-      [ngClass]="{'highlight': appContext.currentSelectedDevice.speaker.deviceId == item.deviceId }" mat-menu-item>
-      {{item.label}}</div>
+    <div title="{{item.label}}" (click)="changeAccessory('audiooutput', item.deviceId, item.label)"
+      *ngFor="let item of appContext.enumeratedDevices.audiooutput" [ngClass]="{'highlight': appContext.currentSelectedDevice.speaker.deviceId == item.deviceId }" mat-menu-item>{{item.label}}</div>
   </div>
 </mat-menu>
 

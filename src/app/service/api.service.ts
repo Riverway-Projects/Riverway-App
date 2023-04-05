@@ -380,6 +380,29 @@ export class ApiService {
       );
   }
 
+  getUserDetailsOf(userUUID, meetingUUID) {
+    return this._http
+      .post(
+        `${this.util.getMeetingUrl("getuserdetailsof")}`,
+        { userUUID, meetingUUID },
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {
+            console.log(data);
+          },
+          (error) => {
+            // this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
+            console.error(error);
+          }
+        )
+      );
+  }
+
   getUserMeetingState(userUUID, meetingUUID) {
     return this._http
       .post(
