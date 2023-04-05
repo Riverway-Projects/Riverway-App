@@ -113,6 +113,7 @@ export class MeetingDialogComponent implements OnInit {
   showProfileChange: Boolean = false;
   message = "";
   imgURL: any = "";
+  isWhiteboard = false;
 
   constructor(
     public resolver: ComponentFactoryResolver,

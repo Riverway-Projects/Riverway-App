@@ -421,6 +421,19 @@
   }
 }
 
+.whiteboardDrawIO {
+    position: absolute;
+    z-index: 1;
+    font-size: 15px;
+    bottom: 10%;
+    text-align: center;
+    background: white;
+    width: 300px;
+    padding: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
 .profile-dummy {
   height: 300px;
   width: 300px;
