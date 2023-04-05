@@ -24,6 +24,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   participant: any = {};
   localStream = null;
   showLogs = false;
+  resize = false
 
   Object = Object;
 
@@ -37,6 +38,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   ngOnInit() {
     this.participant = this.participantFacade["participant"];
+
     console.log(
       "card ngviewinit..",
       this.participantFacade,
@@ -181,6 +183,17 @@ export class ParticipantCardComponent implements AfterViewInit {
   participantFullView() {
     this.participant.fullView = !this.participant.fullView;
     console.log(this.participant.fullView);
+  }
+
+  fullscreen(){
+    this.participantFullView();
+    this.participant.fullscreen = !this.participant.fullscreen;
+    $("#meeting-dialog .p-dialog-header-maximize-icon").click();
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
   }
 
   showProgressMessage(msg) {
