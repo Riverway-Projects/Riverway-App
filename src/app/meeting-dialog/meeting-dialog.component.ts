@@ -73,6 +73,7 @@ export class MeetingDialogComponent implements OnInit {
 
   showInvite: Boolean = false;
   leaveMeeting: Boolean = false;
+  cWindow: any = window;
   showRenameBox: Boolean = false;
 
   rename: string;
@@ -176,6 +177,7 @@ export class MeetingDialogComponent implements OnInit {
         this.closeDialog("leaveMeeting");
       }
     });
+    this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
     let max = 7;
     let i = 1;
@@ -193,17 +195,15 @@ export class MeetingDialogComponent implements OnInit {
   getVal() {
     if (Object.keys(this.participantCards).length <= 6) return {};
 
-    if (screen.orientation.type == "portrait-primary") {
+    if (screen?.orientation?.type == "portrait-primary") {
       return {
         "grid-template-rows": `repeat(${Math.ceil(
           Object.keys(this.participantCards).length / 2
         )}, 33.33%)`,
       };
-    }
-
-    if (
-      screen.orientation.type == "landscape-primary" ||
-      screen.orientation.type == "landscape-secondary"
+    } else if (
+      screen.orientation?.type == "landscape-primary" ||
+      screen.orientation?.type == "landscape-secondary"
     ) {
       if (window.innerWidth < window.innerHeight) {
         return {
@@ -217,6 +217,12 @@ export class MeetingDialogComponent implements OnInit {
         "grid-template-rows": `repeat(${Math.ceil(
           Object.keys(this.participantCards).length / 3
         )}, 50%)`,
+      };
+    } else {
+      return {
+        "grid-template-rows": `repeat(${Math.ceil(
+          Object.keys(this.participantCards).length / 2
+        )}, 33.33%)`,
       };
     }
   }
@@ -1048,8 +1054,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error(
         "UI",
         "Angular exception handler inside closeDialog() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
+        { stack: error.stack, error: error.message }
       );
     }
   }

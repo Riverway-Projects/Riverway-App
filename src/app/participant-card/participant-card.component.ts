@@ -9,6 +9,7 @@ import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
 import { SoundMeter } from "./../portal/soundmeter";
 import { CommonService } from "../service/common.service";
+import { LoggerService } from "../service/logger/logger.service";
 @Component({
   selector: "app-participant-card",
   templateUrl: "./participant-card.component.html",
@@ -31,7 +32,8 @@ export class ParticipantCardComponent implements AfterViewInit {
     public appContext: ContextService,
     public rtc: RtcService,
     private cd: ChangeDetectorRef,
-    private common: CommonService
+    private common: CommonService,
+    private logger: LoggerService
   ) {}
 
   ngOnInit() {
@@ -95,7 +97,11 @@ export class ParticipantCardComponent implements AfterViewInit {
               const soundMeter = new SoundMeter(new AudioContext());
               soundMeter.connectToSource(remoteStream.streams[0], (e) => {
                 if (e) {
-                  alert(e);
+                  this.logger.error(
+                    "Facade",
+                    `Error connecting to sound meter`,
+                    { error: e.message }
+                  );
                   return;
                 }
                 this.participantFacade.soundMeter = soundMeter;

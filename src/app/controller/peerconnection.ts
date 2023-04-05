@@ -60,6 +60,12 @@ export class PeerConnection {
     this.participantRef?.connectionLogs.push(
       `Create new peerconnection object`
     );
+
+    this.logger.info(
+      "Facade",
+      `Create new peerconnection object`,
+      { ...this.getConnectionStates(), candidates: this.generatedICE }
+    );
   }
 
   hasRelayCandidates = (listOfCandidates) => {
@@ -94,7 +100,7 @@ export class PeerConnection {
       var remote_description = data.session_description;
       this.logger.info(
         "Facade",
-        `Got ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
+        `Got SDP - ${remote_description.type == "offer" ? "Offer" : "Answer"} from ${
           this.userName
         }`,
         {
@@ -255,6 +261,8 @@ export class PeerConnection {
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.connection.connectionID =
         Math.floor(Math.random() * (100 - 0 + 1)) + 0;
+      this.participantRef.connectionLogs = [];
+      this.participantRef.connectionLogs.push('Connection ID: ' + this.connection.connectionID);
       console.log(
         `[peerConnection][${this.userUUID}] Created new RTCPeerConnection for ${this.userName}, superior: ${makeSuperior}`,
         this.connection,
@@ -448,8 +456,7 @@ export class PeerConnection {
               ...this.getConnectionStates(),
               negotiations: this.negotiationTimes,
               logs: this.participantRef.connectionLogs,
-            },
-            this.appContext.currentMeeting?.meetingUUID
+            }
           );
           // this.setBandwidth(cWindow.bandwidth);
           cWindow.setBandwidth = this.setBandwidth.bind(this);
@@ -475,6 +482,16 @@ export class PeerConnection {
           if (this.makeSuperior) {
             this.participantRef.retryJoining();
           }
+
+          this.logger.info(
+            "Facade",
+            `Connection logs of ${this.appContext.currentUser.userName} <==> ${this.userName}`,
+            {
+              ...this.getConnectionStates(),
+              negotiations: this.negotiationTimes,
+              logs: this.participantRef.connectionLogs,
+            }
+          );
           break;
       }
     };
@@ -741,7 +758,7 @@ export class PeerConnection {
       this.logger.error(
         "Facade",
         `Angular exception handler inside startConnection() in peerconnection.ts - ${this.userName}`,
-        { sfs: 'test' }
+        { e: e.message }
       );
     }
   }
@@ -897,6 +914,7 @@ export class PeerConnection {
         type: type,
         superior: this.makeSuperior,
         component: "peerconnection",
+        rtcConnected: this.rtc.connected
       };
     }
 
@@ -909,6 +927,7 @@ export class PeerConnection {
       iceConnectionState: this.connection.iceConnectionState,
       superior: this.makeSuperior,
       component: "peerconnection",
+      rtcConnected: this.rtc.connected
     };
   }
 

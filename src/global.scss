@@ -1365,7 +1365,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    height: 100%;
+    height: 100% !important;
   }
 
   body .p-button.p-button-icon-only {

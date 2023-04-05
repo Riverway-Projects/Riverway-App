@@ -455,8 +455,6 @@ export class ScreenSharePeerConnection {
       let currentBandwidth = parameters.encodings[0].maxBitrate;
       let newBandwidth;
 
-      console.log('[screen] bandwidth', currentBandwidth, noOfPeers);
-
       if (noOfPeers == 1) {
         newBandwidth = "unlimited";
       } else if (noOfPeers > 1) {

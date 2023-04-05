@@ -8,7 +8,7 @@ import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from "@angular/core";
-import { Observable, BehaviorSubject, Subject } from "rxjs";
+import { Subject } from "rxjs";
 import { MockPeer } from "./mockpeer";
 import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
@@ -88,6 +88,7 @@ export class Meeting {
   screenShareStream = null;
   connectedUsers = [];
   screenSharePeers = {};
+  onDeviceChangeCalled = false;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -112,7 +113,10 @@ export class Meeting {
     this.appContext.currentMeetingFacade = this;
 
     navigator.mediaDevices.ondevicechange = (event) => {
-      this.getEnumeratedDevices(true);
+      if (!this.onDeviceChangeCalled) {
+        this.getEnumeratedDevices(true);
+        this.onDeviceChangeCalled = true;
+      }
     };
 
     this.getEnumeratedDevices(false);
@@ -491,7 +495,11 @@ export class Meeting {
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
-          alert(e);
+          this.logger.error(
+            "Facade",
+            `Error connecting to sound meter`,
+            { error: e.message }
+          );
           return;
         }
       });
@@ -523,9 +531,7 @@ export class Meeting {
                   : false,
             };
 
-            // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, this.selfUser.participant).subscribe((data) => {
             this.verifyMeetingToken(this.meeting.token, resolve, false);
-            // });
           });
         // need to add error case for gettoken and verify token ..
       } else {
@@ -664,7 +670,11 @@ export class Meeting {
       const soundMeter = new SoundMeter(new AudioContext());
       soundMeter.connectToSource(this.appContext.localStream, function (e) {
         if (e) {
-          alert(e);
+          this.logger.error(
+            "Facade",
+            `Error connecting to sound meter`,
+            { error: e.message }
+          );
           return;
         }
       });
@@ -694,7 +704,6 @@ export class Meeting {
               this.selfUser.participant,
               this.meeting.meetingUUID
             );
-            // this.apiService.updateUserMeetingState(this.meeting.meetingUUID, {...this.selfUser.participant, isBlocked: 'false'}).subscribe((data) => {})
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {
               this.appContext.showSnackBar(
@@ -817,7 +826,7 @@ export class Meeting {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
       this.apiService
-        .getUser(meetingData.joinee)
+        .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
         .subscribe(async (userData: any) => {
           let userObj = userData.userDetails;
           if (userObj != undefined && meetingData.joinee) {
@@ -1018,12 +1027,6 @@ export class Meeting {
             return;
           }
 
-          // this.appContext.removeJoiningLog(meetingData.joinee);
-          // this.appContext.showJoiningLog(meetingData.joinee);
-          // if (meetingData.retrying && !meetingData.makeSuperior) {
-          //   this.logger.info("Facade", `Retry - Ignoring add meeting peer - ${meetingData.joinee}`, meetingData, this.meeting.meetingUUID);
-          //   return
-          // }
           if (
             this.appContext.peermanager.peers[meetingData.joinee]?.connection
               ?.connectionState == "connected"
@@ -1098,8 +1101,6 @@ export class Meeting {
 
   getJSON() {
     let pdata = [];
-    //  console.log("participants array length::",this.meeting.participants.length);
-    //  this.meeting.participants.forEach(p => {
     for (var key in this.meeting.participants) {
       let p = this.meeting.participants[key];
       pdata[p.getUUID()] = p.getJSON();
@@ -1177,7 +1178,7 @@ export class Meeting {
         this.appContext.enumeratedDevices = {};
 
         for (let i = 0; i < devices.length; i++) {
-          if (!this.appContext.enumeratedDevices[devices[i].kind])
+          if (!this.appContext.enumeratedDevices[devices[i]?.kind])
             this.appContext.enumeratedDevices[devices[i].kind] = [];
           this.appContext.enumeratedDevices[devices[i].kind].push(devices[i]);
         }
@@ -1198,9 +1199,14 @@ export class Meeting {
                 );
             });
           }
-        }
 
+          this.logger.info("Facade", `IO device added/ removed.`, {
+            devices: this.appContext.enumeratedDevices,
+          });
+
+        }
         console.log("+++ enumerateDevices", this.appContext.enumeratedDevices);
+        this.onDeviceChangeCalled = false;
       })
       .catch((e) => {
         console.error("== got error enumerateDevices devices", e);
@@ -1254,14 +1260,6 @@ export class Meeting {
         },
         false
       );
-
-      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-      //     let pc = this.appContext.peermanager.peers[userUUID];
-      //     pc.isScreenShareNego = true;
-      //     pc.addTracks(this.screenShareStream);
-      //   });
-      // }
     } catch (err) {
       console.dir(err);
       this.appContext.showSnackBar("error", err.message, 2000);
@@ -1282,20 +1280,16 @@ export class Meeting {
         this.appContext.peermanager.peers &&
         this.appContext.peermanager.peers[participant.userUUID]
       ) {
-        let pc =
-          this.appContext.peermanager.peers[participant.userUUID].connection;
-        console.log("+++PART");
+        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
 
         let isScreenShareExists = false;
         pc.getSenders().forEach((sender) => {
           if (sender.track && sender.track.kind == "video") {
             isScreenShareExists = true;
-            console.log("+++PART exist");
           }
         });
 
         if (!isScreenShareExists) {
-          console.log("+++PART adding");
           this.appContext.peermanager.peers[
             participant.userUUID
           ].isScreenShareNego = true;
@@ -1357,16 +1351,18 @@ export class Meeting {
   async handleIO(type, deviceId) {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
-        let oldAudioTrack = this.appContext.localStream.getAudioTracks()[0];
-        oldAudioTrack.stop();
+        this.appContext.localStream
+          .getTracks()
+          .forEach((track) => track.stop());
+
         this.appContext.localStream = await this.media.getStreamByID(
           deviceId,
           null
         );
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
-          this.selfUser.cardRef.participantVideo.nativeElement =
-            this.appContext.localStream;
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
         if (this.selfUser) {
@@ -1379,7 +1375,11 @@ export class Meeting {
         const soundMeter = new SoundMeter(new AudioContext());
         soundMeter.connectToSource(this.appContext.localStream, (e) => {
           if (e) {
-            alert(e);
+            this.logger.error(
+              "Facade",
+              `Error connecting to sound meter`,
+              { error: e.message }
+            );
             return;
           }
           if (this.selfUser) this.selfUser.soundMeter = soundMeter;
@@ -1403,39 +1403,38 @@ export class Meeting {
                 if (sender) {
                   try {
                     await sender.replaceTrack(newAudioTrack);
-                    console.log("++ +TRACK  REPLACED", userUUID, newAudioTrack);
                     this.logger.info(
                       "Facade",
-                      `[WEBRTC] Track replaced for ${userUUID}`,
-                      newAudioTrack,
-                      this.meeting.meetingUUID
+                      `Audio input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
+                      { deviceId: newAudioTrack.id, label: newAudioTrack.label, userUUID, userName: this.appContext.peermanager.peers[userUUID]?.userName }
                     );
                     resolve("done");
                   } catch (e) {
                     console.log(
-                      "++ +TRACK ReplaceERROR ",
+                      "+++ TRACK ReplaceERROR ",
                       userUUID,
                       newAudioTrack
                     );
-                    this.logger.info(
+                    this.logger.error(
                       "Facade",
-                      `[WEBRTC] Track replace error for ${userUUID}`,
-                      newAudioTrack,
-                      this.meeting.meetingUUID
+                      `Audio input change error ${userUUID}`,
+                      { deviceId: newAudioTrack.id, label: newAudioTrack.label }
                     );
                     reject(e);
                   }
+                } else {
+                  resolve("done");
                 }
+              } else {
+                resolve("done");
               }
-
-              console.log("+++ PEER CONNECTION", pc);
             }
           );
         }
+          resolve("done");
 
-        console.log("+++ audioinput", deviceId);
         this.storeDevices(deviceId);
-        this.getEnumeratedDevices(false, false);
+        // this.getEnumeratedDevices(false, false); 
       } else if (type == "videoinput") {
         let stream = await this.media.getStreamByID(null, deviceId);
         let newVideoTrack = stream.getVideoTracks()[0];
@@ -1461,7 +1460,6 @@ export class Meeting {
 
         resolve("done");
         console.log("+++ audioinput", deviceId, stream);
-        console.log("+++ videoinput", deviceId);
       }
     });
   }
