@@ -44,6 +44,7 @@ export class Participant {
   cardRef: any = {};
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
+  isUnmuteCalled = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);

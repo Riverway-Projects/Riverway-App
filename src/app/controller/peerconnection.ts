@@ -46,7 +46,6 @@ export class PeerConnection {
   generatedICE = []; // all the ICE generated
   iceErrorInterval = null;
   dataChannel = null;
-  isUnmuteCalled = false;
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -66,7 +65,8 @@ export class PeerConnection {
     this.logger.info("Facade", `Create new peerconnection object`, {
       ...this.getConnectionStates(),
       candidates: this.generatedICE,
-    });
+    }); 
+
   }
 
   hasRelayCandidates = (listOfCandidates) => {
@@ -260,11 +260,12 @@ export class PeerConnection {
     this.participantRef = participantRef;
     this.participant = participantRef.participant;
     this.userName = this.participant.userName || this.userUUID;
+    this.participantRef.isUnmuteCalled = false;
 
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior;
       this.connection = new RTCPeerConnection(this.appContext.servers);
-      this.isUnmuteCalled = false;
+      this.participantRef.isUnmuteCalled = false;
       this.connection.connectionID =
         Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       this.participantRef.connectionLogs = [];
@@ -350,7 +351,7 @@ export class PeerConnection {
                   selectedPair:
                     event.target.transport?.iceTransport?.getSelectedCandidatePair(),
                 },
-                isUnmuteCalled: this.isUnmuteCalled
+                isUnmuteCalled: this.participantRef.isUnmuteCalled
               }
             );
           } else if (event.target.state == "closed") {
@@ -359,14 +360,10 @@ export class PeerConnection {
               `Transport of ${this.userName} is ${event.target.state}`,
               {
                 ...this.getConnectionStates(),
-                isUnmuteCalled: this.isUnmuteCalled
+                isUnmuteCalled: this.participantRef.isUnmuteCalled
               }
             );
           }
-        };
-
-        this.connection.sctp.transport.onstatechange = (event) => {
-          console.log("[sctp] transport state", event.target.state);
         };
       }
     };
@@ -674,7 +671,7 @@ export class PeerConnection {
       };
 
       event.track.onmute = (e) => {
-        this.isUnmuteCalled = false;
+        this.participantRef.isUnmuteCalled = false;
         console.log(
           `[peerConnection][${this.userUUID}] ${e.target.kind} of ${this.userName} Stopped flowing`,
           event
@@ -705,7 +702,7 @@ export class PeerConnection {
       };
 
       event.track.onunmute = (e) => {
-        this.isUnmuteCalled = true;
+        this.participantRef.isUnmuteCalled = true;
         console.log(
           `[peerConnection][${this.userUUID}] ${e.target.kind} of ${this.userName} Started flowing`,
           event
@@ -988,8 +985,6 @@ export class PeerConnection {
       this.participantRef.signalingState = false;
       this.participantRef.iceGatheringState = false;
       this.dataChannel = null;
-      this.isUnmuteCalled = false;
-
       this.participantRef.connectionLogs.push("connection is reset");
     } catch (e) {
       this.logger.error(

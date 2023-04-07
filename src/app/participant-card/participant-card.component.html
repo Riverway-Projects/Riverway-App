@@ -49,7 +49,7 @@
   <div class="participant-control-options">
     <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
       <label title="Click to Rename">
-        {{participant.userName}} {{participantFacade.soundMeter}}
+        {{participant.userName}} {{participantFacade.soundMeter}} <ng-container *ngIf="participantFacade.isUnmuteCalled"><i class="fa fa-link"></i></ng-container>
       </label>
       <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>

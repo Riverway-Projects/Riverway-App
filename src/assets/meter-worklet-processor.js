@@ -37,7 +37,7 @@ class VolumeMeter extends AudioWorkletProcessor {
 
   process(inputs, outputs) {
     // This example only handles mono channel.
-    const inputChannelData = inputs[0][0];
+    const inputChannelData = inputs[0][0] || {};
 
     // Post a message to the node every 16ms.
     if (currentTime - this._lastUpdate > FRAME_INTERVAL) {
