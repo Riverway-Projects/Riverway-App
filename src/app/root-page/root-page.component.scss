@@ -43,14 +43,14 @@
     bottom: 0;
     left: 0;
     margin: 24px;
-    max-width: 430px;
+    max-width: 270px;
     z-index: 1001;
     padding: 16px 16px 8px;
     border-radius: 4px;
     width: 350px;
 }
 
-.fg-buttons{
+.fg-buttons, .wb-buttons{
   display: flex;
   justify-content: flex-end;
   margin: 16px -8px 0 0;

@@ -1,5 +1,5 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
-  [ngClass]="{'speaking': participantFacade.soundMeter.instant && participantFacade.soundMeter.instant.toFixed(2) != '0.00', 'participant-card-fullscreen': participant.fullView }">
+  [ngClass]="{'speaking': participantFacade.soundMeter?.instant && participantFacade.soundMeter?.instant?.toFixed(2) != '0.00', 'participant-card-fullscreen': participant.fullView }">
 
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"
@@ -73,6 +73,9 @@
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
         <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore View': 'Full View'}}
+      </button>
+      <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="fullscreen()">
+        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Minimize': 'Maximize'}}
       </button>
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
         <i class="fa fa-user"></i>Edit Pic

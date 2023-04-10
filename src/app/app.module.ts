@@ -132,7 +132,7 @@ class MyErrorHandler implements ErrorHandler {
     }
 
     console.error("Error: ", err, this.appContext);
-    this.logger.error("UI", `Global error - ${err.message}`, { error: err.message, stack: err.stack });
+    this.logger.error("UI", `Global error - ${err.message}`, { error: err.message, stack: err.stack, isGlobalError: true });
   } 
 }
 
