@@ -192,41 +192,6 @@ export class MeetingDialogComponent implements OnInit {
     }, 1000)
   }
 
-  getVal() {
-    if (Object.keys(this.participantCards).length <= 6) return {};
-
-    if (screen?.orientation?.type == "portrait-primary") {
-      return {
-        "grid-template-rows": `repeat(${Math.ceil(
-          Object.keys(this.participantCards).length / 2
-        )}, 33.33%)`,
-      };
-    } else if (
-      screen.orientation?.type == "landscape-primary" ||
-      screen.orientation?.type == "landscape-secondary"
-    ) {
-      if (window.innerWidth < window.innerHeight) {
-        return {
-          "grid-template-rows": `repeat(${Math.ceil(
-            Object.keys(this.participantCards).length / 2
-          )}, 33.33%)`,
-        };
-      }
-
-      return {
-        "grid-template-rows": `repeat(${Math.ceil(
-          Object.keys(this.participantCards).length / 3
-        )}, 50%)`,
-      };
-    } else {
-      return {
-        "grid-template-rows": `repeat(${Math.ceil(
-          Object.keys(this.participantCards).length / 2
-        )}, 33.33%)`,
-      };
-    }
-  }
-
   ngAfterViewInit() {
     try {
       this.currentUser["userUUID"] = this.appContext.currentUser["userUUID"];

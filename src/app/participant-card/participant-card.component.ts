@@ -37,7 +37,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   ) {}
 
   ngOnInit() {
-    this.participant = this.participantFacade["participant"];
+    this.participant = this.participantFacade?.participant || {};
 
     console.log(
       "card ngviewinit..",
