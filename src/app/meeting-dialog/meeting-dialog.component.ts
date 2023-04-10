@@ -179,17 +179,17 @@ export class MeetingDialogComponent implements OnInit {
     });
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
-    let max = 7;
-    let i = 1;
+    // let max = 7;
+    // let i = 1;
 
-    let interval = setInterval(() => {
-      if (i == max) {
-        clearInterval(interval)
-        return;
-      }
-      this.testAddSelfCardUI();
-      i++
-    }, 1000)
+    // let interval = setInterval(() => {
+    //   if (i == max) {
+    //     clearInterval(interval)
+    //     return;
+    //   }
+    //   this.testAddSelfCardUI();
+    //   i++
+    // }, 1000)
   }
 
   ngAfterViewInit() {
