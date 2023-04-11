@@ -55,22 +55,10 @@
       <mat-icon>chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
-
-    <!-- <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
-      id="divVideoContainer"></div>
-    <div id="temp" style="display: none;"> </div> -->
-
     <div class="controls-cards">
       <div class="landscape-controls"
         [ngClass]="{'d-none': isLandscapeMobileView, 'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'}">
         <div class="control-item">
-          <!-- <div class="host-wants-mute" *ngIf="visible">
-            Host wants to unmute your mic.
-            <p>
-              <button (click)="allowHost('allow')">allow</button>
-              <button (click)="allowHost('reject')">reject</button>
-            </p>
-          </div> -->
           <span>
             <mat-icon (click)="selfUserData.toggleAV('audio')"
               [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">
@@ -119,19 +107,9 @@
       </div>
 
 
-      <div class="participant-cards-container" [ngStyle]="getVal()" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
+      <div class="participant-cards-container" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
           'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
           'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
-          'parts-desk-5-6': Object.keys(this.participantCards).length >= 5 && Object.keys(this.participantCards).length <= 6,
-          'parts-desk-7-rest': Object.keys(this.participantCards).length >= 7,
-          'parts-desk-7-8': Object.keys(this.participantCards).length >= 7 && Object.keys(this.participantCards).length <= 8,
-          'parts-desk-9-10': Object.keys(this.participantCards).length >= 9 && Object.keys(this.participantCards).length <= 10,
-          'parts-desk-11-12': Object.keys(this.participantCards).length >= 11 && Object.keys(this.participantCards).length <= 12,
-          'parts-desk-13-14': Object.keys(this.participantCards).length >= 13 && Object.keys(this.participantCards).length <= 14,
-          'parts-desk-15-16': Object.keys(this.participantCards).length >= 15 && Object.keys(this.participantCards).length <= 16,
-          'parts-desk-17-18': Object.keys(this.participantCards).length >= 17 && Object.keys(this.participantCards).length <= 18,
-          'parts-desk-19-20': Object.keys(this.participantCards).length >= 19 && Object.keys(this.participantCards).length <= 20,
-          'parts-desk-21-rest': Object.keys(this.participantCards).length >= 21,
           'parts-maximized': isMaximized}">
         <ng-template #participantsContainer></ng-template>
       </div>
@@ -151,7 +129,18 @@
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
       [participantCards]="participantCards" (showInviteDialog)="showInvite = true;"
-      [isLandscapeMobileView]="isLandscapeMobileView"></app-meeting-controls>
+      [isLandscapeMobileView]="isLandscapeMobileView" (toggleWhiteBoard)="isWhiteboard = !isWhiteboard;"></app-meeting-controls>
+  </div>
+
+
+  <div class="whiteboardDrawIO" *ngIf="isWhiteboard"> Draw.io allows easy creation of diagrams and flowcharts through a drag-and-drop interface, similar to a virtual whiteboard, where you can quickly visualize your ideas. You can save and share your diagrams as PDFs, images, or links, and collaborate with others in real-time.
+    <div class="wb-buttons">
+      <button mat-button="" color="primary" class="mat-focus-indicator mat-button mat-button-base mat-primary">
+        <span class="mat-button-wrapper" (click)="drawIo(); isWhiteboard=false;">OK, GOT IT</span>
+        <span matripple="" class="mat-ripple mat-button-ripple"></span>
+        <span class="mat-button-focus-overlay"></span>
+      </button>
+    </div>
   </div>
 
   <mat-menu #micOptions="matMenu" yPosition="above">

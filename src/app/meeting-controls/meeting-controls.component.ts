@@ -25,6 +25,7 @@ export class MeetingControlsComponent implements OnInit {
   @Input("isLandscapeMobileView") isLandscapeMobileView: Meeting;
   @Input("participantCards") participantCards: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
+  @Output() toggleWhiteBoard = new EventEmitter<boolean>();
   @ViewChild("micOptions") micOptions;
 
   currentUser: any;
@@ -36,13 +37,14 @@ export class MeetingControlsComponent implements OnInit {
   isMediaRecorderAvailable = !!this.cWindow.MediaRecorder;
   displayMedia = null;
   isDesktop = false;
+  isWhiteboard = false;
 
   constructor(
     public appContext: ContextService,
     public common: CommonService,
     public api: ApiService,
     public rtc: RtcService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
@@ -164,13 +166,13 @@ export class MeetingControlsComponent implements OnInit {
     }, 1000);
   }
 
+
+
   screenshare() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' ${
-        this.meetingFacade.screenShareStream ? "Stopped" : "Started"
-      } screenshare from meeting-control in meeting=>'${
-        this.meetingFacade.meetingData["meetingName"]
+      `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+      } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
       }'`,
       {
         currentUser: this.appContext.currentUser,

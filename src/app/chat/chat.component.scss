@@ -551,11 +551,12 @@ select+i.fa {
     margin-right: 12px;
 }
 
-// @media (min-width: 576px) {
-//     .chat-window {
-//         right: 80px;
-//     }
-// }
+@media (max-width: 320px) {
+    .chat-controls.fullscreen{
+        margin-top: -30px;
+    }
+   
+}
 @media (max-width: 575.9px) {
     .box3 {
         font-size: 12px;
