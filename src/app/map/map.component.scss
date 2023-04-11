@@ -140,17 +140,16 @@
 agm-map {
   height: 600px;
 }
-::ng-deep .marker_pic{
-  width: 40px !important;
-  height: 40px !important;
-}
+// ::ng-deep .marker_pic{
+//   width: 40px !important;
+//   height: 40px !important;
+// }
 
 ::ng-deep .agm-map-container-inner {
   width: inherit;
   height: inherit;
   position: inherit !important;
 }
-
 
 // marker view css existing stat
 /*************************************/
@@ -439,7 +438,7 @@ position: relative;
 // }
 ::ng-deep .gm-style .gm-style-iw-c {
 padding: 0px !important;
-// box-shadow: none !important;
+ box-shadow: none !important;
 }
 ::ng-deep .gm-ui-hover-effect{
 position: absolute !important; 
@@ -5020,9 +5019,9 @@ width: 50px;
 // ::ng-deep .gm-style-iw-d{
 //   display: none !important;
 // }
-// ::ng-deep .gm-style-iw-tc{
-// display: none !important;
-// }
+::ng-deep .gm-style-iw-tc{
+display: none !important;
+}
 // // sebm-google-map-container
 // ::ng-deep .height{
 //   height: 10px !important
@@ -5039,3 +5038,17 @@ width: 50px;
 //   }
 
 // } 
+::ng-deep .marker-zindex{
+  z-index: 9999 !important;
+}
+::ng-deep .poi-info-window.gm-style{
+  display: none !important;
+}
+::ng-deep .gm-style-iw .gm-style-iw-c{
+  box-shadow: none !important;
+}
+// ::ng-deep .gm-style-iw-d{
+//   -webkit-box-shadow: 0 2px 7px 1px rgba(0,0,0,.3) !important;
+//   -moz-box-shadow: 0 2px 7px 1px rgba(0,0,0,.3) !important;
+//   box-shadow: 0 2px 7px 1px rgba(0,0,0,.3) !important;
+// }
