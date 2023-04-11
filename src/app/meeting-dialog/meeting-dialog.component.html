@@ -55,22 +55,10 @@
       <mat-icon>chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
-
-    <!-- <div [hidden]="meetingFacade && meetingFacade.approveList && meetingFacade.approveList.length && showJoinRequests"
-      id="divVideoContainer"></div>
-    <div id="temp" style="display: none;"> </div> -->
-
     <div class="controls-cards">
       <div class="landscape-controls"
         [ngClass]="{'d-none': isLandscapeMobileView, 'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'}">
         <div class="control-item">
-          <!-- <div class="host-wants-mute" *ngIf="visible">
-            Host wants to unmute your mic.
-            <p>
-              <button (click)="allowHost('allow')">allow</button>
-              <button (click)="allowHost('reject')">reject</button>
-            </p>
-          </div> -->
           <span>
             <mat-icon (click)="selfUserData.toggleAV('audio')"
               [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">

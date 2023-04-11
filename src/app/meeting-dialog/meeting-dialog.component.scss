@@ -317,24 +317,6 @@
   overflow-x: hidden;
   display: grid;
   background: #666;
-}
-
-.parts-desk-2 {
-  grid-template-columns: 1fr;
-  grid-template-rows: 50% 50%;
-
-  &.parts-maximized {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr;
-  }
-}
-
-.parts-desk-3-4 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 50% 50% !important;
-}
-
-.parts-desk-5-rest {
   grid-template-columns: repeat(auto-fit, minmax(166px, 1fr)) !important;
   grid-template-rows: repeat(auto-fit, minmax(222.5px, 1fr)) !important;
 }
