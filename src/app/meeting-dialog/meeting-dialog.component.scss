@@ -317,8 +317,8 @@
   overflow-x: hidden;
   display: grid;
   background: #666;
-  grid-template-columns: repeat(auto-fit, minmax(166px, 1fr)) !important;
-  grid-template-rows: repeat(auto-fit, minmax(222.5px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+  grid-template-rows: repeat(auto-fit, minmax(166px, 1fr));
 }
 
 .change-profile-text {

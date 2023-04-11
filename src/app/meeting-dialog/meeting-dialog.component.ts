@@ -115,6 +115,9 @@ export class MeetingDialogComponent implements OnInit {
   message = "";
   imgURL: any = "";
   isWhiteboard = false;
+  rows = 0;
+  columns = 0;
+  gridStyle = {};
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -192,6 +195,33 @@ export class MeetingDialogComponent implements OnInit {
     // }, 1000)
   }
 
+  getVal() {
+    var numUsers = Object.keys(this.participantCards).length;
+
+    // Calculate rows and columns
+    var numColumns = Math.ceil(Math.sqrt(numUsers)); // Example: use square root for column calculation
+    var numRows = Math.ceil(numUsers / numColumns);
+
+    this.rows = numRows;
+    this.columns = numColumns;
+
+    if(this.isMaximized) {
+      if (Object.keys(this.participantCards).length <= 15) {
+        return {
+          "grid-template-columns": `repeat(${numColumns}, 1fr)`,
+          "grid-template-rows": `repeat(${numColumns == 1 ? 2: numRows}, 1fr)`,
+        };
+      }
+    }
+
+    if (Object.keys(this.participantCards).length <= 4) {
+      return {
+        "grid-template-columns": `repeat(${numUsers == 2 ? 1: numColumns}, 1fr)`,
+        "grid-template-rows": `repeat(${numUsers == 2 ? 2: numRows}, 1fr)`,
+      };
+    }
+  }
+
   ngAfterViewInit() {
     try {
       this.currentUser["userUUID"] = this.appContext.currentUser["userUUID"];
@@ -237,6 +267,20 @@ export class MeetingDialogComponent implements OnInit {
         }, 0);
       }
     });
+
+    // const resizeObserver = new ResizeObserver((entries) => {
+    //   const entry = entries[0];
+    //   console.log("+++ENTRY", entries);
+
+    //   if (entry) {
+    //   }
+    // });
+
+    // setTimeout(() => {
+    //   resizeObserver.observe(
+    //     document.querySelector(".meeting-dialog .participant-cards-container")
+    //   );
+    // }, 200);
   }
 
   allowHost(type) {

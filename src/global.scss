@@ -87,6 +87,7 @@ $custom-typography: mat-typography-config(
 body,
 html {
   background: $body-background;
+  min-width: 320px;
   // font-family: 'Source Sans Pro', 'Montserrat', 'Open Sans', sans-serif;
 }
 
@@ -523,6 +524,7 @@ p-dialog.calendar-dialog .p-dialog,
 p-dialog.schedule-dialog .p-dialog,
 p-dialog.rename-meeting-dialog .p-dialog {
   width: 430px;
+  min-width: 320px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
   border-radius: 0;
   box-shadow: none;

@@ -107,10 +107,7 @@
       </div>
 
 
-      <div class="participant-cards-container" [ngClass]="{'parts-desk-2': Object.keys(this.participantCards).length == 2,
-          'parts-desk-3-4': Object.keys(this.participantCards).length > 2 && Object.keys(this.participantCards).length < 5,
-          'parts-desk-5-rest': Object.keys(this.participantCards).length >= 5,
-          'parts-maximized': isMaximized}">
+      <div class="participant-cards-container" [ngStyle]="getVal()">
         <ng-template #participantsContainer></ng-template>
       </div>
     </div>

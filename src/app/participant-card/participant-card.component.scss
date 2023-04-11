@@ -1,7 +1,7 @@
 :host {
   background-color: #444;
-  width: 100%;
-  height: 100%;
+  min-width: 166px;
+  min-height: 166px;
 }
 
 .participant-card {
@@ -12,9 +12,9 @@
   position: relative;
   border: 1px solid #515151;
   overflow: hidden;
-  max-height: 100%;
-  min-width: 166px;
-  min-height: 222.5px;
+  // max-height: 100%;
+  // min-width: 166px;
+  // min-height: 222.5px;
 }
 
 .participant-card.speaking {
@@ -38,13 +38,13 @@
   font-size: 13px;
   overflow: hidden;
   position: absolute;
-  padding: 3px 10px;
+  padding: 3px 9px;
   background-color: #333;
   display: flex;
   align-items: center;
-  width: 100%;
+  width: calc(100% - 4px);
   border-radius: 0;
-  left: 0;
+  left: 2px;
   justify-content: center;
 
   b {
@@ -161,6 +161,10 @@
   padding: 0;
   font-size: 10px;
   margin-left: 5px;
+}
+
+.fa-link {
+  padding: 0px;
 }
 
 .fa-refresh {
@@ -284,4 +288,10 @@ mat-icon {
   to {
     transform: rotate(359deg);
   }
+}
+
+@media screen and (max-width: 992px) and (orientation: landscape) {
+  // .participant-card {
+  //   min-height: 168.5px;
+  // }
 }
