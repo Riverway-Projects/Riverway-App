@@ -35,21 +35,10 @@
     <p>Conn - {{ participantFacade.connectionState }}</p>
   </div>
 
-  <!-- <div class="debug-logs" *ngIf="showLogs && participantFacade?.connectionLogs">
-        <p *ngFor="let item of participantFacade.connectionLogs">{{item}}</p>
-    </div> -->
-  <!-- 
-    <ng-template #volumeLevelPopover>
-        <div class="pull-right">
-        </div>
-        <mat-slider class="volume-leveling" [(ngModel)]="participant.currentVolume" (change)="participant.setVolume()"
-            tickInterval="10" step="10" min="0" max="200"></mat-slider>
-    </ng-template> -->
-
   <div class="participant-control-options">
     <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
       <label title="Click to Rename">
-        {{participant.userName}} {{participantFacade.soundMeter}} <ng-container *ngIf="participantFacade.isUnmuteCalled"><i class="fa fa-link"></i></ng-container>
+        {{participant.userName}} <ng-container *ngIf="participantFacade.isUnmuteCalled"><i class="fa fa-link online"></i></ng-container>
       </label>
       <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>

@@ -402,19 +402,19 @@ export class Meeting {
               }
             }
 
-            getStats(
-              pc,
-              (report) => {
-                if (participantObj && participantObj.stats) {
-                  participantObj.stats.diff =
-                    report.video.bytesSent -
-                    participantObj.stats?.report?.video?.bytesSent;
-                  participantObj.stats.report = report;
-                  report.nomore();
-                }
-              },
-              0
-            );
+            // getStats(
+            //   pc,
+            //   (report) => {
+            //     if (participantObj && participantObj.stats) {
+            //       participantObj.stats.diff =
+            //         report.video.bytesSent -
+            //         participantObj.stats?.report?.video?.bytesSent;
+            //       participantObj.stats.report = report;
+            //       report.nomore();
+            //     }
+            //   },
+            //   0
+            // );
           } else {
             if (participantObj && participantObj.stats) {
               participantObj.stats.timestamp = new Date().toLocaleString();
@@ -666,8 +666,10 @@ export class Meeting {
         this.inject,
         this
       );
-
-      this.appContext.createAudioMeter(this.selfUser);
+      
+      if(this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
+        this.appContext.createAudioMeter();
+      }
 
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
@@ -1361,7 +1363,7 @@ export class Meeting {
         }
 
         console.log("Creating audio meter");
-        this.appContext.createAudioMeter(this.selfUser);
+        this.appContext.createAudioMeter();
 
         console.log("created audio meter");
         if (

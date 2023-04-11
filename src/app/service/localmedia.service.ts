@@ -11,7 +11,7 @@ let audio_constraint: any = {
   autoGainControl: true,
   noiseSuppression: true,
   sampleSize: 16,
-  channelCount: 1,
+  channelCount: 2,
   volume: 1.0,
 };
 

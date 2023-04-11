@@ -675,7 +675,7 @@ export class ContextService {
     return { ...meeting, meetingToken: undefined };
   }
 
-  async createAudioMeter(user: Participant) {
+  async createAudioMeter() {
     if (this.audioLevelCtx) {
       this.audioLevelCtx.suspend();
       this.audioLevelCtx = null;
@@ -705,7 +705,7 @@ export class ContextService {
     node.port.onmessage = (event) => {
       if (event.data.volume) {
         let audioLevel = event.data.volume;
-        user.soundMeter = audioLevel;
+        this.selfUserRef.soundMeter = audioLevel;
 
         for (let item in this.peermanager.peers) {
           if (this.peermanager.peers[item]) {
