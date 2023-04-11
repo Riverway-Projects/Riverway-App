@@ -38,13 +38,12 @@ export class Participant {
   onMeetingEnd = new Subject();
   stats: any = {};
   speech: any = {};
-  soundMeter: any = 0;
+  soundMeter: any = {};
   meetingFacade: Meeting;
   isOnline: Boolean = false;
   cardRef: any = {};
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
-  isUnmuteCalled = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);

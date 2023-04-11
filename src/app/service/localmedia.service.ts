@@ -65,9 +65,9 @@ export class LocalmediaService {
           let meta = { audio: {}, video: {} };
           let audioTrack = stream.getAudioTracks()[0];
           meta.audio = {
-            capabilites: typeof audioTrack?.getCapabilities === 'function' ? audioTrack.getCapabilities(): {},
-            constraints: typeof audioTrack?.getConstraints === 'function' ? audioTrack.getConstraints(): {},
-            settings: typeof audioTrack?.getSettings === 'function' ? audioTrack.getSettings(): {}
+            capabilites: audioTrack?.getCapabilities(),
+            constraints: audioTrack?.getConstraints(),
+            settings: audioTrack?.getSettings()
           }
 
           if (!audioType) {
@@ -82,9 +82,9 @@ export class LocalmediaService {
             let videoTrack = stream.getVideoTracks()[0];
 
             meta.video = {
-              capabilites: typeof videoTrack?.getCapabilities === 'function' ? videoTrack.getCapabilities(): {},
-              constraints: typeof videoTrack?.getConstraints === 'function' ? videoTrack.getConstraints(): {},
-              settings: typeof videoTrack?.getSettings === 'function' ? videoTrack.getSettings(): {}
+              capabilites: videoTrack.getCapabilities(),
+              constraints: videoTrack.getConstraints(),
+              settings: videoTrack.getSettings()
             }
           }
 

@@ -13,7 +13,6 @@ import { Platform } from "@angular/cdk/platform";
 import * as moment from "moment";
 import { MessageService } from "primeng/api";
 import { environment } from "src/environments/environment";
-import { Participant } from "src/app/controller/participant";
 
 @Injectable({
   providedIn: "root",
@@ -106,7 +105,7 @@ export class ContextService {
   checkTrigger = new BehaviorSubject("");
   verifyEmailTrigger = new BehaviorSubject("");
   tipScreenTrigger = new BehaviorSubject("");
-  toggleAVPending = false;
+  toggleAVPending = false
 
   // tracker related observables
   currentlocation = new BehaviorSubject<any>(null);
@@ -119,7 +118,6 @@ export class ContextService {
 
   // current selected user (friend)
   currentSelectedUser = null;
-  cWindow: any = window;
 
   // one to one call details
   singleConnection = {
@@ -245,16 +243,15 @@ export class ContextService {
   initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
-  audioCtx = null;
-  audioLevelCtx = null;
-  recorderDestination = null;
+  audioCtx = null
+  recorderDestination = null
   audioCtxNodes = {};
   avConstraints = {
     video: {
       width: {
         min: "300",
         max: "640",
-      },
+      }, 
       height: {
         min: "200",
         max: "480",
@@ -262,16 +259,16 @@ export class ContextService {
       frameRate: {
         max: "15",
       },
-    },
-  };
+    }
+  }
 
   screenShareConstraints = {
     video: {
       width: 1280,
       height: 720,
     },
-    audio: false,
-  };
+    audio: false
+  }
 
   retryPeers = {};
   showGlobalLoader = false;
@@ -288,7 +285,6 @@ export class ContextService {
     this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
-    this.cWindow.appContext = this;
   }
 
   createMeetingPeer(userUUID, stream) {
@@ -672,53 +668,6 @@ export class ContextService {
   }
 
   removeTokenFromMeetingData(meeting) {
-    return { ...meeting, meetingToken: undefined };
-  }
-
-  async createAudioMeter(user: Participant) {
-    if (this.audioLevelCtx) {
-      this.audioLevelCtx.suspend();
-      this.audioLevelCtx = null;
-    }
-
-    const audioContext = new AudioContext();
-    audioContext.onstatechange = (event: any) => {
-      console.log("++++ audioxctc ", event.target.state);
-    };
-
-    await audioContext.audioWorklet.addModule(
-      "/assets/meter-worklet-processor.js"
-    );
-    const node = new AudioWorkletNode(audioContext, "meter-worklet-processor");
-
-    let microphone = audioContext.createMediaStreamSource(this.localStream);
-    this.cWindow.ctx = audioContext;
-    this.audioLevelCtx = audioContext;
-
-    node.onprocessorerror = (event) => {
-      console.error("process error", event);
-      this.logger.info("UI", `Onprocessorerror - error creating audio meter`, {
-        event: event.target,
-      });
-    };
-
-    node.port.onmessage = (event) => {
-      if (event.data.volume) {
-        let audioLevel = event.data.volume;
-        user.soundMeter = audioLevel;
-
-        for (let item in this.peermanager.peers) {
-          if (this.peermanager.peers[item]) {
-            this.peermanager.peers[item].sendData({ audioLevel });
-          }
-        }
-      }
-    };
-
-    node.port.onmessageerror = (event) => {
-      console.log("+++++ erro event", event);
-    };
-
-    microphone.connect(node).connect(audioContext.destination);
+    return { ...meeting, meetingToken: undefined }
   }
 }
