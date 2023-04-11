@@ -72,10 +72,10 @@
         <i class="fa fa-bug"></i>Debug
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
-        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore View': 'Full View'}}
+        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore Screen': 'Full View'}}
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="fullscreen()">
-        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Minimize': 'Maximize'}}
+        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Restore': 'Maximize'}}
       </button>
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
         <i class="fa fa-user"></i>Edit Pic
