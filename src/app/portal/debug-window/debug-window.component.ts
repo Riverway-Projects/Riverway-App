@@ -1,6 +1,7 @@
 import { Component, OnInit } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
 import { RtcService } from "src/app/service/rtc.service";
+import { CommonService } from "src/app/service/common.service";
 import getStats from "getstats";
 @Component({
   selector: "app-debug-window",
@@ -8,7 +9,7 @@ import getStats from "getstats";
   styleUrls: ["./debug-window.component.scss"],
 })
 export class DebugWindowComponent implements OnInit {
-  constructor(public appContext: ContextService, public rtc: RtcService) {
+  constructor(public appContext: ContextService, public rtc: RtcService, private common: CommonService) {
 
     if(this.rtc.connected) {
       this.debugStatusSub = this.rtc.statusListener().subscribe((data) => {
@@ -43,6 +44,7 @@ export class DebugWindowComponent implements OnInit {
   close() {
     if(this.appContext.debugWindowRef)
       this.appContext.debugWindowRef.close();
+      this.common.debugOpen.next(false);
   }
   
   ngAfterViewInit() {
