@@ -206,7 +206,7 @@ export class MeetingDialogComponent implements OnInit {
     this.columns = numColumns;
 
     if(this.isMaximized) {
-      if (Object.keys(this.participantCards).length <= 15) {
+      if (Object.keys(this.participantCards).length > 1 && Object.keys(this.participantCards).length <= 15) {
         return {
           "grid-template-columns": `repeat(${numColumns}, 1fr)`,
           "grid-template-rows": `repeat(${numColumns == 1 ? 2: numRows}, 1fr)`,
