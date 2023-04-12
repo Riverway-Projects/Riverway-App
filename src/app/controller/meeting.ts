@@ -1002,6 +1002,18 @@ export class Meeting {
       this.rtc
         .addMeetingPeerListener()
         .subscribe(async ({ meetingData, cb }) => {
+
+          if(meetingData.code == 404) {
+            this.receivedPeerRq[meetingData.joinee] = false;
+            delete this.receivedPeerRq[meetingData.joinee];
+            if (this.meeting.participants[meetingData.joinee]) {
+              this.meeting.participants[meetingData.joinee].reset();
+              delete this.meeting.participants[meetingData.joinee];
+            }
+
+            return;
+          }
+
           if (this.receivedPeerRq[meetingData.joinee]) {
             console.log(
               "Already Received Peer request from ",
