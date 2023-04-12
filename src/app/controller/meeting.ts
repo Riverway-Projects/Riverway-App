@@ -13,7 +13,7 @@ import { MockPeer } from "./mockpeer";
 import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
-import { SoundMeter } from "./../portal/soundmeter";
+// import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
 import getStats from "getstats";
 
@@ -89,6 +89,7 @@ export class Meeting {
   connectedUsers = [];
   screenSharePeers = {};
   onDeviceChangeCalled = false;
+  cwindow: any = window;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -401,19 +402,19 @@ export class Meeting {
               }
             }
 
-            getStats(
-              pc,
-              (report) => {
-                if (participantObj && participantObj.stats) {
-                  participantObj.stats.diff =
-                    report.video.bytesSent -
-                    participantObj.stats?.report?.video?.bytesSent;
-                  participantObj.stats.report = report;
-                  report.nomore();
-                }
-              },
-              0
-            );
+            // getStats(
+            //   pc,
+            //   (report) => {
+            //     if (participantObj && participantObj.stats) {
+            //       participantObj.stats.diff =
+            //         report.video.bytesSent -
+            //         participantObj.stats?.report?.video?.bytesSent;
+            //       participantObj.stats.report = report;
+            //       report.nomore();
+            //     }
+            //   },
+            //   0
+            // );
           } else {
             if (participantObj && participantObj.stats) {
               participantObj.stats.timestamp = new Date().toLocaleString();
@@ -492,18 +493,16 @@ export class Meeting {
       );
       this.selfUser.setasHost();
 
-      const soundMeter = new SoundMeter(new AudioContext());
-      soundMeter.connectToSource(this.appContext.localStream, function (e) {
-        if (e) {
-          this.logger.error(
-            "Facade",
-            `Error connecting to sound meter`,
-            { error: e.message }
-          );
-          return;
-        }
-      });
-      this.selfUser.soundMeter = soundMeter;
+      // const soundMeter = new SoundMeter(new AudioContext());
+      // soundMeter.connectToSource(this.appContext.localStream, function (e) {
+      //   if (e) {
+      //     this.logger.error("Facade", `Error connecting to sound meter`, {
+      //       error: e.message,
+      //     });
+      //     return;
+      //   }
+      // });
+      // this.selfUser.soundMeter = soundMeter;
       this.host = new Host(this.inject, this);
       console.log("host ..", this.host);
       //  this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
@@ -660,25 +659,18 @@ export class Meeting {
       })
       .subscribe((data) => {});
 
-    return new Promise((res, rej) => {
+    return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
         selfUser,
         this.meeting.meetingUUID,
         this.inject,
         this
       );
-      const soundMeter = new SoundMeter(new AudioContext());
-      soundMeter.connectToSource(this.appContext.localStream, function (e) {
-        if (e) {
-          this.logger.error(
-            "Facade",
-            `Error connecting to sound meter`,
-            { error: e.message }
-          );
-          return;
-        }
-      });
-      this.selfUser.soundMeter = soundMeter;
+      
+      if(this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
+        this.appContext.createAudioMeter();
+      }
+
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
         .subscribe(async (joinedData: any) => {
@@ -1010,6 +1002,18 @@ export class Meeting {
       this.rtc
         .addMeetingPeerListener()
         .subscribe(async ({ meetingData, cb }) => {
+
+          if(meetingData.code == 404) {
+            this.receivedPeerRq[meetingData.joinee] = false;
+            delete this.receivedPeerRq[meetingData.joinee];
+            if (this.meeting.participants[meetingData.joinee]) {
+              this.meeting.participants[meetingData.joinee].reset();
+              delete this.meeting.participants[meetingData.joinee];
+            }
+
+            return;
+          }
+
           if (this.receivedPeerRq[meetingData.joinee]) {
             console.log(
               "Already Received Peer request from ",
@@ -1203,7 +1207,6 @@ export class Meeting {
           this.logger.info("Facade", `IO device added/ removed.`, {
             devices: this.appContext.enumeratedDevices,
           });
-
         }
         console.log("+++ enumerateDevices", this.appContext.enumeratedDevices);
         this.onDeviceChangeCalled = false;
@@ -1213,7 +1216,7 @@ export class Meeting {
         this.logger.error(
           "Facade",
           "Angular exception handler inside getEnumeratedDevices() in meeting.ts facade",
-          e
+          { stack: e.stack, error: e.message }
         );
       });
   }
@@ -1280,7 +1283,8 @@ export class Meeting {
         this.appContext.peermanager.peers &&
         this.appContext.peermanager.peers[participant.userUUID]
       ) {
-        let pc = this.appContext.peermanager.peers[participant.userUUID].connection;
+        let pc =
+          this.appContext.peermanager.peers[participant.userUUID].connection;
 
         let isScreenShareExists = false;
         pc.getSenders().forEach((sender) => {
@@ -1361,7 +1365,8 @@ export class Meeting {
         );
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
-          this.selfUser.cardRef.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
+            this.appContext.localStream;
 
         let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
@@ -1369,22 +1374,10 @@ export class Meeting {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
-        if (this.selfUser?.soundMeter) {
-          this.selfUser.soundMeter.stop();
-        }
-        const soundMeter = new SoundMeter(new AudioContext());
-        soundMeter.connectToSource(this.appContext.localStream, (e) => {
-          if (e) {
-            this.logger.error(
-              "Facade",
-              `Error connecting to sound meter`,
-              { error: e.message }
-            );
-            return;
-          }
-          if (this.selfUser) this.selfUser.soundMeter = soundMeter;
-        });
+        console.log("Creating audio meter");
+        this.appContext.createAudioMeter();
 
+        console.log("created audio meter");
         if (
           newAudioTrack &&
           this.appContext.peermanager &&
@@ -1406,7 +1399,13 @@ export class Meeting {
                     this.logger.info(
                       "Facade",
                       `Audio input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
-                      { deviceId: newAudioTrack.id, label: newAudioTrack.label, userUUID, userName: this.appContext.peermanager.peers[userUUID]?.userName }
+                      {
+                        deviceId: newAudioTrack.id,
+                        label: newAudioTrack.label,
+                        userUUID,
+                        userName:
+                          this.appContext.peermanager.peers[userUUID]?.userName,
+                      }
                     );
                     resolve("done");
                   } catch (e) {
@@ -1431,10 +1430,10 @@ export class Meeting {
             }
           );
         }
-          resolve("done");
+        resolve("done");
 
         this.storeDevices(deviceId);
-        // this.getEnumeratedDevices(false, false); 
+        // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
         let stream = await this.media.getStreamByID(null, deviceId);
         let newVideoTrack = stream.getVideoTracks()[0];

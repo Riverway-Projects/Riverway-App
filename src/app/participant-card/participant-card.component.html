@@ -1,5 +1,5 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
-  [ngClass]="{'speaking': participantFacade.soundMeter?.instant && participantFacade.soundMeter?.instant?.toFixed(2) != '0.00', 'participant-card-fullscreen': participant.fullView }">
+  [ngClass]="{'speaking': participant?.state?.micActive && participantFacade.soundMeter > 8, 'participant-card-fullscreen': participant.fullView }">
 
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"
@@ -35,17 +35,6 @@
     <p>Conn - {{ participantFacade.connectionState }}</p>
   </div>
 
-  <!-- <div class="debug-logs" *ngIf="showLogs && participantFacade?.connectionLogs">
-        <p *ngFor="let item of participantFacade.connectionLogs">{{item}}</p>
-    </div> -->
-  <!-- 
-    <ng-template #volumeLevelPopover>
-        <div class="pull-right">
-        </div>
-        <mat-slider class="volume-leveling" [(ngModel)]="participant.currentVolume" (change)="participant.setVolume()"
-            tickInterval="10" step="10" min="0" max="200"></mat-slider>
-    </ng-template> -->
-
   <div class="participant-control-options">
     <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
       <label title="Click to Rename">
@@ -63,6 +52,9 @@
     </mat-icon>
 
     <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
+      <button mat-menu-item disabled>
+        {{participantFacade.isUnmuteCalled ? "Audio is connected": "Audio is not connected"}}
+      </button>
       <button
         *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
         mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
@@ -72,10 +64,10 @@
         <i class="fa fa-bug"></i>Debug
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
-        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore View': 'Full View'}}
+        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore Screen': 'Full Screen'}}
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="fullscreen()">
-        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Minimize': 'Maximize'}}
+        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Restore': 'Maximize'}}
       </button>
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
         <i class="fa fa-user"></i>Edit Pic

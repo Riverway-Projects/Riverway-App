@@ -9,6 +9,7 @@ import { ContactComponent } from './contact/contact.component'
 import { RecordingsComponent } from './recordings/recordings.component'
 import { TermsComponent } from './terms/terms.component'
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
+import { FaqComponent } from './faq/faq.component';
 
 const routes: Routes = [
   // {
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'privacy', component: PrivacyPolicyComponent }, // new portal component
   { path: 'contact', component: ContactComponent }, // new portal component
   { path: 'recordings/:recordID', component: RecordingsComponent }, // new portal component
+  { path: 'faq', component: FaqComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({

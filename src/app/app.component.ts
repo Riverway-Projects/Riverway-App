@@ -83,7 +83,8 @@ export class AppComponent implements OnInit {
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||
           event.state.url.startsWith("/recordings") ||
-          event.state.url == "/privacy"
+          event.state.url == "/privacy"||
+          event.state.url == "/faq"
         ) {
           this.checkDataAvailable = true;
           return;
