@@ -560,14 +560,14 @@ export class PeerConnection {
           );
 
           if (environment.environment !== "local") {
-            this.appContext.showNotification({
-              title: `Unable to reach servers`,
-              body: `Connection with <b>${this.userName}</b> could be unstable.
-              Please try changing network or retry after sometime or leave a feedback in the menu.`,
-              duration: 10000,
-              type: "error",
-              placement: "bottomLeft",
-            });
+            // this.appContext.showNotification({
+            //   title: `Unable to reach servers`,
+            //   body: `Connection with <b>${this.userName}</b> could be unstable.
+            //   Please try changing network or retry after sometime or leave a feedback in the menu.`,
+            //   duration: 10000,
+            //   type: "error",
+            //   placement: "bottomLeft",
+            // });
           }
         }
 
