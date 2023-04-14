@@ -390,8 +390,11 @@ export class Meeting {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
 
-      let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
-      adjustBandwidth(noOfPeers);
+      if(this.appContext.peermanager?.peers) {
+        let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
+        adjustBandwidth(noOfPeers);
+      }
+      
 
       if (this.peerStatusSentCount % 4 === 0) {
         // check connection every 20 seconds
