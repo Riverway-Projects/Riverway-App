@@ -1533,7 +1533,7 @@ p-dialog.calendar-dialog .p-dialog-content {
 
 .dialog-actions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-evenly;
   align-items: center;
   gap: 15px;
 }
