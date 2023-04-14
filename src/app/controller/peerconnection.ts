@@ -519,9 +519,9 @@ export class PeerConnection {
               (u) => u !== this.userUUID
             );
 
-          if (this.makeSuperior) {
-            this.participantRef.retryJoining();
-          }
+          // if (this.makeSuperior) {
+          //   this.participantRef.retryJoining(); 
+          // }
 
           this.logger.info(
             "Facade",
@@ -532,6 +532,10 @@ export class PeerConnection {
               logs: this.participantRef.connectionLogs,
             }
           );
+
+          if(this.connection.connectionState == 'closed') {
+            this.handleLeave({});
+          }
           break;
       }
     };
