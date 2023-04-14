@@ -393,8 +393,9 @@ export class Meeting {
       let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
       adjustBandwidth(noOfPeers);
 
-      if(this.peerStatusSentCount % 4) { // check connection every 20 seconds
-        this.fireVerifyConnection()
+      if (this.peerStatusSentCount % 4 === 0) {
+        // check connection every 20 seconds
+        this.fireVerifyConnection();
       }
 
       this.peerStatusSentCount++;
@@ -469,22 +470,37 @@ export class Meeting {
 
   getConnectedUsers() {
     let connectedUsers = [];
+    let connectingOrNewUsers = [];
+    let failedOrClosed = [];
+
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async (userUUID) => {
         let pc = this.appContext.peermanager.peers[userUUID];
         let connection = pc.connection;
 
-        if(connection.connectionState == 'connected') {
+        if (["new", "connecting"].includes(connection.connectionState)) {
+          connectingOrNewUsers.push(userUUID);
+        }
+
+        if (connection.connectionState == "connected") {
           connectedUsers.push(userUUID);
+        }
+
+        if (
+          ["disconnected", "failed", "closed"].includes(
+            connection.connectionState
+          )
+        ) {
+          failedOrClosed.push(userUUID);
         }
       });
 
-      return connectedUsers;
+      return { connectedUsers, connectingOrNewUsers, failedOrClosed };
     }
   }
 
   fireVerifyConnection() {
-    this.rtc.verifyConnections({ connectedUsers: this.getConnectedUsers() });
+    this.rtc.verifyConnections({ ...this.getConnectedUsers() });
   }
 
   createMeeting(meetingTopic, selfUser) {
