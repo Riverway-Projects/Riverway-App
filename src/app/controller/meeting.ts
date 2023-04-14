@@ -393,7 +393,7 @@ export class Meeting {
       let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
       adjustBandwidth(noOfPeers);
 
-      if(this.peerStatusSentCount % 2) { // check connection every 10 seconds
+      if(this.peerStatusSentCount % 4) { // check connection every 20 seconds
         this.fireVerifyConnection()
       }
 
