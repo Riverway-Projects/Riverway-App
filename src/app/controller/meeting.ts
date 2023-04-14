@@ -641,6 +641,17 @@ export class Meeting {
       });
   }
 
+  makeCohost(userUUID){
+    this.apiService.updateMeetingDetails({
+      meetingUUID: this.meeting.meetingUUID,
+      cohost: userUUID,
+    }).subscribe((data)=>{
+      this.meeting.cohost = userUUID;
+      this.appContext.showSnackBar("success", "Co-Host created!", 2000);
+
+    })
+  }
+
   joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
     console.log("join meeting", selfUser, meetingData);

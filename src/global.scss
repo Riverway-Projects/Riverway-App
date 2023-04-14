@@ -522,7 +522,9 @@ p-dialog.meeting-dialog .p-dialog,
 p-dialog.profile-dialog .p-dialog,
 p-dialog.calendar-dialog .p-dialog,
 p-dialog.schedule-dialog .p-dialog,
-p-dialog.rename-meeting-dialog .p-dialog {
+p-dialog.rename-meeting-dialog .p-dialog,
+p-dialog.debug-dialog .p-dialog
+{
   width: 430px;
   min-width: 320px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
@@ -695,6 +697,13 @@ label {
   }
 }
 
+p-dialog.debug-dialog .p-dialog-header-icons {
+  width: 100%;
+
+  .p-dialog-header-maximize {
+    left: 95%;
+  }
+}
 .p-dialog-resizable .p-dialog-content {
   overflow: hidden;
 }
@@ -1524,7 +1533,7 @@ p-dialog.calendar-dialog .p-dialog-content {
 
 .dialog-actions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-evenly;
   align-items: center;
   gap: 15px;
 }
