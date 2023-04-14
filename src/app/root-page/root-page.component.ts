@@ -203,12 +203,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
-
-    setInterval(() => {
-      if (this.rtc.connected) {
-        this.rtc.sendPing({ timestamp: Date.now() });
-      }
-    }, 2000);
   }
 
   ngAfterViewInit() {

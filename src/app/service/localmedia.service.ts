@@ -6,12 +6,12 @@ import { LoggerService } from "./logger/logger.service";
 import { ContextService } from "./context.service";
 
 let audio_constraint: any = {
-  sampleRate: 11025,
+  sampleRate: 16000, // 8000, 16000, 22050, 32000, 44100, 48000, 96000, 192000Hz
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
-  sampleSize: 16,
-  channelCount: 2,
+  sampleSize: 16, // 8, 16, 24, 32 bits 
+  channelCount: 1,
   volume: 1.0,
 };
 

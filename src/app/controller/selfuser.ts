@@ -30,12 +30,6 @@ export class SelfUser extends Participant {
         this.toggleAV(data.toggleType);
       }
     })
-
-    setInterval(() => {
-      let videoStatus = this.appContext.localStream.getVideoTracks()[0]?.enabled;
-      let audioStatus = this.appContext.localStream.getAudioTracks()[0]?.enabled;
-      this.rtc.sendPeerStatus({ audioStatus: audioStatus, videoStatus: videoStatus, userName: this.userName });
-    }, 5000)
   }
 
   onTrack() {
