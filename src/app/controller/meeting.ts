@@ -693,17 +693,18 @@ export class Meeting {
   }
 
   makeHost(userUUID) {
-    this.apiService
-      .updateMeetingDetails({
-        meetingUUID: this.meeting.meetingUUID,
-        createdby: userUUID,
-      })
-      .subscribe((data) => {
-        this.rtc.notifyChangedHost(userUUID);
-        this.meeting.createdby = userUUID;
-        this.meetingData.createdby = userUUID;
-        this.appContext.showSnackBar("success", "Host changed!", 2000);
-      });
+    // this.apiService
+    //   .updateMeetingDetails({
+    //     meetingUUID: this.meeting.meetingUUID,
+    //     createdby: userUUID,
+    //   })
+    //   .subscribe((data) => {
+    //     this.rtc.notifyChangedHost(userUUID);
+    //     this.meeting.createdby = userUUID;
+    //     this.meetingData.createdby = userUUID;
+    //     this.appContext.showSnackBar("success", "Host changed!", 2000);
+    //   });
+    this.makeCohost(userUUID);
   }
 
   makeCohost(userUUID){
@@ -712,8 +713,9 @@ export class Meeting {
       cohost: userUUID,
     }).subscribe((data)=>{
       this.meeting.cohost = userUUID;
+      this.meetingData.cohost = userUUID;
       this.appContext.showSnackBar("success", "Co-Host created!", 2000);
-
+      this.rtc.userStateChange({ type: 'cohost-created', data: this.meetingData.cohost }, function () { })
     })
   }
 
