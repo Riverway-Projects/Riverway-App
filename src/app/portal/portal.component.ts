@@ -10,7 +10,7 @@ import { CommonService } from "../service/common.service";
 import { TestSetup } from "../testing/testsetup";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 import _ from "lodash";
-import hark from "hark";
+// import hark from "hark";
 import { SoundMeter } from "./soundmeter"
 import { DebugWindowComponent } from './debug-window/debug-window.component';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';

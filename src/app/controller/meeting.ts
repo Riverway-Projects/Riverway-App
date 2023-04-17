@@ -15,7 +15,6 @@ import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 // import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
-import getStats from "getstats";
 
 class MeetingState {
   meetingUUID: string;

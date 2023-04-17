@@ -17,7 +17,6 @@ import { Participant } from "../../controller/participant";
 import { TestSetup } from "../testsetup";
 import { PeertoPeerManager } from "../../controller/peertopeermanager";
 import _ from "lodash";
-import hark from "hark";
 @Component({
   selector: "app-meetingtest",
   templateUrl: "./meetingtest.component.html",
@@ -152,13 +151,13 @@ export class MeetingtestComponent implements OnInit {
               );
               console.log("+++= got track", rstream, participant);
 
-              participant.speech = hark(rstream.streams[0], { threshold: -60 });
-              participant.speech.on("speaking", () => {
-                console.log(`${participant.userUUID} is speaking... `);
-              });
-              participant.speech.on("stopped_speaking", () => {
-                console.log(`${participant.userUUID} stopped speaking... `);
-              });
+              // participant.speech = hark(rstream.streams[0], { threshold: -60 });
+              // participant.speech.on("speaking", () => {
+              //   console.log(`${participant.userUUID} is speaking... `);
+              // });
+              // participant.speech.on("stopped_speaking", () => {
+              //   console.log(`${participant.userUUID} stopped speaking... `);
+              // });
 
               this.showVideo(participant, rstream);
             })
@@ -329,15 +328,15 @@ export class MeetingtestComponent implements OnInit {
                 `Got track (meetingtest.comp): ${participant.userUUID}`
               );
 
-              participant.speech = hark(rstream.streams[0], {
-                threshold: -60,
-              });
-              participant.speech.on("speaking", () => {
-                console.log(`${participant.userUUID} is speaking... `);
-              });
-              participant.speech.on("stopped_speaking", () => {
-                console.log(`${participant.userUUID} stopped speaking... `);
-              });
+              // participant.speech = hark(rstream.streams[0], {
+              //   threshold: -60,
+              // });
+              // participant.speech.on("speaking", () => {
+              //   console.log(`${participant.userUUID} is speaking... `);
+              // });
+              // participant.speech.on("stopped_speaking", () => {
+              //   console.log(`${participant.userUUID} stopped speaking... `);
+              // });
 
               this.showVideo(participant, rstream);
             })
