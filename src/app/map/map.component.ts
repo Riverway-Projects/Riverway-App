@@ -363,13 +363,17 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   getIconUrl(i){ 
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      return 'green';
+      // return 'green';
+      return '../../assets/img/green-rw-marker-60.svg'
     }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      return 'blue';
+    //  return 'blue';
+    return '../../assets/img/blue-rw-marker-60.svg'
     }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
-      return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
+     // return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
+     return i.userUUID == this.currentUserDataMap?.userUUID ? '../../assets/img/green-rw-marker-60.svg':'../../assets/img/blue-rw-marker-60.svg';
     }else if(i?.isGreyOut == true){
-      return 'red';
+      //return 'red';
+      return '../../assets/img/red-rw-marker-60.svg';
     }
 
    
@@ -868,7 +872,6 @@ getLat(data){
         }); 
     }
     clickedMarker(m,infowindow, i){
-     
      for(let i = 0; i < this.userListData?.length;i++){
        if(this.userListData[i].userUUID == m?.userUUID){
         this.userListData[i].infoSelected = true;
@@ -919,8 +922,7 @@ getLat(data){
       this.userListData[i]['errorSelected'] = false;
     }
     agmInfoCloseFun(i){
-      //alert("close")
-      this.userListData[i].infoSelected = false;
+     this.userListData[i].infoSelected = false;
     }
     getTimeGap(i){
       console.log(i,"i")

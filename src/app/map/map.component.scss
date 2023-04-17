@@ -113,9 +113,9 @@
   padding: 5px 0;
   position: absolute;
   z-index: 1;
-  bottom: 23px;
-  left: 17px;
-  margin-left: -60px;
+  bottom: 74px;
+  left: 10px;
+  margin-left: -59px;
 }
 
 .marker-parent-div .tooltiptext::after {
@@ -438,7 +438,8 @@ position: relative;
 // }
 ::ng-deep .gm-style .gm-style-iw-c {
 padding: 0px !important;
- box-shadow: none !important;
+   box-shadow: none !important;
+   top: 7px !important;
 }
 ::ng-deep .gm-ui-hover-effect{
 position: absolute !important; 
@@ -4804,9 +4805,8 @@ width: 50px;
   -moz-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
   -webkit-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
   box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
-  bottom: -45px;
-  /* top: -15px; */
-  right: -46px;
+  bottom: 7px;
+  right: -40px;
   z-index: 999;
   // transform: perspective(50px) rotateX(355deg) rotateZ(42deg);
 }
@@ -4840,8 +4840,8 @@ width: 50px;
   background-color: #f00;
   position: absolute;
   z-index: 1;
-  left: 7px;
-  bottom: 48px;
+  left: 0px;
+  bottom: 100px;
   color: #fffdfd;
   text-align: center;
 }
@@ -4852,8 +4852,8 @@ width: 50px;
   background-color: #f00;
   position: absolute;
   z-index: 1;
-  left: 7px;
-  bottom: 48px;
+  left: 0px;
+  bottom: 100px;
   color: #fffdfd;
   text-align: center;
 }
@@ -4875,8 +4875,8 @@ width: 50px;
   padding: 15px;
   position: absolute;
   z-index: 1;
-  bottom: 80px;
-  left: 17px;
+  bottom: 130px;
+  left: 7px;
   margin-left: -120px;
   -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
   -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
@@ -5038,15 +5038,15 @@ display: none !important;
 //   }
 
 // } 
-::ng-deep .marker-zindex{
-  z-index: 9999 !important;
-}
+// ::ng-deep .marker-zindex{
+//   z-index: 9999 !important;
+// }
 ::ng-deep .poi-info-window.gm-style{
   display: none !important;
 }
-::ng-deep .gm-style-iw .gm-style-iw-c{
-  box-shadow: none !important;
-}
+// ::ng-deep .gm-style-iw .gm-style-iw-c{
+//   box-shadow: none !important;
+// }
 // ::ng-deep .gm-style-iw-d{
 //   -webkit-box-shadow: 0 2px 7px 1px rgba(0,0,0,.3) !important;
 //   -moz-box-shadow: 0 2px 7px 1px rgba(0,0,0,.3) !important;
