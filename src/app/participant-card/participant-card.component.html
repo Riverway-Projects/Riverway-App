@@ -42,6 +42,7 @@
       </label>
       <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
+      <small *ngIf="meetingHandler.meetingDetails.cohost == participantFacade.userUUID"><b>CO-HOST</b></small>
     </span>
 
     <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam"
@@ -56,7 +57,7 @@
         {{participantFacade.isUnmuteCalled ? "Audio is connected": "Audio is not connected"}}
       </button>
       <button
-        *ngIf="!participantFacade.isSelf() && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
+        *ngIf="!participantFacade.isSelf() && !meetingHandler.meetingDetails?.cohost && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
         mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
         <i class="fa fa-user-secret"></i>Make Host</button>
       <button mat-menu-item *ngIf="participantFacade.isSelf() && appContext.environment !='production'"

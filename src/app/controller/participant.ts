@@ -417,6 +417,11 @@ export class Participant {
         this.connectionLogs.push("name change - " + this.userName);
       }
 
+      if(userStateData.changes.type == "cohost-created") {
+        this.appContext.currentMeeting.cohost = userStateData.changes.data;
+        this.connectionLogs.push("Co-host created")
+      }
+
       if (!userStateData.changes.type) {
         this.connectionLogs.push(
           `AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
