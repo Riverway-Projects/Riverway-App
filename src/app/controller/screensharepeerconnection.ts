@@ -274,7 +274,7 @@ export class ScreenSharePeerConnection {
 
       event.track.onunmute = (e) => {
         console.log(`[screenSharePeer][${this.userUUID}] ${e.target.kind} of ${this.userName} Started flowing`, event);
-        this.logger.info("Facade", `Started to flow - ${this.userName} - ${e.target.kind}`, {
+        this.logger.info("Facade", `Started to flow - screenshare - ${e.target.kind}`, {
           ...this.getConnectionStates(),
           kind: e.target.kind,
           track: {

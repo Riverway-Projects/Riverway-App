@@ -65,8 +65,7 @@ export class PeerConnection {
     this.logger.info("Facade", `Create new peerconnection object`, {
       ...this.getConnectionStates(),
       candidates: this.generatedICE,
-    }); 
-
+    });
   }
 
   hasRelayCandidates = (listOfCandidates) => {
@@ -349,9 +348,12 @@ export class PeerConnection {
                     event.target.transport?.iceTransport?.gatheringState,
                   state: event.target.transport?.iceTransport?.state,
                   selectedPair:
-                    event.target.transport?.iceTransport?.getSelectedCandidatePair(),
+                    typeof event.target.transport?.iceTransport
+                      ?.getSelectedCandidatePair == "function"
+                      ? event.target.transport?.iceTransport?.getSelectedCandidatePair()
+                      : {},
                 },
-                isUnmuteCalled: this.participantRef.isUnmuteCalled
+                isUnmuteCalled: this.participantRef.isUnmuteCalled,
               }
             );
           } else if (event.target.state == "closed") {
@@ -360,7 +362,7 @@ export class PeerConnection {
               `Transport of ${this.userName} is ${event.target.state}`,
               {
                 ...this.getConnectionStates(),
-                isUnmuteCalled: this.participantRef.isUnmuteCalled
+                isUnmuteCalled: this.participantRef.isUnmuteCalled,
               }
             );
           }
@@ -520,7 +522,7 @@ export class PeerConnection {
             );
 
           // if (this.makeSuperior) {
-          //   this.participantRef.retryJoining(); 
+          //   this.participantRef.retryJoining();
           // }
 
           this.logger.info(
@@ -533,7 +535,7 @@ export class PeerConnection {
             }
           );
 
-          if(this.connection.connectionState == 'closed') {
+          if (this.connection.connectionState == "closed") {
             this.handleLeave({});
           }
           break;
