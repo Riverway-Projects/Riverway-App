@@ -473,7 +473,7 @@ export class Meeting {
 
   getConnectedUsers() {
     let connectedUsers = [];
-    let connectingOrNewUsers = [];
+    let connectingUsers = [];
     let failedOrClosed = [];
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
@@ -481,8 +481,8 @@ export class Meeting {
         let pc = this.appContext.peermanager.peers[userUUID];
         let connection = pc.connection;
 
-        if (["new", "connecting"].includes(connection.connectionState)) {
-          connectingOrNewUsers.push(userUUID);
+        if (["connecting"].includes(connection.connectionState)) {
+          connectingUsers.push(userUUID);
         }
 
         if (connection.connectionState == "connected") {
@@ -498,7 +498,7 @@ export class Meeting {
         }
       });
 
-      return { connectedUsers, connectingOrNewUsers, failedOrClosed };
+      return { connectedUsers, connectingUsers, failedOrClosed };
     }
   }
 
