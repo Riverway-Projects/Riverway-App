@@ -82,7 +82,7 @@ export class TrackingUsersService {
 
     this.socket.on("connect", () => {
       console.log("tracker users Socket Connected");
-      this.logger.error("UI","tracker users Socket Connected",{data:this.appcontext?.currentUser});
+      this.logger.info("UI","tracker users Socket Connected",{data:this.appcontext?.currentUser});
      
     });
     this.socket.on('sendUserLocation', (location:any) => {
@@ -127,16 +127,9 @@ export class TrackingUsersService {
         // }
         return observer;
       });
-  
-  
     
   }
-  getData(){
-    return this.http.get('https://jsonplaceholder.typicode.com/posts');
-  }
-  getID(id:any){
-    return this.http.get(`https://jsonplaceholder.typicode.com/posts/${id}`);
-  }
+ 
 
   sendGfList(data){
     console.log(data,"data in socket sendgflist");
