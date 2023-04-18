@@ -1028,6 +1028,13 @@ export class Meeting {
 
         if (data.cstatus == "approved") {
           this.rtc.getScreenShare();
+
+          this.apiService.getMeetingDetails(this.meeting.meetingUUID)
+          .subscribe((data: any) => {
+            let meetingData = data.meetingData;
+            this.meetingData.cohost = meetingData.cohost || undefined;
+            this.meeting.cohost = meetingData.cohost || undefined;
+          })
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
             main: "Awaiting Confirmation",
