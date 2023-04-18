@@ -57,13 +57,11 @@
         {{participantFacade.isUnmuteCalled ? "Audio is connected": "Audio is not connected"}}
       </button>
       <button
-        *ngIf="!participantFacade.isSelf() && !meetingHandler.meetingDetails?.cohost && appContext.currentUser.userUUID == meetingHandler.meetingDetails?.createdby"
+        *ngIf="!participantFacade.isSelf() 
+        && (meetingHandler.meetingDetails.createdby == appContext.currentUser.userUUID || appContext.currentUser.userUUID == meetingHandler.meetingDetails.cohost)
+        && (meetingHandler.meetingDetails.createdby !== participantFacade.userUUID && participantFacade.userUUID !== meetingHandler.meetingDetails.cohost)"
         mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
-        <i class="fa fa-user-secret"></i>Make Host</button>
-      <button mat-menu-item *ngIf="participantFacade.isSelf() && appContext.environment !='production'"
-        (click)="appContext.debugParticipantCard = !appContext.debugParticipantCard">
-        <i class="fa fa-bug"></i>Debug
-      </button>
+        <i class="fa fa-user-secret"></i>Make Co-host</button> 
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
         <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore Screen': 'Full Screen'}}
       </button>
