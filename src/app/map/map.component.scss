@@ -113,8 +113,10 @@
   padding: 5px 0;
   position: absolute;
   z-index: 1;
-  bottom: 74px;
-  left: 10px;
+  // bottom: 74px;
+  // left: 10px;
+  bottom: 25px;
+  left: 15px;
   margin-left: -59px;
 }
 
@@ -4805,17 +4807,23 @@ width: 50px;
   -moz-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
   -webkit-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
   box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
-  bottom: 7px;
-  right: -40px;
+  // bottom: 7px;
+  // right: -40px;
+  bottom: -46px;
+  right: -46px;
   z-index: 999;
   // transform: perspective(50px) rotateX(355deg) rotateZ(42deg);
 }
 
 //second marker
+.custom-marker{
 
+}
 .marker-parent-div{
   position: relative;
   z-index: 1;
+  bottom: 51px;
+  right: 6px;
 }
 .marker {
   transform: perspective(40px) rotateX(20deg) rotateZ(-45deg);
@@ -4840,8 +4848,10 @@ width: 50px;
   background-color: #f00;
   position: absolute;
   z-index: 1;
-  left: 0px;
-  bottom: 100px;
+  // left: 0px;
+  // bottom: 100px;
+  left: 2px;
+  bottom: 102px;
   color: #fffdfd;
   text-align: center;
 }

@@ -378,6 +378,19 @@ for(let i = 0;i < this.userListData?.length;i++){
 
    
   }
+  getcolor(i){ 
+    if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+      return 'green';
+    }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+     return 'blue';
+    }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+     return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
+    }else if(i?.isGreyOut == true){
+      return 'red';
+    }
+
+   
+  }
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
       this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
