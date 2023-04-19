@@ -15,7 +15,6 @@ import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 // import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
-import getStats from "getstats";
 
 class MeetingState {
   meetingUUID: string;
@@ -90,6 +89,7 @@ export class Meeting {
   screenSharePeers = {};
   onDeviceChangeCalled = false;
   cwindow: any = window;
+  peerStatusSentCount = 0;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -374,61 +374,90 @@ export class Meeting {
       }
     };
 
-    this.connectionCheckInterval = setInterval(() => {
-      let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
-      adjustBandwidth(noOfPeers);
+    setInterval(() => {
+      let videoStatus =
+        this.appContext.localStream.getVideoTracks()[0]?.enabled;
+      let audioStatus =
+        this.appContext.localStream.getAudioTracks()[0]?.enabled;
+      this.rtc.sendPeerStatus({
+        audioStatus: audioStatus,
+        videoStatus: videoStatus,
+        userName: this.selfUser.userName,
+      });
 
-      // getStats don't support Safari, We can skip for Safari.
-      if (this.getPlatformDetails().browser_name == "Safari") return;
-
-      for (let userUUID in this.appContext.peermanager.peers) {
-        let pco = this.appContext.peermanager.peers[userUUID];
-        let pc = pco.connection;
-        let participantObj = this.meeting.participants[userUUID];
-
-        try {
-          if (pc) {
-            if (participantObj) {
-              if (participantObj.stats) {
-                participantObj.stats.timestamp = new Date().toLocaleString();
-                if (
-                  pc.connectionState == "connected" &&
-                  pc.iceConnectionState == "connected"
-                ) {
-                  participantObj.stats.state = "Connected";
-                } else {
-                  participantObj.stats.state = "Not connected";
-                }
-              }
-            }
-
-            // getStats(
-            //   pc,
-            //   (report) => {
-            //     if (participantObj && participantObj.stats) {
-            //       participantObj.stats.diff =
-            //         report.video.bytesSent -
-            //         participantObj.stats?.report?.video?.bytesSent;
-            //       participantObj.stats.report = report;
-            //       report.nomore();
-            //     }
-            //   },
-            //   0
-            // );
-          } else {
-            if (participantObj && participantObj.stats) {
-              participantObj.stats.timestamp = new Date().toLocaleString();
-              participantObj.stats.asent = "0";
-              participantObj.stats.iceConnectionState = "Not connected";
-              participantObj.stats.state = "Not connected";
-              participantObj.stats.areceived = "0";
-            }
-          }
-        } catch (e) {
-          console.log("Error: ", e.message);
-        }
+      if (this.rtc.connected) {
+        this.rtc.sendPing({ timestamp: Date.now() });
       }
-    }, 1000);
+
+      if(this.appContext.peermanager?.peers) {
+        let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
+        adjustBandwidth(noOfPeers);
+      }
+      
+
+      if (this.peerStatusSentCount % 4 === 0) {
+        // check connection every 20 seconds
+        this.fireVerifyConnection();
+      }
+
+      this.peerStatusSentCount++;
+    }, 5000);
+
+    // this.connectionCheckInterval = setInterval(() => {
+    //   let noOfPeers = Object.keys(this.appContext.peermanager.peers).length;
+    //   adjustBandwidth(noOfPeers);
+
+    //   // getStats don't support Safari, We can skip for Safari.
+    //   if (this.getPlatformDetails().browser_name == "Safari") return;
+
+    //   for (let userUUID in this.appContext.peermanager.peers) {
+    //     let pco = this.appContext.peermanager.peers[userUUID];
+    //     let pc = pco.connection;
+    //     let participantObj = this.meeting.participants[userUUID];
+
+    //     try {
+    //       if (pc) {
+    //         if (participantObj) {
+    //           if (participantObj.stats) {
+    //             participantObj.stats.timestamp = new Date().toLocaleString();
+    //             if (
+    //               pc.connectionState == "connected" &&
+    //               pc.iceConnectionState == "connected"
+    //             ) {
+    //               participantObj.stats.state = "Connected";
+    //             } else {
+    //               participantObj.stats.state = "Not connected";
+    //             }
+    //           }
+    //         }
+
+    //         // getStats(
+    //         //   pc,
+    //         //   (report) => {
+    //         //     if (participantObj && participantObj.stats) {
+    //         //       participantObj.stats.diff =
+    //         //         report.video.bytesSent -
+    //         //         participantObj.stats?.report?.video?.bytesSent;
+    //         //       participantObj.stats.report = report;
+    //         //       report.nomore();
+    //         //     }
+    //         //   },
+    //         //   0
+    //         // );
+    //       } else {
+    //         if (participantObj && participantObj.stats) {
+    //           participantObj.stats.timestamp = new Date().toLocaleString();
+    //           participantObj.stats.asent = "0";
+    //           participantObj.stats.iceConnectionState = "Not connected";
+    //           participantObj.stats.state = "Not connected";
+    //           participantObj.stats.areceived = "0";
+    //         }
+    //       }
+    //     } catch (e) {
+    //       console.log("Error: ", e.message);
+    //     }
+    //   }
+    // }, 1000);
   }
 
   vertoken() {
@@ -439,6 +468,41 @@ export class Meeting {
         console.log("sending verify token");
         this.verifyMeetingToken(tdata["meetingToken"], null, true);
       });
+  }
+
+  getConnectedUsers() {
+    let connectedUsers = [];
+    let connectingUsers = [];
+    let failedOrClosed = [];
+
+    if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      Object.keys(this.appContext.peermanager.peers).map(async (userUUID) => {
+        let pc = this.appContext.peermanager.peers[userUUID];
+        let connection = pc.connection;
+
+        if (["connecting"].includes(connection.connectionState)) {
+          connectingUsers.push(userUUID);
+        }
+
+        if (connection.connectionState == "connected") {
+          connectedUsers.push(userUUID);
+        }
+
+        if (
+          ["disconnected", "failed", "closed"].includes(
+            connection.connectionState
+          )
+        ) {
+          failedOrClosed.push(userUUID);
+        }
+      });
+
+      return { connectedUsers, connectingUsers, failedOrClosed };
+    }
+  }
+
+  fireVerifyConnection() {
+    this.rtc.verifyConnections({ ...this.getConnectedUsers() });
   }
 
   createMeeting(meetingTopic, selfUser) {
@@ -628,17 +692,30 @@ export class Meeting {
   }
 
   makeHost(userUUID) {
-    this.apiService
-      .updateMeetingDetails({
-        meetingUUID: this.meeting.meetingUUID,
-        createdby: userUUID,
-      })
-      .subscribe((data) => {
-        this.rtc.notifyChangedHost(userUUID);
-        this.meeting.createdby = userUUID;
-        this.meetingData.createdby = userUUID;
-        this.appContext.showSnackBar("success", "Host changed!", 2000);
-      });
+    // this.apiService
+    //   .updateMeetingDetails({
+    //     meetingUUID: this.meeting.meetingUUID,
+    //     createdby: userUUID,
+    //   })
+    //   .subscribe((data) => {
+    //     this.rtc.notifyChangedHost(userUUID);
+    //     this.meeting.createdby = userUUID;
+    //     this.meetingData.createdby = userUUID;
+    //     this.appContext.showSnackBar("success", "Host changed!", 2000);
+    //   });
+    this.makeCohost(userUUID);
+  }
+
+  makeCohost(userUUID){
+    this.apiService.updateMeetingDetails({
+      meetingUUID: this.meeting.meetingUUID,
+      cohost: userUUID,
+    }).subscribe((data)=>{
+      this.meeting.cohost = userUUID;
+      this.meetingData.cohost = userUUID;
+      this.appContext.showSnackBar("success", "Co-Host created!", 2000);
+      this.rtc.userStateChange({ type: 'cohost-created', data: this.meetingData.cohost }, function () { })
+    })
   }
 
   joinMeeting(meetingToken, selfUser, meetingData) {
@@ -666,8 +743,8 @@ export class Meeting {
         this.inject,
         this
       );
-      
-      if(this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
+
+      if (this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
         this.appContext.createAudioMeter();
       }
 
@@ -951,6 +1028,13 @@ export class Meeting {
 
         if (data.cstatus == "approved") {
           this.rtc.getScreenShare();
+
+          this.apiService.getMeetingDetails(this.meeting.meetingUUID)
+          .subscribe((data: any) => {
+            let meetingData = data.meetingData;
+            this.meetingData.cohost = meetingData.cohost || undefined;
+            this.meeting.cohost = meetingData.cohost || undefined;
+          })
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
             main: "Awaiting Confirmation",
@@ -1002,8 +1086,7 @@ export class Meeting {
       this.rtc
         .addMeetingPeerListener()
         .subscribe(async ({ meetingData, cb }) => {
-
-          if(meetingData.code == 404) {
+          if (meetingData.code == 404) {
             this.receivedPeerRq[meetingData.joinee] = false;
             delete this.receivedPeerRq[meetingData.joinee];
             if (this.meeting.participants[meetingData.joinee]) {
@@ -1054,6 +1137,7 @@ export class Meeting {
           }
 
           await this.addParticipant(Object.assign({}, meetingData));
+          if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
           this.logger.info(
             "Facade",
             `Participant Object created - ${meetingData.joinee}`,

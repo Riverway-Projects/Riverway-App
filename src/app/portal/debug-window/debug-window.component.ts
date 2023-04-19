@@ -1,14 +1,15 @@
 import { Component, OnInit } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
 import { RtcService } from "src/app/service/rtc.service";
-import getStats from "getstats";
+import { CommonService } from "src/app/service/common.service";
+import getStats from "src/assets/getStats";
 @Component({
   selector: "app-debug-window",
   templateUrl: "./debug-window.component.html",
   styleUrls: ["./debug-window.component.scss"],
 })
 export class DebugWindowComponent implements OnInit {
-  constructor(public appContext: ContextService, public rtc: RtcService) {
+  constructor(public appContext: ContextService, public rtc: RtcService, private common: CommonService) {
 
     if(this.rtc.connected) {
       this.debugStatusSub = this.rtc.statusListener().subscribe((data) => {
@@ -22,8 +23,10 @@ export class DebugWindowComponent implements OnInit {
   debugStatusSub = null;
   isDestoryed = false;
   debugData = {}
+  resultData = {}
   isShowRTC = true
   rtcDebug: any = {}
+  moreOpen = {};
 
   ngOnInit() {
     console.log("++ APP", this.appContext.peermanager);
@@ -43,6 +46,15 @@ export class DebugWindowComponent implements OnInit {
   close() {
     if(this.appContext.debugWindowRef)
       this.appContext.debugWindowRef.close();
+      this.common.debugOpen.next(false);
+  }
+
+  toggleMore(userUUID) {
+    this.moreOpen[userUUID] = !this.moreOpen[userUUID];
+  }
+
+  getDevice() {
+    return this.appContext.enumeratedDevices.audiooutput.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
   }
   
   ngAfterViewInit() {
@@ -51,11 +63,16 @@ export class DebugWindowComponent implements OnInit {
       let pc = pco.connection;
       getStats(
         pc,
-        (result) => {
+        async (result) => {
           if (this.isDestoryed) {
             result.nomore();
           }
 
+          try {
+            this.resultData[userUUID] = result;
+          } catch(e) {
+            // console.error(e)
+          }
           result.connectionType.remote.ipAddress;
           result.connectionType.remote.candidateType;
           result.connectionType.transport;

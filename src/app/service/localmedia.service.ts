@@ -6,12 +6,12 @@ import { LoggerService } from "./logger/logger.service";
 import { ContextService } from "./context.service";
 
 let audio_constraint: any = {
-  sampleRate: 11025,
+  sampleRate: 16000, // 8000, 16000, 22050, 32000, 44100, 48000, 96000, 192000Hz
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
-  sampleSize: 16,
-  channelCount: 2,
+  sampleSize: 16, // 8, 16, 24, 32 bits 
+  channelCount: 1,
   volume: 1.0,
 };
 
@@ -39,15 +39,14 @@ export class LocalmediaService {
 
   getMedia(audioType, videoType: string, meetingDetails?: any) {
     return new Promise(async (res, rej) => {
-      // let defaultInputDevice: any = await this.getEnumeratedDevices();
-      // console.log("+++++ [screen]", defaultInputDevice)
+      let defaultInputDevice: any = await this.getEnumeratedDevices();
       this.appContext.currentSelectedDevice.mic.deviceId = 'default';
 
-      // if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
-      //   audio_constraint.deviceId = defaultInputDevice
-      //     ? { exact: defaultInputDevice }
-      //     : undefined;
-      // }
+      if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
+        audio_constraint.deviceId = defaultInputDevice
+          ? { exact: defaultInputDevice }
+          : undefined;
+      }
 
       var constraints: any = {
         audio: audio_constraint,
@@ -358,32 +357,32 @@ export class LocalmediaService {
             this.allDevices[devices[i].kind].push(devices[i]);
 
             // choose a communications input device
-            // if (
-            //   devices[i].kind == "audioinput" &&
-            //   devices[i].deviceId == "communications"
-            // ) {
-            //   communicationDevice = devices[i];
-            // }
+            if (
+              devices[i].kind == "audioinput" &&
+              devices[i].deviceId == "communications"
+            ) {
+              communicationDevice = devices[i];
+            }
 
             // choose a default input device
-            // if (
-            //   devices[i].kind == "audioinput" &&
-            //   devices[i].deviceId == "default"
-            // ) {
-            //   defaultDevice = devices[i];
-            // }
+            if (
+              devices[i].kind == "audioinput" &&
+              devices[i].deviceId == "default"
+            ) {
+              defaultDevice = devices[i];
+            }
           }
 
           // if we have communication device use that if not use default.
-          // if (communicationDevice) {
-          //   resolve(communicationDevice.deviceId);
-          // } else {
-          //   if (defaultDevice) {
-          //     resolve("default");
-          //   } else {
-          //     resolve(this.allDevices["audioinput"][0].deviceId);
-          //   }
-          // }
+          if (communicationDevice) {
+            resolve(communicationDevice.deviceId);
+          } else {
+            if (defaultDevice) {
+              resolve("default");
+            } else {
+              resolve(this.allDevices["audioinput"][0].deviceId);
+            }
+          }
 
             resolve('');
 

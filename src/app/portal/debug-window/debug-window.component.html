@@ -1,11 +1,13 @@
-<div class="debug-main-window">
-    <button style="color: white; background: red; padding: 2px 6px;" (click)="close()">close</button>
-    <button style="color: white; background: red; padding: 2px 6px; margin-left: 5px;" (click)="isShowRTC = !isShowRTC">{{ isShowRTC ? 'Show Debug': 'Show RTC'}}</button>
+<p-dialog #debugDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true"
+class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [maximizable]="true" [focusOnShow]="false" 
+[baseZIndex]="12000" [breakpoints]="{'640px': '100vw'}">
+  <div class="debug-main-window" >
+    <button style="color: white; background: #47cc47; padding: 5px 10px; margin-left: 5px; margin-top: 10px;" (click)="isShowRTC = !isShowRTC">{{ isShowRTC ? 'Show Debug': 'Show RTC'}}</button>
+    <button style="color: white; background: #fa2a2d; padding: 5px 10px; margin-top: 10px; margin-left: 5px;" (click)="close()">close</button>
     <div *ngIf="appContext.peermanager && !isShowRTC">
       <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
         <b>Debug for {{debug.value.user.userName}} - {{debug.value.isOfferer !== 'true' ? 'Created Offer': 'Created Answer'}}</b>
         <div class="debug-columns">
-
           <div style="width: 100%; display: flex; flex-wrap: wrap;">
             <div>
               <b>Sender - {{debug.value.custom.senders.length}} Nos</b>
@@ -40,7 +42,7 @@
                 <span style="
                 font-size: 10px;
                 font-weight: bold;
-                line-height: 4px;">{{item.track.label}}</span>
+                line-height: 4px;">{{getDevice()}}</span> 
               </div>
             </div>
             <div>
@@ -60,7 +62,12 @@
                   debug.value.connection.remoteDescription.type: 'Not Exists'}}</p>
               </div>
             </div>
+            
           </div>
+        </div>
+        <div>
+          <button (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
+          <div *ngIf="moreOpen[debug.value.user.userUUID]"><ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer></div>
         </div>
       </div>
     </div>
@@ -92,7 +99,8 @@
         </div>
       </div>
     </div>
-    <div *ngIf="!appContext.peermanager && !isShowRTC">
-      No users connected
+    <div  style="margin-left: 10px;" *ngIf="!appContext.peermanager && !isShowRTC">
+     <h5><b>No Users Connected</b></h5>
     </div>
 </div>
+</p-dialog>

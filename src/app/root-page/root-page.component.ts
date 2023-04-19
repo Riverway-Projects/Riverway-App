@@ -97,6 +97,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   inviteMeetingData: any;
   disableJoinButtons = false;
   isAppFG = false;
+  showDebugWindow: any;
 
   constructor(
     private router: Router,
@@ -193,9 +194,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.common["debugOpen"].subscribe((data) => {
-      if (data) {
-        this.openDialog();
-      }
+      this.showDebugWindow = data;
     });
 
     this.common.createUser.subscribe((data) => {
@@ -203,12 +202,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
-
-    setInterval(() => {
-      if (this.rtc.connected) {
-        this.rtc.sendPing({ timestamp: Date.now() });
-      }
-    }, 2000);
   }
 
   ngAfterViewInit() {

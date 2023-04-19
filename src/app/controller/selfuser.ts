@@ -30,12 +30,6 @@ export class SelfUser extends Participant {
         this.toggleAV(data.toggleType);
       }
     })
-
-    setInterval(() => {
-      let videoStatus = this.appContext.localStream.getVideoTracks()[0]?.enabled;
-      let audioStatus = this.appContext.localStream.getAudioTracks()[0]?.enabled;
-      this.rtc.sendPeerStatus({ audioStatus: audioStatus, videoStatus: videoStatus, userName: this.userName });
-    }, 5000)
   }
 
   onTrack() {
@@ -69,6 +63,9 @@ export class SelfUser extends Participant {
 
       console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
+      setTimeout(() => {
+        this.appContext.toggleAVPending = false;
+      }, 200);
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
