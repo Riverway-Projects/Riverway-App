@@ -28,6 +28,7 @@ import { Participant } from "../controller/participant";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 
 import { LocalmediaService } from "../service/localmedia.service";
+import { resizer } from 'node-image-resizer';
 
 import * as _ from "lodash";
 import * as $ from "jquery";
@@ -115,6 +116,7 @@ export class MeetingDialogComponent implements OnInit {
   message = "";
   imgURL: any = "";
   isWhiteboard = false;
+  isScreenSharePrompt = false;
   rows = 0;
   columns = 0;
   gridStyle = {};
@@ -205,19 +207,19 @@ export class MeetingDialogComponent implements OnInit {
     this.rows = numRows;
     this.columns = numColumns;
 
-    if(this.isMaximized) {
+    if (this.isMaximized) {
       if (Object.keys(this.participantCards).length > 1 && Object.keys(this.participantCards).length <= 15) {
         return {
           "grid-template-columns": `repeat(${numColumns}, 1fr)`,
-          "grid-template-rows": `repeat(${numColumns == 1 ? 2: numRows}, 1fr)`,
+          "grid-template-rows": `repeat(${numColumns == 1 ? 2 : numRows}, 1fr)`,
         };
       }
     }
 
     if (Object.keys(this.participantCards).length <= 4) {
       return {
-        "grid-template-columns": `repeat(${numUsers == 2 ? 1: numColumns}, 1fr)`,
-        "grid-template-rows": `repeat(${numUsers == 2 ? 2: numRows}, 1fr)`,
+        "grid-template-columns": `repeat(${numUsers == 2 ? 1 : numColumns}, 1fr)`,
+        "grid-template-rows": `repeat(${numUsers == 2 ? 2 : numRows}, 1fr)`,
       };
     }
   }
@@ -296,22 +298,37 @@ export class MeetingDialogComponent implements OnInit {
   readURL(files) {
     if (files.length === 0) return;
 
-    if (files[0].size > 200000) {
-      alert("Please choose image with size less than 200KB");
-      return;
-    }
-
     var mimeType = files[0].type;
     if (mimeType.match(/image\/*/) == null) {
       this.message = "Only images are supported.";
       return;
     }
 
+    // var reader = new FileReader();
+    // // this.imagePath = files;
+    // reader.readAsDataURL(files[0]);
+    // reader.onload = (_event) => {
+    //   this.imgURL = reader.result;
+    // };
+
     var reader = new FileReader();
-    // this.imagePath = files;
     reader.readAsDataURL(files[0]);
     reader.onload = (_event) => {
-      this.imgURL = reader.result;
+      if (files[0].size > 2000) {
+        var img: any = new Image();
+        img.src = reader.result;
+        img.onload = () => {
+          var canvas = document.createElement('canvas');
+          var ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0, img.width, img.height);
+          var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.5);
+          this.imgURL = compressedDataUrl;
+        };
+      } else {
+        this.imgURL = reader.result;
+      }
     };
   }
 
@@ -324,8 +341,7 @@ export class MeetingDialogComponent implements OnInit {
       this.showProfileChange = false;
       this.logger.info(
         "UI",
-        `Profile pic change of ${
-          this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile pic change of ${this.currentUser["userName"] || this.currentUser.userUUID
         } success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -338,8 +354,7 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingFacade.deleteProfile(() => {
       this.logger.info(
         "UI",
-        `Profile picture deletion of ${
-          this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile picture deletion of ${this.currentUser["userName"] || this.currentUser.userUUID
         } is success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -830,7 +845,7 @@ export class MeetingDialogComponent implements OnInit {
       if (document.querySelectorAll(".sharing-container").length) {
         let midPosition =
           document.querySelectorAll(".sharing-container")[0]["offsetHeight"] /
-            2 -
+          2 -
           40;
         let translateValue = `translate(0px, ${midPosition}px)`;
 
@@ -961,10 +976,6 @@ export class MeetingDialogComponent implements OnInit {
   private deleteFrame(index) {
     $("#video" + index).remove();
     // this.ngAfterViewInit();
-  }
-
-  close() {
-    // this.hide.next({hide: "true"});
   }
 
   flipCamera() {
@@ -1129,13 +1140,12 @@ export class MeetingDialogComponent implements OnInit {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingName = this.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\n
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName
+        }* is inviting you to join *${conferenceTopic}*.\n\n
       Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\n
+          /http(s)?/g,
+          "QuickMeet"
+        )}\n\n
       Join using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard") {
