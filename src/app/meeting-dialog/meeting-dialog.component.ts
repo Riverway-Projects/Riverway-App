@@ -28,7 +28,6 @@ import { Participant } from "../controller/participant";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 
 import { LocalmediaService } from "../service/localmedia.service";
-import { resizer } from 'node-image-resizer';
 
 import * as _ from "lodash";
 import * as $ from "jquery";
