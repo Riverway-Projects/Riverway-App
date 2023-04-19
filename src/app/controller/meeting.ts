@@ -25,6 +25,7 @@ class MeetingState {
   participants;
   isScreenSharing: boolean;
   isWhiteBoardSharing: boolean;
+  isscreenSharePrompt: boolean;
   screenSharedBy: string;
   requestsList: any[];
   started;

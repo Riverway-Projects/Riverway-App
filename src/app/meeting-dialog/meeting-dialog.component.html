@@ -126,14 +126,23 @@
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{'control-panel': !isLandscapeMobileView}">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
       [participantCards]="participantCards" (showInviteDialog)="showInvite = true;"
-      [isLandscapeMobileView]="isLandscapeMobileView" (toggleWhiteBoard)="isWhiteboard = !isWhiteboard;"></app-meeting-controls>
+      [isLandscapeMobileView]="isLandscapeMobileView" (toggleScreenshareMobile)="isScreenSharePrompt = !isScreenSharePrompt" (toggleWhiteBoard)="isWhiteboard = !isWhiteboard;"></app-meeting-controls>
   </div>
-
 
   <div class="whiteboardDrawIO" *ngIf="isWhiteboard"> Draw.io allows easy creation of diagrams and flowcharts through a drag-and-drop interface, similar to a virtual whiteboard, where you can quickly visualize your ideas. You can save and share your diagrams as PDFs, images, or links, and collaborate with others in real-time.
     <div class="wb-buttons">
       <button mat-button="" color="primary" class="mat-focus-indicator mat-button mat-button-base mat-primary">
         <span class="mat-button-wrapper" (click)="drawIo(); isWhiteboard=false;">OK, GOT IT</span>
+        <span matripple="" class="mat-ripple mat-button-ripple"></span>
+        <span class="mat-button-focus-overlay"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="screenSharePrompt" *ngIf="isScreenSharePrompt && appContext.currentMeeting?.isOnlyScreen == 'true'"> “Mobile browsers do not support screen sharing. Please switch to PC or Mac for sharing screen. You can still view them on mobile browsers.“
+    <div class="wb-buttons">
+      <button mat-button="" color="primary" class="mat-focus-indicator mat-button mat-button-base mat-primary">
+        <span class="mat-button-wrapper" (click)="isScreenSharePrompt=false;">OK, GOT IT</span>
         <span matripple="" class="mat-ripple mat-button-ripple"></span>
         <span class="mat-button-focus-overlay"></span>
       </button>
@@ -157,6 +166,10 @@
   </mat-menu>
 
   <mat-menu #shareMenuOptions="matMenu" yPosition="above">
+    <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()"
+    [disabled]="appContext && appContext.screenshareStream">
+    {{meetingFacade && meetingFacade.screenShareStream ? 'Stop Screenshare': 'Start Screenshare'}}
+  </button>
     <button mat-menu-item (click)="drawIo()">Whiteboard (Draw.io)</button>
     <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'"
       (click)="meetingFacade.startScreenshare()" [disabled]="appContext && appContext.screenshareStream">
