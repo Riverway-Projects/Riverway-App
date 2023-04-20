@@ -88,12 +88,7 @@ export class MeetingControlsComponent implements OnInit {
       this.meetingFacade.meetingData["meetingUUID"]
     );
 
-    this.api
-      .getAllUsersForMeeting(this.meetingFacade.meetingData["meetingUUID"])
-      .subscribe((users: any) => {
-        this.appContext.allUsers = users.usersdata;
-        this.appContext.showParticipantWindow.next("show");
-      });
+    this.appContext.showParticipantWindow.next("show");
   }
 
   showInvite() {
