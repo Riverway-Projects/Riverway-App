@@ -207,7 +207,10 @@ export class MeetingDialogComponent implements OnInit {
     this.columns = numColumns;
 
     if (this.isMaximized) {
-      if (Object.keys(this.participantCards).length > 1 && Object.keys(this.participantCards).length <= 15) {
+      if (
+        Object.keys(this.participantCards).length > 1 &&
+        Object.keys(this.participantCards).length <= 15
+      ) {
         return {
           "grid-template-columns": `repeat(${numColumns}, 1fr)`,
           "grid-template-rows": `repeat(${numColumns == 1 ? 2 : numRows}, 1fr)`,
@@ -217,7 +220,9 @@ export class MeetingDialogComponent implements OnInit {
 
     if (Object.keys(this.participantCards).length <= 4) {
       return {
-        "grid-template-columns": `repeat(${numUsers == 2 ? 1 : numColumns}, 1fr)`,
+        "grid-template-columns": `repeat(${
+          numUsers == 2 ? 1 : numColumns
+        }, 1fr)`,
         "grid-template-rows": `repeat(${numUsers == 2 ? 2 : numRows}, 1fr)`,
       };
     }
@@ -248,8 +253,10 @@ export class MeetingDialogComponent implements OnInit {
 
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
       if (this.newMeeting == true) {
+        // join click, new meeting
         this.startMeeting();
       } else {
+        // join via link
         this.joinMeeting();
       }
     } catch (error) {
@@ -317,12 +324,12 @@ export class MeetingDialogComponent implements OnInit {
         var img: any = new Image();
         img.src = reader.result;
         img.onload = () => {
-          var canvas = document.createElement('canvas');
-          var ctx = canvas.getContext('2d');
+          var canvas = document.createElement("canvas");
+          var ctx = canvas.getContext("2d");
           canvas.width = img.width;
           canvas.height = img.height;
           ctx.drawImage(img, 0, 0, img.width, img.height);
-          var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.5);
+          var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.5);
           this.imgURL = compressedDataUrl;
         };
       } else {
@@ -340,7 +347,8 @@ export class MeetingDialogComponent implements OnInit {
       this.showProfileChange = false;
       this.logger.info(
         "UI",
-        `Profile pic change of ${this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile pic change of ${
+          this.currentUser["userName"] || this.currentUser.userUUID
         } success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -353,7 +361,8 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingFacade.deleteProfile(() => {
       this.logger.info(
         "UI",
-        `Profile picture deletion of ${this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile picture deletion of ${
+          this.currentUser["userName"] || this.currentUser.userUUID
         } is success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -367,11 +376,12 @@ export class MeetingDialogComponent implements OnInit {
       this.hostFacade = this.meetingFacade.getHost();
       console.log("host ..set..", this.hostFacade);
 
-      let isInitiated: any = this.meetingFacade.joinMeeting(
+      let isInitiated: any = await this.meetingFacade.joinMeeting(
         this.token,
         this.appContext.currentUser,
         this.meetingDetails
       );
+
       if (isInitiated) {
         this.meetingOperation("started");
       }
@@ -385,74 +395,80 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-  addParticipant(participantFacade: any) {
-    try {
-      if (this.participantCards[participantFacade.getUUID()]) {
-        this.participantCards[participantFacade.getUUID()].participantFacade =
-          participantFacade;
+  addParticipantUICard(participantFacade: any) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        let participantCardRef =
+          this.participantCards[participantFacade.userUUID] || null;
+        if (participantCardRef) {
+          participantCardRef.participantFacade = participantFacade;
+
+          if (!participantFacade.isSelf()) {
+            participantCardRef.createObservers(this.meetingFacade);
+          }
+
+          resolve("done");
+          return;
+        }
+
+        let isSelf =
+          participantFacade.participant.userUUID ==
+          this.appContext.currentUser.userUUID;
+
+        let participantDyRef = this.participantsContainer.createComponent(
+          this.participantComponentFactory
+        );
+
+        participantCardRef = participantDyRef.instance;
+        this.participantDynRefs[participantFacade.userUUID] = participantDyRef;
+        participantCardRef.participantFacade = participantFacade;
+        this.participantCards[participantFacade.userUUID] = participantCardRef;
+
+        if (
+          participantFacade.participant.userUUID ==
+          this.appContext.currentUser.userUUID
+        ) {
+          participantCardRef.participant = this.currentUser;
+        } else {
+          this.chatMembers.push(participantFacade);
+        }
+        participantCardRef.initMeetingDialogHandler(this);
 
         if (!participantFacade.isSelf())
-          this.participantCards[participantFacade.getUUID()].createObservers(
-            this.meetingFacade
-          );
-        return;
+          participantCardRef.createObservers(this.meetingFacade);
+        this.appContext.addLogsToUI(
+          `Got meeting peer: ${participantFacade.userUUID}`
+        );
+
+        this.windowResize = "default";
+        if (participantFacade.isSelf()) {
+          this["selfFacade"] = participantFacade;
+        }
+        this.logger.info(
+          "UI",
+          isSelf
+            ? "Self card added to UI"
+            : `Participant '${participantFacade.participant.userName}' added to UI.`,
+          { participantData: participantFacade.participant }
+        );
+        this.keyBoardShortcuts();
+        resolve("done");
+      } catch (error) {
+        this.logger.error(
+          "UI",
+          "Angular exception handler inside addParticipantUICard() in meeting-dialog.component",
+          { error: error, participant: participantFacade },
+          this.meetingDetails.meetingUUID
+        );
+        reject(error);
       }
-
-      let isSelf =
-        participantFacade.participant.userUUID ==
-        this.appContext.currentUser.userUUID;
-
-      let participantDyRef = this.participantsContainer.createComponent(
-        this.participantComponentFactory
-      );
-      let participantRef = participantDyRef.instance;
-      this.participantDynRefs[participantFacade.getUUID()] = participantDyRef;
-      participantRef.participantFacade = participantFacade;
-      this.participantCards[participantFacade.getUUID()] = participantRef;
-
-      if (
-        participantFacade.participant.userUUID ==
-        this.appContext.currentUser.userUUID
-      ) {
-        // this.setChatDefaults(participantFacade, participantRef);
-        participantRef.participant = this.currentUser;
-      } else {
-        this.chatMembers.push(participantFacade);
-      }
-      participantRef.initMeetingDialogHandler(this);
-
-      if (!participantFacade.isSelf())
-        participantRef.createObservers(this.meetingFacade);
-      this.appContext.addLogsToUI(
-        `Got meeting peer: ${participantFacade.userUUID}`
-      );
-
-      this.windowResize = "default";
-      if (participantFacade.isSelf()) {
-        this["selfFacade"] = participantFacade;
-      }
-      this.logger.info(
-        "UI",
-        isSelf
-          ? "Self card added to UI"
-          : `Participant '${participantFacade.participant.userName}' added to UI.`,
-        { participantData: participantFacade.participant }
-      );
-      this.keyBoardShortcuts();
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside addParticipant() in meeting-dialog.component",
-        { error: error, participant: participantFacade },
-        this.meetingDetails.meetingUUID
-      );
-    }
+    });
   }
 
   async joinMeeting() {
     this.api
       .getMeetingDetails(this.meetingDetails.meetingUUID)
-      .subscribe((newMeetingData: any) => {
+      .subscribe(async (newMeetingData: any) => {
         let meetingDetails = newMeetingData.meetingData;
         if (
           meetingDetails.meetingEnded == "true" &&
@@ -466,7 +482,7 @@ export class MeetingDialogComponent implements OnInit {
           return;
         } else {
           try {
-            let isJoinedMeeting = this.meetingFacade.joinMeeting(
+            let isJoinedMeeting = await this.meetingFacade.joinMeeting(
               this.token,
               this.appContext.currentUser,
               this.meetingDetails
@@ -495,32 +511,31 @@ export class MeetingDialogComponent implements OnInit {
           ? "(Host)"
           : "";
       if ((type == "joined" || type == "started") && !isHost) {
-        // this.subscribers.push(
-        this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
-          if (data["status"] && this.meetingFacade) {
-            this.meetingFacade.makeJoinRequest((data) => {
-              console.log("+++ MAKE JOIN", data);
-            }, this.meetingDetails["meetingUUID"]);
-          }
-        });
-        // )
-
         this.meetingFacade.approvalStatusListener().subscribe((data) => {
           if (data.cstatus === "approved") {
+            this.logger.info("UI", "Approved to join meeting", {});
             this.showconfirm = false;
             this.display = true;
             clearTimeout(this.approvalTimeout);
 
-            this.meetingflow(type);
+            this.addSelfUICard();
             this.participantOperation();
           }
         });
+
+        // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
+        //   if (data["status"] && this.meetingFacade) {
+        this.meetingFacade.makeJoinRequest((data) => {
+          console.log("+++ MADE JOIN", data);
+        }, this.meetingDetails["meetingUUID"]);
+        //   }
+        // });
       } else {
         // Host case
         this.showconfirm = false;
         this.display = true;
         clearTimeout(this.approvalTimeout);
-        this.meetingflow(type);
+        this.addSelfUICard();
         this.participantOperation();
       }
 
@@ -535,27 +550,14 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-  async meetingflow(type: string) {
+  async addSelfUICard() {
     try {
-      let isHost =
-        this.appContext.currentUser.userUUID == this.meetingDetails.createdby
-          ? "(Host)"
-          : "";
-
-      // this.approvalTimeout = setTimeout(() => {
-      //   this.logger.info("UI", `Awaiting for host confirmation`, { currentUser: this.appContext.currentUser, meetingDetails: this.meetingDetails });
-      // }, 1000);
-
       this.selfUserData = await this.meetingFacade.getSelfUser();
-      // this.logger.info("UI", `User=>"${this.appContext.currentUser.userName}"${isHost} ${type} the meeting=>"${this.meetingDetails.meetingName}"`,
-      //   { });
+      this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
       this.meetingFacade.requestQueueListListener().subscribe((data) => {
         console.log("...........user ..", data);
       });
-
-      // this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
-      this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
       this.api
         .getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID })
@@ -572,11 +574,11 @@ export class MeetingDialogComponent implements OnInit {
         }, 0);
       }
 
-      this.addParticipant(this.selfUserData);
+      await this.addParticipantUICard(this.selfUserData);
     } catch (error) {
       this.logger.error(
         "UI",
-        "Angular exception handler inside meetingflow() in meeting-dialog.component",
+        "Angular exception handler inside addParticipantUICard() in meeting-dialog.component",
         error,
         this.meetingDetails.meetingUUID
       );
@@ -589,7 +591,7 @@ export class MeetingDialogComponent implements OnInit {
       this.subscribers.push(
         this.meetingFacade
           .addMeetingPeerListener()
-          .subscribe((participantFacade: Participant) => {
+          .subscribe(async (participantFacade: Participant) => {
             console.log(
               `[peerConnection][${participantFacade.userUUID}][Mdialog] Got new participantFacade of ${participantFacade.userName}`,
               participantFacade
@@ -598,15 +600,14 @@ export class MeetingDialogComponent implements OnInit {
               this.meetingFacade?.meetingData?.meetingUUID ==
               participantFacade.meetingUUID
             ) {
-              this.addParticipant(participantFacade);
+              console.log("[debug] addmeeting");
+              await this.addParticipantUICard(participantFacade);
 
-              // participantFacade.subscribers.push(participantFacade.onTrack().subscribe((rstream: any) => {
-              //   this.logger.error("UI", "+++ USER onTrack stream", { stream: rstream, participant: participantFacade }, this.meetingFacade.meetingData.meetingUUID)
-              // }));
-
-              // participantFacade.subscribers.push(participantFacade.onRename().subscribe((data: any) => {
-              // Code here
-              // }));
+              this.logger.info(
+                "UI",
+                "Addmeetingpeer - added Participant UI card",
+                { of: participantFacade.userUUID },
+              );
 
               participantFacade.subscribers.push(
                 participantFacade
@@ -844,7 +845,7 @@ export class MeetingDialogComponent implements OnInit {
       if (document.querySelectorAll(".sharing-container").length) {
         let midPosition =
           document.querySelectorAll(".sharing-container")[0]["offsetHeight"] /
-          2 -
+            2 -
           40;
         let translateValue = `translate(0px, ${midPosition}px)`;
 
@@ -1139,12 +1140,13 @@ export class MeetingDialogComponent implements OnInit {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingName = this.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName
-        }* is inviting you to join *${conferenceTopic}*.\n\n
+      let shareLinkTemplate = `*${
+        this.appContext.currentUser.userName
+      }* is inviting you to join *${conferenceTopic}*.\n\n
       Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-          /http(s)?/g,
-          "QuickMeet"
-        )}\n\n
+        /http(s)?/g,
+        "QuickMeet"
+      )}\n\n
       Join using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard") {

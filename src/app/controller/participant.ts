@@ -190,8 +190,8 @@ export class Participant {
     );
   }
 
-  connect(addPeerData, meetingUUID) {
-    return this.peermanager.connect(addPeerData, this, meetingUUID);
+  createConnection(addPeerData, meetingUUID) {
+    return this.peermanager.createConnection(addPeerData, this, meetingUUID); 
   }
 
   startConnection(addPeerData, meetingUUID) {

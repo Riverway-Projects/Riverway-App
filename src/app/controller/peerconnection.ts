@@ -236,8 +236,7 @@ export class PeerConnection {
     this.logger.info(
       "Facade",
       `${this.userName} left/ reloaded the window.`,
-      { ...this.getConnectionStates(), ...data },
-      this.appContext.currentMeeting?.meetingUUID
+      { ...this.getConnectionStates(), ...data }
     );
     console.log(
       `[peerConnection][${this.userUUID}] handleLeave ${this.userName}`,
@@ -1015,7 +1014,7 @@ export class PeerConnection {
         superior: this.makeSuperior,
         component: "peerconnection",
         rtcConnected: this.rtc.connected,
-        connectionID: this.connection.connectionID
+        connectionID: this.connection?.connectionID
       };
     }
 

@@ -907,15 +907,14 @@ export class Meeting {
               this
             );
             this.meeting.participants[meetingData.joinee] = participantObj;
-            await participantObj.connect(meetingData, this.meeting.meetingUUID);
+            await participantObj.createConnection(meetingData, this.meeting.meetingUUID);
             res(participantObj);
           } else {
             console.log("User not found: ", meetingData, userObj);
-            this.logger.info(
+            this.logger.error(
               "Facade",
               `User not found: ${userObj.userName || userObj.userUUID}`,
-              meetingData,
-              this.meeting.meetingUUID
+              { ...meetingData, of: userObj.userUUID }
             );
             this.appContext.showSnackBar(
               "error",
@@ -1136,26 +1135,27 @@ export class Meeting {
             delete this.meeting.participants[meetingData.joinee];
           }
 
-          await this.addParticipant(Object.assign({}, meetingData));
+          const participantObj: any = await this.addParticipant(Object.assign({}, meetingData)); // create WebRTC peer connection object and setup.
+          this.meetingPeerObs.next(participantObj); // create card UI
+
           if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
           this.logger.info(
             "Facade",
             `Participant Object created - ${meetingData.joinee}`,
-            meetingData,
-            this.meeting.meetingUUID
+            { ...meetingData, of: meetingData.joinee }
           );
 
           console.log("particcipants ==", this.meeting.participants);
-          this.meeting.participants[meetingData.joinee].startConnection(
+          participantObj.startConnection(
             meetingData,
             meetingData.meetingUUID
           );
           this.stateChange.next(this.getJSON());
-          this.meetingPeerObs.next(
-            this.meeting.participants[meetingData.joinee]
-          );
+          // this.meetingPeerObs.next(
+          //   participantObj
+          // );
           this.receivedPeerRq[meetingData.joinee] = false;
-          this.meeting.participants[meetingData.joinee].isSuperior =
+          participantObj.isSuperior =
             meetingData.makeSuperior;
 
           if (cb) {
@@ -1163,8 +1163,7 @@ export class Meeting {
             this.logger.info(
               "Facade",
               `Acknowledging Peer - ${meetingData.joinee}`,
-              meetingData,
-              this.meeting.meetingUUID
+              { ...meetingData, of: meetingData.joinee }
             );
           }
         })
