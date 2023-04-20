@@ -1107,7 +1107,7 @@ export class Meeting {
             this.logger.info(
               "Facade",
               `Already Received Peer request for ${meetingData.joinee}`,
-              meetingData
+              { ...meetingData, of: meetingData.joinee }
             );
             this.receivedPeerRq[meetingData.joinee] = false;
             delete this.receivedPeerRq[meetingData.joinee];
@@ -1127,8 +1127,7 @@ export class Meeting {
             `addMeetingPeer listener for ${meetingData.joinee} - ${
               meetingData.retrying ? "Retry" : "Normal"
             }`,
-            meetingData,
-            this.meeting.meetingUUID
+            { ...meetingData, of: meetingData.joinee }
           );
           this.receivedPeerRq[meetingData.joinee] = true;
 

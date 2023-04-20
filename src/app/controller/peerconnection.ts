@@ -194,6 +194,13 @@ export class PeerConnection {
       shouldNegotiate,
       (data) => {
         if (data && data === "usernotfound") {
+          this.logger.info(
+            "Facade",
+            `User not found to send SDP - ${this.userName}`,
+            {
+              ...this.getConnectionStates()
+            }
+          );
           this.retrySDPTimeout = setTimeout(() => {
             this.sendSDP();
             this.participantRef.connectionLogs.push("Retrying send SDP");
@@ -1008,6 +1015,7 @@ export class PeerConnection {
         superior: this.makeSuperior,
         component: "peerconnection",
         rtcConnected: this.rtc.connected,
+        connectionID: this.connection.connectionID
       };
     }
 
@@ -1021,6 +1029,7 @@ export class PeerConnection {
       superior: this.makeSuperior,
       component: "peerconnection",
       rtcConnected: this.rtc.connected,
+      connectionID: this.connection.connectionID
     };
   }
 
