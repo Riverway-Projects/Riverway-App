@@ -84,7 +84,7 @@ export class ParticipantCardComponent implements AfterViewInit {
                 this.meetingHandler.logger.info(
                   "UI",
                   "Ontrack event - Stream attached to video element.",
-                  { stream, of: this.participantFacade.userUUID }
+                  { stream, of: this.participantFacade.userUUID, isPlaying: !this.participantVideo.nativeElement.paused }
                 );
                 if(this.appContext.audioCtx) {
                   this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.audioCtx.createMediaStreamSource(stream).connect(this.appContext.recorderDestination)
