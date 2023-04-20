@@ -800,6 +800,25 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
+  screenshare() {
+    if(this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
+      this.meetingFacade.logger.info(
+        "UI",
+        `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+        } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
+        }'`,
+        {
+          currentUser: this.appContext.currentUser,
+          meetingDetails: this.meetingFacade.meetingData,
+        }
+      );
+  
+      this.meetingFacade.startScreenshare();
+    } else {
+      this.isScreenSharePrompt = !this.isScreenSharePrompt;
+    }
+  }
+
   dialogMaximized($event) {
     this.isMaximized = $event.maximized;
     this.logger.info(
