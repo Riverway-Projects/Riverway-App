@@ -97,7 +97,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   inviteMeetingData: any;
   disableJoinButtons = false;
   isAppFG = false;
-  showDebugWindow: any;
 
   constructor(
     private router: Router,
@@ -194,7 +193,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.common["debugOpen"].subscribe((data) => {
-      this.showDebugWindow = data;
+      this.appContext.showDebugWindow = data;
     });
 
     this.common.createUser.subscribe((data) => {
