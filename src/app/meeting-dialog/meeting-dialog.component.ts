@@ -50,6 +50,7 @@ export class MeetingDialogComponent implements OnInit {
 
   @ViewChild("modalRoot") screenShareRef: any;
   @ViewChild("tooltip") tooltip: any;
+  @ViewChild("participantCardContainerRef") participantCardContainerRef;
 
   moment = moment;
   Number = Number;
@@ -452,6 +453,10 @@ export class MeetingDialogComponent implements OnInit {
           { participantData: participantFacade.participant }
         );
         this.keyBoardShortcuts();
+         
+        // console.log("+++SFthis.participantsContainer.nativeElement", this.participantCardContainerRef.nativeElement.scrollHeight)
+        this.calculateScrollAndShowDown(this.participantCardContainerRef.nativeElement);
+
         resolve("done");
       } catch (error) {
         this.logger.error(
@@ -463,6 +468,14 @@ export class MeetingDialogComponent implements OnInit {
         reject(error);
       }
     });
+  }
+
+  scrollToBottomOfParContainer() {
+    this.participantCardContainerRef.nativeElement.scrollTop = this.participantCardContainerRef.nativeElement.scrollHeight;
+  }
+
+  shouldShowDownButton () {
+    return this.participantCardContainerRef?.nativeElement?.scrollHeight > this.participantCardContainerRef?.nativeElement?.scrollTop + this.participantCardContainerRef?.nativeElement?.clientHeight
   }
 
   async joinMeeting() {
@@ -757,6 +770,14 @@ export class MeetingDialogComponent implements OnInit {
         this.meetingDetails.meetingUUID
       );
     }
+  }
+
+  calculateScrollAndShowDown(target) {
+    // if (target.scrollTop >= target.scrollHeight - target.clientHeight) {
+    //   this.downButton.nativeElement.style.display = "block";
+    // } else {
+    //   this.downButton.nativeElement.style.display = "none";
+    // }
   }
 
   privateChat(chatTo: string) {

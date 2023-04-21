@@ -107,9 +107,13 @@
       </div>
 
 
-      <div class="participant-cards-container" [ngStyle]="getVal()">
+      <div #participantCardContainerRef class="participant-cards-container" [ngStyle]="getVal()">
         <ng-template #participantsContainer></ng-template>
       </div>
+
+      <button *ngIf="shouldShowDownButton()" class="down-button" #downButton (click)="scrollToBottomOfParContainer()">
+        <mat-icon>arrow_downward</mat-icon>
+      </button>
     </div>
 
     <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
