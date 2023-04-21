@@ -425,6 +425,7 @@ export class PeerConnection {
         this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
           ...this.getConnectionStates(),
         });
+        this.handleLeave({});
         // this.connection.restartIce();
       }
     };
@@ -751,7 +752,7 @@ export class PeerConnection {
       });
 
       this.dataChannel.addEventListener("message", (event) => {
-        console.log("[Datachannel] Received message:", event.data);
+        // console.log("[Datachannel] Received message:", event.data);
         let parsed = JSON.parse(event.data);
         this.participantRef.soundMeter = Number(parsed.audioLevel);
       });
@@ -825,7 +826,7 @@ export class PeerConnection {
           });
 
           this.dataChannel.addEventListener("message", (event) => {
-            console.log("[Datachannel] Received message:", event.data);
+            // console.log("[Datachannel] Received message:", event.data);
             let parsed = JSON.parse(event.data);
             this.participantRef.soundMeter = Number(parsed.audioLevel);
           });
