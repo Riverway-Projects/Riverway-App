@@ -38,12 +38,13 @@ export class Participant {
   onMeetingEnd = new Subject();
   stats: any = {};
   speech: any = {};
-  soundMeter: any = {};
+  soundMeter: any = 0;
   meetingFacade: Meeting;
   isOnline: Boolean = false;
   cardRef: any = {};
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
+  isUnmuteCalled = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -189,8 +190,8 @@ export class Participant {
     );
   }
 
-  connect(addPeerData, meetingUUID) {
-    return this.peermanager.connect(addPeerData, this, meetingUUID);
+  createConnection(addPeerData, meetingUUID) {
+    return this.peermanager.createConnection(addPeerData, this, meetingUUID); 
   }
 
   startConnection(addPeerData, meetingUUID) {
@@ -416,6 +417,11 @@ export class Participant {
         this.connectionLogs.push("name change - " + this.userName);
       }
 
+      if(userStateData.changes.type == "cohost-created") {
+        this.appContext.currentMeeting.cohost = userStateData.changes.data;
+        this.connectionLogs.push("Co-host created")
+      }
+
       if (!userStateData.changes.type) {
         this.connectionLogs.push(
           `AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
@@ -463,9 +469,6 @@ export class Participant {
 
   dispatchOutgoing() {
     console.log(this.meetingUUID, this.participant);
-    // this.apiService.updateUserMeetingStateByOther(this.meetingUUID, this.participant['userUUID'], this.participant).subscribe((data) => {
-    //   // By other means host. only host can call this function.
-    // });
   }
 
   isSelf() {

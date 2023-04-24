@@ -15,14 +15,15 @@
       <div class="participant-list-row" *ngFor="let participant of participantCards | keyvalue"
         title="{{participant.value.participant.userUUID}}">
         <div class="participant-data">
-
           <div class="participant-img-info">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
-              <span class="participant-name">{{participant.value.participant.userName}}</span>
+              <span class="participant-name">{{participant.value.participant.userName}} {{environment.environment == 'local' && participant.value.participant.userUUID}}</span>
               <small *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
               <small
                 *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
+              <small
+                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.cohost"><b>CO-HOST</b></small>
             </span>
           </div>
 
@@ -53,39 +54,6 @@
               class="fa fa-user-secret" style="margin-right: 3px;"></i>Make Host</button>
         </mat-menu>
       </div>
-
-      <!-- <p
-        *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && (appContext.allUsers | myfilter:participantCards).length > 0"
-        class="inactive-user-header">
-        Inactive Users</p>
-      <ng-container *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby">
-        <div class="participant-list-row inactive" *ngFor="let participant of appContext.allUsers | myfilter:participantCards">
-          <div class="participant-data">
-            <div class="participant-img-info">
-              <img src="assets/img/default-user.png" class="default-img" />
-              <span class="participant-info">
-                <span class="participant-name">{{participant.userName}}</span>
-                <small *ngIf="participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
-                <small *ngIf="participant.userUUID == appContext.currentMeeting?.createdby"><b>HOST</b></small>
-              </span>
-            </div>
-
-            <div class="participant-list-controls">
-              <mat-icon *ngIf="participant.userUUID === selfUserData.userUUID">_</mat-icon>
-              <mat-icon class="more"
-                *ngIf="selfUserData.userUUID == appContext.currentMeeting?.createdby && selfUserData.userUUID != participant.userUUID"
-                [matMenuTriggerFor]="participantHostOptions">more_horiz</mat-icon>
-            </div>
-          </div>
-
-          <mat-menu #participantHostOptions="matMenu" yPosition="below" id="participant-options">
-            <button mat-menu-item (click)="removeParticipant(participant.userUUID, participant.isBlocked == 'true' ? 'unblock': 'block')"><i class="fa fa-trash"
-                style="margin-right: 3px;"></i>{{participant.isBlocked == 'true' ? 'Unblock': 'Block'}}</button>
-            <button mat-menu-item (click)="makeParticipantHost(participant.userUUID)"><i class="fa fa-user-secret"
-                style="margin-right: 3px;"></i>Make Host</button>
-          </mat-menu>
-        </div>
-      </ng-container> -->
 
       <div class="participant-host-crtl">
         <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"

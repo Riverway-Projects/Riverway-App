@@ -12,6 +12,7 @@ export class SelfUser extends Participant {
 
   common: CommonService;
   approvalStatusObs = new Subject();
+  cwindow: any = window;
 
   constructor(selfUser, meetingUUID, inject: Injector, meetingFacade) {
     super(selfUser, meetingUUID, inject, meetingFacade);
@@ -29,12 +30,6 @@ export class SelfUser extends Participant {
         this.toggleAV(data.toggleType);
       }
     })
-
-    setInterval(() => {
-      let videoStatus = this.appContext.localStream.getVideoTracks()[0]?.enabled;
-      let audioStatus = this.appContext.localStream.getAudioTracks()[0]?.enabled;
-      this.rtc.sendPeerStatus({ audioStatus: audioStatus, videoStatus: videoStatus, userName: this.userName });
-    }, 5000)
   }
 
   onTrack() {
@@ -68,23 +63,38 @@ export class SelfUser extends Participant {
 
       console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
+      setTimeout(() => {
+        this.appContext.toggleAVPending = false;
+      }, 200);
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+
+      if(this.appContext.audioLevelCtx) {
+        if(this.appContext.localStream.getAudioTracks()[0].enabled) {
+          this.appContext.audioLevelCtx.resume();
+        } else {
+          this.appContext.audioLevelCtx.suspend();
+        }
+      } else {
+        this.appContext.createAudioMeter();
+      }
+      
+
       this.participant.state.micActive = !this.participant.state.micActive;
 
-      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-          let pc = this.appContext.peermanager.peers[userUUID].connection;
-          if (pc) {
-            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
-            if (sender) {
-              sender.track.enabled = this.participant.state.micActive
-            }
-          }
-          console.log("+++ PEER CONNECTION", pc)
-        })
-      }
+      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+      //     let pc = this.appContext.peermanager.peers[userUUID].connection;
+      //     if (pc) {
+      //       let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
+      //       if (sender) {
+      //         sender.track.enabled = this.participant.state.micActive
+      //       }
+      //     }
+      //     console.log("+++ PEER CONNECTION", pc)
+      //   })
+      // }
 
       console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
@@ -100,8 +110,6 @@ export class SelfUser extends Participant {
   dispatchOutgoing() {
     this.rtc.userStateChange({ data: this.participant.state }, function () { })
     console.log(this.meetingUUID, this.participant);
-    // this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
-    // });
     this.userStateChangeObs.next(this.participant);
   }
 
@@ -114,9 +122,6 @@ export class SelfUser extends Participant {
     this.participant.state.approval = "awaiting";
     //this.rtc.app({ data: this.participant.state }, function () { })
     console.log(this.meetingUUID, this.participant);
-    // this.apiService.updateUserMeetingState(this.meetingUUID, this.participant).subscribe((data) => {
-
-    // });
   }
 
   //work in progress

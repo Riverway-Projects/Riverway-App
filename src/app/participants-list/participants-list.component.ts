@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
+import { environment } from "src/environments/environment";
 
 @Component({
   selector: 'app-participants-list',
@@ -14,6 +15,7 @@ export class ParticipantsListComponent implements OnInit {
   @Input('meetingHandler') meetingHandler: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
 
+  environment = environment;
   // participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
   showParticipantsWindow: Boolean = false;
   // selectedParticipantType = "Active";
@@ -41,7 +43,7 @@ export class ParticipantsListComponent implements OnInit {
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {
       if (data === "show") {
-        this.showParticipantsWindow = true;
+        this.showParticipantsWindow = !this.showParticipantsWindow;
       }
     })
   }

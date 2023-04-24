@@ -193,9 +193,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.common["debugOpen"].subscribe((data) => {
-      if (data) {
-        this.openDialog();
-      }
+      this.appContext.showDebugWindow = data;
     });
 
     this.common.createUser.subscribe((data) => {
@@ -203,12 +201,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
-
-    setInterval(() => {
-      if (this.rtc.connected) {
-        this.rtc.sendPing({ timestamp: Date.now() });
-      }
-    }, 2000);
   }
 
   ngAfterViewInit() {

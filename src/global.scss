@@ -87,6 +87,7 @@ $custom-typography: mat-typography-config(
 body,
 html {
   background: $body-background;
+  min-width: 320px;
   // font-family: 'Source Sans Pro', 'Montserrat', 'Open Sans', sans-serif;
 }
 
@@ -521,8 +522,11 @@ p-dialog.meeting-dialog .p-dialog,
 p-dialog.profile-dialog .p-dialog,
 p-dialog.calendar-dialog .p-dialog,
 p-dialog.schedule-dialog .p-dialog,
-p-dialog.rename-meeting-dialog .p-dialog {
+p-dialog.rename-meeting-dialog .p-dialog,
+p-dialog.debug-dialog .p-dialog
+{
   width: 430px;
+  min-width: 320px;
   border: 1px solid lightgrey; //rgba($color: $primary-color-2, $alpha: 1);
   border-radius: 0;
   box-shadow: none;
@@ -551,6 +555,24 @@ p-dialog.rename-meeting-dialog .p-dialog {
     width: 40px !important;
     height: 25px !important;
   }
+}
+
+p-dialog.debug-dialog .p-dialog {
+
+  .p-dialog-header-icons {
+    position: relative;
+    
+    .p-dialog-header-icon {
+      right: 10%;
+      position: absolute;
+      right: 5%;
+    }
+  }
+  
+  .p-dialog-content {
+    overflow: scroll !important;
+  }
+  width: 80vw;
 }
 
 p-dialog.calendar-dialog .p-dialog {
@@ -693,6 +715,13 @@ label {
   }
 }
 
+p-dialog.debug-dialog .p-dialog-header-icons {
+  width: 100%;
+
+  .p-dialog-header-maximize {
+    left: 95%;
+  }
+}
 .p-dialog-resizable .p-dialog-content {
   overflow: hidden;
 }
@@ -1365,7 +1394,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    height: 100%;
+    height: 100% !important;
   }
 
   body .p-button.p-button-icon-only {
@@ -1522,7 +1551,7 @@ p-dialog.calendar-dialog .p-dialog-content {
 
 .dialog-actions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-evenly;
   align-items: center;
   gap: 15px;
 }
@@ -1705,4 +1734,15 @@ p-dialog.calendar-dialog .p-dialog-content {
   100% {
     transform: rotate(360deg);
   }
+}
+
+::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, .5);
+  box-shadow: 0 0 1px rgba(255, 255, 255, .5);
 }

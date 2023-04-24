@@ -42,7 +42,6 @@
     overflow: hidden;
     max-width: calc(100% - 20px);
     max-height: calc(100% - 20px);
-    min-height: 590px !important;
 
     .card {
         border: none;
@@ -551,11 +550,15 @@ select+i.fa {
     margin-right: 12px;
 }
 
-// @media (min-width: 576px) {
-//     .chat-window {
-//         right: 80px;
-//     }
-// }
+@media (max-width: 320px) {
+    .chat-controls.fullscreen{
+        margin-top: -30px;
+    }
+    .chat-user-select{
+        width: 100% !important;
+    }
+   
+}
 @media (max-width: 575.9px) {
     .box3 {
         font-size: 12px;

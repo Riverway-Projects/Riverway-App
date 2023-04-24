@@ -114,6 +114,7 @@ import { LoginComponent } from './auth/login/login.component'
 import { FeedbackComponent } from './feedback/feedback.component';
 import { ForgotPwdComponent } from './auth/forgot-pwd/forgot-pwd.component';
 import { RecordingsComponent } from './recordings/recordings.component';
+import { NgxJsonViewerModule } from 'ngx-json-viewer';
 
 // Tracker specific components
 import { MapComponent } from './map/map.component';
@@ -127,12 +128,12 @@ class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService, public appContext: ContextService) { }
 
   handleError(err) {
-    if(err.message.indexOf('NG0100') > -1) {
+    if(err.message.indexOf('NG0100') > -1 || err.message.indexOf('iewBlueprint') > -1) {
       return
     }
 
     console.error("Error: ", err, this.appContext);
-    this.logger.error("UI", `Global error - ${err.message}`, { error: err.message, stack: err.stack });
+    this.logger.error("UI", `Global error - ${err.message}`, { error: err.message, stack: err.stack, isGlobalError: true });
   } 
 }
 
@@ -223,6 +224,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     NzModalModule,
     NzInputModule,
     ModalModule,
+    NgxJsonViewerModule,
 
     PopoverModule.forRoot(),
     CarouselModule.forRoot(),

@@ -6,12 +6,12 @@ import { LoggerService } from "./logger/logger.service";
 import { ContextService } from "./context.service";
 
 let audio_constraint: any = {
-  sampleRate: 11025,
+  sampleRate: 16000, // 8000, 16000, 22050, 32000, 44100, 48000, 96000, 192000Hz
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
-  sampleSize: 16,
-  channelCount: 2,
+  sampleSize: 16, // 8, 16, 24, 32 bits 
+  channelCount: 1,
   volume: 1.0,
 };
 
@@ -38,11 +38,9 @@ export class LocalmediaService {
   }
 
   getMedia(audioType, videoType: string, meetingDetails?: any) {
-
     return new Promise(async (res, rej) => {
       let defaultInputDevice: any = await this.getEnumeratedDevices();
-      console.log("+++++ [screen]", defaultInputDevice)
-      this.appContext.currentSelectedDevice.mic.deviceId = defaultInputDevice ?? 'default';
+      this.appContext.currentSelectedDevice.mic.deviceId = 'default';
 
       if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
         audio_constraint.deviceId = defaultInputDevice
@@ -61,12 +59,14 @@ export class LocalmediaService {
       navigator.mediaDevices
         .getUserMedia(constraints)
         .then(async (stream: MediaStream) => {
+          await this.getEnumeratedDevices();
+
           let meta = { audio: {}, video: {} };
           let audioTrack = stream.getAudioTracks()[0];
           meta.audio = {
-            capabilites: audioTrack.getCapabilities(),
-            constraints: audioTrack.getConstraints(),
-            settings: audioTrack.getSettings()
+            capabilites: typeof audioTrack?.getCapabilities === 'function' ? audioTrack.getCapabilities(): {},
+            constraints: typeof audioTrack?.getConstraints === 'function' ? audioTrack.getConstraints(): {},
+            settings: typeof audioTrack?.getSettings === 'function' ? audioTrack.getSettings(): {}
           }
 
           if (!audioType) {
@@ -81,9 +81,9 @@ export class LocalmediaService {
             let videoTrack = stream.getVideoTracks()[0];
 
             meta.video = {
-              capabilites: videoTrack.getCapabilities(),
-              constraints: videoTrack.getConstraints(),
-              settings: videoTrack.getSettings()
+              capabilites: typeof videoTrack?.getCapabilities === 'function' ? videoTrack.getCapabilities(): {},
+              constraints: typeof videoTrack?.getConstraints === 'function' ? videoTrack.getConstraints(): {},
+              settings: typeof videoTrack?.getSettings === 'function' ? videoTrack.getSettings(): {}
             }
           }
 
@@ -351,9 +351,9 @@ export class LocalmediaService {
       navigator.mediaDevices
         .enumerateDevices()
         .then(async (devices) => {
+          console.log("+++++devices", devices)
           for (let i = 0; i < devices.length; i++) {
             if (!this.allDevices[devices[i].kind]) this.allDevices[devices[i].kind] = [];
-
             this.allDevices[devices[i].kind].push(devices[i]);
 
             // choose a communications input device
@@ -383,6 +383,9 @@ export class LocalmediaService {
               resolve(this.allDevices["audioinput"][0].deviceId);
             }
           }
+
+            resolve('');
+
         })
         .catch((e) => {
           this.logger.error(

@@ -215,6 +215,8 @@
 
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
 
+<app-debug-window *ngIf="appContext.showDebugWindow"></app-debug-window>
+
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
 
 <app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>

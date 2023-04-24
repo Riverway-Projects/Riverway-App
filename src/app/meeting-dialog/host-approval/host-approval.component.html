@@ -12,11 +12,16 @@
           {{item['userName']}}
         </div>
         <div class="actions">
+          <div class="cohost">
+            <button mat-raised-button class="custom-button small green" (click)="meetingFacade.makeCohost(item['userUUID'])">Make Co-Host</button>
+          </div>
           <div class="save">
-            <button mat-raised-button class="text-white custom-button tiny primary" (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" color="warn">Approve</button>
+            <button mat-raised-button class="text-white custom-button small primary"
+              (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')" color="warn">Approve</button>
           </div>
           <div class="cancel">
-            <button mat-raised-button class="text-white custom-button tiny error" (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" color="warn">Cancel</button>
+            <button mat-raised-button class="text-white custom-button small error"
+              (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')" color="warn">Cancel</button>
           </div>
         </div>
       </div>
@@ -25,7 +30,8 @@
 
   <div class="bottom-actions pl-2 d-flex">
     <div class="cancel">
-      <button mat-raised-button class="text-white custom-button tiny error" (click)="close()" color="warn">Cancel</button>
+      <button mat-raised-button class="text-white custom-button tiny error" (click)="close()"
+        color="warn">Cancel</button>
     </div>
   </div>
 </div>
