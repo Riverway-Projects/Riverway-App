@@ -352,6 +352,21 @@
     padding: 10px;
     left: 50%;
     transform: translateX(-50%);
+    box-shadow: 1px 1px 5px 5px #aaa
+
+}
+.screenSharePrompt {
+    position: absolute;
+    z-index: 1;
+    font-size: 15px;
+    bottom: 10%;
+    text-align: center;
+    background: white;
+    width: 300px;
+    padding: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 1px 1px 5px 5px #aaa
 }
 
 .profile-dummy {
@@ -507,4 +522,12 @@
   .landscape-controls {
     display: grid !important;
   }
+}
+
+.down-button {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
 }

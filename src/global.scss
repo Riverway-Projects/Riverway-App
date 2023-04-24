@@ -557,6 +557,24 @@ p-dialog.debug-dialog .p-dialog
   }
 }
 
+p-dialog.debug-dialog .p-dialog {
+
+  .p-dialog-header-icons {
+    position: relative;
+    
+    .p-dialog-header-icon {
+      right: 10%;
+      position: absolute;
+      right: 5%;
+    }
+  }
+  
+  .p-dialog-content {
+    overflow: scroll !important;
+  }
+  width: 80vw;
+}
+
 p-dialog.calendar-dialog .p-dialog {
   width: 100vw;
   height: 100vh;

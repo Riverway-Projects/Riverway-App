@@ -194,6 +194,13 @@ export class PeerConnection {
       shouldNegotiate,
       (data) => {
         if (data && data === "usernotfound") {
+          this.logger.info(
+            "Facade",
+            `User not found to send SDP - ${this.userName}`,
+            {
+              ...this.getConnectionStates()
+            }
+          );
           this.retrySDPTimeout = setTimeout(() => {
             this.sendSDP();
             this.participantRef.connectionLogs.push("Retrying send SDP");
@@ -229,8 +236,7 @@ export class PeerConnection {
     this.logger.info(
       "Facade",
       `${this.userName} left/ reloaded the window.`,
-      { ...this.getConnectionStates(), ...data },
-      this.appContext.currentMeeting?.meetingUUID
+      { ...this.getConnectionStates(), ...data }
     );
     console.log(
       `[peerConnection][${this.userUUID}] handleLeave ${this.userName}`,
@@ -419,6 +425,7 @@ export class PeerConnection {
         this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
           ...this.getConnectionStates(),
         });
+        this.handleLeave({});
         // this.connection.restartIce();
       }
     };
@@ -745,7 +752,7 @@ export class PeerConnection {
       });
 
       this.dataChannel.addEventListener("message", (event) => {
-        console.log("[Datachannel] Received message:", event.data);
+        // console.log("[Datachannel] Received message:", event.data);
         let parsed = JSON.parse(event.data);
         this.participantRef.soundMeter = Number(parsed.audioLevel);
       });
@@ -819,7 +826,7 @@ export class PeerConnection {
           });
 
           this.dataChannel.addEventListener("message", (event) => {
-            console.log("[Datachannel] Received message:", event.data);
+            // console.log("[Datachannel] Received message:", event.data);
             let parsed = JSON.parse(event.data);
             this.participantRef.soundMeter = Number(parsed.audioLevel);
           });
@@ -1008,6 +1015,7 @@ export class PeerConnection {
         superior: this.makeSuperior,
         component: "peerconnection",
         rtcConnected: this.rtc.connected,
+        connectionID: this.connection?.connectionID
       };
     }
 
@@ -1021,6 +1029,7 @@ export class PeerConnection {
       superior: this.makeSuperior,
       component: "peerconnection",
       rtcConnected: this.rtc.connected,
+      connectionID: this.connection.connectionID
     };
   }
 

@@ -1,10 +1,8 @@
-<p-dialog #debugDialog [visible]="true" [closable]="false" [draggable]="true" [resizable]="true"
+<p-dialog #debugDialog [(visible)]="appContext.showDebugWindow" [closable]="true" [draggable]="true" [resizable]="true"
 class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [maximizable]="true" [focusOnShow]="false" 
 [baseZIndex]="12000" [breakpoints]="{'640px': '100vw'}">
   <div class="debug-main-window" >
-    <button style="color: white; background: #47cc47; padding: 5px 10px; margin-left: 5px; margin-top: 10px;" (click)="isShowRTC = !isShowRTC">{{ isShowRTC ? 'Show Debug': 'Show RTC'}}</button>
-    <button style="color: white; background: #fa2a2d; padding: 5px 10px; margin-top: 10px; margin-left: 5px;" (click)="close()">close</button>
-    <div *ngIf="appContext.peermanager && !isShowRTC">
+    <div *ngIf="appContext.peermanager">
       <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
         <b>Debug for {{debug.value.user.userName}} - {{debug.value.isOfferer !== 'true' ? 'Created Offer': 'Created Answer'}}</b>
         <div class="debug-columns">
@@ -15,6 +13,7 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
                 style="border: 1px solid #444;margin: 1px; width: 200px">
                 <b>&nbsp; Track - {{item.track.kind}}</b>
                 <p class="items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
+                <p class="items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
                 <p class="items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
                 <b>&nbsp; Transport:</b>
                 <p class="items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
@@ -34,6 +33,8 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
                 <b>&nbsp; Track - {{item.track.kind}}</b>
                 <p class="items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
                 <p class="items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
+                <p class="items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
+                <p class="items">&nbsp;&nbsp; playing: {{!debug.value?.user?.participantRef?.cardRef?.participantVideo?.nativeElement?.paused}}</p>
                 <b>&nbsp; Transport:</b>
                 <p class="items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
                 <p class="items">&nbsp;&nbsp; ICE gatheringState:
@@ -66,41 +67,13 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
           </div>
         </div>
         <div>
-          <button (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
-          <div *ngIf="moreOpen[debug.value.user.userUUID]"><ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer></div>
+          <button style="color: white; background: #000; padding: 5px 10px; border: 1px solid #000;" (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
+          <div *ngIf="moreOpen[debug.value.user.userUUID]">
+            <!-- <ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer> -->
+            <div [innerHTML]="debugDataStr[debug.value.user.userUUID]"></div>
+          </div>
         </div>
       </div>
-    </div>
-    <div *ngIf="isShowRTC" class="rtc-debug">
-      <div class="rtc-group">
-        <b>Users connected to RTC server</b>
-        <div>
-          <span *ngFor="let cUser of rtcDebug.connectedUsers">{{cUser.userName || cUser.userUUID}} ({{cUser.userUUID}})</span>
-        </div>
-      </div>
-      <div class="rtc-group">
-        <b>Users Left / not joined meeting </b>
-        <div>
-          <span *ngFor="let cUser of rtcDebug.leftUsers">{{cUser.userName || cUser.userUUID}} ({{cUser.userUUID}})</span>
-        </div>
-      </div>
-      <div class="rtc-group">
-        <b>Currently in queue to establish connection(not approval queue)</b>
-        <div>
-          <span *ngFor="let cUser of rtcDebug.currentQueue">{{cUser.user1}} <=> {{cUser.user2}} </span>
-        </div>
-      </div>
-      <div class="rtc-group">
-        <b>Connection Status</b>
-        <div *ngIf="appContext.selfUserRef && rtcDebug.connectionStates">
-          <span *ngFor="let cUser of rtcDebug.connectionStates[appContext.selfUserRef?.participant?.userUUID] | keyvalue">
-            {{cUser.value.selfUserName || cUser.key}} is <b>{{cUser.value.status}}</b> with {{cUser.value.userName || cUser.value.userUUID}}
-          </span>
-        </div>
-      </div>
-    </div>
-    <div  style="margin-left: 10px;" *ngIf="!appContext.peermanager && !isShowRTC">
-     <h5><b>No Users Connected</b></h5>
     </div>
 </div>
 </p-dialog>

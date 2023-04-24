@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectorRef } from "@angular/core";
 import { ContextService } from "src/app/service/context.service";
 import { RtcService } from "src/app/service/rtc.service";
 import { CommonService } from "src/app/service/common.service";
@@ -9,7 +9,7 @@ import getStats from "src/assets/getStats";
   styleUrls: ["./debug-window.component.scss"],
 })
 export class DebugWindowComponent implements OnInit {
-  constructor(public appContext: ContextService, public rtc: RtcService, private common: CommonService) {
+    constructor(public appContext: ContextService, public rtc: RtcService, private common: CommonService, private cd: ChangeDetectorRef) {
 
     if(this.rtc.connected) {
       this.debugStatusSub = this.rtc.statusListener().subscribe((data) => {
@@ -23,13 +23,13 @@ export class DebugWindowComponent implements OnInit {
   debugStatusSub = null;
   isDestoryed = false;
   debugData = {}
+  debugDataStr = {}
   resultData = {}
-  isShowRTC = true
   rtcDebug: any = {}
   moreOpen = {};
+  strIntervals = {};
 
   ngOnInit() {
-    console.log("++ APP", this.appContext.peermanager);
   }
 
   ngOnDestroy() {
@@ -40,6 +40,10 @@ export class DebugWindowComponent implements OnInit {
     
     if(this.debugStatusSub) {
       this.debugStatusSub.unsubscribe()
+    }
+
+    for(let item in this.strIntervals) {
+      clearInterval(this.strIntervals[item]);
     }
   }
 
@@ -57,10 +61,36 @@ export class DebugWindowComponent implements OnInit {
     return this.appContext.enumeratedDevices.audiooutput.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
   }
   
-  ngAfterViewInit() {
+  async ngAfterViewInit() {
     for (let userUUID in this.appContext.peermanager?.peers) {
       let pco = this.appContext.peermanager.peers[userUUID];
       let pc = pco.connection;
+
+      this.strIntervals[userUUID] = setInterval(async () => {
+        let stats = await pc.getStats(null);
+        let statsOutput = "";
+        stats.forEach((report) => {
+          statsOutput +=
+            `<h2>Report: ${report.type}</h2>\n<strong>ID:</strong> ${report.id}<br>\n` +
+            `<strong>Timestamp:</strong> ${report.timestamp}<br>\n`;
+    
+          // Now the statistics for this report; we intentionally drop the ones we
+          // sorted to the top above
+    
+          Object.keys(report).forEach((statName) => {
+            if (
+              statName !== "id" &&
+              statName !== "timestamp" &&
+              statName !== "type"
+            ) {
+              statsOutput += `<strong>${statName}:</strong> ${report[statName]}<br>\n`;
+            }
+          });
+
+          this.debugDataStr[userUUID] = statsOutput;
+        });
+      }, 1000)
+
       getStats(
         pc,
         async (result) => {
@@ -94,10 +124,5 @@ export class DebugWindowComponent implements OnInit {
         1000
       );
     }
-
-    this.debugStatusInterval = setInterval(() => {
-      if(this.rtc.connected)
-        this.rtc.getStats();
-    }, 1000);
   }
 }

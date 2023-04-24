@@ -120,6 +120,7 @@ export class ContextService {
   // current selected user (friend)
   currentSelectedUser = null;
   cWindow: any = window;
+  showDebugWindow: any = false;
 
   // one to one call details
   singleConnection = {
