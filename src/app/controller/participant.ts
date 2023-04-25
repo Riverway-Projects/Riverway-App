@@ -57,16 +57,9 @@ export class Participant {
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
-    console.log("+++ PM ", this.peermanager);
     this.userUUID = this.participant["userUUID"];
     this.userName = this.participant["userName"];
     this.meetingFacade = meetingFacade;
-    console.log(
-      "partcipant constructor ..",
-      this.userUUID,
-      this.participant,
-      meetingUUID
-    );
 
     console.log(
       `[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`,
@@ -77,7 +70,6 @@ export class Participant {
 
     this.subscribers.push(
       this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
-        console.log(`[WEBRTC] ICE Handler`);
         this.peermanager.handleICE(this.userUUID, data);
       })
     );
@@ -86,7 +78,6 @@ export class Participant {
       this.rtc
         .meetingSDPListener(this.userUUID)
         .subscribe(async (data: any) => {
-          console.log(`[WEBRTC] SDP Handler`);
           this.peermanager.handleSDP(this.userUUID, data);
         })
     );
@@ -227,7 +218,6 @@ export class Participant {
   }
 
   onTrack() {
-    console.log("Track Received in participant .... manager", this.peermanager);
     return this.peermanager.onTrack(this.userUUID);
   }
 
@@ -376,12 +366,6 @@ export class Participant {
 
   dispatchIncoming(userStateData) {
     try {
-      console.log(
-        "[ToggleAV] despatchIncoming .....",
-        userStateData,
-        this.participant
-      );
-
       this.logger.info(
         "UI",
         `user updated received - ${

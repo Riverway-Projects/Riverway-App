@@ -23,8 +23,6 @@ export class RtcService {
   }
 
   init(token) {
-    console.log(token);
-
     const utility = new Utility();
     this.url = utility.getRTCSocketURL('rtc');
 
@@ -151,7 +149,6 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.peerStatus[userUUID] = sub;
-    console.log('[RTC_SERVICE] peerStatus listener added ', userUUID);
     this.socket.on('peerStatus', (data) => {
       if (data.userUUID === userUUID && this.socket.peerStatus[data.userUUID]) {
         this.socket.peerStatus[data.userUUID].next(data);
@@ -167,10 +164,8 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.iceCandidateObservers[userUUID] = sub;
-    console.log('[RTC_SERVICE] meetingIceCandidate listener added ', userUUID);
     this.socket.on('meetingIceCandidate', (data) => {
       if (data.userUUID === userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
-        console.log('[RTC_SERVICE] got meetingIceCandidate', data.userUUID);
         this.socket.iceCandidateObservers[data.userUUID].next(data);
       }
     });
@@ -185,10 +180,8 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.sdpObservers[userUUID] = sub;
-    console.log('[RTC_SERVICE] meetingSDPListener listener added ', userUUID);
     this.socket.on('meetingSDP', (data) => {
       if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
-        console.log('[RTC_SERVICE] meetingSDPListener listener got ', userUUID, data);
         this.socket.sdpObservers[data.userUUID].next(data);
       }
     });
@@ -203,10 +196,8 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.screenshareiceCandidateObservers[userUUID] = sub;
-    console.log('[RTC_SERVICE] screenshareIceCandidate listener added ', userUUID);
     this.socket.on('screenshareIceCandidate', (data) => {
       if (data.userUUID === userUUID && this.socket.screenshareiceCandidateObservers[data.userUUID]) {
-        console.log('[RTC_SERVICE] got screenshareIceCandidate', data.userUUID);
         this.socket.screenshareiceCandidateObservers[data.userUUID].next(data);
       }
     });
@@ -221,10 +212,8 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.screensharesdpObservers[userUUID] = sub;
-    console.log('[RTC_SERVICE] screenshareSDP listener added ', userUUID);
     this.socket.on('screenshareSDP', (data) => {
       if (userUUID === data.userUUID && this.socket.screensharesdpObservers[data.userUUID]) {
-        console.log('[RTC_SERVICE] screenshareSDP listener got ', userUUID, data);
         this.socket.screensharesdpObservers[data.userUUID].next(data);
       }
     });
@@ -239,9 +228,7 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.leaveMeetingObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] leaveMeeting listener added ', userUUID);
     this.socket.on('leaveMeeting', (data) => {
-      console.log('[RTC_SERVICE] leaveMeeting listener got ', data.userUUID, userUUID);
       if (userUUID === data.userUUID && this.socket.leaveMeetingObs[data.userUUID]) {
         this.socket.leaveMeetingObs[data.userUUID].next(data);
       }
@@ -257,9 +244,7 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.endMeetingObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] endMeeting listener added ', userUUID);
     this.socket.on('endMeeting', (data) => {
-      console.log('[RTC_SERVICE] endMeeting listener got ', data.userUUID, userUUID);
       if (userUUID === data.userUUID && this.socket.endMeetingObs[data.userUUID]) {
         this.socket.endMeetingObs[data.userUUID].next(data);
       }
@@ -275,9 +260,7 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.hostChangeObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] hostChange listener added ', userUUID);
     this.socket.on('hostChange', (data) => {
-      console.log('[RTC_SERVICE] hostChange listener got ', data.userUUID, userUUID);
       if (userUUID === data.userUUID && this.socket.hostChangeObs[data.userUUID]) {
         this.socket.hostChangeObs[data.userUUID].next(data);
       }
@@ -318,7 +301,6 @@ export class RtcService {
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
       this.socket.on('addMeetingPeer', (meetingData, cb) => {
-        console.log('Meeting peer received');
         observer.next({ meetingData, cb });
       });
     });
@@ -327,7 +309,6 @@ export class RtcService {
   startConnectionListener = () => {
     return Observable.create((observer) => {
       this.socket.on('startConnection', (meetingData, cb) => {
-        console.log('startConnection');
         observer.next(meetingData);
         cb();
       });
@@ -337,7 +318,6 @@ export class RtcService {
   verifyMeetingTokenListener = () => {
     return Observable.create((observer) => {
       this.socket.on('verifyToken', (meetingData, cb) => {
-        console.log('verifyToken');
         observer.next(meetingData);
       });
     });
@@ -346,7 +326,6 @@ export class RtcService {
   newConnectionOpened = () => {
     return Observable.create((observer) => {
       this.socket.on('newConnectionOpened', (meetingData, cb) => {
-        console.log('newConnectionOpened');
         observer.next(meetingData);
       });
     });
@@ -384,7 +363,6 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.userStateChangeObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] userStateChangeObsListener listener added ', userUUID);
     this.socket.on('userStateChange', (data) => {
       if (userUUID === data.userUUID && this.socket.userStateChangeObs[data.userUUID]) {
         this.socket.userStateChangeObs[data.userUUID].next(data);
@@ -405,7 +383,6 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.hostChangeStateObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] hostChangeStateObsListener listener added ', userUUID);
     this.socket.on('hostChangeState', (data) => {
       if (userUUID === data.userUUID && this.socket.hostChangeStateObs[data.userUUID]) {
         this.socket.hostChangeStateObs[data.userUUID].next(data);
@@ -472,7 +449,6 @@ export class RtcService {
   approvalStatusListener() {
     return Observable.create((observer) => {
       this.socket.on('approvalStatus', (data) => {
-        console.log('received approval Status');
         observer.next(data);
       });
     });
@@ -636,10 +612,8 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.meetingMessageObs[userUUID] = sub;
-    console.log('[RTC_SERVICE] newMeetingMessage listener added ', userUUID);
     this.socket.on('newMeetingMessage', (data) => {
       if (data.from === userUUID && this.socket.meetingMessageObs[data.from]) {
-        console.log('[RTC_SERVICE] got newMeetingMessage', data.from);
         this.socket.meetingMessageObs[data.from].next(data);
       }
     });

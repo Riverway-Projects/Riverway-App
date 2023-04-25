@@ -42,9 +42,7 @@ export class SelfUser extends Participant {
 
   async toggleAV(type) {
     this.appContext.toggleAVPending = true;
-    console.log("toggle Av self user..", this.peermanager.peers, this.appContext.localStream.getVideoTracks(), type)
     if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
-      console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
       this.participant.state.videoActive = !this.participant.state.videoActive;
 
@@ -57,17 +55,14 @@ export class SelfUser extends Participant {
               sender.track.enabled = this.participant.state.videoActive
             }
           }
-          console.log("+++ PEER CONNECTION", pc)
         })
       }
 
-      console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
       setTimeout(() => {
         this.appContext.toggleAVPending = false;
       }, 200);
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
-      console.log("to do toggle  ..", this.participant.state)
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
 
       if(this.appContext.audioLevelCtx) {
@@ -96,7 +91,6 @@ export class SelfUser extends Participant {
       //   })
       // }
 
-      console.log("toggle done ..", this.participant.state)
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
       setTimeout(() => {
         this.appContext.toggleAVPending = false;
@@ -109,7 +103,6 @@ export class SelfUser extends Participant {
 
   dispatchOutgoing() {
     this.rtc.userStateChange({ data: this.participant.state }, function () { })
-    console.log(this.meetingUUID, this.participant);
     this.userStateChangeObs.next(this.participant);
   }
 

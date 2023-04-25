@@ -144,12 +144,8 @@ export class MeetingDialogComponent implements OnInit {
       if (screen?.orientation) {
         screen.orientation
           .lock("natural")
-          .then(() => {
-            console.log(`Locked to natural orientation \n`);
-          })
-          .catch((error) => {
-            console.log(`orientation lock not supported\n`);
-          });
+          .then(() => {})
+          .catch((error) => {});
       }
     } catch (e) {
       console.log(e);
@@ -375,7 +371,6 @@ export class MeetingDialogComponent implements OnInit {
   async startMeeting() {
     try {
       this.hostFacade = this.meetingFacade.getHost();
-      console.log("host ..set..", this.hostFacade);
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(
         this.token,
@@ -453,9 +448,11 @@ export class MeetingDialogComponent implements OnInit {
           { participantData: participantFacade.participant }
         );
         this.keyBoardShortcuts();
-         
+
         // console.log("+++SFthis.participantsContainer.nativeElement", this.participantCardContainerRef.nativeElement.scrollHeight)
-        this.calculateScrollAndShowDown(this.participantCardContainerRef.nativeElement);
+        this.calculateScrollAndShowDown(
+          this.participantCardContainerRef.nativeElement
+        );
 
         resolve("done");
       } catch (error) {
@@ -471,11 +468,16 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   scrollToBottomOfParContainer() {
-    this.participantCardContainerRef.nativeElement.scrollTop = this.participantCardContainerRef.nativeElement.scrollHeight;
+    this.participantCardContainerRef.nativeElement.scrollTop =
+      this.participantCardContainerRef.nativeElement.scrollHeight;
   }
 
-  shouldShowDownButton () {
-    return this.participantCardContainerRef?.nativeElement?.scrollHeight > this.participantCardContainerRef?.nativeElement?.scrollTop + this.participantCardContainerRef?.nativeElement?.clientHeight
+  shouldShowDownButton() {
+    return (
+      this.participantCardContainerRef?.nativeElement?.scrollHeight >
+      this.participantCardContainerRef?.nativeElement?.scrollTop +
+        this.participantCardContainerRef?.nativeElement?.clientHeight
+    );
   }
 
   async joinMeeting() {
@@ -557,8 +559,7 @@ export class MeetingDialogComponent implements OnInit {
       this.logger.error(
         "UI",
         "Angular exception handler inside meetingOperation() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
+        error
       );
     }
   }
@@ -568,9 +569,7 @@ export class MeetingDialogComponent implements OnInit {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
 
-      this.meetingFacade.requestQueueListListener().subscribe((data) => {
-        console.log("...........user ..", data);
-      });
+      this.meetingFacade.requestQueueListListener().subscribe(() => {});
 
       this.api
         .getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID })
@@ -613,13 +612,12 @@ export class MeetingDialogComponent implements OnInit {
               this.meetingFacade?.meetingData?.meetingUUID ==
               participantFacade.meetingUUID
             ) {
-              console.log("[debug] addmeeting");
               await this.addParticipantUICard(participantFacade);
 
               this.logger.info(
                 "UI",
                 "Addmeetingpeer - added Participant UI card",
-                { of: participantFacade.userUUID },
+                { of: participantFacade.userUUID }
               );
 
               participantFacade.subscribers.push(
@@ -823,18 +821,20 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   screenshare() {
-    if(this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
+    if (this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
       this.meetingFacade.logger.info(
         "UI",
-        `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
-        } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
+        `User=>'${this.appContext.currentUser["userName"]}' ${
+          this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+        } screenshare from meeting-control in meeting=>'${
+          this.meetingFacade.meetingData["meetingName"]
         }'`,
         {
           currentUser: this.appContext.currentUser,
           meetingDetails: this.meetingFacade.meetingData,
         }
       );
-  
+
       this.meetingFacade.startScreenshare();
     } else {
       this.isScreenSharePrompt = !this.isScreenSharePrompt;

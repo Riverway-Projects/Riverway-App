@@ -684,7 +684,6 @@ export class ContextService {
 
     const audioContext = new AudioContext();
     audioContext.onstatechange = (event: any) => {
-      console.log("++++ audioxctc ", event.target.state);
     };
 
     await audioContext.audioWorklet.addModule(

@@ -242,7 +242,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      console.log("waitFor connection Trigger 2.", data);
       if (data === "disconnected") {
         this.appContext.showSnackBar(
           "warning",
@@ -650,13 +649,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   async createMeetingDialogOtum(event) {
-    console.log("event....fron join options", event);
     this.showjoinoptions = false;
     this.createMeetingDialog();
   }
 
   createMeetingDialogAVInput(event) {
-    console.log("event....fron join options AV input", event);
     this.audioKind = event.audioKind;
     this.videoKind = event.videoKind;
     this.createMeetingDialog(event.cb); // event not going to be used.

@@ -52,7 +52,6 @@ export class HeaderComponent implements OnInit {
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
-    console.log("+++APPCONTEXT", this.appContext)
   }
 
   showqr() {

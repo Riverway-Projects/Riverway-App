@@ -38,12 +38,6 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   ngOnInit() {
     this.participant = this.participantFacade?.participant || {};
-
-    console.log(
-      "card ngviewinit..",
-      this.participantFacade,
-      this.participantVideo
-    );
     this.participantFacade.cardRef = this;
   }
 

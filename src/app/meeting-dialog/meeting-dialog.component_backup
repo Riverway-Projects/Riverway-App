@@ -365,7 +365,6 @@ export class MeetingDialogComponent implements OnInit {
   async startMeeting() {
     try {
       this.hostFacade = this.meetingFacade.getHost();
-      console.log("host ..set..", this.hostFacade);
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(
         this.token,
@@ -559,7 +558,6 @@ export class MeetingDialogComponent implements OnInit {
       //   { });
 
       this.meetingFacade.requestQueueListListener().subscribe((data) => {
-        console.log("...........user ..", data);
       });
 
       // this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);

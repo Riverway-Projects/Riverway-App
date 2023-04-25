@@ -37,8 +37,6 @@ export class JoinMeetingComponent {
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       let otum = params.otum;
-      console.log("meeting check join");
-
       this.api.meetingCheck(otum).subscribe((data: any) => {
         if(data.status == 'failed') {
           this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);

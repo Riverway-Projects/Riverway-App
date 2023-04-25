@@ -351,7 +351,6 @@ export class LocalmediaService {
       navigator.mediaDevices
         .enumerateDevices()
         .then(async (devices) => {
-          console.log("+++++devices", devices)
           for (let i = 0; i < devices.length; i++) {
             if (!this.allDevices[devices[i].kind]) this.allDevices[devices[i].kind] = [];
             this.allDevices[devices[i].kind].push(devices[i]);

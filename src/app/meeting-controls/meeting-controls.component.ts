@@ -50,11 +50,8 @@ export class MeetingControlsComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-    console.log(this.meetingFacade, this.selfUserData);
-
     this.selfUserData.userStateChangeObsListener().subscribe((data) => {
       this.currentUser = data;
-      console.log("received in meeting controls", data);
     });
 
     this.isDesktop =
@@ -62,18 +59,6 @@ export class MeetingControlsComponent implements OnInit {
   }
 
   toggleAV(type: string) {
-    let audioStatus = this.currentUser.state.micActive == false ? "ON" : "Off";
-
-    this.meetingFacade.logger.info(
-      "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' Toggled ${type}=>${audioStatus} from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]}'`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meetingData,
-      },
-      this.meetingFacade.meetingData["meetingUUID"]
-    );
-
     this.meetingFacade.toggleAV(type, this.selfUserData.getUUID());
   }
 
@@ -234,12 +219,6 @@ export class MeetingControlsComponent implements OnInit {
         timeSlice: 500,
         // video: { width: 1290, height: 720 },
         ondataavailable: (e) => {
-          console.log(
-            "[record] ondataavail",
-            e,
-            this.mediaRec.state,
-            this.mediaRec
-          );
           e.arrayBuffer().then((buf) => {
             this.rtc.sendBlob(buf); // socket IO
           });
