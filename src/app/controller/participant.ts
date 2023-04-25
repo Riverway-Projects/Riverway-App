@@ -8,6 +8,7 @@ import { Subject } from "rxjs";
 // import { Peermanager } from './peermanager';
 import { RtcService } from "../service/rtc.service";
 import { Meeting } from "./meeting";
+import { PeerConnection } from "./peerconnection";
 
 export class Participant {
   participant: any = {};
@@ -45,6 +46,7 @@ export class Participant {
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
   isUnmuteCalled = false;
+  connection: PeerConnection;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -93,7 +95,7 @@ export class Participant {
           if (this.peermanager.handleLeave)
             this.peermanager.handleLeave(this.userUUID, data);
         })
-    );
+    ); 
 
     this.subscribers.push(
       this.rtc
@@ -304,13 +306,10 @@ export class Participant {
         isAuto: true,
         done: true,
       };
-      this.appContext.retryPeers[this.userUUID].message =
-        "Auto retry failed. Please try manual retry button.";
-      this.appContext.peermanager.peers[this.userUUID].connection.close();
+      this.appContext.peermanager.peers[this.userUUID].reset();
       this.logger.info(
         "Facade",
-        `Auto retry failed with ${this.participant.userName}`,
-        {}
+        `Auto retry failed with ${this.participant.userName}`
       );
       return;
     }

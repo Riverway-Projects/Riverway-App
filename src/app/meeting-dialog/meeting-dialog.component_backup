@@ -423,9 +423,6 @@ export class MeetingDialogComponent implements OnInit {
 
       if (!participantFacade.isSelf())
         participantRef.createObservers(this.meetingFacade);
-      this.appContext.addLogsToUI(
-        `Got meeting peer: ${participantFacade.userUUID}`
-      );
 
       this.windowResize = "default";
       if (participantFacade.isSelf()) {
@@ -676,11 +673,6 @@ export class MeetingDialogComponent implements OnInit {
                         currentUser: this.appContext.currentUser,
                       },
                       this.meetingDetails["meetingUUID"]
-                    );
-
-                    this.appContext.addLogsToUI(
-                      `left : ${data.type} ${participantFacade.userUUID}`,
-                      true
                     );
 
                     this.participantDynRefs[

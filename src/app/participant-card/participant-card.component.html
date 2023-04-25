@@ -4,13 +4,13 @@
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"
     [ngClass]="{'rotate no-mouse': appContext.retryPeers[participantFacade?.userUUID]?.retrying}"
-    *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()"
+    *ngIf="participantFacade.connection?.connectionState != 'connected' && !participantFacade.isSelf()"
     class="retry-connection">refresh</mat-icon>
 
   <mat-icon class="connection-lost"
-    *ngIf="participantFacade.connectionState != 'connected' && !participantFacade.isSelf()">wifi_off</mat-icon>
-
-  <div class="current-state" [ngClass]="{'pulse2': appContext.retryPeers[participantFacade?.userUUID]?.retrying}" *ngIf="participantFacade.connectionState != 'connected' && appContext.retryPeers[participantFacade?.userUUID] && 
+    *ngIf="participantFacade.connection?.connectionState != 'connected' && !participantFacade.isSelf()">wifi_off</mat-icon>
+ 
+  <div class="current-state" [ngClass]="{'pulse2': appContext.retryPeers[participantFacade?.userUUID]?.retrying}" *ngIf="participantFacade.connection?.connectionState != 'connected' && appContext.retryPeers[participantFacade?.userUUID] && 
         !participantFacade.isSelf()">
     <span>{{appContext.retryPeers[participantFacade?.userUUID]?.message}}</span>
   </div>
@@ -32,13 +32,13 @@
       participantFacade.stats.report?.resolutions?.recv.height }}</p>
 
     <p>avail.S BW - {{ participantFacade.stats.report?.bandwidth?.availableSendBandwidth / 1000}}</p>
-    <p>Conn - {{ participantFacade.connectionState }}</p>
+    <p>Conn - {{ participantFacade.connection?.connectionState }}</p>
   </div>
 
   <div class="participant-control-options">
     <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
       <label title="Click to Rename">
-        {{participant.userName}}
+        {{participant.userName}} {{participantFacade.connection?.connectionState}}
       </label>
       <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>

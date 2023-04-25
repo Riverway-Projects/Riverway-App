@@ -87,7 +87,6 @@ export class Meeting {
   approveList = [];
   connectionCheckInterval = null;
   screenShareStream = null;
-  connectedUsers = [];
   screenSharePeers = {};
   onDeviceChangeCalled = false;
   cwindow: any = window;
@@ -495,6 +494,7 @@ export class Meeting {
           )
         ) {
           failedOrClosed.push(userUUID);
+          pc.reset();
         }
       });
 
@@ -607,7 +607,6 @@ export class Meeting {
 
   verifyMeetingToken(token, resolve?, reVerify = false) {
     this.rtc.verifyMeetingToken(token, reVerify, async (cb) => {
-      this.appContext.addLogsToUI(`Verify Token Complete`);
       this.meeting.participants[this.selfUser["userUUID"]] = this.selfUser;
       this.stateChange.next(this.getJSON());
       this.verifyMeetinTokenObs.next(cb);

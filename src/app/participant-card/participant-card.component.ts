@@ -67,10 +67,6 @@ export class ParticipantCardComponent implements AfterViewInit {
           let stream: MediaStream = trackEvent.streams[0];
 
           if (stream) {
-            // if (this.participantFacade.isSelf() == true) {
-            //   this.localStream = remoteStream;
-            // }
-
             // setTimeout(() => {
               if (this.participantVideo?.nativeElement) {
                 this.participantVideo.nativeElement.srcObject = stream
