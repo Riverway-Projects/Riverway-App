@@ -1057,11 +1057,6 @@ export class MeetingDialogComponent implements OnInit {
           );
         }
       }
-      this.appContext.meetingDialogsArray =
-        this.appContext.meetingDialogsArray.filter((meeting) => {
-          meeting.instance.meetingDetails.meetingUUID !==
-            this.meetingDetails.meetingUUID;
-        });
       delete this.meetingFacade;
 
       // hide dialogs
@@ -1093,6 +1088,16 @@ export class MeetingDialogComponent implements OnInit {
           this.meetingDetails
         );
       }
+
+      this.appContext.meetingDialogsArray =
+        this.appContext.meetingDialogsArray.filter((meeting) => {
+          if(meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID) {
+            return true
+          } else {
+            meeting.destroy();
+            return false;
+          }
+        });
     } catch (error) {
       this.logger.error(
         "UI",

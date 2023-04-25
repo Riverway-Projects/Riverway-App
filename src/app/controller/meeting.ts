@@ -848,6 +848,11 @@ export class Meeting {
       this.meeting.meetingUUID
     );
     this.subscribers.map((sub) => sub.unsubscribe());
+    for (let item in this.subscribersObj) {
+      if (this.subscribersObj[item]) {
+        this.subscribersObj[item].unsubscribe();
+      }
+    }
     this.appContext.stopLocalStream();
     this.stopScreenShare();
     if (!isEnd) {
