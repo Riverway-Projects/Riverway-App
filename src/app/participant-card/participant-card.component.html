@@ -40,7 +40,7 @@
       <label title="Click to Rename">
         {{participant.userName}} {{participantFacade.connection?.connectionState}}
       </label>
-      <i class="fa fa-circle" [ngClass]="{'online': participantFacade?.isOnline }"></i>
+      <i class="fa fa-circle" [ngClass]="{'online': rtc?.connected && participantFacade?.isOnline }"></i> 
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
       <small *ngIf="meetingHandler.meetingDetails.cohost == participantFacade.userUUID"><b>CO-HOST</b></small>
     </span>

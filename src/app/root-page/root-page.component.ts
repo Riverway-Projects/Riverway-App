@@ -242,6 +242,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
+      if(this.appContext.currentMeetingFacade?.selfUser?.isOnline) {
+        this.appContext.currentMeetingFacade.selfUser.isOnline = this.rtc.connected;
+      }
+
       if (data === "disconnected") {
         this.appContext.showSnackBar(
           "warning",
