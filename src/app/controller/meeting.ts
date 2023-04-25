@@ -182,7 +182,11 @@ export class Meeting {
             if (difference > 30) {
               this.meeting.participants[userUUID].isOnline = false;
             } else {
-              this.meeting.participants[userUUID].isOnline = true;
+              if(this.rtc.connected) {
+                this.meeting.participants[userUUID].isOnline = true;
+              } else {
+                this.meeting.participants[userUUID].isOnline = false;
+              }
             }
           }
         });
