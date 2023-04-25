@@ -733,7 +733,7 @@ export class PeerConnection {
       });
 
       this.dataChannel.addEventListener("error", (error) => {
-        console.error("[Datachannel] Data channel error:", error);
+        // console.error("[Datachannel] Data channel error:", error);
       });
     };
 
@@ -807,7 +807,7 @@ export class PeerConnection {
           });
 
           this.dataChannel.addEventListener("error", (error) => {
-            console.error("[Datachannel] Data channel error:", error);
+            // console.error("[Datachannel] Data channel error:", error);
           });
         }
       } else {

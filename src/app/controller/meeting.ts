@@ -182,7 +182,7 @@ export class Meeting {
             if (difference > 30) {
               this.meeting.participants[userUUID].isOnline = false;
             } else {
-              if(this.rtc.connected) {
+              if (this.rtc.connected) {
                 this.meeting.participants[userUUID].isOnline = true;
               } else {
                 this.meeting.participants[userUUID].isOnline = false;
@@ -805,7 +805,7 @@ export class Meeting {
           }
         });
 
-      this.updateMeetingsList(false);
+      // this.updateMeetingsList(false);
     });
   }
 
@@ -902,42 +902,41 @@ export class Meeting {
     this.appContext.isActiveInMeeting = false;
   }
 
-  addParticipant(meetingData) {
+  addParticipant(meetingData, userObj) {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
-      this.apiService
-        .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
-        .subscribe(async (userData: any) => {
-          let userObj = userData.userDetails;
-          if (userObj != undefined && meetingData.joinee) {
-            participantObj = new Participant(
-              userObj,
-              this.meeting.meetingUUID,
-              this.inject,
-              this
-            );
-            this.meeting.participants[meetingData.joinee] = participantObj;
-            await participantObj.createConnection(
-              meetingData,
-              this.meeting.meetingUUID
-            );
-            res(participantObj);
-          } else {
-            console.log("User not found: ", meetingData, userObj);
-            this.logger.error(
-              "Facade",
-              `User not found: ${userObj.userName || userObj.userUUID}`,
-              { ...meetingData, of: userObj.userUUID }
-            );
-            this.appContext.showSnackBar(
-              "error",
-              `User not found: ${userObj.userName || userObj.userUUID}`,
-              2000
-            );
-            rej("User not found.");
-          }
-        });
+      // this.apiService
+      //   .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
+      //   .subscribe(async (userData: any) => {
+      if (userObj != undefined && meetingData.joinee) {
+        participantObj = new Participant(
+          userObj,
+          this.meeting.meetingUUID,
+          this.inject,
+          this
+        );
+        this.meeting.participants[meetingData.joinee] = participantObj;
+        await participantObj.createConnection(
+          meetingData,
+          this.meeting.meetingUUID
+        );
+        res(participantObj);
+      } else {
+        console.log("User not found: ", meetingData, userObj);
+        this.logger.error(
+          "Facade",
+          `User not found: ${userObj.userName || userObj.userUUID}`,
+          { ...meetingData, of: userObj.userUUID }
+        );
+        this.appContext.showSnackBar(
+          "error",
+          `User not found: ${userObj.userName || userObj.userUUID}`,
+          2000
+        );
+        rej("User not found.");
+      }
     });
+    // });
   }
 
   // meeting state change shall emit changes in participant too. subscribe to all participants.
@@ -964,7 +963,7 @@ export class Meeting {
       delete this.appContext.peermanager.peers[userUUID];
     }
 
-    this.updateMeetingsList(true);
+    // this.updateMeetingsList(true);
   }
 
   fullCleanUp() {
@@ -985,7 +984,7 @@ export class Meeting {
       });
     }
 
-    this.updateMeetingsList(true);
+    // this.updateMeetingsList(true);
     this.appContext.isActiveInMeeting = false;
   }
 
@@ -1110,6 +1109,7 @@ export class Meeting {
     this.subscribersObj["addMeetingPeerListener"] = this.rtc
       .addMeetingPeerListener()
       .subscribe(async ({ meetingData, cb }) => {
+        let userObj = meetingData.userObj;
         if (meetingData.code == 404) {
           this.receivedPeerRq[meetingData.joinee] = false;
           delete this.receivedPeerRq[meetingData.joinee];
@@ -1128,7 +1128,9 @@ export class Meeting {
           );
           this.logger.info(
             "Facade",
-            `Already Received Peer request for ${meetingData.joinee}`,
+            `Already Received Peer request for ${
+              userObj.userName || meetingData.joinee
+            }`,
             { ...meetingData, of: meetingData.joinee }
           );
           this.receivedPeerRq[meetingData.joinee] = false;
@@ -1141,12 +1143,18 @@ export class Meeting {
           this.appContext.peermanager.peers[meetingData.joinee]?.connection
             ?.connectionState == "connected"
         ) {
+          console.log("User connected", userObj.userName || meetingData.joinee);
+          this.logger.info(
+            "Facade",
+            `User connected already. ${userObj.userName || meetingData.joinee}`,
+            { ...meetingData, of: meetingData.joinee }
+          );
           return;
         }
 
         this.logger.info(
           "Facade",
-          `add meeting peer for ${meetingData.joinee} - ${
+          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
             meetingData.retrying ? "Retry" : "Normal"
           }`,
           { ...meetingData, of: meetingData.joinee }
@@ -1159,14 +1167,17 @@ export class Meeting {
         }
 
         const participantObj: any = await this.addParticipant(
-          Object.assign({}, meetingData)
+          Object.assign({}, meetingData),
+          userObj
         ); // create WebRTC peer connection object and setup.
         this.meetingPeerObs.next(participantObj); // create card UI
 
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
         this.logger.info(
           "Facade",
-          `Participant Object created - ${meetingData.joinee}`,
+          `Participant Object created - ${
+            userObj.userName || meetingData.joinee
+          }`,
           { ...meetingData, of: meetingData.joinee }
         );
 
