@@ -37,7 +37,7 @@ export class PeerConnection {
   makingOffer = false;
   ignoreOffer = false;
   makeSuperior = null;
-  pendingICECandidates = [];
+  // pendingICECandidates = [];
   isICERestart = false;
   isScreenShareNego = false;
   participantRef: Participant;
@@ -85,16 +85,16 @@ export class PeerConnection {
 
     this.receivedICE.push(ice_candidate);
     if (ice_candidate.candidate) {
-      if (
-        this.connection &&
-        this.connection.remoteDescription &&
-        this.connection.remoteDescription.type
-      ) {
+      // if (
+      //   this.connection &&
+      //   this.connection.remoteDescription &&
+      //   this.connection.remoteDescription.type
+      // ) {
         this.addIceCandidate(ice_candidate);
-      } else {
-        this.participantRef.connectionLogs.push(`Add pending ICE`);
-        this.pendingICECandidates.push(ice_candidate);
-      }
+      // } else {
+      //   this.participantRef.connectionLogs.push(`Add pending ICE`);
+      //   this.pendingICECandidates.push(ice_candidate);
+      // }
     }
   }
 
@@ -140,22 +140,22 @@ export class PeerConnection {
           this.connection.setRemoteDescription(remote_description),
         ]);
 
-        this.pendingICECandidates.forEach((candidate) => {
-          this.addIceCandidate(candidate);
-        });
-        this.pendingICECandidates = [];
+        // this.pendingICECandidates.forEach((candidate) => {
+        //   this.addIceCandidate(candidate);
+        // });
+        // this.pendingICECandidates = [];
       } else {
         await this.connection.setRemoteDescription(remote_description);
         this.participantRef.connectionLogs.push(`Remote desc set`);
 
-        this.pendingICECandidates.forEach((candidate) => {
-          console.log(
-            `[peerConnection][${this.userUUID}] PROCESSING PENDING ICE`,
-            candidate
-          );
-          this.addIceCandidate(candidate);
-        });
-        this.pendingICECandidates = [];
+        // this.pendingICECandidates.forEach((candidate) => {
+        //   console.log(
+        //     `[peerConnection][${this.userUUID}] PROCESSING PENDING ICE`,
+        //     candidate
+        //   );
+        //   this.addIceCandidate(candidate);
+        // });
+        // this.pendingICECandidates = [];
       }
       if (remote_description.type == "offer") {
         this.answer = await this.connection.createAnswer();
@@ -323,7 +323,7 @@ export class PeerConnection {
         `Negotiation needed for ${this.userName}, ${this.negotiationTimes} negotiated`,
         { ...this.getConnectionStates() }
       );
-      this.pendingICECandidates = [];
+      // this.pendingICECandidates = [];
       this.generatedICE = [];
       this.createOffer();
     };
@@ -960,7 +960,7 @@ export class PeerConnection {
       this.makingOffer = false;
       this.ignoreOffer = false;
       this.makeSuperior = null;
-      this.pendingICECandidates = [];
+      // this.pendingICECandidates = [];
       this.isICERestart = false;
       this.isScreenShareNego = false;
       this.participantRef.iceConnectionState = false;
