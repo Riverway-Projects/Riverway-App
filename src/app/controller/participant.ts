@@ -366,16 +366,16 @@ export class Participant {
 
   dispatchIncoming(userStateData) {
     try {
-      this.logger.info(
-        "UI",
-        `user updated received - ${
-          userStateData.changes.type || "AV Change"
-        } - mic : ${userStateData.changes.data?.micActive}, video : ${
-          userStateData.changes.data?.videoActive
-        }`,
-        { userStateData: userStateData, participantData: this.participant },
-        this.meetingUUID
-      );
+      // this.logger.info(
+      //   "UI",
+      //   `user updated received - ${
+      //     userStateData.changes.type || "AV Change"
+      //   } - mic : ${userStateData.changes.data?.micActive}, video : ${
+      //     userStateData.changes.data?.videoActive
+      //   }`,
+      //   { userStateData: userStateData, participantData: this.participant },
+      //   this.meetingUUID
+      // );
 
       this.participant.state = {
         ...this.participant.state,

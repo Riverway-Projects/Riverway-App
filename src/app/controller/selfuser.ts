@@ -151,7 +151,6 @@ export class SelfUser extends Participant {
 
   updateDisplayPicture() {
     this.rtc.userStateChange({ type: 'profile-change', data: this.participant }, function () { })
-    console.log("+++ updated", this.participant)
     return true;
   }
 }
