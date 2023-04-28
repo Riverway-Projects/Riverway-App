@@ -86,7 +86,6 @@ import { CreateeventComponent } from "./create-event/createevent.component";
 
 import { InviteComponent } from './invite/invite.component';
 import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
-import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
 import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
 import { ParticipantCardComponent } from './participant-card/participant-card.component';
@@ -101,7 +100,6 @@ import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.
 import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
 import { JoinoptionsComponent } from "./root-page/joinoptions/joinoptions.component";
 import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-approval.component";
-import { PortalComponent } from "./portal/portal.component";
 import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
@@ -149,7 +147,6 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     TermsComponent,
     InviteComponent,
     JoinMeetingComponent,
-    MeetingtestComponent,
     MeetingDialogComponent,
     MeetingControlsComponent,
     ParticipantCardComponent,
@@ -165,7 +162,6 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     CreatemeetingComponent,
     JoinoptionsComponent,
     HostApprovalComponent,
-    PortalComponent,
     UserCardComponent,
     DebugWindowComponent,
     ScreensharePortalComponent,

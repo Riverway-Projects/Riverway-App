@@ -1,11 +1,8 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
-import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
 import { RootPageComponent } from './root-page/root-page.component';
-import { PortalComponent } from './portal/portal.component';
 import { ContactComponent } from './contact/contact.component'
-// import { AboutComponent } from './about/about.component'
 import { RecordingsComponent } from './recordings/recordings.component'
 import { TermsComponent } from './terms/terms.component'
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
@@ -20,8 +17,6 @@ const routes: Routes = [
   { path: "", component: RootPageComponent },
   // { path: 'testing', component: MeetingtestComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
-  // { path: 'portal', component: PortalComponent }, // new portal component
-  // { path: 'about', component: AboutComponent }, // new portal component
   { path: 'terms', component: TermsComponent }, // new portal component
   { path: 'privacy', component: PrivacyPolicyComponent }, // new portal component
   { path: 'contact', component: ContactComponent }, // new portal component

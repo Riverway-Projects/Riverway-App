@@ -365,7 +365,6 @@ export class MeetingDialogComponent implements OnInit {
   async startMeeting() {
     try {
       this.hostFacade = this.meetingFacade.getHost();
-      console.log("host ..set..", this.hostFacade);
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(
         this.token,
@@ -424,9 +423,6 @@ export class MeetingDialogComponent implements OnInit {
 
       if (!participantFacade.isSelf())
         participantRef.createObservers(this.meetingFacade);
-      this.appContext.addLogsToUI(
-        `Got meeting peer: ${participantFacade.userUUID}`
-      );
 
       this.windowResize = "default";
       if (participantFacade.isSelf()) {
@@ -559,7 +555,6 @@ export class MeetingDialogComponent implements OnInit {
       //   { });
 
       this.meetingFacade.requestQueueListListener().subscribe((data) => {
-        console.log("...........user ..", data);
       });
 
       // this.selfUserData.setAV(this.audioKind, this.videoKind == 'withVideo' ? true : false);
@@ -678,11 +673,6 @@ export class MeetingDialogComponent implements OnInit {
                         currentUser: this.appContext.currentUser,
                       },
                       this.meetingDetails["meetingUUID"]
-                    );
-
-                    this.appContext.addLogsToUI(
-                      `left : ${data.type} ${participantFacade.userUUID}`,
-                      true
                     );
 
                     this.participantDynRefs[

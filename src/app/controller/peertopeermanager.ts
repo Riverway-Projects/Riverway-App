@@ -22,11 +22,9 @@ export class PeertoPeerManager extends Peermanager {
     return new Promise(async (res, rej) => {
       try {
         if (!this.peers[addPeerData.joinee]) {
-          console.log("Creating new peer connection object", addPeerData, this.peers)
           this.peers[addPeerData.joinee] = new PeerConnection(addPeerData.joinee, this.inject);
           await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior, participantRef);
         } else { 
-          console.log("Using existing peer connection object", addPeerData, this.peers)
           await this.peers[addPeerData.joinee].createConnection(addPeerData.makeSuperior, participantRef)
         } 
    
@@ -39,8 +37,6 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   startConnection(addPeerData, meetingUUID?) {
-    console.log("++++ startConnection")
-
     if (this.peers[addPeerData.joinee]) {
       this.peers[addPeerData.joinee].startConnection();
     }

@@ -556,7 +556,7 @@ export class ChatComponent implements OnInit {
 
   sendChat(event: any, chatMessage, autoPopup) {
     event.preventDefault();
-    if (chatMessage.trim().length) {
+    if (chatMessage?.trim().length) {
       // this.chatMessage = chatMessage.trim();
       // setTimeout(() => {
       //   if (this.autoPopupChatTimeout) {
@@ -590,8 +590,6 @@ export class ChatComponent implements OnInit {
           moment.utc(this.initialUtcTime).unix() +
           (moment(Date.now()).unix() - moment(this.initialLocalTime).unix()),
       };
-
-      console.log("message", messageData);
 
       if (this.isquote) {
         messageData["replyMsg"] = this.quoteMsg;

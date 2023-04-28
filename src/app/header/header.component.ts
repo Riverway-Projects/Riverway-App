@@ -31,12 +31,8 @@ export class HeaderComponent implements OnInit {
   scannerEnabled = true;
   otp;
   verifyTitle = 'Verify Your Email';
-  showLogs = false;
-  showLogsBtn = false;
   isLoginLoading = false;
   createURL = `${location.protocol}//${location.host}/meetings`
-  // selectedSpeakerType= "Active";
-  // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
 
   isConfirmLoading = false;
   registerErrorMessage = '';
@@ -52,7 +48,6 @@ export class HeaderComponent implements OnInit {
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
-    console.log("+++APPCONTEXT", this.appContext)
   }
 
   showqr() {
@@ -128,18 +123,10 @@ export class HeaderComponent implements OnInit {
         this.isMobileDevice = false;
       }
     })
-
-    if (location.href.indexOf("meet.riverway.in") < 0) {
-      this.showLogsBtn = true;
-    }
   }
 
   toggle() {
     this.appContext.sidebarActive = !this.appContext.sidebarActive;
-  }
-
-  showLogsDialog() {
-    this.showLogs = true;
   }
 
   closeMeetingDialog() {
@@ -173,10 +160,6 @@ export class HeaderComponent implements OnInit {
     this.api.logout().subscribe(e => {
       location.reload();
     })
-  }
-
-  closeLogs() {
-    this.showLogs = false;
   }
 
   registerCancel() {

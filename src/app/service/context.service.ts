@@ -48,7 +48,6 @@ export class ContextService {
   isMobile = false;
   sidebar = false;
   logs: any = [];
-  logsUI = [];
   logsInterval;
   token = "";
   newEvent = {
@@ -344,7 +343,6 @@ export class ContextService {
 
   sendLogs(logLevel = "info", status, message, obj) {
     // this.logger[logLevel ? logLevel : 'info'](status, message, obj);
-    this.addLogsToUI(message);
     this.logs.push({ logLevel, status, message, obj });
     this.clearLogs();
   }
@@ -389,12 +387,6 @@ export class ContextService {
   sendRollbar(message, data) {
     // Needs the rollbar object from the constructor.
     // this.rollbar.info(message, data);
-  }
-
-  addLogsToUI(msg = "", highlight = false) {
-    if (location.href.indexOf("meet.riverway.in") < 0) {
-      this.logsUI.push({ msg: msg.trim(), highlight });
-    }
   }
 
   parseUAgent() {
@@ -684,7 +676,6 @@ export class ContextService {
 
     const audioContext = new AudioContext();
     audioContext.onstatechange = (event: any) => {
-      console.log("++++ audioxctc ", event.target.state);
     };
 
     await audioContext.audioWorklet.addModule(

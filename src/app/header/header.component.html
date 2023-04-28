@@ -124,15 +124,6 @@
   </ng-template>
 </nz-modal>
 
-<nz-modal [(nzVisible)]="showLogs" [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
-  <div style="height: 500px; overflow: hidden auto;">
-    <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
-  </div>
-  <ng-template #logsFooter>
-    <button nz-button nzType="default" (click)="closeLogs()">Cancel</button>
-  </ng-template>
-</nz-modal>
-
 <nz-modal [(nzVisible)]="showLogin" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
   <ng-container *nzModalContent>
 
