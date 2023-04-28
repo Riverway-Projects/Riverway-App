@@ -350,7 +350,7 @@ export class ScreenSharePeerConnection {
         var split = ice_candidate.candidate.split(" ")
         // split[2] = 'tcp'
         // ice_candidate.candidate = split.join(" ")
-        this.logger.info("Facade", `Got ICE from ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting?.meetingUUID);
+        // this.logger.info("Facade", `Got ICE from ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`, { ...this.getConnectionStates(), ice_candidate }, this.appContext.currentMeeting?.meetingUUID);
         console.log(`[screenSharePeer][${this.userUUID}] Adding ICE - ${this.userName} - ${split[4]}:${split[5]} - ${split[7]}`, split);
         await this.connection.addIceCandidate(new RTCIceCandidate(ice_candidate))
       } catch (e) {
@@ -445,7 +445,6 @@ export class ScreenSharePeerConnection {
     try {
       let sender = this.getVideoSender();
       if (!sender) return;
-      console.log("[screen]", sender)
 
       const parameters = sender.getParameters();
       if (!parameters.encodings) {
@@ -476,7 +475,6 @@ export class ScreenSharePeerConnection {
       sender
         .setParameters(parameters)
         .then(() => {
-          console.log("[screen] Bandwidth set: ", newBandwidth, sender.getParameters());
         })
         .catch((e) => console.error(e));
     } catch (e) {

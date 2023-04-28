@@ -8,6 +8,7 @@ import { Subject } from "rxjs";
 // import { Peermanager } from './peermanager';
 import { RtcService } from "../service/rtc.service";
 import { Meeting } from "./meeting";
+import { PeerConnection } from "./peerconnection";
 
 export class Participant {
   participant: any = {};
@@ -45,6 +46,7 @@ export class Participant {
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
   isUnmuteCalled = false;
+  connection: PeerConnection;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -57,16 +59,9 @@ export class Participant {
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
     this.peermanager = this.appContext.peermanager;
-    console.log("+++ PM ", this.peermanager);
     this.userUUID = this.participant["userUUID"];
     this.userName = this.participant["userName"];
     this.meetingFacade = meetingFacade;
-    console.log(
-      "partcipant constructor ..",
-      this.userUUID,
-      this.participant,
-      meetingUUID
-    );
 
     console.log(
       `[peerConnection][${this.userUUID}] Creating new participant.ts object for ${userDetails.userName}`,
@@ -77,7 +72,6 @@ export class Participant {
 
     this.subscribers.push(
       this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
-        console.log(`[WEBRTC] ICE Handler`);
         this.peermanager.handleICE(this.userUUID, data);
       })
     );
@@ -86,7 +80,6 @@ export class Participant {
       this.rtc
         .meetingSDPListener(this.userUUID)
         .subscribe(async (data: any) => {
-          console.log(`[WEBRTC] SDP Handler`);
           this.peermanager.handleSDP(this.userUUID, data);
         })
     );
@@ -102,7 +95,7 @@ export class Participant {
           if (this.peermanager.handleLeave)
             this.peermanager.handleLeave(this.userUUID, data);
         })
-    );
+    ); 
 
     this.subscribers.push(
       this.rtc
@@ -227,7 +220,6 @@ export class Participant {
   }
 
   onTrack() {
-    console.log("Track Received in participant .... manager", this.peermanager);
     return this.peermanager.onTrack(this.userUUID);
   }
 
@@ -314,13 +306,10 @@ export class Participant {
         isAuto: true,
         done: true,
       };
-      this.appContext.retryPeers[this.userUUID].message =
-        "Auto retry failed. Please try manual retry button.";
-      this.appContext.peermanager.peers[this.userUUID].connection.close();
+      this.appContext.peermanager.peers[this.userUUID].reset();
       this.logger.info(
         "Facade",
-        `Auto retry failed with ${this.participant.userName}`,
-        {}
+        `Auto retry failed with ${this.participant.userName}`
       );
       return;
     }
@@ -376,22 +365,16 @@ export class Participant {
 
   dispatchIncoming(userStateData) {
     try {
-      console.log(
-        "[ToggleAV] despatchIncoming .....",
-        userStateData,
-        this.participant
-      );
-
-      this.logger.info(
-        "UI",
-        `user updated received - ${
-          userStateData.changes.type || "AV Change"
-        } - mic : ${userStateData.changes.data?.micActive}, video : ${
-          userStateData.changes.data?.videoActive
-        }`,
-        { userStateData: userStateData, participantData: this.participant },
-        this.meetingUUID
-      );
+      // this.logger.info(
+      //   "UI",
+      //   `user updated received - ${
+      //     userStateData.changes.type || "AV Change"
+      //   } - mic : ${userStateData.changes.data?.micActive}, video : ${
+      //     userStateData.changes.data?.videoActive
+      //   }`,
+      //   { userStateData: userStateData, participantData: this.participant },
+      //   this.meetingUUID
+      // );
 
       this.participant.state = {
         ...this.participant.state,

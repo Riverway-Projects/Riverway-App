@@ -76,7 +76,6 @@ export class AppComponent implements OnInit {
     this.router.events.subscribe((event: Event) => {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
-        console.log("Inside routes recognized ... ", params);
         let otum = params.otum;
         this.otum = otum;
         if (
@@ -98,8 +97,6 @@ export class AppComponent implements OnInit {
             this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
             return;
           }
-
-          console.log("meetingcheck ...", data);
 
           let isRegistering = localStorage.getItem("isRegistering");
 
@@ -190,7 +187,6 @@ export class AppComponent implements OnInit {
             this.rtc.init(this.appContext.userToken);
 
             this.rtc.waitUntilConnected().subscribe((data) => {
-              console.log("connect to rtc ..existing user");
               this.checkDataAvailable = true;
               this.appContext.showGlobalLoader = false;
             });

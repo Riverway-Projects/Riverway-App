@@ -37,7 +37,6 @@ export class ParticipantsListComponent implements OnInit {
     this.meetingObj = data.meeting;
 
     this.meetingFacade.stateChange.subscribe((data) => {
-      console.log("Stage Change Triggered ..", data);
       this.meetingObj = data.meeting;
     })
 
