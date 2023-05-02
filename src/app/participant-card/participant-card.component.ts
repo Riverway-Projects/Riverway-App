@@ -70,7 +70,10 @@ export class ParticipantCardComponent implements AfterViewInit {
             // setTimeout(() => {
               if (this.participantVideo?.nativeElement) {
                 this.participantVideo.nativeElement.srcObject = stream
-                this.participantVideo.nativeElement.play();
+                try {
+                  this.participantVideo.nativeElement.play();
+                } catch(e) {
+                }
                 this.meetingHandler.logger.info(
                   "UI",
                   "Ontrack event - Stream attached to video element.",

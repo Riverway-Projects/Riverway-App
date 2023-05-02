@@ -9,7 +9,7 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
         <div class="debug-columns">
           <div style="width: 100%; display: flex; flex-wrap: wrap;">
             <div>
-              <b>Sender - {{debug.value.custom.senders.length}} Nos</b>
+              <b>Sender - {{debug.value.custom?.senders?.length}} Nos</b>
               <div *ngFor="let item of debug.value.custom.senders"
                 style="border: 1px solid #444;margin: 1px; width: 200px">
                 <b>&nbsp; Track - {{item.track.kind}}</b>
@@ -29,7 +29,7 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
               </div>
             </div>
             <div>
-              <b>Receiver - {{debug.value.custom.receivers.length}} Nos</b>
+              <b>Receiver - {{debug.value.custom?.receivers?.length}} Nos</b>
               <div *ngFor="let item of debug.value.custom.receivers"
                 style="border: 1px solid #444;margin: 1px; width: 200px">
                 <b>&nbsp; Track - {{item.track.kind}}</b>
