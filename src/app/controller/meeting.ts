@@ -1553,12 +1553,10 @@ export class Meeting {
               }
             }
 
-            console.log("+++ PEER CONNECTION", pc);
           });
         }
 
         resolve("done");
-        console.log("+++ audioinput", deviceId, stream);
       }
     });
   }

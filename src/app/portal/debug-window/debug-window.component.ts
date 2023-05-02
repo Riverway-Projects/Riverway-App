@@ -126,7 +126,6 @@ export class DebugWindowComponent implements OnInit {
           result.connectionType.transport;
           result.bandwidth.speed; // bandwidth download speed (bytes per second)
 
-          console.log("++++ abbad", result)
           result.user = pco
           result.connection = pc
           result.custom = {}
