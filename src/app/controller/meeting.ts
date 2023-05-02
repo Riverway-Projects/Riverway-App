@@ -1452,19 +1452,24 @@ export class Meeting {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
         this.appContext.localStream
-          .getTracks()
-          .forEach((track) => track.stop());
+          .getAudioTracks()
+          .forEach((track) => {
+            track.stop()
+            this.appContext.localStream.removeTrack(track);
+          });
 
-        this.appContext.localStream = await this.media.getStreamByID(
+        let audioStream = await this.media.getStreamByID(
           deviceId,
           null
         );
+
+        let newAudioTrack = audioStream.getAudioTracks()[0];
+        this.appContext.localStream.addTrack(newAudioTrack);
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
           this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
             this.appContext.localStream;
 
-        let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
         if (this.selfUser) {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
@@ -1472,7 +1477,6 @@ export class Meeting {
 
         console.log("Creating audio meter");
         this.appContext.createAudioMeter();
-
         console.log("created audio meter");
         if (
           newAudioTrack &&

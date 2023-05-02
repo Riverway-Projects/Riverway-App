@@ -252,15 +252,16 @@ export class ContextService {
   avConstraints = {
     video: {
       width: {
-        min: "300",
-        max: "640",
+        min: 320,
+        max: 1280,
       },
       height: {
-        min: "200",
-        max: "480",
+        min: 240,
+        max: 720,
       },
       frameRate: {
-        max: "15",
+        min: 15,
+        max: 30,
       },
     },
   };

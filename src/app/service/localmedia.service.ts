@@ -175,16 +175,19 @@ export class LocalmediaService {
     });
   }
 
-  getStreamByID(audioId, videoId) {
+  getStreamByID(audioId, videoId, type = 'true') { // type = false is video, true screenshare meeting.
     const audioSource = audioId;
-    const videoSource = videoId;
 
-    const constraints = {
+    let constraints: any = {
       audio: {
         ...audio_constraint,
         deviceId: audioSource ? { exact: audioSource } : undefined,
       },
     };
+
+    if (type == 'false') {
+      constraints.video = this.appContext.avConstraints.video
+    }
 
     return navigator.mediaDevices.getUserMedia(constraints);
   }

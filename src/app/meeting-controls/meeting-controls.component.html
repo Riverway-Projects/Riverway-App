@@ -33,7 +33,7 @@
 </mat-menu>
 
 <div class="bottom-control-panel"
-  [ngClass]="{'d-none': isLandscapeMobileView, 'col-6-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
+  [ngClass]="{'d-none': isLandscapeMobileView, 'col-5-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
   <div class="control-item" [ngClass]="{'av-pending': appContext.toggleAVPending }">
     <span>
       <p class="mic-icon">

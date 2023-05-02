@@ -28,6 +28,7 @@ export class DebugWindowComponent implements OnInit {
   rtcDebug: any = {}
   moreOpen = {};
   strIntervals = {};
+  debugItemIgnoreList = ['channelCount', 'deviceId', 'groupId', 'echoCancellation', 'autoGainControl', 'latency', 'noiseSuppression', 'sampleRate', 'sampleSize', 'aspectRatio', 'resizeMode']
 
   ngOnInit() {
   }
@@ -59,6 +60,23 @@ export class DebugWindowComponent implements OnInit {
 
   getDevice() {
     return this.appContext.enumeratedDevices.audiooutput.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
+  }
+
+  getTrackSettings(track) {
+    const settings = track.getSettings()
+    let htmlStr = ""
+    for(let item in settings) {
+      if(this.debugItemIgnoreList.includes(item))
+        continue
+
+      if(item == 'frameRate') {
+        htmlStr += `<p class='debug-items'> ${item}: ${Number(settings[item]).toFixed(2)} </p>`
+      } else {
+        htmlStr += `<p class='debug-items'> ${item}: ${settings[item]} </p>`
+      }
+    }
+
+    return htmlStr;
   }
   
   async ngAfterViewInit() {
@@ -108,6 +126,7 @@ export class DebugWindowComponent implements OnInit {
           result.connectionType.transport;
           result.bandwidth.speed; // bandwidth download speed (bytes per second)
 
+          console.log("++++ abbad", result)
           result.user = pco
           result.connection = pc
           result.custom = {}
