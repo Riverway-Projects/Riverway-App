@@ -235,7 +235,7 @@ export class ContextService {
   soundMeterObjs: any = {};
 
   selfUserRef: any = {};
-  isShowScreenShare: Boolean = true;
+  isShowScreenShare: Boolean = false;
   debugWindowRef = null;
   isActiveInMeeting = false;
   noTokenLogger = null;
@@ -651,6 +651,23 @@ export class ContextService {
       life: data.duration,
       styleClass: "custom-message",
       contentStyleClass: `custom-message-content ${data.msgId}`,
+    });
+
+    return data.msgId;
+  }
+
+  viewSSNotification(data?: any, cb?: any) {
+    this.primeMsgService.add({
+      key: "viewSS",
+      data: {
+        userName: data.userName
+      },
+      severity: data.type || "info",
+      summary: data.title,
+      detail: data.body,
+      life: data.duration,
+      styleClass: "custom-message",
+      contentStyleClass: `custom-message-content is sharing screen.To access the shared content, please click on "View".`,
     });
 
     return data.msgId;

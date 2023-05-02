@@ -54,9 +54,10 @@
               <mat-checkbox [(ngModel)]="isAgreed">
                 I agree to the <a href="/terms" target="__blank">Terms & Conditions</a>
               </mat-checkbox>
-              <p>Refer to the Frequently Asked Questions (FAQ) page to learn more about the app features and certain limitations.</p>
             </div>
-
+            <div>
+              <p>Refer to the <a href="/faq" target="__blank"> Frequently Asked Questions (FAQ)</a> page to learn more about the app features and certain limitations.</p>
+            </div>
             <div class="dialog-actions">
               <button [disabled]="!isAgreed || username.length <= 0" (click)="joinConference();" class="text-white custom-button tiny primary"
                 color="accent">
