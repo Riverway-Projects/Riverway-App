@@ -53,10 +53,11 @@
                     {{moment(meeting.scheduleMeetStart).format("DD MMM YYYY")}},
                     {{moment(meeting.scheduleMeetStart).format("h:mm a")}} -
                     {{moment(meeting.scheduleMeetEnd).format("h:mm a") }}</div>
-                  <div *ngIf="!meeting['restartedTime']" class="created-on"><span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
+                  <div *ngIf="!meeting['restartedTime']" class="created-on"><span>{{ meeting.type == 'scheduled' ?
+                      'Created': 'Started'}}</span> Time:
                     {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}</div>
-                    <div *ngIf="meeting['restartedTime']" class="restarted-on created-on"><span>Restarted</span> Time:
-                      {{ moment(Number(meeting['restartedTime'])).format("DD MMM YYYY, hh:mm A") }}</div>
+                  <div *ngIf="meeting['restartedTime']" class="restarted-on created-on"><span>Restarted</span> Time:
+                    {{ moment(Number(meeting['restartedTime'])).format("DD MMM YYYY, hh:mm A") }}</div>
                 </span>
               </span>
               <div class="actions-card">
@@ -201,6 +202,21 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
+<p-toast key="viewSS" (onClose)="close()" [baseZIndex]="5000">
+  <ng-template let-viewss pTemplate="viewSS">
+    <div class="viewSS-container">
+      {{viewss.data.userName}}
+      <p><b>{{viewss.summary}}</b></p>
+      <p>{{viewss.detail}}</p>
+      <div>
+        <small>{{viewss.timestamp}}</small>
+      </div>
+    </div>
+    <div>
+      <button class="custom-button small primary" type="submit" (click)="appContext.isShowScreenShare = true">View</button>
+    </div>
+  </ng-template>
+</p-toast>
 
 
 <app-createmeeting *ngIf="showCreateMeetingTopic" (createMeetingOutput)="createMeetingInput($event)"
@@ -279,11 +295,11 @@
   Feedback
 </button>
 
-<div class="keepAppForeground" *ngIf="isAppFG"> The OS of the smartphone can close this one if you start another app. Reopen this app or click the join link in your invitation if you can no longer hear the other meeting participants.
+<div class="keepAppForeground" *ngIf="isAppFG"> The OS of the smartphone can close this one if you start another app.
+  Reopen this app or click the join link in your invitation if you can no longer hear the other meeting participants.
 
   <div class="fg-buttons">
-    <button mat-button="" color="primary"
-      class="mat-focus-indicator mat-button mat-button-base mat-primary">
+    <button mat-button="" color="primary" class="mat-focus-indicator mat-button mat-button-base mat-primary">
       <span class="mat-button-wrapper" (click)="keepAppFG()">OK, GOT IT</span>
       <span matripple="" class="mat-ripple mat-button-ripple"></span>
       <span class="mat-button-focus-overlay"></span>
