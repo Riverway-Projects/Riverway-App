@@ -251,18 +251,9 @@ export class ContextService {
   audioCtxNodes = {};
   avConstraints = {
     video: {
-      width: {
-        min: 320,
-        max: 1280,
-      },
-      height: {
-        min: 240,
-        max: 720,
-      },
-      frameRate: {
-        min: 15,
-        max: 30,
-      },
+      width: 320,
+      height: 240,
+      frameRate: 15,
     },
   };
 
