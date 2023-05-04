@@ -55,9 +55,22 @@ export class ParticipantCardComponent implements AfterViewInit {
         this.appContext.localStream;
     }
 
+    // this.participantVideo.nativeElement.addEventListener('resize', ev => {
+    //   console.log(': Resize event, size ', this.participantVideo.nativeElement.videoWidth, 'x', this.participantVideo.nativeElement.videoHeight);
+    // });
+
     setTimeout(() => {
       this.cd.detectChanges();
     }, 0);
+  }
+
+  adjustBandwidth(bandwidth) {
+    for (let userUUID in this.appContext.peermanager.peers) {
+      let pco = this.appContext.peermanager.peers[userUUID];
+      pco.setBandwidthNew(bandwidth);
+    }
+
+    this.appContext.currentBandwidth = bandwidth;
   }
 
   createObservers(meetingFacade) {

@@ -4,93 +4,96 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
   <div class="debug-main-window" >
     <div *ngIf="appContext.peermanager">
       <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
-        <b>Debug for {{debug.value.user.userName}} - {{debug.value.isOfferer !== 'true' ? 'Created Offer': 'Created
-          Answer'}}</b>
-        <div class="debug-columns">
-          <div style="width: 100%; display: flex; flex-wrap: wrap;">
-            <div>
-              <b>Sender - {{debug.value.custom?.senders?.length}} Nos</b>
-              <div *ngFor="let item of debug.value.custom.senders"
-                style="border: 1px solid #444;margin: 1px; width: 200px">
-                <b>&nbsp; Track - {{item.track.kind}}</b>
-                <p class="debug-items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
-                <p class="debug-items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
-
-                <div [innerHTML]="getTrackSettings(item.track)"></div>
-                <b>&nbsp; Transport:</b>
-                <p class="debug-items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
-                <p class="debug-items">&nbsp;&nbsp; ICE gatheringState:
-                  {{item.transport.iceTransport.gatheringState}}</p>
-                <p class="debug-items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
-                <span style="
-                font-size: 10px;
-                font-weight: bold;
-                line-height: 4px;">{{item.track.label}}</span>
+        <div *ngIf="debug.value.connection.connectionState !== 'closed'">
+          <b>Debug for {{debug.value.user.userName}} - {{debug.value.isOfferer !== 'true' ? 'Created Offer': 'Created
+            Answer'}}</b>
+          <div class="debug-columns">
+            <div style="width: 100%; display: flex; flex-wrap: wrap;">
+              <div>
+                <b>Sender - {{debug.value.custom?.senders?.length}} Nos</b>
+                <div *ngFor="let item of debug.value.custom.senders"
+                  style="border: 1px solid #444;margin: 1px; width: 200px">
+                  <b>&nbsp; Track - {{item.track.kind}}</b>
+                  <p class="debug-items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
+  
+                  <div [innerHTML]="getTrackSettings(item.track)"></div>
+                  <b>&nbsp; Transport:</b>
+                  <p class="debug-items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; ICE gatheringState:
+                    {{item.transport.iceTransport.gatheringState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
+                  <span style="
+                  font-size: 10px;
+                  font-weight: bold;
+                  line-height: 4px;">{{item.track.label}}</span>
+                </div>
+              </div>
+              <div>
+                <b>Receiver - {{debug.value.custom?.receivers?.length}} Nos</b>
+                <div *ngFor="let item of debug.value.custom.receivers"
+                  style="border: 1px solid #444;margin: 1px; width: 200px">
+                  <b>&nbsp; Track - {{item.track.kind}}</b>
+                  <p class="debug-items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; playing: {{!debug.value?.user?.participantRef?.cardRef?.participantVideo?.nativeElement?.paused}}</p>
+                  <div [innerHTML]="getTrackSettings(item.track)"></div>
+                  <b>&nbsp; Transport:</b>
+                  <p class="debug-items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; ICE gatheringState:
+                    {{item.transport.iceTransport.gatheringState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
+                  <span style="
+                  font-size: 10px;
+                  font-weight: bold;
+                  line-height: 4px;">{{getDevice()}}</span>
+                </div>
+              </div>
+              <div>
+                <b>&nbsp;GENERAL</b>
+                <div style="border: 1px solid #444;margin: 1px; width: 200px">
+                  <p class="debug-items">&nbsp;&nbsp;Bandwidth: {{debug.value.bandwidth.speed / 1000}} KB</p>
+                  
+                  <p class="debug-items">&nbsp;&nbsp;Audio Bytes Sent: {{debug.value.audio.bytesSent/ 1000}} KB</p>
+                  <p class="debug-items">&nbsp;&nbsp;Audio Bytes Received: {{debug.value.audio.bytesReceived/ 1000}} KB</p>
+                  <p class="debug-items">&nbsp;&nbsp;Audio Latency: {{debug.value.audio.latency}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;Audio packetsLost: {{debug.value.audio.packetsLost}}</p>
+                  <br/>
+                  <p class="debug-items">&nbsp;&nbsp;Video Bytes Sent: {{debug.value.video.bytesSent/ 1000}} KB</p>
+                  <p class="debug-items">&nbsp;&nbsp;Video Bytes Received: {{debug.value.video.bytesReceived/ 1000}} KB</p>
+                  <p class="debug-items">&nbsp;&nbsp;Video Latency: {{debug.value.video.latency}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;Video packetsLost: {{debug.value.video.packetsLost}}</p>
+                  <br/>
+                  
+                  <!-- <p class="debug-items">Encryption: {{debug.value.encryption}}</p> -->
+                  <p class="debug-items">&nbsp;&nbsp;ICE State: {{debug.value.connection.iceConnectionState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;Connection State: {{debug.value.connection.connectionState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;Signalling State: {{debug.value.connection.signalingState}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;Gathering State: {{debug.value.connection.iceGatheringState}}</p>
+                  <br/>
+  
+                  <p class="debug-items">&nbsp;&nbsp;availableSendBandwidth: {{debug.value.bandwidth.availableSendBandwidth}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;encodedPerSecond: {{debug.value.bandwidth.encodedPerSecond}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;googActualEncBitrate: {{debug.value.bandwidth.googActualEncBitrate}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;googTargetEncBitrate: {{debug.value.bandwidth.googTargetEncBitrate}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;googTransmitBitrate: {{debug.value.bandwidth.googTransmitBitrate}}</p>
+                  <p class="debug-items">&nbsp;&nbsp;sentPerSecond: {{debug.value.bandwidth.sentPerSecond}}</p>
+                </div>
               </div>
             </div>
-            <div>
-              <b>Receiver - {{debug.value.custom?.receivers?.length}} Nos</b>
-              <div *ngFor="let item of debug.value.custom.receivers"
-                style="border: 1px solid #444;margin: 1px; width: 200px">
-                <b>&nbsp; Track - {{item.track.kind}}</b>
-                <p class="debug-items">&nbsp;&nbsp; enabled: {{item.track.enabled}}</p>
-                <p class="debug-items">&nbsp;&nbsp; muted: {{item.track.muted}}</p>
-                <p class="debug-items">&nbsp;&nbsp; readyState: {{item.track.readyState}}</p>
-                <p class="debug-items">&nbsp;&nbsp; playing: {{!debug.value?.user?.participantRef?.cardRef?.participantVideo?.nativeElement?.paused}}</p>
-                <div [innerHTML]="getTrackSettings(item.track)"></div>
-                <b>&nbsp; Transport:</b>
-                <p class="debug-items">&nbsp;&nbsp; state: {{item.transport.state}}</p>
-                <p class="debug-items">&nbsp;&nbsp; ICE gatheringState:
-                  {{item.transport.iceTransport.gatheringState}}</p>
-                <p class="debug-items">&nbsp;&nbsp; ICE state: {{item.transport.iceTransport.state}}</p>
-                <span style="
-                font-size: 10px;
-                font-weight: bold;
-                line-height: 4px;">{{getDevice()}}</span>
-              </div>
-            </div>
-            <div>
-              <b>&nbsp;GENERAL</b>
-              <div style="border: 1px solid #444;margin: 1px; width: 200px">
-                <p class="debug-items">&nbsp;&nbsp;Bandwidth: {{debug.value.bandwidth.speed / 1000}} KB</p>
-                
-                <p class="debug-items">&nbsp;&nbsp;Audio Bytes Sent: {{debug.value.audio.bytesSent/ 1000}} KB</p>
-                <p class="debug-items">&nbsp;&nbsp;Audio Bytes Received: {{debug.value.audio.bytesReceived/ 1000}} KB</p>
-                <p class="debug-items">&nbsp;&nbsp;Audio Latency: {{debug.value.audio.latency}}</p>
-                <p class="debug-items">&nbsp;&nbsp;Audio packetsLost: {{debug.value.audio.packetsLost}}</p>
-                <br/>
-                <p class="debug-items">&nbsp;&nbsp;Video Bytes Sent: {{debug.value.video.bytesSent/ 1000}} KB</p>
-                <p class="debug-items">&nbsp;&nbsp;Video Bytes Received: {{debug.value.video.bytesReceived/ 1000}} KB</p>
-                <p class="debug-items">&nbsp;&nbsp;Video Latency: {{debug.value.video.latency}}</p>
-                <p class="debug-items">&nbsp;&nbsp;Video packetsLost: {{debug.value.video.packetsLost}}</p>
-                <br/>
-                
-                <!-- <p class="debug-items">Encryption: {{debug.value.encryption}}</p> -->
-                <p class="debug-items">&nbsp;&nbsp;ICE State: {{debug.value.connection.iceConnectionState}}</p>
-                <p class="debug-items">&nbsp;&nbsp;Connection State: {{debug.value.connection.connectionState}}</p>
-                <p class="debug-items">&nbsp;&nbsp;Signalling State: {{debug.value.connection.signalingState}}</p>
-                <p class="debug-items">&nbsp;&nbsp;Gathering State: {{debug.value.connection.iceGatheringState}}</p>
-                <br/>
-
-                <p class="debug-items">&nbsp;&nbsp;availableSendBandwidth: {{debug.value.bandwidth.availableSendBandwidth}}</p>
-                <p class="debug-items">&nbsp;&nbsp;encodedPerSecond: {{debug.value.bandwidth.encodedPerSecond}}</p>
-                <p class="debug-items">&nbsp;&nbsp;googActualEncBitrate: {{debug.value.bandwidth.googActualEncBitrate}}</p>
-                <p class="debug-items">&nbsp;&nbsp;googTargetEncBitrate: {{debug.value.bandwidth.googTargetEncBitrate}}</p>
-                <p class="debug-items">&nbsp;&nbsp;googTransmitBitrate: {{debug.value.bandwidth.googTransmitBitrate}}</p>
-                <p class="debug-items">&nbsp;&nbsp;sentPerSecond: {{debug.value.bandwidth.sentPerSecond}}</p>
-              </div>
-            </div>
-
           </div>
-        </div>
-        <div>
-          <button style="color: white; background: #000; padding: 5px 10px; border: 1px solid #000;" (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
-          <div *ngIf="moreOpen[debug.value.user.userUUID]">
-            <!-- <ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer> -->
-            <div [innerHTML]="debugDataStr[debug.value.user.userUUID]"></div>
+          <div>
+            <button style="color: white; background: #000; padding: 5px 10px; border: 1px solid #000;" (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
+            <div *ngIf="moreOpen[debug.value.user.userUUID]">
+              <!-- <ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer> -->
+              <div [innerHTML]="debugDataStr[debug.value.user.userUUID]"></div>
+            </div>
           </div>
         </div>
       </div>
+
+      
     </div>
 </div>
 </p-dialog>

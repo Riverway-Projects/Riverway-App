@@ -241,7 +241,15 @@ export class ContextService {
   noTokenLogger = null;
   environment = environment.environment;
   debugParticipantCard = false;
-  initialBandWidth = 2000;
+  bandwidths = {
+    auto: "auto",
+    high: 700,
+    mid: 500,
+    low: 200,
+    vlow: 100,
+  };
+  maxBandwidth = 1000
+  currentBandwidth = 'auto'
   initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
@@ -251,9 +259,15 @@ export class ContextService {
   audioCtxNodes = {};
   avConstraints = {
     video: {
-      width: 192,
-      height: 144,
-      frameRate: 15,
+      width: {
+        max: 640
+      },
+      height: {
+        max: 480
+      },
+      frameRate: {
+        max: 30
+      },
     },
   };
 
