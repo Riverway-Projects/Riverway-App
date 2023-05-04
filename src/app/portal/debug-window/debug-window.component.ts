@@ -70,9 +70,9 @@ export class DebugWindowComponent implements OnInit {
         continue
 
       if(item == 'frameRate') {
-        htmlStr += `<p class='debug-items'> ${item}: ${Number(settings[item]).toFixed(2)} </p>`
+        htmlStr += `<p class='debug-items'>&nbsp;&nbsp; ${item}: ${Number(settings[item]).toFixed(2)} </p>`
       } else {
-        htmlStr += `<p class='debug-items'> ${item}: ${settings[item]} </p>`
+        htmlStr += `<p class='debug-items'>&nbsp;&nbsp; ${item}: ${settings[item]} </p>`
       }
     }
 
@@ -117,11 +117,6 @@ export class DebugWindowComponent implements OnInit {
               result.nomore();
             }
   
-            try {
-              this.resultData[userUUID] = result;
-            } catch(e) {
-              // console.error(e)
-            }
             result.connectionType.remote.ipAddress;
             result.connectionType.remote.candidateType;
             result.connectionType.transport;
