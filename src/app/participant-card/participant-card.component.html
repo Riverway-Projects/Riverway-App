@@ -75,7 +75,7 @@
         <i class="fa fa-edit"></i>Rename
       </button>
       <button mat-menu-item *ngIf="participantFacade.isSelf()" [matMenuTriggerFor]="videoQualityMenu">
-        <i class="fa fa-edit"></i>Video Quality
+        <i class="fa fa-gear"></i>Video Quality
       </button>
       <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
         *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
