@@ -59,7 +59,7 @@ export class DebugWindowComponent implements OnInit {
   }
 
   getDevice() {
-    return this.appContext.enumeratedDevices.audiooutput.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
+    return this.appContext.enumeratedDevices?.audiooutput?.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
   }
 
   getTrackSettings(track) {

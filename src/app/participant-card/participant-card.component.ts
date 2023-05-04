@@ -24,7 +24,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   participant: any = {};
   localStream = null;
   showLogs = false;
-  resize = false
+  resize = false;
 
   Object = Object;
 
@@ -76,46 +76,63 @@ export class ParticipantCardComponent implements AfterViewInit {
   createObservers(meetingFacade) {
     try {
       this.participantFacade.subscribers.push(
-        this.participantFacade.onTrack().subscribe((trackEvent: RTCTrackEvent) => {
-          let stream: MediaStream = trackEvent.streams[0];
+        this.participantFacade
+          .onTrack()
+          .subscribe((trackEvent: RTCTrackEvent) => {
+            try {
+              let stream: MediaStream = trackEvent.streams[0];
 
-          if (stream) {
-            // setTimeout(() => {
-              if (this.participantVideo?.nativeElement) {
-                this.participantVideo.nativeElement.srcObject = stream
-                try {
-                  this.participantVideo.nativeElement.play();
-                } catch(e) {
+              if (stream) {
+                // setTimeout(() => {
+                if (this.participantVideo?.nativeElement) {
+                  this.participantVideo.nativeElement.srcObject = stream;
+                  try {
+                    this.participantVideo.nativeElement.play();
+                  } catch (e) {}
+                  this.meetingHandler.logger.info(
+                    "UI",
+                    "Ontrack event - Stream attached to video element.",
+                    {
+                      stream,
+                      of: this.participantFacade.userUUID,
+                      isPlaying: !this.participantVideo.nativeElement.paused,
+                    }
+                  );
+                  if (this.appContext.audioCtx) {
+                    this.appContext.audioCtxNodes[
+                      this.participantFacade["userUUID"]
+                    ] = this.appContext.audioCtx
+                      .createMediaStreamSource(stream)
+                      .connect(this.appContext.recorderDestination);
+                  }
+
+                  this.rtc.userStateChange(
+                    { data: meetingFacade.selfUser.participant.state },
+                    function () {}
+                  );
+                } else {
+                  this.meetingHandler.logger.info(
+                    "UI",
+                    "Ontrack event - Participant video element not rendered.",
+                    { stream, of: this.participantFacade.userUUID }
+                  );
                 }
-                this.meetingHandler.logger.info(
-                  "UI",
-                  "Ontrack event - Stream attached to video element.",
-                  { stream, of: this.participantFacade.userUUID, isPlaying: !this.participantVideo.nativeElement.paused }
-                );
-                if(this.appContext.audioCtx) {
-                  this.appContext.audioCtxNodes[this.participantFacade["userUUID"]] = this.appContext.audioCtx.createMediaStreamSource(stream).connect(this.appContext.recorderDestination)
-                }
-                
-                this.rtc.userStateChange(
-                  { data: meetingFacade.selfUser.participant.state },
-                  function () {}
-                );
+                // }, 500);
               } else {
                 this.meetingHandler.logger.info(
                   "UI",
-                  "Ontrack event - Participant video element not rendered.",
+                  "Ontrack event - stream is not available.",
                   { stream, of: this.participantFacade.userUUID }
                 );
               }
-            // }, 500);
-          } else {
-            this.meetingHandler.logger.info(
-              "UI",
-              "Ontrack event - stream is not available.",
-              { stream, of: this.participantFacade.userUUID }
-            );
-          }
-        })
+            } catch (error) {
+              this.meetingHandler.logger.error(
+                "UI",
+                "Angular exception handler inside createObservers() in participant-card.component",
+                { error: error.message }
+              );
+            }
+          })
       );
 
       this.participantFacade.subscribers.push(
@@ -125,7 +142,7 @@ export class ParticipantCardComponent implements AfterViewInit {
               stream: stream[0],
               user: this.participant,
             };
-            console.log('got screen', this.appContext.screenshareStream );
+            console.log("got screen", this.appContext.screenshareStream);
           } else {
             // this.screenEl.nativeElement.srcObject = null;
             // this.isDisableScreenShare = false;
@@ -192,7 +209,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     console.log(this.participant.fullView);
   }
 
-  fullscreen(){
+  fullscreen() {
     this.participantFullView();
     this.participant.fullscreen = !this.participant.fullscreen;
     $("#meeting-dialog .p-dialog-header-maximize-icon").click();
@@ -204,8 +221,6 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   showProgressMessage(msg) {
-    console.log('asfas', msg);
-    
     if (console && msg) {
       if (typeof msg == "string") {
         console.log(msg);
@@ -219,7 +234,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   initiateSpeedDetection() {
     this.showProgressMessage("Loading the image, please wait...");
-    this.measureConnectionSpeed()
+    this.measureConnectionSpeed();
   }
 
   measureConnectionSpeed() {

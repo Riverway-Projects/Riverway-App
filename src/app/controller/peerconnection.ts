@@ -222,7 +222,7 @@ export class PeerConnection {
 
   handleLeave(data = {}) {
     if (this.disconnectObservable && !this.disconnectObservable.closed) {
-      this.disconnectObservable.next(data); 
+      this.disconnectObservable.next(data);
     }
 
     this.participantRef.connectionLogs.push("User left");
@@ -231,7 +231,6 @@ export class PeerConnection {
       { userUUID: this.userUUID, status: "notConnected" },
       (data) => {}
     );
-    
     this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, {
       ...this.getConnectionStates(),
       ...data,
@@ -1080,14 +1079,9 @@ export class PeerConnection {
       }
 
       if (bandwidth === "auto") {
-        parameters.encodings = [
-          {
-            active: true,
-            maxBitrate: this.appContext.maxBandwidth * 1000
-          }
-        ];
+        parameters.encodings[0].maxBitrate = this.appContext.maxBandwidth * 1000;
       } else {
-        parameters.encodings = [{ maxBitrate: this.appContext.bandwidths[bandwidth] * 1000 }];
+        parameters.encodings[0].maxBitrate = this.appContext.bandwidths[bandwidth] * 1000;
       }
 
       sender
@@ -1095,7 +1089,14 @@ export class PeerConnection {
         .then(() => {
           console.log("resize Bandwidth set: ", sender.getParameters());
         })
-        .catch((e) => console.error(e));
+        .catch((e) => {
+          this.logger.error("Facade", `Video quality change failed.`, {
+            ...this.getConnectionStates(),
+            errorMsg: e.message,
+            e,
+            parameters
+          });
+        });
     } catch (e) {
       console.error(e);
     }
