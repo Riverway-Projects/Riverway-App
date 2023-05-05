@@ -373,11 +373,6 @@ export class Meeting {
     );
 
     const adjustBandwidth = (noOfPeers) => {
-      for (let userUUID in this.appContext.peermanager.peers) {
-        let pco = this.appContext.peermanager.peers[userUUID];
-        pco.setBandwidth(noOfPeers);
-      }
-
       if (this.screenShareStream) {
         for (let userUUID in this.screenSharePeers) {
           let pco = this.screenSharePeers[userUUID];

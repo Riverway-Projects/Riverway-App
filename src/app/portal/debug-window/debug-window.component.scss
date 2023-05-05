@@ -7,6 +7,7 @@
     background: #f1f1f1;
     padding: 10px;
     width: 100%;
+    margin-bottom: 12px;
   }
 
   .debug-columns {
@@ -15,8 +16,16 @@
 
     & > div {
       margin-bottom: 5px;
-      width: 300px;
+      width: 100%;
       font-size: 12px;
+    }
+
+    .debug-section {
+      flex-grow: 1;
+
+      & > div {
+        min-height: 220px;
+      }
     }
   }
 

@@ -59,7 +59,7 @@ export class DebugWindowComponent implements OnInit {
   }
 
   getDevice() {
-    return this.appContext.enumeratedDevices.audiooutput.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
+    return this.appContext.enumeratedDevices?.audiooutput?.filter(e => e.deviceId == this.appContext.currentSelectedDevice.speaker?.deviceId)[0]?.label || ""
   }
 
   getTrackSettings(track) {
@@ -70,9 +70,9 @@ export class DebugWindowComponent implements OnInit {
         continue
 
       if(item == 'frameRate') {
-        htmlStr += `<p class='debug-items'> ${item}: ${Number(settings[item]).toFixed(2)} </p>`
+        htmlStr += `<p class='debug-items'>&nbsp;&nbsp; ${item}: ${Number(settings[item]).toFixed(2)} </p>`
       } else {
-        htmlStr += `<p class='debug-items'> ${item}: ${settings[item]} </p>`
+        htmlStr += `<p class='debug-items'>&nbsp;&nbsp; ${item}: ${settings[item]} </p>`
       }
     }
 
@@ -109,38 +109,37 @@ export class DebugWindowComponent implements OnInit {
         });
       }, 1000)
 
-      getStats(
-        pc,
-        async (result) => {
-          if (this.isDestoryed) {
-            result.nomore();
-          }
-
-          try {
-            this.resultData[userUUID] = result;
-          } catch(e) {
-            // console.error(e)
-          }
-          result.connectionType.remote.ipAddress;
-          result.connectionType.remote.candidateType;
-          result.connectionType.transport;
-          result.bandwidth.speed; // bandwidth download speed (bytes per second)
-
-          result.user = pco
-          result.connection = pc
-          result.custom = {}
-          result.custom.config = pc.getConfiguration()
-          result.custom.localStream = pc.getLocalStreams()
-          result.custom.localStreamTracks = pc.getLocalStreams()[0].getTracks()
-          result.custom.remoteStream = pc.getRemoteStreams()
-          result.custom.remoteStreamTracks = pc.getRemoteStreams()[0].getTracks()
-          result.custom.senders = pc.getSenders()
-          result.custom.receivers = pc.getReceivers()
-          result.custom.transivers = pc.getTransceivers()
-          this.debugData[userUUID] = result;
-        },
-        1000
-      );
+      if(pc) {
+        getStats(
+          pc,
+          async (result) => {
+            if (this.isDestoryed) {
+              result.nomore();
+            }
+  
+            result.connectionType.remote.ipAddress;
+            result.connectionType.remote.candidateType;
+            result.connectionType.transport;
+            result.bandwidth.speed; // bandwidth download speed (bytes per second)
+  
+            result.user = pco
+            result.connection = pc
+            result.custom = {}
+            if(pc) {
+              result.custom.config = pc.getConfiguration()
+              result.custom.localStream = pc.getLocalStreams()
+              result.custom.localStreamTracks = pc.getLocalStreams()[0]?.getTracks()
+              result.custom.remoteStream = pc.getRemoteStreams()
+              result.custom.remoteStreamTracks = pc.getRemoteStreams()[0]?.getTracks()
+              result.custom.senders = pc.getSenders()
+              result.custom.receivers = pc.getReceivers()
+              result.custom.transivers = pc.getTransceivers()
+            }
+            this.debugData[userUUID] = result;
+          },
+          1000
+        );
+      }
     }
   }
 }

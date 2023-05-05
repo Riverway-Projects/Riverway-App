@@ -74,9 +74,29 @@
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="rename()">
         <i class="fa fa-edit"></i>Rename
       </button>
+      <button mat-menu-item *ngIf="participantFacade.isSelf()" [matMenuTriggerFor]="videoQualityMenu">
+        <i class="fa fa-gear"></i>Video Quality
+      </button>
       <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
         *ngIf="!participantFacade.isSelf() && meetingHandler.meetingDetails.createdby == meetingHandler.appContext.currentUser.userUUID">
         <i class="fa fa-trash"></i>Remove
+      </button>
+    </mat-menu>
+    <mat-menu #videoQualityMenu="matMenu" yPosition="below">
+      <button (click)="adjustBandwidth('auto')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'auto'}" mat-menu-item>
+        Auto
+      </button>
+      <button (click)="adjustBandwidth('high')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'high'}" mat-menu-item>
+        High
+      </button>
+      <button (click)="adjustBandwidth('mid')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'mid'}" mat-menu-item>
+        Medium
+      </button>
+      <button (click)="adjustBandwidth('low')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'low'}" mat-menu-item>
+        Low
+      </button>
+      <button (click)="adjustBandwidth('vlow')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'vlow'}" mat-menu-item>
+        Very Low
       </button>
     </mat-menu>
     <div class="participant-controls">
