@@ -46,7 +46,7 @@ export class MeetingControlsComponent implements OnInit {
     public common: CommonService,
     public api: ApiService,
     public rtc: RtcService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
@@ -105,29 +105,13 @@ export class MeetingControlsComponent implements OnInit {
       } else {
         this.appContext.currentSelectedDevice.speaker.deviceId = deviceId;
       }
-    } else {
+    } else if (type == "audioinput" || type == "videoinput") {
       this.meetingFacade.logger.info("UI", `Input device change requested`, {
         type,
         deviceId,
-        label
+        label,
       });
       await this.meetingFacade.handleIO(type, deviceId);
-      // console.log(
-      //   " Current Handle IO",
-      //   this.meetingFacade.selfUser.userUUID,
-      //   this.participantCards[this.meetingFacade.selfUser.userUUID]
-      //     .participantVideo.nativeElement
-      // );
-      // if (this.participantCards[this.meetingFacade.selfUser.userUUID]) {
-      // this.participantCards[
-      //   this.meetingFacade.selfUser.userUUID
-      // ].participantVideo.nativeElement.srcObject =
-      //   this.appContext.localStream;
-      // this.participantCards[
-      //   this.meetingFacade.selfUser.userUUID
-      // ].participantVideo.nativeElement.muted = true;
-      // this.participantCards[this.meetingFacade.selfUser.userUUID].participantVideo.nativeElement.setAttribute('data-current-audio', this.appContext.localStream?.getAudioTracks()[0]?.getCapabilities().deviceId)
-      // }
     }
   }
 
@@ -148,21 +132,21 @@ export class MeetingControlsComponent implements OnInit {
     }, 1000);
   }
 
-
-
   screenshare() {
-    if(this.isDesktop) {
+    if (this.isDesktop) {
       this.meetingFacade.logger.info(
         "UI",
-        `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
-        } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
+        `User=>'${this.appContext.currentUser["userName"]}' ${
+          this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+        } screenshare from meeting-control in meeting=>'${
+          this.meetingFacade.meetingData["meetingName"]
         }'`,
         {
           currentUser: this.appContext.currentUser,
           meetingDetails: this.meetingFacade.meetingData,
         }
       );
-  
+
       this.meetingFacade.startScreenshare();
     } else {
       this.toggleScreenshareMobile.emit();

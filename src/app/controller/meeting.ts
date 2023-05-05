@@ -321,7 +321,13 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
-              this.appContext.viewSSNotification({ title:"Screenshare Started", body: `${this.meeting.participants[data.userUUID]?.userName} started to share screen.`, duration: 10000 })
+              this.appContext.viewSSNotification({
+                title: "Screenshare Started",
+                body: `${
+                  this.meeting.participants[data.userUUID]?.userName
+                } started to share screen.`,
+                duration: 10000,
+              });
             }
           );
           this.logger.info(
@@ -1451,17 +1457,12 @@ export class Meeting {
   async handleIO(type, deviceId) {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
-        this.appContext.localStream
-          .getAudioTracks()
-          .forEach((track) => {
-            track.stop()
-            this.appContext.localStream.removeTrack(track);
-          });
+        this.appContext.localStream.getAudioTracks().forEach((track) => {
+          track.stop();
+          this.appContext.localStream.removeTrack(track);
+        });
 
-        let audioStream = await this.media.getStreamByID(
-          deviceId,
-          null
-        );
+        let audioStream = await this.media.getStreamByID(deviceId, null);
 
         let newAudioTrack = audioStream.getAudioTracks()[0];
         this.appContext.localStream.addTrack(newAudioTrack);
@@ -1469,7 +1470,6 @@ export class Meeting {
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
           this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
             this.appContext.localStream;
-
 
         if (this.selfUser) {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
@@ -1535,28 +1535,77 @@ export class Meeting {
         this.storeDevices(deviceId);
         // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
-        let stream = await this.media.getStreamByID(null, deviceId);
-        let newVideoTrack = stream.getVideoTracks()[0];
+        let videoStream = await this.media.getStreamByID(null, deviceId);
+        this.appContext.localStream.getVideoTracks().forEach((track) => {
+          track.stop();
+          this.appContext.localStream.removeTrack(track);
+        });
 
-        if (newVideoTrack) {
-          Object.keys(this.appContext.peermanager.peers).map((userUUID) => {
-            let pc = this.appContext.peermanager.peers[userUUID].connection;
+        let newVideoTrack = videoStream.getVideoTracks()[0];
+        this.appContext.localStream.addTrack(newVideoTrack);
 
-            if (pc) {
-              let sender = pc
-                .getSenders()
-                .filter(
-                  (sender) => sender.track && sender.track.kind == "video"
-                )[0];
-              if (sender) {
-                sender.replaceTrack(newVideoTrack);
-              }
-            }
+        if (this.selfUser.cardRef.participantVideo?.nativeElement)
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
+            this.appContext.localStream;
 
-          });
+        if (this.selfUser) {
+          newVideoTrack.enabled = this.selfUser.participant.state.videoActive;
         }
 
+        if (
+          newVideoTrack &&
+          this.appContext.peermanager &&
+          this.appContext.peermanager.peers
+        ) {
+          Object.keys(this.appContext.peermanager.peers).map(
+            async (userUUID) => {
+              let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+              if (pc) {
+                let sender = pc
+                  .getSenders()
+                  .filter(
+                    (sender) => sender.track && sender.track.kind == "video"
+                  )[0];
+                if (sender) {
+                  try {
+                    await sender.replaceTrack(newVideoTrack);
+                    this.logger.info(
+                      "Facade",
+                      `Video input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
+                      {
+                        deviceId: newVideoTrack.id,
+                        label: newVideoTrack.label,
+                        userUUID,
+                        userName:
+                          this.appContext.peermanager.peers[userUUID]?.userName,
+                      }
+                    );
+                    resolve("done");
+                  } catch (e) {
+                    console.log(
+                      "+++ TRACK ReplaceERROR ",
+                      userUUID,
+                      newVideoTrack
+                    );
+                    this.logger.error(
+                      "Facade",
+                      `Audio input change error ${userUUID}`,
+                      { deviceId: newVideoTrack.id, label: newVideoTrack.label }
+                    );
+                    reject(e);
+                  }
+                } else {
+                  resolve("done");
+                }
+              } else {
+                resolve("done");
+              }
+            }
+          );
+        }
         resolve("done");
+        // this.storeDevices(deviceId);
       }
     });
   }
