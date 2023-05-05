@@ -230,6 +230,10 @@ export class ContextService {
       deviceId: "default",
       label: "",
     },
+    video: {
+      deviceId: "default",
+      label: "",
+    }
   };
   allDeviceStreams: any = {};
   soundMeterObjs: any = {};
@@ -248,8 +252,8 @@ export class ContextService {
     low: 200,
     vlow: 100,
   };
-  maxBandwidth = 1000
-  currentBandwidth = 'auto'
+  maxBandwidth = 1000;
+  currentBandwidth = "auto";
   initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
@@ -260,13 +264,13 @@ export class ContextService {
   avConstraints = {
     video: {
       width: {
-        max: 640
+        max: 640,
       },
       height: {
-        max: 480
+        max: 480,
       },
       frameRate: {
-        max: 30
+        max: 30,
       },
     },
   };
@@ -666,7 +670,7 @@ export class ContextService {
     this.primeMsgService.add({
       key: "viewSS",
       data: {
-        userName: data.userName
+        userName: data.userName,
       },
       severity: data.type || "info",
       summary: data.title,
@@ -698,8 +702,7 @@ export class ContextService {
     }
 
     const audioContext = new AudioContext();
-    audioContext.onstatechange = (event: any) => {
-    };
+    audioContext.onstatechange = (event: any) => {};
 
     await audioContext.audioWorklet.addModule(
       "/assets/meter-worklet-processor.js"
