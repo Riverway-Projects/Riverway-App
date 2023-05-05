@@ -323,9 +323,8 @@ export class Meeting {
               this.common.screenShareStream.next("get");
               this.appContext.viewSSNotification({
                 title: "Screenshare Started",
-                body: `${
-                  this.meeting.participants[data.userUUID]?.userName
-                } started to share screen.`,
+                body: `${this.meeting.participants[data.userUUID]?.userName
+                  } started to share screen.`,
                 duration: 10000,
               });
             }
@@ -591,12 +590,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getAudioTracks()[0]
+                  this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getVideoTracks()[0]
+                  this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -723,7 +722,7 @@ export class Meeting {
         this.appContext.showSnackBar("success", "Co-Host created!", 2000);
         this.rtc.userStateChange(
           { type: "cohost-created", data: this.meetingData.cohost },
-          function () {}
+          function () { }
         );
       });
   }
@@ -743,7 +742,7 @@ export class Meeting {
         restartedTime:
           meetingData.meetingEnded == "true" ? Date.now() : undefined,
       })
-      .subscribe((data) => {});
+      .subscribe((data) => { });
 
     return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
@@ -765,12 +764,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getAudioTracks()[0]
+                  this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getVideoTracks()[0]
+                  this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -879,7 +878,7 @@ export class Meeting {
     if (!isEnd) {
       this.apiService
         .leaveMeeting(this.meeting.meetingUUID)
-        .subscribe((data) => {});
+        .subscribe((data) => { });
       this.apiService
         .updateMeetingDetails({
           meetingUUID: this.getMeetingUUID(),
@@ -1130,8 +1129,7 @@ export class Meeting {
           );
           this.logger.info(
             "Facade",
-            `Already Received Peer request for ${
-              userObj.userName || meetingData.joinee
+            `Already Received Peer request for ${userObj.userName || meetingData.joinee
             }`,
             { ...meetingData, of: meetingData.joinee }
           );
@@ -1156,8 +1154,7 @@ export class Meeting {
 
         this.logger.info(
           "Facade",
-          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
-            meetingData.retrying ? "Retry" : "Normal"
+          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${meetingData.retrying ? "Retry" : "Normal"
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1177,8 +1174,7 @@ export class Meeting {
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
         this.logger.info(
           "Facade",
-          `Participant Object created - ${
-            userObj.userName || meetingData.joinee
+          `Participant Object created - ${userObj.userName || meetingData.joinee
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1196,11 +1192,11 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  removePeer() {}
+  removePeer() { }
 
-  meetingNotAvailableListner() {}
-  hostNotAvailableListner() {}
-  newMeetingMessageListner() {}
+  meetingNotAvailableListner() { }
+  hostNotAvailableListner() { }
+  newMeetingMessageListner() { }
 
   newUserJoinedListener() {
     this.rtc.userAdded().subscribe(async (userData) => {
@@ -1331,37 +1327,38 @@ export class Meeting {
     try {
       this.screenShareStream = await this.media.getDisplayMedia();
       this.rtc.screenShare({ type: "start" });
-      let screenShareTrack = this.screenShareStream.getVideoTracks()[0];
+      let screenShareTrack = this.screenShareStream?.getVideoTracks()[0];
 
-      let settings = {
-        settings: screenShareTrack.getSettings(),
-        constraints: screenShareTrack.getConstraints(),
-        capabilities: screenShareTrack.getCapabilities(),
-      };
+      if (screenShareTrack) {
+        let settings = {
+          settings: screenShareTrack.getSettings(),
+          constraints: screenShareTrack.getConstraints(),
+          capabilities: screenShareTrack.getCapabilities(),
+        };
 
-      this.logger.info(
-        "Facade",
-        `Screenshare starting - ${
-          this.selfUser.userName || this.selfUser.userUUID
-        }`,
-        settings,
-        this.meeting.meetingUUID
-      );
+        this.logger.info(
+          "Facade",
+          `Screenshare starting - ${this.selfUser.userName || this.selfUser.userUUID
+          }`,
+          settings,
+          this.meeting.meetingUUID
+        );
 
-      this.screenShareStream.addEventListener(
-        "ended",
-        () => {
-          this.stopScreenShare();
-        },
-        false
-      );
-      this.screenShareStream.addEventListener(
-        "inactive",
-        () => {
-          this.stopScreenShare();
-        },
-        false
-      );
+        this.screenShareStream.addEventListener(
+          "ended",
+          () => {
+            this.stopScreenShare();
+          },
+          false
+        );
+        this.screenShareStream.addEventListener(
+          "inactive",
+          () => {
+            this.stopScreenShare();
+          },
+          false
+        );
+      }
     } catch (err) {
       this.appContext.showSnackBar("error", err.message, 2000);
 
@@ -1408,8 +1405,7 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach((track) => track.stop());
       this.logger.info(
         "Facade",
-        `Screenshare Stopping - ${
-          this.selfUser.userName || this.selfUser.userUUID
+        `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID
         }`,
         {},
         this.meeting.meetingUUID
@@ -1630,7 +1626,7 @@ export class Meeting {
                   meetingTopic: meetingName,
                 },
               },
-              function () {}
+              function () { }
             );
           });
       }
