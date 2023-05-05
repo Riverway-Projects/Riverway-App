@@ -92,7 +92,6 @@ export class ScreenshareComponent implements OnInit {
 
     this.common.screenShareStream.subscribe((data: any) => {
       if (this.screenShareElement?.nativeElement) {
-        this.appContext.isShowScreenShare = true;
         this.screenShareElement.nativeElement.srcObject =
           this.appContext.screenshareStream.stream;
       }

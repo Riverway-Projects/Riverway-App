@@ -167,7 +167,13 @@ p-toast[key="message"] .p-toast {
   width: 360px !important;
 }
 
-p-toast[key="message"] .p-toast-message.custom-message {
+p-toast[key="viewSS"] .p-toast {
+  opacity: 1 !important;
+  width: 315px !important;
+}
+
+p-toast[key="message"] .p-toast-message.custom-message,
+p-toast[key="viewSS"] .p-toast-message.custom-message{
   background: #fff !important;
   border-radius: 0;
 
@@ -1745,4 +1751,14 @@ p-dialog.calendar-dialog .p-dialog-content {
   border-radius: 4px;
   background-color: rgba(255, 255, 255, .5);
   box-shadow: 0 0 1px rgba(255, 255, 255, .5);
+}
+
+p.debug-items {
+  margin-bottom: 2px;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.quality-active {
+  background: #a3a3a3;
 }

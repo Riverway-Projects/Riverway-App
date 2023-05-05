@@ -321,6 +321,12 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
+              this.appContext.viewSSNotification({
+                title: "Screenshare Started",
+                body: `${this.meeting.participants[data.userUUID]?.userName
+                  } started to share screen.`,
+                duration: 10000,
+              });
             }
           );
           this.logger.info(
@@ -366,11 +372,6 @@ export class Meeting {
     );
 
     const adjustBandwidth = (noOfPeers) => {
-      for (let userUUID in this.appContext.peermanager.peers) {
-        let pco = this.appContext.peermanager.peers[userUUID];
-        pco.setBandwidth(noOfPeers);
-      }
-
       if (this.screenShareStream) {
         for (let userUUID in this.screenSharePeers) {
           let pco = this.screenSharePeers[userUUID];
@@ -589,12 +590,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getAudioTracks()[0]
+                  this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getVideoTracks()[0]
+                  this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -721,7 +722,7 @@ export class Meeting {
         this.appContext.showSnackBar("success", "Co-Host created!", 2000);
         this.rtc.userStateChange(
           { type: "cohost-created", data: this.meetingData.cohost },
-          function () {}
+          function () { }
         );
       });
   }
@@ -741,7 +742,7 @@ export class Meeting {
         restartedTime:
           meetingData.meetingEnded == "true" ? Date.now() : undefined,
       })
-      .subscribe((data) => {});
+      .subscribe((data) => { });
 
     return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
@@ -763,12 +764,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getAudioTracks()[0]
+                  this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                this.appContext.localStream.getVideoTracks()[0]
+                  this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -877,7 +878,7 @@ export class Meeting {
     if (!isEnd) {
       this.apiService
         .leaveMeeting(this.meeting.meetingUUID)
-        .subscribe((data) => {});
+        .subscribe((data) => { });
       this.apiService
         .updateMeetingDetails({
           meetingUUID: this.getMeetingUUID(),
@@ -1128,8 +1129,7 @@ export class Meeting {
           );
           this.logger.info(
             "Facade",
-            `Already Received Peer request for ${
-              userObj.userName || meetingData.joinee
+            `Already Received Peer request for ${userObj.userName || meetingData.joinee
             }`,
             { ...meetingData, of: meetingData.joinee }
           );
@@ -1154,8 +1154,7 @@ export class Meeting {
 
         this.logger.info(
           "Facade",
-          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
-            meetingData.retrying ? "Retry" : "Normal"
+          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${meetingData.retrying ? "Retry" : "Normal"
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1175,8 +1174,7 @@ export class Meeting {
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
         this.logger.info(
           "Facade",
-          `Participant Object created - ${
-            userObj.userName || meetingData.joinee
+          `Participant Object created - ${userObj.userName || meetingData.joinee
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1194,11 +1192,11 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  removePeer() {}
+  removePeer() { }
 
-  meetingNotAvailableListner() {}
-  hostNotAvailableListner() {}
-  newMeetingMessageListner() {}
+  meetingNotAvailableListner() { }
+  hostNotAvailableListner() { }
+  newMeetingMessageListner() { }
 
   newUserJoinedListener() {
     this.rtc.userAdded().subscribe(async (userData) => {
@@ -1329,37 +1327,38 @@ export class Meeting {
     try {
       this.screenShareStream = await this.media.getDisplayMedia();
       this.rtc.screenShare({ type: "start" });
-      let screenShareTrack = this.screenShareStream.getVideoTracks()[0];
+      let screenShareTrack = this.screenShareStream?.getVideoTracks()[0];
 
-      let settings = {
-        settings: screenShareTrack.getSettings(),
-        constraints: screenShareTrack.getConstraints(),
-        capabilities: screenShareTrack.getCapabilities(),
-      };
+      if (screenShareTrack) {
+        let settings = {
+          settings: screenShareTrack.getSettings(),
+          constraints: screenShareTrack.getConstraints(),
+          capabilities: screenShareTrack.getCapabilities(),
+        };
 
-      this.logger.info(
-        "Facade",
-        `Screenshare starting - ${
-          this.selfUser.userName || this.selfUser.userUUID
-        }`,
-        settings,
-        this.meeting.meetingUUID
-      );
+        this.logger.info(
+          "Facade",
+          `Screenshare starting - ${this.selfUser.userName || this.selfUser.userUUID
+          }`,
+          settings,
+          this.meeting.meetingUUID
+        );
 
-      this.screenShareStream.addEventListener(
-        "ended",
-        () => {
-          this.stopScreenShare();
-        },
-        false
-      );
-      this.screenShareStream.addEventListener(
-        "inactive",
-        () => {
-          this.stopScreenShare();
-        },
-        false
-      );
+        this.screenShareStream.addEventListener(
+          "ended",
+          () => {
+            this.stopScreenShare();
+          },
+          false
+        );
+        this.screenShareStream.addEventListener(
+          "inactive",
+          () => {
+            this.stopScreenShare();
+          },
+          false
+        );
+      }
     } catch (err) {
       this.appContext.showSnackBar("error", err.message, 2000);
 
@@ -1406,8 +1405,7 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach((track) => track.stop());
       this.logger.info(
         "Facade",
-        `Screenshare Stopping - ${
-          this.selfUser.userName || this.selfUser.userUUID
+        `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID
         }`,
         {},
         this.meeting.meetingUUID
@@ -1450,20 +1448,19 @@ export class Meeting {
   async handleIO(type, deviceId) {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
-        this.appContext.localStream
-          .getTracks()
-          .forEach((track) => track.stop());
+        this.appContext.localStream.getAudioTracks().forEach((track) => {
+          track.stop();
+          this.appContext.localStream.removeTrack(track);
+        });
 
-        this.appContext.localStream = await this.media.getStreamByID(
-          deviceId,
-          null
-        );
+        let audioStream = await this.media.getStreamByID(deviceId, null);
+
+        let newAudioTrack = audioStream.getAudioTracks()[0];
+        this.appContext.localStream.addTrack(newAudioTrack);
 
         if (this.selfUser.cardRef.participantVideo?.nativeElement)
           this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
             this.appContext.localStream;
-
-        let newAudioTrack = this.appContext.localStream.getAudioTracks()[0];
 
         if (this.selfUser) {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
@@ -1471,7 +1468,6 @@ export class Meeting {
 
         console.log("Creating audio meter");
         this.appContext.createAudioMeter();
-
         console.log("created audio meter");
         if (
           newAudioTrack &&
@@ -1530,30 +1526,77 @@ export class Meeting {
         this.storeDevices(deviceId);
         // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
-        let stream = await this.media.getStreamByID(null, deviceId);
-        let newVideoTrack = stream.getVideoTracks()[0];
+        let videoStream = await this.media.getStreamByID(null, deviceId);
+        this.appContext.localStream.getVideoTracks().forEach((track) => {
+          track.stop();
+          this.appContext.localStream.removeTrack(track);
+        });
 
-        if (newVideoTrack) {
-          Object.keys(this.appContext.peermanager.peers).map((userUUID) => {
-            let pc = this.appContext.peermanager.peers[userUUID].connection;
+        let newVideoTrack = videoStream.getVideoTracks()[0];
+        this.appContext.localStream.addTrack(newVideoTrack);
 
-            if (pc) {
-              let sender = pc
-                .getSenders()
-                .filter(
-                  (sender) => sender.track && sender.track.kind == "video"
-                )[0];
-              if (sender) {
-                sender.replaceTrack(newVideoTrack);
-              }
-            }
+        if (this.selfUser.cardRef.participantVideo?.nativeElement)
+          this.selfUser.cardRef.participantVideo.nativeElement.srcObject =
+            this.appContext.localStream;
 
-            console.log("+++ PEER CONNECTION", pc);
-          });
+        if (this.selfUser) {
+          newVideoTrack.enabled = this.selfUser.participant.state.videoActive;
         }
 
+        if (
+          newVideoTrack &&
+          this.appContext.peermanager &&
+          this.appContext.peermanager.peers
+        ) {
+          Object.keys(this.appContext.peermanager.peers).map(
+            async (userUUID) => {
+              let pc = this.appContext.peermanager.peers[userUUID].connection;
+
+              if (pc) {
+                let sender = pc
+                  .getSenders()
+                  .filter(
+                    (sender) => sender.track && sender.track.kind == "video"
+                  )[0];
+                if (sender) {
+                  try {
+                    await sender.replaceTrack(newVideoTrack);
+                    this.logger.info(
+                      "Facade",
+                      `Video input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
+                      {
+                        deviceId: newVideoTrack.id,
+                        label: newVideoTrack.label,
+                        userUUID,
+                        userName:
+                          this.appContext.peermanager.peers[userUUID]?.userName,
+                      }
+                    );
+                    resolve("done");
+                  } catch (e) {
+                    console.log(
+                      "+++ TRACK ReplaceERROR ",
+                      userUUID,
+                      newVideoTrack
+                    );
+                    this.logger.error(
+                      "Facade",
+                      `Audio input change error ${userUUID}`,
+                      { deviceId: newVideoTrack.id, label: newVideoTrack.label }
+                    );
+                    reject(e);
+                  }
+                } else {
+                  resolve("done");
+                }
+              } else {
+                resolve("done");
+              }
+            }
+          );
+        }
         resolve("done");
-        console.log("+++ audioinput", deviceId, stream);
+        // this.storeDevices(deviceId);
       }
     });
   }
@@ -1583,7 +1626,7 @@ export class Meeting {
                   meetingTopic: meetingName,
                 },
               },
-              function () {}
+              function () { }
             );
           });
       }
