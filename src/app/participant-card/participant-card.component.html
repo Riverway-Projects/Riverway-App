@@ -63,10 +63,10 @@
         mat-menu-item (click)="participantFacade.makeHost(participant.userUUID)">
         <i class="fa fa-user-secret"></i>Make Co-host</button> 
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="participantFullView()">
-        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore Screen': 'Full Screen'}}
+        <i class="fa fa-expand"></i>{{participant.fullView ? 'Restore Card View': 'Full Card View'}}
       </button>
       <button mat-menu-item *ngIf="!participantFacade.isSelf()" (click)="fullscreen()">
-        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Restore': 'Maximize'}}
+        <mat-icon style="margin-right: 0px !important;">fullscreen</mat-icon>{{participant.fullscreen ? 'Restore': 'Full Screen'}}
       </button>
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="updateDisplayPicture()">
         <i class="fa fa-user"></i>Edit Pic
