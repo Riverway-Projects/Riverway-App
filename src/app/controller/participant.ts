@@ -135,14 +135,16 @@ export class Participant {
         .subscribe(async (data: any) => {
           if (
             data.audioStatus &&
-            this.participant.state.micActive != data.audioStatus
+            this.participant.state?.micActive != data.audioStatus &&
+            typeof this.participant.state == 'object'
           ) {
             this.participant.state.micActive = data.audioStatus;
           }
 
           if (
             data.videoStatus &&
-            this.participant.state.videoActive != data.videoStatus
+            this.participant.state?.videoActive != data.videoStatus &&
+            typeof this.participant.state == 'object'
           ) {
             this.participant.state.videoActive = data.videoStatus;
           }

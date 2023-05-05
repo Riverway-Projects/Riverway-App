@@ -52,7 +52,6 @@ export class CreateeventComponent implements OnInit {
   // }
 
   scanSuccessHandler(event) {
-    console.log("+++ event", event);
     this.textFound = event;
     if (event.indexOf("http") >= 0 || event.indexOf("https") >= 0) {
       location.href = event;

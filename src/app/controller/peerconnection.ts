@@ -90,7 +90,7 @@ export class PeerConnection {
       //   this.connection.remoteDescription &&
       //   this.connection.remoteDescription.type
       // ) {
-        this.addIceCandidate(ice_candidate);
+      this.addIceCandidate(ice_candidate);
       // } else {
       //   this.participantRef.connectionLogs.push(`Add pending ICE`);
       //   this.pendingICECandidates.push(ice_candidate);
@@ -222,7 +222,7 @@ export class PeerConnection {
 
   handleLeave(data = {}) {
     if (this.disconnectObservable && !this.disconnectObservable.closed) {
-      this.disconnectObservable.next(data); 
+      this.disconnectObservable.next(data);
     }
 
     this.participantRef.connectionLogs.push("User left");
@@ -231,7 +231,6 @@ export class PeerConnection {
       { userUUID: this.userUUID, status: "notConnected" },
       (data) => {}
     );
-    
     this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, {
       ...this.getConnectionStates(),
       ...data,
@@ -396,7 +395,13 @@ export class PeerConnection {
         this.logger.info(
           "Facade",
           `ICEGatheringState of ${this.userName} is ${this.connection.iceGatheringState} - ${this.generatedICE.length}`,
-          { ...this.getConnectionStates(), candidates: this.generatedICE, total: this.generatedICE.length, received: this.receivedICE, addedICE: this.addedICE }
+          {
+            ...this.getConnectionStates(),
+            candidates: this.generatedICE,
+            total: this.generatedICE.length,
+            received: this.receivedICE,
+            addedICE: this.addedICE,
+          }
         );
         // this.participantRef.currentConnectionState = "gathering ice complete...";
       }
@@ -494,7 +499,9 @@ export class PeerConnection {
             }
           );
           // this.setBandwidth(cWindow.bandwidth);
-          cWindow.setBandwidth = this.setBandwidth.bind(this);
+          // cWindow.setBandwidth = this.setBandwidth.bind(this);
+          cWindow.setBandwidthNew = this.setBandwidthNew.bind(this);
+          this.setBandwidthNew(this.appContext.currentBandwidth);
           this.participantRef.resetRetry();
           delete this.appContext.retryPeers[this.userUUID];
           break;
@@ -1003,17 +1010,64 @@ export class PeerConnection {
     };
   }
 
-  getBandwidth(noOfPeers) {
-    let bw = this.appContext.initialBandWidth;
+  // getBandwidth(noOfPeers) {
+  //   let bw = this.appContext.initialBandWidth;
 
-    for (let i = 0; i < noOfPeers; i++) {
-      bw = bw - bw * (20 / 100);
-    }
+  //   for (let i = 0; i < noOfPeers; i++) {
+  //     bw = bw - bw * (20 / 100);
+  //   }
 
-    return bw;
-  }
+  //   return bw;
+  // }
 
-  setBandwidth(noOfPeers = 1) {
+  // setBandwidth(noOfPeers = 1) {
+  //   try {
+  //     let sender = this.getVideoSender();
+
+  //     if (!sender) return;
+
+  //     const parameters = sender.getParameters();
+  //     if (!parameters.encodings) {
+  //       parameters.encodings = [{}];
+  //     }
+
+  //     let currentBandwidth = parameters.encodings[0].maxBitrate;
+  //     let newBandwidth;
+
+  //     if (noOfPeers == 1) {
+  //       newBandwidth = "unlimited";
+  //     } else if (noOfPeers > 1) {
+  //       newBandwidth = this.getBandwidth(noOfPeers);
+  //     }
+
+  //     if (
+  //       (newBandwidth == "unlimited" && !parameters.encodings[0].maxBitrate) ||
+  //       currentBandwidth == newBandwidth * 1000
+  //     )
+  //       return;
+
+  //     if (newBandwidth === "unlimited") {
+  //       delete parameters.encodings[0].maxBitrate;
+  //     } else {
+  //       parameters.encodings[0].maxBitrate = newBandwidth * 1000;
+  //     }
+
+  //     sender
+  //       .setParameters(parameters)
+  //       .then(() => {
+  //         console.log(
+  //           "resize Bandwidth set: ",
+  //           newBandwidth,
+  //           sender.getParameters()
+  //         );
+  //       })
+  //       .catch((e) => console.error(e));
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // }
+
+  setBandwidthNew(bandwidth) {
     try {
       let sender = this.getVideoSender();
 
@@ -1024,35 +1078,25 @@ export class PeerConnection {
         parameters.encodings = [{}];
       }
 
-      let currentBandwidth = parameters.encodings[0].maxBitrate;
-      let newBandwidth;
-
-      console.log("bandwidth", currentBandwidth, noOfPeers);
-
-      if (noOfPeers == 1) {
-        newBandwidth = "unlimited";
-      } else if (noOfPeers > 1) {
-        newBandwidth = this.getBandwidth(noOfPeers);
-      }
-
-      if (
-        (newBandwidth == "unlimited" && !parameters.encodings[0].maxBitrate) ||
-        currentBandwidth == newBandwidth * 1000
-      )
-        return;
-
-      if (newBandwidth === "unlimited") {
-        delete parameters.encodings[0].maxBitrate;
+      if (bandwidth === "auto") {
+        parameters.encodings[0].maxBitrate = this.appContext.maxBandwidth * 1000;
       } else {
-        parameters.encodings[0].maxBitrate = newBandwidth * 1000;
+        parameters.encodings[0].maxBitrate = this.appContext.bandwidths[bandwidth] * 1000;
       }
 
       sender
         .setParameters(parameters)
         .then(() => {
-          console.log("Bandwidth set: ", newBandwidth, sender.getParameters());
+          console.log("resize Bandwidth set: ", sender.getParameters());
         })
-        .catch((e) => console.error(e));
+        .catch((e) => {
+          this.logger.error("Facade", `Video quality change failed.`, {
+            ...this.getConnectionStates(),
+            errorMsg: e.message,
+            e,
+            parameters
+          });
+        });
     } catch (e) {
       console.error(e);
     }

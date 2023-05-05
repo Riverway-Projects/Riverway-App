@@ -12,9 +12,11 @@ import { ContextService } from '../service/context.service';
 export class PeertoPeerManager extends Peermanager {
   peers = [];
   appContext: any;
+  cWindow: any = window;
   constructor(private inject: Injector) {
     super();
     this.appContext = inject.get(ContextService);
+    this.cWindow.peers = this.peers;
   }
 
   createConnection(addPeerData, participantRef, meetingUUID?) {

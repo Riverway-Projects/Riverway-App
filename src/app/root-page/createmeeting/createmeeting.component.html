@@ -39,8 +39,8 @@
               <div class="room-form row">
                 <div class="username col-12">
                   <mat-form-field class="username w-100">
-                    <input style="height: 25px;" (keydown.enter)="createMeeting()" matInput placeholder="Enter Meeting Title"
-                      formControlName="meetingName" autofocus>
+                    <input style="height: 25px;" (keydown.enter)="createMeeting()" matInput
+                      placeholder="Enter Meeting Title" formControlName="meetingName" autofocus>
                   </mat-form-field>
                   <label style="color: red; font-size: 12px;" *ngIf="isSubmitted && form.meetingName.errors">Enter Valid
                     Meeting
@@ -49,15 +49,19 @@
               </div>
             </form>
             <div class="terms-conditions">
-              <mat-checkbox [(ngModel)]="isAgreed">
+              <mat-checkbox [(ngModel)]="isAgreed" style="padding-bottom: 10px">
                 I agree to the <a href="/terms" target="__blank">Terms & Conditions</a>
               </mat-checkbox>
-              <p>Refer to the Frequently Asked Questions (FAQ) page to learn more about the app features and certain limitations.</p>
+            </div> 
+            <div>
+              <p>Refer to the <a href="/faq" target="__blank"> Frequently Asked Questions (FAQ)</a> page to learn more
+                about the app features and certain limitations.</p>
             </div>
             <div class="dialog-actions">
               <div class="dialog-actions mt-3">
-                <button [disabled]="disableCreateButton || !isAgreed || form.meetingName.errors" (click)="createMeeting()"
-                  class="text-white ml-3 mr-1 custom-button tiny primary">Create Meeting</button>
+                <button [disabled]="disableCreateButton || !isAgreed || form.meetingName.errors"
+                  (click)="createMeeting()" class="text-white ml-3 mr-1 custom-button tiny primary">Create
+                  Meeting</button>
                 <button (click)="close()" class="text-white ml-3 mr-1 custom-button tiny error">Cancel</button>
               </div>
             </div>

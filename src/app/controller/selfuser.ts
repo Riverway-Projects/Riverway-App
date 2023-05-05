@@ -59,9 +59,7 @@ export class SelfUser extends Participant {
       }
 
       this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
-      setTimeout(() => {
-        this.appContext.toggleAVPending = false;
-      }, 200);
+      this.appContext.toggleAVPending = false;
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
 
@@ -92,9 +90,7 @@ export class SelfUser extends Participant {
       // }
 
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
-      setTimeout(() => {
-        this.appContext.toggleAVPending = false;
-      }, 200);
+      this.appContext.toggleAVPending = false;
     }
 
 

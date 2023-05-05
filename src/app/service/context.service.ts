@@ -230,18 +230,30 @@ export class ContextService {
       deviceId: "default",
       label: "",
     },
+    video: {
+      deviceId: "default",
+      label: "",
+    }
   };
   allDeviceStreams: any = {};
   soundMeterObjs: any = {};
 
   selfUserRef: any = {};
-  isShowScreenShare: Boolean = true;
+  isShowScreenShare: Boolean = false;
   debugWindowRef = null;
   isActiveInMeeting = false;
   noTokenLogger = null;
   environment = environment.environment;
   debugParticipantCard = false;
-  initialBandWidth = 2000;
+  bandwidths = {
+    auto: "auto",
+    high: 700,
+    mid: 500,
+    low: 200,
+    vlow: 100,
+  };
+  maxBandwidth = 1000
+  currentBandwidth = 'auto'
   initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
@@ -252,15 +264,13 @@ export class ContextService {
   avConstraints = {
     video: {
       width: {
-        min: "300",
-        max: "640",
+        max: 640
       },
       height: {
-        min: "200",
-        max: "480",
+        max: 480
       },
       frameRate: {
-        max: "15",
+        max: 30
       },
     },
   };
@@ -656,6 +666,23 @@ export class ContextService {
     return data.msgId;
   }
 
+  viewSSNotification(data?: any, cb?: any) {
+    this.primeMsgService.add({
+      key: "viewSS",
+      data: {
+        userName: data.userName,
+      },
+      severity: data.type || "info",
+      summary: data.title,
+      detail: data.body,
+      life: data.duration,
+      styleClass: "custom-message",
+      contentStyleClass: `custom-message-content is sharing screen.To access the shared content, please click on "View".`,
+    });
+
+    return data.msgId;
+  }
+
   formatOtum(otum: string = "") {
     return Array.from(otum).reduce(
       (a: string, i, id) =>
@@ -675,8 +702,7 @@ export class ContextService {
     }
 
     const audioContext = new AudioContext();
-    audioContext.onstatechange = (event: any) => {
-    };
+    audioContext.onstatechange = (event: any) => {};
 
     await audioContext.audioWorklet.addModule(
       "/assets/meter-worklet-processor.js"

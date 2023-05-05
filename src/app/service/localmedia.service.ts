@@ -10,7 +10,7 @@ let audio_constraint: any = {
   echoCancellation: true,
   autoGainControl: true,
   noiseSuppression: true,
-  sampleSize: 16, // 8, 16, 24, 32 bits 
+  sampleSize: 16, // 8, 16, 24, 32 bits
   channelCount: 1,
   volume: 1.0,
 };
@@ -26,21 +26,23 @@ export class LocalmediaService {
     private errService: ErrorService,
     private appContext: ContextService,
     private logger: LoggerService
-  ) { }
+  ) {}
 
   getDisplayMedia() {
     let navigator: any = window.navigator;
     if (navigator.getDisplayMedia) {
       return navigator.getDisplayMedia(this.appContext.screenShareConstraints);
     } else if (navigator.mediaDevices.getDisplayMedia) {
-      return navigator.mediaDevices.getDisplayMedia(this.appContext.screenShareConstraints);
+      return navigator.mediaDevices.getDisplayMedia(
+        this.appContext.screenShareConstraints
+      );
     }
   }
 
   getMedia(audioType, videoType: string, meetingDetails?: any) {
     return new Promise(async (res, rej) => {
       let defaultInputDevice: any = await this.getEnumeratedDevices();
-      this.appContext.currentSelectedDevice.mic.deviceId = 'default';
+      this.appContext.currentSelectedDevice.mic.deviceId = "default";
 
       if (navigator.mediaDevices.getSupportedConstraints().deviceId) {
         audio_constraint.deviceId = defaultInputDevice
@@ -53,7 +55,7 @@ export class LocalmediaService {
       };
 
       if (meetingDetails?.isOnlyScreen == "false") {
-        constraints.video = this.appContext.avConstraints.video
+        constraints.video = this.appContext.avConstraints.video;
       }
 
       navigator.mediaDevices
@@ -64,10 +66,19 @@ export class LocalmediaService {
           let meta = { audio: {}, video: {} };
           let audioTrack = stream.getAudioTracks()[0];
           meta.audio = {
-            capabilites: typeof audioTrack?.getCapabilities === 'function' ? audioTrack.getCapabilities(): {},
-            constraints: typeof audioTrack?.getConstraints === 'function' ? audioTrack.getConstraints(): {},
-            settings: typeof audioTrack?.getSettings === 'function' ? audioTrack.getSettings(): {}
-          }
+            capabilites:
+              typeof audioTrack?.getCapabilities === "function"
+                ? audioTrack.getCapabilities()
+                : {},
+            constraints:
+              typeof audioTrack?.getConstraints === "function"
+                ? audioTrack.getConstraints()
+                : {},
+            settings:
+              typeof audioTrack?.getSettings === "function"
+                ? audioTrack.getSettings()
+                : {},
+          };
 
           if (!audioType) {
             stream.getAudioTracks()[0].enabled = false;
@@ -77,42 +88,51 @@ export class LocalmediaService {
             stream.getVideoTracks()[0].enabled = false;
           }
 
-          if (meetingDetails?.isOnlyScreen == 'false') {
+          if (meetingDetails?.isOnlyScreen == "false") {
             let videoTrack = stream.getVideoTracks()[0];
 
             meta.video = {
-              capabilites: typeof videoTrack?.getCapabilities === 'function' ? videoTrack.getCapabilities(): {},
-              constraints: typeof videoTrack?.getConstraints === 'function' ? videoTrack.getConstraints(): {},
-              settings: typeof videoTrack?.getSettings === 'function' ? videoTrack.getSettings(): {}
-            }
+              capabilites:
+                typeof videoTrack?.getCapabilities === "function"
+                  ? videoTrack.getCapabilities()
+                  : {},
+              constraints:
+                typeof videoTrack?.getConstraints === "function"
+                  ? videoTrack.getConstraints()
+                  : {},
+              settings:
+                typeof videoTrack?.getSettings === "function"
+                  ? videoTrack.getSettings()
+                  : {},
+            };
           }
 
           let selectedAudioOutput = this.getSelectedAudioOutputDevice();
           let selectedVideoInput = this.getSelectedVideoInputDevice();
-          this.logger.info(
-            "Facade",
-            "Got Media",
-            {
-              meetingType: meetingDetails?.isOnlyScreen == 'true' ? 'Screenshare' : 'Video',
-              micStatus: audioType,
-              videoStatus: videoType,
-              constraints,
-              meta,
-              selectedAudioInput: {
-                label: audioTrack.label,
-                id: audioTrack.id,
-              },
-              selectedAudioOutput: {
-                label: selectedAudioOutput.label,
-                id: selectedAudioOutput.deviceId,
-              },
-              selectedVideoInput: meetingDetails?.isOnlyScreen == 'false' ? {
-                label: selectedVideoInput.label,
-                id: selectedVideoInput.deviceId,
-              } : undefined,
-              allDevices: this.allDevices
-            }
-          );
+          this.logger.info("Facade", "Got Media", {
+            meetingType:
+              meetingDetails?.isOnlyScreen == "true" ? "Screenshare" : "Video",
+            micStatus: audioType,
+            videoStatus: videoType,
+            constraints,
+            meta,
+            selectedAudioInput: {
+              label: audioTrack.label,
+              id: audioTrack.id,
+            },
+            selectedAudioOutput: {
+              label: selectedAudioOutput.label,
+              id: selectedAudioOutput.deviceId,
+            },
+            selectedVideoInput:
+              meetingDetails?.isOnlyScreen == "false"
+                ? {
+                    label: selectedVideoInput.label,
+                    id: selectedVideoInput.deviceId,
+                  }
+                : undefined,
+            allDevices: this.allDevices,
+          });
 
           this.mediaAvailable.next(stream);
           this.appContext.localStream = stream;
@@ -166,27 +186,44 @@ export class LocalmediaService {
             //other errors
           }
 
-          this.logger.error(
-            "Facade",
-            "getUserMedia error",
-            { errorMsg: error.message, errorName: error.name, stack: error.stack }
-          );
+          this.logger.error("Facade", "getUserMedia error", {
+            errorMsg: error.message,
+            errorName: error.name,
+            stack: error.stack,
+          });
         });
     });
   }
 
-  getStreamByID(audioId, videoId) {
-    const audioSource = audioId;
-    const videoSource = videoId;
+  getStreamByID(audioId, videoId, type = "true") {
+    // type = false is video, true screenshare meeting.
+    if (audioId) {
+      const audioSource = audioId;
 
-    const constraints = {
-      audio: {
-        ...audio_constraint,
-        deviceId: audioSource ? { exact: audioSource } : undefined,
-      },
-    };
+      let constraints: any = {
+        audio: {
+          ...audio_constraint,
+          deviceId: audioSource ? { exact: audioSource } : undefined,
+        },
+      };
 
-    return navigator.mediaDevices.getUserMedia(constraints);
+      if (type == "false") {
+        constraints.video = this.appContext.avConstraints.video;
+      }
+
+      return navigator.mediaDevices.getUserMedia(constraints);
+    } else if (videoId) {
+      const videoSource = videoId;
+
+      let constraints: any = {
+        video: {
+          ...this.appContext.avConstraints.video,
+          deviceId: videoSource ? { exact: videoSource } : undefined,
+        },
+      };
+
+      return navigator.mediaDevices.getUserMedia(constraints);
+    }
   }
 
   getAudioTrack() {
@@ -352,7 +389,8 @@ export class LocalmediaService {
         .enumerateDevices()
         .then(async (devices) => {
           for (let i = 0; i < devices.length; i++) {
-            if (!this.allDevices[devices[i].kind]) this.allDevices[devices[i].kind] = [];
+            if (!this.allDevices[devices[i].kind])
+              this.allDevices[devices[i].kind] = [];
             this.allDevices[devices[i].kind].push(devices[i]);
 
             // choose a communications input device
@@ -383,35 +421,39 @@ export class LocalmediaService {
             }
           }
 
-            resolve('');
-
+          resolve("");
         })
         .catch((e) => {
-          this.logger.error(
-            "Facade",
-            "enumerateDevices error",
-            { errorMsg: e.message, errorName: e.name, stack: e.stack }
-          );
+          this.logger.error("Facade", "enumerateDevices error", {
+            errorMsg: e.message,
+            errorName: e.name,
+            stack: e.stack,
+          });
           reject(e);
         });
     });
   }
 
   getSelectedAudioOutputDevice() {
-    if (this.allDevices['audiooutput']) {
-      for (let i = 0; i < this.allDevices['audiooutput'].length; i++) {
-        if (this.allDevices['audiooutput'][i].deviceId == this.appContext.currentSelectedDevice.speaker.deviceId) {
-          return this.allDevices['audiooutput'][i];
+    if (this.allDevices["audiooutput"]) {
+      for (let i = 0; i < this.allDevices["audiooutput"].length; i++) {
+        if (
+          this.allDevices["audiooutput"][i].deviceId ==
+          this.appContext.currentSelectedDevice.speaker.deviceId
+        ) {
+          return this.allDevices["audiooutput"][i];
         }
       }
     }
 
-    return {}
+    return {};
   }
 
   getSelectedVideoInputDevice() {
-    if (this.allDevices['videoinput']) {
-      return this.allDevices['videoinput'][0] ? this.allDevices['videoinput'][0] : {}
+    if (this.allDevices["videoinput"]) {
+      return this.allDevices["videoinput"][0]
+        ? this.allDevices["videoinput"][0]
+        : {};
     }
   }
 }

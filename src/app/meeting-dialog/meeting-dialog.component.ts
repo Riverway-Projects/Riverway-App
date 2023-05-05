@@ -538,7 +538,6 @@ export class MeetingDialogComponent implements OnInit {
         // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
         //   if (data["status"] && this.meetingFacade) {
         this.meetingFacade.makeJoinRequest((data) => {
-          console.log("+++ MADE JOIN", data);
         }, this.meetingDetails["meetingUUID"]);
         //   }
         // });
