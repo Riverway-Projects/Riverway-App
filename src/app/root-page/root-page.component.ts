@@ -123,13 +123,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    if (navigator.userAgent.match(/Android/i)
-      || navigator.userAgent.match(/webOS/i)
-      || navigator.userAgent.match(/iPhone/i)
-      || navigator.userAgent.match(/iPad/i)
-      || navigator.userAgent.match(/iPod/i)
-      || navigator.userAgent.match(/BlackBerry/i)
-      || navigator.userAgent.match(/Windows Phone/i)) {
+    if (
+      navigator.userAgent.match(/Android/i) ||
+      navigator.userAgent.match(/webOS/i) ||
+      navigator.userAgent.match(/iPhone/i) ||
+      navigator.userAgent.match(/iPad/i) ||
+      navigator.userAgent.match(/iPod/i) ||
+      navigator.userAgent.match(/BlackBerry/i) ||
+      navigator.userAgent.match(/Windows Phone/i)
+    ) {
       this.appContext.showSnackBar(
         "warning",
         `For a better experience, it is advised to connect via a desktop or laptop with a reliable network.`,
@@ -210,21 +212,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         `Please enable cookies in browser setting`,
         5000
       );
-      this.logger.info(
-        "UI",
-        "Cookies are not enabled.",
-        {},
-        null,
-        true
-      );
+      this.logger.info("UI", "Cookies are not enabled.", {}, null, true);
     }
 
     this.subs.map((sub) => sub.unsubscribe());
-    this.logger.info(
-      "UI",
-      "Root page initiated",
-      {}
-    );
+    this.logger.info("UI", "Root page initiated", {});
 
     this.route.queryParams.subscribe((params) => {
       if (params.otum) {
@@ -242,8 +234,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      if(this.appContext.currentMeetingFacade?.selfUser?.isOnline) {
-        this.appContext.currentMeetingFacade.selfUser.isOnline = this.rtc.connected;
+      if (this.appContext.currentMeetingFacade?.selfUser?.isOnline) {
+        this.appContext.currentMeetingFacade.selfUser.isOnline =
+          this.rtc.connected;
       }
 
       if (data === "disconnected") {
@@ -300,11 +293,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
 
     // needed for snackbars to appear on top.
-    if(document.querySelector('nz-message-container'))
-      document.body.appendChild(document.querySelector('nz-message-container'))
+    if (document.querySelector("nz-message-container"))
+      document.body.appendChild(document.querySelector("nz-message-container"));
 
-    if(document.querySelector('nz-viewSS-container'))
-      document.body.appendChild(document.querySelector('nz-viewSS-container'))
+    if (document.querySelector("nz-viewSS-container"))
+      document.body.appendChild(document.querySelector("nz-viewSS-container"));
+
+    if (this.cWindow.localStorage.getItem("showotumd") == "true") {
+      this.showJoinOTMUModal();
+      this.cWindow.localStorage.removeItem("showotumd");
+    }
   }
 
   ngOnDestroy() {
@@ -312,16 +310,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.subs = [];
   }
 
-  close() {
-    
-  }
+  close() {}
 
   getCreatorName(meeting) {
     return meeting.createdby == this.appContext.currentUser?.userUUID
       ? this.appContext.currentUser.userName
       : this.appContext.allUsers?.filter(
-        (m) => m.userUUID === meeting.createdby
-      )[0]?.userName;
+          (m) => m.userUUID === meeting.createdby
+        )[0]?.userName;
   }
 
   openMeetingsListDialog() {
@@ -393,9 +389,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.logger.info(
       "UI",
-      `Created a ${meetingData.isOnlyScreen ? 'screenshare' : 'video'} meeting '${data["meetingData"]["meetingName"]}'`,
+      `Created a ${
+        meetingData.isOnlyScreen ? "screenshare" : "video"
+      } meeting '${data["meetingData"]["meetingName"]}'`,
       {
-        meetingData: this.appContext.removeTokenFromMeetingData(this.meetingDetails),
+        meetingData: this.appContext.removeTokenFromMeetingData(
+          this.meetingDetails
+        ),
       },
       null,
       true
@@ -446,16 +446,30 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    console.log("MCD", this.appContext.meetingCheckData, "CU", this.appContext.currentUser);
+    console.log(
+      "MCD",
+      this.appContext.meetingCheckData,
+      "CU",
+      this.appContext.currentUser
+    );
 
     this.logger.info("UI", "Schedule meeting button clicked", {});
 
-    if (!this.appContext.currentUser?.["userUUID"] || this.appContext.currentUser?.["userUUID"] && this.appContext.currentUser?.["isPhoneEmail"] === 'none') {
+    if (
+      !this.appContext.currentUser?.["userUUID"] ||
+      (this.appContext.currentUser?.["userUUID"] &&
+        this.appContext.currentUser?.["isPhoneEmail"] === "none")
+    ) {
       this.common.auth.next("login");
       this.logger.info("UI", "Login dialog opened after user created", {});
       return;
     }
-    console.log("***MCD", this.appContext.meetingCheckData, "***CU", this.appContext.currentUser);
+    console.log(
+      "***MCD",
+      this.appContext.meetingCheckData,
+      "***CU",
+      this.appContext.currentUser
+    );
 
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
@@ -513,6 +527,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     } else {
       this.showCreateUser = true;
       this.cWindow.localStorage.setItem("isRegistering", "1");
+      this.cWindow.localStorage.setItem("showotumd", "true");
     }
   }
 
@@ -553,7 +568,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.isActiveInMeeting = false;
   }
 
-  onSignIn(user) { }
+  onSignIn(user) {}
 
   hideJoinMeetingDialog(isAccepted = true) {
     if (isAccepted) {
@@ -844,7 +859,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.api
           .updateUserDetails({
             ...this.appContext.allUsersObj[
-            this.appContext.currentUser.userUUID
+              this.appContext.currentUser.userUUID
             ],
             verifiedemail: this.emailAddress,
           })
