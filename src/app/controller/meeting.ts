@@ -15,6 +15,7 @@ import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 // import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
+import { PeerConnection } from "./peerconnection";
 
 class MeetingState {
   meetingUUID: string;
@@ -1339,14 +1340,14 @@ export class Meeting {
         capabilities: screenShareTrack.getCapabilities(),
       };
 
-      this.logger.info(
-        "Facade",
-        `Screenshare starting - ${
-          this.selfUser.userName || this.selfUser.userUUID
-        }`,
-        settings,
-        this.meeting.meetingUUID
-      );
+        this.logger.info(
+          "Facade",
+          `Screenshare starting - ${
+            this.selfUser.userName || this.selfUser.userUUID
+          }`,
+          settings,
+          this.meeting.meetingUUID
+        );
 
       this.screenShareStream.addEventListener(
         "ended",
@@ -1449,7 +1450,7 @@ export class Meeting {
   //   this.appContext.screenshareStream = null;
   // }
 
-  async handleIO(type, deviceId) {
+  async handleIO(type, deviceId, newRes = null) {
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
         this.appContext.localStream.getAudioTracks().forEach((track) => {
@@ -1530,7 +1531,7 @@ export class Meeting {
         this.storeDevices(deviceId);
         // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
-        let videoStream = await this.media.getStreamByID(null, deviceId);
+        let videoStream = await this.media.getStreamByID(null, deviceId || "default", "true", newRes);
         this.appContext.localStream.getVideoTracks().forEach((track) => {
           track.stop();
           this.appContext.localStream.removeTrack(track);
@@ -1547,60 +1548,13 @@ export class Meeting {
           newVideoTrack.enabled = this.selfUser.participant.state.videoActive;
         }
 
-        if (
-          newVideoTrack &&
-          this.appContext.peermanager &&
-          this.appContext.peermanager.peers
-        ) {
-          Object.keys(this.appContext.peermanager.peers).map(
-            async (userUUID) => {
-              let pc = this.appContext.peermanager.peers[userUUID].connection;
-
-              if (pc) {
-                let sender = pc
-                  .getSenders()
-                  .filter(
-                    (sender) => sender.track && sender.track.kind == "video"
-                  )[0];
-                if (sender) {
-                  try {
-                    await sender.replaceTrack(newVideoTrack);
-                    this.logger.info(
-                      "Facade",
-                      `Video input changed for ${this.appContext.peermanager.peers[userUUID]?.userName}`,
-                      {
-                        deviceId: newVideoTrack.id,
-                        label: newVideoTrack.label,
-                        userUUID,
-                        userName:
-                          this.appContext.peermanager.peers[userUUID]?.userName,
-                      }
-                    );
-                    resolve("done");
-                  } catch (e) {
-                    console.log(
-                      "+++ TRACK ReplaceERROR ",
-                      userUUID,
-                      newVideoTrack
-                    );
-                    this.logger.error(
-                      "Facade",
-                      `Audio input change error ${userUUID}`,
-                      { deviceId: newVideoTrack.id, label: newVideoTrack.label }
-                    );
-                    reject(e);
-                  }
-                } else {
-                  resolve("done");
-                }
-              } else {
-                resolve("done");
-              }
-            }
-          );
+        this.appContext.currentSelectedDevice.video.deviceId = deviceId;
+        for (let userUUID in this.appContext.peermanager.peers) {
+          let pco: PeerConnection = this.appContext.peermanager.peers[userUUID];
+          pco.replaceVideoTrack(newVideoTrack);
         }
+
         resolve("done");
-        // this.storeDevices(deviceId);
       }
     });
   }

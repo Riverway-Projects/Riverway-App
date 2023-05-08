@@ -109,6 +109,16 @@ export class LocalmediaService {
 
           let selectedAudioOutput = this.getSelectedAudioOutputDevice();
           let selectedVideoInput = this.getSelectedVideoInputDevice();
+          let selectedAudioInput = this.getSelectedAudioInputDevice();
+          
+          if(selectedVideoInput) {
+            this.appContext.currentSelectedDevice.video.deviceId = selectedVideoInput.deviceId
+            this.appContext.currentSelectedDevice.video.label = selectedVideoInput.label
+          }
+
+          this.appContext.currentSelectedDevice.mic.deviceId = selectedAudioInput.deviceId
+          this.appContext.currentSelectedDevice.mic.label = selectedAudioInput.label
+          
           this.logger.info("Facade", "Got Media", {
             meetingType:
               meetingDetails?.isOnlyScreen == "true" ? "Screenshare" : "Video",
@@ -195,34 +205,47 @@ export class LocalmediaService {
     });
   }
 
-  getStreamByID(audioId, videoId, type = "true") {
+  getStreamByID(audioId, videoId, type = "true", newRes) {
     // type = false is video, true screenshare meeting.
-    if (audioId) {
-      const audioSource = audioId;
-
-      let constraints: any = {
-        audio: {
-          ...audio_constraint,
-          deviceId: audioSource ? { exact: audioSource } : undefined,
-        },
-      };
-
-      if (type == "false") {
-        constraints.video = this.appContext.avConstraints.video;
+    try {
+      if (audioId) {
+        const audioSource = audioId;
+  
+        let constraints: any = {
+          audio: {
+            ...audio_constraint,
+            deviceId: audioSource ? { exact: audioSource } : undefined,
+          },
+        };
+  
+        if (type == "false") {
+          constraints.video = this.appContext.avConstraints.video;
+        }
+  
+        return navigator.mediaDevices.getUserMedia(constraints);
+      } else if (videoId) {
+        const videoSource = videoId;
+        let tempRes: any = Object.assign({}, newRes || this.appContext.avConstraints.video);
+        delete tempRes.bandwidth;
+  
+        let constraints: any = {
+          video: {
+            ...tempRes,
+            deviceId: videoSource ? { exact: videoSource } : undefined,
+          },
+        };
+  
+        return navigator.mediaDevices.getUserMedia(constraints);
       }
-
-      return navigator.mediaDevices.getUserMedia(constraints);
-    } else if (videoId) {
-      const videoSource = videoId;
-
-      let constraints: any = {
-        video: {
-          ...this.appContext.avConstraints.video,
-          deviceId: videoSource ? { exact: videoSource } : undefined,
-        },
-      };
-
-      return navigator.mediaDevices.getUserMedia(constraints);
+    } catch(e) {
+      console.error(e);
+      this.logger.error(
+        "Facade",
+        "Error in getStreamByID( ) inside localmedia.service.ts",
+        {
+          error: e.message,
+        }
+      );
     }
   }
 
@@ -453,6 +476,14 @@ export class LocalmediaService {
     if (this.allDevices["videoinput"]) {
       return this.allDevices["videoinput"][0]
         ? this.allDevices["videoinput"][0]
+        : {};
+    }
+  }
+
+  getSelectedAudioInputDevice() {
+    if (this.allDevices["audioinput"]) {
+      return this.allDevices["audioinput"][0]
+        ? this.allDevices["audioinput"][0]
         : {};
     }
   }
