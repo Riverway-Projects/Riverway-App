@@ -670,25 +670,25 @@ export class PeerConnection {
         this.participantRef.connectionLogs.push(
           "Stopped flowing - " + e.target.kind
         );
-        this.logger.info(
-          "Facade",
-          `Stopped flowing - ${this.userName} - ${e.target.kind}`,
-          {
-            ...this.getConnectionStates(),
-            kind: e.target.kind,
-            track: {
-              contentHint: e.target.contentHint,
-              enabled: e.target.enabled,
-              id: e.target.id,
-              kind: e.target.kind,
-              label: e.target.label,
-              muted: e.target.muted,
-              readyState: e.target.readyState,
-            },
-            settings: e.target?.getSettings(),
-            // capabilities: e.target.getCapabilities()
-          }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `Stopped flowing - ${this.userName} - ${e.target.kind}`,
+        //   {
+        //     ...this.getConnectionStates(),
+        //     kind: e.target.kind,
+        //     track: {
+        //       contentHint: e.target.contentHint,
+        //       enabled: e.target.enabled,
+        //       id: e.target.id,
+        //       kind: e.target.kind,
+        //       label: e.target.label,
+        //       muted: e.target.muted,
+        //       readyState: e.target.readyState,
+        //     },
+        //     settings: e.target?.getSettings(),
+        //     // capabilities: e.target.getCapabilities()
+        //   }
+        // );
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -701,24 +701,24 @@ export class PeerConnection {
         this.participantRef.connectionLogs.push(
           "Started to flow - " + e.target.kind
         );
-        this.logger.info(
-          "Facade",
-          `Started to flow - ${this.userName} - ${e.target.kind}`,
-          {
-            ...this.getConnectionStates(),
-            kind: e.target.kind,
-            track: {
-              contentHint: e.target.contentHint,
-              enabled: e.target.enabled,
-              id: e.target.id,
-              kind: e.target.kind,
-              label: e.target.label,
-              muted: e.target.muted,
-              readyState: e.target.readyState,
-            },
-            settings: e.target?.getSettings(),
-          }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `Started to flow - ${this.userName} - ${e.target.kind}`,
+        //   {
+        //     ...this.getConnectionStates(),
+        //     kind: e.target.kind,
+        //     track: {
+        //       contentHint: e.target.contentHint,
+        //       enabled: e.target.enabled,
+        //       id: e.target.id,
+        //       kind: e.target.kind,
+        //       label: e.target.label,
+        //       muted: e.target.muted,
+        //       readyState: e.target.readyState,
+        //     },
+        //     settings: e.target?.getSettings(),
+        //   }
+        // );
       };
     };
 
