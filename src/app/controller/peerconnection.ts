@@ -1067,6 +1067,28 @@ export class PeerConnection {
   //   }
   // }
 
+  async replaceVideoTrack(track) {
+    let sender = this.getVideoSender();
+    if (sender) {
+      try {
+        await sender.replaceTrack(track);
+        this.logger.info("Facade", `Video input changed for ${this.userName}`, {
+          deviceId: track.id,
+          label: track.label,
+        });
+      } catch (e) {
+        this.logger.error(
+          "Facade",
+          `Audio input change error ${this.userName}`,
+          {
+            deviceId: track.id,
+            label: track.label,
+          }
+        );
+      }
+    }
+  }
+
   setBandwidthNew(bandwidth) {
     try {
       let sender = this.getVideoSender();
@@ -1079,9 +1101,11 @@ export class PeerConnection {
       }
 
       if (bandwidth === "auto") {
-        parameters.encodings[0].maxBitrate = this.appContext.maxBandwidth * 1000;
+        parameters.encodings[0].maxBitrate =
+          this.appContext.maxBandwidth * 1000;
       } else {
-        parameters.encodings[0].maxBitrate = this.appContext.bandwidths[bandwidth] * 1000;
+        parameters.encodings[0].maxBitrate =
+          this.appContext.bandwidths[bandwidth].bandwidth * 1000;
       }
 
       sender
@@ -1094,7 +1118,7 @@ export class PeerConnection {
             ...this.getConnectionStates(),
             errorMsg: e.message,
             e,
-            parameters
+            parameters,
           });
         });
     } catch (e) {

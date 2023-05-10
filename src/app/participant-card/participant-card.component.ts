@@ -64,7 +64,10 @@ export class ParticipantCardComponent implements AfterViewInit {
     }, 0);
   }
 
-  adjustBandwidth(bandwidth) {
+  async adjustBandwidth(bandwidth) {
+    let newRes = this.appContext.bandwidths[bandwidth];
+    await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
+
     for (let userUUID in this.appContext.peermanager.peers) {
       let pco = this.appContext.peermanager.peers[userUUID];
       pco.setBandwidthNew(bandwidth);

@@ -9,6 +9,7 @@ import {
   ApplicationRef,
   ChangeDetectorRef,
 } from "@angular/core";
+import { DomSanitizer } from '@angular/platform-browser';
 import { BreakpointObserver, Breakpoints } from "@angular/cdk/layout";
 import { Platform } from "@angular/cdk/platform";
 
@@ -120,6 +121,10 @@ export class MeetingDialogComponent implements OnInit {
   rows = 0;
   columns = 0;
   gridStyle = {};
+  generatingImage = false;
+  uploadImageType = "false";
+  aiPrompt = "";
+  aiErrorMsg = "";
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -131,7 +136,8 @@ export class MeetingDialogComponent implements OnInit {
     private logger: LoggerService,
     private inject: Injector,
     public platform: Platform,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private domSanitizer: DomSanitizer
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(
@@ -800,6 +806,26 @@ export class MeetingDialogComponent implements OnInit {
 
   retryJoinMeeting() {
     this.joinMeeting();
+  }
+
+  autoGen() {
+    if(this.aiPrompt.trim().length == 0) {
+      return;
+    }
+
+    this.generatingImage= true;
+    this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
+      this.generatingImage= false;
+
+      if(data.status == 'failed') {
+        this.aiErrorMsg = data.message
+        return;
+      }
+
+      this.aiErrorMsg = data.message;
+      let base64: any = this.domSanitizer.bypassSecurityTrustUrl(`data:image/png;base64,${data.data.data[0].b64_json}`)
+      this.imgURL = base64.changingThisBreaksApplicationSecurity;
+    })
   }
 
   screenshare() {

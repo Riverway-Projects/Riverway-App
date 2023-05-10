@@ -1025,6 +1025,12 @@ export class ApiService {
     });
   }
 
+  generateImage(prompt) {
+    return this._http.post(`${this.util.getMeetingUrl("generateImage")}`, { prompt }, {
+      withCredentials: true,
+    });
+  }
+
   deleteAccount() {
     return this._http.post(
       `${this.util.getMeetingUrl("deleteAccount")}`,

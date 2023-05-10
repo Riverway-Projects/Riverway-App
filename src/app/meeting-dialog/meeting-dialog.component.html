@@ -199,14 +199,40 @@
   </p-header>
   <br>
   <div class="change-profile-text">Change Profile Pic</div>
-  <div class="profile-dummy">
-    <label class="chooseImage-label" for="chooseImage" style="position: relative;">
-      <img [src]="imgURL || selfUserData.participant?.profile" for="chooseImage" alt="Select Image" />
-      <span style="position:absolute; color: red; background: whitesmoke"><b>Select Image</b></span>
-    </label>
+  <div class="choose-video-screenshare mt-2 mb-2">
+    <mat-radio-group aria-label="Select an option" [(ngModel)]="uploadImageType">
+      <mat-radio-button value="false">
+        Use AI to generate
+      </mat-radio-button>
+      <mat-radio-button value="true" style="margin-right: 15px;">
+        Select picture
+      </mat-radio-button>
+    </mat-radio-group>
   </div>
-  <input #file type="file" style="display: none;" id="chooseImage" (change)="readURL(file.files)" />
-  <span class="deleteprofile" (click)="deleteProfile()">Delete Profile Picture</span>
+  <div *ngIf="uploadImageType == 'true'">
+    <div class="profile-dummy">
+      <label class="chooseImage-label" for="chooseImage" style="position: relative;">
+        <img [src]="imgURL || selfUserData.participant?.profile" for="chooseImage" alt="Select Image" />
+        <span style="position:absolute; color: red; background: whitesmoke"><b>Select Image</b></span>
+      </label>
+    </div>
+    <input #file type="file" style="display: none;" id="chooseImage" (change)="readURL(file.files)" />
+    <span class="deleteprofile" (click)="deleteProfile()">Delete Profile Picture</span>
+  </div>
+  <div *ngIf="uploadImageType == 'false'">
+    <div class="ai-profile-dummy">
+      <img [src]="imgURL || selfUserData.participant?.profile" />
+      <p class="generate-info">Generate an image by describing how you like it in the below text area.</p>
+      <textarea placeholder="Examples:
+      * Cat with white fir and brown eyes.
+      * Bird soaring on blue sky
+      * Cute face with fair skin and black hair
+      * Smart women with tigress head
+      * Handsome man with lion head" [(ngModel)]="aiPrompt" id="" cols="30" rows="10"></textarea>
+      <button [disabled]="generatingImage || aiPrompt.trim().length == 0" class="autogen text-white custom-button small green mb-2" (click)="autoGen()">Generate</button>
+      <p class="ai-error" *ngIf="aiErrorMsg.length > 0">{{aiErrorMsg}}</p>
+    </div>
+  </div>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2 mr-1">
