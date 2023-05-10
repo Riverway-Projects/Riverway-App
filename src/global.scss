@@ -1544,6 +1544,10 @@ p-dialog.profile-dialog .p-dialog-content {
   overflow: auto;
 }
 
+p-dialog.profile-dialog .p-dialog-content {
+  height: 600px;
+}
+
 p-dialog.calendar-dialog .p-dialog-content {
   height: calc(100% - 55px);
   flex-grow: 1;

@@ -246,11 +246,36 @@ export class ContextService {
   environment = environment.environment;
   debugParticipantCard = false;
   bandwidths = {
-    auto: "auto",
-    high: 700,
-    mid: 500,
-    low: 200,
-    vlow: 100,
+    auto: {
+      bandwidth: 1000,
+      width: 640,
+      height: 480,
+      frameRate: 30
+    },
+    high: {
+      bandwidth: 700,
+      width: 480,
+      height: 360,
+      frameRate: 25
+    },
+    mid: {
+      bandwidth: 500,
+      width: 320,
+      height: 240,
+      frameRate: 20
+    },
+    low: {
+      bandwidth: 200,
+      width: 256,
+      height: 144,
+      frameRate: 15
+    },
+    vlow: {
+      bandwidth: 100,
+      width: 160,
+      height: 120,
+      frameRate: 10
+    },
   };
   maxBandwidth = 1000
   currentBandwidth = 'auto'
