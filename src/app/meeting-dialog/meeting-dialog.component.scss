@@ -463,6 +463,35 @@
   }
 }
 
+.choose-video-screenshare {
+  .mr-1 {
+    margin-right: 10px;
+  }
+}
+
+.disclaimer {
+  font-size: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.previous-gen-images {
+  height: 100px;
+  display: flex;
+  overflow-y: scroll;
+  align-items: center;
+  
+  img {
+    height: 60px;
+    margin: 0 5px;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+
+    &.active {
+      border: 2px solid #ff4961;
+    }
+  }
+}
+
 .landscape-controls {
   display: grid;
   justify-content: center;

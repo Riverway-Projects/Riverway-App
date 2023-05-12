@@ -125,10 +125,13 @@ export class MeetingDialogComponent implements OnInit {
   uploadImageType = "false";
   aiPrompt = "";
   aiErrorMsg = "";
+  aiError = false;
   showCustomVideoQuality = false;
   customVideoQForm: any;
   isSettingCustomVideoSettings = false;
   customVideoSettingError = "";
+  previousGenImages = [];
+  selectedAIImage = null;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -197,6 +200,16 @@ export class MeetingDialogComponent implements OnInit {
       }
     });
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
+
+    this.api.getAIGeneratedImages().subscribe((data: any) => {
+
+      if(data.previousGen) {
+        this.previousGenImages = data.previousGen.map(i => {
+          let obj = JSON.parse(i)
+          return `data:image/png;base64,${obj.base?.data[0]?.b64_json}`;
+        });
+      }
+    });
 
     // let max = 7;
     // let i = 1;
@@ -354,12 +367,17 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   submitProfile() {
-    if (this.imgURL.length == 0) {
+    if (!this.imgURL || this.imgURL?.length == 0) {
       return;
     }
 
     this.meetingFacade.submitProfile(this.imgURL, () => {
       this.showProfileChange = false;
+      this.aiErrorMsg = '';
+      this.aiPrompt = '';
+      this.imgURL = null;
+      this.aiError = false;
+      
       this.logger.info(
         "UI",
         `Profile pic change of ${
@@ -582,7 +600,7 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-
+      this.selectedAIImage = this.selfUserData?.participant?.profile;
       this.meetingFacade.requestQueueListListener().subscribe(() => {});
 
       this.api
@@ -824,6 +842,12 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   autoGen() {
+    if(this.appContext.currentUser?.isPhoneEmail == 'none') {
+      this.appContext.showSnackBar("warning", `You've not registered. Please register.`, 2000);
+      this.common.auth.next('register');
+      return;
+    }
+
     if (this.aiPrompt.trim().length == 0) {
       return;
     }
@@ -833,16 +857,31 @@ export class MeetingDialogComponent implements OnInit {
       this.generatingImage = false;
 
       if (data.status == "failed") {
+        this.aiError = true;
         this.aiErrorMsg = data.message;
         return;
       }
 
+      if(data.previousGen) {
+        this.previousGenImages = data.previousGen.map(i => {
+          let obj = JSON.parse(i)
+          return `data:image/png;base64,${obj.base?.data[0]?.b64_json}`;
+        });
+      }
+
+      this.aiError = false;
       this.aiErrorMsg = data.message;
       let base64: any = this.domSanitizer.bypassSecurityTrustUrl(
         `data:image/png;base64,${data.data.data[0].b64_json}`
       );
       this.imgURL = base64.changingThisBreaksApplicationSecurity;
+      this.selectedAIImage = this.imgURL;
     });
+  }
+
+  selectGenerateAIImg(img) {
+    this.imgURL = img;
+    this.selectedAIImage = img;
   }
 
   screenshare() {
@@ -919,6 +958,14 @@ export class MeetingDialogComponent implements OnInit {
     }, 0);
   }
 
+  closeEditPic() {
+    this.showProfileChange = false;
+    this.aiErrorMsg = '';
+    this.aiPrompt = '';
+    this.imgURL = null;
+    this.aiError = false;
+  }
+  
   keyBoardShortcuts() {
     try {
       let self = this,

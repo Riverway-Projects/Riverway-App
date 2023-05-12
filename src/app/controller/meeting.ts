@@ -324,8 +324,9 @@ export class Meeting {
               this.common.screenShareStream.next("get");
               this.appContext.viewSSNotification({
                 title: "Screenshare Started",
-                body: `${this.meeting.participants[data.userUUID]?.userName
-                  } started to share screen.`,
+                body: `${
+                  this.meeting.participants[data.userUUID]?.userName
+                } started to share screen.`,
                 duration: 10000,
               });
             }
@@ -591,12 +592,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                  this.appContext.localStream.getAudioTracks()[0]
+                this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                  this.appContext.localStream.getVideoTracks()[0]
+                this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -723,7 +724,7 @@ export class Meeting {
         this.appContext.showSnackBar("success", "Co-Host created!", 2000);
         this.rtc.userStateChange(
           { type: "cohost-created", data: this.meetingData.cohost },
-          function () { }
+          function () {}
         );
       });
   }
@@ -743,7 +744,7 @@ export class Meeting {
         restartedTime:
           meetingData.meetingEnded == "true" ? Date.now() : undefined,
       })
-      .subscribe((data) => { });
+      .subscribe((data) => {});
 
     return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
@@ -765,12 +766,12 @@ export class Meeting {
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
-                  this.appContext.localStream.getAudioTracks()[0]
+                this.appContext.localStream.getAudioTracks()[0]
                   ? this.appContext.localStream.getAudioTracks()[0].enabled
                   : false,
               videoActive:
                 this.appContext.localStream &&
-                  this.appContext.localStream.getVideoTracks()[0]
+                this.appContext.localStream.getVideoTracks()[0]
                   ? this.appContext.localStream.getVideoTracks()[0].enabled
                   : false,
             };
@@ -879,7 +880,7 @@ export class Meeting {
     if (!isEnd) {
       this.apiService
         .leaveMeeting(this.meeting.meetingUUID)
-        .subscribe((data) => { });
+        .subscribe((data) => {});
       this.apiService
         .updateMeetingDetails({
           meetingUUID: this.getMeetingUUID(),
@@ -907,38 +908,39 @@ export class Meeting {
   addParticipant(meetingData, userObj) {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
-      // this.apiService
-      //   .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
-      //   .subscribe(async (userData: any) => {
-      if (userObj != undefined && meetingData.joinee) {
-        participantObj = new Participant(
-          userObj,
-          this.meeting.meetingUUID,
-          this.inject,
-          this
-        );
-        this.meeting.participants[meetingData.joinee] = participantObj;
-        await participantObj.createConnection(
-          meetingData,
-          this.meeting.meetingUUID
-        );
-        res(participantObj);
-      } else {
-        console.log("User not found: ", meetingData, userObj);
-        this.logger.error(
-          "Facade",
-          `User not found: ${userObj.userName || userObj.userUUID}`,
-          { ...meetingData, of: userObj.userUUID }
-        );
-        this.appContext.showSnackBar(
-          "error",
-          `User not found: ${userObj.userName || userObj.userUUID}`,
-          2000
-        );
-        rej("User not found.");
-      }
+      this.apiService
+        .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
+        .subscribe(async (userData: any) => {
+          let userObj = userData.userDetails;
+          if (userObj != undefined && meetingData.joinee) {
+            participantObj = new Participant(
+              userObj,
+              this.meeting.meetingUUID,
+              this.inject,
+              this
+            );
+            this.meeting.participants[meetingData.joinee] = participantObj;
+            await participantObj.createConnection(
+              meetingData,
+              this.meeting.meetingUUID
+            );
+            res(participantObj);
+          } else {
+            console.log("User not found: ", meetingData, userObj);
+            this.logger.error(
+              "Facade",
+              `User not found: ${userObj.userName || userObj.userUUID}`,
+              { ...meetingData, of: userObj.userUUID }
+            );
+            this.appContext.showSnackBar(
+              "error",
+              `User not found: ${userObj.userName || userObj.userUUID}`,
+              2000
+            );
+            rej("User not found.");
+          }
+        });
     });
-    // });
   }
 
   // meeting state change shall emit changes in participant too. subscribe to all participants.
@@ -1130,7 +1132,8 @@ export class Meeting {
           );
           this.logger.info(
             "Facade",
-            `Already Received Peer request for ${userObj.userName || meetingData.joinee
+            `Already Received Peer request for ${
+              userObj.userName || meetingData.joinee
             }`,
             { ...meetingData, of: meetingData.joinee }
           );
@@ -1155,7 +1158,8 @@ export class Meeting {
 
         this.logger.info(
           "Facade",
-          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${meetingData.retrying ? "Retry" : "Normal"
+          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
+            meetingData.retrying ? "Retry" : "Normal"
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1175,7 +1179,8 @@ export class Meeting {
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
         this.logger.info(
           "Facade",
-          `Participant Object created - ${userObj.userName || meetingData.joinee
+          `Participant Object created - ${
+            userObj.userName || meetingData.joinee
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
@@ -1193,11 +1198,11 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  removePeer() { }
+  removePeer() {}
 
-  meetingNotAvailableListner() { }
-  hostNotAvailableListner() { }
-  newMeetingMessageListner() { }
+  meetingNotAvailableListner() {}
+  hostNotAvailableListner() {}
+  newMeetingMessageListner() {}
 
   newUserJoinedListener() {
     this.rtc.userAdded().subscribe(async (userData) => {
@@ -1407,7 +1412,8 @@ export class Meeting {
       this.screenShareStream.getTracks().forEach((track) => track.stop());
       this.logger.info(
         "Facade",
-        `Screenshare Stopping - ${this.selfUser.userName || this.selfUser.userUUID
+        `Screenshare Stopping - ${
+          this.selfUser.userName || this.selfUser.userUUID
         }`,
         {},
         this.meeting.meetingUUID
@@ -1455,18 +1461,14 @@ export class Meeting {
           this.appContext.localStream.removeTrack(track);
         });
 
-        let audioStream = null
+        let audioStream = null;
 
         try {
           audioStream = await this.media.getStreamByID(deviceId, null);
         } catch (e) {
-          this.logger.error(
-            "Facade",
-            "Error in getStreamByID()",
-            {
-              error: e.message,
-            }
-          );
+          this.logger.error("Facade", "Error in getStreamByID()", {
+            error: e.message,
+          });
         }
 
         let newAudioTrack = audioStream.getAudioTracks()[0];
@@ -1542,15 +1544,16 @@ export class Meeting {
       } else if (type == "videoinput") {
         let videoStream = null;
         try {
-          videoStream = await this.media.getStreamByID(null, deviceId || "default", "true", newRes);
-        } catch(e) {
-          this.logger.error(
-            "Facade",
-            "Error in getStreamByID()",
-            {
-              error: e.message,
-            }
+          videoStream = await this.media.getStreamByID(
+            null,
+            deviceId || "default",
+            "true",
+            newRes
           );
+        } catch (e) {
+          this.logger.error("Facade", "Error in getStreamByID()", {
+            error: e.message,
+          });
         }
 
         this.appContext.localStream.getVideoTracks().forEach((track) => {
@@ -1605,7 +1608,7 @@ export class Meeting {
                   meetingTopic: meetingName,
                 },
               },
-              function () { }
+              function () {}
             );
           });
       }
