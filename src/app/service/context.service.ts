@@ -14,6 +14,8 @@ import * as moment from "moment";
 import { MessageService } from "primeng/api";
 import { environment } from "src/environments/environment";
 import { Participant } from "src/app/controller/participant";
+import { Meeting } from "../controller/meeting";
+import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
 @Injectable({
   providedIn: "root",
@@ -183,7 +185,8 @@ export class ContextService {
   ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
-  currentMeetingFacade: any;
+  currentMeetingFacade: Meeting;
+  currentMeetingDialog: MeetingDialogComponent;
   currentActiveMeeting: any;
 
   showJoinButton = false;

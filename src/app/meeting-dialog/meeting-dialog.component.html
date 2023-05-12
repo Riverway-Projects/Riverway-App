@@ -37,7 +37,6 @@
   </p-header>
 
   <div class="sharing-container">
-
     <div class="host-wants-mute" *ngIf="hostUnmuteVisible">
       <mat-icon>mic</mat-icon>
       <h3>Host wants to activate your {{hostUnmuting == 'audio' ? 'Microphone': 'Camera'}}.</h3>
@@ -183,6 +182,41 @@
     <button mat-menu-item (click)="flipCamera()">
       <img src="assets/img/camera-flip.png" style="margin-right: 10px; width: 30px;" />Use Back Camera</button>
   </mat-menu>
+
+  <div *ngIf="showCustomVideoQuality" class="custom-video-quality-dialog">
+    <h3>Video Quality Settings</h3>
+    <form [formGroup]="customVideoQForm">
+      <div class="cvqd-h-w">
+        <div>
+          <label for="width">Width(px)</label>
+          <input numbersOnly autofocus nz-input placeholder="Width" id="width" formControlName="width" />
+        </div>
+        <div>
+          <label for="height">Height(px)</label>
+          <input numbersOnly autofocus nz-input placeholder="Height" formControlName="height" id="height" />
+        </div> 
+      </div>
+      <div class="cvqd-bandwidth">
+        <div class="cvqd-h-w">
+          <div>
+            <label for="bandwidth">Bandwidth(kb) eg: 100 is 10KB</label>
+            <input numbersOnly autofocus nz-input placeholder="Bandwidth" formControlName="bandwidth" id="bandwidth" />
+          </div>
+          <div>
+            <label for="framerate">Frame Rate</label>
+            <input numbersOnly autofocus nz-input placeholder="Frame Rate" formControlName="framerate" id="framerate" />
+          </div> 
+        </div>
+      </div>
+      <div class="error" *ngIf="customVideoSettingError.length > 0">{{customVideoSettingError}}</div>
+      <div class="cvqd-bandwidth">
+        <div class="cvqd-h-w">
+          <button nz-button [nzLoading]="isSettingCustomVideoSettings" [disabled]="isSettingCustomVideoSettings" [nzSize]="small" nzType="primary" (click)="setCustomVideoSettings()">Apply</button>
+          <button nz-button [disabled]="isSettingCustomVideoSettings" [nzSize]="small" nzType="primary" (click)="showCustomVideoQuality = false;" nzDanger>Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </p-dialog>
 
 
@@ -252,7 +286,7 @@
 <ng-template #whiteBoardContainer></ng-template>
 
 <p-dialog [(visible)]="leaveMeeting" styleClass="invites-dialog exitMeet" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
+  [dismissableMask]="true" [modal]="true" [baseZIndex]="13000">
   <p-header>
     Leave Meeting
   </p-header>

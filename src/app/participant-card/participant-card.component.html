@@ -98,6 +98,9 @@
       <button (click)="adjustBandwidth('vlow')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'vlow'}" mat-menu-item>
         Very Low
       </button>
+      <button (click)="adjustBandwidth('custom')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'custom'}" mat-menu-item>
+        Custom
+      </button>
     </mat-menu>
     <div class="participant-controls">
       <mat-icon (click)="participantFacade.toggleAV('audio')"

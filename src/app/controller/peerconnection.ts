@@ -1089,7 +1089,7 @@ export class PeerConnection {
     }
   }
 
-  setBandwidthNew(bandwidth) {
+  setBandwidthNew(bandwidth, useExact = false) {
     try {
       let sender = this.getVideoSender();
 
@@ -1103,8 +1103,9 @@ export class PeerConnection {
       if (bandwidth === "auto") {
         parameters.encodings[0].maxBitrate =
           this.appContext.maxBandwidth * 1000;
+          parameters.encodings[0].scaleResolutionDownBy = 2;
       } else {
-        parameters.encodings[0].maxBitrate =
+        parameters.encodings[0].maxBitrate = useExact ? bandwidth * 1000: 
           this.appContext.bandwidths[bandwidth].bandwidth * 1000;
       }
 

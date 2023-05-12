@@ -9,8 +9,8 @@ import {
   ApplicationRef,
   ChangeDetectorRef,
 } from "@angular/core";
-import { DomSanitizer } from '@angular/platform-browser';
-import { BreakpointObserver, Breakpoints } from "@angular/cdk/layout";
+import { DomSanitizer } from "@angular/platform-browser";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Platform } from "@angular/cdk/platform";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
@@ -125,6 +125,10 @@ export class MeetingDialogComponent implements OnInit {
   uploadImageType = "false";
   aiPrompt = "";
   aiErrorMsg = "";
+  showCustomVideoQuality = false;
+  customVideoQForm: any;
+  isSettingCustomVideoSettings = false;
+  customVideoSettingError = "";
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -137,12 +141,20 @@ export class MeetingDialogComponent implements OnInit {
     private inject: Injector,
     public platform: Platform,
     private cd: ChangeDetectorRef,
-    private domSanitizer: DomSanitizer
+    private domSanitizer: DomSanitizer,
+    private formBuilder: FormBuilder
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(
       ParticipantCardComponent
     );
+    this.appContext.currentMeetingDialog = this;
+    this.customVideoQForm = this.formBuilder.group({
+      height: null,
+      width: null,
+      bandwidth: null,
+      framerate: null
+    });
   }
 
   ngOnInit() {
@@ -543,8 +555,8 @@ export class MeetingDialogComponent implements OnInit {
 
         // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
         //   if (data["status"] && this.meetingFacade) {
-        this.meetingFacade.makeJoinRequest((data) => {
-        }, this.meetingDetails["meetingUUID"]);
+        this.meetingFacade.makeJoinRequest((data) => {},
+        this.meetingDetails["meetingUUID"]);
         //   }
         // });
       } else {
@@ -666,7 +678,7 @@ export class MeetingDialogComponent implements OnInit {
                     }
                   }
 
-                  if(this.participantCards[participantFacade.userUUID]) {
+                  if (this.participantCards[participantFacade.userUUID]) {
                     this.error.showErrorMessage(
                       `${participantFacade.participant.userName} left!`
                     );
@@ -675,11 +687,13 @@ export class MeetingDialogComponent implements OnInit {
                       "UI",
                       `${participantFacade.participant.userName} left from Meeting`,
                       {
-                        of: participantFacade.participant.userUUID
+                        of: participantFacade.participant.userUUID,
                       }
                     );
-  
-                    this.participantDynRefs[participantFacade.userUUID].destroy();
+
+                    this.participantDynRefs[
+                      participantFacade.userUUID
+                    ].destroy();
                     delete this.participantDynRefs[participantFacade.userUUID];
                     delete this.participantCards[participantFacade.userUUID];
 
@@ -687,10 +701,11 @@ export class MeetingDialogComponent implements OnInit {
                     this.chatMembers = _.filter(
                       this.chatMembers,
                       function (participant, index) {
-                        return participant.userUUID != participantFacade.userUUID;
+                        return (
+                          participant.userUUID != participantFacade.userUUID
+                        );
                       }
                     );
-
                   }
                 })
               );
@@ -809,23 +824,25 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   autoGen() {
-    if(this.aiPrompt.trim().length == 0) {
+    if (this.aiPrompt.trim().length == 0) {
       return;
     }
 
-    this.generatingImage= true;
+    this.generatingImage = true;
     this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
-      this.generatingImage= false;
+      this.generatingImage = false;
 
-      if(data.status == 'failed') {
-        this.aiErrorMsg = data.message
+      if (data.status == "failed") {
+        this.aiErrorMsg = data.message;
         return;
       }
 
       this.aiErrorMsg = data.message;
-      let base64: any = this.domSanitizer.bypassSecurityTrustUrl(`data:image/png;base64,${data.data.data[0].b64_json}`)
+      let base64: any = this.domSanitizer.bypassSecurityTrustUrl(
+        `data:image/png;base64,${data.data.data[0].b64_json}`
+      );
       this.imgURL = base64.changingThisBreaksApplicationSecurity;
-    })
+    });
   }
 
   screenshare() {
@@ -1090,6 +1107,7 @@ export class MeetingDialogComponent implements OnInit {
 
       this.appContext.stopLocalStream();
       delete this.appContext.currentMeeting;
+      delete this.appContext.currentMeetingDialog;
       $("#meeting-dialog").remove();
       $(this.chatComponentReference.chatWindow.nativeElement).remove();
       $(window).off("keydown");
@@ -1116,8 +1134,11 @@ export class MeetingDialogComponent implements OnInit {
 
       this.appContext.meetingDialogsArray =
         this.appContext.meetingDialogsArray.filter((meeting) => {
-          if(meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID) {
-            return true
+          if (
+            meeting.instance.meetingDetails.meetingUUID !==
+            this.meetingDetails.meetingUUID
+          ) {
+            return true;
           } else {
             meeting.destroy();
             return false;
@@ -1281,7 +1302,38 @@ export class MeetingDialogComponent implements OnInit {
       );
     }
   }
+
   toggleSS(value) {
     this.isToggleSS = value;
+  }
+
+  async setCustomVideoSettings() {
+    const { height, width, bandwidth, framerate } = this.customVideoQForm.value;
+    this.customVideoSettingError = "";
+
+    try {
+      if(!height || !width || !bandwidth || !framerate) {
+        this.customVideoSettingError = "Please enter all the values."
+        return;
+      }
+  
+      const newRes = { height: Number(height), width: Number(width), frameRate: Number(framerate) };
+      this.isSettingCustomVideoSettings = true;
+  
+      await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
+  
+      for (let userUUID in this.appContext.peermanager.peers) {
+        let pco = this.appContext.peermanager.peers[userUUID];
+        pco.setBandwidthNew(bandwidth, true);
+      }
+      this.showCustomVideoQuality = false;
+      this.appContext.showSnackBar("success", `Video settings changed.`, 2000);
+
+    } catch (e) {
+      this.appContext.showSnackBar("error", `Error changing video settings.`, 2000);
+    }
+
+    this.isSettingCustomVideoSettings = false;
+
   }
 }

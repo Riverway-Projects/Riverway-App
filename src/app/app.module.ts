@@ -7,6 +7,7 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
+import { NzFormModule } from 'ng-zorro-antd/form';
 
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
@@ -186,6 +187,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AppRoutingModule,
     HttpClientModule,
     ReactiveFormsModule,
+    NzFormModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
     FullCalendarModule,

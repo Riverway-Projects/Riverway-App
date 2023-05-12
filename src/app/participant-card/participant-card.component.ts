@@ -65,6 +65,10 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   async adjustBandwidth(bandwidth) {
+    if(bandwidth == 'custom') {
+      this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
+      return;
+    }
     let newRes = this.appContext.bandwidths[bandwidth];
     await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
 

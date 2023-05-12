@@ -1455,7 +1455,19 @@ export class Meeting {
           this.appContext.localStream.removeTrack(track);
         });
 
-        let audioStream = await this.media.getStreamByID(deviceId, null);
+        let audioStream = null
+
+        try {
+          audioStream = await this.media.getStreamByID(deviceId, null);
+        } catch (e) {
+          this.logger.error(
+            "Facade",
+            "Error in getStreamByID()",
+            {
+              error: e.message,
+            }
+          );
+        }
 
         let newAudioTrack = audioStream.getAudioTracks()[0];
         this.appContext.localStream.addTrack(newAudioTrack);
@@ -1528,7 +1540,19 @@ export class Meeting {
         this.storeDevices(deviceId);
         // this.getEnumeratedDevices(false, false);
       } else if (type == "videoinput") {
-        let videoStream = await this.media.getStreamByID(null, deviceId || "default", "true", newRes);
+        let videoStream = null;
+        try {
+          videoStream = await this.media.getStreamByID(null, deviceId || "default", "true", newRes);
+        } catch(e) {
+          this.logger.error(
+            "Facade",
+            "Error in getStreamByID()",
+            {
+              error: e.message,
+            }
+          );
+        }
+
         this.appContext.localStream.getVideoTracks().forEach((track) => {
           track.stop();
           this.appContext.localStream.removeTrack(track);
