@@ -217,8 +217,14 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   fullscreen() {
-    this.participantFullView();
     this.participant.fullscreen = !this.participant.fullscreen;
+
+    if(this.participant.fullscreen) {
+      this.participant.fullView = true;
+    } else {
+      this.participant.fullView = false;
+    }
+
     $("#meeting-dialog .p-dialog-header-maximize-icon").click();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen();
