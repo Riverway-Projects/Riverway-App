@@ -508,27 +508,23 @@
       </mat-radio-button>
     </mat-radio-group>
   </div>
-  <div *ngIf="uploadImageType == 'true'">
+  <div *ngIf="uploadImageType == 'true'" class="text-center">
     <div class="profile-dummy">
-      <label
-        class="chooseImage-label"
-        for="chooseImage"
-        style="position: relative"
-      >
-        <img
-          [src]="imgURL || selfUserData.participant?.profile"
-          for="chooseImage"
-          alt="Select Image"
-        />
-        <span style="position: absolute; color: red; background: whitesmoke"
-          ><b>Select Image</b></span
-        >
-      </label>
+      <image-cropper
+        [maintainAspectRatio]="true"
+        [imageBase64]="imgURL || selfUserData.participant?.profile"
+        format="png"
+        (imageCropped)="imageCropped($event)"
+        (imageLoaded)="imageLoaded()"
+        (cropperReady)="cropperReady()"
+        (loadImageFailed)="loadImageFailed()"
+      ></image-cropper>
     </div>
+    <label for="chooseImage" id="photo-select-new">Choose new</label>
     <input
       #file
       type="file"
-      style="display: none"
+      class="d-none"
       id="chooseImage"
       (change)="readURL(file.files)"
     />
@@ -538,9 +534,23 @@
   </div>
   <div *ngIf="uploadImageType == 'false'">
     <div class="ai-profile-dummy">
-      <img [src]="imgURL || selfUserData?.participant?.profile" />
+      <image-cropper
+        [maintainAspectRatio]="true"
+        [imageBase64]="imgURL || selfUserData?.participant?.profile"
+        format="png"
+        (imageCropped)="imageCropped($event)"
+        (imageLoaded)="imageLoaded()"
+        (cropperReady)="cropperReady()"
+        (loadImageFailed)="loadImageFailed()"
+      ></image-cropper>
       <div class="previous-gen-images" *ngIf="previousGenImages.length > 0">
-        <img (click)="selectGenerateAIImg(img)" class="prev-img" [ngClass]="{'active': selectedAIImage == img }" *ngFor="let img of previousGenImages" [src]="img" />
+        <img
+          (click)="selectGenerateAIImg(img)"
+          class="prev-img"
+          [ngClass]="{ active: selectedAIImage == img }"
+          *ngFor="let img of previousGenImages"
+          [src]="img"
+        />
       </div>
       <p class="generate-info text-center px-2">
         Generate an image by describing how you like it in the below text area.
@@ -559,32 +569,31 @@
         rows="10"
       ></textarea>
       <button
-            nz-button
-            [nzLoading]="generatingImage"
-            nzType="primary"
-            (click)="autoGen()"
-            class="autogen text-white custom-button small green mb-2"
-          >
-          Generate
-          </button>
-      <p class="ai-error px-2" *ngIf="aiErrorMsg.length > 0">{{ aiErrorMsg }}</p>
+        nz-button
+        [nzLoading]="generatingImage"
+        nzType="primary"
+        (click)="autoGen()"
+        class="autogen text-white custom-button small green mb-2"
+      >
+        Generate
+      </button>
+      <p class="ai-error px-2" *ngIf="aiErrorMsg.length > 0">
+        {{ aiErrorMsg }}
+      </p>
     </div>
   </div>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2 mr-1" style="margin-right: 5px">
         <button
-            (click)="submitProfile()"
-            class="text-white custom-button primary"
-          >
+          (click)="submitProfile()"
+          class="text-white custom-button primary"
+        >
           Submit
         </button>
       </div>
       <div class="cancel ml-2">
-        <button
-          (click)="closeEditPic()"
-          class="text-white custom-button error"
-        >
+        <button (click)="closeEditPic()" class="text-white custom-button error">
           Cancel
         </button>
       </div>

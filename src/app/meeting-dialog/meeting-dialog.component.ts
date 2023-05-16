@@ -132,6 +132,7 @@ export class MeetingDialogComponent implements OnInit {
   customVideoSettingError = "";
   previousGenImages = [];
   selectedAIImage = null;
+  croppedImgUrl: any = null;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -367,15 +368,16 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   submitProfile() {
-    if (!this.imgURL || this.imgURL?.length == 0) {
+    if ((!this.croppedImgUrl || this.croppedImgUrl?.length == 0) && (!this.imgURL || this.imgURL?.length == 0)) {
       return;
     }
 
-    this.meetingFacade.submitProfile(this.imgURL, () => {
+    this.meetingFacade.submitProfile(this.croppedImgUrl || this.imgURL, () => {
       this.showProfileChange = false;
       this.aiErrorMsg = '';
       this.aiPrompt = '';
       this.imgURL = null;
+      this.croppedImgUrl = null;
       this.aiError = false;
       
       this.logger.info(
@@ -884,6 +886,19 @@ export class MeetingDialogComponent implements OnInit {
     this.selectedAIImage = img;
   }
 
+
+  imageCropped(event: any) {
+    this.croppedImgUrl = event.base64;
+  }
+
+  imageLoaded() {
+      // show cropper
+  }
+
+  cropperReady() {
+      // cropper ready
+  }
+
   screenshare() {
     if (this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
       this.meetingFacade.logger.info(
@@ -963,6 +978,7 @@ export class MeetingDialogComponent implements OnInit {
     this.aiErrorMsg = '';
     this.aiPrompt = '';
     this.imgURL = null;
+    this.croppedImgUrl = null;
     this.aiError = false;
   }
   
