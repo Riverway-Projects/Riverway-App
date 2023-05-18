@@ -133,6 +133,9 @@ export class MeetingDialogComponent implements OnInit {
   previousGenImages = [];
   selectedAIImage = null;
   croppedImgUrl: any = null;
+  showMeetingAdvisory = false;
+  isShowMeetingAdvisoryCalled = false;
+  showMeetingAdvisoryMsg = "";
 
   constructor(
     public resolver: ComponentFactoryResolver,

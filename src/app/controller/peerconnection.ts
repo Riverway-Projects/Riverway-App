@@ -498,6 +498,40 @@ export class PeerConnection {
               logs: this.participantRef.connectionLogs,
             }
           );
+
+          if(!this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled) {
+            if(this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'mobile' || this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'tablet') {
+              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
+                if(Object.keys(this.appContext.peermanager.peers).length >= 6) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                }
+              } else {
+                if(Object.keys(this.appContext.peermanager.peers).length >= 3) { // video only meeting
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                }
+              }
+            } else { //desktop  
+              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
+                if(Object.keys(this.appContext.peermanager.peers).length >= 10) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                  
+                }
+              } else {
+                if(Object.keys(this.appContext.peermanager.peers).length >= 6) { // video only meeting
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                }
+              }         
+            }
+          }
+
           // this.setBandwidth(cWindow.bandwidth);
           // cWindow.setBandwidth = this.setBandwidth.bind(this);
           cWindow.setBandwidthNew = this.setBandwidthNew.bind(this);

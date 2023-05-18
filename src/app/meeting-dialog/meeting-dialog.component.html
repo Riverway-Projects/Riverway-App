@@ -295,6 +295,18 @@
       </div>
     </form>
   </div>
+  <div *ngIf="showMeetingAdvisory" class="meeting-advisory">
+    <h3>Advisory</h3>
+    <p>{{showMeetingAdvisoryMsg}}</p>
+    <div class="cvqd-bandwidth">
+      <div class="cvqd-h-w">
+        <button nz-button nzType="primary" (click)="showMeetingAdvisory = false;">
+          Ok, got it
+        </button>
+      </div>
+    </div>
+  </div>
+
 </p-dialog>
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
@@ -304,9 +316,7 @@
 </div>
 
 <p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog"
-  [baseZIndex]="12000" [closable]="false"
-  
-  >
+  [baseZIndex]="12000">
   <p-header> Profile </p-header>
   <br />
   <div class="change-profile-text">Change Profile Pic</div>

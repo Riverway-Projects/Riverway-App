@@ -437,7 +437,7 @@
 //   display: block;
 // }
 
-.custom-video-quality-dialog {
+.custom-video-quality-dialog, .meeting-advisory {
   position: absolute;
   z-index: 1000;
   top: 50%;
@@ -468,6 +468,10 @@
       font-size: 12px;
     }
   }
+}
+
+.meeting-advisory {
+  min-height: 100px;
 }
 
 .choose-video-screenshare {
