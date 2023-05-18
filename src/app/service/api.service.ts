@@ -1030,6 +1030,12 @@ export class ApiService {
       withCredentials: true,
     });
   }
+  
+  deleteGeneratedImage(id) {
+    return this._http.post(`${this.util.getMeetingUrl("deleteGeneratedImage")}`, { id }, {
+      withCredentials: true,
+    });
+  }
 
   getAIGeneratedImages() {
     return this._http.get(`${this.util.getMeetingUrl("getaigenimage")}`, {
@@ -1080,6 +1086,7 @@ export class ApiService {
   }
 
   createDummyUser() {
+    return;
     let randomKey = Math.floor(Math.random() * 1000 + 1);
     let userName = "user" + randomKey;
     let email = `user${randomKey}@test.com`;
