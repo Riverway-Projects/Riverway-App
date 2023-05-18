@@ -166,8 +166,8 @@ export class MeetingDialogComponent implements OnInit {
       if (screen?.orientation) {
         screen.orientation
           .lock("natural")
-          .then(() => {})
-          .catch((error) => {});
+          .then(() => { })
+          .catch((error) => { });
       }
     } catch (e) {
       console.log(e);
@@ -203,13 +203,7 @@ export class MeetingDialogComponent implements OnInit {
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
     this.api.getAIGeneratedImages().subscribe((data: any) => {
-
-      if(data.previousGen) {
-        this.previousGenImages = data.previousGen.map(i => {
-          let obj = JSON.parse(i)
-          return `data:image/png;base64,${obj.base?.data[0]?.b64_json}`;
-        });
-      }
+      this.parseGenerateImages(data);
     });
 
     // let max = 7;
@@ -223,6 +217,19 @@ export class MeetingDialogComponent implements OnInit {
     //   this.testAddSelfCardUI();
     //   i++
     // }, 1000)
+  }
+
+  parseGenerateImages(data) {
+    if (data.previousGen.data.length > 0) {
+      this.previousGenImages = data.previousGen.data.map(i => {
+        if(i.base) {
+          let image = JSON.parse(i.base);
+          return { img: `data:image/png;base64,${image?.data[0]?.b64_json}`, id: i.imageID };
+        }
+      });
+    } else {
+      this.previousGenImages = [];
+    }
   }
 
   getVal() {
@@ -249,9 +256,8 @@ export class MeetingDialogComponent implements OnInit {
 
     if (Object.keys(this.participantCards).length <= 4) {
       return {
-        "grid-template-columns": `repeat(${
-          numUsers == 2 ? 1 : numColumns
-        }, 1fr)`,
+        "grid-template-columns": `repeat(${numUsers == 2 ? 1 : numColumns
+          }, 1fr)`,
         "grid-template-rows": `repeat(${numUsers == 2 ? 2 : numRows}, 1fr)`,
       };
     }
@@ -379,15 +385,30 @@ export class MeetingDialogComponent implements OnInit {
       this.imgURL = null;
       this.croppedImgUrl = null;
       this.aiError = false;
-      
+
       this.logger.info(
         "UI",
-        `Profile pic change of ${
-          this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile pic change of ${this.currentUser["userName"] || this.currentUser.userUUID
         } success `,
         {},
         this.meetingDetails["meetingUUID"]
       );
+    });
+  }
+
+  downloadImage(imgUrl: string) {
+    const link = document.createElement('a');
+    link.href = imgUrl;
+    link.download = 'image.jpg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  deleteImage(id: string) {
+    this.api.deleteGeneratedImage(id).subscribe((data: any) => {
+      this.parseGenerateImages(data);
+      this.appContext.showSnackBar('warning', 'Image deleted.', 2000);
     });
   }
 
@@ -396,8 +417,7 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingFacade.deleteProfile(() => {
       this.logger.info(
         "UI",
-        `Profile picture deletion of ${
-          this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile picture deletion of ${this.currentUser["userName"] || this.currentUser.userUUID
         } is success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -511,7 +531,7 @@ export class MeetingDialogComponent implements OnInit {
     return (
       this.participantCardContainerRef?.nativeElement?.scrollHeight >
       this.participantCardContainerRef?.nativeElement?.scrollTop +
-        this.participantCardContainerRef?.nativeElement?.clientHeight
+      this.participantCardContainerRef?.nativeElement?.clientHeight
     );
   }
 
@@ -575,8 +595,8 @@ export class MeetingDialogComponent implements OnInit {
 
         // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
         //   if (data["status"] && this.meetingFacade) {
-        this.meetingFacade.makeJoinRequest((data) => {},
-        this.meetingDetails["meetingUUID"]);
+        this.meetingFacade.makeJoinRequest((data) => { },
+          this.meetingDetails["meetingUUID"]);
         //   }
         // });
       } else {
@@ -603,7 +623,7 @@ export class MeetingDialogComponent implements OnInit {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
       this.selectedAIImage = this.selfUserData?.participant?.profile;
-      this.meetingFacade.requestQueueListListener().subscribe(() => {});
+      this.meetingFacade.requestQueueListListener().subscribe(() => { });
 
       this.api
         .getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID })
@@ -844,8 +864,8 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   autoGen() {
-    if(this.appContext.currentUser?.isPhoneEmail == 'none') {
-      this.appContext.showSnackBar("warning", `You've not registered. Please register.`, 2000);
+    if (this.appContext.currentUser?.isPhoneEmail == 'none') {
+      this.appContext.showSnackBar("warning", `You've not registered. Please register.`, 5000);
       this.common.auth.next('register');
       return;
     }
@@ -864,12 +884,7 @@ export class MeetingDialogComponent implements OnInit {
         return;
       }
 
-      if(data.previousGen) {
-        this.previousGenImages = data.previousGen.map(i => {
-          let obj = JSON.parse(i)
-          return `data:image/png;base64,${obj.base?.data[0]?.b64_json}`;
-        });
-      }
+      this.parseGenerateImages(data);
 
       this.aiError = false;
       this.aiErrorMsg = data.message;
@@ -886,27 +901,24 @@ export class MeetingDialogComponent implements OnInit {
     this.selectedAIImage = img;
   }
 
-
   imageCropped(event: any) {
     this.croppedImgUrl = event.base64;
   }
 
   imageLoaded() {
-      // show cropper
+    // show cropper
   }
 
   cropperReady() {
-      // cropper ready
+    // cropper ready
   }
 
   screenshare() {
     if (this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
       this.meetingFacade.logger.info(
         "UI",
-        `User=>'${this.appContext.currentUser["userName"]}' ${
-          this.meetingFacade.screenShareStream ? "Stopped" : "Started"
-        } screenshare from meeting-control in meeting=>'${
-          this.meetingFacade.meetingData["meetingName"]
+        `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+        } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
         }'`,
         {
           currentUser: this.appContext.currentUser,
@@ -964,7 +976,7 @@ export class MeetingDialogComponent implements OnInit {
       if (document.querySelectorAll(".sharing-container").length) {
         let midPosition =
           document.querySelectorAll(".sharing-container")[0]["offsetHeight"] /
-            2 -
+          2 -
           40;
         let translateValue = `translate(0px, ${midPosition}px)`;
 
@@ -981,7 +993,7 @@ export class MeetingDialogComponent implements OnInit {
     this.croppedImgUrl = null;
     this.aiError = false;
   }
-  
+
   keyBoardShortcuts() {
     try {
       let self = this,
@@ -1277,13 +1289,12 @@ export class MeetingDialogComponent implements OnInit {
         document.location.origin + "/joinconference?otum=" + this.otum;
       let meetingName = this.meetingName;
       let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\n
+      let shareLinkTemplate = `*${this.appContext.currentUser.userName
+        }* is inviting you to join *${conferenceTopic}*.\n\n
       Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\n
+          /http(s)?/g,
+          "QuickMeet"
+        )}\n\n
       Join using Conference Code: *${this.otum}*`;
 
       if (kind == "copy-clipboard") {
@@ -1375,16 +1386,16 @@ export class MeetingDialogComponent implements OnInit {
     this.customVideoSettingError = "";
 
     try {
-      if(!height || !width || !bandwidth || !framerate) {
+      if (!height || !width || !bandwidth || !framerate) {
         this.customVideoSettingError = "Please enter all the values."
         return;
       }
-  
+
       const newRes = { height: Number(height), width: Number(width), frameRate: Number(framerate) };
       this.isSettingCustomVideoSettings = true;
-  
+
       await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
-  
+
       for (let userUUID in this.appContext.peermanager.peers) {
         let pco = this.appContext.peermanager.peers[userUUID];
         pco.setBandwidthNew(bandwidth, true);

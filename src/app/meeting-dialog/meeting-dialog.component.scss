@@ -402,7 +402,6 @@
   img {
     width: 180px;
     height: 180px;
-    margin-bottom: 10px;
   }
 
   textarea {
@@ -429,6 +428,14 @@
     text-align: center;
   }
 }
+
+// .icon {
+//   display: none;
+// }
+
+// .image-item:hover .icon {
+//   display: block;
+// }
 
 .custom-video-quality-dialog {
   position: absolute;
@@ -476,10 +483,17 @@
 }
 
 .previous-gen-images {
-  height: 100px;
+  margin: 10px 0;
+}
+
+.image-container {
   display: flex;
   overflow-y: scroll;
   align-items: center;
+
+  .fa {
+    cursor: pointer;
+  }
   
   img {
     height: 60px;
