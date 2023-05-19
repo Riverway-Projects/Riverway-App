@@ -315,7 +315,7 @@
   </app-participants-list>
 </div>
 
-<p-dialog *ngIf="!showProfileChange" [(visible)]="!showProfileChange" class="profile-dialog"
+<p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog"
   [baseZIndex]="12000">
   <p-header> Profile </p-header>
   <div class="change-profile-text">Change Profile Pic</div>
