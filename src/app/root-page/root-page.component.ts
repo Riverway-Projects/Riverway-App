@@ -116,6 +116,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public appContext?: ContextService
   ) {
     window["onSignIn"] = this.onSignIn;
+    window["cdu"] = this.api.createDummyUser.bind(this.api);
   }
 
   installPwa(): void {
