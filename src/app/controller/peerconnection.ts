@@ -217,7 +217,7 @@ export class PeerConnection {
   }
 
   sendData(data) {
-    if (this.dataChannel) this.dataChannel.send(JSON.stringify(data));
+    if (this.dataChannel && this.dataChannel.readyState == 'open') this.dataChannel.send(JSON.stringify(data));
   }
 
   handleLeave(data = {}) {
