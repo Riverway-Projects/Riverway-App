@@ -427,7 +427,6 @@ export class PeerConnection {
       );
 
       if (
-        this.connection.iceConnectionState === "disconnected" ||
         this.connection.iceConnectionState === "closed" ||
         this.connection.iceConnectionState === "failed"
       ) {
