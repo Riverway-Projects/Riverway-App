@@ -402,8 +402,7 @@ export class Meeting {
         adjustBandwidth(noOfPeers);
       }
 
-      if (this.peerStatusSentCount % 4 === 0) {
-        // check connection every 20 seconds
+      if (this.peerStatusSentCount % 12 === 0) { // check connection every 60 seconds
         this.fireVerifyConnection();
       }
 
