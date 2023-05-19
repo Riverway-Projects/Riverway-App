@@ -1086,7 +1086,6 @@ export class ApiService {
   }
 
   createDummyUser() {
-    return;
     let randomKey = Math.floor(Math.random() * 1000 + 1);
     let userName = "user" + randomKey;
     let email = `user${randomKey}@test.com`;
