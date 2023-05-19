@@ -433,9 +433,6 @@
 //   display: none;
 // }
 
-// .image-item:hover .icon {
-//   display: block;
-// }
 
 .custom-video-quality-dialog, .meeting-advisory {
   position: absolute;
@@ -486,27 +483,48 @@
   margin-top: 15px;
 }
 
-.previous-gen-images {
-  margin: 10px 0;
-}
-
 .image-container {
   display: flex;
   overflow-y: scroll;
-  align-items: center;
+  padding: 0 10px;
+  max-width: 400px;
 
   .fa {
     cursor: pointer;
   }
-  
-  img {
-    height: 60px;
-    width: 60px;
-    margin: 0 5px;
-    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
 
-    &.active {
-      border: 2px solid #ff4961;
+  .image-item {
+    display: block;
+    position: relative;
+    margin: 0 4px;
+    min-width: 60px;
+    max-width: 60px;
+    min-height: 60px;
+    max-height: 60px;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  
+    img {
+      width: 100% !important;
+      height: 100% !important;
+
+      &.active {
+        border: 2px solid #ff4961;
+      }
+    }
+
+    .icon {
+      position: absolute;
+
+      &.download-icon {
+        left: 0px;
+        background: #fffa;
+      }
+
+      &.delete-icon {
+        position: absolute;
+        right: 0px;
+        background: #fffa;
+      }
     }
   }
 }
@@ -519,7 +537,8 @@
 }
 
 image-cropper {
-  max-height: 300px !important;
+  max-height: 200px !important;
+  margin-bottom: 10px;
 }
 
 .landscape-controls {
