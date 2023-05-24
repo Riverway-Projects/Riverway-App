@@ -29,10 +29,10 @@ export class ContextService {
     iceServers: [
       {
         urls: [
-          "turn:turn.riverway.in:80",
-          "turn:turn.riverway.in:443",
-          "stun:stun.riverway.in:80",
-          "stun:stun.riverway.in:443",
+          "turn:turn.riverway.in:3478",
+          "turn:turn.riverway.in:5349",
+          "stun:stun.riverway.in:3478",
+          "stun:stun.riverway.in:5349",
         ],
         username: "riverway",
         credential: "Apollo13",
