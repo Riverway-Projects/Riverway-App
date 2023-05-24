@@ -28,6 +28,7 @@ export class DebugWindowComponent implements OnInit {
   rtcDebug: any = {}
   moreOpen = {};
   strIntervals = {};
+  isTurnTesting = false;
   debugItemIgnoreList = ['channelCount', 'deviceId', 'groupId', 'echoCancellation', 'autoGainControl', 'latency', 'noiseSuppression', 'sampleRate', 'sampleSize', 'aspectRatio', 'resizeMode']
 
   ngOnInit() {
@@ -46,6 +47,23 @@ export class DebugWindowComponent implements OnInit {
     for(let item in this.strIntervals) {
       clearInterval(this.strIntervals[item]);
     }
+  }
+  
+  testTurn() {
+    this.isTurnTesting = true;
+    this.appContext.checkTURNServer()
+    .then((status) => {
+      if(status) {
+        this.appContext.showSnackBar("success", "TURN/STUN OK.", 2000);
+      } else {
+        this.appContext.showSnackBar("error", "TURN/STUN not OK.", 2000);
+      }
+      this.isTurnTesting = false;
+    })
+    .catch(() => {
+      this.appContext.showSnackBar("error", "TURN/STUN working not OK.", 2000);
+      this.isTurnTesting = false;
+    })
   }
 
   close() {
