@@ -217,7 +217,7 @@ export class PeerConnection {
   }
 
   sendData(data) {
-    if (this.dataChannel) this.dataChannel.send(JSON.stringify(data));
+    if (this.dataChannel && this.dataChannel.readyState == 'open') this.dataChannel.send(JSON.stringify(data));
   }
 
   handleLeave(data = {}) {
@@ -427,7 +427,6 @@ export class PeerConnection {
       );
 
       if (
-        this.connection.iceConnectionState === "disconnected" ||
         this.connection.iceConnectionState === "closed" ||
         this.connection.iceConnectionState === "failed"
       ) {
@@ -498,6 +497,40 @@ export class PeerConnection {
               logs: this.participantRef.connectionLogs,
             }
           );
+
+          if(!this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled) {
+            if(this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'mobile' || this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'tablet') {
+              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
+                if(Object.keys(this.appContext.peermanager.peers).length >= 6) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                }
+              } else {
+                if(Object.keys(this.appContext.peermanager.peers).length >= 3) { // video only meeting
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                }
+              }
+            } else { //desktop  
+              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
+                if(Object.keys(this.appContext.peermanager.peers).length >= 10) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                  
+                }
+              } else {
+                if(Object.keys(this.appContext.peermanager.peers).length >= 6) { // video only meeting
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                }
+              }         
+            }
+          }
+
           // this.setBandwidth(cWindow.bandwidth);
           // cWindow.setBandwidth = this.setBandwidth.bind(this);
           cWindow.setBandwidthNew = this.setBandwidthNew.bind(this);
@@ -670,25 +703,25 @@ export class PeerConnection {
         this.participantRef.connectionLogs.push(
           "Stopped flowing - " + e.target.kind
         );
-        this.logger.info(
-          "Facade",
-          `Stopped flowing - ${this.userName} - ${e.target.kind}`,
-          {
-            ...this.getConnectionStates(),
-            kind: e.target.kind,
-            track: {
-              contentHint: e.target.contentHint,
-              enabled: e.target.enabled,
-              id: e.target.id,
-              kind: e.target.kind,
-              label: e.target.label,
-              muted: e.target.muted,
-              readyState: e.target.readyState,
-            },
-            settings: e.target?.getSettings(),
-            // capabilities: e.target.getCapabilities()
-          }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `Stopped flowing - ${this.userName} - ${e.target.kind}`,
+        //   {
+        //     ...this.getConnectionStates(),
+        //     kind: e.target.kind,
+        //     track: {
+        //       contentHint: e.target.contentHint,
+        //       enabled: e.target.enabled,
+        //       id: e.target.id,
+        //       kind: e.target.kind,
+        //       label: e.target.label,
+        //       muted: e.target.muted,
+        //       readyState: e.target.readyState,
+        //     },
+        //     settings: e.target?.getSettings(),
+        //     // capabilities: e.target.getCapabilities()
+        //   }
+        // );
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
@@ -701,24 +734,24 @@ export class PeerConnection {
         this.participantRef.connectionLogs.push(
           "Started to flow - " + e.target.kind
         );
-        this.logger.info(
-          "Facade",
-          `Started to flow - ${this.userName} - ${e.target.kind}`,
-          {
-            ...this.getConnectionStates(),
-            kind: e.target.kind,
-            track: {
-              contentHint: e.target.contentHint,
-              enabled: e.target.enabled,
-              id: e.target.id,
-              kind: e.target.kind,
-              label: e.target.label,
-              muted: e.target.muted,
-              readyState: e.target.readyState,
-            },
-            settings: e.target?.getSettings(),
-          }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `Started to flow - ${this.userName} - ${e.target.kind}`,
+        //   {
+        //     ...this.getConnectionStates(),
+        //     kind: e.target.kind,
+        //     track: {
+        //       contentHint: e.target.contentHint,
+        //       enabled: e.target.enabled,
+        //       id: e.target.id,
+        //       kind: e.target.kind,
+        //       label: e.target.label,
+        //       muted: e.target.muted,
+        //       readyState: e.target.readyState,
+        //     },
+        //     settings: e.target?.getSettings(),
+        //   }
+        // );
       };
     };
 
@@ -1089,7 +1122,7 @@ export class PeerConnection {
     }
   }
 
-  setBandwidthNew(bandwidth) {
+  setBandwidthNew(bandwidth, useExact = false) {
     try {
       let sender = this.getVideoSender();
 
@@ -1103,8 +1136,9 @@ export class PeerConnection {
       if (bandwidth === "auto") {
         parameters.encodings[0].maxBitrate =
           this.appContext.maxBandwidth * 1000;
+          parameters.encodings[0].scaleResolutionDownBy = 2;
       } else {
-        parameters.encodings[0].maxBitrate =
+        parameters.encodings[0].maxBitrate = useExact ? bandwidth * 1000: 
           this.appContext.bandwidths[bandwidth].bandwidth * 1000;
       }
 

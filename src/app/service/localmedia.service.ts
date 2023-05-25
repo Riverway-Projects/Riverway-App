@@ -110,15 +110,19 @@ export class LocalmediaService {
           let selectedAudioOutput = this.getSelectedAudioOutputDevice();
           let selectedVideoInput = this.getSelectedVideoInputDevice();
           let selectedAudioInput = this.getSelectedAudioInputDevice();
-          
-          if(selectedVideoInput) {
-            this.appContext.currentSelectedDevice.video.deviceId = selectedVideoInput.deviceId
-            this.appContext.currentSelectedDevice.video.label = selectedVideoInput.label
+
+          if (selectedVideoInput) {
+            this.appContext.currentSelectedDevice.video.deviceId =
+              selectedVideoInput.deviceId;
+            this.appContext.currentSelectedDevice.video.label =
+              selectedVideoInput.label;
           }
 
-          this.appContext.currentSelectedDevice.mic.deviceId = selectedAudioInput.deviceId
-          this.appContext.currentSelectedDevice.mic.label = selectedAudioInput.label
-          
+          this.appContext.currentSelectedDevice.mic.deviceId =
+            selectedAudioInput.deviceId;
+          this.appContext.currentSelectedDevice.mic.label =
+            selectedAudioInput.label;
+
           this.logger.info("Facade", "Got Media", {
             meetingType:
               meetingDetails?.isOnlyScreen == "true" ? "Screenshare" : "Video",
@@ -205,47 +209,67 @@ export class LocalmediaService {
     });
   }
 
-  getStreamByID(audioId, videoId, type = "true", newRes) {
+  async getStreamByID(audioId, videoId, type = "true", newRes) {
     // type = false is video, true screenshare meeting.
-    try {
-      if (audioId) {
-        const audioSource = audioId;
-  
-        let constraints: any = {
-          audio: {
-            ...audio_constraint,
-            deviceId: audioSource ? { exact: audioSource } : undefined,
-          },
-        };
-  
-        if (type == "false") {
-          constraints.video = this.appContext.avConstraints.video;
-        }
-  
-        return navigator.mediaDevices.getUserMedia(constraints);
-      } else if (videoId) {
-        const videoSource = videoId;
-        let tempRes: any = Object.assign({}, newRes || this.appContext.avConstraints.video);
-        delete tempRes.bandwidth;
-  
-        let constraints: any = {
-          video: {
-            ...tempRes,
-            deviceId: videoSource ? { exact: videoSource } : undefined,
-          },
-        };
-  
-        return navigator.mediaDevices.getUserMedia(constraints);
+    let stream = null;
+    if (audioId) {
+      const audioSource = audioId;
+
+      let constraints: any = {
+        audio: {
+          ...audio_constraint,
+          deviceId: audioSource ? { exact: audioSource } : undefined,
+        },
+      };
+
+      if (type == "false") {
+        constraints.video = this.appContext.avConstraints.video;
       }
-    } catch(e) {
-      console.error(e);
-      this.logger.error(
-        "Facade",
-        "Error in getStreamByID( ) inside localmedia.service.ts",
-        {
-          error: e.message,
-        }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (e) {
+        this.logger.error(
+          "Facade",
+          "Error in getStreamByID( ) inside localmedia.service.ts",
+          {
+            error: e.message,
+          }
+        );
+      }
+
+      return stream;
+    } else if (videoId) {
+      const videoSource = videoId;
+      let tempRes: any = Object.assign(
+        {},
+        newRes || this.appContext.avConstraints.video
       );
+      delete tempRes.bandwidth;
+
+      let constraints: any = {
+        video: {
+          ...tempRes,
+          deviceId: videoSource ? { exact: videoSource } : undefined,
+        },
+      };
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (e) {
+        if (this.appContext.currentMeetingDialog.isSettingCustomVideoSettings) {
+          this.errService.showErrorPopup(e.message, "Setting invalid.");
+        }
+        this.logger.error(
+          "Facade",
+          "Error in getStreamByID( ) inside localmedia.service.ts",
+          {
+            error: e.message,
+          }
+        );
+      }
+
+      return stream;
     }
   }
 
