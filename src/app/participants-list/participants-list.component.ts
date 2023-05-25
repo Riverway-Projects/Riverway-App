@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
 import { environment } from "src/environments/environment";
@@ -14,6 +14,7 @@ export class ParticipantsListComponent implements OnInit {
   @Input('participantCards') participantCards: any;
   @Input('meetingHandler') meetingHandler: any;
   @Output() showInviteDialog = new EventEmitter<boolean>();
+  @ViewChild("participantListDialog") participantListDialog;
 
   environment = environment;
   // participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
@@ -42,7 +43,12 @@ export class ParticipantsListComponent implements OnInit {
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {
       if (data === "show") {
-        this.showParticipantsWindow = !this.showParticipantsWindow;
+        this.showParticipantsWindow = true;
+        setTimeout(() => {
+          this.participantListDialog.moveOnTop();
+        }, 100);
+      } else {
+        this.showParticipantsWindow = false;
       }
     })
   }

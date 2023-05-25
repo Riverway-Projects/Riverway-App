@@ -63,15 +63,15 @@ export class SelfUser extends Participant {
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
 
-      if(this.appContext.audioLevelCtx) {
-        if(this.appContext.localStream.getAudioTracks()[0].enabled) {
-          this.appContext.audioLevelCtx.resume();
-        } else {
-          this.appContext.audioLevelCtx.suspend();
-        }
-      } else {
-        this.appContext.createAudioMeter();
-      }
+      // if(this.appContext.audioLevelCtx) {
+      //   if(this.appContext.localStream.getAudioTracks()[0].enabled) {
+      //     // this.appContext.audioLevelCtx.resume();
+      //   } else {
+      //     // this.appContext.audioLevelCtx.suspend();
+      //   }
+      // } else {
+      //   // this.appContext.createAudioMeter();
+      // }
       
 
       this.participant.state.micActive = !this.participant.state.micActive;

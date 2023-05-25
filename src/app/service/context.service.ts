@@ -313,6 +313,7 @@ export class ContextService {
 
   retryPeers = {};
   showGlobalLoader = false;
+  audioMeters = {};
 
   constructor(
     private rtc: RtcService,
@@ -721,87 +722,5 @@ export class ContextService {
 
   removeTokenFromMeetingData(meeting) {
     return { ...meeting, meetingToken: undefined };
-  }
-
-  async createAudioMeter() {
-    if (this.audioLevelCtx) {
-      this.audioLevelCtx.suspend();
-      this.audioLevelCtx = null;
-    }
-
-    const audioContext = new AudioContext();
-    audioContext.onstatechange = (event: any) => {};
-
-    await audioContext.audioWorklet.addModule(
-      "/assets/meter-worklet-processor.js"
-    );
-    const node = new AudioWorkletNode(audioContext, "meter-worklet-processor");
-
-    let microphone = audioContext.createMediaStreamSource(this.localStream);
-    this.cWindow.ctx = audioContext;
-    this.audioLevelCtx = audioContext;
-
-    node.onprocessorerror = (event) => {
-      console.error("process error", event);
-      this.logger.info("UI", `Onprocessorerror - error creating audio meter`, {
-        event: event.target,
-      });
-    };
-
-    node.port.onmessage = (event) => {
-      if (event.data.volume) {
-        let audioLevel = event.data.volume;
-        this.selfUserRef.soundMeter = audioLevel;
-
-        for (let item in this.peermanager.peers) {
-          if (this.peermanager.peers[item]) {
-            this.peermanager.peers[item].sendData({ audioLevel });
-          }
-        }
-      }
-    };
-
-    node.port.onmessageerror = (event) => {
-      console.log("+++++ erro event", event);
-    };
-
-    microphone.connect(node).connect(audioContext.destination);
-  }
-
-  checkTURNServer(timeout = 5000) {
-    return new Promise(async (resolve, reject) => {
-      setTimeout(function () {
-        if (promiseResolved) return;
-        resolve(false);
-        promiseResolved = true;
-      }, timeout || 5000);
-
-      let promiseResolved = false;
-      let myPeerConnection = window.RTCPeerConnection;
-      let pc = new myPeerConnection({
-        iceServers: [ ...this.servers.iceServers ],
-      });
-      pc.createDataChannel(""); //create a bogus data channel
-      let sdp = await pc.createOffer();
-      if (sdp.sdp.indexOf("typ relay") > -1) {
-        // sometimes sdp contains the ice candidates...
-        promiseResolved = true;
-        resolve(true);
-      }
-      pc.setLocalDescription(sdp);
-      pc.onicecandidate = function (ice) {
-        //listen for candidate events
-        if (
-          promiseResolved ||
-          !ice ||
-          !ice.candidate ||
-          !ice.candidate.candidate ||
-          !(ice.candidate.candidate.indexOf("typ relay") > -1)
-        )
-          return;
-        promiseResolved = true;
-        resolve(true);
-      };
-    });
   }
 }
