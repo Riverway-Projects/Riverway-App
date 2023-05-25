@@ -723,4 +723,41 @@ export class ContextService {
   removeTokenFromMeetingData(meeting) {
     return { ...meeting, meetingToken: undefined };
   }
+
+  checkTURNServer(timeout = 5000) {
+    return new Promise(async (resolve, reject) => {
+      setTimeout(function () {
+        if (promiseResolved) return;
+        resolve(false);
+        promiseResolved = true;
+      }, timeout || 5000);
+
+      let promiseResolved = false;
+      let myPeerConnection = window.RTCPeerConnection;
+      let pc = new myPeerConnection({
+        iceServers: [ ...this.servers.iceServers ],
+      });
+      pc.createDataChannel(""); //create a bogus data channel
+      let sdp = await pc.createOffer();
+      if (sdp.sdp.indexOf("typ relay") > -1) {
+        // sometimes sdp contains the ice candidates...
+        promiseResolved = true;
+        resolve(true);
+      }
+      pc.setLocalDescription(sdp);
+      pc.onicecandidate = function (ice) {
+        //listen for candidate events
+        if (
+          promiseResolved ||
+          !ice ||
+          !ice.candidate ||
+          !ice.candidate.candidate ||
+          !(ice.candidate.candidate.indexOf("typ relay") > -1)
+        )
+          return;
+        promiseResolved = true;
+        resolve(true);
+      };
+    });
+  }
 }
