@@ -113,7 +113,7 @@ export class MeetingDialogComponent implements OnInit {
   };
   hostUnmuteVisible: Boolean = false;
   hostUnmuting = null;
-  showProfileChange: Boolean = false;
+  showProfileChange: Boolean = true;
   message = "";
   imgURL: any = "";
   isWhiteboard = false;
@@ -223,13 +223,8 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   parseGenerateImages(data) {
-    if (data.previousGen.data.length > 0) {
-      this.previousGenImages = data.previousGen.data.map(i => {
-        if(i.base) {
-          let image = JSON.parse(i.base);
-          return { img: `data:image/png;base64,${image?.data[0]?.b64_json}`, id: i.imageID };
-        }
-      });
+    if (data.allImages.length > 0) {
+      this.previousGenImages = data.allImages;
     } else {
       this.previousGenImages = [];
     }
@@ -892,7 +887,7 @@ export class MeetingDialogComponent implements OnInit {
       this.aiError = false;
       this.aiErrorMsg = data.message;
       let base64: any = this.domSanitizer.bypassSecurityTrustUrl(
-        `data:image/png;base64,${data.data.data[0].b64_json}`
+        `data:image/png;base64,${data.base64}`
       );
       this.imgURL = base64.changingThisBreaksApplicationSecurity;
       this.selectedAIImage = this.imgURL;
