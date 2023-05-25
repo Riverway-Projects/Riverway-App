@@ -113,7 +113,7 @@ export class MeetingDialogComponent implements OnInit {
   };
   hostUnmuteVisible: Boolean = false;
   hostUnmuting = null;
-  showProfileChange: Boolean = true;
+  showProfileChange: Boolean = false;
   message = "";
   imgURL: any = "";
   isWhiteboard = false;
