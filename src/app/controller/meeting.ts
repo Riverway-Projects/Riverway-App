@@ -753,9 +753,9 @@ export class Meeting {
         this
       );
 
-      if (this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
-        this.appContext.createAudioMeter();
-      }
+      // if (this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
+      //   this.appContext.createAudioMeter();
+      // }
 
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
@@ -1481,9 +1481,11 @@ export class Meeting {
           newAudioTrack.enabled = this.selfUser.participant.state.micActive;
         }
 
-        console.log("Creating audio meter");
-        this.appContext.createAudioMeter();
-        console.log("created audio meter");
+        this.selfUser.createAudioMeter(this.appContext.localStream);
+
+        // console.log("Creating audio meter");
+        // // this.appContext.createAudioMeter();
+        // console.log("created audio meter");
         if (
           newAudioTrack &&
           this.appContext.peermanager &&

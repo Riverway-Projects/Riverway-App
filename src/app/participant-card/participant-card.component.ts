@@ -25,6 +25,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   localStream = null;
   showLogs = false;
   resize = false;
+  audioLevel = null;
 
   Object = Object;
 
@@ -53,11 +54,8 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.participantVideo.nativeElement.muted = true;
       this.participantVideo.nativeElement.srcObject =
         this.appContext.localStream;
+        this.participantFacade.createAudioMeter(this.appContext.localStream);
     }
-
-    // this.participantVideo.nativeElement.addEventListener('resize', ev => {
-    //   console.log(': Resize event, size ', this.participantVideo.nativeElement.videoWidth, 'x', this.participantVideo.nativeElement.videoHeight);
-    // });
 
     setTimeout(() => {
       this.cd.detectChanges();
@@ -92,6 +90,7 @@ export class ParticipantCardComponent implements AfterViewInit {
               if (stream) {
                 // setTimeout(() => {
                 if (this.participantVideo?.nativeElement) {
+                  this.participantFacade.createAudioMeter(stream);
                   this.participantVideo.nativeElement.srcObject = stream;
                   try {
                     this.participantVideo.nativeElement.play();

@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from "@angular/core";
 import { LocalmediaService } from "../service/localmedia.service";
 import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
@@ -47,6 +48,8 @@ export class Participant {
   connectionLogs = [];
   isUnmuteCalled = false;
   connection: PeerConnection;
+  audioLevel = null;
+  cd = null;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -55,6 +58,7 @@ export class Participant {
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
     this.common = inject.get(CommonService);
+    this.cd = inject.get(ChangeDetectorRef);
 
     this.participant = userDetails;
     this.meetingUUID = meetingUUID;
@@ -95,7 +99,7 @@ export class Participant {
           if (this.peermanager.handleLeave)
             this.peermanager.handleLeave(this.userUUID, data);
         })
-    ); 
+    );
 
     this.subscribers.push(
       this.rtc
@@ -136,7 +140,7 @@ export class Participant {
           if (
             data.audioStatus &&
             this.participant.state?.micActive != data.audioStatus &&
-            typeof this.participant.state == 'object'
+            typeof this.participant.state == "object"
           ) {
             this.participant.state.micActive = data.audioStatus;
           }
@@ -144,7 +148,7 @@ export class Participant {
           if (
             data.videoStatus &&
             this.participant.state?.videoActive != data.videoStatus &&
-            typeof this.participant.state == 'object'
+            typeof this.participant.state == "object"
           ) {
             this.participant.state.videoActive = data.videoStatus;
           }
@@ -186,7 +190,7 @@ export class Participant {
   }
 
   createConnection(addPeerData, meetingUUID) {
-    return this.peermanager.createConnection(addPeerData, this, meetingUUID); 
+    return this.peermanager.createConnection(addPeerData, this, meetingUUID);
   }
 
   startConnection(addPeerData, meetingUUID) {
@@ -402,9 +406,9 @@ export class Participant {
         this.connectionLogs.push("name change - " + this.userName);
       }
 
-      if(userStateData.changes.type == "cohost-created") {
+      if (userStateData.changes.type == "cohost-created") {
         this.appContext.currentMeeting.cohost = userStateData.changes.data;
-        this.connectionLogs.push("Co-host created")
+        this.connectionLogs.push("Co-host created");
       }
 
       if (!userStateData.changes.type) {
@@ -458,5 +462,44 @@ export class Participant {
 
   isSelf() {
     return false;
+  }
+
+  async createAudioMeter(stream) {
+    if (this.appContext.audioMeters[this.userUUID]) {
+      this.appContext.audioMeters[this.userUUID].suspend();
+      delete this.appContext.audioMeters[this.userUUID];
+    }
+
+    const audioContext = new AudioContext();
+    audioContext.onstatechange = (event: any) => {};
+
+    await audioContext.audioWorklet.addModule(
+      "/assets/meter-worklet-processor.js"
+    );
+    const node = new AudioWorkletNode(audioContext, "meter-worklet-processor");
+    let microphone = audioContext.createMediaStreamSource(stream);
+
+    node.onprocessorerror = (event) => {
+      console.error("process error", event);
+      this.logger.info("UI", `Onprocessorerror - error creating audio meter`, {
+        event: event.target,
+      });
+    };
+
+    node.port.onmessage = (event) => {
+      if (event.data.volume) {
+        let audioLevel = event.data.volume;
+        this.audioLevel = Number(audioLevel);
+        this.cd.detectChanges();
+      }
+    };
+
+    node.port.onmessageerror = (event) => {
+      console.log("+++++ erro event", event);
+    };
+
+    this.appContext.audioMeters[this.userUUID] = audioContext;
+
+    microphone.connect(node).connect(audioContext.destination);
   }
 }
