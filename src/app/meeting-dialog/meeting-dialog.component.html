@@ -353,9 +353,18 @@
       <p class="ai-error px-2" *ngIf="aiErrorMsg.length > 0">
         {{ aiErrorMsg }}
       </p>
-      <image-cropper [maintainAspectRatio]="true" [imageBase64]="imgURL || selfUserData?.participant?.profile"
+      <div *ngIf="imgURL || selfUserData?.participant?.profile" class="image-cropper-container">
+        <div (click)="selectedAI = 1" [ngClass]="{ 'active': selectedAI == 1 }" class="openai-image">
+          <image-cropper #openAI [disabled]="selectedAI != 1" [maintainAspectRatio]="true" [imageBase64]="imgURL || selfUserData?.participant?.profile"
+          format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
+          (cropperReady)="cropperReady()" *ngIf="imgURL || selfUserData?.participant?.profile"></image-cropper>
+        </div>
+        <div (click)="selectedAI = 2" [ngClass]="{ 'active': selectedAI == 2 }" class="diffusion-image">
+          <image-cropper #stableDiffusion [disabled]="selectedAI != 2" [maintainAspectRatio]="true" [imageBase64]="stableDImg"
         format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
-        (cropperReady)="cropperReady()" *ngIf="imgURL || selfUserData?.participant?.profile"></image-cropper>
+        (cropperReady)="cropperReady()" *ngIf="stableDImg"></image-cropper>
+        </div>
+      </div>
       <div class="previous-gen-images" *ngIf="previousGenImages.length > 0">
         <div class="image-container-wrapper">
           <div class="image-container">

@@ -136,6 +136,8 @@ export class MeetingDialogComponent implements OnInit {
   showMeetingAdvisory = false;
   isShowMeetingAdvisoryCalled = false;
   showMeetingAdvisoryMsg = "";
+  selectedAI = 1;
+  stableDImg = null;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -891,6 +893,14 @@ export class MeetingDialogComponent implements OnInit {
       );
       this.imgURL = base64.changingThisBreaksApplicationSecurity;
       this.selectedAIImage = this.imgURL;
+    });
+
+    this.api.generateImageStable(this.aiPrompt).subscribe((data: any) => {
+      if(data.base64) {
+        this.stableDImg = this.domSanitizer.bypassSecurityTrustUrl(
+          `data:image/png;base64,${data.base64}`
+        );
+      }
     });
   }
 

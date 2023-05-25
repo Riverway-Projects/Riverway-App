@@ -427,6 +427,26 @@
     color: #ff7500;
     text-align: center;
   }
+
+  .image-cropper-container {
+    display: flex;
+    margin-bottom: 10px;
+
+    & > div {
+      width: 200px;
+      height: 200px;
+      border: 2px solid transparent;
+      background: #0001;
+
+      &.active {
+        border: 1px solid #ff4961;
+      }
+
+      &.openai-image {
+        margin-right: 10px;
+      }
+    }
+  }
 }
 
 // .icon {
