@@ -37,14 +37,17 @@ export class JoinMeetingComponent {
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       let otum = params.otum;
-      this.api.meetingCheck(otum).subscribe((data: any) => {
-        if(data.status == 'failed') {
-          this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
-          return;
-        }
-        
-        this.meetingData = data;
-        this.appContext.meetingCheckData = data;
+      this.api.meetingCheck(otum).subscribe({
+        next: (data: any) => {
+          if(data.status == 'failed') {
+            this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+            return;
+          }
+          
+          this.meetingData = data;
+          this.appContext.meetingCheckData = data;
+        },
+        error: () => {}
       });
     });
   }

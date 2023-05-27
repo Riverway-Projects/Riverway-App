@@ -65,12 +65,12 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (
-      !localStorage.getItem('enableLogs') && (
-        environment.environment == "testing" ||
+      !localStorage.getItem("enableLogs") &&
+      (environment.environment == "testing" ||
         environment.environment == "production")
     ) {
-      window.console.log = () => { };
-      window.console.error = () => { };
+      window.console.log = () => {};
+      window.console.error = () => {};
     }
 
     this.router.events.subscribe((event: Event) => {
@@ -82,7 +82,7 @@ export class AppComponent implements OnInit {
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||
           event.state.url.startsWith("/recordings") ||
-          event.state.url == "/privacy"||
+          event.state.url == "/privacy" ||
           event.state.url == "/faq"
         ) {
           this.checkDataAvailable = true;
@@ -90,121 +90,119 @@ export class AppComponent implements OnInit {
         }
 
         this.appContext.showGlobalLoader = true;
-        this.api.meetingCheck(otum).subscribe((data: any) => {
-          this.appContext.showGlobalLoader = false;
-          if(data.status == 'failed') {
-            this.checkDataAvailable = true;
-            this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
-            return;
-          }
+        this.api.meetingCheck(otum).subscribe({
+          next: (data: any) => {
+            this.appContext.showGlobalLoader = false;
+            let isRegistering = localStorage.getItem("isRegistering");
 
-          let isRegistering = localStorage.getItem("isRegistering");
-
-          if (!data?.user?.userUUID) {
-            this.appContext.noTokenLogger = this.logger.loggerinit(
-              "notoken",
-              {}
-            );
-
-            // cookies or third-party cookies are blocked
-
-            if (isRegistering && isRegistering == "2") {
-              this.appContext.showNotification({
-                title: "Enable Cookie to complete registeration ",
-                body: `It appears that your previous attempt to register was unsuccessful.
-                Please check your browser's settings to see if third-party cookies are blocked
-                <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
-                `,
-                duration: 50000,
-                type: "error",
-                placement: "bottomLeft",
-              });
+            if (!data?.user?.userUUID) {
+              // cookies or third-party cookies are blocked
+              // if (isRegistering && isRegistering == "2") {
+              //   this.appContext.showNotification({
+              //     title: "Enable Cookie to complete registeration ",
+              //     body: `It appears that your previous attempt to register was unsuccessful.
+              //     Please check your browser's settings to see if third-party cookies are blocked
+              //     <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
+              //     `,
+              //     duration: 50000,
+              //     type: "error",
+              //     placement: "bottomLeft",
+              //   });
+              // }
             }
 
-            if (environment.environment == 'local') {
+            this.appContext.meetingCheckData = data;
+
+            if (data.status != "success") {
+              this.appContext.showSnackBar(
+                "error",
+                "Invalid Conference Code",
+                2000
+              );
+              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
+              this.router.navigate([""]);
+            }
+
+            if (data?.user?.userUUID) {
+              if (isRegistering && isRegistering == "2") {
+                localStorage.removeItem("isRegistering");
+              }
+
+              // user exist case..
+              // this.api.getEvent().subscribe((data: any) => {
+              //   this.appContext.eventData = data["data"]["eventData"];
+              // });
+
+              this.appContext.recentMeetings = data["allMeetings"].sort(
+                (a, b) =>
+                  Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+              );
+              this.appContext.hostedMeetings =
+                this.appContext.recentMeetings.filter(
+                  (obj) => obj.createdby == data["user"]["userUUID"]
+                );
+              this.appContext.ongoingMeetings =
+                this.appContext.recentMeetings.filter(
+                  (obj) => obj.meetingEnded != "true"
+                );
+              this.appContext.scheduledMeetingsList = data[
+                "allMeetings"
+              ].filter((obj) => obj.type == "scheduled");
+
+              delete data["user"].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response
+              this.appContext.currentUser = data["user"];
+
+              if (!data["user"].hasOwnProperty("translate")) {
+                this.appContext.currentUser["translate"] = false;
+              } else {
+                this.appContext.currentUser["translate"] =
+                  data["user"]["translate"] === "true";
+              }
+              if (!data["user"].hasOwnProperty("translateLanguage")) {
+                this.appContext.currentUser["translateLanguage"] = "en";
+              }
+              if (!data["user"].hasOwnProperty("autoPopup")) {
+                this.appContext.currentUser["autoPopup"] = true;
+              }
+              if (!data["user"].hasOwnProperty("autoPopupDelay")) {
+                this.appContext.currentUser["autoPopupDelay"] = "3";
+              }
+
+              this.appContext.showGlobalLoader = true;
+              this.rtc.init();
+
+              this.rtc.waitUntilConnected().subscribe((data) => {
+                this.checkDataAvailable = true;
+                this.appContext.showGlobalLoader = false;
+              });
+              if (
+                environment.enableLocalLog ||
+                environment.environment == "production" ||
+                environment.environment == "testing" ||
+                environment.environment == "development"
+              ) {
+                this.logger.loggerinit(
+                  data,
+                  this.appContext.noTokenLogger
+                );
+              }
+            } else {
+              this.checkDataAvailable = true;
+            }
+          },
+          error: (error) => {
+            this.appContext.noTokenLogger = this.logger.loggerinit(
+              {},
+              {},
+              true
+            );
+
+            if (!this.appContext.currentUser && environment.environment == "local") {
               this.api.createDummyUser();
             }
-          }
 
-          this.appContext.meetingCheckData = data;
-
-          if (data.status != "success") {
-            this.appContext.showSnackBar(
-              "error",
-              "Invalid Conference Code",
-              2000
-            );
-            this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
-            this.router.navigate([""]);
-          }
-
-          if (data?.user?.userUUID) {
-            if (isRegistering && isRegistering == "2") {
-              localStorage.removeItem("isRegistering");
-            }
-
-            // user exist case..
-            // this.api.getEvent().subscribe((data: any) => {
-            //   this.appContext.eventData = data["data"]["eventData"];
-            // });
-
-            this.appContext.recentMeetings = data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
-            this.appContext.hostedMeetings =
-              this.appContext.recentMeetings.filter(
-                (obj) => obj.createdby == data["user"]["userUUID"]
-              );
-            this.appContext.ongoingMeetings =
-              this.appContext.recentMeetings.filter(
-                (obj) => obj.meetingEnded != "true"
-              );
-            this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
-              (obj) => obj.type == "scheduled"
-            );
-
-            delete data["user"].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response
-            this.appContext.currentUser = data["user"];
-
-            if (!data["user"].hasOwnProperty("translate")) {
-              this.appContext.currentUser["translate"] = false;
-            } else {
-              this.appContext.currentUser["translate"] =
-                data["user"]["translate"] === "true";
-            }
-            if (!data["user"].hasOwnProperty("translateLanguage")) {
-              this.appContext.currentUser["translateLanguage"] = "en";
-            }
-            if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = true;
-            }
-            if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "3";
-            }
-
-            if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
-            else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
-
-            this.appContext.showGlobalLoader = true;
-            this.rtc.init(this.appContext.userToken);
-
-            this.rtc.waitUntilConnected().subscribe((data) => {
-              this.checkDataAvailable = true;
-              this.appContext.showGlobalLoader = false;
-            });
-            if (
-              environment.enableLocalLog ||
-              environment.environment == "production" ||
-              environment.environment == "testing" ||
-              environment.environment == "development"
-            ) {
-              this.logger.loggerinit(
-                this.appContext.userToken,
-                data,
-                this.appContext.noTokenLogger
-              );
-            }
-          } else {
             this.checkDataAvailable = true;
-          }
+          },
         });
       }
     });
@@ -306,21 +304,12 @@ export class AppComponent implements OnInit {
       }
     });
 
-
     document.addEventListener("visibilitychange", (event) => {
       if (this.appContext.currentUser) {
         if (document.visibilityState === "visible") {
-          this.logger.info(
-            "UI",
-            "Switched back",
-            {}
-          );
+          this.logger.info("UI", "Switched back", {});
         } else {
-          this.logger.info(
-            "UI",
-            "Switched away",
-            {}
-          );
+          this.logger.info("UI", "Switched away", {});
         }
       }
     });
@@ -330,15 +319,11 @@ export class AppComponent implements OnInit {
         (event.metaKey && (event.key == "r" || event.key == "R")) ||
         (event.ctrlKey && (event.key == "r" || event.key == "R"))
       ) {
-        this.logger.info(
-          "UI",
-          `Reloaded the browser`,
-          {
-            currentUser: this.appContext.currentUser,
-            meetingData: this.appContext["currentMeeting"],
-            eventData: { eventName: "keydown", eventDetails: event },
-          }
-        );
+        this.logger.info("UI", `Reloaded the browser`, {
+          currentUser: this.appContext.currentUser,
+          meetingData: this.appContext["currentMeeting"],
+          eventData: { eventName: "keydown", eventDetails: event },
+        });
       }
     });
 
@@ -371,9 +356,10 @@ export class AppComponent implements OnInit {
         } else {
           this.logger.info(
             "UI",
-            `'${this.appContext.currentUser
-              ? this.appContext.currentUser.userName
-              : ""
+            `'${
+              this.appContext.currentUser
+                ? this.appContext.currentUser.userName
+                : ""
             }' closed the browser tab/window manually.`,
             { currentUser: this.appContext.currentUser }
           );
@@ -384,9 +370,10 @@ export class AppComponent implements OnInit {
     window.addEventListener("unload", (event) => {
       this.logger.info(
         "UI",
-        `'${this.appContext.currentUser
-          ? this.appContext.currentUser.userName
-          : ""
+        `'${
+          this.appContext.currentUser
+            ? this.appContext.currentUser.userName
+            : ""
         }' Unloaded the browser.`,
         {
           currentUser: this.appContext.currentUser,
@@ -424,22 +411,33 @@ export class AppComponent implements OnInit {
   updateMeetingsList() {
     if (!this.appContext.currentUser?.userUUID) return;
 
-    this.api.meetingCheck(this.otum).subscribe((data: any) => {
-      if(data.status == 'failed') {
-        this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
-        return;
-      }
-      
-      this.appContext.recentMeetings = data['allMeetings'] ? data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)) : []
-      this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
-        (obj) => obj.createdby == data["user"]["userUUID"]
-      );
-      this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(
-        (obj) => obj.meetingEnded != "true"
-      );
-      this.appContext.scheduledMeetingsList = (
-        data["allMeetings"] || []
-      ).filter((obj) => obj.type == "scheduled");
+    this.api.meetingCheck(this.otum).subscribe({
+      next: (data: any) => {
+        if (data.status == "failed") {
+          this.appContext.showSnackBar(
+            "error",
+            "Something went wrong. Please try again",
+            2000
+          );
+          return;
+        }
+
+        this.appContext.recentMeetings = data["allMeetings"]
+          ? data["allMeetings"].sort(
+              (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+            )
+          : [];
+        this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
+          (obj) => obj.createdby == data["user"]["userUUID"]
+        );
+        this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(
+          (obj) => obj.meetingEnded != "true"
+        );
+        this.appContext.scheduledMeetingsList = (
+          data["allMeetings"] || []
+        ).filter((obj) => obj.type == "scheduled");
+      },
+      error: (error) => {},
     });
   }
 }

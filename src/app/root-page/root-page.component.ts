@@ -420,10 +420,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser
-    ) {
+    if (this.appContext.currentUser) {
       this.showCreateMeetingTopic = true;
       this.logger.info(
         "UI",
@@ -510,10 +507,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showJoinOTMUModal(): void {
     this.logger.info("UI", "Join meeting button clicked", {});
 
-    if (
-      this.appContext.currentUser ||
-      Object.keys(this.appContext.meetingCheckData["user"]).length
-    ) {
+    if (this.appContext.currentUser) {
       this.showJoinOtumMeet = true;
       this.logger.info(
         "UI",
@@ -595,9 +589,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     ) {
       this.isConfirmLoading = true;
 
-      this.api
-        .meetingCheck(this.registerForm.value.otum)
-        .subscribe((data: any) => {
+      this.api.meetingCheck(this.registerForm.value.otum).subscribe({
+        next: (data: any) => {
           console.log("check data at rootpage", data);
           this.showjoinmeeting = false;
           this.isConfirmLoading = false;
@@ -659,7 +652,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               `Invalid Conference Code: ${this.registerForm.value.otum}`
             );
           }
-        });
+        },
+        error: () => {},
+      });
     }
   }
 

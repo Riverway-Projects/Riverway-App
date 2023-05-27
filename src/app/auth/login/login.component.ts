@@ -43,6 +43,7 @@ export class LoginComponent implements OnInit {
           .subscribe((data: any) => {
             if (data.status == 'success') {
               this.logger.info("UI", `Oauth login success`, {});
+              localStorage.setItem('token', data.token);
               location.reload();
             } else if (data.code == 404) {
               this.disabledButton = false
@@ -71,6 +72,7 @@ export class LoginComponent implements OnInit {
       .subscribe((data: any) => {
         if (data.status == 'success') {
           this.logger.info("UI", `Email login success`, {});
+          localStorage.setItem('token', data.token);
           location.reload();
         } else if (data.code == 404) {
           this.disabledButton = false
@@ -146,6 +148,7 @@ export class LoginComponent implements OnInit {
     this.api.loginSmsVerify({ phone, otp: this.otpFormControl.value }).subscribe((e: any) => {
       if (e.status == 'success') {
         this.logger.info("UI", `Login sms verified.`, {});
+        localStorage.setItem('token', e.token);
         location.reload();
       } else if (e.error_2factor && e.error_2factor.Status == 'Error') {
         this.disabledButton = false

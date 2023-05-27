@@ -34,8 +34,10 @@ export class LoggerService {
     this.eventName = "New Event";
   }
 
-  loggerinit(token, data, noTokenSocket?) {
-    if (token != "notoken" && noTokenSocket) {
+  loggerinit(data, noTokenSocket?, noToken = false) {
+    const token = localStorage.getItem('token') || null;
+
+    if (noToken && noTokenSocket && typeof noTokenSocket.disconnect == 'function') {
       noTokenSocket.disconnect();
     }
 

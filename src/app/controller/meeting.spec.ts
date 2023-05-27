@@ -45,7 +45,7 @@ fdescribe('Meeting', async () => {
       let apiService = injector.get(ApiService);
       let rtcService = injector.get(RtcService);
       apiService.createEvent(0).subscribe(userevent => {
-        rtcService.init(userevent['data']['userData']['token']);
+        rtcService.init();
 
       // meeting.startMeeting("mymeeting",stream,userevent['data']['userData']).subscribe(async(data) => {
       //     meeting.initMeeting(userevent['data']['userData'],data['meetingData']);

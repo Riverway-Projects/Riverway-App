@@ -1,6 +1,6 @@
 import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
-import { HttpClientModule } from "@angular/common/http";
+import { HttpClientModule, HTTP_INTERCEPTORS} from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
@@ -12,6 +12,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
 import { LoggerService } from "./service/logger/logger.service";
+import { AuthInterceptor } from "./service/auth.interceptor";
 import { ContextService } from "./service/context.service";
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -244,6 +245,11 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
 
   ],
   providers: [
+    {
+      provide : HTTP_INTERCEPTORS,
+      useClass: AuthInterceptor,
+      multi   : true,
+    },
     {
       provide: 'SocialAuthServiceConfig',
       useValue: {

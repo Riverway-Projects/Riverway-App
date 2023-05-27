@@ -22,9 +22,10 @@ export class RtcService {
   constructor(private logger: LoggerService) {
   }
 
-  init(token) {
+  init() {
     const utility = new Utility();
     this.url = utility.getRTCSocketURL('rtc');
+    const token = localStorage.getItem('token') || null;
 
     this.socket = io(this.url, {
       query: { token, device: 'web' },
@@ -789,19 +790,6 @@ export class RtcService {
   joinToMeetingListener() {
     return Observable.create((observer) => {
       this.socket.on('joinToMeetingServ', (data) => {
-        observer.next(data);
-      });
-    });
-  }
-
-  newMessage(data) {
-    console.log('listening to sendNewMessage', data);
-    this.socket.emit('newMessage', data);
-  }
-
-  newMessageListener() {
-    return Observable.create((observer) => {
-      this.socket.on('newMessage', (data) => {
         observer.next(data);
       });
     });

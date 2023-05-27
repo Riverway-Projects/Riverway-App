@@ -158,6 +158,7 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.api.logout().subscribe(e => {
+      localStorage.clear();
       location.reload();
     })
   }
