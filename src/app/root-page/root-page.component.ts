@@ -66,7 +66,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   isOkLoading: Boolean = false;
   isConfirmLoading: Boolean = false;
 
-  showInvite: Boolean = false;
   showRegister: Boolean = false;
   showLoggedIn: Boolean = false;
   scannerEnabled: Boolean = true;
@@ -161,12 +160,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.meetingDialogFactory = this.resolver.resolveComponentFactory(
       MeetingDialogComponent
     );
-
-    this.appContext.meetingInviteTrigger.subscribe((data) => {
-      if (data) {
-        this.meetingInvite(data);
-      }
-    });
 
     this.common.feedback.subscribe((data) => {
       let ref = this.registerDialog.open(FeedbackComponent, {
@@ -355,22 +348,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   meetingInvite(meetingDetails: any) {
-    this.api
-      .getMeetingOTMU({ meetingUUID: meetingDetails["meetingUUID"] })
-      .subscribe((data: any) => {
-        this.meetingName = meetingDetails["meetingName"];
-        this.showInvite = true;
-        this.otum = data["otum"];
-        this.inviteMeetingData = meetingDetails;
-      });
-
-    this.logger.info(
-      "UI",
-      `User=>'${this.appContext?.currentUser?.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
-      { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
-      meetingDetails["meetingUUID"],
-      true
-    );
+    this.appContext.showMeetingInvite = true;
+    this.appContext.inviteMeetingDetails = meetingDetails;
   }
 
   createMeetingInput(data: any) {
@@ -737,98 +716,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.registerFlow = 0;
     }, 100);
   }
-
-  shareLink(kind: string) {
-    if (this.inviteMeetingData?.type == "scheduled") {
-      this.appContext.copyInvite({
-        ...this.inviteMeetingData,
-        otum: this.otum,
-        kind,
-      });
-      return;
-    }
-
-    try {
-      let meetingLink =
-        document.location.origin + "/joinconference?otum=" + this.otum;
-      let meetingTopic = this.meetingName;
-      let conferenceTopic = _.capitalize(meetingTopic);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
-
-      if (kind == "copy-clipboard" || kind == "iOS") {
-        let $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(shareLinkTemplate).select();
-        document.execCommand("copy");
-        $temp.remove();
-
-        this.appContext.showSnackBar("success", `Copied To Clipboard`, 2000);
-      } else if (kind == "whatsapp") {
-        window.open(
-          `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "twitter") {
-        window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "gmail") {
-        if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
-          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
-          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-        } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(
-            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
-          );
-        }
-      } else if (kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
-      } else if (kind == "copy-link") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(meetingLink).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Link Copied To Clipboard`,
-          2000
-        );
-      } else if (kind == "copy-code") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(this.otum).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Conference Code Copied To Clipboard`,
-          2000
-        );
-      }
-
-      this.logger.info(
-        "UI",
-        `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
-        {
-          meetingData: this.appContext.currentMeeting,
-          currentUser: this.appContext.currentUser,
-          shareLinkTemplate: shareLinkTemplate,
-        }
-      );
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside shareLink() in meeting-dialog.component",
-        error
-      );
-    }
-  }
-
+  
   openDialog() {
     this.appContext.debugWindowRef = this.debugDialog.open(
       DebugWindowComponent,

@@ -240,55 +240,20 @@
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
+<p-dialog *ngIf="appContext.showMeetingInvite" [(visible)]="appContext.showMeetingInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
     Share invites
   </p-header>
-
-  <div class="social-icons invite-icons dialog">
-    <h2>Invite people to join this meeting.</h2>
-    <div class="icons">
-      <span class="whatsapp-social" (click)="shareLink('whatsapp')">
-        <img src="assets/img/whatsapp.svg">
-        WhatsApp
-      </span>
-      <span class="twitter-social" (click)="shareLink('twitter')">
-        <img src="assets/img/twitter.svg">
-        Twitter
-      </span>
-      <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
-        <img src="assets/img/sms.png">
-        SMS
-      </span>
-      <span class="document-social" (click)="shareLink('copy-clipboard')">
-        <img src="assets/img/document.svg">
-        Copy
-      </span>
-      <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i>
-      <span class="gmail-social" (click)="shareLink('gmail')">
-        <img src="assets/img/gmail.svg">
-        Mail
-      </span>
-      <span class="iOS-social" (click)="shareLink('iOS')">
-        <img src="assets/img/iOS.png">
-        iOS
-      </span>
-    </div>
-  </div>
+  <app-invite></app-invite>
   <div class="button-controllers">
     <div class="actions d-flex justify-content-center">
       <div class="cancel ml-2">
-        <button (click)="showInvite = false" mat-button color="error">Cancel</button>
+        <button (click)="appContext.showMeetingInvite = false; appContext.inviteMeetingDetails = null;" mat-button color="error">Cancel</button>
       </div>
     </div>
   </div>
 </p-dialog>
-
-<mat-menu #copyOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
-  <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
-</mat-menu>
 
 <button class="feedback-btn" (click)="showFeedbackDialog()"
   style="width: 100px; padding: 5px; position: fixed; bottom: 10px; right: 10px; border-radius: 15px;">
