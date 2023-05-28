@@ -3,6 +3,7 @@
 .time-holder {
   display: flex;
   flex-wrap: wrap;
+  gap: 10px;
 
   p-calendar {
     width: 100% !important;
@@ -33,13 +34,17 @@
 }
 
 .different-time-zone {
-  // align-self: flex-start;
-  padding-left: 52px;
-
   p {
     margin: 0;
     margin-bottom: 5px;
     text-align: left;
+    background: #f3f3f3;
+    padding: 4px 25px;
+    font-size: 16px;
+
+    b {
+      font-size: 10px;
+    }
   }
 
   div {
@@ -49,7 +54,6 @@
 }
 
 .schedule-conference {
-  height: 100%;
   width: 100%;
   padding: 20px;
   flex-direction: column;
@@ -216,10 +220,28 @@
 .meeting-details {
   padding: 0 30px;
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
 
   .meeting-name {
     font-size: 20px;
   }
+}
 
+.calendar-link {
+  margin-top: 15px;
+
+  .google-calendar {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    border-radius: 10px;
+    background: #f3f3f3;
+
+    cursor: pointer;
+    padding: 10px;
+
+    mat-icon {
+      color: #db4437;
+    }
+  }
 }

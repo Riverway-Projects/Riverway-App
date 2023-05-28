@@ -1537,11 +1537,14 @@ p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
-p-dialog.schedule-dialog .p-dialog-content,
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
   overflow: auto;
+}
+
+p-dialog.schedule-dialog .p-dialog-content {
+  height: 600px;
 }
 
 p-dialog.profile-dialog .p-dialog-content {
