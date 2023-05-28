@@ -100,7 +100,6 @@ export class ContextService {
   getUsersTrigger = new BehaviorSubject("");
   getMeetingsTrigger = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
-  meetingInviteTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
   groupDeleteTrigger = new BehaviorSubject("");
   restartMeetingDialog = new BehaviorSubject("");
@@ -117,6 +116,8 @@ export class ContextService {
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
+  showMeetingInvite = false;
+  inviteMeetingDetails: any = null;
 
   // current selected user (friend)
   currentSelectedUser = null;
@@ -182,7 +183,6 @@ export class ContextService {
   meetingsList = {};
   hostedMeetingsList = {};
   joinedMeetingsList = {};
-  ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
   currentMeetingFacade: Meeting;

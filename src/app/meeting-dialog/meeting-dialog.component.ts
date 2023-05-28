@@ -73,7 +73,6 @@ export class MeetingDialogComponent implements OnInit {
   whiteBoardComponentReference: any;
   whiteBoardComponentFactory: any;
 
-  showInvite: Boolean = false;
   leaveMeeting: Boolean = false;
   cWindow: any = window;
   showRenameBox: Boolean = false;
@@ -285,6 +284,7 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
+      console.log("++S+FSFSF", this.meetingDetails)
       if (this.newMeeting == true) {
         // join click, new meeting
         this.startMeeting();
@@ -616,22 +616,15 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-  async addSelfUICard() {
+  async addSelfUICard() { 
     try {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
       this.selectedAIImage = this.selfUserData?.participant?.profile;
       this.meetingFacade.requestQueueListListener().subscribe(() => { });
 
-      this.api
-        .getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID })
-        .subscribe((data) => {
-          this.otum = data["otum"];
-        });
-
       if (window.innerWidth < 992) {
         setTimeout(() => {
-          // $("#meeting-dialog .p-dialog-header-maximize-icon").click();
           if (this.platform.ANDROID || this.platform.IOS) {
             this.appContext.isMobile = true;
           }
@@ -1040,13 +1033,6 @@ export class MeetingDialogComponent implements OnInit {
           operation = "Open Leave/End meeting window";
         }
 
-        if (
-          (event.altKey || event.metaKey) &&
-          (event.key == "i" || event.key == "I")
-        ) {
-          self.showInvite = !self.showInvite;
-          operation = "Open Invite window";
-        }
         //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
         //     $(".chat-window").toggleClass('chat-fullscreen');
         //     $(".chat-body").toggleClass('chat-body-fullscreen');
@@ -1279,100 +1265,6 @@ export class MeetingDialogComponent implements OnInit {
         this.appContext.showSnackBar("success", `Name updated`, 2000);
         this.meetingFacade.renameUser(this.rename);
       });
-  }
-
-  shareLink(kind: string) {
-    try {
-      let meetingLink =
-        document.location.origin + "/joinconference?otum=" + this.otum;
-      let meetingName = this.meetingName;
-      let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName
-        }* is inviting you to join *${conferenceTopic}*.\n\n
-      Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-          /http(s)?/g,
-          "QuickMeet"
-        )}\n\n
-      Join using Conference Code: *${this.otum}*`;
-
-      if (kind == "copy-clipboard") {
-        let $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(shareLinkTemplate).select();
-        document.execCommand("copy");
-        $temp.remove();
-
-        this.appContext.showSnackBar("success", `Copied To Clipboard`, 2000);
-      } else if (kind == "iOS") {
-        window.open(
-          `https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`
-        );
-      } else if (kind == "whatsapp") {
-        window.open(
-          `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "twitter") {
-        window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "gmail") {
-        if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
-          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
-          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-        } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(
-            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
-          );
-        }
-      } else if (kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
-      } else if (kind == "copy-link") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(meetingLink).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Link Copied To Clipboard`,
-          2000
-        );
-      } else if (kind == "copy-code") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(this.otum).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Conference Code Copied To Clipboard`,
-          2000
-        );
-      }
-
-      this.logger.info(
-        "UI",
-        `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
-        {
-          meetingData: this.appContext.currentMeeting,
-          currentUser: this.appContext.currentUser,
-          shareLinkTemplate: shareLinkTemplate,
-        },
-        this.appContext.currentMeeting["meetingUUID"]
-      );
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside shareLink() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
   }
 
   toggleSS(value) {

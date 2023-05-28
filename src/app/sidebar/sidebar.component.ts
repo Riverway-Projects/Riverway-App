@@ -62,15 +62,6 @@ export class SidebarComponent implements OnInit {
         this.handleListDialogClicks('restart-meeting', data, '')
       }
     })
-
-    // this.appContext.meetingInviteTrigger.subscribe(data => {
-    //   if (data == "")
-    //     return;
-
-    //   if (data !== '') {
-    //     this.meetingInvite(data);
-    //   }
-    // })
   }
 
 
@@ -123,7 +114,6 @@ export class SidebarComponent implements OnInit {
           key: 'meeting',
           all: this.appContext.meetingsList,
           hosted: this.appContext.hostedMeetingsList,
-          ongoing: this.appContext.ongoingMeetingsList,
           scheduled: this.appContext.scheduledMeetingsList,
           joined: this.appContext.joinedMeetingsList,
         }
@@ -198,7 +188,8 @@ export class SidebarComponent implements OnInit {
         break;
       case 'meetingInvite':
         this.listDialogRef.close();
-        this.appContext.meetingInviteTrigger.next(arg1);
+        this.appContext.showMeetingInvite = true;
+        this.appContext.inviteMeetingDetails = arg1;
         break;
       case 'navigateToMsg':
         this.listDialogRef.close();
@@ -217,6 +208,9 @@ export class SidebarComponent implements OnInit {
         this.appContext.groupDeleteTrigger.next(arg1);
         break;
     }
+  }
+
+  showMeetingInvite(meeting) {
   }
 
   logout() {

@@ -59,7 +59,7 @@
         <button class="custom-button tiny primary" #muteAll (click)="hostMuteAll()"
           *ngIf="meetingHandler.meetingDetails?.createdby == meetingHandler.currentUser['userUUID']">Mute
           All</button>
-        <button class="custom-button tiny primary" (click)="showInviteDialog.emit()">Invite</button>
+        <button class="custom-button tiny primary" (click)="showInvite();">Invite</button>
       </div>
     </div>
 

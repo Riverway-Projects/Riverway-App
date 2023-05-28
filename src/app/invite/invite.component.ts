@@ -1,5 +1,4 @@
 import { Component, OnInit, Input } from "@angular/core";
-import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
 import { Platform } from "@angular/cdk/platform";
 import { LoggerService } from "../service/logger/logger.service";
@@ -12,19 +11,29 @@ import * as _ from "lodash";
   styleUrls: ["./invite.component.scss"],
 })
 export class InviteComponent implements OnInit {
-  @Input("otum") otum: string;
-  @Input("meetingName") meetingName: string;
-  @Input("meetingCreator") meetingCreator: string;
-  hostName: string;
+  otum;
+  meetingName;
+  createbyName;
 
   constructor(
-    private api: ApiService,
     public appContext: ContextService,
     public platform: Platform,
     private logger: LoggerService
   ) {}
 
   ngOnInit() {}
+
+  ngAfterViewInit() {
+    const meetingObj = this.appContext.inviteMeetingDetails ? this.appContext.inviteMeetingDetails : this.appContext.currentMeeting;
+    this.otum = meetingObj?.meetingOTUM;
+    this.meetingName = meetingObj?.meetingName;
+    this.createbyName = meetingObj?.createbyName;
+  }
+
+  ngOnDestroy() {
+    this.appContext.inviteMeetingDetails = null;
+    this.appContext.showMeetingInvite = false;
+  }
 
   shareLink(kind: string) {
     try {
@@ -100,14 +109,10 @@ export class InviteComponent implements OnInit {
       this.logger.info(
         "UI",
         `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
-        {
-          meetingData: this.appContext.currentMeeting,
-          currentUser: this.appContext.currentUser,
-          shareLinkTemplate: shareLinkTemplate,
-        },
-        this.appContext.currentMeeting["meetingUUID"]
+        {}
       );
     } catch (error) {
+      console.error(error)
       this.logger.error(
         "UI",
         "Angular exception handler inside shareLink() in meeting-dialog.component",

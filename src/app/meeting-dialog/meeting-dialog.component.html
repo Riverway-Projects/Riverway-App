@@ -106,7 +106,7 @@
         </div>
         <div class="control-item">
           <span>
-            <mat-icon (click)="showInvite = true">group_add</mat-icon>
+            <mat-icon (click)="appContext.showMeetingInvite = true">group_add</mat-icon>
             <label>Invite</label>
           </span>
         </div>
@@ -157,9 +157,8 @@
       </button>
     </div>
 
-    <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1">
-      <app-invite [otum]="otum" [meetingName]="meetingDetails['meetingName']"
-        [meetingCreator]="meetingDetails['createdby']"></app-invite>
+    <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1" class="invite-container">
+      <app-invite></app-invite>
     </div>
 
     <div class="share-links showRequests" *ngIf="
@@ -174,7 +173,7 @@
 
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{ 'control-panel': !isLandscapeMobileView }">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
-      [participantCards]="participantCards" (showInviteDialog)="showInvite = true"
+      [participantCards]="participantCards"
       [isLandscapeMobileView]="isLandscapeMobileView"
       (toggleScreenshareMobile)="isScreenSharePrompt = !isScreenSharePrompt"
       (toggleWhiteBoard)="isWhiteboard = !isWhiteboard"></app-meeting-controls>
@@ -311,7 +310,7 @@
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
   <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
-    [participantCards]="participantCards" [meetingHandler]="this" (showInviteDialog)="showInvite = true">
+    [participantCards]="participantCards" [meetingHandler]="this">
   </app-participants-list>
 </div>
 
@@ -477,58 +476,6 @@
   </div>
 </p-dialog>
 
-<p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
-  [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
-  <p-header> Share invites </p-header>
-
-  <div class="social-icons invite-icons dialog icons">
-    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
-      <img src="assets/img/whatsapp.svg" />
-      WhatsApp
-    </span>
-    <span class="twitter-social" (click)="shareLink('twitter')">
-      <img src="assets/img/twitter.svg" />
-      Twitter
-    </span>
-    <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
-      <img src="assets/img/sms.png" />
-      SMS
-    </span>
-    <span class="document-social" (click)="shareLink('copy-clipboard')">
-      <img src="assets/img/document.svg" />
-      Copy
-    </span>
-    <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
-    <span class="gmail-social" (click)="shareLink('gmail')">
-      <img src="assets/img/gmail.svg" />
-      Mail
-    </span>
-    <span class="iOS-social" (click)="shareLink('iOS')">
-      <img src="assets/img/iOS.png" />
-      iOS
-    </span>
-  </div>
-
-  <div class="direct-links">
-    <p (click)="shareLink('copy-link')" style="text-align: center">
-      Copy Conference Link <mat-icon>content_copy</mat-icon>
-    </p>
-    <p (click)="shareLink('copy-code')" style="text-align: center">
-      Conference Code: {{ otum }} <mat-icon>content_copy</mat-icon>
-    </p>
-  </div>
-
-  <div class="button-controllers">
-    <div class="actions d-flex justify-content-center">
-      <div class="cancel ml-2">
-        <button (click)="showInvite = false" mat-button color="error">
-          Cancel
-        </button>
-      </div>
-    </div>
-  </div>
-</p-dialog>
-
 <p-dialog [(visible)]="showRenameBox" styleClass="rename-meeting-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [resizable]="false" [baseZIndex]="12000">
   <p-header> Rename </p-header>
@@ -551,12 +498,3 @@
     </div>
   </div>
 </p-dialog>
-
-<mat-menu #copyOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="shareLink('copy-link')">
-    Copy Conference Link
-  </button>
-  <button mat-menu-item (click)="shareLink('copy-code')">
-    Copy Conference Code
-  </button>
-</mat-menu>

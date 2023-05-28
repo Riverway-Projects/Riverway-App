@@ -1,36 +1,29 @@
-<div class="social-icons invite-icons" style="position: absolute;">
-  <!-- *ngIf="meetingHandler && Object.keys(participantObject).length == 1"> -->
-  <h2>Invite people to join this meeting.</h2>
-  <div class="icons">
-    <span class="whatsapp-social" (click)="shareLink('whatsapp')">
+<div class="invite-container">
+  <h2>Invite people to join this meeting</h2>
+  <div class="invite-icons">
+    <div class="icon whatsapp-social" (click)="shareLink('whatsapp')">
       <img src="assets/img/whatsapp.svg">
-      WhatsApp
-    </span>
-    <span class="twitter-social" (click)="shareLink('twitter')">
+      <span>WhatsApp</span>
+    </div>
+    <div class="icon twitter-social" (click)="shareLink('twitter')">
       <img src="assets/img/twitter.svg">
-      Twitter
-    </span>
-    <span *ngIf="platform.ANDROID || platform.IOS" class="twitter-social" (click)="shareLink('sms')">
+      <span>Twitter</span>
+    </div>
+    <div class="icon twitter-social"  *ngIf="platform.ANDROID || platform.IOS" (click)="shareLink('sms')">
       <img src="assets/img/sms.png">
-      SMS
-    </span>
-    <span class="document-social" (click)="shareLink('copy-clipboard')">
+      <span>SMS</span>
+    </div>
+    <div class="icon document-social" (click)="shareLink('copy-clipboard')">
       <img src="assets/img/document.svg">
-      Copy
-    </span>
-    <!-- <i class="fa fa-angle-up" style="color: inherit;" [matMenuTriggerFor]="copyOptions"></i> -->
-    <span class="gmail-social" (click)="shareLink('gmail')">
+      <span>Copy</span>
+    </div>
+    <div class="icon gmail-social" (click)="shareLink('gmail')">
       <img src="assets/img/gmail.svg">
-      Mail
-    </span>
+      <span>Mail</span>
+    </div>
   </div>
   <div class="direct-links">
     <p (click)="shareLink('copy-link')"> Copy Conference Link <mat-icon>content_copy</mat-icon></p>
-    <p (click)="shareLink('copy-code')"> Conference Code: {{otum}} <mat-icon>content_copy</mat-icon></p>
+    <p (click)="shareLink('copy-code')"> Conference Code: {{otum | otuTransform}} <mat-icon>content_copy</mat-icon></p>
   </div>
 </div>
-
-<!-- <mat-menu #copyOptions="matMenu" yPosition="above">
-  <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
-  <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code {{otum}}</button>
-</mat-menu> -->

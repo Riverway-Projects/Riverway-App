@@ -24,7 +24,6 @@ export class MeetingControlsComponent implements OnInit {
   @Input("meetingFacade") meetingFacade: Meeting;
   @Input("isLandscapeMobileView") isLandscapeMobileView: Meeting;
   @Input("participantCards") participantCards: any;
-  @Output() showInviteDialog = new EventEmitter<boolean>();
   @Output() toggleWhiteBoard = new EventEmitter<boolean>();
   @Output() toggleScreenshareMobile = new EventEmitter<boolean>();
   @ViewChild("micOptions") micOptions;
@@ -87,7 +86,8 @@ export class MeetingControlsComponent implements OnInit {
       this.meetingFacade.meetingData["meetingUUID"]
     );
 
-    this.showInviteDialog.emit();
+    this.appContext.showMeetingInvite = true;
+    this.appContext.inviteMeetingDetails = this.appContext.currentMeeting;
   }
 
   async changeAccessory(type, deviceId, label) {
