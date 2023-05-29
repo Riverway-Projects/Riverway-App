@@ -330,7 +330,7 @@
   </div>
   <div *ngIf="uploadImageType == 'true'" class="text-center">
     <div class="profile-dummy">
-      <image-cropper [maintainAspectRatio]="true" [imageBase64]="imgURL || selfUserData.participant?.profile"
+      <image-cropper [maintainAspectRatio]="false" [imageBase64]="imgURL || selfUserData.participant?.profile"
         format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
         (cropperReady)="cropperReady()" *ngIf="imgURL || selfUserData.participant?.profile"></image-cropper>
     </div>
@@ -352,24 +352,22 @@
       <p class="ai-error px-2" *ngIf="aiErrorMsg.length > 0">
         {{ aiErrorMsg }}
       </p>
-      <div *ngIf="imgURL || selfUserData?.participant?.profile" class="image-cropper-container">
-        <div (click)="selectedAI = 1" [ngClass]="{ 'active': selectedAI == 1 }" class="openai-image">
-          <image-cropper #openAI [disabled]="selectedAI != 1" [maintainAspectRatio]="true" [imageBase64]="imgURL || selfUserData?.participant?.profile"
-          format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
-          (cropperReady)="cropperReady()" *ngIf="imgURL || selfUserData?.participant?.profile"></image-cropper>
+      <div class="image-cropper-container">
+        <div *ngIf="!!selectedAIPrevImage; else renderTwinImages">
+          <image-cropper #openAI [maintainAspectRatio]="false" [imageBase64]="selectedAIPrevImage" format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()" (cropperReady)="cropperReady()"></image-cropper>
         </div>
-        <div (click)="selectedAI = 2" [ngClass]="{ 'active': selectedAI == 2 }" class="diffusion-image">
-          <image-cropper #stableDiffusion [disabled]="selectedAI != 2" [maintainAspectRatio]="true" [imageBase64]="stableDImg"
-        format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
-        (cropperReady)="cropperReady()" *ngIf="stableDImg"></image-cropper>
-        </div>
+        <ng-template #renderTwinImages>
+          <div  *ngFor="let img of twinImages" (click)="selectedAI=img.imageID; imgUrl=img.base64;" [ngClass]="{ 'active': img.imageID == selectedAI }" class="openai-image">
+            <image-cropper [maintainAspectRatio]="false" [imageBase64]="img.base64" format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()" (cropperReady)="cropperReady()"></image-cropper>
+          </div>
+        </ng-template>
       </div>
       <div class="previous-gen-images" *ngIf="previousGenImages.length > 0">
         <div class="image-container-wrapper">
           <div class="image-container">
             <ng-container *ngFor="let img of previousGenImages">
               <div class="image-item">
-                <img (click)="selectGenerateAIImg(img.base64)" class="prev-img" [ngClass]="{ 'active': selectedAIImage == img.base64 }"
+                <img (click)="selectPrevGenerateAIImg(img.base64)" class="prev-img" [ngClass]="{ 'active': selectedAIImage == img.base64 }"
                   [src]="img.base64" />
                 <span class="icon delete-icon" (click)="deleteImage(img.imageID)">
                   <i class="fa fa-trash"></i>
@@ -394,7 +392,7 @@
       </div>
       <div class="cancel ml-2 mr-1" style="margin-right: 5px">
         <button (click)="submitProfile()" class="text-white custom-button primary">
-          Submit
+          Apply
         </button>
       </div>
       <div class="cancel ml-2">

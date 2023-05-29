@@ -208,6 +208,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   updateDisplayPicture() {
     this.meetingHandler.showProfileChange = true;
+    this.meetingHandler.selectedAIPrevImage = this.appContext.currentMeetingFacade.selfUser?.participant?.profile;
   }
 
   participantFullView() {
