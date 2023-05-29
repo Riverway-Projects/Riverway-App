@@ -136,6 +136,7 @@ export class MeetingDialogComponent implements OnInit {
   isShowMeetingAdvisoryCalled = false;
   showMeetingAdvisoryMsg = "";
   selectedAI = null;
+  selectedAIType = null;
   stableDImg = null;
   twinImages = [];
 
@@ -395,7 +396,7 @@ export class MeetingDialogComponent implements OnInit {
         `Profile pic change of ${
           this.currentUser["userName"] || this.currentUser.userUUID
         } success `,
-        {},
+        { imageAI: this.selectedAIType },
         this.meetingDetails["meetingUUID"]
       );
     });
@@ -629,7 +630,7 @@ export class MeetingDialogComponent implements OnInit {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
       this.selectedAIPrevImage = this.selfUserData?.participant?.profile;
-      this.meetingFacade.requestQueueListListener().subscribe(() => { });
+      this.meetingFacade.requestQueueListListener().subscribe(() => {});
 
       if (window.innerWidth < 992) {
         setTimeout(() => {
@@ -862,6 +863,12 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
+  selectTwinImage(img) {
+    this.selectedAI = img.imageID;
+    this.selectedAIType = img.type;
+    this.imgURL = img.base64;
+  }
+
   autoGen() {
     if (this.appContext.currentUser?.isPhoneEmail == "none") {
       this.appContext.showSnackBar(
@@ -905,7 +912,8 @@ export class MeetingDialogComponent implements OnInit {
       });
 
       this.imgURL = this.twinImages[0].base64;
-      this.selectedAI =  this.twinImages[0].imageID;
+      this.selectedAI = this.twinImages[0].imageID;
+      this.selectedAIType = this.twinImages[0].type;
     });
   }
 

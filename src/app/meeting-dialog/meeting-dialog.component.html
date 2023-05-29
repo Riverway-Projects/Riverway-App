@@ -357,7 +357,7 @@
           <image-cropper #openAI [maintainAspectRatio]="false" [imageBase64]="selectedAIPrevImage" format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()" (cropperReady)="cropperReady()"></image-cropper>
         </div>
         <ng-template #renderTwinImages>
-          <div  *ngFor="let img of twinImages" (click)="selectedAI=img.imageID; imgUrl=img.base64;" [ngClass]="{ 'active': img.imageID == selectedAI }" class="openai-image">
+          <div  *ngFor="let img of twinImages" (click)="selectTwinImage(img);" [ngClass]="{ 'active': img.imageID == selectedAI }" class="openai-image">
             <image-cropper [maintainAspectRatio]="false" [imageBase64]="img.base64" format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()" (cropperReady)="cropperReady()"></image-cropper>
           </div>
         </ng-template>
