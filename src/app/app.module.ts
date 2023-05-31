@@ -122,6 +122,7 @@ import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
 import {Ng2TelInputModule} from 'ng2-tel-input';
+import { OtuTransformPipe } from './otu-transform.pipe';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -176,7 +177,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LoginComponent,
     FeedbackComponent,
     ForgotPwdComponent,
-    RecordingsComponent
+    RecordingsComponent,
+    OtuTransformPipe
   ],
   entryComponents: [],
   imports: [

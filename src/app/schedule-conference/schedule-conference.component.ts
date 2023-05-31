@@ -186,13 +186,14 @@ export class ScheduleConferenceComponent {
     this.showError = false;
     this.showShare = false;
 
-    this.api.createMeeting(this.topic)
+    this.api.createMeeting({ meetingName: this.topic })
       .subscribe(data => {
         let meetingData = data['meetingData'];
         this.meetingUUID = meetingData.meetingUUID;
         this.meetingName = meetingData.meetingName;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.appContext.inviteMeetingDetails = meetingData;
 
         this.appContext.showSnackBar('success', `Meeting Scheduled successfully..!`, 3000);
 
@@ -200,8 +201,8 @@ export class ScheduleConferenceComponent {
           meetingUUID: this.meetingUUID,
           initiated: false,
           scheduleMeetDate: this.date,
-          scheduleMeetStart: moment.utc(moment(`${this.date} ${startTime}`, "YYYY-MM-DD HH:mm")).format(),
-          scheduleMeetEnd: moment.utc(moment(`${this.date} ${endTime}`, "YYYY-MM-DD HH:mm")).format(),
+          scheduleMeetStart: moment.utc(moment(`${this.date} ${startTime}`, "YYYY-MM-DD HH:mm a")).format(),
+          scheduleMeetEnd: moment.utc(moment(`${this.date} ${endTime}`, "YYYY-MM-DD HH:mm a")).format(),
           type: "scheduled",
           createdTZAbbr: this.currentTZ,
           createdTZ: moment.tz.guess(),
@@ -217,12 +218,36 @@ export class ScheduleConferenceComponent {
             this.allMeetingDetails.push({ ...meetingData, ...scheduleMeetingData })
 
             this.renderItems();
-
-            this.api.getMeetingOTMU({ meetingUUID: this.meetingUUID }).subscribe((data) => {
-              this.otum = data['otum'];
-            });
+            this.otum = meetingData.meetingOTUM;
           })
       })
+  }
+
+  addToGoogEvent() {
+    let startDate = moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm a")).format();
+    let endDate = moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm a")).format();
+
+    let template = this.appContext.copyInvite({
+      otum: this.otum,
+      meetingName: this.meetingName,
+      meetingUUID: this.meetingUUID,
+      kind: 'return-template',
+      type: 'scheduled',
+      start: this.startTime,
+      date: moment(this.date).format("ll"),
+      end: this.endTime,
+      scheduleMeetStart: startDate,
+      scheduleMeetEnd: endDate,
+    })
+    
+    let googObj = {
+      meetingName: this.meetingName,
+      startTime: new Date(startDate).toISOString().replace(/(-|:|(\.\d{3}))/g, '').replace('Z', ''),
+      endTime: new Date(endDate).toISOString().replace(/(-|:|(\.\d{3}))/g, '').replace('Z', ''),
+      details: template
+    };
+
+    this.appContext.addEventToGoogleCalendar(googObj);
   }
 
   shareLink(kind) {
@@ -230,12 +255,13 @@ export class ScheduleConferenceComponent {
       otum: this.otum,
       meetingName: this.meetingName,
       meetingUUID: this.meetingUUID,
-      kind, type: 'scheduled',
+      kind,
+      type: 'scheduled',
       start: this.startTime,
       date: moment(this.date).format("ll"),
       end: this.endTime,
-      scheduleMeetStart: moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm")).format(),
-      scheduleMeetEnd: moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm")).format(),
+      scheduleMeetStart: moment.utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm a")).format(),
+      scheduleMeetEnd: moment.utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm a")).format(),
     })
   }
 

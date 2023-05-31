@@ -13,7 +13,6 @@ export class ParticipantsListComponent implements OnInit {
   @Input('meetingFacade') meetingFacade: any;
   @Input('participantCards') participantCards: any;
   @Input('meetingHandler') meetingHandler: any;
-  @Output() showInviteDialog = new EventEmitter<boolean>();
   @ViewChild("participantListDialog") participantListDialog;
 
   environment = environment;
@@ -66,6 +65,11 @@ export class ParticipantsListComponent implements OnInit {
 
   hostMute(type, uuid) {
     this.meetingFacade.toggleAV(type, uuid);
+  }
+
+  showInvite() {
+    this.appContext.showMeetingInvite = true;
+    this.appContext.inviteMeetingDetails = this.appContext.currentMeeting;
   }
 
   hostMuteAll() { }

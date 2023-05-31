@@ -100,7 +100,6 @@ export class ContextService {
   getUsersTrigger = new BehaviorSubject("");
   getMeetingsTrigger = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
-  meetingInviteTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
   groupDeleteTrigger = new BehaviorSubject("");
   restartMeetingDialog = new BehaviorSubject("");
@@ -117,6 +116,8 @@ export class ContextService {
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
+  showMeetingInvite = false;
+  inviteMeetingDetails: any = null;
 
   // current selected user (friend)
   currentSelectedUser = null;
@@ -182,7 +183,6 @@ export class ContextService {
   meetingsList = {};
   hostedMeetingsList = {};
   joinedMeetingsList = {};
-  ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
   currentMeetingFacade: Meeting;
@@ -568,7 +568,7 @@ export class ContextService {
         data.scheduleMeetDate,
         data.start || data.scheduleMeetStart
       );
-      let timezone = `\nUTC/GMT: ${moment
+      let timezone = `\nUTC: ${moment
         .utc(data.scheduleMeetStart)
         .format("DD MMM YYYY h:mm a")} to ${moment
         .utc(data.scheduleMeetEnd)
@@ -642,6 +642,8 @@ export class ContextService {
           `Conference Code Copied To Clipboard`,
           2000
         );
+      } else if(data.kind == 'return-template') {
+        return encodeURIComponent(shareLinkTemplate);
       }
 
       this.logger.info(
@@ -759,5 +761,34 @@ export class ContextService {
         resolve(true);
       };
     });
+  }
+
+  addEventToGoogleCalendar(data) {
+    const urlParts = [];
+    const regex = /(-|:|(\.\d{3}))/g 
+    urlParts.push('https://calendar.google.com/calendar/render?action=TEMPLATE');
+    urlParts.push('text=' + encodeURIComponent(data.meetingName));
+    urlParts.push('dates=' + encodeURIComponent(data.startTime) + '%2F' + encodeURIComponent(data.endTime));
+    urlParts.push('details=' + data.details);
+    urlParts.push('ctz=' + "UTC");
+    this.openUrl(urlParts.join('&'));
+  }
+
+  openUrl(url, target = '_blank') {
+    if (this.secureUrl(url)) {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      window.open(url, target).focus();
+    }
+  }
+
+  secureUrl(url, throwError = true) {
+    if (url.match(/((\.\.\/)|(\.\.\\)|(%2e%2e%2f)|(%252e%252e%252f)|(%2e%2e\/)|(%252e%252e\/)|(\.\.%2f)|(\.\.%252f)|(%2e%2e%5c)|(%252e%252e%255c)|(%2e%2e\\)|(%252e%252e\\)|(\.\.%5c)|(\.\.%255c)|(\.\.%c0%af)|(\.\.%25c0%25af)|(\.\.%c1%9c)|(\.\.%25c1%259c))/gi)) {
+      if (throwError) {
+        console.error('Seems like the generated URL includes at least one security issue and got blocked. Please check the calendar button parameters!');
+      }
+      return false;
+    } else {
+      return true;
+    }
   }
 }

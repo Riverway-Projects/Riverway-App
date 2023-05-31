@@ -516,11 +516,14 @@ export class Meeting {
     return new Promise((resolve, reject) => {
       this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
         if (data.meetingData && data.meetingData["meetingUUID"]) {
-          this.appContext.currentMeeting = data.meetingData;
+          let meetingObj = { ...data.meetingData };
           this.meeting.meetingUUID = data.meetingData["meetingUUID"];
           this.meeting.meetingTopic = data.meetingData["meetingName"];
           this.meeting.createdby = data.meetingData["createdby"];
           this.meeting.token = data["meetingToken"];
+          meetingObj.token = data["meetingToken"];
+          this.appContext.currentMeeting = meetingObj;
+
           this.selfUser = new SelfUser(
             selfUser,
             this.meeting.meetingUUID,

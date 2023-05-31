@@ -24,60 +24,7 @@
         </div>
 
       </div>
-      <div class="meetings-list">
-        <div class="list-container">
-          <a *ngFor="let meeting of appContext.ongoingMeetingsList | keyvalue" class="each-meeting shadow-c mb-1">
-            <div class="title-join">
-              <span style="font-size: 16px; font-weight: normal;">
-                {{meeting.value.meetingTopic}} <br />
-                <div style="color: #eee; font-weight: normal; font-size: 12px;">Hosted By:
-                  {{appContext.allUsersObj[meeting.value.createdby] &&
-                  appContext.allUsersObj[meeting.value.createdby].userName}}
-                </div>
-                <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
-              </span>
-              <div class="actions">
-                <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'" (click)="joinMeeting(meeting.key)">
-                  Join
-                </div>
-                <div class="join-meeting" *ngIf="meeting.value.started == 'true'" (click)="joinMeeting(meeting.key)">
-                  Start
-                </div>
-                <div class="share" (click)="appContext.meetingInviteTrigger.next(meeting.key)">
-                  <i class="fa fa-share-alt"></i>
-                </div>
-              </div>
-            </div>
-            <div style="color: #eee; font-weight: normal; font-size: 12px;">Started Time:
-              {{meeting.value.meetingCreatedTS}}
-              <span *ngIf="appContext[meeting.value.meetingUUID]"
-                (click)="this.appContext.sidebarActive = false; appContext['globalChatType'] = 'group-meeting'; appContext.globalChatTrigger.next('show')">
-                <i class="fa fa-comment-o" style="color: white; font-size: large; margin-top: 0px;"></i>
-                <span class="badge badge-pill badge-danger"
-                  style="margin-top: -5px; font-size: smaller;">{{ appContext[meeting.value.meetingUUID] }}</span>
-              </span>
-            </div>
-          </a>
-        </div>
-      </div>
     </div>
-
-<!-- 
-    <div class="groups">
-      <div class="group-button" (click)="handleButtonClick('group')">
-        Groups
-        <span *ngIf="appContext.groupChats">
-          <i class="fa fa-comment-o"></i>
-          <span class="badge badge-pill badge-danger">{{appContext.groupChats}}</span>
-        </span>
-      </div>
-    </div> -->
-
-    <!-- <div class="tracker">
-      <div class="tracker-button" (click)="openTrackerDialog()">
-        Tracker
-      </div>
-    </div> -->
 
     <div *ngIf="appContext.isMobile && appContext.areUsersSpeaking" style="border-top: 1px solid grey;">
       <div class="settings">

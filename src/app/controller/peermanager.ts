@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Backendpeer } from './backendpeer';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { Injector } from '@angular/core';
 import { PeerConnection } from "./peerconnection";

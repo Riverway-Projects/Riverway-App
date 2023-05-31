@@ -734,7 +734,7 @@ p-dialog.debug-dialog .p-dialog-header-icons {
 
 .invites-dialog {
   width: 480px;
-  height: 260px;
+  height: 320px;
 
   .p-dialog-content {
     height: inherit;
@@ -1537,11 +1537,14 @@ p-dialog.join-options-dialog .p-dialog-content,
 p-dialog.create-event-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
-p-dialog.schedule-dialog .p-dialog-content,
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.profile-dialog .p-dialog-content {
   height: 500px;
   overflow: auto;
+}
+
+p-dialog.schedule-dialog .p-dialog-content {
+  height: 600px;
 }
 
 p-dialog.profile-dialog .p-dialog-content {
@@ -1747,14 +1750,14 @@ p-dialog.calendar-dialog .p-dialog-content {
 }
 
 ::-webkit-scrollbar {
-  -webkit-appearance: none;
-  width: 7px;
+  //-webkit-appearance: none;
+  //width: 7px;
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, .5);
-  box-shadow: 0 0 1px rgba(255, 255, 255, .5);
+  //border-radius: 4px;
+  //background-color: rgba(255, 255, 255, .5);
+  //box-shadow: 0 0 1px rgba(255, 255, 255, .5);
 }
 
 p.debug-items {
