@@ -71,6 +71,19 @@ export class LoggerService {
       });
     }
 
+    const browserObj: any = Bowser.getParser(window.navigator.userAgent);
+
+    this.browserDetails = {
+      _ua: browserObj._ua,
+      os_name: browserObj.parsedResult.os.name,
+      os_version: browserObj.parsedResult.os.version,
+      platform_vendor: browserObj.parsedResult.platform.vendor,
+      platform_type: browserObj.parsedResult.platform.type,
+      engine_name: browserObj.parsedResult.engine.name,
+      browser_name: browserObj.parsedResult.browser.name,
+      browser_version: browserObj.parsedResult.browser.version,
+    };
+
     return this.socket;
   }
 
@@ -121,18 +134,7 @@ export class LoggerService {
         console.log(this.data);
       }
 
-      const browserObj: any = Bowser.getParser(window.navigator.userAgent);
-
-      this.browserDetails = {
-        _ua: browserObj._ua,
-        os_name: browserObj.parsedResult.os.name,
-        os_version: browserObj.parsedResult.os.version,
-        platform_vendor: browserObj.parsedResult.platform.vendor,
-        platform_type: browserObj.parsedResult.platform.type,
-        engine_name: browserObj.parsedResult.engine.name,
-        browser_name: browserObj.parsedResult.browser.name,
-        browser_version: browserObj.parsedResult.browser.version,
-      };
+      
     } catch (error) {
       this.error("UI", "Angular exception handler inside logger.service.ts", { stack: error.stack, error: error.message });
     }

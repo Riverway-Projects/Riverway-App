@@ -2,6 +2,7 @@
 class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [maximizable]="true" [focusOnShow]="false" 
 [baseZIndex]="12000" [breakpoints]="{'640px': '100vw'}">
   <div class="debug-main-window" >
+    <button class="m-2"  nz-button [nzLoading]="isTurnTesting" [disabled]="isTurnTesting" nzType="primary" (click)="testTurn()"> Test TURN/STUN Connectivity </button>
     <div *ngIf="appContext.peermanager">
       <div class="user-debug" *ngFor="let debug of debugData | keyvalue">
         <div *ngIf="debug.value.connection.connectionState !== 'closed'">

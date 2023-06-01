@@ -14,6 +14,8 @@ import * as moment from "moment";
 import { MessageService } from "primeng/api";
 import { environment } from "src/environments/environment";
 import { Participant } from "src/app/controller/participant";
+import { Meeting } from "../controller/meeting";
+import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
 @Injectable({
   providedIn: "root",
@@ -27,10 +29,10 @@ export class ContextService {
     iceServers: [
       {
         urls: [
-          "turn:turn.riverway.in:80",
-          "turn:turn.riverway.in:443",
-          "stun:stun.riverway.in:80",
-          "stun:stun.riverway.in:443",
+          "turn:turn.riverway.in:3478",
+          "turn:turn.riverway.in:5349",
+          "stun:stun.riverway.in:3478",
+          "stun:stun.riverway.in:5349",
         ],
         username: "riverway",
         credential: "Apollo13",
@@ -98,7 +100,6 @@ export class ContextService {
   getUsersTrigger = new BehaviorSubject("");
   getMeetingsTrigger = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
-  meetingInviteTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
   groupDeleteTrigger = new BehaviorSubject("");
   restartMeetingDialog = new BehaviorSubject("");
@@ -115,6 +116,8 @@ export class ContextService {
   iotadmin = false;
   selfUserCurLoc;
   lastandroidUpdatedTime: any;
+  showMeetingInvite = false;
+  inviteMeetingDetails: any = null;
 
   // current selected user (friend)
   currentSelectedUser = null;
@@ -180,10 +183,10 @@ export class ContextService {
   meetingsList = {};
   hostedMeetingsList = {};
   joinedMeetingsList = {};
-  ongoingMeetingsList = {};
   scheduledMeetingsList = [];
   currentMeeting: any;
-  currentMeetingFacade: any;
+  currentMeetingFacade: Meeting;
+  currentMeetingDialog: MeetingDialogComponent;
   currentActiveMeeting: any;
 
   showJoinButton = false;
@@ -233,7 +236,7 @@ export class ContextService {
     video: {
       deviceId: "default",
       label: "",
-    }
+    },
   };
   allDeviceStreams: any = {};
   soundMeterObjs: any = {};
@@ -250,35 +253,35 @@ export class ContextService {
       bandwidth: 1000,
       width: 640,
       height: 480,
-      frameRate: 30
+      frameRate: 30,
     },
     high: {
       bandwidth: 700,
       width: 480,
       height: 360,
-      frameRate: 25
+      frameRate: 25,
     },
     mid: {
       bandwidth: 500,
       width: 320,
       height: 240,
-      frameRate: 20
+      frameRate: 20,
     },
     low: {
       bandwidth: 200,
       width: 256,
       height: 144,
-      frameRate: 15
+      frameRate: 15,
     },
     vlow: {
       bandwidth: 100,
       width: 160,
       height: 120,
-      frameRate: 10
+      frameRate: 10,
     },
   };
-  maxBandwidth = 1000
-  currentBandwidth = 'auto'
+  maxBandwidth = 1000;
+  currentBandwidth = "auto";
   initialScreenBandWidth = 2000;
   reducePerUserBandwidth = 20; // initial bandwidth will be reduced by this percent for every new user
 
@@ -289,13 +292,13 @@ export class ContextService {
   avConstraints = {
     video: {
       width: {
-        max: 640
+        max: 640,
       },
       height: {
-        max: 480
+        max: 480,
       },
       frameRate: {
-        max: 30
+        max: 30,
       },
     },
   };
@@ -310,6 +313,7 @@ export class ContextService {
 
   retryPeers = {};
   showGlobalLoader = false;
+  audioMeters = {};
 
   constructor(
     private rtc: RtcService,
@@ -564,7 +568,7 @@ export class ContextService {
         data.scheduleMeetDate,
         data.start || data.scheduleMeetStart
       );
-      let timezone = `\nUTC/GMT: ${moment
+      let timezone = `\nUTC: ${moment
         .utc(data.scheduleMeetStart)
         .format("DD MMM YYYY h:mm a")} to ${moment
         .utc(data.scheduleMeetEnd)
@@ -638,6 +642,8 @@ export class ContextService {
           `Conference Code Copied To Clipboard`,
           2000
         );
+      } else if(data.kind == 'return-template') {
+        return encodeURIComponent(shareLinkTemplate);
       }
 
       this.logger.info(
@@ -720,48 +726,69 @@ export class ContextService {
     return { ...meeting, meetingToken: undefined };
   }
 
-  async createAudioMeter() {
-    if (this.audioLevelCtx) {
-      this.audioLevelCtx.suspend();
-      this.audioLevelCtx = null;
-    }
+  checkTURNServer(timeout = 5000) {
+    return new Promise(async (resolve, reject) => {
+      setTimeout(function () {
+        if (promiseResolved) return;
+        resolve(false);
+        promiseResolved = true;
+      }, timeout || 5000);
 
-    const audioContext = new AudioContext();
-    audioContext.onstatechange = (event: any) => {};
-
-    await audioContext.audioWorklet.addModule(
-      "/assets/meter-worklet-processor.js"
-    );
-    const node = new AudioWorkletNode(audioContext, "meter-worklet-processor");
-
-    let microphone = audioContext.createMediaStreamSource(this.localStream);
-    this.cWindow.ctx = audioContext;
-    this.audioLevelCtx = audioContext;
-
-    node.onprocessorerror = (event) => {
-      console.error("process error", event);
-      this.logger.info("UI", `Onprocessorerror - error creating audio meter`, {
-        event: event.target,
+      let promiseResolved = false;
+      let myPeerConnection = window.RTCPeerConnection;
+      let pc = new myPeerConnection({
+        iceServers: [ ...this.servers.iceServers ],
       });
-    };
-
-    node.port.onmessage = (event) => {
-      if (event.data.volume) {
-        let audioLevel = event.data.volume;
-        this.selfUserRef.soundMeter = audioLevel;
-
-        for (let item in this.peermanager.peers) {
-          if (this.peermanager.peers[item]) {
-            this.peermanager.peers[item].sendData({ audioLevel });
-          }
-        }
+      pc.createDataChannel(""); //create a bogus data channel
+      let sdp = await pc.createOffer();
+      if (sdp.sdp.indexOf("typ relay") > -1) {
+        // sometimes sdp contains the ice candidates...
+        promiseResolved = true;
+        resolve(true);
       }
-    };
+      pc.setLocalDescription(sdp);
+      pc.onicecandidate = function (ice) {
+        //listen for candidate events
+        if (
+          promiseResolved ||
+          !ice ||
+          !ice.candidate ||
+          !ice.candidate.candidate ||
+          !(ice.candidate.candidate.indexOf("typ relay") > -1)
+        )
+          return;
+        promiseResolved = true;
+        resolve(true);
+      };
+    });
+  }
 
-    node.port.onmessageerror = (event) => {
-      console.log("+++++ erro event", event);
-    };
+  addEventToGoogleCalendar(data) {
+    const urlParts = [];
+    const regex = /(-|:|(\.\d{3}))/g 
+    urlParts.push('https://calendar.google.com/calendar/render?action=TEMPLATE');
+    urlParts.push('text=' + encodeURIComponent(data.meetingName));
+    urlParts.push('dates=' + encodeURIComponent(data.startTime) + '%2F' + encodeURIComponent(data.endTime));
+    urlParts.push('details=' + data.details);
+    urlParts.push('ctz=' + "UTC");
+    this.openUrl(urlParts.join('&'));
+  }
 
-    microphone.connect(node).connect(audioContext.destination);
+  openUrl(url, target = '_blank') {
+    if (this.secureUrl(url)) {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      window.open(url, target).focus();
+    }
+  }
+
+  secureUrl(url, throwError = true) {
+    if (url.match(/((\.\.\/)|(\.\.\\)|(%2e%2e%2f)|(%252e%252e%252f)|(%2e%2e\/)|(%252e%252e\/)|(\.\.%2f)|(\.\.%252f)|(%2e%2e%5c)|(%252e%252e%255c)|(%2e%2e\\)|(%252e%252e\\)|(\.\.%5c)|(\.\.%255c)|(\.\.%c0%af)|(\.\.%25c0%25af)|(\.\.%c1%9c)|(\.\.%25c1%259c))/gi)) {
+      if (throwError) {
+        console.error('Seems like the generated URL includes at least one security issue and got blocked. Please check the calendar button parameters!');
+      }
+      return false;
+    } else {
+      return true;
+    }
   }
 }

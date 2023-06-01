@@ -7,6 +7,7 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { CommonModule } from '@angular/common';  
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { SocialLoginModule , GoogleLoginProvider, SocialAuthServiceConfig, FacebookLoginProvider } from "angularx-social-login";
+import { NzFormModule } from 'ng-zorro-antd/form';
 
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
@@ -14,6 +15,7 @@ import { LoggerService } from "./service/logger/logger.service";
 import { ContextService } from "./service/context.service";
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { ImageCropperModule } from 'ngx-image-cropper';
 
 // Tracker specific services
 import { TrackerApiService } from "./service/tracker-api.service";
@@ -120,6 +122,7 @@ import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
 import {Ng2TelInputModule} from 'ng2-tel-input';
+import { OtuTransformPipe } from './otu-transform.pipe';
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -174,7 +177,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     LoginComponent,
     FeedbackComponent,
     ForgotPwdComponent,
-    RecordingsComponent
+    RecordingsComponent,
+    OtuTransformPipe
   ],
   entryComponents: [],
   imports: [
@@ -186,6 +190,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     AppRoutingModule,
     HttpClientModule,
     ReactiveFormsModule,
+    NzFormModule,
     HeaderNsidebarModule,
     BrowserAnimationsModule,
     FullCalendarModule,
@@ -195,6 +200,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     DragDropModule,
     MatSliderModule,
     MatButtonModule,
+    ImageCropperModule,
     MatCardModule,
     MatInputModule,
     MatToolbarModule,

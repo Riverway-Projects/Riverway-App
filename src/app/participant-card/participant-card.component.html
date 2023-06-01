@@ -1,5 +1,5 @@
 <div class="participant-card" [id]="participantFacade?.userUUID" *ngIf="participant"
-  [ngClass]="{'speaking': participant?.state?.micActive && participantFacade.soundMeter > 8, 'participant-card-fullscreen': participant.fullView }">
+  [ngClass]="{'speaking': participant?.state?.micActive && participantFacade.audioLevel > 8, 'participant-card-fullscreen': participant.fullView }">
 
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"
@@ -38,7 +38,7 @@
   <div class="participant-control-options">
     <span class="participant-name text-capitalize" style="cursor: pointer;" (click)="rename()">
       <label title="Click to Rename">
-        {{participant.userName}}
+        {{participant.userName}} {{audioLevel}}
       </label>
       <i class="fa fa-circle" [ngClass]="{'online': rtc?.connected && participantFacade?.isOnline }"></i> 
       <small *ngIf="meetingHandler.meetingDetails.createdby == participantFacade.userUUID"><b>HOST</b></small>
@@ -74,7 +74,7 @@
       <button mat-menu-item *ngIf="participantFacade.isSelf()" (click)="rename()">
         <i class="fa fa-edit"></i>Rename
       </button>
-      <button mat-menu-item *ngIf="participantFacade.isSelf()" [matMenuTriggerFor]="videoQualityMenu">
+      <button mat-menu-item *ngIf="participantFacade.isSelf() && appContext.currentMeeting?.isOnlyScreen == 'false'" [matMenuTriggerFor]="videoQualityMenu">
         <i class="fa fa-gear"></i>Video Quality
       </button>
       <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
@@ -98,6 +98,9 @@
       <button (click)="adjustBandwidth('vlow')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'vlow'}" mat-menu-item>
         Very Low
       </button>
+      <button (click)="adjustBandwidth('custom')" [ngClass]="{'quality-active': appContext.currentBandwidth == 'custom'}" mat-menu-item>
+        Custom
+      </button>
     </mat-menu>
     <div class="participant-controls">
       <mat-icon (click)="participantFacade.toggleAV('audio')"
@@ -111,7 +114,7 @@
     </div>
   </div>
   <div class="d-flex justify-content-center align-items-center h-100">
-    <video #participantVideo autoplay playsinline class="participant-video"
+    <video #participantVideo autoplay playsinline [ngClass]="{'video-contain': participant.fullscreen && participant.fullView }" class="participant-video"
       [hidden]="!participant?.state?.videoActive == true"></video>
     <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
       src="assets/img/user.svg" />

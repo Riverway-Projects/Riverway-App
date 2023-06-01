@@ -9,8 +9,8 @@ import {
   ApplicationRef,
   ChangeDetectorRef,
 } from "@angular/core";
-import { DomSanitizer } from '@angular/platform-browser';
-import { BreakpointObserver, Breakpoints } from "@angular/cdk/layout";
+import { DomSanitizer } from "@angular/platform-browser";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Platform } from "@angular/cdk/platform";
 
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
@@ -73,7 +73,6 @@ export class MeetingDialogComponent implements OnInit {
   whiteBoardComponentReference: any;
   whiteBoardComponentFactory: any;
 
-  showInvite: Boolean = false;
   leaveMeeting: Boolean = false;
   cWindow: any = window;
   showRenameBox: Boolean = false;
@@ -125,6 +124,21 @@ export class MeetingDialogComponent implements OnInit {
   uploadImageType = "false";
   aiPrompt = "";
   aiErrorMsg = "";
+  aiError = false;
+  showCustomVideoQuality = false;
+  customVideoQForm: any;
+  isSettingCustomVideoSettings = false;
+  customVideoSettingError = "";
+  previousGenImages = [];
+  selectedAIPrevImage = null;
+  croppedImgUrl: any = null;
+  showMeetingAdvisory = false;
+  isShowMeetingAdvisoryCalled = false;
+  showMeetingAdvisoryMsg = "";
+  selectedAI = null;
+  selectedAIType = null;
+  stableDImg = null;
+  twinImages = [];
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -137,12 +151,20 @@ export class MeetingDialogComponent implements OnInit {
     private inject: Injector,
     public platform: Platform,
     private cd: ChangeDetectorRef,
-    private domSanitizer: DomSanitizer
+    private domSanitizer: DomSanitizer,
+    private formBuilder: FormBuilder
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(
       ParticipantCardComponent
     );
+    this.appContext.currentMeetingDialog = this;
+    this.customVideoQForm = this.formBuilder.group({
+      height: null,
+      width: null,
+      bandwidth: null,
+      framerate: null,
+    });
   }
 
   ngOnInit() {
@@ -186,6 +208,10 @@ export class MeetingDialogComponent implements OnInit {
     });
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
+    this.api.getAIGeneratedImages().subscribe((data: any) => {
+      this.parseGenerateImages(data);
+    });
+
     // let max = 7;
     // let i = 1;
 
@@ -197,6 +223,14 @@ export class MeetingDialogComponent implements OnInit {
     //   this.testAddSelfCardUI();
     //   i++
     // }, 1000)
+  }
+
+  parseGenerateImages(data) {
+    if (data.allImages.length > 0) {
+      this.previousGenImages = data.allImages;
+    } else {
+      this.previousGenImages = [];
+    }
   }
 
   getVal() {
@@ -342,20 +376,45 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   submitProfile() {
-    if (this.imgURL.length == 0) {
+    if (
+      (!this.croppedImgUrl || this.croppedImgUrl?.length == 0) &&
+      (!this.imgURL || this.imgURL?.length == 0)
+    ) {
       return;
     }
 
-    this.meetingFacade.submitProfile(this.imgURL, () => {
+    this.meetingFacade.submitProfile(this.croppedImgUrl || this.imgURL, () => {
       this.showProfileChange = false;
+      this.aiErrorMsg = "";
+      this.aiPrompt = "";
+      this.imgURL = null;
+      this.croppedImgUrl = null;
+      this.aiError = false;
+
       this.logger.info(
         "UI",
         `Profile pic change of ${
           this.currentUser["userName"] || this.currentUser.userUUID
         } success `,
-        {},
+        { imageAI: this.selectedAIType },
         this.meetingDetails["meetingUUID"]
       );
+    });
+  }
+
+  downloadImage(imgUrl: string) {
+    const link = document.createElement("a");
+    link.href = imgUrl;
+    link.download = "image.jpg";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  deleteImage(id: string) {
+    this.api.deleteGeneratedImage(id).subscribe((data: any) => {
+      this.parseGenerateImages(data);
+      this.appContext.showSnackBar("warning", "Image deleted.", 2000);
     });
   }
 
@@ -543,8 +602,8 @@ export class MeetingDialogComponent implements OnInit {
 
         // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
         //   if (data["status"] && this.meetingFacade) {
-        this.meetingFacade.makeJoinRequest((data) => {
-        }, this.meetingDetails["meetingUUID"]);
+        this.meetingFacade.makeJoinRequest((data) => {},
+        this.meetingDetails["meetingUUID"]);
         //   }
         // });
       } else {
@@ -570,18 +629,11 @@ export class MeetingDialogComponent implements OnInit {
     try {
       this.selfUserData = await this.meetingFacade.getSelfUser();
       this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-
+      this.selectedAIPrevImage = this.selfUserData?.participant?.profile;
       this.meetingFacade.requestQueueListListener().subscribe(() => {});
-
-      this.api
-        .getMeetingOTMU({ meetingUUID: this.meetingDetails.meetingUUID })
-        .subscribe((data) => {
-          this.otum = data["otum"];
-        });
 
       if (window.innerWidth < 992) {
         setTimeout(() => {
-          // $("#meeting-dialog .p-dialog-header-maximize-icon").click();
           if (this.platform.ANDROID || this.platform.IOS) {
             this.appContext.isMobile = true;
           }
@@ -666,7 +718,7 @@ export class MeetingDialogComponent implements OnInit {
                     }
                   }
 
-                  if(this.participantCards[participantFacade.userUUID]) {
+                  if (this.participantCards[participantFacade.userUUID]) {
                     this.error.showErrorMessage(
                       `${participantFacade.participant.userName} left!`
                     );
@@ -675,11 +727,13 @@ export class MeetingDialogComponent implements OnInit {
                       "UI",
                       `${participantFacade.participant.userName} left from Meeting`,
                       {
-                        of: participantFacade.participant.userUUID
+                        of: participantFacade.participant.userUUID,
                       }
                     );
-  
-                    this.participantDynRefs[participantFacade.userUUID].destroy();
+
+                    this.participantDynRefs[
+                      participantFacade.userUUID
+                    ].destroy();
                     delete this.participantDynRefs[participantFacade.userUUID];
                     delete this.participantCards[participantFacade.userUUID];
 
@@ -687,10 +741,11 @@ export class MeetingDialogComponent implements OnInit {
                     this.chatMembers = _.filter(
                       this.chatMembers,
                       function (participant, index) {
-                        return participant.userUUID != participantFacade.userUUID;
+                        return (
+                          participant.userUUID != participantFacade.userUUID
+                        );
                       }
                     );
-
                   }
                 })
               );
@@ -808,24 +863,75 @@ export class MeetingDialogComponent implements OnInit {
     this.joinMeeting();
   }
 
+  selectTwinImage(img) {
+    this.selectedAI = img.imageID;
+    this.selectedAIType = img.type;
+    this.imgURL = img.base64;
+  }
+
   autoGen() {
-    if(this.aiPrompt.trim().length == 0) {
+    if (this.appContext.currentUser?.isPhoneEmail == "none") {
+      this.appContext.showSnackBar(
+        "warning",
+        `You've not registered. Please register.`,
+        5000
+      );
+      this.common.auth.next("register");
       return;
     }
 
-    this.generatingImage= true;
-    this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
-      this.generatingImage= false;
+    if (this.aiPrompt.trim().length == 0) {
+      return;
+    }
 
-      if(data.status == 'failed') {
-        this.aiErrorMsg = data.message
+    this.generatingImage = true;
+    this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
+      this.generatingImage = false;
+      this.twinImages = [];
+      this.selectedAIPrevImage = null;
+
+      if (data.status === "failed") {
+        this.aiError = true;
+        this.aiErrorMsg = data.message;
         return;
       }
 
+      this.parseGenerateImages(data);
+
+      this.aiError = false;
       this.aiErrorMsg = data.message;
-      let base64: any = this.domSanitizer.bypassSecurityTrustUrl(`data:image/png;base64,${data.data.data[0].b64_json}`)
-      this.imgURL = base64.changingThisBreaksApplicationSecurity;
-    })
+      data.arrImages.map((img) => {
+        const imgSanitized: any = this.domSanitizer.bypassSecurityTrustUrl(
+          `data:image/png;base64,${img.base64}`
+        );
+        this.twinImages.push({
+          base64: imgSanitized.changingThisBreaksApplicationSecurity,
+          imageID: img.imageID,
+          type: img.type,
+        });
+      });
+
+      this.imgURL = this.twinImages[0].base64;
+      this.selectedAI = this.twinImages[0].imageID;
+      this.selectedAIType = this.twinImages[0].type;
+    });
+  }
+
+  selectPrevGenerateAIImg(img) {
+    this.imgURL = img;
+    this.selectedAIPrevImage = img;
+  }
+
+  imageCropped(event: any) {
+    this.croppedImgUrl = event.base64;
+  }
+
+  imageLoaded() {
+    // show cropper
+  }
+
+  cropperReady() {
+    // cropper ready
   }
 
   screenshare() {
@@ -902,6 +1008,15 @@ export class MeetingDialogComponent implements OnInit {
     }, 0);
   }
 
+  closeEditPic() {
+    this.showProfileChange = false;
+    this.aiErrorMsg = "";
+    this.aiPrompt = "";
+    this.imgURL = null;
+    this.croppedImgUrl = null;
+    this.aiError = false;
+  }
+
   keyBoardShortcuts() {
     try {
       let self = this,
@@ -950,13 +1065,6 @@ export class MeetingDialogComponent implements OnInit {
           operation = "Open Leave/End meeting window";
         }
 
-        if (
-          (event.altKey || event.metaKey) &&
-          (event.key == "i" || event.key == "I")
-        ) {
-          self.showInvite = !self.showInvite;
-          operation = "Open Invite window";
-        }
         //   if (event.key == "Escape" && $(".chat-window").hasClass('chat-fullscreen')) {
         //     $(".chat-window").toggleClass('chat-fullscreen');
         //     $(".chat-body").toggleClass('chat-body-fullscreen');
@@ -1090,6 +1198,7 @@ export class MeetingDialogComponent implements OnInit {
 
       this.appContext.stopLocalStream();
       delete this.appContext.currentMeeting;
+      delete this.appContext.currentMeetingDialog;
       $("#meeting-dialog").remove();
       $(this.chatComponentReference.chatWindow.nativeElement).remove();
       $(window).off("keydown");
@@ -1116,8 +1225,11 @@ export class MeetingDialogComponent implements OnInit {
 
       this.appContext.meetingDialogsArray =
         this.appContext.meetingDialogsArray.filter((meeting) => {
-          if(meeting.instance.meetingDetails.meetingUUID !== this.meetingDetails.meetingUUID) {
-            return true
+          if (
+            meeting.instance.meetingDetails.meetingUUID !==
+            this.meetingDetails.meetingUUID
+          ) {
+            return true;
           } else {
             meeting.destroy();
             return false;
@@ -1187,101 +1299,47 @@ export class MeetingDialogComponent implements OnInit {
       });
   }
 
-  shareLink(kind: string) {
-    try {
-      let meetingLink =
-        document.location.origin + "/joinconference?otum=" + this.otum;
-      let meetingName = this.meetingName;
-      let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${
-        this.appContext.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\n
-      Join through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(
-        /http(s)?/g,
-        "QuickMeet"
-      )}\n\n
-      Join using Conference Code: *${this.otum}*`;
-
-      if (kind == "copy-clipboard") {
-        let $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(shareLinkTemplate).select();
-        document.execCommand("copy");
-        $temp.remove();
-
-        this.appContext.showSnackBar("success", `Copied To Clipboard`, 2000);
-      } else if (kind == "iOS") {
-        window.open(
-          `https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`
-        );
-      } else if (kind == "whatsapp") {
-        window.open(
-          `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "twitter") {
-        window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (kind == "gmail") {
-        if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
-          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
-          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-        } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(
-            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
-          );
-        }
-      } else if (kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
-      } else if (kind == "copy-link") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(meetingLink).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Link Copied To Clipboard`,
-          2000
-        );
-      } else if (kind == "copy-code") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(this.otum).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.appContext.showSnackBar(
-          "success",
-          `Conference Code Copied To Clipboard`,
-          2000
-        );
-      }
-
-      this.logger.info(
-        "UI",
-        `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.meetingName}'`,
-        {
-          meetingData: this.appContext.currentMeeting,
-          currentUser: this.appContext.currentUser,
-          shareLinkTemplate: shareLinkTemplate,
-        },
-        this.appContext.currentMeeting["meetingUUID"]
-      );
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside shareLink() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
-  }
   toggleSS(value) {
     this.isToggleSS = value;
+  }
+
+  async setCustomVideoSettings() {
+    const { height, width, bandwidth, framerate } = this.customVideoQForm.value;
+    this.customVideoSettingError = "";
+
+    try {
+      if (!height || !width || !bandwidth || !framerate) {
+        this.customVideoSettingError = "Please enter all the values.";
+        return;
+      }
+
+      const newRes = {
+        height: Number(height),
+        width: Number(width),
+        frameRate: Number(framerate),
+      };
+      this.isSettingCustomVideoSettings = true;
+
+      await this.appContext.currentMeetingFacade.handleIO(
+        "videoinput",
+        this.appContext.currentSelectedDevice.video.deviceId,
+        newRes
+      );
+
+      for (let userUUID in this.appContext.peermanager.peers) {
+        let pco = this.appContext.peermanager.peers[userUUID];
+        pco.setBandwidthNew(bandwidth, true);
+      }
+      this.showCustomVideoQuality = false;
+      this.appContext.showSnackBar("success", `Video settings changed.`, 2000);
+    } catch (e) {
+      this.appContext.showSnackBar(
+        "error",
+        `Error changing video settings.`,
+        2000
+      );
+    }
+
+    this.isSettingCustomVideoSettings = false;
   }
 }

@@ -25,6 +25,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   localStream = null;
   showLogs = false;
   resize = false;
+  audioLevel = null;
 
   Object = Object;
 
@@ -53,11 +54,8 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.participantVideo.nativeElement.muted = true;
       this.participantVideo.nativeElement.srcObject =
         this.appContext.localStream;
+        this.participantFacade.createAudioMeter(this.appContext.localStream);
     }
-
-    // this.participantVideo.nativeElement.addEventListener('resize', ev => {
-    //   console.log(': Resize event, size ', this.participantVideo.nativeElement.videoWidth, 'x', this.participantVideo.nativeElement.videoHeight);
-    // });
 
     setTimeout(() => {
       this.cd.detectChanges();
@@ -65,6 +63,10 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   async adjustBandwidth(bandwidth) {
+    if(bandwidth == 'custom') {
+      this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
+      return;
+    }
     let newRes = this.appContext.bandwidths[bandwidth];
     await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
 
@@ -88,6 +90,7 @@ export class ParticipantCardComponent implements AfterViewInit {
               if (stream) {
                 // setTimeout(() => {
                 if (this.participantVideo?.nativeElement) {
+                  this.participantFacade.createAudioMeter(stream);
                   this.participantVideo.nativeElement.srcObject = stream;
                   try {
                     this.participantVideo.nativeElement.play();
@@ -205,6 +208,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   updateDisplayPicture() {
     this.meetingHandler.showProfileChange = true;
+    this.meetingHandler.selectedAIPrevImage = this.appContext.currentMeetingFacade.selfUser?.participant?.profile;
   }
 
   participantFullView() {
@@ -213,8 +217,14 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   fullscreen() {
-    this.participantFullView();
     this.participant.fullscreen = !this.participant.fullscreen;
+
+    if(this.participant.fullscreen) {
+      this.participant.fullView = true;
+    } else {
+      this.participant.fullView = false;
+    }
+
     $("#meeting-dialog .p-dialog-header-maximize-icon").click();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen();
