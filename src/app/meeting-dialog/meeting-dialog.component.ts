@@ -885,36 +885,54 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.generatingImage = true;
-    this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
-      this.generatingImage = false;
-      this.twinImages = [];
-      this.selectedAIPrevImage = null;
+    this.api
+      .generateImage(this.aiPrompt)
+      .then((response) => {
+        const data = response.data;
+        this.generatingImage = false;
+        this.twinImages = [];
+        this.selectedAIPrevImage = null;
 
-      if (data.status === "failed") {
-        this.aiError = true;
+        if (data.status === "failed") {
+          this.aiError = true;
+          this.aiErrorMsg = data.message;
+          return;
+        }
+
+        this.parseGenerateImages(data);
+
+        this.aiError = false;
         this.aiErrorMsg = data.message;
-        return;
-      }
-
-      this.parseGenerateImages(data);
-
-      this.aiError = false;
-      this.aiErrorMsg = data.message;
-      data.arrImages.map((img) => {
-        const imgSanitized: any = this.domSanitizer.bypassSecurityTrustUrl(
-          `data:image/png;base64,${img.base64}`
-        );
-        this.twinImages.push({
-          base64: imgSanitized.changingThisBreaksApplicationSecurity,
-          imageID: img.imageID,
-          type: img.type,
+        data.arrImages.map((img) => {
+          const imgSanitized: any = this.domSanitizer.bypassSecurityTrustUrl(
+            `data:image/png;base64,${img.base64}`
+          );
+          this.twinImages.push({
+            base64: imgSanitized.changingThisBreaksApplicationSecurity,
+            imageID: img.imageID,
+            type: img.type,
+          });
         });
-      });
 
-      this.imgURL = this.twinImages[0].base64;
-      this.selectedAI = this.twinImages[0].imageID;
-      this.selectedAIType = this.twinImages[0].type;
-    });
+        this.imgURL = this.twinImages[0].base64;
+        this.selectedAI = this.twinImages[0].imageID;
+        this.selectedAIType = this.twinImages[0].type;
+      })
+      .catch((err) => {
+        this.appContext.showSnackBar(
+          "error",
+          "Something went wrong: " + err.message,
+          2000
+        );
+        this.generatingImage = false;
+        this.meetingFacade.logger.info(
+          "UI",
+          "Something went wrong: " + err.message,
+          {
+            err,
+          }
+        );
+      });
   }
 
   selectPrevGenerateAIImg(img) {
