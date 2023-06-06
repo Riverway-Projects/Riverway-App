@@ -28,6 +28,7 @@ import { v4 as uuidv4 } from "uuid";
 export class ChatComponent implements OnInit {
   @ViewChild("chatWindow") chatWindow: ElementRef;
   @ViewChild("chatBody") chatBody: ElementRef;
+  @ViewChild("replyContainer") replyContainer: ElementRef;
 
   @ViewChild("userRadioBtn") userRadioBtn: ElementRef;
 
@@ -1303,6 +1304,10 @@ export class ChatComponent implements OnInit {
   }
 
   hoverOut(timerbar, time) {
+    if(this.replyContainer.nativeElement.classList?.contains('reply-show')) {
+      return;
+    }
+
     if (timerbar) {
       $(timerbar).css("animation", `reducewidth ${time} linear forwards`);
     }
@@ -1314,7 +1319,7 @@ export class ChatComponent implements OnInit {
 
   showMessageNotification(messageData) {
     const messageClickHandler = (messageDataRef) => {
-    };
+    }; 
 
     if (this.appContext.currentUser?.autoPopup) {
       let originalMessage = messageData.nativeMessage || messageData.message;

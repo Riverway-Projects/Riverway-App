@@ -322,13 +322,7 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
-              this.appContext.viewSSNotification({
-                title: "Screenshare Started",
-                body: `${
-                  this.meeting.participants[data.userUUID]?.userName
-                } started to share screen.`,
-                duration: 10000,
-              });
+              this.appContext.currentMeetingDialog.showScreenshareStarted = true;
             }
           );
           this.logger.info(

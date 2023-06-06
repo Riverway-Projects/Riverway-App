@@ -697,23 +697,6 @@ export class ContextService {
     return data.msgId;
   }
 
-  viewSSNotification(data?: any, cb?: any) {
-    this.primeMsgService.add({
-      key: "viewSS",
-      data: {
-        userName: data.userName,
-      },
-      severity: data.type || "info",
-      summary: data.title,
-      detail: data.body,
-      life: data.duration,
-      styleClass: "custom-message",
-      contentStyleClass: `custom-message-content is sharing screen.To access the shared content, please click on "View".`,
-    });
-
-    return data.msgId;
-  }
-
   formatOtum(otum: string = "") {
     return Array.from(otum).reduce(
       (a: string, i, id) =>

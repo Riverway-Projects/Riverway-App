@@ -139,6 +139,7 @@ export class MeetingDialogComponent implements OnInit {
   selectedAIType = null;
   stableDImg = null;
   twinImages = [];
+  showScreenshareStarted = false;
 
   constructor(
     public resolver: ComponentFactoryResolver,
