@@ -378,7 +378,7 @@ export class Meeting {
             participantObj.hasRisenHand = wave;
 
             if(wave) {
-              new Audio("assets/audio/doorbell.mp3").play();
+              new Audio("assets/audio/hand.mp3").play();
             }
           }
         })
