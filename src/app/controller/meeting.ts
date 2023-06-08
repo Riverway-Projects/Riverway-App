@@ -367,6 +367,23 @@ export class Meeting {
       })
     );
 
+    this.subscribers.push(
+      this.rtc
+        .waveHandListener()
+        .subscribe(async (data) => {
+          const { wave, userUUID } = data;
+          let participantObj = this.meeting.participants[userUUID];
+
+          if(participantObj) {
+            participantObj.hasRisenHand = wave;
+
+            if(wave) {
+              new Audio("assets/audio/doorbell.mp3").play();
+            }
+          }
+        })
+    );
+
     const adjustBandwidth = (noOfPeers) => {
       if (this.screenShareStream) {
         for (let userUUID in this.screenSharePeers) {
@@ -385,6 +402,7 @@ export class Meeting {
         audioStatus: audioStatus,
         videoStatus: videoStatus,
         userName: this.selfUser.userName,
+        waving: this.selfUser.isWavingHand
       });
 
       if (this.rtc.connected) {

@@ -43,6 +43,7 @@ export class RtcService {
     this.socket.meetingMessageObs = {};
     this.socket.peerStatus = {};
     this.socket.hostChangeObs = {};
+    this.socket.wavingHandObs = {};
 
     this.socket.on('disconnect', (msg) => {
       console.log('RTC Socket disconnect called', msg, this.firstTimeConnect);
@@ -267,6 +268,18 @@ export class RtcService {
     });
 
     return sub;
+  }
+
+  waveHandListener() {
+    return Observable.create((observer) => {
+      this.socket.on('wavingHand', (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
+  waveHand(wave) {
+    this.socket.emit('waveHand', { wave });
   }
 
   removeParticipant(userUUID, kind = 'block') {

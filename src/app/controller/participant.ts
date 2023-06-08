@@ -50,6 +50,8 @@ export class Participant {
   connection: PeerConnection;
   audioLevel = null;
   cd = null;
+  isWavingHand = false;
+  hasRisenHand = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -137,6 +139,8 @@ export class Participant {
       this.rtc
         .peerStatusListener(this.userUUID)
         .subscribe(async (data: any) => {
+          const { waving } = data;
+          
           if (
             data.audioStatus &&
             this.participant.state?.micActive != data.audioStatus &&
@@ -156,6 +160,11 @@ export class Participant {
           if (data.userName && this.participant.userName != data.userName) {
             // this.participant.userName = data.userName
           }
+
+          if(waving) {
+            this.participant.hasRisenHand = waving;
+          }
+          
         })
     );
 
@@ -462,6 +471,11 @@ export class Participant {
 
   isSelf() {
     return false;
+  }
+
+  waveHand() {
+    this.isWavingHand = !this.isWavingHand;
+    this.rtc.waveHand(this.isWavingHand);
   }
 
   async createAudioMeter(stream) {
