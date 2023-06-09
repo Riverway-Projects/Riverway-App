@@ -322,7 +322,8 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
-              this.appContext.currentMeetingDialog.showScreenshareStarted = true;
+              this.appContext.currentMeetingDialog.showScreenshareStarted =
+                true;
             }
           );
           this.logger.info(
@@ -368,20 +369,18 @@ export class Meeting {
     );
 
     this.subscribers.push(
-      this.rtc
-        .waveHandListener()
-        .subscribe(async (data) => {
-          const { wave, userUUID } = data;
-          let participantObj = this.meeting.participants[userUUID];
+      this.rtc.waveHandListener().subscribe(async (data) => {
+        const { wave, userUUID } = data;
+        let participantObj = this.meeting.participants[userUUID];
 
-          if(participantObj) {
-            participantObj.hasRisenHand = wave;
+        if (participantObj) {
+          participantObj.hasRisenHand = wave;
 
-            if(wave) {
-              new Audio("assets/audio/hand.mp3").play();
-            }
+          if (wave) {
+            new Audio("assets/audio/hand.mp3").play();
           }
-        })
+        }
+      })
     );
 
     const adjustBandwidth = (noOfPeers) => {
@@ -402,7 +401,7 @@ export class Meeting {
         audioStatus: audioStatus,
         videoStatus: videoStatus,
         userName: this.selfUser.userName,
-        waving: this.selfUser.isWavingHand
+        waving: this.selfUser.isWavingHand,
       });
 
       if (this.rtc.connected) {
@@ -414,7 +413,8 @@ export class Meeting {
         adjustBandwidth(noOfPeers);
       }
 
-      if (this.peerStatusSentCount % 12 === 0) { // check connection every 60 seconds
+      if (this.peerStatusSentCount % 12 === 0) {
+        // check connection every 60 seconds
         this.fireVerifyConnection();
       }
 
@@ -680,19 +680,35 @@ export class Meeting {
   }
 
   submitProfile(imageUrl, cb) {
-    let userData = { ...this.selfUser.participant, profile: imageUrl };
-    this.apiService
-      .updateUserMeetingState(this.meeting.meetingUUID, userData)
-      .subscribe((data) => {
-        this.selfUser.participant.profile = imageUrl;
-        this.selfUser.updateDisplayPicture();
-        this.appContext.showSnackBar(
-          "success",
-          `Profile Picture Updated!.`,
-          2000
-        );
-        cb();
-      });
+    var img: any = new Image();
+    img.src = imageUrl;
+    img.onload = () => {
+      var canvas = document.createElement("canvas");
+      var ctx = canvas.getContext("2d");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0, img.width, img.height);
+      var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.2);
+      console.log(compressedDataUrl);
+
+      let userData = {
+        ...this.selfUser.participant,
+        profile: compressedDataUrl,
+      };
+
+      this.apiService
+        .updateUserMeetingState(this.meeting.meetingUUID, userData)
+        .subscribe((data) => {
+          this.selfUser.participant.profile = imageUrl;
+          this.selfUser.updateDisplayPicture();
+          this.appContext.showSnackBar(
+            "success",
+            `Profile Picture Updated!.`,
+            2000
+          );
+          cb();
+        });
+    };
   }
 
   deleteProfile(cb) {

@@ -405,7 +405,7 @@
         </button>
       </div>
       <div class="cancel ml-2 mr-1" style="margin-right: 5px">
-        <button (click)="submitProfile()" class="text-white custom-button primary">
+        <button [disabled]="isSubmittingProfile" (click)="submitProfile()" class="text-white custom-button primary">
           Apply
         </button>
       </div>
