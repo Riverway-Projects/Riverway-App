@@ -253,42 +253,42 @@ export class ScreenSharePeerConnection {
 
       event.track.onmute = (e) => {
         console.log(`[screenSharePeer][${this.userUUID}] ${e.target.kind} of ${this.userName} Stopped flowing`, event);
-        this.logger.info("Facade", `Stopped flowing - ${this.userName} - ${e.target.kind}`, {
-          ...this.getConnectionStates(),
-          kind: e.target.kind,
-          track: {
-            contentHint: e.target.contentHint,
-            enabled: e.target.enabled,
-            id: e.target.id,
-            kind: e.target.kind,
-            label: e.target.label,
-            muted: e.target.muted,
-            readyState: e.target.readyState
-          },
-          settings: e.target.getSettings(),
-          // capabilities: e.target.getCapabilities()
-        }, this.appContext.currentMeeting?.meetingUUID);
+        // this.logger.info("Facade", `Stopped flowing - ${this.userName} - ${e.target.kind}`, {
+        //   ...this.getConnectionStates(),
+        //   kind: e.target.kind,
+        //   track: {
+        //     contentHint: e.target.contentHint,
+        //     enabled: e.target.enabled,
+        //     id: e.target.id,
+        //     kind: e.target.kind,
+        //     label: e.target.label,
+        //     muted: e.target.muted,
+        //     readyState: e.target.readyState
+        //   },
+        //   settings: e.target.getSettings(),
+        //   // capabilities: e.target.getCapabilities()
+        // }, this.appContext.currentMeeting?.meetingUUID);
         // this.trackObservable.next('stop')
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
       event.track.onunmute = (e) => {
         console.log(`[screenSharePeer][${this.userUUID}] ${e.target.kind} of ${this.userName} Started flowing`, event);
-        this.logger.info("Facade", `Started to flow - screenshare - ${e.target.kind}`, {
-          ...this.getConnectionStates(),
-          kind: e.target.kind,
-          track: {
-            contentHint: e.target.contentHint,
-            enabled: e.target.enabled,
-            id: e.target.id,
-            kind: e.target.kind,
-            label: e.target.label,
-            muted: e.target.muted,
-            readyState: e.target.readyState
-          },
-          settings: e.target.getSettings(),
-          // capabilities: e.target.getCapabilities()
-        }, this.appContext.currentMeeting?.meetingUUID);
+        // this.logger.info("Facade", `Started to flow - screenshare - ${e.target.kind}`, {
+        //   ...this.getConnectionStates(),
+        //   kind: e.target.kind,
+        //   track: {
+        //     contentHint: e.target.contentHint,
+        //     enabled: e.target.enabled,
+        //     id: e.target.id,
+        //     kind: e.target.kind,
+        //     label: e.target.label,
+        //     muted: e.target.muted,
+        //     readyState: e.target.readyState
+        //   },
+        //   settings: e.target.getSettings(),
+        //   // capabilities: e.target.getCapabilities()
+        // }, this.appContext.currentMeeting?.meetingUUID);
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
     };

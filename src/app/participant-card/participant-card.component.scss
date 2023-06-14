@@ -19,6 +19,20 @@
   .video-contain {
     object-fit: contain !important;
   }
+
+  .hand-waving {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    transform: translate(-50%, -50%);
+    
+    span {
+      display: block;
+      font-size: 35px;
+      animation: beat .25s infinite alternate;
+    }
+  }
 }
 
 .participant-card.speaking {
@@ -216,6 +230,17 @@ mat-icon {
   }
 }
 
+.wave-hand-icon {
+  transition: .3s;
+
+  .waving {
+    color: #47cc47;
+  }
+  :active {
+    transform: scale(.9);
+  }
+}
+
 .chat-icon-part {
   position: relative;
 
@@ -298,4 +323,8 @@ mat-icon {
   // .participant-card {
   //   min-height: 168.5px;
   // }
+}
+
+@keyframes beat{
+	to { transform: scale(1.1)}
 }

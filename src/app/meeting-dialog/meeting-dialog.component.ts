@@ -58,7 +58,7 @@ export class MeetingDialogComponent implements OnInit {
   Object = Object;
 
   localMedia: any;
-  meetingFacade: any;
+  meetingFacade: Meeting;
   selfUserData: SelfUser;
   muteAudio: Boolean = false;
   totalChatCount: number = 0;
@@ -139,6 +139,8 @@ export class MeetingDialogComponent implements OnInit {
   selectedAIType = null;
   stableDImg = null;
   twinImages = [];
+  showScreenshareStarted = false;
+  isSubmittingProfile = false;
 
   constructor(
     public resolver: ComponentFactoryResolver,
@@ -347,35 +349,16 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
-    // var reader = new FileReader();
-    // // this.imagePath = files;
-    // reader.readAsDataURL(files[0]);
-    // reader.onload = (_event) => {
-    //   this.imgURL = reader.result;
-    // };
-
     var reader = new FileReader();
     reader.readAsDataURL(files[0]);
+    console.log
     reader.onload = (_event) => {
-      if (files[0].size > 2000) {
-        var img: any = new Image();
-        img.src = reader.result;
-        img.onload = () => {
-          var canvas = document.createElement("canvas");
-          var ctx = canvas.getContext("2d");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0, img.width, img.height);
-          var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.5);
-          this.imgURL = compressedDataUrl;
-        };
-      } else {
         this.imgURL = reader.result;
-      }
     };
   }
 
   submitProfile() {
+    this.isSubmittingProfile = true;
     if (
       (!this.croppedImgUrl || this.croppedImgUrl?.length == 0) &&
       (!this.imgURL || this.imgURL?.length == 0)
@@ -389,8 +372,9 @@ export class MeetingDialogComponent implements OnInit {
       this.aiPrompt = "";
       this.imgURL = null;
       this.croppedImgUrl = null;
-      this.aiError = false;
-
+      this.aiError = false; 
+      this.isSubmittingProfile = false;
+      
       this.logger.info(
         "UI",
         `Profile pic change of ${
@@ -588,7 +572,7 @@ export class MeetingDialogComponent implements OnInit {
           ? "(Host)"
           : "";
       if ((type == "joined" || type == "started") && !isHost) {
-        this.meetingFacade.approvalStatusListener().subscribe((data) => {
+        this.meetingFacade.approvalStatusListener().subscribe((data: any) => {
           if (data.cstatus === "approved") {
             this.logger.info("UI", "Approved to join meeting", {});
             this.showconfirm = false;
@@ -885,36 +869,54 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.generatingImage = true;
-    this.api.generateImage(this.aiPrompt).subscribe((data: any) => {
-      this.generatingImage = false;
-      this.twinImages = [];
-      this.selectedAIPrevImage = null;
+    this.api
+      .generateImage(this.aiPrompt)
+      .then((response) => {
+        const data = response.data;
+        this.generatingImage = false;
+        this.twinImages = [];
+        this.selectedAIPrevImage = null;
 
-      if (data.status === "failed") {
-        this.aiError = true;
+        if (data.status === "failed") {
+          this.aiError = true;
+          this.aiErrorMsg = data.message;
+          return;
+        }
+
+        this.parseGenerateImages(data);
+
+        this.aiError = false;
         this.aiErrorMsg = data.message;
-        return;
-      }
-
-      this.parseGenerateImages(data);
-
-      this.aiError = false;
-      this.aiErrorMsg = data.message;
-      data.arrImages.map((img) => {
-        const imgSanitized: any = this.domSanitizer.bypassSecurityTrustUrl(
-          `data:image/png;base64,${img.base64}`
-        );
-        this.twinImages.push({
-          base64: imgSanitized.changingThisBreaksApplicationSecurity,
-          imageID: img.imageID,
-          type: img.type,
+        data.arrImages.map((img) => {
+          const imgSanitized: any = this.domSanitizer.bypassSecurityTrustUrl(
+            `data:image/png;base64,${img.base64}`
+          );
+          this.twinImages.push({
+            base64: imgSanitized.changingThisBreaksApplicationSecurity,
+            imageID: img.imageID,
+            type: img.type,
+          });
         });
-      });
 
-      this.imgURL = this.twinImages[0].base64;
-      this.selectedAI = this.twinImages[0].imageID;
-      this.selectedAIType = this.twinImages[0].type;
-    });
+        this.imgURL = this.twinImages[0].base64;
+        this.selectedAI = this.twinImages[0].imageID;
+        this.selectedAIType = this.twinImages[0].type;
+      })
+      .catch((err) => {
+        this.appContext.showSnackBar(
+          "error",
+          "Something went wrong: " + err.message,
+          2000
+        );
+        this.generatingImage = false;
+        this.meetingFacade.logger.info(
+          "UI",
+          "Something went wrong: " + err.message,
+          {
+            err,
+          }
+        );
+      });
   }
 
   selectPrevGenerateAIImg(img) {

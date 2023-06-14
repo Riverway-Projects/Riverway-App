@@ -290,9 +290,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (document.querySelector("nz-message-container"))
       document.body.appendChild(document.querySelector("nz-message-container"));
 
-    if (document.querySelector("nz-viewSS-container"))
-      document.body.appendChild(document.querySelector("nz-viewSS-container"));
-
     if (this.cWindow.localStorage.getItem("showotumd") == "true") {
       this.showJoinOTMUModal();
       this.cWindow.localStorage.removeItem("showotumd");
