@@ -305,6 +305,20 @@
       </div>
     </div>
   </div>
+  <div *ngIf="showScreenshareStarted" class="meeting-screenshare">
+    <h3>Screenshare Started</h3>
+    <p>{{this.appContext.screenshareStream?.user?.userName}} started to share screen.</p>
+    <div class="cvqd-bandwidth">
+      <div class="cvqd-h-w">
+        <button nz-button nzType="primary" (click)="this.appContext.isShowScreenShare = true; showScreenshareStarted = false;">
+          View
+        </button>
+        <button nz-button (click)="showScreenshareStarted = false;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
 
 </p-dialog>
 
@@ -391,7 +405,7 @@
         </button>
       </div>
       <div class="cancel ml-2 mr-1" style="margin-right: 5px">
-        <button (click)="submitProfile()" class="text-white custom-button primary">
+        <button [disabled]="isSubmittingProfile" (click)="submitProfile()" class="text-white custom-button primary">
           Apply
         </button>
       </div>

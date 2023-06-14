@@ -111,8 +111,17 @@
         <span class="badge badge-pill badge-danger"
           *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
       </span>
+      <span class="wave-hand-icon" *ngIf="participantFacade.isSelf()" title="Raise Hand">
+        <mat-icon [ngClass]="{ 'waving': participantFacade?.isWavingHand }" (click)="participantFacade.waveHand()">waving_hand</mat-icon>
+      </span>
     </div>
   </div>
+
+  <!-- show big icon when raises hand -->
+  <div class="hand-waving" *ngIf="participantFacade.hasRisenHand">
+    <span>✋</span>
+  </div>
+
   <div class="d-flex justify-content-center align-items-center h-100">
     <video #participantVideo autoplay playsinline [ngClass]="{'video-contain': participant.fullscreen && participant.fullView }" class="participant-video"
       [hidden]="!participant?.state?.videoActive == true"></video>

@@ -453,7 +453,8 @@
 // }
 
 .custom-video-quality-dialog,
-.meeting-advisory {
+.meeting-advisory,
+.meeting-screenshare {
   position: absolute;
   z-index: 1000;
   top: 50%;
@@ -488,6 +489,10 @@
 
 .meeting-advisory {
   min-height: 100px;
+}
+
+.meeting-screenshare {
+  min-height: 150px;
 }
 
 .choose-video-screenshare {

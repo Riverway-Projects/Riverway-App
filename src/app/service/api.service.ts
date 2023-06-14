@@ -1,11 +1,11 @@
 import { Router } from "@angular/router";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-
 import { tap } from "rxjs/operators";
 import { Utility } from "src/assets/util";
 import { EventService } from "./event.service";
 import { ContextService } from "./context.service";
+import axios from 'axios';
 
 @Injectable({
   providedIn: "root",
@@ -1026,7 +1026,7 @@ export class ApiService {
   }
 
   generateImage(prompt) {
-    return this._http.post(`${this.util.getMeetingUrl("generateImage")}`, { prompt }, {
+    return axios.post(`${this.util.getMeetingUrl("generateImage")}`, { prompt }, {
       withCredentials: true,
     });
   }

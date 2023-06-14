@@ -25,7 +25,7 @@
             (click)="showMeetingDialog()">
             Start Meeting
           </button>
-          <button [disabled]="appContext.isActiveInMeeting" (click)="scheduleMeeting()"
+          <button (click)="scheduleMeeting()"
             class="custom-button small orange" id="schedule-meet">
             Schedule Meeting
           </button>
@@ -201,23 +201,6 @@
   <h2>Only one session allowed.</h2>
   <p>You logged in from a different device. Please close this window.</p>
 </div>
-
-<p-toast key="viewSS" (onClose)="close()" [baseZIndex]="5000">
-  <ng-template let-viewss pTemplate="viewSS">
-    <div class="viewSS-container">
-      {{viewss.data.userName}}
-      <p><b>{{viewss.summary}}</b></p>
-      <p>{{viewss.detail}}</p>
-      <div>
-        <small>{{viewss.timestamp}}</small>
-      </div>
-    </div>
-    <div>
-      <button class="custom-button small primary" type="submit" (click)="appContext.isShowScreenShare = true">View</button>
-    </div>
-  </ng-template>
-</p-toast>
-
 
 <app-createmeeting *ngIf="showCreateMeetingTopic" (createMeetingOutput)="createMeetingInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>

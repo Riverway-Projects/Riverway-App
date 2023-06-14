@@ -39,6 +39,7 @@
     "@types/jquery": "^3.5.6",
     "@types/node": "16.4.1",
     "angularx-social-login": "^4.1.0",
+    "axios": "^1.4.0",
     "bootstrap": "~5.0.2",
     "bowser": "^2.11.0",
     "detectrtc": "^1.4.1",
