@@ -18,12 +18,11 @@
     <mat-card-content class="w-100 px-3 text-center join-meeting">
       <div class="meeting-topic">{{meetingDetails['meetingName']}}</div>
       <div class="host-name"><i class="fa fa-user"></i>
-        Created By: <span *ngIf="meetingCreator">{{meetingCreator['userName']}}</span>
-      </div>
+        Created By: <span>{{meetingDetails['createbyName']}}</span>
+      </div> 
       <div class="created-on">
         <mat-icon>access_time</mat-icon>
-        {{Number(meetingDetails['meetingCreatedTS']) | date: 'dd MMM yyyy, hh:mm aa'}}
-        <!-- ==={{moment(Number(meetingDetails['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A")}} -->
+        {{meetingDetails['meetingCreatedTS'] | date: 'dd MMM yyyy, hh:mm aa'}}
       </div>
     </mat-card-content>
     <mat-card-actions class="w-100">

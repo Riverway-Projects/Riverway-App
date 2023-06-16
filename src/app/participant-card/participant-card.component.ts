@@ -113,7 +113,7 @@ export class ParticipantCardComponent implements AfterViewInit {
                   }
 
                   this.rtc.userStateChange(
-                    { data: meetingFacade.selfUser.participant.state },
+                    { type: 'av-change', data: meetingFacade.selfUser.participant.state },
                     function () {}
                   );
                 } else {

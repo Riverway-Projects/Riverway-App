@@ -679,45 +679,57 @@ export class Meeting {
     return of(meetingId);
   }
 
-  submitProfile(imageUrl, cb) {
-    var img: any = new Image();
+  uploadImage(imageUrl, cb) {
+    const img: any = new Image();
     img.src = imageUrl;
     img.onload = () => {
-      var canvas = document.createElement("canvas");
-      var ctx = canvas.getContext("2d");
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
       canvas.width = img.width;
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0, img.width, img.height);
-      var compressedDataUrl = canvas.toDataURL("image/jpeg", 0.2);
-      console.log(compressedDataUrl);
+      const base64 = canvas.toDataURL("image/jpeg", 0.2);
 
-      let userData = {
-        ...this.selfUser.participant,
-        profile: compressedDataUrl,
-      };
+      this.apiService.uploadImage(base64).subscribe({
+        next: (data: any) => {
+          if (data.status == "success") {
+            let userData = {
+              ...this.selfUser.participant,
+              imageID: data.imageID,
+              imageType: 'upload'
+            };
 
-      this.apiService
-        .updateUserMeetingState(this.meeting.meetingUUID, userData)
-        .subscribe((data) => {
-          this.selfUser.participant.profile = imageUrl;
-          this.selfUser.updateDisplayPicture();
-          this.appContext.showSnackBar(
-            "success",
-            `Profile Picture Updated!.`,
-            2000
-          );
-          cb();
-        });
+            delete userData.profile;
+            this.apiService
+              .updateUserMeetingState(this.meeting.meetingUUID, userData)
+              .subscribe((udata) => { 
+                this.selfUser.participant.profile = imageUrl;
+                this.selfUser.sendProfilePicUpdate({ imageID: userData.imageID, imageType: userData.imageType }); 
+                this.appContext.showSnackBar(
+                  "success",
+                  `Profile Picture Updated!.`,
+                  2000
+                );
+                cb(null, data);
+              });
+          } else {
+            cb(data);
+          }
+        },
+        error: (err) => {
+          cb(err);
+        },
+      });
     };
   }
 
   deleteProfile(cb) {
-    let userData = { ...this.selfUser.participant, profile: "" };
+    let userData = { ...this.selfUser.participant, imageID: undefined, imageType: undefined };
     this.apiService
       .updateUserMeetingState(this.meeting.meetingUUID, userData)
       .subscribe((data) => {
         this.selfUser.participant.profile = "";
-        this.selfUser.updateDisplayPicture();
+        this.selfUser.sendProfilePicUpdate({ isDelete: true });
         this.appContext.showSnackBar(
           "error",
           `Profile Picture Deleted!.`,
@@ -950,6 +962,23 @@ export class Meeting {
               this
             );
             this.meeting.participants[meetingData.joinee] = participantObj;
+
+            // get image
+            const { imageID, imageType } = userObj;
+            if(imageID) {
+              this.apiService.getImage({ imageID, imageType }).subscribe({
+                next: (data: any) => {
+                  const { image: { base64 } } = data;
+                  if(base64) {
+                    participantObj.participant.profile = base64;
+                  }
+                },
+                error: err => {
+                  console.error("+++GETIM error", err)
+                }
+              })
+            }
+
             await participantObj.createConnection(
               meetingData,
               this.meeting.meetingUUID
@@ -1023,11 +1052,9 @@ export class Meeting {
   }
 
   updateBlockUser(userUUID, kind) {
-    this.appContext.allUsers.filter((obj) => {
-      if (obj.userUUID == userUUID) {
-        obj.isBlocked = kind == "block" ? "true" : "false";
-      }
-    });
+    if(this.meeting.participants[userUUID]) {
+      this.meeting.participants[userUUID].isBlocked = kind == "block" ? "true" : "false";
+    } 
   }
 
   getOtum() {
@@ -1634,11 +1661,7 @@ export class Meeting {
             this.rtc.userStateChange(
               {
                 type: "meeting-update",
-                data: {
-                  meetingUUID: this.getMeetingUUID(),
-                  meetingName,
-                  meetingTopic: meetingName,
-                },
+                data: meetingName,
               },
               function () {}
             );

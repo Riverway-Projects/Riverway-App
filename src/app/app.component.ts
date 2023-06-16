@@ -93,6 +93,17 @@ export class AppComponent implements OnInit {
         this.api.meetingCheck(otum).subscribe((data: any) => {
           this.appContext.showGlobalLoader = false;
           if(data.status == 'failed') {
+            if (data.code == 404) {
+              this.appContext.showSnackBar(
+                "error",
+                "Invalid Conference Code",
+                2000
+              );
+              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
+              this.router.navigate([""]);
+              return;
+            }
+            
             this.checkDataAvailable = true;
             this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
             return;
@@ -127,16 +138,6 @@ export class AppComponent implements OnInit {
           }
 
           this.appContext.meetingCheckData = data;
-
-          if (data.status != "success") {
-            this.appContext.showSnackBar(
-              "error",
-              "Invalid Conference Code",
-              2000
-            );
-            this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
-            this.router.navigate([""]);
-          }
 
           if (data?.user?.userUUID) {
             if (isRegistering && isRegistering == "2") {
@@ -190,6 +191,24 @@ export class AppComponent implements OnInit {
               this.checkDataAvailable = true;
               this.appContext.showGlobalLoader = false;
             });
+
+            // get self image here
+            const { imageID, imageType } = data.user;
+            if(imageID) {
+              this.api.getImage({ imageID, imageType }).subscribe({
+                next: (data: any) => {
+                  const { image: { base64 } } = data;
+
+                  if(base64) {
+                    this.appContext.currentUser.profile = base64;
+                  }
+                },
+                error: err => {
+                  console.error("+++GETIM error", err)
+                }
+              })
+            }
+
             if (
               environment.enableLocalLog ||
               environment.environment == "production" ||

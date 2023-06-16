@@ -21,10 +21,7 @@ export class JoinoptionsComponent implements OnInit {
   @Output() userInput = new EventEmitter<any>();
   @Output() hide = new EventEmitter<any>();
 
-  Number = Number;
   moment = moment;
-
-  meetingCreator: String;
   display: Boolean = true;
   muteAudio: Boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
@@ -35,26 +32,7 @@ export class JoinoptionsComponent implements OnInit {
   constructor(private api: ApiService, private appContext: ContextService, private logger: LoggerService,  private rtc: RtcService, private common: CommonService) { }
 
   ngOnInit() {
-    let self = this;
     this.appContext.isActiveInMeeting = true;
-    
-    if (this.appContext.meetingCheckData.user.userUUID == this.meetingDetails['createdby']) {
-      this.meetingCreator = this.appContext.meetingCheckData.user;
-
-      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
-        this.appContext.allUsers = users.usersdata
-      });
-    } else {
-      this.api.getAllUsersForMeeting(this.meetingDetails.meetingUUID).subscribe((users: any) => {
-        this.appContext.allUsers = users.usersdata
-        users['usersdata'].filter(function (meetingUser: any) {
-          if (meetingUser.userUUID == self.meetingDetails.createdby) {
-            self.meetingCreator = meetingUser;
-          }
-        });
-      });
-    }
-
     this.isOnlyScreen = this.meetingDetails.isOnlyScreen
   }
 

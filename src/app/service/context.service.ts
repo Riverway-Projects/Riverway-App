@@ -73,7 +73,6 @@ export class ContextService {
   joinEventLink: string;
 
   allUsersObj: any = {};
-  allUsers: any = [];
   usersWithPeerID: any = {};
   messagesHistory: any = {};
   eventCreatorDetail: any = {};
