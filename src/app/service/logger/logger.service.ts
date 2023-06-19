@@ -7,7 +7,7 @@ import { Utility } from "src/assets/util";
 import * as Bowser from "bowser";
 import { io } from "socket.io-client";
 // import * as DetectWebRTC from 'detectrtc';
-
+import * as moment from 'moment';
 import { environment } from "../../../environments/environment";
 
 @Injectable({
@@ -35,6 +35,8 @@ export class LoggerService {
   }
 
   loggerinit(token, data, noTokenSocket?) {
+    this.setData(data);
+
     if (token != "notoken" && noTokenSocket) {
       noTokenSocket.disconnect();
     }
@@ -48,7 +50,6 @@ export class LoggerService {
           "Logger Socket Connected",
           token == "notoken" ? " - With No Token." : ""
         );
-        this.setData(data);
         this.loggersubscribe();
         this.connected = true;
         this.connectionObserver.next("");
@@ -117,6 +118,7 @@ export class LoggerService {
         this.userUUID = data.user.userUUID;
         this.userName = data.user.userName;
       }
+
       if (data.eventData == undefined) {
         this.eventUUID = "No Event";
         this.eventName = "New Event";
@@ -131,10 +133,8 @@ export class LoggerService {
           appName: "Riverway App",
           env: environment.environment,
         };
-        console.log(this.data);
       }
 
-      
     } catch (error) {
       this.error("UI", "Angular exception handler inside logger.service.ts", { stack: error.stack, error: error.message });
     }
@@ -164,6 +164,8 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
+      timezoneOffset: new Date().getTimezoneOffset(),
+      timezone: moment.tz.guess(),
       data: {
         ...data,
       },
@@ -197,6 +199,8 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
+      timezoneOffset: new Date().getTimezoneOffset(),
+      timezone: moment.tz.guess(),
       data: {
         ...data,
       },
@@ -235,6 +239,8 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
+      timezoneOffset: new Date().getTimezoneOffset(),
+      timezone: moment.tz.guess(),
       data: {
         ...data,
       },

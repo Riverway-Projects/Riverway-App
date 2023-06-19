@@ -65,12 +65,12 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (
-      !localStorage.getItem('enableLogs') && (
-        environment.environment == "testing" ||
+      !localStorage.getItem("enableLogs") &&
+      (environment.environment == "testing" ||
         environment.environment == "production")
     ) {
-      window.console.log = () => { };
-      window.console.error = () => { };
+      window.console.log = () => {};
+      window.console.error = () => {};
     }
 
     this.router.events.subscribe((event: Event) => {
@@ -82,7 +82,7 @@ export class AppComponent implements OnInit {
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||
           event.state.url.startsWith("/recordings") ||
-          event.state.url == "/privacy"||
+          event.state.url == "/privacy" ||
           event.state.url == "/faq"
         ) {
           this.checkDataAvailable = true;
@@ -92,7 +92,7 @@ export class AppComponent implements OnInit {
         this.appContext.showGlobalLoader = true;
         this.api.meetingCheck(otum).subscribe((data: any) => {
           this.appContext.showGlobalLoader = false;
-          if(data.status == 'failed') {
+          if (data.status == "failed") {
             if (data.code == 404) {
               this.appContext.showSnackBar(
                 "error",
@@ -103,9 +103,13 @@ export class AppComponent implements OnInit {
               this.router.navigate([""]);
               return;
             }
-            
+
             this.checkDataAvailable = true;
-            this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+            this.appContext.showSnackBar(
+              "error",
+              "Something went wrong. Please try again",
+              2000
+            );
             return;
           }
 
@@ -132,7 +136,7 @@ export class AppComponent implements OnInit {
               });
             }
 
-            if (environment.environment == 'local') {
+            if (environment.environment == "local") {
               this.api.createDummyUser();
             }
           }
@@ -144,12 +148,9 @@ export class AppComponent implements OnInit {
               localStorage.removeItem("isRegistering");
             }
 
-            // user exist case..
-            // this.api.getEvent().subscribe((data: any) => {
-            //   this.appContext.eventData = data["data"]["eventData"];
-            // });
-
-            this.appContext.recentMeetings = data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS));
+            this.appContext.recentMeetings = data["allMeetings"].sort(
+              (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+            );
             this.appContext.hostedMeetings =
               this.appContext.recentMeetings.filter(
                 (obj) => obj.createdby == data["user"]["userUUID"]
@@ -194,19 +195,21 @@ export class AppComponent implements OnInit {
 
             // get self image here
             const { imageID, imageType } = data.user;
-            if(imageID) {
+            if (imageID) {
               this.api.getImage({ imageID, imageType }).subscribe({
                 next: (data: any) => {
-                  const { image: { base64 } } = data;
+                  const {
+                    image: { base64 },
+                  } = data;
 
-                  if(base64) {
+                  if (base64) {
                     this.appContext.currentUser.profile = base64;
                   }
                 },
-                error: err => {
-                  console.error("+++GETIM error", err)
-                }
-              })
+                error: (err) => {
+                  console.error("+++GETIM error", err);
+                },
+              });
             }
 
             if (
@@ -242,16 +245,7 @@ export class AppComponent implements OnInit {
 
       if (this.appContext.currentUser) {
         if (this.appContext["currentMeeting"]) {
-          this.logger.info(
-            "UI",
-            `The network connection got back for user=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'`,
-            {
-              currentUser: this.appContext.currentUser,
-              meetingData: this.appContext["currentMeeting"],
-              eventData: { eventName: "online" },
-            },
-            this.appContext["currentMeeting"]["meetingUUID"]
-          );
+          this.logger.info("UI", `The network connection got back`);
 
           if (this.platform.ANDROID || this.platform.IOS) {
             // This changes is to set updating Grid UI in chrome on network back
@@ -268,14 +262,7 @@ export class AppComponent implements OnInit {
             }, 0);
           }
         } else {
-          this.logger.info(
-            "UI",
-            `The network connection got back for user=>'${this.appContext.currentUser.userName}`,
-            {
-              currentUser: this.appContext.currentUser,
-              eventData: { eventName: "online" },
-            }
-          );
+          this.logger.info("UI", `The network connection got back`);
         }
       }
     });
@@ -299,65 +286,37 @@ export class AppComponent implements OnInit {
       }
 
       this.appContext.showSnackBar("error", "You are offline", 2000);
-
-      if (this.appContext.currentUser) {
-        if (this.appContext["currentMeeting"]) {
-          this.logger.info(
-            "UI",
-            `The network connection has been lost for user=>'${this.appContext.currentUser.userName}' who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'`,
-            {
-              currentUser: this.appContext.currentUser,
-              meetingData: this.appContext["currentMeeting"],
-              eventData: { eventName: "offline" },
-            },
-            this.appContext["currentMeeting"]["meetingUUID"]
-          );
-        } else {
-          this.logger.info(
-            "UI",
-            `The network connection has been lost for user=>'${this.appContext.currentUser.userName}`,
-            {
-              currentUser: this.appContext.currentUser,
-              eventData: { eventName: "offline" },
-            }
-          );
-        }
-      }
+      this.logger.info("UI", `The network connection has been lost`);
     });
 
-
-    document.addEventListener("visibilitychange", (event) => {
-      if (this.appContext.currentUser) {
-        if (document.visibilityState === "visible") {
-          this.logger.info(
-            "UI",
-            "Switched back",
-            {}
-          );
-        } else {
-          this.logger.info(
-            "UI",
-            "Switched away",
-            {}
-          );
-        }
-      }
-    });
+    // document.addEventListener("visibilitychange", (event) => {
+    //   if (this.appContext.currentUser) {
+    //     if (document.visibilityState === "visible") {
+    //       this.logger.info(
+    //         "UI",
+    //         "Switched back",
+    //         {}
+    //       );
+    //     } else {
+    //       this.logger.info(
+    //         "UI",
+    //         "Switched away",
+    //         {}
+    //       );
+    //     }
+    //   }
+    // });
 
     window.addEventListener("keydown", (event) => {
       if (
         (event.metaKey && (event.key == "r" || event.key == "R")) ||
         (event.ctrlKey && (event.key == "r" || event.key == "R"))
       ) {
-        this.logger.info(
-          "UI",
-          `Reloaded the browser`,
-          {
-            currentUser: this.appContext.currentUser,
-            meetingData: this.appContext["currentMeeting"],
-            eventData: { eventName: "keydown", eventDetails: event },
-          }
-        );
+        this.logger.info("UI", `Reloaded the browser`, {
+          currentUser: this.appContext.currentUser,
+          meetingData: this.appContext["currentMeeting"],
+          eventData: { eventName: "keydown", eventDetails: event },
+        });
       }
     });
 
@@ -371,16 +330,7 @@ export class AppComponent implements OnInit {
             ) {
               this.appContext["closedBrowserTabManualy"] = true;
 
-              this.logger.info(
-                "UI",
-                `'${this.appContext.currentUser.userName}' closed the browser tab/window manually who was in meeting=>'${this.appContext["currentMeeting"]["meetingName"]}'.`,
-                {
-                  currentUser: this.appContext.currentUser,
-                  meetingData: this.appContext["currentMeeting"],
-                  eventData: { eventName: "beforeunload", eventState: "" },
-                },
-                this.appContext["currentMeeting"]["meetingUUID"]
-              );
+              this.logger.info("UI", `Closed the browser tab/window manually`);
 
               this.appContext.meetingDialogsArray[i].instance.closeDialog(
                 "leaveMeeting"
@@ -388,30 +338,13 @@ export class AppComponent implements OnInit {
             }
           }
         } else {
-          this.logger.info(
-            "UI",
-            `'${this.appContext.currentUser
-              ? this.appContext.currentUser.userName
-              : ""
-            }' closed the browser tab/window manually.`,
-            { currentUser: this.appContext.currentUser }
-          );
+          this.logger.info("UI", `closed the browser tab/window manually.`);
         }
       }
     });
 
     window.addEventListener("unload", (event) => {
-      this.logger.info(
-        "UI",
-        `'${this.appContext.currentUser
-          ? this.appContext.currentUser.userName
-          : ""
-        }' Unloaded the browser.`,
-        {
-          currentUser: this.appContext.currentUser,
-          eventData: { eventName: "unload", eventDetails: event },
-        }
-      );
+      this.logger.info("UI", `Unloaded the browser.`);
     });
 
     window.addEventListener("resize", (event) => {
@@ -444,12 +377,20 @@ export class AppComponent implements OnInit {
     if (!this.appContext.currentUser?.userUUID) return;
 
     this.api.meetingCheck(this.otum).subscribe((data: any) => {
-      if(data.status == 'failed') {
-        this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+      if (data.status == "failed") {
+        this.appContext.showSnackBar(
+          "error",
+          "Something went wrong. Please try again",
+          2000
+        );
         return;
       }
-      
-      this.appContext.recentMeetings = data['allMeetings'] ? data['allMeetings'].sort((a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)) : []
+
+      this.appContext.recentMeetings = data["allMeetings"]
+        ? data["allMeetings"].sort(
+            (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+          )
+        : [];
       this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(
         (obj) => obj.createdby == data["user"]["userUUID"]
       );

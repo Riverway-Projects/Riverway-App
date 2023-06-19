@@ -72,7 +72,6 @@ export class ScheduleConferenceComponent {
     this.copyMeetingUUID = data.meetingUUID;
     this.allMeetingDetails = this.appContext.meetingCheckData['allMeetings'] || [];
 
-    console.log("+ MONET", moment())
     window.moment = momentTZ
   }
 

@@ -359,6 +359,10 @@ export class MeetingDialogComponent implements OnInit {
   submitProfile() {
     this.isSubmittingProfile = true;
 
+    this.logger.info("UI", `Profile pic apply clicked`, {
+      imageAI: this.selectedAIType,
+    });
+
     if (
       (!this.croppedImgUrl || this.croppedImgUrl?.length == 0) &&
       (!this.imgURL || this.imgURL?.length == 0)
@@ -384,13 +388,9 @@ export class MeetingDialogComponent implements OnInit {
             this.aiError = false;
             this.isSubmittingProfile = false;
 
-            this.logger.info(
-              "UI",
-              `Profile pic change of ${
-                this.currentUser["userName"] || this.currentUser.userUUID
-              } success `,
-              { imageAI: this.selectedAIType }
-            );
+            this.logger.info("UI", `Profile pic change of success `, {
+              imageAI: this.selectedAIType,
+            });
           } else {
             this.isSubmittingProfile = false;
             this.logger.info("UI", `Error: uploading pic - ${data.message}`, {
@@ -713,7 +713,6 @@ export class MeetingDialogComponent implements OnInit {
                 { of: participantFacade.userUUID }
               );
 
-
               participantFacade.subscribers.push(
                 participantFacade.onConnect().subscribe((data: any) => {
                   console.log(
@@ -910,6 +909,10 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
+    this.logger.info("UI", `Generate AI image clicked`, {
+      prompt: this.aiPrompt,
+    });
+
     this.generatingImage = true;
     this.api
       .generateImage(this.aiPrompt)
@@ -943,6 +946,14 @@ export class MeetingDialogComponent implements OnInit {
         this.imgURL = this.twinImages[0].base64;
         this.selectedAI = this.twinImages[0].imageID;
         this.selectedAIType = this.twinImages[0].type;
+
+        this.logger.info("UI", `Generated AI image`, {
+          prompt: this.aiPrompt,
+          images: [...this.twinImages].map((e) => {
+            delete e.base64;
+            return e;
+          }),
+        });
       })
       .catch((err) => {
         this.appContext.showSnackBar(
@@ -951,13 +962,9 @@ export class MeetingDialogComponent implements OnInit {
           2000
         );
         this.generatingImage = false;
-        this.meetingFacade.logger.info(
-          "UI",
-          "Something went wrong: " + err.message,
-          {
-            err,
-          }
-        );
+        this.logger.info("UI", "Error generating image", {
+          message: err.message,
+        });
       });
   }
 

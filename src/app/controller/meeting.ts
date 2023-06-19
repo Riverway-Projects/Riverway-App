@@ -696,15 +696,18 @@ export class Meeting {
             let userData = {
               ...this.selfUser.participant,
               imageID: data.imageID,
-              imageType: 'upload'
+              imageType: "upload",
             };
 
             delete userData.profile;
             this.apiService
               .updateUserMeetingState(this.meeting.meetingUUID, userData)
-              .subscribe((udata) => { 
+              .subscribe((udata) => {
                 this.selfUser.participant.profile = imageUrl;
-                this.selfUser.sendProfilePicUpdate({ imageID: userData.imageID, imageType: userData.imageType }); 
+                this.selfUser.sendProfilePicUpdate({
+                  imageID: userData.imageID,
+                  imageType: userData.imageType,
+                });
                 this.appContext.showSnackBar(
                   "success",
                   `Profile Picture Updated!.`,
@@ -724,7 +727,11 @@ export class Meeting {
   }
 
   deleteProfile(cb) {
-    let userData = { ...this.selfUser.participant, imageID: undefined, imageType: undefined };
+    let userData = {
+      ...this.selfUser.participant,
+      imageID: undefined,
+      imageType: undefined,
+    };
     this.apiService
       .updateUserMeetingState(this.meeting.meetingUUID, userData)
       .subscribe((data) => {
@@ -777,6 +784,7 @@ export class Meeting {
     this.meeting.meetingTopic = meetingData["meetingName"];
     this.appContext.currentMeeting = meetingData;
     this.logger.setMeeting(meetingData);
+    const isHost = meetingData.createdby === selfUser.userUUID;
 
     this.apiService
       .updateMeetingDetails({
@@ -796,15 +804,10 @@ export class Meeting {
         this
       );
 
-      // if (this.appContext.localStream?.getAudioTracks()[0]?.enabled) {
-      //   this.appContext.createAudioMeter();
-      // }
-
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
         .subscribe(async (joinedData: any) => {
           if (joinedData.status == "success") {
-            // await this.createPeerObjects(selfUser, meetingData, joinedData.users);
             this.selfUser.participant.state = {
               micActive:
                 this.appContext.localStream &&
@@ -820,10 +823,9 @@ export class Meeting {
 
             this.logger.info(
               "Facade",
-              `Join meeting successful`,
-              this.selfUser.participant,
-              this.meeting.meetingUUID
+              `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
+
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {
               this.appContext.showSnackBar(
@@ -838,8 +840,6 @@ export class Meeting {
                 5000
               );
             }
-
-            // });
           } else {
             this.appContext.showSnackBar(
               "error",
@@ -849,8 +849,6 @@ export class Meeting {
             rej("Couldn't join meeting.");
           }
         });
-
-      // this.updateMeetingsList(false);
     });
   }
 
@@ -871,7 +869,6 @@ export class Meeting {
       "Facade",
       `Host ${status} => ${userUUID}`,
       { cstatus: status, userUUID, currentList: this.approveList },
-      this.meeting.meetingUUID
     );
     this.common.requestListObs.next(this.approveList);
     this.rtc.confirmJoinMeeting(confirm);
@@ -890,12 +887,8 @@ export class Meeting {
       this.rtc.endMeeting();
     }
 
-    this.logger.info(
-      "Facade",
-      `${isEnd ? "End" : "Leave"} meeting called`,
-      {},
-      this.meeting.meetingUUID
-    );
+    this.logger.info("Facade", `${isEnd ? "End" : "Leave"} meeting clicked`);
+    
     this.subscribers.map((sub) => sub.unsubscribe());
     for (let item in this.subscribersObj) {
       if (this.subscribersObj[item]) {
@@ -965,18 +958,20 @@ export class Meeting {
 
             // get image
             const { imageID, imageType } = userObj;
-            if(imageID) {
+            if (imageID) {
               this.apiService.getImage({ imageID, imageType }).subscribe({
                 next: (data: any) => {
-                  const { image: { base64 } } = data;
-                  if(base64) {
+                  const {
+                    image: { base64 },
+                  } = data;
+                  if (base64) {
                     participantObj.participant.profile = base64;
                   }
                 },
-                error: err => {
-                  console.error("+++GETIM error", err)
-                }
-              })
+                error: (err) => {
+                  console.error("+++GETIM error", err);
+                },
+              });
             }
 
             await participantObj.createConnection(
@@ -1052,9 +1047,10 @@ export class Meeting {
   }
 
   updateBlockUser(userUUID, kind) {
-    if(this.meeting.participants[userUUID]) {
-      this.meeting.participants[userUUID].isBlocked = kind == "block" ? "true" : "false";
-    } 
+    if (this.meeting.participants[userUUID]) {
+      this.meeting.participants[userUUID].isBlocked =
+        kind == "block" ? "true" : "false";
+    }
   }
 
   getOtum() {

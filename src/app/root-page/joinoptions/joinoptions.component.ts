@@ -44,7 +44,7 @@ export class JoinoptionsComponent implements OnInit {
 
   joinMeeting(kind) {
     this.disableJoinButton = true;
-
+    this.logger.setMeeting(this.meetingDetails);
     this.api.getMeetingDetails(this.meetingDetails.meetingUUID).subscribe((newMeetingData: any) => {
       let meetingDetails = newMeetingData.meetingData
 
@@ -60,8 +60,8 @@ export class JoinoptionsComponent implements OnInit {
     }
     
     this.userInput.next({ audioKind: this.muteAudio, videoKind: kind, cb: () => { this.disableJoinButton = false } });
-    this.logger.info("UI", `Joining meeting '${this.meetingDetails.meetingName}'`,
-      { audio: this.muteAudio, video: kind });
+    this.logger.info("UI", `Join button click in join window.`,
+      { audio: this.muteAudio, video: kind, meetingName: this.meetingDetails.meetingName });
     });
   }
 
