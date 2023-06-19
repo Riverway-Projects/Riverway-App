@@ -567,23 +567,19 @@ export class ContextService {
         data.scheduleMeetDate,
         data.start || data.scheduleMeetStart
       );
-      let timezone = `\nUTC: ${moment
-        .utc(data.scheduleMeetStart)
-        .format("DD MMM YYYY h:mm a")} to ${moment
-        .utc(data.scheduleMeetEnd)
-        .format("h:mm a")}\nIST: ${moment
-        .utc(data.scheduleMeetStart)
+      let timezone = `\nUTC: ${moment(data.scheduleMeetStart)
+        .tz("UTC")
+        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
+        .tz("UTC")
+        .format("DD MMM YYYY h:mm a")}\nIST: ${moment(data.scheduleMeetStart)
         .tz("Asia/Calcutta")
-        .format("DD MMM YYYY h:mm a")} to ${moment
-        .utc(data.scheduleMeetEnd)
+        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
         .tz("Asia/Calcutta")
-        .format("h:mm a")}\nEST: ${moment
-        .utc(data.scheduleMeetStart)
-        .tz("America/New_York")
-        .format("DD MMM YYYY h:mm a")} to ${moment
-        .utc(data.scheduleMeetEnd)
-        .tz("America/New_York")
-        .format("h:mm a")}`;
+        .format("DD MMM YYYY h:mm a")}\nEST: ${moment(data.scheduleMeetStart)
+        .tz("EST")
+        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
+        .tz("EST")
+        .format("DD MMM YYYY h:mm a")}`;
 
       shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
@@ -641,7 +637,7 @@ export class ContextService {
           `Conference Code Copied To Clipboard`,
           2000
         );
-      } else if(data.kind == 'return-template') {
+      } else if (data.kind == "return-template") {
         return encodeURIComponent(shareLinkTemplate);
       }
 
@@ -719,7 +715,7 @@ export class ContextService {
       let promiseResolved = false;
       let myPeerConnection = window.RTCPeerConnection;
       let pc = new myPeerConnection({
-        iceServers: [ ...this.servers.iceServers ],
+        iceServers: [...this.servers.iceServers],
       });
       pc.createDataChannel(""); //create a bogus data channel
       let sdp = await pc.createOffer();
@@ -747,16 +743,23 @@ export class ContextService {
 
   addEventToGoogleCalendar(data) {
     const urlParts = [];
-    const regex = /(-|:|(\.\d{3}))/g 
-    urlParts.push('https://calendar.google.com/calendar/render?action=TEMPLATE');
-    urlParts.push('text=' + encodeURIComponent(data.meetingName));
-    urlParts.push('dates=' + encodeURIComponent(data.startTime) + '%2F' + encodeURIComponent(data.endTime));
-    urlParts.push('details=' + data.details);
-    urlParts.push('ctz=' + "UTC");
-    this.openUrl(urlParts.join('&'));
+    const regex = /(-|:|(\.\d{3}))/g;
+    urlParts.push(
+      "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    );
+    urlParts.push("text=" + encodeURIComponent(data.meetingName));
+    urlParts.push(
+      "dates=" +
+        encodeURIComponent(data.startTime) +
+        "%2F" +
+        encodeURIComponent(data.endTime)
+    );
+    urlParts.push("details=" + data.details);
+    urlParts.push("ctz=" + data.ctz);
+    this.openUrl(urlParts.join("&"));
   }
 
-  openUrl(url, target = '_blank') {
+  openUrl(url, target = "_blank") {
     if (this.secureUrl(url)) {
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       window.open(url, target).focus();
@@ -764,9 +767,15 @@ export class ContextService {
   }
 
   secureUrl(url, throwError = true) {
-    if (url.match(/((\.\.\/)|(\.\.\\)|(%2e%2e%2f)|(%252e%252e%252f)|(%2e%2e\/)|(%252e%252e\/)|(\.\.%2f)|(\.\.%252f)|(%2e%2e%5c)|(%252e%252e%255c)|(%2e%2e\\)|(%252e%252e\\)|(\.\.%5c)|(\.\.%255c)|(\.\.%c0%af)|(\.\.%25c0%25af)|(\.\.%c1%9c)|(\.\.%25c1%259c))/gi)) {
+    if (
+      url.match(
+        /((\.\.\/)|(\.\.\\)|(%2e%2e%2f)|(%252e%252e%252f)|(%2e%2e\/)|(%252e%252e\/)|(\.\.%2f)|(\.\.%252f)|(%2e%2e%5c)|(%252e%252e%255c)|(%2e%2e\\)|(%252e%252e\\)|(\.\.%5c)|(\.\.%255c)|(\.\.%c0%af)|(\.\.%25c0%25af)|(\.\.%c1%9c)|(\.\.%25c1%259c))/gi
+      )
+    ) {
       if (throwError) {
-        console.error('Seems like the generated URL includes at least one security issue and got blocked. Please check the calendar button parameters!');
+        console.error(
+          "Seems like the generated URL includes at least one security issue and got blocked. Please check the calendar button parameters!"
+        );
       }
       return false;
     } else {
