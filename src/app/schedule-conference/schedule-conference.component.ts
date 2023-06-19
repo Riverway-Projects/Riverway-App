@@ -63,7 +63,6 @@ export class ScheduleConferenceComponent {
   allMeetingDetails = [];
   timeZoneNames = moment.tz.names();
   timeZones = [];
-  filteredTimezones = [];
   scheduledMeetingData: any = {};
 
   constructor(
@@ -86,7 +85,7 @@ export class ScheduleConferenceComponent {
     const currentTz = moment.tz.guess();
 
     for (var i in this.timeZoneNames) {
-      const obj = {
+      const obj: any = {
         tz_label: this.timeZoneNames[i],
         tz_value: this.timeZoneNames[i],
         tz_ext:
@@ -96,7 +95,10 @@ export class ScheduleConferenceComponent {
           this.timeZoneNames[i],
         tz_offset: moment.tz(this.timeZoneNames[i]).format("Z"),
         tz_abbr: moment.tz(this.timeZoneNames[i]).format("z"),
+        id: i
       };
+
+      obj['name'] = obj.tz_ext;
 
       if (this.timeZoneNames[i] == currentTz) {
         this.currentTZ = obj;
@@ -112,18 +114,8 @@ export class ScheduleConferenceComponent {
     console.log(test.event._def.extendedProps);
   }
 
-  filterTimezones(event) {
-    //in a real application, make a request to a remote url with the query and return filtered results, for demo we filter at client side
-    let filtered: any[] = [];
-    let query = event.query;
-    for (let i = 0; i < this.timeZones.length; i++) {
-      let tz = this.timeZones[i];
-      if (tz.tz_ext.toLowerCase().indexOf(query.toLowerCase()) > -1) {
-        filtered.push(tz);
-      }
-    }
-
-    this.filteredTimezones = filtered;
+  selectEvent($event) {
+    this.currentTZ = $event;
   }
 
   showCalender() {

@@ -52,16 +52,27 @@
           </mat-radio-group>
         </div>
         <div class="text-muted mb-2">Select Timezone</div>
-        <div class="text-muted mb-2">
-          <p-autoComplete
-            name="autocomplete"
-            [(ngModel)]="currentTZ"
-            placeholder="Timezone"
-            [dropdown]="true"
-            (completeMethod)="filterTimezones($event)"
-            [suggestions]="filteredTimezones"
-            field="tz_ext"
-          ></p-autoComplete>
+        <div class="ng-autocomplete mb-2">
+          <ng-autocomplete
+            [data]="timeZones"
+            [initialValue]="currentTZ.tz_ext"
+            searchKeyword="name"
+            placeholder="Select country"
+            (selected)="selectEvent($event)"
+            (inputChanged)="onChangeSearch($event)"
+            (inputFocused)="onFocused($event)"
+            [itemTemplate]="itemTemplate"
+            [notFoundTemplate]="notFoundTemplate"
+          >
+          </ng-autocomplete>
+
+          <ng-template #itemTemplate let-item>
+            <a [innerHTML]="item.name"></a>
+          </ng-template>
+
+          <ng-template #notFoundTemplate let-notFound>
+            <div [innerHTML]="notFound"></div>
+          </ng-template>
         </div>
         <div class="text-muted mb-2">Schedule Meeting Date and Time</div>
         <div>
