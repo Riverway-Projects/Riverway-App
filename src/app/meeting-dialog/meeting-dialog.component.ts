@@ -351,14 +351,18 @@ export class MeetingDialogComponent implements OnInit {
 
     var reader = new FileReader();
     reader.readAsDataURL(files[0]);
-    console.log
     reader.onload = (_event) => {
-        this.imgURL = reader.result;
+      this.imgURL = reader.result;
     };
   }
 
   submitProfile() {
     this.isSubmittingProfile = true;
+
+    this.logger.info("UI", `Profile pic apply clicked`, {
+      imageAI: this.selectedAIType,
+    });
+
     if (
       (!this.croppedImgUrl || this.croppedImgUrl?.length == 0) &&
       (!this.imgURL || this.imgURL?.length == 0)
@@ -366,24 +370,75 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
-    this.meetingFacade.submitProfile(this.croppedImgUrl || this.imgURL, () => {
-      this.showProfileChange = false;
-      this.aiErrorMsg = "";
-      this.aiPrompt = "";
-      this.imgURL = null;
-      this.croppedImgUrl = null;
-      this.aiError = false; 
-      this.isSubmittingProfile = false;
-      
-      this.logger.info(
-        "UI",
-        `Profile pic change of ${
-          this.currentUser["userName"] || this.currentUser.userUUID
-        } success `,
-        { imageAI: this.selectedAIType },
-        this.meetingDetails["meetingUUID"]
+    if (this.uploadImageType == "true") {
+      this.meetingFacade.uploadImage(
+        this.croppedImgUrl || this.imgURL,
+        (err, data) => {
+          if (err) {
+            this.isSubmittingProfile = false;
+            return;
+          }
+
+          if (data && data.status == "success") {
+            this.showProfileChange = false;
+            this.aiErrorMsg = "";
+            this.aiPrompt = "";
+            this.imgURL = null;
+            this.croppedImgUrl = null;
+            this.aiError = false;
+            this.isSubmittingProfile = false;
+
+            this.logger.info("UI", `Profile pic change of success `, {
+              imageAI: this.selectedAIType,
+            });
+          } else {
+            this.isSubmittingProfile = false;
+            this.logger.info("UI", `Error: uploading pic - ${data.message}`, {
+              imageAI: this.selectedAIType,
+            });
+          }
+        }
       );
-    });
+    } else {
+      let userData = {
+        ...this.appContext.currentUser,
+        imageID: this.selectedAI,
+        imageType: this.selectedAIType,
+      };
+      delete userData.profile;
+
+      this.api
+        .updateUserMeetingState(this.meetingDetails["meetingUUID"], userData)
+        .subscribe((data) => {
+          this.meetingFacade.selfUser.participant.profile = this.imgURL;
+          this.meetingFacade.selfUser.sendProfilePicUpdate({
+            imageID: userData.imageID,
+            imageType: userData.imageType,
+          });
+          this.appContext.showSnackBar(
+            "success",
+            `Profile Picture Updated!.`,
+            2000
+          );
+
+          this.logger.info(
+            "UI",
+            `Profile pic change of ${
+              this.currentUser["userName"] || this.currentUser.userUUID
+            } success `,
+            { imageAI: this.selectedAIType },
+            this.meetingDetails["meetingUUID"]
+          );
+
+          this.showProfileChange = false;
+          this.aiErrorMsg = "";
+          this.aiPrompt = "";
+          this.imgURL = null;
+          this.croppedImgUrl = null;
+          this.aiError = false;
+          this.isSubmittingProfile = false;
+        });
+    }
   }
 
   downloadImage(imgUrl: string) {
@@ -659,20 +714,6 @@ export class MeetingDialogComponent implements OnInit {
               );
 
               participantFacade.subscribers.push(
-                participantFacade
-                  .userStateChangeObsListener()
-                  .subscribe((data: any) => {
-                    if (data.type == "meeting-update") {
-                      this.meetingFacade.meeting.meetingName =
-                        data.state.meetingName;
-                      this.appContext.currentMeeting.meetingName =
-                        data.state.meetingName;
-                      // this.appContext.showSnackBar('success', `Host Updated the Meeting Name`, 2000);
-                    }
-                  })
-              );
-
-              participantFacade.subscribers.push(
                 participantFacade.onConnect().subscribe((data: any) => {
                   console.log(
                     `[peerConnection][${participantFacade.userUUID}][Mdialog] ${participantFacade.userName} connected`,
@@ -868,6 +909,10 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
+    this.logger.info("UI", `Generate AI image clicked`, {
+      prompt: this.aiPrompt,
+    });
+
     this.generatingImage = true;
     this.api
       .generateImage(this.aiPrompt)
@@ -901,6 +946,14 @@ export class MeetingDialogComponent implements OnInit {
         this.imgURL = this.twinImages[0].base64;
         this.selectedAI = this.twinImages[0].imageID;
         this.selectedAIType = this.twinImages[0].type;
+
+        this.logger.info("UI", `Generated AI image`, {
+          prompt: this.aiPrompt,
+          images: [...this.twinImages].map((e) => {
+            delete e.base64;
+            return e;
+          }),
+        });
       })
       .catch((err) => {
         this.appContext.showSnackBar(
@@ -909,19 +962,17 @@ export class MeetingDialogComponent implements OnInit {
           2000
         );
         this.generatingImage = false;
-        this.meetingFacade.logger.info(
-          "UI",
-          "Something went wrong: " + err.message,
-          {
-            err,
-          }
-        );
+        this.logger.info("UI", "Error generating image", {
+          message: err.message,
+        });
       });
   }
 
   selectPrevGenerateAIImg(img) {
-    this.imgURL = img;
-    this.selectedAIPrevImage = img;
+    this.imgURL = img.base64;
+    this.selectedAI = img.imageID;
+    this.selectedAIType = "ai";
+    this.selectedAIPrevImage = img.base64;
   }
 
   imageCropped(event: any) {

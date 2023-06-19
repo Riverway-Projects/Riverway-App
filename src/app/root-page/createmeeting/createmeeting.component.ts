@@ -81,14 +81,16 @@ export class CreatemeetingComponent implements OnInit {
               "Error creating meeting. Please try again.",
               2000
             );
-            this.logger.error(
-              "UI",
-              `Error creating meeting.`,
-              meetingData
-            );
+            this.logger.error("UI", `Error creating meeting.`, meetingData);
           } else {
             this.createMeetingOutput.next(meetingData);
             this.disableCreateButton = false;
+
+            this.logger.info("UI", `Created a meeting`, {
+              ...this.appContext.removeTokenFromMeetingData(
+                meetingData.meetingData
+              ),
+            });
 
             this.api
               .updateUserDetails({

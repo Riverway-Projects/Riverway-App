@@ -54,7 +54,7 @@ export class ParticipantCardComponent implements AfterViewInit {
       this.participantVideo.nativeElement.muted = true;
       this.participantVideo.nativeElement.srcObject =
         this.appContext.localStream;
-        this.participantFacade.createAudioMeter(this.appContext.localStream);
+      this.participantFacade.createAudioMeter(this.appContext.localStream);
     }
 
     setTimeout(() => {
@@ -63,12 +63,16 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   async adjustBandwidth(bandwidth) {
-    if(bandwidth == 'custom') {
+    if (bandwidth == "custom") {
       this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
       return;
     }
     let newRes = this.appContext.bandwidths[bandwidth];
-    await this.appContext.currentMeetingFacade.handleIO('videoinput', this.appContext.currentSelectedDevice.video.deviceId, newRes);
+    await this.appContext.currentMeetingFacade.handleIO(
+      "videoinput",
+      this.appContext.currentSelectedDevice.video.deviceId,
+      newRes
+    );
 
     for (let userUUID in this.appContext.peermanager.peers) {
       let pco = this.appContext.peermanager.peers[userUUID];
@@ -113,7 +117,10 @@ export class ParticipantCardComponent implements AfterViewInit {
                   }
 
                   this.rtc.userStateChange(
-                    { data: meetingFacade.selfUser.participant.state },
+                    {
+                      type: "av-change",
+                      data: meetingFacade.selfUser.participant.state,
+                    },
                     function () {}
                   );
                 } else {
@@ -187,9 +194,7 @@ export class ParticipantCardComponent implements AfterViewInit {
 
     this.meetingHandler.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser.userName}' clicked on retry-icon for participant-card=>'${this.participantFacade.participant.userName}'`,
-      { participant: this.participantFacade.participant },
-      this.meetingHandler.meetingDetails.meetingUUID
+      `Clicked on retry-icon in participant-card`
     );
   }
 
@@ -207,8 +212,14 @@ export class ParticipantCardComponent implements AfterViewInit {
   }
 
   updateDisplayPicture() {
+    this.meetingHandler.logger.info(
+      "UI",
+      `Clicked on edit profile picture.`
+    );
+
     this.meetingHandler.showProfileChange = true;
-    this.meetingHandler.selectedAIPrevImage = this.appContext.currentMeetingFacade.selfUser?.participant?.profile;
+    this.meetingHandler.selectedAIPrevImage =
+      this.appContext.currentMeetingFacade.selfUser?.participant?.profile;
   }
 
   participantFullView() {
@@ -219,7 +230,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   fullscreen() {
     this.participant.fullscreen = !this.participant.fullscreen;
 
-    if(this.participant.fullscreen) {
+    if (this.participant.fullscreen) {
       this.participant.fullView = true;
     } else {
       this.participant.fullView = false;

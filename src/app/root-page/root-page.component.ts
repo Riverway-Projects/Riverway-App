@@ -303,14 +303,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   close() {}
 
-  getCreatorName(meeting) {
-    return meeting.createdby == this.appContext.currentUser?.userUUID
-      ? this.appContext.currentUser.userName
-      : this.appContext.allUsers?.filter(
-          (m) => m.userUUID === meeting.createdby
-        )[0]?.userName;
-  }
-
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
   }
@@ -340,6 +332,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
     this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
+      const { meetingData: { meetingEnded, createdby }} = data;
+
+      if(meetingEnded == 'true' && createdby == this.appContext.currentUser.userUUID) {
+        this.logger.info("UI", "Restarted the meeting");
+      } else {
+        this.logger.info("UI", "Clicked on join button in root.", {}, meetingUUID);
+      }
       this.createMeetingInput(data);
     });
   }
@@ -363,20 +362,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     let meetingData = data["meetingData"];
     meetingData["meetingToken"] = data["meetingToken"];
     this.logger.setMeeting(meetingData);
-
-    this.logger.info(
-      "UI",
-      `Created a ${
-        meetingData.isOnlyScreen ? "screenshare" : "video"
-      } meeting '${data["meetingData"]["meetingName"]}'`,
-      {
-        meetingData: this.appContext.removeTokenFromMeetingData(
-          this.meetingDetails
-        ),
-      },
-      null,
-      true
-    );
   }
 
   scheduledMeetingData() {
@@ -401,13 +386,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser
     ) {
       this.showCreateMeetingTopic = true;
-      this.logger.info(
-        "UI",
-        "Create-meeting dialog opened",
-        this.appContext.meetingCheckData["user"]
-          ? this.appContext.meetingCheckData["user"]
-          : this.appContext.currentUser
-      );
     } else {
       // this.showCreateUser = true;
       this.common.auth.next("login");
@@ -423,13 +401,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting() {
-    console.log(
-      "MCD",
-      this.appContext.meetingCheckData,
-      "CU",
-      this.appContext.currentUser
-    );
-
     this.logger.info("UI", "Schedule meeting button clicked", {});
 
     if (
@@ -441,12 +412,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "Login dialog opened after user created", {});
       return;
     }
-    console.log(
-      "***MCD",
-      this.appContext.meetingCheckData,
-      "***CU",
-      this.appContext.currentUser
-    );
 
     if (
       this.appContext.meetingCheckData["user"]["userUUID"] ||
