@@ -62,33 +62,7 @@ export class SelfUser extends Participant {
       this.appContext.toggleAVPending = false;
     } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
       this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-
-      // if(this.appContext.audioLevelCtx) {
-      //   if(this.appContext.localStream.getAudioTracks()[0].enabled) {
-      //     // this.appContext.audioLevelCtx.resume();
-      //   } else {
-      //     // this.appContext.audioLevelCtx.suspend();
-      //   }
-      // } else {
-      //   // this.appContext.createAudioMeter();
-      // }
-      
-
       this.participant.state.micActive = !this.participant.state.micActive;
-
-      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-      //     let pc = this.appContext.peermanager.peers[userUUID].connection;
-      //     if (pc) {
-      //       let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'audio')[0]
-      //       if (sender) {
-      //         sender.track.enabled = this.participant.state.micActive
-      //       }
-      //     }
-      //     console.log("+++ PEER CONNECTION", pc)
-      //   })
-      // }
-
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
       this.appContext.toggleAVPending = false;
     }
@@ -98,13 +72,10 @@ export class SelfUser extends Participant {
   }
 
   dispatchOutgoing() {
-    this.rtc.userStateChange({ data: this.participant.state }, function () { })
+    this.rtc.userStateChange({ type: 'av-change', data: this.participant.state }, function () { })
     this.userStateChangeObs.next(this.participant);
   }
 
-  userStateChangeObsListener() {
-    return super.userStateChangeObsListener();
-  }
 
   //work in progress
   sendApprovalRequest() {
@@ -139,14 +110,14 @@ export class SelfUser extends Participant {
         this.appContext.currentUser.userName = fname
       }
       this.participant.userName = fname
-      this.rtc.userStateChange({ type: 'name-change', data: this.participant }, function () { })
+      this.rtc.userStateChange({ type: 'name-change', data: fname }, function () { })
     });
 
     return true;
   }
 
-  updateDisplayPicture() {
-    this.rtc.userStateChange({ type: 'profile-change', data: this.participant }, function () { })
-    return true;
+  sendProfilePicUpdate(data) {
+    this.rtc.userStateChange({ type: 'profile-change', data }, function () { })
+    return true; 
   }
 }

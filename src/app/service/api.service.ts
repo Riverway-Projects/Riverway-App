@@ -5,7 +5,7 @@ import { tap } from "rxjs/operators";
 import { Utility } from "src/assets/util";
 import { EventService } from "./event.service";
 import { ContextService } from "./context.service";
-import axios from 'axios';
+import axios from "axios";
 
 @Injectable({
   providedIn: "root",
@@ -35,8 +35,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
             console.error(error);
@@ -58,8 +57,7 @@ export class ApiService {
         .pipe(
           tap(
             // Log the result or error
-            (data) => {
-            },
+            (data) => {},
             (error) => {
               // this.appContext.showSnackBar("error", "meetingCheck 1 error: " + error.message, 5000);
               console.error(error);
@@ -78,8 +76,7 @@ export class ApiService {
         .pipe(
           tap(
             // Log the result or error
-            (data) => {
-            },
+            (data) => {},
             (error) => {
               // this.appContext.showSnackBar("error", "meetingCheck 2 error: " + error.message, 5000);
               console.error(error);
@@ -101,8 +98,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "approvalRequest error: " + error.message, 5000);
             console.error(error);
@@ -123,8 +119,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "approveRequest error: " + error.message, 5000);
             console.error(error);
@@ -145,8 +140,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "checkIfApproved error: " + error.message, 5000);
             console.error(error);
@@ -177,8 +171,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "authenticate error: " + error.message, 5000);
             console.error(error);
@@ -198,8 +191,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMeetingToken error: " + error.message, 5000);
             console.error(error);
@@ -257,8 +249,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getEvent error: " + error.message, 5000);
             // console.error(error)
@@ -296,8 +287,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
             console.error(error);
@@ -313,8 +303,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "createUser error: " + error.message, 5000);
             console.error(error);
@@ -335,8 +324,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getUser error: " + error.message, 5000);
             console.error(error);
@@ -357,8 +345,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
             console.error(error);
@@ -379,8 +366,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getUserDetails error: " + error.message, 5000);
             console.error(error);
@@ -401,8 +387,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getUserMeetingState error: " + error.message, 5000);
             console.error(error);
@@ -412,6 +397,11 @@ export class ApiService {
   }
 
   updateUserMeetingState(meetingUUID, userData) {
+
+    if(userData.profile) {
+      delete userData.profile;
+    }
+    
     // self user update for meeting state
     return this._http
       .post(
@@ -424,8 +414,52 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
+          (error) => {
+            // this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
+            console.error(error);
+          }
+        )
+      );
+  }
+
+  uploadImage(base64) {
+    // self user update for meeting state
+    return this._http
+      .post(
+        `${this.util.getMeetingUrl("uploadImage")}`,
+        { base64 },
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
+          (error) => {
+            // this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
+            console.error(error);
+          }
+        )
+      );
+  }
+
+  getImage(data) {
+    // self user update for meeting state
+    return this._http
+      .get(
+        `${this.util.getMeetingUrl("getImage")}?t=${data.imageType}&i=${
+          data.imageID
+        }`,
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "updateUserMeetingState error: " + error.message, 5000);
             console.error(error);
@@ -447,8 +481,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "updateUserMeetingStateByOther error: " + error.message, 5000);
             console.error(error);
@@ -465,8 +498,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "generateOneTimeURL error: " + error.message, 5000);
             console.error(error);
@@ -487,8 +519,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             console.log(error);
           }
@@ -508,8 +539,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
             console.error(error);
@@ -533,8 +563,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "updateTranslatedMsg error: " + error.message, 5000);
             console.error(error);
@@ -555,8 +584,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getTranslatedMsg error: " + error.message, 5000);
             console.error(error);
@@ -566,6 +594,10 @@ export class ApiService {
   }
 
   updateUserDetails(userData) {
+    if(userData.profile) {
+      delete userData.profile;
+    }
+    
     return this._http
       .post(
         `${this.util.getApiUrl("updateUserDetails")}`,
@@ -577,8 +609,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "updateUserDetails error: " + error.message, 5000);
             console.error(error);
@@ -599,8 +630,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMultiGroupMessageHistory error: " + error.message, 5000);
             console.error(error);
@@ -621,8 +651,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getGroupChatHistory error: " + error.message, 5000);
             console.error(error);
@@ -643,8 +672,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getChatHistory error: " + error.message, 5000);
             console.error(error);
@@ -665,8 +693,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "deleteChatMessage error: " + error.message, 5000);
             console.error(error);
@@ -707,8 +734,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             console.log(error);
           }
@@ -724,8 +750,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             console.log(error);
           }
@@ -741,8 +766,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             if (error.error) {
               // this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
@@ -766,8 +790,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getAllMeetings error: " + error.message, 5000);
             console.error(error);
@@ -794,8 +817,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMyMeetings error: " + error.message, 5000);
             console.error(error);
@@ -816,8 +838,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getAllUsersForMeeting error: " + error.message, 5000);
             console.error(error);
@@ -838,8 +859,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
             console.error(error);
@@ -863,8 +883,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "updateMeetingDetails error: " + error.message, 5000);
             console.error(error);
@@ -887,8 +906,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMeetingOTMU error: " + error.message, 5000);
             console.error(error);
@@ -909,8 +927,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "joinMeeting error: " + error.message, 5000);
             console.error(error);
@@ -931,8 +948,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "getMeetingUUIDByOTMU error: " + error.message, 5000);
             console.error(error);
@@ -1026,21 +1042,33 @@ export class ApiService {
   }
 
   generateImage(prompt) {
-    return axios.post(`${this.util.getMeetingUrl("generateImage")}`, { prompt }, {
-      withCredentials: true,
-    });
+    return axios.post(
+      `${this.util.getMeetingUrl("generateImage")}`,
+      { prompt },
+      {
+        withCredentials: true,
+      }
+    );
   }
 
   generateImageStable(prompt) {
-    return this._http.post(`${this.util.getMeetingUrl("generateImage")}`, { prompt }, {
-      withCredentials: true,
-    });
+    return this._http.post(
+      `${this.util.getMeetingUrl("generateImage")}`,
+      { prompt },
+      {
+        withCredentials: true,
+      }
+    );
   }
-  
+
   deleteGeneratedImage(id) {
-    return this._http.post(`${this.util.getMeetingUrl("deleteGeneratedImage")}`, { id }, {
-      withCredentials: true,
-    });
+    return this._http.post(
+      `${this.util.getMeetingUrl("deleteGeneratedImage")}`,
+      { id },
+      {
+        withCredentials: true,
+      }
+    );
   }
 
   getAIGeneratedImages() {
@@ -1081,8 +1109,7 @@ export class ApiService {
       .pipe(
         tap(
           // Log the result or error
-          (data) => {
-          },
+          (data) => {},
           (error) => {
             // this.appContext.showSnackBar("error", "leaveMeeting error: " + error.message, 5000);
             console.error(error);

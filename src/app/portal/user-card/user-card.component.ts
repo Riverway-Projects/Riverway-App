@@ -74,10 +74,6 @@ export class UserCardComponent implements OnInit {
       }
     });
 
-    this.participantObj.userStateChangeObsListener().subscribe((data: any) => {
-      this.stateChangeObs.emit(data)
-    });
-
     this.participantObj.onConnect().subscribe((data: any) => {
       console.log("+++ USER CONNECTED", data, this.participantObj);
       // this.meetingObj.attachScreen(participant);

@@ -140,7 +140,7 @@ export class Participant {
         .peerStatusListener(this.userUUID)
         .subscribe(async (data: any) => {
           const { waving } = data;
-          
+
           if (
             data.audioStatus &&
             this.participant.state?.micActive != data.audioStatus &&
@@ -161,10 +161,11 @@ export class Participant {
             // this.participant.userName = data.userName
           }
 
-          if(waving) {
-            this.participant.hasRisenHand = waving;
+          if (waving) {
+            const participantObj =
+              this.meetingFacade.meeting?.participants[this.userUUID] || {};
+            participantObj.hasRisenHand = waving;
           }
-          
         })
     );
 
@@ -194,6 +195,14 @@ export class Participant {
             }
             return;
           }
+        })
+    );
+
+    this.subscribers.push(
+      this.rtc
+        .userStateChangeObsListener(this.userUUID)
+        .subscribe(async (userStateData) => {
+          this.handleUserStateChange(userStateData);
         })
     );
   }
@@ -366,70 +375,66 @@ export class Participant {
     console.log("removeParticipant");
   }
 
-  userStateChangeObsListener() {
-    this.rtc
-      .userStateChangeObsListener(this.userUUID)
-      .subscribe(async (userStateData) => {
-        if (userStateData["changes"]["data"] != undefined) {
-          this.dispatchIncoming(userStateData);
-        }
-      });
-
-    return this.userStateChangeObs;
-  }
-
-  dispatchIncoming(userStateData) {
+  handleUserStateChange(userStateData) {
     try {
-      // this.logger.info(
-      //   "UI",
-      //   `user updated received - ${
-      //     userStateData.changes.type || "AV Change"
-      //   } - mic : ${userStateData.changes.data?.micActive}, video : ${
-      //     userStateData.changes.data?.videoActive
-      //   }`,
-      //   { userStateData: userStateData, participantData: this.participant },
-      //   this.meetingUUID
-      // );
+      const {
+        changes: { data, type },
+        userUUID,
+      } = userStateData;
 
-      this.participant.state = {
-        ...this.participant.state,
-        ...userStateData["changes"]["data"],
-      };
+      switch (type) {
+        case "av-change":
+          const { micActive, videoActive } = data;
+          this.participant.state.micActive = micActive;
+          this.participant.state.videoActive = videoActive;
+          break;
 
-      if (userStateData.changes.type == "profile-change") {
-        if (userStateData.changes?.data?.profile) {
-          this.participant.profile = userStateData.changes?.data?.profile;
-        } else {
-          this.participant.profile = "";
-        }
+        case "profile-change":
+          const { imageID, imageType, isDelete } = data;
 
-        this.connectionLogs.push("profile change");
+          if (isDelete) {
+            this.participant.profile = "";
+            return;
+          }
+
+          // get image
+          this.apiService.getImage({ imageID, imageType }).subscribe({
+            next: (data: any) => {
+              const {
+                image: { base64 },
+              } = data;
+              if (base64) {
+                this.participant.profile = base64;
+              }
+            },
+            error: (err) => {
+              console.error(err);
+            },
+          });
+
+          if (userStateData.changes?.data?.profile) {
+            this.participant.profile = userStateData.changes?.data?.profile;
+          } else {
+            this.participant.profile = "";
+          }
+          break;
+
+        case "name-change":
+          this.userName = data || this.userName;
+          this.participant.userName = this.userName;
+          break;
+
+        case "cohost-created":
+          this.appContext.currentMeeting.cohost = userStateData.changes.data;
+          break;
+
+        case "meeting-update":
+          this.appContext.currentMeeting.meetingName = data || this.appContext.currentMeeting.meetingName;
+          break;
+
+        default:
+          break;
       }
-
-      if (userStateData.changes.type == "name-change") {
-        this.userName = userStateData.changes?.data?.userName || this.userName;
-        this.connectionLogs.push(
-          `Name change : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
-        );
-        this.participant.userName = this.userName;
-        this.connectionLogs.push("name change - " + this.userName);
-      }
-
-      if (userStateData.changes.type == "cohost-created") {
-        this.appContext.currentMeeting.cohost = userStateData.changes.data;
-        this.connectionLogs.push("Co-host created");
-      }
-
-      if (!userStateData.changes.type) {
-        this.connectionLogs.push(
-          `AV change - mic : ${userStateData.changes.data?.micActive}, video : ${userStateData.changes.data?.videoActive}`
-        );
-      }
-
-      this.userStateChangeObs.next({
-        ...this.participant,
-        type: userStateData["changes"].type,
-      });
     } catch (e) {
       console.log(e);
     }

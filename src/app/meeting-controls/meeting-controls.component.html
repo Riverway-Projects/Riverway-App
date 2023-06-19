@@ -38,12 +38,12 @@
     <span>
       <p class="mic-icon">
         <mat-icon (click)="toggleAV('audio')"
-          [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser?.state?.micActive
+          [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">{{appContext.currentUser?.state?.micActive
           ? 'mic': 'mic_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
       </p>
       <label (click)="toggleAV('audio')"
-        [ngClass]="{'mic-active': currentUser?.state?.micActive, 'mic-inactive': !currentUser?.state?.micActive}">{{currentUser.state.micActive
+        [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">{{appContext.currentUser?.state.micActive
         ? 'Mute': 'Unmute'}}
       </label>
     </span>
@@ -74,13 +74,13 @@
       <p class="mic-icon">
         <mat-icon
         (click)="toggleAV('video')"
-        [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser?.state?.videoActive
+        [ngClass]="{'mic-active': appContext.currentUser?.state?.videoActive, 'mic-inactive': !appContext.currentUser?.state?.videoActive}">{{appContext.currentUser?.state?.videoActive
         ? 'videocam': 'videocam_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="videoOptions"></i>
       </p>
       
       <label
-        [ngClass]="{'mic-active': currentUser?.state?.videoActive, 'mic-inactive': !currentUser?.state?.videoActive}">{{currentUser.state.videoActive
+        [ngClass]="{'mic-active': appContext.currentUser?.state?.videoActive, 'mic-inactive': !appContext.currentUser?.state?.videoActive}">{{appContext.currentUser?.state.videoActive
         ? 'Stop Video': 'Start Video'}}</label>
     </span>
   </div>

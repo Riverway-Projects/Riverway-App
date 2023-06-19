@@ -381,7 +381,7 @@
           <div class="image-container">
             <ng-container *ngFor="let img of previousGenImages">
               <div class="image-item">
-                <img (click)="selectPrevGenerateAIImg(img.base64)" class="prev-img" [ngClass]="{ 'active': selectedAIPrevImage == img.base64 }"
+                <img (click)="selectPrevGenerateAIImg(img)"  class="prev-img" [ngClass]="{ 'active': selectedAIPrevImage == img.base64 }"
                   [src]="img.base64" />
                 <span class="icon delete-icon" (click)="deleteImage(img.imageID)">
                   <i class="fa fa-trash"></i>

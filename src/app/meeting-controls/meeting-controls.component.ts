@@ -28,7 +28,6 @@ export class MeetingControlsComponent implements OnInit {
   @Output() toggleScreenshareMobile = new EventEmitter<boolean>();
   @ViewChild("micOptions") micOptions;
 
-  currentUser: any;
   Object = Object;
   visible = false;
   cNavigator: any = window.navigator;
@@ -48,11 +47,6 @@ export class MeetingControlsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-    this.selfUserData.userStateChangeObsListener().subscribe((data) => {
-      this.currentUser = data;
-    });
-
     this.isDesktop =
       this.meetingFacade.getPlatformDetails().platform_type == "desktop";
   }
