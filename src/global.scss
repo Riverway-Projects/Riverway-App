@@ -1763,3 +1763,11 @@ p.debug-items {
 .quality-active {
   background: #a3a3a3;
 }
+
+.iti__country-list {
+  max-width: 300px;
+}
+
+.iti-mobile .iti--container {
+  z-index: 100000;
+}
