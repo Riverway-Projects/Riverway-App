@@ -55,7 +55,8 @@
         <div class="ng-autocomplete mb-2">
           <ng-autocomplete
             [data]="timeZones"
-            [initialValue]="currentTZ.tz_ext"
+            [focusFirst]="true"
+            [initialValue]="currentTZ.name"
             searchKeyword="name"
             placeholder="Select country"
             (selected)="selectEvent($event)"
@@ -200,7 +201,6 @@
         <button (click)="addToGoogEvent()">Add to google calendar</button>
       </div>
     </div>
-
     <app-invite></app-invite>
   </div>
 </p-dialog>

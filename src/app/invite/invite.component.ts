@@ -14,6 +14,7 @@ export class InviteComponent implements OnInit {
   otum;
   meetingName;
   createbyName;
+  meetingObj = null;
 
   constructor(
     public appContext: ContextService,
@@ -24,10 +25,11 @@ export class InviteComponent implements OnInit {
   ngOnInit() {}
 
   ngAfterViewInit() {
-    const meetingObj = this.appContext.inviteMeetingDetails ? this.appContext.inviteMeetingDetails : this.appContext.currentMeeting;
-    this.otum = meetingObj?.meetingOTUM;
-    this.meetingName = meetingObj?.meetingName;
-    this.createbyName = meetingObj?.createbyName;
+    this.meetingObj =
+      this.appContext.inviteMeetingDetails || this.appContext.currentMeeting;
+    this.otum = this.meetingObj?.meetingOTUM;
+    this.meetingName = this.meetingObj?.meetingName;
+    this.createbyName = this.meetingObj?.createbyName;
   }
 
   ngOnDestroy() {
@@ -36,11 +38,30 @@ export class InviteComponent implements OnInit {
   }
 
   shareLink(kind: string) {
+    const {
+      type,
+      scheduleMeetStart,
+      scheduleMeetEnd,
+      scheduleMeetDate,
+      meetingName,
+      createbyName,
+      tz_abbr,
+    } = this.meetingObj;
+
     try {
       let meetingLink =
         document.location.origin + "/joinconference?otum=" + this.otum;
       let conferenceTopic = _.capitalize(this.meetingName);
-      let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${this.otum}*`;
+      let shareLinkTemplate = `${this.appContext.currentUser.userName} is inviting you to join ${conferenceTopic}.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: ${this.otum}`;
+
+      if (type == "scheduled") {
+        shareLinkTemplate = this.appContext.generateInvite({
+          otum: this.otum,
+          meetingName: meetingName,
+          scheduleMeetStart,
+          scheduleMeetEnd,
+        });
+      }
 
       if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
@@ -112,7 +133,7 @@ export class InviteComponent implements OnInit {
         {}
       );
     } catch (error) {
-      console.error(error)
+      console.error(error);
       this.logger.error(
         "UI",
         "Angular exception handler inside shareLink() in meeting-dialog.component",

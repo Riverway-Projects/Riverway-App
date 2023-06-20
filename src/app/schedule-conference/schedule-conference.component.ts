@@ -95,10 +95,10 @@ export class ScheduleConferenceComponent {
           this.timeZoneNames[i],
         tz_offset: moment.tz(this.timeZoneNames[i]).format("Z"),
         tz_abbr: moment.tz(this.timeZoneNames[i]).format("z"),
-        id: i
+        id: i,
       };
 
-      obj['name'] = obj.tz_ext;
+      obj["name"] = obj.tz_ext;
 
       if (this.timeZoneNames[i] == currentTz) {
         this.currentTZ = obj;
@@ -115,7 +115,9 @@ export class ScheduleConferenceComponent {
   }
 
   selectEvent($event) {
-    this.currentTZ = $event;
+    if (typeof $event === "object") {
+      this.currentTZ = $event;
+    }
   }
 
   showCalender() {
@@ -241,7 +243,6 @@ export class ScheduleConferenceComponent {
       this.meetingName = meetingData.meetingName;
       this.startTime = startTime;
       this.endTime = endTime;
-      this.appContext.inviteMeetingDetails = meetingData;
 
       this.appContext.showSnackBar(
         "success",
@@ -269,7 +270,7 @@ export class ScheduleConferenceComponent {
           .format(),
         type: "scheduled",
         isOnlyScreen: this.isOnlyScreen.toString(),
-        ...this.currentTZ
+        ...this.currentTZ,
       };
 
       this.logger.info(
@@ -278,6 +279,12 @@ export class ScheduleConferenceComponent {
         this.scheduledMeetingData,
         this.scheduledMeetingData.meetingUUID
       );
+
+      this.appContext.inviteMeetingDetails = {
+        ...meetingData,
+        ...this.scheduledMeetingData,
+      };
+
       this.api
         .updateMeetingDetails(this.scheduledMeetingData)
         .subscribe((tempD) => {
@@ -300,7 +307,7 @@ export class ScheduleConferenceComponent {
     let startDate = this.scheduledMeetingData.scheduleMeetStart;
     let endDate = this.scheduledMeetingData.scheduleMeetEnd;
 
-    let template = this.appContext.copyInvite({
+    let template = this.appContext.generateInvite({
       otum: this.otum,
       meetingName: this.meetingName,
       meetingUUID: this.meetingUUID,
@@ -334,25 +341,6 @@ export class ScheduleConferenceComponent {
     );
 
     this.appContext.addEventToGoogleCalendar(googObj);
-  }
-
-  shareLink(kind) {
-    this.appContext.copyInvite({
-      otum: this.otum,
-      meetingName: this.meetingName,
-      meetingUUID: this.meetingUUID,
-      kind,
-      type: "scheduled",
-      start: this.startTime,
-      date: moment(this.date).format("ll"),
-      end: this.endTime,
-      scheduleMeetStart: moment
-        .utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm a"))
-        .format(),
-      scheduleMeetEnd: moment
-        .utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm a"))
-        .format(),
-    });
   }
 
   OnDateChange(val) {
