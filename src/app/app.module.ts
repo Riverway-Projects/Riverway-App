@@ -26,7 +26,7 @@ import { ContextService } from "./service/context.service";
 import { MessageService } from "primeng/api";
 import { ToastModule } from "primeng/toast";
 import { ImageCropperModule } from "ngx-image-cropper";
-import { AutoCompleteModule } from "primeng/autocomplete";
+import { AutocompleteLibModule } from "angular-ng-autocomplete";
 
 // Tracker specific services
 import { TrackerApiService } from "./service/tracker-api.service";
@@ -223,7 +223,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     FullCalendarModule,
     NgxMaterialTimepickerModule,
     // IonicModule.forRoot(),
-    AutoCompleteModule,
+    AutocompleteLibModule,
     DragDropModule,
     MatSliderModule,
     MatButtonModule,

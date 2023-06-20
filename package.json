@@ -38,6 +38,7 @@
     "@ionic/pwa-elements": "^3.0.2",
     "@types/jquery": "^3.5.6",
     "@types/node": "16.4.1",
+    "angular-ng-autocomplete": "^2.0.12",
     "angularx-social-login": "^4.1.0",
     "axios": "^1.4.0",
     "bootstrap": "~5.0.2",
