@@ -544,121 +544,37 @@ export class ContextService {
     document.getElementById("rtcMessages").appendChild(div);
   }
 
-  copyInvite(data: any) {
-    try {
-      let meetingLink =
-        document.location.origin + "/joinconference?otum=" + data.otum;
-      let meetingName = data.meetingName;
-      let conferenceTopic = _.capitalize(meetingName);
-      let shareLinkTemplate = `*${
-        this.currentUser.userName
-      }* is inviting you to join *${conferenceTopic}*.\n\nDate: ${moment(
-        data.scheduleMeetStart
-      ).format("ll")}\nTime: ${moment(data.scheduleMeetStart).format(
-        "h:mm a"
-      )} - ${moment(data.scheduleMeetEnd).format(
-        "h:mm a"
-      )}\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: *${
-        data.otum
-      }*`;
+  generateInvite(data: any) {
+    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } = data;
+    let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
-      console.log(
-        data.date,
-        data.scheduleMeetDate,
-        data.start || data.scheduleMeetStart
-      );
-      let timezone = `\nUTC: ${moment(data.scheduleMeetStart)
-        .tz("UTC")
-        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
-        .tz("UTC")
-        .format("DD MMM YYYY h:mm a")}\nIST: ${moment(data.scheduleMeetStart)
-        .tz("Asia/Calcutta")
-        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
-        .tz("Asia/Calcutta")
-        .format("DD MMM YYYY h:mm a")}\nEST: ${moment(data.scheduleMeetStart)
-        .tz("EST")
-        .format("DD MMM YYYY h:mm a")} to ${moment(data.scheduleMeetEnd)
-        .tz("EST")
-        .format("DD MMM YYYY h:mm a")}`;
+    let conferenceTopic = _.capitalize(meetingName);
+    let shareLinkTemplate = `${
+      this.currentUser.userName
+    } is inviting you to join ${conferenceTopic}.\n\nDate: ${moment(scheduleMeetStart).tz(meeting.tz_label).format("ll")} (${meeting.tz_abbr})${meeting.tz_ext}\nTime: ${moment(
+      scheduleMeetStart
+    ).tz(meeting.tz_label).format("h:mm a")} - ${moment(scheduleMeetEnd).tz(meeting.tz_label).format(
+      "h:mm a"
+    )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
 
-      shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
+    let timezone = `\nUTC: ${this.getHumanTime(
+          scheduleMeetStart,
+          "UTC"
+        )} to ${this.getHumanTime(scheduleMeetEnd, "UTC")}\nIST: ${this.getHumanTime(
+          scheduleMeetStart,
+          "Asia/Calcutta"
+        )} to ${this.getHumanTime(scheduleMeetEnd, "Asia/Calcutta")}\nEST: ${this.getHumanTime(
+          scheduleMeetStart,
+          "EST"
+        )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
 
-      if (data.kind == "copy-clipboard") {
-        let $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(shareLinkTemplate).select();
-        document.execCommand("copy");
-        $temp.remove();
+    shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
-        this.showSnackBar("success", `Copied To Clipboard`, 2000);
-      } else if (data.kind == "iOS") {
-        window.open(
-          `https://apps.apple.com/us/app/unlimitedmeetings/id1545107625`
-        );
-      } else if (data.kind == "whatsapp") {
-        window.open(
-          `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (data.kind == "twitter") {
-        window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            shareLinkTemplate
-          )}`
-        );
-      } else if (data.kind == "gmail") {
-        if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
-          &body=${encodeURIComponent(shareLinkTemplate)}&tf=cm`);
-          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-        } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(
-            `mailto:?subject=&body=${encodeURIComponent(shareLinkTemplate)}`
-          );
-        }
-      } else if (data.kind == "sms") {
-        window.open(`sms:?=&body=${encodeURIComponent(shareLinkTemplate)}`);
-      } else if (data.kind == "copy-link") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(meetingLink).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.showSnackBar("success", `Link Copied To Clipboard`, 2000);
-      } else if (data.kind == "copy-code") {
-        var $temp = $("<textarea></textarea>");
-        $("body").append($temp);
-        $temp.val(data.otum).select();
-        document.execCommand("copy");
-        $temp.remove();
-        this.showSnackBar(
-          "success",
-          `Conference Code Copied To Clipboard`,
-          2000
-        );
-      } else if (data.kind == "return-template") {
-        return encodeURIComponent(shareLinkTemplate);
-      }
+    return shareLinkTemplate;
+  }
 
-      this.logger.info(
-        "UI",
-        `User=>'${this.currentUser.userName}' Shared a invite through ${data.kind} in the meeting => '${data.meetingName}'`,
-        {
-          meetingData: this.currentMeeting,
-          currentUser: this.currentUser,
-          shareLinkTemplate: shareLinkTemplate,
-        },
-        data.meetingUUID
-      );
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside shareLink() in meeting-dialog.component",
-        error,
-        data.meetingUUID
-      );
-    }
+  getHumanTime(time, tz) {
+    return moment(time).tz(tz).format("DD MMM YYYY h:mm a");
   }
 
   showNotification(data?: any, cb?: any) {

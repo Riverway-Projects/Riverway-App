@@ -52,16 +52,26 @@
           </mat-radio-group>
         </div>
         <div class="text-muted mb-2">Select Timezone</div>
-        <div class="text-muted mb-2">
-          <p-autoComplete
-            name="autocomplete"
-            [(ngModel)]="currentTZ"
-            placeholder="Timezone"
-            [dropdown]="true"
-            (completeMethod)="filterTimezones($event)"
-            [suggestions]="filteredTimezones"
-            field="tz_ext"
-          ></p-autoComplete>
+        <div class="ng-autocomplete mb-2">
+          <ng-autocomplete
+            [data]="timeZones"
+            [focusFirst]="true"
+            [initialValue]="currentTZ.name"
+            searchKeyword="name"
+            placeholder="Select country"
+            (selected)="selectEvent($event)"
+            [itemTemplate]="itemTemplate"
+            [notFoundTemplate]="notFoundTemplate"
+          >
+          </ng-autocomplete>
+
+          <ng-template #itemTemplate let-item>
+            <a [innerHTML]="item.name"></a>
+          </ng-template>
+
+          <ng-template #notFoundTemplate let-notFound>
+            <div [innerHTML]="notFound"></div>
+          </ng-template>
         </div>
         <div class="text-muted mb-2">Schedule Meeting Date and Time</div>
         <div>
@@ -140,6 +150,36 @@
       </div>
     </div>
 
+    <div class="scheduled-details">
+      <p>
+        Date:
+        <b>
+        {{
+          moment(scheduledMeetingData.scheduleMeetStart)
+            .tz(scheduledMeetingData.tz_label)
+            .format("ll")
+        }}
+        ({{ scheduledMeetingData.tz_abbr }})
+        {{ scheduledMeetingData.tz_ext }}
+      </b>
+      </p>
+      <p>
+        Time:
+        <b>
+        {{
+          moment(scheduledMeetingData.scheduleMeetStart)
+            .tz(scheduledMeetingData.tz_label)
+            .format("h:mm a")
+        }}
+        to
+        {{
+          moment(scheduledMeetingData.scheduleMeetEnd)
+            .tz(scheduledMeetingData.tz_label)
+            .format("h:mm a")
+        }}
+      </b>
+      </p>
+    </div>
     <div class="different-time-zone">
       <p>
         <b>UTC:</b>
@@ -191,7 +231,6 @@
         <button (click)="addToGoogEvent()">Add to google calendar</button>
       </div>
     </div>
-
     <app-invite></app-invite>
   </div>
 </p-dialog>

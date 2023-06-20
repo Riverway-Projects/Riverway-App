@@ -63,7 +63,6 @@ export class ScheduleConferenceComponent {
   allMeetingDetails = [];
   timeZoneNames = moment.tz.names();
   timeZones = [];
-  filteredTimezones = [];
   scheduledMeetingData: any = {};
 
   constructor(
@@ -86,7 +85,7 @@ export class ScheduleConferenceComponent {
     const currentTz = moment.tz.guess();
 
     for (var i in this.timeZoneNames) {
-      const obj = {
+      const obj: any = {
         tz_label: this.timeZoneNames[i],
         tz_value: this.timeZoneNames[i],
         tz_ext:
@@ -97,6 +96,8 @@ export class ScheduleConferenceComponent {
         tz_offset: moment.tz(this.timeZoneNames[i]).format("Z"),
         tz_abbr: moment.tz(this.timeZoneNames[i]).format("z"),
       };
+
+      obj["name"] = obj.tz_ext;
 
       if (this.timeZoneNames[i] == currentTz) {
         this.currentTZ = obj;
@@ -112,18 +113,10 @@ export class ScheduleConferenceComponent {
     console.log(test.event._def.extendedProps);
   }
 
-  filterTimezones(event) {
-    //in a real application, make a request to a remote url with the query and return filtered results, for demo we filter at client side
-    let filtered: any[] = [];
-    let query = event.query;
-    for (let i = 0; i < this.timeZones.length; i++) {
-      let tz = this.timeZones[i];
-      if (tz.tz_ext.toLowerCase().indexOf(query.toLowerCase()) > -1) {
-        filtered.push(tz);
-      }
+  selectEvent($event) {
+    if (typeof $event === "object") {
+      this.currentTZ = $event;
     }
-
-    this.filteredTimezones = filtered;
   }
 
   showCalender() {
@@ -249,7 +242,6 @@ export class ScheduleConferenceComponent {
       this.meetingName = meetingData.meetingName;
       this.startTime = startTime;
       this.endTime = endTime;
-      this.appContext.inviteMeetingDetails = meetingData;
 
       this.appContext.showSnackBar(
         "success",
@@ -277,8 +269,11 @@ export class ScheduleConferenceComponent {
           .format(),
         type: "scheduled",
         isOnlyScreen: this.isOnlyScreen.toString(),
-        ...this.currentTZ
+        ...this.currentTZ,
       };
+
+      // name is required only for UI for ng-autocomplete component.
+      delete this.scheduledMeetingData.name;
 
       this.logger.info(
         "UI",
@@ -286,6 +281,12 @@ export class ScheduleConferenceComponent {
         this.scheduledMeetingData,
         this.scheduledMeetingData.meetingUUID
       );
+
+      this.appContext.inviteMeetingDetails = {
+        ...meetingData,
+        ...this.scheduledMeetingData,
+      };
+
       this.api
         .updateMeetingDetails(this.scheduledMeetingData)
         .subscribe((tempD) => {
@@ -308,7 +309,7 @@ export class ScheduleConferenceComponent {
     let startDate = this.scheduledMeetingData.scheduleMeetStart;
     let endDate = this.scheduledMeetingData.scheduleMeetEnd;
 
-    let template = this.appContext.copyInvite({
+    let template = this.appContext.generateInvite({
       otum: this.otum,
       meetingName: this.meetingName,
       meetingUUID: this.meetingUUID,
@@ -342,25 +343,6 @@ export class ScheduleConferenceComponent {
     );
 
     this.appContext.addEventToGoogleCalendar(googObj);
-  }
-
-  shareLink(kind) {
-    this.appContext.copyInvite({
-      otum: this.otum,
-      meetingName: this.meetingName,
-      meetingUUID: this.meetingUUID,
-      kind,
-      type: "scheduled",
-      start: this.startTime,
-      date: moment(this.date).format("ll"),
-      end: this.endTime,
-      scheduleMeetStart: moment
-        .utc(moment(`${this.date} ${this.startTime}`, "YYYY-MM-DD HH:mm a"))
-        .format(),
-      scheduleMeetEnd: moment
-        .utc(moment(`${this.date} ${this.endTime}`, "YYYY-MM-DD HH:mm a"))
-        .format(),
-    });
   }
 
   OnDateChange(val) {
