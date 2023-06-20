@@ -150,6 +150,36 @@
       </div>
     </div>
 
+    <div class="scheduled-details">
+      <p>
+        Date:
+        <b>
+        {{
+          moment(scheduledMeetingData.scheduleMeetStart)
+            .tz(scheduledMeetingData.tz_label)
+            .format("ll")
+        }}
+        ({{ scheduledMeetingData.tz_abbr }})
+        {{ scheduledMeetingData.tz_ext }}
+      </b>
+      </p>
+      <p>
+        Time:
+        <b>
+        {{
+          moment(scheduledMeetingData.scheduleMeetStart)
+            .tz(scheduledMeetingData.tz_label)
+            .format("h:mm a")
+        }}
+        to
+        {{
+          moment(scheduledMeetingData.scheduleMeetEnd)
+            .tz(scheduledMeetingData.tz_label)
+            .format("h:mm a")
+        }}
+      </b>
+      </p>
+    </div>
     <div class="different-time-zone">
       <p>
         <b>UTC:</b>

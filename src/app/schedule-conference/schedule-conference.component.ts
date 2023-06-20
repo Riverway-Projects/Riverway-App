@@ -95,7 +95,6 @@ export class ScheduleConferenceComponent {
           this.timeZoneNames[i],
         tz_offset: moment.tz(this.timeZoneNames[i]).format("Z"),
         tz_abbr: moment.tz(this.timeZoneNames[i]).format("z"),
-        id: i,
       };
 
       obj["name"] = obj.tz_ext;
@@ -272,6 +271,9 @@ export class ScheduleConferenceComponent {
         isOnlyScreen: this.isOnlyScreen.toString(),
         ...this.currentTZ,
       };
+
+      // name is required only for UI for ng-autocomplete component.
+      delete this.scheduledMeetingData.name;
 
       this.logger.info(
         "UI",

@@ -545,15 +545,15 @@ export class ContextService {
   }
 
   generateInvite(data: any) {
-    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum } = data;
+    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } = data;
     let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
     let conferenceTopic = _.capitalize(meetingName);
     let shareLinkTemplate = `${
       this.currentUser.userName
-    } is inviting you to join ${conferenceTopic}.\n\nDate: ${moment(scheduleMeetStart).format("ll")}\nTime: ${moment(
+    } is inviting you to join ${conferenceTopic}.\n\nDate: ${moment(scheduleMeetStart).tz(meeting.tz_label).format("ll")} (${meeting.tz_abbr})${meeting.tz_ext}\nTime: ${moment(
       scheduleMeetStart
-    ).format("h:mm a")} - ${moment(scheduleMeetEnd).format(
+    ).tz(meeting.tz_label).format("h:mm a")} - ${moment(scheduleMeetEnd).tz(meeting.tz_label).format(
       "h:mm a"
     )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
 

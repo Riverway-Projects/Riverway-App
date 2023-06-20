@@ -60,6 +60,7 @@ export class InviteComponent implements OnInit {
           meetingName: meetingName,
           scheduleMeetStart,
           scheduleMeetEnd,
+          meeting: this.meetingObj
         });
       }
 
