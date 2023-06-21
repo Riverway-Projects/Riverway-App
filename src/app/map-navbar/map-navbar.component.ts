@@ -664,6 +664,7 @@ export class MapNavbarComponent implements OnInit {
   }
 
   copyURL(source?) {
+    
     let isActive = $('#share_modal_id').hasClass('active');
     if (source) {
       $('#share_media_modal').css('display', 'none');

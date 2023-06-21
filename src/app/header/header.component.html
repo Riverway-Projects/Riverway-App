@@ -3,8 +3,9 @@
     <div class="menu-icon" *ngIf="!appContext.sidebarActive" (click)="toggle()">
       <i class="fa fa-bars"></i>
     </div>
+    <!-- <span>where Is My Delivery</span> -->
   </div>
-
+  <span class="where-is-my-delivery">Where Is My Delivery</span>
   <div class="meeting-title-container">
     <div class="text-white" style="cursor: pointer;" (click)="renameMeetingTitle()"
       *ngIf="(appContext.currentMeeting && isMobileDevice) || (appContext.currentMeeting && appContext.isMobile)">
@@ -47,7 +48,7 @@
 <mat-menu #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test55</span>
+    <span>Version - {{appContext['version']}}test56</span>
   </button>
   <button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>

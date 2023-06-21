@@ -30,7 +30,8 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { interval } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
-import { GoogleMapsAPIWrapper, AgmMap, LatLngBounds, LatLngBoundsLiteral} from '@agm/core';
+// LatLngBounds, LatLngBoundsLiteral
+import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 
 
@@ -160,6 +161,26 @@ mobileEditField:boolean = false;
   statusShow:boolean = false;
   StatusData;
   timeGap: any;
+  taskAssignShow:boolean = false;
+  userInfoShow:boolean = true;
+  TaskAssignData = [
+    {id:1,email:"venu1@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:2,email:"venu2@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:3,email:"venu3@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:4,email:"venu4@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:5,email:"venu5@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:6,email:"venu6@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:7,email:"venu7@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:8,email:"venu8@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:9,email:"venu9@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:10,email:"venu10@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:11,email:"venu11@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
+    {id:12,email:"venu12@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"}
+  ]
+  assignTaskForm: FormGroup;
+  taskAssignIndex:number = null;
+  taskAssignupdateShow:boolean = false;
+  SHARE_URL = "http://localhost:4200/dc"
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -512,6 +533,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
      '';
   }
+  
   getErrorMobile() {
     return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
       this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
@@ -963,6 +985,47 @@ getLat(data){
       }
     
     }
+    copyURL(source?) {
+    
+      let isActive = $('#share_modal_id').hasClass('active');
+      if (source) {
+        $('#share_media_modal').css('display', 'none');
+        $('.alert').css('display', 'block');
+  
+        setTimeout(() => {
+          $('.alert').css('display', 'none');
+        }, 2000)
+        if (isActive) {
+          $("#share_modal_id").toggleClass('active');
+        }
+      }
+  
+      let dummy = document.createElement('input')
+      document.body.appendChild(dummy);
+      dummy.value = this.SHARE_URL;
+      if (this.isiOS()) {
+        var range,
+          selection;
+        range = document.createRange();
+        range.selectNodeContents(dummy);
+        selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        dummy.setSelectionRange(0, 999999);
+       // this._logger.info("UI", 'Sharing Link Through Copy. Link Copied.IOS.', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
+  
+      } else {
+        dummy.select();
+       // this._logger.info("UI", 'Link Copied to clipboard from map-navbar.component', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
+      }
+      document.execCommand('copy');
+      document.body.removeChild(dummy);
+      console.log("SHARE LINK: ", this.SHARE_URL);
+      window.location.href = "whatsapp://send?text=" + encodeURIComponent( " - " + "let's stay in sync: " + this.SHARE_URL);
+    }
+    isiOS() {
+      return navigator.userAgent.match(/ipad|iphone/i);
+    }
     checkfieds(data,ind){
       if(data == 'email'){
         this.emailField = true;
@@ -989,7 +1052,55 @@ getLat(data){
     }
     return true;
   }
+//Task Assign start
+taskAssign(){
+  this.userInfoShow = false;
+  this.taskAssignShow = true;
+  this.taskAssignForm();
+}
+taskAssignEdit(task,index){
+  this.assignTaskForm.setValue(
+    {
+      email:task?.email,
+      mobile:task?.mobile,
+      address:task?.address
 
+    }
+  );
+  this.taskAssignIndex = index;
+  this.taskAssignupdateShow = true;
+  console.log(this.taskAssignIndex,typeof this.taskAssignIndex,"check type")
+}
+updateTaskAssign(){
+  this.TaskAssignData[this.taskAssignIndex] = this.assignTaskForm.value;
+  this.taskAssignIndex = null;
+  this.taskAssignupdateShow = false;
+  this.assignTaskForm.reset();
+}
+taskAssignForm(){
+  let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+  let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+  this.assignTaskForm = this.formBuilder.group({
+    'email': [null,[Validators.required, Validators.pattern(emailregex)]],
+    'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+    'address': [null, [Validators.required]]
+ });
+}
+getTaskAssignErrorEmail() {
+  return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
+    this.assignTaskForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+   '';
+}
+getTaskAssignErrorMobile() {
+  return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
+    this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+   '';
+}
+
+userInfoShowFun(){
+  this.userInfoShow = true;
+  this.taskAssignShow = false;
+}
   sanitizeImage(image) {
     return 'data:image/jpg;base64,' + image;
   }

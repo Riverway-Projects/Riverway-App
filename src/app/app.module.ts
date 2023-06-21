@@ -76,7 +76,9 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 // import { ToastModule } from 'primeng/toast';
 import { CalendarModule } from 'primeng/calendar';
 import { AgmCoreModule, GoogleMapsAPIWrapper } from '@agm/core';
+import { AgmDirectionModule } from 'agm-direction';
 import { AgmOverlays } from "agm-overlays"
+
 // ngx-bootstrap imports
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -138,6 +140,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
 import { FeedbackModalComponent } from './feedback-modal/feedback-modal.component';
 import { ReportIssueComponent } from './report-issue/report-issue.component';
 import { FeatureComingSoonComponent } from './feature-coming-soon/feature-coming-soon.component';
+import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -184,6 +187,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ScreensharePortalComponent,
 
     MapComponent,
+    DeliveryCustomerViewComponent,
     MarkerComponent,
     MapNavbarComponent,
     MapUserviewComponent,
@@ -212,6 +216,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
       apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
       libraries: ['places','drawing']
     }),
+    AgmDirectionModule,
     AgmOverlays,
     ReactiveFormsModule,
     HeaderNsidebarModule,

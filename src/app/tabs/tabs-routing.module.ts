@@ -4,6 +4,7 @@ import { RootPageComponent } from '../root-page/root-page.component';
 
 import { TabsPage } from './tabs.page';
 
+
 const routes: Routes = [
   {
     path: '',
@@ -21,6 +22,7 @@ const routes: Routes = [
         path: 'teams',
         loadChildren: () => import('../teams-tab/teams-tab.module').then(m => m.TeamsModule)
       },
+    
       // {
       //   path: 'tracker',
       //   loadChildren: () => import('../tracker/tracker.module').then(m => m.TrackerPageModule)

@@ -104,25 +104,26 @@
       <div class="overflow-y-scroll" *ngIf="i?.infoSelected">
         
        <div class="chat_box teambox user_profile" id="team_user_profile">
-           <div  class="title_top_chat user_profile_top blue_c_bg">
+           <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
              <div class="chat_profile_top_inner">
-               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;">
+               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile_head " style="margin-top: 0px;width:100px;">
                  <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
                </div>
-               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile_head" style="margin-top: 10px;width:100px;color:#ffff;font-size: 14px;">
-                {{i?.userName}}
+               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun()" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+               
+               <span><mat-icon>person</mat-icon></span><span class="info-window-user-name">{{i?.userName}}</span>
                </div>
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
                  <a href="javascript:void(0)">
                    <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                  </a>
                </div>
-               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action" style="padding-right: 5px; margin-top:20px" >
+               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action icons-pos" style="padding-right: 25px; margin-top:0px" >
                  <!-- style="margin-top:20px;padding-right: 15px;" -->
                  <ul class="call_action_ul">
                    <li>
-                     <div href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
-                       <i class="fa fa-plus fa-lg blue"></i>
+                     <div  href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
+                       <i class="fa fa-tasks fa-lg blue"></i>
                      </div>
                    </li>
                    <!-- <li>
@@ -130,6 +131,12 @@
                        <i class="fa fa-qrcode fa-lg blue" (click)="getScanner(action)" [disabled]="action.isLoading"></i>
                      </div>
                    </li> -->
+                   <li>
+                    <div (click)="taskAssign()" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                      <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                      <img src="../../assets/icons/task-assign.svg"/>
+                    </div>
+                  </li>
                    <li>
                      <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                        <i class="fa fa-comment fa-lg blue"></i>
@@ -150,7 +157,7 @@
              </div>
            </div>
        <!-- current user Image start here -->
-           <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
+          <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
              <!-- <div class="profile_user">
                <img src="assets/img/default-user.png" alt="user_icon" />
              </div> -->
@@ -176,30 +183,16 @@
            </div>
            <!-- current user Image end here -->
            <!-- other user image start here -->
-           <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
-             <!-- <div class="profile_user">
-               <img src="assets/img/default-user.png" alt="user_icon" />
-             </div> -->
+           <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && userInfoShow" class="sub_bottom_bx user_profile_bot">
              <div class="profile_user">
                <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
-               <!-- <div class="maticoncam-div">
-                   <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
-               </div> -->
+              
            </div>
-       
-             <!-- <div class="team_info_list">
-             <div class="list_type">Event Name :
-             <span class="eventName"></span>
-           </div>
-         </div> -->
-       
              <!-- modified edit -->
              <h4 class="last-seen"></h4>
              <h4 class="profile-info"></h4>
             
-             
-       
-           </div>
+          </div>
            <!-- other user image start here -->
          </div>
           <!-- self user edit fields --> 
@@ -371,7 +364,7 @@
 </div>
 <!-- current user HTML end -->
 <!-- other users html start -->
-<div *ngIf="i.userUUID != currentUserDataMap?.userUUID" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
  <div class="email_container team_info_edit_wrapper" >
  
    <div class="email_holder_new form_group" >
@@ -402,6 +395,92 @@
  <!--map device to user html end-->
  </div>
 <!-- other users html end -->
+
+<!-- task assign info start -->
+<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && taskAssignShow">
+  <div  class="team_info_list team_info_edit_row mt-15">
+   <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
+      <form [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+        <div class="row">
+          <!-- <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10"> -->
+             <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3 float-start padding-l-r  assign-task-fields">
+              <div class="example-form">
+               
+                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields">
+                  <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
+                    <p>{{getErrorEmail()}}</p>
+                  </div>
+               </div>
+          </div>
+        <div  class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3 float-start padding-l-r  assign-task-fields">
+          <div class="example-form">
+              <!-- <mat-form-field class="example-full-width"> -->
+                <!-- <mat-label>Phone</mat-label> -->
+                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields">
+                <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
+                  <p>{{getTaskAssignErrorMobile()}}</p>
+                </div>
+            </div>
+      </div>
+      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+        <div class="example-form">
+            <!-- <mat-form-field class="example-full-width"> -->
+              <!-- <mat-label>Address</mat-label> -->
+              <input  placeholder="Address"  formControlName="address" class="assign-task-input-fields">
+              <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
+                <p>please enter address</p>
+              </div>
+          </div>
+       </div>
+      <!-- </div> -->
+       <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
+        <div class="assign-task-btn float-start">
+         
+          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid">Submit</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign()">Update</button>
+       </div>
+       </div>
+
+
+        </div>
+      </form>
+        <div class="assign-task-form-div text-left">
+          <p class="task-list-heading">Task List</p>
+          <div class="row task-details-card assign-task-scroll">
+            <mat-card *ngFor="let task of TaskAssignData;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
+              <mat-card-content class="row">
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
+                    <label class="task-label">E-mail</label>
+                    <p class="task-details">{{task?.email}}</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
+                    <label class="task-label">Phone</label>
+                    <p class="task-details">{{task?.mobile}}</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">Address</label>
+                    <p class="task-details">{{task?.address}}</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl">
+                    <button class="edit-btn" (click)="taskAssignEdit(task,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
+               
+    <a id="shareInviteCopyLink" href="javascript:void(0);"
+      (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
+     copy </a>
+                  </div>
+              </mat-card-content>
+            </mat-card>
+
+
+
+          </div>
+        </div>
+
+     
+   </div>
+  </div>
+</div>
+<!-- task assign info end -->
      </div>
 
 

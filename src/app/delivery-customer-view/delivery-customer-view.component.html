@@ -1,0 +1,210 @@
+<div class="homepage-container h-100 m-0 " [class.sidebar-active]="appContext.sidebarActive"
+  [class.home-grid]="!appContext.isMobile">
+  <div class="sidebar-backdrop" *ngIf="appContext.isMobile && appContext.sidebarActive"
+    (click)="appContext.sidebarActive = false">
+  </div>
+  <div class="sidebar-holder" [class.home-fixed]="appContext.isMobile">
+    <app-sidebar></app-sidebar>
+  </div>
+  <div class="main-container-holder">
+
+    <app-header></app-header>
+
+    <div class="root-page align-items-center">
+     
+      <div class="tracker-handles full-width">
+        <agm-map [latitude]="lat" [longitude]="lng">
+          <agm-overlay *ngFor="let item of data; let i = index" class="marker_pic" [animation]="an"
+            [markerClickable]="false"
+            [latitude]="item?.lat" [longitude]="item?.lng" [label]="i?.userName">
+              <div class="marker-parent-div " >
+              <span class="tooltiptext">{{item?.userName}}</span>
+              <img class="profile-pic" (click)="showinfow(item)"  src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+              <div class="marker" [style.background]="getcolor()">
+              </div>
+              <span class="beacon"></span>
+              </div>
+              <!-- <agm-info-window *ngIf="item?.info" class="no-pad">
+               
+                <div *ngIf="item?.userName !== 'target destination'" class="custom-info-window">
+                  <div class="custom-info-window-header">
+                    <div class="close-icon-div"></div>
+                    <p class="user-name">Venu Admin</p>
+                    <div  class="call_action icons-pos" style="padding: 10px; margin-right:20px" >
+                     
+                      <ul class="call_action_ul">
+                        <li>
+                          <div  href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                            <i class="fa fa-comment fa-lg blue"></i>
+                          </div>
+                        </li>
+                        <li>
+                          <div href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                            <i class="fa fa-phone fa-lg blue"></i>
+                          </div>
+                        </li>
+                        <li>
+                          <div  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                            <i class="fa fa-video-camera fa-lg blue"></i>
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="custom-infow-window-body">
+                    <div class="custom-profile-pic">
+                      <img class="custom-profile-img" src="../../assets/img/default-user.png"/>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="custom-info-window customer-info-window" 
+                *ngIf="item?.userName === 'target destination'">
+                <div class="close-btn">
+                  <button class="close-icon" (click)="closeInfo(i)"><mat-icon>close</mat-icon></button>
+                </div>
+                  <div class="address">
+                    <p class="order-id">Order ID: <span>001234567</span></p>
+                    <p class="mb-0 pt-2">Mobile: <span>8865489790</span></p>
+                    <p class="mb-0">Email: <span>Testing@riverway.com</span></p>
+                    <p class="address-heading">Address:</p>
+                    <p class="address">Address: 3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                  </div>
+                </div>
+
+              </agm-info-window> -->
+              <agm-info-window   class="" [ngClass]="item?.userName !== 'target destination' ? 'chat_box':''">
+                <div class="overflow-y-scroll" *ngIf="item?.info && item?.userName !== 'target destination'">
+                  
+                 <div class="chat_box teambox user_profile" id="team_user_profile">
+                     <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
+                       <div class="chat_profile_top_inner">
+                        
+                         <div  (click)="userInfoShowFun()" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+                         
+                         <span><mat-icon>person</mat-icon></span><span class="info-window-user-name">{{item?.userName}}</span>
+                         </div>
+                         <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
+                           <a href="javascript:void(0)">
+                             <img class="btn_close" (click)="closeInfo(item,i)" src="assets/img/close_edit.png" alt="close_icon" />
+                           </a>
+                         </div>
+                         <div  class="call_action icons-pos" style="padding-right: 25px; margin-top:0px" >
+                           <!-- style="margin-top:20px;padding-right: 15px;" -->
+                           <ul class="call_action_ul">
+                             <li>
+                               <div  href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
+                                 <i class="fa fa-tasks fa-lg blue"></i>
+                               </div>
+                             </li>
+                        
+                      
+                             <li>
+                               <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                                 <i class="fa fa-comment fa-lg blue"></i>
+                               </div>
+                             </li>
+                             <li>
+                               <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                                 <i class="fa fa-phone fa-lg blue"></i>
+                               </div>
+                             </li>
+                             <li>
+                               <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                                 <i class="fa fa-video-camera fa-lg blue"></i>
+                               </div>
+                             </li>
+                           </ul>
+                         </div>
+                       </div>
+                     </div>
+              
+                     <!-- other user image start here -->
+                     <div class="sub_bottom_bx user_profile_bot">
+                       <div class="profile_user">
+                         <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
+                        
+                     </div>
+                       <!-- modified edit -->
+                       <h4 class="last-seen"></h4>
+                       <h4 class="profile-info"></h4>
+                      
+                    </div>
+                     <!-- other user image start here -->
+                   </div>
+                    <!-- self user edit fields --> 
+       
+          <!-- other users html start -->
+          <div  #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+           <div class="email_container team_info_edit_wrapper" >
+           
+             <div class="email_holder_new form_group" >
+               <span class="email_label re_edit_email">
+               </span>
+               <div>
+                 <a class="editEmail" href="javascript:void(0)" >Email: {{i?.useremail ? i?.useremail:'NA'}}</a>
+               </div>
+           
+             </div>
+           
+           </div>
+           
+           <div class="phone_container">
+             
+             <div class="phone_holder">
+               <span class="mobile_label re_edit_phone"></span>
+               <div >
+                 <a class="editMobile" href="javascript:void(0)" >Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
+               </div>
+             </div>
+           
+          
+          
+           </div>
+           
+           
+           <!--map device to user html end-->
+           </div>
+          <!-- other users html end -->
+          
+               </div>
+          
+               <div class="" *ngIf="item?.info && item?.userName == 'target destination'">
+                <div class="custom-info-window customer-info-window" 
+              >
+                <div class="close-btn">
+                  <button class="close-icon" (click)="closeInfo(item,i)"><mat-icon>close</mat-icon></button>
+                </div>
+                  <div class="address">
+                    <p class="order-id">Order ID: <span>001234567</span></p>
+                    <p class="mb-0 pt-2">Mobile: <span>8865489790</span></p>
+                    <p class="mb-0">Email: <span>Testing@riverway.com</span></p>
+                    <p class="address-heading">Address:</p>
+                    <p class="address">Address: 3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                  </div>
+                </div>
+                </div>
+               </agm-info-window>
+            </agm-overlay>
+         
+        <agm-direction [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination">
+        </agm-direction>
+        </agm-map>
+
+      </div>
+
+    </div>
+
+   
+
+  </div>
+</div>
+
+
+
+
+
+
+
+
+

@@ -203,6 +203,14 @@
 .leave-meeting-header {
   display: none !important;
 }
+.where-is-my-delivery{
+   font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+    display: none;
+    width: 300px;
+    margin: 0 auto;
+}
 
 @media screen and (max-width: 992px) {
   .leave-meeting-header {

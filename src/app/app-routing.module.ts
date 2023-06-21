@@ -4,6 +4,7 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 // import { JoinEventComponent } from './join-event/join-event.component';
 import { RootPageComponent } from './root-page/root-page.component';
 import { PortalComponent } from './portal/portal.component';
+import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
 
 const routes: Routes = [
   {
@@ -15,6 +16,7 @@ const routes: Routes = [
   // { path: 'join-group', component: JoinEventComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'app', component: RootPageComponent },
+  {path:'delivery',component:DeliveryCustomerViewComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
