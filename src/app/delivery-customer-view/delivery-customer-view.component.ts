@@ -128,6 +128,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       this._logger.info("UI","location reciving from socket",{data:res})
     for (let i = 0; i < this.data?.length;i++) {
      if(res?.userUUID == this.data[i]?.userUUID){
+      console.log(res,"res socket")
        this.data[i].lat = parseFloat(res?.lastLoc?.lat);
        this.data[i].lng = parseFloat(res?.lastLoc?.lng);
        this.origin.lat =  parseFloat(res?.lastLoc?.lat);
