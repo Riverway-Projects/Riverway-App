@@ -533,7 +533,8 @@ for(let i = 0;i < this.userListData?.length;i++){
       this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
      '';
   }
-  
+ 
+ 
   getErrorMobile() {
     return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
       this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :

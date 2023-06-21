@@ -5622,7 +5622,10 @@ display: block !important;
       margin-top: 15px;
     }
   }
-  
   //task assign css end 
+  ::ng-deep .destination-icon{
+    background: none !important;
+    box-shadow: none !important;
+}
 //map component css end
     

@@ -271,7 +271,7 @@ public markerOptions = {
 isiOS() {
   return navigator.userAgent.match(/ipad|iphone/i);
 }
-getIconUrl(){ 
+getIconUrl(item){ 
  
     return '../../assets/img/green-rw-marker-60.svg'
   }
