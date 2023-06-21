@@ -76,7 +76,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   showjoinoptions: Boolean = false;
   showjoinmeeting: Boolean = false;
   showScheduleMeeting: Boolean = false;
-  showCreateMeetingTopic: Boolean = false;
+  showCreateMeetingDialog: Boolean = false;
   showjoinoptionsrefresh: Boolean = true;
   showTrackerDialog: Boolean = false;
 
@@ -112,7 +112,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public registerDialog: MatDialog,
     public loginDialog: MatDialog,
     public ngZone: NgZone,
-    public appContext?: ContextService
+    public appContext?: ContextService,
   ) {
     window["onSignIn"] = this.onSignIn;
     window["cdu"] = this.api.createDummyUser.bind(this.api);
@@ -309,7 +309,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
-    this.showCreateMeetingTopic = false;
+    this.showCreateMeetingDialog = false;
     //  this.createMeetingDialog(event)
     this.appContext.localStream = await this.localMedia.getMedia(
       event.audioKind,
@@ -353,7 +353,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.isAppFG = true;
       localStorage.setItem("isAppFG", "false");
     }
-    this.showCreateMeetingTopic = false;
+    this.showCreateMeetingDialog = false;
     this.meetingDetails = data["meetingData"];
     this.meetingToken = data["meetingToken"];
     this.newMeeting = true;
@@ -385,7 +385,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.meetingCheckData["user"]["userUUID"] ||
       this.appContext.currentUser
     ) {
-      this.showCreateMeetingTopic = true;
+      this.showCreateMeetingDialog = true;
     } else {
       // this.showCreateUser = true;
       this.common.auth.next("login");
@@ -439,7 +439,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   showNextDialog() {
     if (this.appContext["nextDialog"] == "meeting") {
-      this.showCreateMeetingTopic = true;
+      this.showCreateMeetingDialog = true;
     } else if (this.appContext["nextDialog"] == "schedule-meeting") {
       this.showScheduleMeeting = true;
     } else if (this.appContext["nextDialog"] == "tracker") {
@@ -491,7 +491,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   hideCreateMeeting(event) {
-    this.showCreateMeetingTopic = false;
+    this.showCreateMeetingDialog = false;
     this.appContext.isActiveInMeeting = false;
   }
 

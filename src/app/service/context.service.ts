@@ -545,28 +545,43 @@ export class ContextService {
   }
 
   generateInvite(data: any) {
-    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } = data;
+    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } =
+      data;
     let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
     let conferenceTopic = _.capitalize(meetingName);
     let shareLinkTemplate = `${
       this.currentUser.userName
-    } is inviting you to join ${conferenceTopic}.\n\nDate: ${moment(scheduleMeetStart).tz(meeting.tz_label).format("ll")} (${meeting.tz_abbr})${meeting.tz_ext}\nTime: ${moment(
+    } is inviting you to join ${conferenceTopic}.\n\nDate: ${moment(
       scheduleMeetStart
-    ).tz(meeting.tz_label).format("h:mm a")} - ${moment(scheduleMeetEnd).tz(meeting.tz_label).format(
-      "h:mm a"
-    )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
+    )
+      .tz(meeting.tz_label)
+      .format("ll")} (${meeting.tz_abbr})${meeting.tz_ext}\nTime: ${moment(
+      scheduleMeetStart
+    )
+      .tz(meeting.tz_label)
+      .format("h:mm a")} - ${moment(scheduleMeetEnd)
+      .tz(meeting.tz_label)
+      .format(
+        "h:mm a"
+      )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
 
     let timezone = `\nUTC: ${this.getHumanTime(
-          scheduleMeetStart,
-          "UTC"
-        )} to ${this.getHumanTime(scheduleMeetEnd, "UTC")}\nIST: ${this.getHumanTime(
-          scheduleMeetStart,
-          "Asia/Calcutta"
-        )} to ${this.getHumanTime(scheduleMeetEnd, "Asia/Calcutta")}\nEST: ${this.getHumanTime(
-          scheduleMeetStart,
-          "EST"
-        )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
+      scheduleMeetStart,
+      "UTC"
+    )} to ${this.getHumanTime(
+      scheduleMeetEnd,
+      "UTC"
+    )}\nIST: ${this.getHumanTime(
+      scheduleMeetStart,
+      "Asia/Calcutta"
+    )} to ${this.getHumanTime(
+      scheduleMeetEnd,
+      "Asia/Calcutta"
+    )}\nEST: ${this.getHumanTime(
+      scheduleMeetStart,
+      "EST"
+    )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
 
     shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
