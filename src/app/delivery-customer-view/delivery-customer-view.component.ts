@@ -128,10 +128,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
       this._logger.info("UI","location reciving from socket",{data:res})
     for (let i = 0; i < this.data?.length;i++) {
      if(res?.userUUID == this.data[i]?.userUUID){
-       this.data[i].lat = res?.lastLoc?.lat;
-       this.data[i].lng = res?.lastLoc?.lng;
-       this.origin.lat = this.lat;
-       this.origin.lng = this.lng;
+       this.data[i].lat = parseFloat(res?.lastLoc?.lat);
+       this.data[i].lng = parseFloat(res?.lastLoc?.lng);
+       this.origin.lat =  parseFloat(res?.lastLoc?.lat);
+       this.origin.lng =  parseFloat(res?.lastLoc?.lat);
+       console.log(this.origin,this.data[i],"origin data socket lat lng")
         } 
       }
     })
@@ -183,8 +184,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     if(this.data[i]?.lat == position.coords.latitude && this.data[i]?.lng == position.coords.longitude){
                       // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }else{
-                      this.origin.lat = this.lat;
-                      this.origin.lng = this.lng;
+                      this.origin.lat = position.coords.latitude;
+                      this.origin.lng = position.coords.longitude;
                       console.log("prev and current not same");
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                       this._trackerUsers.browserlocationPublished(obj);
