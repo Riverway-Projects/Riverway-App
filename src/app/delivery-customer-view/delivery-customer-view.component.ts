@@ -32,7 +32,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   eventObj: any;
   userObj: any;
   token:any;
-  SHARE_URL = "http://localhost:4200/delivery";   
+  SHARE_URL = "https://falcond.riverway.in/delivery";   
   constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,

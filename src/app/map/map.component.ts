@@ -180,7 +180,7 @@ mobileEditField:boolean = false;
   assignTaskForm: FormGroup;
   taskAssignIndex:number = null;
   taskAssignupdateShow:boolean = false;
-  SHARE_URL = "http://localhost:4200/dc"
+  SHARE_URL = "https://falcond.riverway.in/delivery"; 
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
