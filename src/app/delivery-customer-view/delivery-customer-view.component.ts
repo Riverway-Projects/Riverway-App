@@ -14,6 +14,7 @@ import { MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
+import { type } from 'os';
 
 @Component({
   selector: 'app-delivery-customer-view',
@@ -21,8 +22,8 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
   styleUrls: ['./delivery-customer-view.component.scss'],
 })
 export class DeliveryCustomerViewComponent implements OnInit {
-  lat: Number = null;
-  lng: Number = null;
+  lat = null;
+  lng = null;
   currentUserDataMap;
   currentPosition;
   browserInterval;
@@ -90,8 +91,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 // alert("match")
                 this.lat = lati;
                 this.lng = long;
-                this.origin.lat = this.lat;
-                this.origin.lng = this.lng;
+                console.log(typeof lati,typeof long,"datatype")
+                this.origin.lat = lati;
+                this.origin.lng = long;
+                console.log(typeof lati,typeof long,"datatype")
+                console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                 let del:any = { lat: this.lat, lng: this.lng,userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false };
                 this.data.push(del);

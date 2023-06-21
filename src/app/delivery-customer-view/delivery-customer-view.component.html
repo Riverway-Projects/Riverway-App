@@ -1,9 +1,9 @@
-<div class="homepage-container h-100 m-0 " [class.sidebar-active]="appContext.sidebarActive"
-  [class.home-grid]="!appContext.isMobile">
-  <div class="sidebar-backdrop" *ngIf="appContext.isMobile && appContext.sidebarActive"
-    (click)="appContext.sidebarActive = false">
+<div class="homepage-container h-100 m-0 " [class.sidebar-active]="_appContext.sidebarActive"
+  [class.home-grid]="!_appContext.isMobile">
+  <div class="sidebar-backdrop" *ngIf="_appContext.isMobile && _appContext.sidebarActive"
+    (click)="_appContext.sidebarActive = false">
   </div>
-  <div class="sidebar-holder" [class.home-fixed]="appContext.isMobile">
+  <div class="sidebar-holder" [class.home-fixed]="_appContext.isMobile">
     <app-sidebar></app-sidebar>
   </div>
   <div class="main-container-holder">
@@ -187,7 +187,7 @@
                </agm-info-window>
             </agm-overlay>
          
-        <agm-direction [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination">
+        <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination">
         </agm-direction>
         </agm-map>
 
