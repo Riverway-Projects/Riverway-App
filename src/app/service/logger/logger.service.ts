@@ -27,6 +27,7 @@ export class LoggerService {
   connected = false;
   browserDetails: any;
   connectionObserver = new BehaviorSubject("");
+  sessionId;
 
   constructor(private platform: Platform) {
     this.url = new Utility().getLoggerURL();
@@ -36,6 +37,7 @@ export class LoggerService {
 
   loggerinit(token, data, noTokenSocket?) {
     this.setData(data);
+    this.sessionId = sessionStorage.getItem('ulm_sid');
 
     if (token != "notoken" && noTokenSocket) {
       noTokenSocket.disconnect();
@@ -164,6 +166,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
+      sessionId: this.sessionId,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),
       data: {
@@ -198,6 +201,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      sessionId: this.sessionId,
       hostURL: document.location.host,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),
@@ -238,6 +242,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      sessionId: this.sessionId,
       hostURL: document.location.host,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),
