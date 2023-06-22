@@ -28,12 +28,7 @@ export class ContextService {
   servers = {
     iceServers: [
       {
-        urls: [
-          "turn:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:3478",
-          "turn:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:5349",
-          "stun:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:3478",
-          "stun:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:5349",
-        ],
+        urls: environment.iceServers,
         username: "riverway",
         credential: "Apollo13",
       },
