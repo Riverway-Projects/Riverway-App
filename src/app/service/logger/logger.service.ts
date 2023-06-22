@@ -132,7 +132,7 @@ export class LoggerService {
           eventName: this.eventName,
           userUUID: this.userUUID,
           userName: this.userName,
-          appName: "Riverway App",
+          appName: "WebAngular",
           env: environment.environment,
         };
       }
@@ -152,7 +152,7 @@ export class LoggerService {
     }
     let item = {
       logMessage: message,
-      app: "Riverway App",
+      app: "WebAngular",
       log: "FE-angular",
       logType: "error",
       module,
@@ -191,7 +191,7 @@ export class LoggerService {
       log: "FE-angular",
       logType: "debug",
       logCode: 300,
-      app: "Riverway App",
+      app: "WebAngular",
       module,
       Appversion: environment.version,
       userUUID: this.userUUID,
@@ -231,7 +231,7 @@ export class LoggerService {
       logMessage: message,
       log: "FE-angular",
       logType: "info",
-      app: "Riverway App",
+      app: "WebAngular",
       module,
       Appversion: "1.12", // environment.version,
       logCode: 100,
