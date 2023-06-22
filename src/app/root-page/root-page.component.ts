@@ -210,7 +210,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
 
     this.subs.map((sub) => sub.unsubscribe());
-    this.logger.info("UI", "Root page initiated", {});
+
+    if(!sessionStorage.getItem('root_init')) {
+      this.logger.info("UI", "Root page initiated", { initial: true });
+      sessionStorage.setItem('root_init', "true");
+    } else {
+      this.logger.info("UI", "Root page initiated", { initial: false });
+    }
+
 
     this.route.queryParams.subscribe((params) => {
       if (params.otum) {
@@ -632,7 +639,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.audioKind,
       this.videoKind,
       this.meetingDetails
-    );
+    ); 
     if (!this.meetingToken) {
       this.api
         .getMeetingToken(this.meetingDetails["meetingUUID"])

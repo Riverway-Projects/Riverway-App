@@ -639,12 +639,8 @@ export class MeetingDialogComponent implements OnInit {
           }
         });
 
-        // this.meetingFacade.verifyMeetinTokenObs.subscribe((data) => {
-        //   if (data["status"] && this.meetingFacade) {
         this.meetingFacade.makeJoinRequest((data) => {},
         this.meetingDetails["meetingUUID"]);
-        //   }
-        // });
       } else {
         // Host case
         this.showconfirm = false;
