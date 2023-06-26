@@ -27,7 +27,7 @@ export class RtcService {
     this.url = utility.getRTCSocketURL('rtc');
 
     this.socket = io(this.url, {
-      query: { token, device: 'web' },
+      query: { token, device: 'web', ulm_sid: sessionStorage.getItem('ulm_sid') },
     });
 
     this.socket.iceCandidateObservers = {};

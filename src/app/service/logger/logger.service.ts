@@ -27,6 +27,7 @@ export class LoggerService {
   connected = false;
   browserDetails: any;
   connectionObserver = new BehaviorSubject("");
+  sessionId;
 
   constructor(private platform: Platform) {
     this.url = new Utility().getLoggerURL();
@@ -36,6 +37,7 @@ export class LoggerService {
 
   loggerinit(token, data, noTokenSocket?) {
     this.setData(data);
+    this.sessionId = sessionStorage.getItem('ulm_sid');
 
     if (token != "notoken" && noTokenSocket) {
       noTokenSocket.disconnect();
@@ -130,7 +132,7 @@ export class LoggerService {
           eventName: this.eventName,
           userUUID: this.userUUID,
           userName: this.userName,
-          appName: "Riverway App",
+          appName: "WebAngular",
           env: environment.environment,
         };
       }
@@ -150,7 +152,7 @@ export class LoggerService {
     }
     let item = {
       logMessage: message,
-      app: "Riverway App",
+      app: "WebAngular",
       log: "FE-angular",
       logType: "error",
       module,
@@ -164,6 +166,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostURL: document.location.host,
+      sessionId: this.sessionId,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),
       data: {
@@ -188,7 +191,7 @@ export class LoggerService {
       log: "FE-angular",
       logType: "debug",
       logCode: 300,
-      app: "Riverway App",
+      app: "WebAngular",
       module,
       Appversion: environment.version,
       userUUID: this.userUUID,
@@ -198,6 +201,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      sessionId: this.sessionId,
       hostURL: document.location.host,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),
@@ -227,7 +231,7 @@ export class LoggerService {
       logMessage: message,
       log: "FE-angular",
       logType: "info",
-      app: "Riverway App",
+      app: "WebAngular",
       module,
       Appversion: "1.12", // environment.version,
       logCode: 100,
@@ -238,6 +242,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
+      sessionId: this.sessionId,
       hostURL: document.location.host,
       timezoneOffset: new Date().getTimezoneOffset(),
       timezone: moment.tz.guess(),

@@ -14,9 +14,11 @@ const routes: Routes = [
   //   loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
   // },
   // { path: "create", component: CreateeventComponent },
-  { path: "", component: RootPageComponent },
+  { path: "", redirectTo: 'meeting', pathMatch: 'full' },
+  { path: "meeting", component: RootPageComponent },
   // { path: 'testing', component: MeetingtestComponent },
-  { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
+  { path: 'joinconference', redirectTo: 'meeting/joinconference', pathMatch: 'full' },//JoinMeetingComponent
+  { path: 'meeting/joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'terms', component: TermsComponent }, // new portal component
   { path: 'privacy', component: PrivacyPolicyComponent }, // new portal component
   { path: 'contact', component: ContactComponent }, // new portal component
