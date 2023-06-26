@@ -146,7 +146,7 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
-<app-createmeeting *ngIf="showCreateMeetingTopic" (createMeetingOutput)="createMeetingInput($event)"
+<app-createmeeting *ngIf="showCreateMeetingDialog" (createMeetingOutput)="createMeetingInput($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
 
 <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"

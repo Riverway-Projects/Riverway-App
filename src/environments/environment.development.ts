@@ -20,5 +20,11 @@ export const environment = {
   translatorApiURL: 'https://api.cognitive.microsofttranslator.com/translate',
   rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
   version: config(),
-  enableLocalLog: false
+  enableLocalLog: false,
+  iceServers: [
+    "turn:turn.riverway.in:3478",
+    "turn:turn.riverway.in:5349",
+    "stun:stun.riverway.in:3478",
+    "stun:stun.riverway.in:5349",
+  ]
 };

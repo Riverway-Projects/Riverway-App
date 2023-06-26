@@ -12,7 +12,7 @@ import {
   Router,
   RoutesRecognized,
 } from "@angular/router";
-
+import { v4 as uuidv4 } from "uuid";
 import { Platform } from "@angular/cdk/platform";
 import { ApiService } from "./service/api.service";
 import { RtcService } from "./service/rtc.service";
@@ -71,6 +71,10 @@ export class AppComponent implements OnInit {
     ) {
       window.console.log = () => {};
       window.console.error = () => {};
+    }
+
+    if(!sessionStorage.getItem('ulm_sid')) {
+      sessionStorage.setItem('ulm_sid', uuidv4());
     }
 
     this.router.events.subscribe((event: Event) => {
