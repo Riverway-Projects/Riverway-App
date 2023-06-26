@@ -98,7 +98,7 @@ display: block !important;
     @import "./../../variables";
 
     .homepage-container {
-      overflow: auto;
+    //   overflow: auto;
       &.sidebar-active {
         & .sidebar-holder {
           display: block;
@@ -253,7 +253,7 @@ display: block !important;
       grid-gap: 10px;
     
       img {
-        width: 150px;
+        // width: 150px;
       }
     .full-width{
       width: 100%;
@@ -1046,6 +1046,7 @@ display: block !important;
   float: left;
   padding: 14px 15px 10px;
   width: 100%;
+//   margin-top: 15px;
   }
   .chat_box .chat_profile_top_inner {
   align-items: center;
@@ -1091,8 +1092,12 @@ display: block !important;
   // height: 384px !important; 
   // height: 280px !important; 
   min-height: 250px;
-  top: -15px;
+  top: 0px;
   position: relative;
+  }
+  .info-show-tabs{
+    position: relative;
+    top: -15px;
   }
   // ::ng-deep .gm-style-iw .gm-style-iw-c{
   // padding: 0px !important;
@@ -1140,6 +1145,26 @@ display: block !important;
   margin-left: 4px;
   cursor: pointer !important;
   }
+//   .chat_box .title_top_chat .call_action ul li::after{
+//     border-bottom: 2.5px solid #ffffff;
+//     position: absolute;
+//     content: "";
+//     width: 70%;
+//     transform: translateX(-50%);
+//     bottom: -6px;
+//     left: 50%;
+//     background-color: #3579dc;
+//     color: #ffffff;
+//   }
+  .chat_box .title_top_chat .call_action ul li div:hover{
+    background-color: #3579dc;
+    color: #ffffff;
+  }
+  .active-class{
+    background-color: #3579dc !important;
+    color: #ffffff !important;
+  }
+
   .chat_box .title_top_chat .call_action ul li span {
   color: #fff;
   font-size: 10px;
@@ -1163,6 +1188,7 @@ display: block !important;
   height: 34px;
   justify-content: center;
   width: 34px; 
+  color: #3579dc;
   }
   
   .chat_box .title_top_chat .call_action ul li a img{max-width: 20px;}
@@ -1926,9 +1952,9 @@ display: block !important;
   position: relative;
   }
   
-  .blue {
-  color: #3579dc;
-  }
+//   .blue {
+//   color: #3579dc;
+//   }
   
   .red {
   color: #ff1919;
@@ -4795,7 +4821,7 @@ display: block !important;
       bottom: 5px;
     }
     .blue{
-      color: #3579dc;
+    //   color: #3579dc;
       font-size: 12px;
    }
    .chat_box .title_top_chat .call_action ul li div {
@@ -5616,6 +5642,10 @@ display: block !important;
     position: relative;
     bottom: 5px;
     text-decoration: underline;
+    word-wrap: break-word;
+    width: 150px;
+    display: inline-block;
+
   }
   @media only screen and (max-width: 600px) {
     .mbl-view {
@@ -5626,6 +5656,14 @@ display: block !important;
   ::ng-deep .destination-icon{
     background: none !important;
     box-shadow: none !important;
+}
+.small-profile-pic{
+    width: 30px;
+    height: 30px;
+    position: relative;
+    bottom: 5px;
+    margin-right: 5px;
+    cursor: pointer;
 }
 //map component css end
     

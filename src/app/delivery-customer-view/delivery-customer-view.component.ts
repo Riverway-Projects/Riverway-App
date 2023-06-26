@@ -22,6 +22,7 @@ import { type } from 'os';
   styleUrls: ['./delivery-customer-view.component.scss'],
 })
 export class DeliveryCustomerViewComponent implements OnInit {
+  an = "DROP";
   lat = null;
   lng = null;
   currentUserDataMap;
@@ -32,6 +33,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   eventObj: any;
   userObj: any;
   token:any;
+  infoShow = "profile"
   SHARE_URL = "https://falcond.riverway.in/delivery";   
   constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
@@ -92,8 +94,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.lat = lati;
                 this.lng = long;
                 console.log(typeof lati,typeof long,"datatype")
-                this.origin.lat = lati;
-                this.origin.lng = long;
+                this.origin.lat = Number(lati);
+                this.origin.lng = Number(long);
                 console.log(typeof lati,typeof long,"datatype")
                 console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
@@ -124,20 +126,21 @@ export class DeliveryCustomerViewComponent implements OnInit {
       
     });
    
-    this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-      this._logger.info("UI","location reciving from socket",{data:res})
-    for (let i = 0; i < this.data?.length;i++) {
-     if(res?.userUUID == this.data[i]?.userUUID){
-      console.log(res,"res socket");
-      let sdata = JSON.parse(res?.lastLoc);
-       this.data[i].lat = parseFloat(sdata?.lat);
-       this.data[i].lng = parseFloat(sdata?.lng);
-       this.origin.lat =  parseFloat(sdata?.lat);
-       this.origin.lng =  parseFloat(sdata?.lat);
-       console.log(this.origin,this.data[i],"origin data socket lat lng")
-        } 
-      }
-    })
+    // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
+    //   this._logger.info("UI","location reciving from socket",{data:res})
+    // for (let i = 0; i < this.data?.length;i++) {
+    //  if(res?.userUUID == this.data[i]?.userUUID){
+    //   console.log(res,"res socket");
+    //   let sdata = JSON.parse(res?.lastLoc);
+    //    this.data[i].lat = parseFloat(sdata?.lat);
+    //    this.data[i].lng = parseFloat(sdata?.lng);
+
+    //    this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
+    //   // this.origin.lng =  Number(sdata?.lat);
+    //    console.log(this.origin,this.data[i],"origin data socket lat lng")
+    //     } 
+    //   }
+    // })
 
   }  
   trackFromBrowser(){
@@ -214,6 +217,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
     clearInterval(this.browserInterval);
   }
   }
+  infotabsShow(data){
+    this.infoShow = data;
+  }
   copyURL(source?) {
     
     let isActive = $('#share_modal_id').hasClass('active');
@@ -253,7 +259,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     window.location.href = "whatsapp://send?text=" + encodeURIComponent( " - " + "let's stay in sync: " + this.SHARE_URL);
   }
   public renderOptions = {
-    suppressMarkers: false,
+    suppressMarkers: true,
 }
 public markerOptions = {
   origin: {

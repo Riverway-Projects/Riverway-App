@@ -14,7 +14,7 @@
      
       <div class="tracker-handles full-width">
         <agm-map [latitude]="lat" [longitude]="lng">
-          <agm-overlay *ngFor="let item of data; let i = index" class="marker_pic"
+          <agm-overlay *ngFor="let item of data; let i = index" class="marker_pic"  [animation]="an" 
             [markerClickable]="false"
             [latitude]="item?.lat" [longitude]="item?.lng" [label]="i?.userName">
               <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
@@ -26,15 +26,18 @@
               </div>
               <img *ngIf="item?.userName == 'target destination'" class="profile-pic destination-icon" (click)="showinfow(item)"  src="../../assets/img/destination-icon.svg"/>
               <agm-info-window   class="" [ngClass]="item?.userName !== 'target destination' ? 'chat_box':''">
-                <div class="overflow-y-scroll" *ngIf="item?.info && item?.userName !== 'target destination'">
+                <div class="overflow-y-scroll" [ngClass]="infoShow === 'profile' ? 'info-show-tabs':''" *ngIf="item?.info && item?.userName !== 'target destination'">
                   
                  <div class="chat_box teambox user_profile" id="team_user_profile">
                      <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
                        <div class="chat_profile_top_inner">
                         
-                         <div   class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+                         <div (click)="infotabsShow('profile')"  class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
                          
-                         <span><mat-icon>person</mat-icon></span><span class="info-window-user-name">{{item?.userName}}</span>
+                         <span *ngIf="infoShow !== 'profile'" >
+                          <img class="small-profile-pic" src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+                         </span>
+                         <span class="info-window-user-name">{{item?.userName}}</span>
                          </div>
                          <div class="teambox_edit_close agm-info-window-close-icon" (click)="closeInfo(item,i)">
                            <a href="javascript:void(0)">
@@ -52,17 +55,17 @@
                         
                       
                              <li>
-                               <div  href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                               <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="infotabsShow('chat')"  href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                                  <i class="fa fa-comment fa-lg blue"></i>
                                </div>
                              </li>
                              <li>
-                               <div  href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                               <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="infotabsShow('call')" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
                                  <i class="fa fa-phone fa-lg blue"></i>
                                </div>
                              </li>
                              <li>
-                               <div  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                               <div [ngClass]="infoShow === 'video' ? 'active-class':''"  (click)="infotabsShow('video')" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
                                  <i class="fa fa-video-camera fa-lg blue"></i>
                                </div>
                              </li>
@@ -72,7 +75,7 @@
                      </div>
               
                      <!-- other user image start here -->
-                     <div class="sub_bottom_bx user_profile_bot">
+                     <div *ngIf="infoShow === 'profile'" class="sub_bottom_bx user_profile_bot">
                        <div class="profile_user">
                          <img class="profile_picture" [src]="item?.userProfile ? item?.userProfile : 'assets/img/default-user.png'" />
                         
@@ -87,7 +90,7 @@
                     <!-- self user edit fields --> 
        
           <!-- other users html start -->
-          <div  #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+          <div *ngIf="infoShow === 'profile'"  #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
            <div class="email_container team_info_edit_wrapper" >
            
              <div class="email_holder_new form_group" >
@@ -116,6 +119,23 @@
            
            
            <!--map device to user html end-->
+           </div>
+           <!-- chart starts here -->
+     
+           <div *ngIf="infoShow === 'chat'" class="sub_bottom_bx user_profile_bot">
+              <div class="email_container team_info_edit_wrapper">
+                <h1>chats</h1>
+              </div>
+           </div>
+           <div *ngIf="infoShow === 'call'" class="sub_bottom_bx user_profile_bot">
+            <div class="email_container team_info_edit_wrapper">
+              <h1>phone</h1>
+            </div>
+           </div>
+           <div *ngIf="infoShow === 'video'" class="sub_bottom_bx user_profile_bot">
+            <div class="email_container team_info_edit_wrapper">
+              <h1>video</h1>
+            </div>
            </div>
           <!-- other users html end -->
           
