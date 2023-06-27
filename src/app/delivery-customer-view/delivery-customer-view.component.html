@@ -24,7 +24,7 @@
               </div>
               <span class="beacon"></span>
               </div>
-              <img *ngIf="item?.userName == 'target destination'" class="profile-pic destination-icon" (click)="showinfow(item)"  src="../../assets/img/destination-icon.svg"/>
+              <img *ngIf="item?.userName == 'target destination'" class="profile-pic destination-icon target-destination-icon" (click)="showinfow(item)"  src="../../assets/img/destination-icon.svg"/>
               <agm-info-window   class="" [ngClass]="item?.userName !== 'target destination' ? 'chat_box':''">
                 <div class="overflow-y-scroll" [ngClass]="infoShow === 'profile' ? 'info-show-tabs':''" *ngIf="item?.info && item?.userName !== 'target destination'">
                   
@@ -37,7 +37,7 @@
                          <span *ngIf="infoShow !== 'profile'" >
                           <img class="small-profile-pic" src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
                          </span>
-                         <span class="info-window-user-name">{{item?.userName}}</span>
+                         <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
                          </div>
                          <div class="teambox_edit_close agm-info-window-close-icon" (click)="closeInfo(item,i)">
                            <a href="javascript:void(0)">
@@ -153,6 +153,8 @@
                     <p class="mb-0">Email: <span>Testing@riverway.com</span></p>
                     <p class="address-heading">Address:</p>
                     <p class="address">Address: 3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                    <button mat-raised-button class="update-location-btn">
+                      <mat-icon> edit_location</mat-icon>Update Location</button>
                   </div>
                 </div>
                 </div>

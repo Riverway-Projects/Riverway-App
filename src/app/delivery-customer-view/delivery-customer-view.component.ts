@@ -99,7 +99,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 console.log(typeof lati,typeof long,"datatype")
                 console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-                let del:any = { lat: this.lat, lng: this.lng,userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false };
+                let del:any = { lat: this.lat, lng: this.lng,userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false,userProfile:users['usersData'][i].userProfile };
                 this.data.push(del);
                 this.currentUserDataMap = users['usersData'][i];
                 console.log(typeof this.currentUserDataMap?.trackFrom,"type check")

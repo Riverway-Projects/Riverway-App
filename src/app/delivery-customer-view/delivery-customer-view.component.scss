@@ -72,8 +72,8 @@ display: block !important;
     //   width: 100%;
     // border-radius: 50%;
     
-    width: 50px !important;
-        height: 50px !important;
+    width: 50px ;
+        height: 50px ;
         margin: 6px 5px 7px 5px;
     
       background: #ffffff;
@@ -5641,12 +5641,12 @@ display: block !important;
   .info-window-user-name{
     position: relative;
     bottom: 5px;
-    text-decoration: underline;
     word-wrap: break-word;
     width: 150px;
     display: inline-block;
 
   }
+
   @media only screen and (max-width: 600px) {
     .mbl-view {
       margin-top: 15px;
@@ -5664,6 +5664,23 @@ display: block !important;
     bottom: 5px;
     margin-right: 5px;
     cursor: pointer;
+    border-radius: 50%;
+}
+.un-line{
+    text-decoration: underline;
+  }
+  ::ng-deep .target-destination-icon{
+    width: 80px !important;
+    height: 80px !important;
+}
+.update-location-btn{
+    background-color: #ff7500;
+    width: 50%;
+    border-radius: 5px;
+    padding: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0px;
 }
 //map component css end
     
