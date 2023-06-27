@@ -29,9 +29,20 @@ export class RtcService {
     let utility = new Utility();
     this.url = utility.getRTCSocketURL("rtc");
 
+    // this.socket = io(this.url, {
+    //   query: { token, device: 'web' },
+    // });
     this.socket = io(this.url, {
-      query: { token, device: 'web' },
+      query: { token: token },
+      transports: ['websocket'],
+      upgrade: false
+      // reconnection: true,
+      // reconnectionDelay: 1000,
+      // reconnectionDelayMax: 5000,
+      // reconnectionAttempts: Infinity
     });
+
+
 
     this.socket.iceCandidateObservers = {};
     this.socket.sdpObservers = {};

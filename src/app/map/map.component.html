@@ -111,7 +111,10 @@
                </div>
                <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun()" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
                
-               <span><mat-icon>person</mat-icon></span><span class="info-window-user-name">{{i?.userName}}</span>
+               <span>
+                <!-- <mat-icon>person</mat-icon> -->
+                <img class="small-profile-pic" src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+              </span><span class="info-window-user-name">{{i?.userName}}</span>
                </div>
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
                  <a href="javascript:void(0)">
