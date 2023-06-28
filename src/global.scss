@@ -1328,17 +1328,17 @@ p-dialog.tracker-dialog .p-dialog-content {
 }
 
 @media screen and (min-width: 992px) {
-  p-dialog.meeting-dialog .p-dialog-resizable {
-    min-width: 500px;
-    min-height: 500px;
-  }
+  // p-dialog.meeting-dialog .p-dialog-resizable {
+  //   min-width: 300px;
+  //   min-height: 300px;
+  // }
 
   p-dialog.participant-list-dialog .p-dialog {
     width: 450px;
   }
 
   p-dialog.meeting-dialog .p-dialog-content {
-    min-height: 500px;
+    min-height: 300px;
     display: flex;
     flex-wrap: wrap;
     height: 500px;
@@ -1774,4 +1774,8 @@ p.debug-items {
 
 .ng-autocomplete {
   width: 100% !important;
+}
+
+.p-dialog {
+  max-height: 100vh !important;
 }
