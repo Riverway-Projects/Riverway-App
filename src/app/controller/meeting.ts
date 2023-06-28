@@ -256,6 +256,9 @@ export class Meeting {
             delete this.screenSharePeers[userUUID];
           }
 
+          this.appContext.isShowScreenShare = false;
+          this.appContext.currentMeetingDialog.showScreenshareStarted = false;
+
           console.log(
             `[screenSharePeer][meeting.ts] screenShare stopping`,
             data,
@@ -322,8 +325,7 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
-              this.appContext.currentMeetingDialog.showScreenshareStarted =
-                true;
+              this.appContext.currentMeetingDialog.showScreenshareStarted =true;
             }
           );
           this.logger.info(
