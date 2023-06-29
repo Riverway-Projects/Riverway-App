@@ -325,7 +325,8 @@ export class Meeting {
                 user: this.meeting.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
-              this.appContext.currentMeetingDialog.showScreenshareStarted =true;
+              this.appContext.currentMeetingDialog.showScreenshareStarted =
+                true;
             }
           );
           this.logger.info(
@@ -747,16 +748,18 @@ export class Meeting {
     this.appContext.currentMeeting = meetingData;
     this.logger.setMeeting(meetingData);
     const isHost = meetingData.createdby === selfUser.userUUID;
+    const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
     this.apiService
       .updateMeetingDetails({
         meetingUUID: meetingData["meetingUUID"],
         leftMeeting: false,
         meetingEnded: false,
-        restartedTime:
-          meetingData.meetingEnded == "true" ? Date.now() : undefined,
+        restartedTime: endTime || undefined,
       })
-      .subscribe((data) => {});
+      .subscribe((data) => {
+        this.appContext.currentMeeting.restartedTime = endTime || undefined;
+      });
 
     return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
@@ -850,7 +853,7 @@ export class Meeting {
     }
 
     this.logger.info("Facade", `${isEnd ? "End" : "Leave"} meeting clicked`);
-    
+
     this.subscribers.map((sub) => sub.unsubscribe());
     for (let item in this.subscribersObj) {
       if (this.subscribersObj[item]) {
@@ -887,10 +890,25 @@ export class Meeting {
           this.updateMeetingsList(true);
         });
     } else {
+      const { restartedTime, meetingCreatedTS } =
+        this.appContext.currentMeeting;
+      const startTime = Number(restartedTime || meetingCreatedTS);
+      const endedAt = Date.now();
+      const diffInMilliseconds = Math.abs(startTime - endedAt);
+      const minutes = Math.floor(diffInMilliseconds / (1000 * 60));
+      const seconds = Math.floor(diffInMilliseconds / 1000);
+
+      this.logger.info("Facade", `Meeting duration`, {
+        seconds,
+        minutes,
+        startTime,
+        endedAt,
+      });
       this.apiService
         .updateMeetingDetails({
           meetingUUID: this.getMeetingUUID(),
           meetingEnded: true,
+          endedAt,
         })
         .subscribe((data) => {
           this.updateMeetingsList(true);

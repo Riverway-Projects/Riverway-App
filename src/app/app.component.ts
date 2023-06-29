@@ -73,8 +73,8 @@ export class AppComponent implements OnInit {
       window.console.error = () => {};
     }
 
-    if(!sessionStorage.getItem('ulm_sid')) {
-      sessionStorage.setItem('ulm_sid', uuidv4());
+    if (!sessionStorage.getItem("ulm_sid")) {
+      sessionStorage.setItem("ulm_sid", uuidv4());
     }
 
     this.router.events.subscribe((event: Event) => {
@@ -325,31 +325,15 @@ export class AppComponent implements OnInit {
     });
 
     window.addEventListener("beforeunload", (event) => {
-      if (this.appContext.currentUser) {
-        if (this.appContext["currentMeeting"]) {
-          for (let i = 0; i < this.appContext.meetingDialogsArray.length; i++) {
-            if (
-              this.appContext.meetingDialogsArray[i].instance.meetingDetails
-                .meetingUUID == this.appContext["currentMeeting"]["meetingUUID"]
-            ) {
-              this.appContext["closedBrowserTabManualy"] = true;
+      this.logger.info("UI", `Closed/refreshed the tab/window`, { ...event });
 
-              this.logger.info("UI", `Closed the browser tab/window manually`);
-
-              this.appContext.meetingDialogsArray[i].instance.closeDialog(
-                "leaveMeeting"
-              );
-            }
-          }
-        } else {
-          this.logger.info("UI", `closed the browser tab/window manually.`);
-        }
-      }
+      if (this.appContext.currentMeetingDialog)
+        this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
     });
 
-    window.addEventListener("unload", (event) => {
-      this.logger.info("UI", `Unloaded the browser.`);
-    });
+    // window.addEventListener("unload", (event) => {
+    //   this.logger.info("UI", `Unloaded the browser.`);
+    // });
 
     window.addEventListener("resize", (event) => {
       if (window.innerWidth < 992) {
