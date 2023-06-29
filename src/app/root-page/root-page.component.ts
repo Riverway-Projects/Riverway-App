@@ -161,6 +161,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       MeetingDialogComponent
     );
 
+    const { r } = this.route.snapshot.queryParams;
+    this.appContext.servers.iceTransportPolicy = r == "y" ? "relay" : "all";
+
     this.common.feedback.subscribe((data) => {
       let ref = this.registerDialog.open(FeedbackComponent, {
         minWidth: "300px",

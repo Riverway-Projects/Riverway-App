@@ -112,12 +112,12 @@ export class CreateeventComponent implements OnInit {
                 this.appContext.showGlobalLoader = false;
               });
 
-              this.api.generateOneTimeURL().subscribe((otu) => {
-                this.appContext["joinEventLink"] = otu["OneTimeURL"]
-                  .replace(/\/app\?/, "/join-group?")
-                  .replace(/staging3/g, "falcon")
-                  .replace(/mutrack/g, "meet");
-              });
+              // this.api.generateOneTimeURL().subscribe((otu) => {
+              //   this.appContext["joinEventLink"] = otu["OneTimeURL"]
+              //     .replace(/\/app\?/, "/join-group?")
+              //     .replace(/staging3/g, "falcon")
+              //     .replace(/mutrack/g, "meet");
+              // });
 
               if (
                 environment.enableLocalLog ||
@@ -147,7 +147,6 @@ export class CreateeventComponent implements OnInit {
 
   joinEvent(eventUUID) {
     this.api.joinEvent(eventUUID).subscribe((data) => {
-      // this.appContext.joinEventTrigger.next("joinevent")
       this.appContext.sendLogs("info", 1000, "Joined event", {
         component: "createevent",
         method: "joinEvent",
