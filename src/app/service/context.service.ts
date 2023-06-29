@@ -25,7 +25,9 @@ export class ContextService {
   joinNotify = new Audio();
   peermanager: any;
   meetingCheckData: any;
-  servers = {
+  servers: any = {
+    iceTransportPolicy: "all",
+    rtcpMuxPolicy: "negotiate",
     iceServers: [
       {
         urls: environment.iceServers,
@@ -36,12 +38,7 @@ export class ContextService {
   };
 
   totalChats: number = 0;
-  groupChats: number = 0;
-  meetingChats: number = 0;
   individualChats: number = 0;
-  currentDeviceFinger = null;
-  currentSocketID = null;
-
   isMobile = false;
   sidebar = false;
   logs: any = [];
@@ -57,24 +54,10 @@ export class ContextService {
   socketToken = null;
   displayPicture = null;
 
-  diffLayout = true;
   showLoader = false;
-  callingDialogRef;
-  incomingDialogRef;
-
   isOnline = false;
 
-  // otu: "";
-  joinEventLink: string;
-
   allUsersObj: any = {};
-  usersWithPeerID: any = {};
-  messagesHistory: any = {};
-  eventCreatorDetail: any = {};
-  groupMessagesHistory: any = [];
-  currentActivePath;
-  currentActivePathIndex;
-  filteredEvents = [];
   joiningLogs: any = {};
 
   sidebarActive: Boolean = true;
@@ -83,8 +66,6 @@ export class ContextService {
   enumeratedDevices: any = {};
 
   // behaviors
-  joinEventTrigger = new BehaviorSubject("");
-  changeRouteTrigger = new BehaviorSubject("");
   scheduleMeetingTrigger = new BehaviorSubject("");
   globalChatTrigger = new BehaviorSubject("");
   sidebarEvents = new BehaviorSubject("");
@@ -117,41 +98,6 @@ export class ContextService {
   currentSelectedUser = null;
   cWindow: any = window;
   showDebugWindow: any = false;
-
-  // one to one call details
-  singleConnection = {
-    audioOnGoing: false,
-    videoOnGoing: false,
-    peer_connection: null,
-    localVideo: null,
-    remoteVideo: null,
-    localStream: null,
-    enabledMic: true,
-    enabledVideo: false,
-  };
-
-  // group call details
-  groupConnections = {
-    localVideo: null,
-    localStream: null,
-    audioOnGoing: false,
-    videoOnGoing: false,
-    connections: {},
-    elementsContainer: {},
-    videoElements: {},
-    enabledVideo: false,
-  };
-
-  groupCallOngoing = false; // to indicate ongoing group call
-  groupCallJoin = false; // flag to show join button in current selected.ts component
-  disconnectedGroupCall = false; // when a user disconnects group call - to poll whether there's ongoing call
-
-  // caller in case of one to one
-  callerDetails: any;
-
-  groupCallerDetails: any;
-
-  // meeting
 
   meetingJoinee = null;
   meetingData;
@@ -318,7 +264,7 @@ export class ContextService {
     private notification: NzNotificationService,
     private primeMsgService: MessageService // @Inject(RollbarService) private rollbar: Rollbar
   ) {
-    this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
+    // this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
     this.cWindow.appContext = this;

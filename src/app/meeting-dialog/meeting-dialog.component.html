@@ -310,10 +310,10 @@
     <p>{{this.appContext.screenshareStream?.user?.userName}} started to share screen.</p>
     <div class="cvqd-bandwidth">
       <div class="cvqd-h-w">
-        <button nz-button nzType="primary" (click)="this.appContext.isShowScreenShare = true; showScreenshareStarted = false;">
+        <button nz-button nzType="primary" (click)="appContext.isShowScreenShare = true; showScreenshareStarted = false;">
           View
         </button>
-        <button nz-button (click)="showScreenshareStarted = false;">
+        <button nz-button (click)="appContext.isShowScreenShare = false; showScreenshareStarted = false;">
           Cancel
         </button>
       </div>

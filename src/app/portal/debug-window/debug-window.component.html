@@ -74,10 +74,27 @@ class="debug-dialog"  [style.min-width.px]="320" [style.min-height.px]="320" [ma
                   <p class="debug-items">&nbsp;&nbsp;Gathering State: {{debug.value.connection.iceGatheringState}}</p>
                 </div>
               </div>
+
+              <div class="debug-section general-section">
+                <b>&nbsp;Relay Data</b>
+                <div style="border: 1px solid #444;margin: 1px;">
+                  <div *ngIf="relayCandidates[debug.value.user.userUUID]?.length == 0">No relay candidates, it's p2p</div>
+                  <div *ngFor="let relay of relayCandidates[debug.value.user.userUUID]">
+                    <p class="debug-items">URL: {{relay.url}}</p>
+                    <p class="debug-items">IP: {{relay.ip}}</p>
+                    <p class="debug-items">Address: {{relay.address}}</p>
+                    <p class="debug-items">isRemote: {{relay.isRemote}}</p>
+                    <p class="debug-items">networkType: {{relay.networkType}}</p>
+                    <p class="debug-items">protocol: {{relay.protocol}}</p>
+                    <p class="debug-items">relayProtocol: {{relay.relayProtocol}}</p>
+                    <br/>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div>
-            <button style="color: white; background: #000; padding: 5px 10px; border: 1px solid #000;" (click)="toggleMore(debug.value.user.userUUID)">Toggle More</button>
+            <button style="color: white; background: #000; padding: 5px 10px; border: 1px solid #000;" (click)="toggleMore(debug.value.user.userUUID)">{{moreOpen[debug.value.user.userUUID] ? "Close": "More"}}</button>
             <div *ngIf="moreOpen[debug.value.user.userUUID]">
               <!-- <ngx-json-viewer [expanded]="false" [json]="resultData[debug.value.user.userUUID]"></ngx-json-viewer> -->
               <div [innerHTML]="debugDataStr[debug.value.user.userUUID]"></div>
