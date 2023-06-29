@@ -76,6 +76,8 @@ export class RegisterComponent implements OnInit {
             userName: user.name,
             email: user.email,
             password: user.id,
+            kind: 'oauth',
+            provider: user.provider
           })
           .subscribe({
             next: (data) => {

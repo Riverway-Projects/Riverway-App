@@ -25,11 +25,13 @@ export class DebugWindowComponent implements OnInit {
   debugData = {}
   debugDataStr = {}
   resultData = {}
+  JSON = JSON;
   rtcDebug: any = {}
   moreOpen = {};
   strIntervals = {};
   isTurnTesting = false;
   debugItemIgnoreList = ['channelCount', 'deviceId', 'groupId', 'echoCancellation', 'autoGainControl', 'latency', 'noiseSuppression', 'sampleRate', 'sampleSize', 'aspectRatio', 'resizeMode']
+  relayCandidates = {};
 
   ngOnInit() {
   }
@@ -105,6 +107,8 @@ export class DebugWindowComponent implements OnInit {
       this.strIntervals[userUUID] = setInterval(async () => {
         let stats = await pc.getStats(null);
         let statsOutput = "";
+        this.relayCandidates[userUUID] = [];
+
         stats.forEach((report) => {
           statsOutput +=
             `<h2>Report: ${report.type}</h2>\n<strong>ID:</strong> ${report.id}<br>\n` +
@@ -122,6 +126,22 @@ export class DebugWindowComponent implements OnInit {
               statsOutput += `<strong>${statName}:</strong> ${report[statName]}<br>\n`;
             }
           });
+
+          if(report.type == 'local-candidate') {
+            Object.keys(report).forEach((statName) => {
+              if(statName == 'candidateType' && report[statName] == 'relay') {
+                this.relayCandidates[userUUID].push({
+                  url: report.url,
+                  ip: report.ip,
+                  address: report.address,
+                  isRemote: report.isRemote,
+                  networkType: report.networkType,
+                  protocol: report.protocol,
+                  relayProtocol: report.relayProtocol
+                })
+              }
+            });
+          }
 
           this.debugDataStr[userUUID] = statsOutput;
         });

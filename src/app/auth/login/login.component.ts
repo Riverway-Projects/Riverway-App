@@ -39,7 +39,7 @@ export class LoginComponent implements OnInit {
   ngOnInit() {
     this.socialAuth.authState.subscribe(user => {
       if (!this.appContext.currentUser && user) {
-        this.api.login({ email: user.email, password: user.id })
+        this.api.login({ userName: user.name, email: user.email, password: user.id, kind: 'oauth', provider: user.provider })
           .subscribe((data: any) => {
             if (data.status == 'success') {
               this.logger.info("UI", `Oauth login success`, {});
@@ -184,15 +184,14 @@ export class LoginComponent implements OnInit {
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
       .catch(data => {
         this.socialAuth.signOut();
-        // this.router.navigate(['login']);
-        this.logger.error(
+        this.logger.error( 
           "UI",
-          "Error oauth google login",
+          "Error google login",
           data
         );
         this.appContext.showSnackBar(
           "error",
-          "Error oauth google login",
+          "Error google login",
           5000
         );
       });
@@ -206,12 +205,12 @@ export class LoginComponent implements OnInit {
         // this.router.navigate(['login']);
         this.logger.error(
           "UI",
-          "Error oauth facebook login",
+          "Error facebook login",
           data
         );
         this.appContext.showSnackBar(
           "error",
-          "Error oauth facebook login",
+          "Error facebook login",
           5000
         );
       });
