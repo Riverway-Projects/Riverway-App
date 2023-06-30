@@ -15,6 +15,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 import { type } from 'os';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-delivery-customer-view',
@@ -35,6 +36,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   token:any;
   infoShow = "profile"
   SHARE_URL = "https://falcond.riverway.in/delivery";   
+  add = "VV Palem Rd"
   constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -75,6 +77,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
             // alert("current")
+            console.log(this._appContext.eventData,"this._appContext.eventData");
+            console.log(this.eventObj,"event obj")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
@@ -126,23 +130,44 @@ export class DeliveryCustomerViewComponent implements OnInit {
       
     });
    
-    // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-    //   this._logger.info("UI","location reciving from socket",{data:res})
-    // for (let i = 0; i < this.data?.length;i++) {
-    //  if(res?.userUUID == this.data[i]?.userUUID){
-    //   console.log(res,"res socket");
-    //   let sdata = JSON.parse(res?.lastLoc);
-    //    this.data[i].lat = parseFloat(sdata?.lat);
-    //    this.data[i].lng = parseFloat(sdata?.lng);
+    this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
+      this._logger.info("UI","location reciving from socket",{data:res})
+    for (let i = 0; i < this.data?.length;i++) {
+     if(res?.userUUID == this.data[i]?.userUUID){
+      console.log(res,"res socket");
+      let sdata = JSON.parse(res?.lastLoc);
+       this.data[i].lat = parseFloat(sdata?.lat);
+       this.data[i].lng = parseFloat(sdata?.lng);
 
-    //    this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
-    //   // this.origin.lng =  Number(sdata?.lat);
-    //    console.log(this.origin,this.data[i],"origin data socket lat lng")
-    //     } 
-    //   }
-    // })
+       this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
+      // this.origin.lng =  Number(sdata?.lat);
+       console.log(this.origin,this.data[i],"origin data socket lat lng")
+        } 
+      }
+    })
+console.log(this.getGeoLocation(this.add),"address");
+this.getGeoLocation(this.add).subscribe(res=>{
+  console.log(res.lat(),res.lng(),"address res")
+})
 
   }  
+  getGeoLocation(address: string): Observable<any> {
+    console.log('Getting address: ', address);
+    let geocoder = new google.maps.Geocoder();
+    return Observable.create(observer => {
+        geocoder.geocode({
+            'address': address
+        }, (results, status) => {
+            if (status == google.maps.GeocoderStatus.OK) {
+                observer.next(results[0].geometry.location);
+                observer.complete();
+            } else {
+                console.log('Error: ', results, ' & Status: ', status);
+                observer.error();
+            }
+        });
+    });
+}
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
       this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
@@ -161,7 +186,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
                           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
                           heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-                          userName: this.data[i]['userName'], userUUID: this.data[i]['userUUID'], eventId: this.eventObj['eventUUID'],
+                          userName: this.data[i]['userName'], userUUID: this.data[i]['userUUID'], eventId: this._appContext.eventData['eventUUID'],
                           currentTS: new Date().getTime()
                         };
                         let obj = {
@@ -174,7 +199,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                           "loctimestamp": position.timestamp,
                           "userName": this.userObj['userName'],
                           "userUUID": this.userObj['userUUID'],
-                          "eventId": this.eventObj['eventUUID'],
+                          "eventId": this._appContext.eventData['eventUUID'],
                           "trackFrom": "Web App",
                           "currentTS": new Date().getTime()
                         }

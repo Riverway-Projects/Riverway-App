@@ -157,14 +157,14 @@ export class AppComponent implements OnInit {
       this.appContext.currentUser['autoPopupDelay'] = "5";
     }
 
-    this.rtc.init(this.appContext.userToken);
+    // this.rtc.init(this.appContext.userToken);
     this.event.init(this.appContext.userToken);
     this.trackerEvent.listeners(this.appContext.userToken);
-
-    this.rtc.waitUntilConnected().subscribe((data) => {
+    //udhay sir said remove it no need rtc socket in tracker
+    // this.rtc.waitUntilConnected().subscribe((data) => {
       console.log("connect to rtc ..existing user")
       this.checkDataAvailable = true;
-    })
+    // })
     if (environment.environment == 'production' || environment.environment == 'testing')
       this.logger.loggerinit(this.appContext.userToken, data);
   }

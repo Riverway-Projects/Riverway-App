@@ -492,6 +492,12 @@
      [markerClickable]="false"
      [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
      >
+<!--task ACCEPT/REJECT html start-->
+     <!-- <div class="task-accept-div">
+      <p>Task Reject</p>
+     </div> -->
+<!--task ACCEPT/REJECT html end-->
+
      <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
        <div class="teambox_edit_close delay-msg" (click)="statusShowClose(ind)">
          <a href="javascript:void(0)" >

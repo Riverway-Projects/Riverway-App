@@ -86,10 +86,13 @@ adminSubmitShow:boolean = true;
   }
 
   create() {
+    debugger;
     this.disableSubmit = true;
-
-    setTimeout(() => {
+console.log(this.appContext.newEvent,"event")
+    // setTimeout(() => {
+      alert("set")
       if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
+        alert("if")
         this.appContext.showLoader = true;
         this.api.createEvent(this.appContext.newEvent.roomname.trim()).subscribe((data: any) => {
           
@@ -106,13 +109,16 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopup'] = false;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = "Web App";
-            this.rtc.init(data['data']['userData']['token']);
+            // this.rtc.init(data['data']['userData']['token']);
             this.locationService.listeners(data['data']['userData']['token']); 
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
-            this.rtc.waitUntilConnected().subscribe((data) => {
+            //udhay sir said remove it no need rtc socket in tracker
+            // this.rtc.waitUntilConnected().subscribe((data) => {
+              alert("dialoge")
+              console.log(data,"wait until")
               this.hide.next(true);
               this.nextDialog.next(true);
-            });
+            // });
 
             this.api.generateOneTimeURL().subscribe((otu) => {
               this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
@@ -129,7 +135,7 @@ adminSubmitShow:boolean = true;
           this.disableSubmit = false;
         });
       }
-    }, 500);
+    // }, 500);
   }
 
   joinGroup() {

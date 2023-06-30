@@ -40,11 +40,11 @@ export class JoinMeetingComponent {
       this.appContext.currentUser['translateLanguage'] = "en";
       this.appContext.currentUser['autoPopup'] = false;
       this.appContext.currentUser['autoPopupDelay'] = "5";
-
-      this.rtc.init(userData['userObject']['userObj']['token']);
-      this.rtc.waitUntilConnected().subscribe((data) => {
+      //udhay sir said remove it no need rtc socket in tracker
+      // this.rtc.init(userData['userObject']['userObj']['token']);
+      // this.rtc.waitUntilConnected().subscribe((data) => {
         this.hide.emit(true);
-      });
+      // });
 
       if (environment.environment == 'production' || environment.environment == 'testing')
         this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
