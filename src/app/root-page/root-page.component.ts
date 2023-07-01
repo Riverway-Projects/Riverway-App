@@ -32,6 +32,7 @@ import * as moment from "moment";
 import { FeedbackComponent } from "../feedback/feedback.component";
 import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
 import { DeleteAccountComponent } from "../delete-account/delete-account.component";
+import { environment } from "src/environments/environment";
 
 @Component({
   selector: "app-root-page",
@@ -112,7 +113,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public registerDialog: MatDialog,
     public loginDialog: MatDialog,
     public ngZone: NgZone,
-    public appContext?: ContextService,
+    public appContext?: ContextService
   ) {
     window["onSignIn"] = this.onSignIn;
     window["cdu"] = this.api.createDummyUser.bind(this.api);
@@ -214,13 +215,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
     this.subs.map((sub) => sub.unsubscribe());
 
-    if(!sessionStorage.getItem('root_init')) {
+    if (!sessionStorage.getItem("root_init")) {
       this.logger.info("UI", "Root page initiated", { initial: true });
-      sessionStorage.setItem('root_init', "true");
+      sessionStorage.setItem("root_init", "true");
     } else {
       this.logger.info("UI", "Root page initiated", { initial: false });
     }
-
 
     this.route.queryParams.subscribe((params) => {
       if (params.otum) {
@@ -300,9 +300,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (document.querySelector("nz-message-container"))
       document.body.appendChild(document.querySelector("nz-message-container"));
 
-    if (this.cWindow.localStorage.getItem("showotumd") == "true") {
-      this.showJoinOTMUModal();
-      this.cWindow.localStorage.removeItem("showotumd");
+    const openOnRefreshDialog =
+      this.cWindow.localStorage.getItem("refresh_dialog") || undefined;
+
+    if (openOnRefreshDialog == "otum") {
+      this.showJoinOTMUModal(true);
+      this.cWindow.localStorage.removeItem("refresh_dialog");
+    }
+
+    if (openOnRefreshDialog == "create_meeting") {
+      if (this.appContext.currentUser?.userUUID) {
+        this.startMeetingBtnHandle(true);
+      }
+
+      this.cWindow.localStorage.removeItem("showcreated");
     }
   }
 
@@ -342,12 +353,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
     this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
-      const { meetingData: { meetingEnded, createdby }} = data;
+      const {
+        meetingData: { meetingEnded, createdby },
+      } = data;
 
-      if(meetingEnded == 'true' && createdby == this.appContext.currentUser.userUUID) {
+      if (
+        meetingEnded == "true" &&
+        createdby == this.appContext.currentUser.userUUID
+      ) {
         this.logger.info("UI", "Restarted the meeting");
       } else {
-        this.logger.info("UI", "Clicked on join button in root.", {}, meetingUUID);
+        this.logger.info("UI", "Clicked on join button in root.");
       }
       this.createMeetingInput(data);
     });
@@ -378,17 +394,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     // Code here
   }
 
-  showMeetingDialog() {
-    this.logger.info("UI", "Start meeting button clicked", {});
+  startMeetingBtnHandle(refreshOpen = false) {
+    if (!refreshOpen) {
+      this.logger.info("UI", "Start meeting button clicked");
+    }
 
-    if (
-      !this.appContext.currentUser?.["email"] &&
-      !this.appContext.currentUser?.["phone"] &&
-      this.appContext.currentUser?.["userUUID"]
-    ) {
-      this.common.auth.next("register");
-      this.logger.info("UI", "Register dialog opened after user created", {});
-      return;
+    if (environment.enableRegistrationCheck) {
+      if (
+        !this.appContext.currentUser?.["email"] &&
+        !this.appContext.currentUser?.["phone"] &&
+        this.appContext.currentUser?.["userUUID"]
+      ) {
+        this.common.auth.next("register");
+        this.logger.info("UI", "Register dialog opened after user created", {});
+        return;
+      }
     }
 
     if (
@@ -396,11 +416,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser
     ) {
       this.showCreateMeetingDialog = true;
+      this.logger.info("UI", "Create meeting dialog opened");
     } else {
-      // this.showCreateUser = true;
-      this.common.auth.next("login");
+      if (environment.enableRegistrationCheck) {
+        this.common.auth.next("login");
+        this.logger.info("UI", "Login dialog opened", {});
+      } else {
+        this.showCreateUser = true;
+        this.logger.info(
+          "UI",
+          "User not registered, Create User dialog opened - create meeting"
+        );
+        this.cWindow.localStorage.setItem("refresh_dialog", "create_meeting");
+      }
+
       this.appContext["nextDialog"] = "meeting";
-      this.logger.info("UI", "Login dialog opened", {});
     }
 
     this.appContext.isActiveInMeeting = true;
@@ -413,14 +443,16 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   scheduleMeeting() {
     this.logger.info("UI", "Schedule meeting button clicked", {});
 
-    if (
-      !this.appContext.currentUser?.["userUUID"] ||
-      (this.appContext.currentUser?.["userUUID"] &&
-        this.appContext.currentUser?.["isPhoneEmail"] === "none")
-    ) {
-      this.common.auth.next("login");
-      this.logger.info("UI", "Login dialog opened after user created", {});
-      return;
+    if (environment.enableRegistrationCheck) {
+      if (
+        !this.appContext.currentUser?.["userUUID"] ||
+        (this.appContext.currentUser?.["userUUID"] &&
+          this.appContext.currentUser?.["isPhoneEmail"] === "none")
+      ) {
+        this.common.auth.next("login");
+        this.logger.info("UI", "Login dialog opened after user created", {});
+        return;
+      }
     }
 
     if (
@@ -441,8 +473,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext["nextDialog"] = "schedule-meeting";
       this.logger.info(
         "UI",
-        "User not registered, Create User dialog opened",
-        {}
+        "User not registered, Create User dialog opened - schedule meeting"
       );
     }
   }
@@ -458,28 +489,24 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     delete this.appContext["nextDialog"];
   }
 
-  showJoinOTMUModal(): void {
-    this.logger.info("UI", "Join meeting button clicked", {});
+  showJoinOTMUModal(refreshOpen = false): void {
+    if (!refreshOpen) {
+      this.logger.info("UI", "Join meeting button clicked", {});
+    }
 
     if (
       this.appContext.currentUser ||
       Object.keys(this.appContext.meetingCheckData["user"]).length
     ) {
       this.showJoinOtumMeet = true;
-      this.logger.info(
-        "UI",
-        "Join Meeting dialog opened",
-        this.appContext.meetingCheckData["user"]
-          ? this.appContext.meetingCheckData["user"]
-          : this.appContext.currentUser
-      );
+      this.logger.info("UI", "OTUM join dialog opened");
       setTimeout(() => {
         this.inputConferenceCode.nativeElement.focus();
       }, 300);
     } else {
       this.showCreateUser = true;
       this.cWindow.localStorage.setItem("isRegistering", "1");
-      this.cWindow.localStorage.setItem("showotumd", "true");
+      this.cWindow.localStorage.setItem("refresh_dialog", "otum");
     }
   }
 
@@ -503,21 +530,29 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   hideCreateMeeting(event) {
     this.showCreateMeetingDialog = false;
     this.appContext.isActiveInMeeting = false;
+    this.logger.info("UI", "Create meeting dialog closed");
+    this.cWindow.localStorage.removeItem("refresh_dialog");
   }
 
   hideCreateUserDialog() {
     this.showCreateUser = false;
     this.appContext.isActiveInMeeting = false;
+    this.cWindow.localStorage.removeItem("refresh_dialog");
+    this.logger.info("UI", "Create user dialog closed");
   }
 
   hideJoinMeeting() {
     this.showjoinoptions = false;
     this.appContext.isActiveInMeeting = false;
+    this.cWindow.localStorage.removeItem("refresh_dialog");
+    this.logger.info("UI", "Join meeting dialog closed");
   }
 
   hideScheduleMeetingDialog() {
     this.showScheduleMeeting = false;
     this.appContext.isActiveInMeeting = false;
+    this.cWindow.localStorage.removeItem("refresh_dialog");
+    this.logger.info("UI", "Schedule meeting dialog closed");
   }
 
   onSignIn(user) {}
@@ -545,6 +580,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       Number.isInteger(parseInt(this.registerForm.value.otum))
     ) {
       this.isConfirmLoading = true;
+      this.logger.info("UI", "OTUM join clicked", {
+        otum: this.registerForm.value.otum.trim(),
+      });
 
       this.api
         .meetingCheck(this.registerForm.value.otum)
@@ -556,16 +594,25 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.otumEntered = false;
           this.inputConferenceCode.nativeElement.value = "";
 
+          if (data.status == "failed") {
+            this.inputConferenceCode.nativeElement.value = "";
+            this.otumEntered = false;
+            this.appContext.showSnackBar(
+              "error",
+              "Invalid Conference Code",
+              2000
+            );
+            this.logger.error(
+              "UI",
+              `Invalid Conference Code: ${this.registerForm.value.otum}`
+            );
+
+            return;
+          }
+
           if (data.status == "success") {
             console.log("redirecting join meeting..");
             Object.assign(this.appContext.meetingCheckData, data);
-
-            if (data["user"] && data["user"]["userUUID"] == undefined) {
-              this.router.navigate(["/joinconference"], {
-                queryParams: { otum: this.registerForm.value.otum },
-              });
-              return;
-            }
 
             this.appContext.currentUser = data["user"];
             if (!data["user"].hasOwnProperty("translate")) {
@@ -596,18 +643,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             this.logger.info(
               "UI",
               `${data["user"]["userName"]}' joined '${this.meetingDetails["meetingName"]}' via conference code '${this.registerForm.value.otum}'`
-            );
-          } else if (data.status == "failed") {
-            this.inputConferenceCode.nativeElement.value = "";
-            this.otumEntered = false;
-            this.appContext.showSnackBar(
-              "error",
-              "Invalid Conference Code",
-              2000
-            );
-            this.logger.error(
-              "UI",
-              `Invalid Conference Code: ${this.registerForm.value.otum}`
             );
           }
         });
@@ -642,7 +677,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.audioKind,
       this.videoKind,
       this.meetingDetails
-    ); 
+    );
     if (!this.meetingToken) {
       this.api
         .getMeetingToken(this.meetingDetails["meetingUUID"])
@@ -678,6 +713,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.showJoinOtumMeet = false;
     this.otmuInput = "";
     this.isConfirmLoading = false;
+    this.logger.info("UI", "OTUM join dialog closed");
   }
 
   registerCancel() {
@@ -688,7 +724,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.registerFlow = 0;
     }, 100);
   }
-  
+
   openDialog() {
     this.appContext.debugWindowRef = this.debugDialog.open(
       DebugWindowComponent,

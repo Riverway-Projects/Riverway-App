@@ -26,6 +26,7 @@ export const environment = {
   rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
   version: config(),
   enableLocalLog: false,
+  enableRegistrationCheck: false,
   // iceServers: [
   //   "turn:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:3478",
   //   "turn:stun-asg-1-36e95822f7f73d94.elb.ap-south-1.amazonaws.com:5349",
@@ -37,5 +38,5 @@ export const environment = {
     "turn:turn.riverway.in:5349",
     "stun:stun.riverway.in:3478",
     "stun:stun.riverway.in:5349",
-  ]
+  ],
 };

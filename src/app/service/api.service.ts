@@ -718,30 +718,6 @@ export class ApiService {
     );
   }
 
-  createEventNew(name, event) {
-    let obj: any = this.appContext.newEvent;
-    return this._http
-      .post(
-        `${this.util.getApiUrl("createEventWU")}`,
-        {
-          userName: name,
-          eventName: event,
-        },
-        {
-          withCredentials: true,
-        }
-      )
-      .pipe(
-        tap(
-          // Log the result or error
-          (data) => {},
-          (error) => {
-            console.log(error);
-          }
-        )
-      );
-  }
-
   getAllEvents() {
     return this._http
       .get(`${this.util.getApiUrl("getAllEvents")}`, {
