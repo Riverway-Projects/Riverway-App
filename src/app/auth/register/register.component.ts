@@ -76,8 +76,8 @@ export class RegisterComponent implements OnInit {
             userName: user.name,
             email: user.email,
             password: user.id,
-            kind: 'oauth',
-            provider: user.provider
+            kind: "oauth",
+            provider: user.provider,
           })
           .subscribe({
             next: (data) => {
@@ -150,8 +150,7 @@ export class RegisterComponent implements OnInit {
           this.disabledButton = false;
           this.appContext.showSnackBar("error", e.msg, 2000);
           this.logger.error("UI", "Phone number already exists", e);
-        }
-        else if (e.status == 200) {
+        } else if (e.status == 200) {
           this.appContext.showSnackBar("info", `OTP Sent: ${phone}`, 2000);
           this.logger.info("UI", `Registration - OTP Sent - ${phone}`, {
             phone,
@@ -256,11 +255,11 @@ export class RegisterComponent implements OnInit {
           if (e.status) {
             this.logger.info("UI", `SMS Registration - OTP Verified`, {
               name: this.nameFormControl.value,
-            }); 
+            });
             this.api
               .createUser({
                 userName: this.nameFormControl.value,
-                phone: phone
+                phone: phone,
               })
               .subscribe((data) => {
                 this.logger.info("UI", `SMS Registration Success`, {
@@ -309,12 +308,18 @@ export class RegisterComponent implements OnInit {
     this.isRegisterWithGoogle = true;
     this.logger.info("UI", "Clicked google button", {});
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID).catch((data) => {
-      console.log("Google Error: ", data);
-      if (data.message.includes("signIn")) {
+      if (data.error) {
+        this.logger.info(
+          "UI",
+          "Register Oauth popup closed - google."
+        );
+        return;
+      }
+
+      if (data.message?.includes("signIn")) {
         this.logger.error(
           "UI",
-          "Third-party cookies are blocked. Please allow cookies",
-          {}
+          "Third-party cookies are blocked. Please allow cookies"
         );
         this.appContext.showSnackBar(
           "error",
@@ -329,7 +334,14 @@ export class RegisterComponent implements OnInit {
     this.isRegisterWithGoogle = true;
     this.logger.info("UI", "Clicked facebook button", {});
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID).catch((data) => {
-      console.log("Facebook Error: ", data);
+      if (data.error) {
+        this.logger.info(
+          "UI",
+          "Register Oauth popup closed - google."
+        );
+        return;
+      }
+
       this.logger.error(
         "UI",
         "Third-party cookies are blocked. Please allow cookies",
