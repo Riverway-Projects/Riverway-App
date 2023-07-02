@@ -1006,28 +1006,28 @@ export class MeetingDialogComponent implements OnInit {
 
   dialogMaximized($event) {
     this.isMaximized = $event.maximized;
-    this.logger.info(
-      "UI",
-      `User=>"${this.appContext.currentUser["userName"]}" Maximized/Minimized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingDetails,
-      },
-      this.meetingDetails.meetingUUID
-    );
+    // this.logger.info(
+    //   "UI",
+    //   `User=>"${this.appContext.currentUser["userName"]}" Maximized/Minimized the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+    //   {
+    //     currentUser: this.appContext.currentUser,
+    //     meetingDetails: this.meetingDetails,
+    //   },
+    //   this.meetingDetails.meetingUUID
+    // );
   }
 
   onResizeEnd(type: string) {
     this.windowResize = "manual";
-    this.logger.info(
-      "UI",
-      `User=>"${this.appContext.currentUser["userName"]}" ${type} the meeting-dialog => "${this.meetingDetails.meetingName}"`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingDetails,
-      },
-      this.meetingDetails.meetingUUID
-    );
+    // this.logger.info(
+    //   "UI",
+    //   `User=>"${this.appContext.currentUser["userName"]}" ${type} the meeting-dialog => "${this.meetingDetails.meetingName}"`,
+    //   {
+    //     currentUser: this.appContext.currentUser,
+    //     meetingDetails: this.meetingDetails,
+    //   },
+    //   this.meetingDetails.meetingUUID
+    // );
   }
 
   testAddSelfCardUI() {

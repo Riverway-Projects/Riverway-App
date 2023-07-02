@@ -313,7 +313,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.startMeetingBtnHandle(true);
       }
 
-      this.cWindow.localStorage.removeItem("showcreated");
+      this.cWindow.localStorage.removeItem("refresh_dialog");
     }
   }
 

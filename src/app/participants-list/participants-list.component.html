@@ -18,7 +18,8 @@
           <div class="participant-img-info">
             <img src="assets/img/default-user.png" class="default-img" />
             <span class="participant-info">
-              <span class="participant-name">{{participant.value.participant.userName}} {{environment.environment == 'local' && participant.value.participant.userUUID}}</span>
+              <span class="participant-name">{{participant.value.participant.userName}}</span>
+              <span *ngIf="environment.environment !== 'production'"> ({{participant.value.participant.userUUID}})</span>
               <small *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
               <small
                 *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
