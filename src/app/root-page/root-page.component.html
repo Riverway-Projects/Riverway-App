@@ -22,7 +22,7 @@
 
         <div class="actions fadeInUp" style="margin-bottom: 10px;">
           <button [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting"
-            (click)="showMeetingDialog()">
+            (click)="startMeetingBtnHandle()">
             Start Meeting
           </button>
           <button (click)="scheduleMeeting()"

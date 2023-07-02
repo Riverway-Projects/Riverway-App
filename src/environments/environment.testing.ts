@@ -25,6 +25,7 @@ export const environment = {
   rollbarToken: 'd24e88f49cf040f8b4ad6a250442e221',
   version: config(),
   enableLocalLog: false,
+  enableRegistrationCheck: false,
   iceServers: [
     "turn:turn.riverway.in:3478",
     "turn:turn.riverway.in:5349",

@@ -183,11 +183,19 @@ export class LoginComponent implements OnInit {
     this.logger.info("UI", "Clicked continue with google", {});
     this.socialAuth.signIn(GoogleLoginProvider.PROVIDER_ID)
       .catch(data => {
+        if (data.error) {
+          this.logger.info(
+            "UI",
+            "Login Oauth popup closed - google."
+          );
+          return;
+        }
+
         this.socialAuth.signOut();
         this.logger.error( 
           "UI",
           "Error google login",
-          data
+          { error: data }
         );
         this.appContext.showSnackBar(
           "error",
@@ -201,12 +209,20 @@ export class LoginComponent implements OnInit {
     this.logger.info("UI", "Clicked continue with facebook", {});
     this.socialAuth.signIn(FacebookLoginProvider.PROVIDER_ID)
       .catch(data => {
+
+        if (data.error) {
+          this.logger.info(
+            "UI",
+            "Login Oauth popup closed - google."
+          );
+          return;
+        }
+
         this.socialAuth.signOut();
-        // this.router.navigate(['login']);
         this.logger.error(
           "UI",
           "Error facebook login",
-          data
+          { error: data }
         );
         this.appContext.showSnackBar(
           "error",

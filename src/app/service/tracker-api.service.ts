@@ -571,7 +571,6 @@ export class TrackerApiService {
   }
 
   IOTCreateGroupbyadmin(eventGroup) {
-    //return this.createEvent(eventGroup);
     var url = this.util.getIotUrl('createeventbyadmin');
 
 
