@@ -58,6 +58,7 @@ export class TrackerApiService {
   GROUP_CHAT_HISTORY_END_END_POINT: string;
   util: any;
   DeviceDetail: any;
+  createTaskEndpoint:any;
 
 
   constructor(private _http: HttpClient, private _logger: LoggerService) {
@@ -96,6 +97,7 @@ export class TrackerApiService {
     this.GET_GFLIST_FOR_SUBSCRIBE = utility.getGfUrl('getGfList');
     this.GET_GEOFENCE_USERLIST = utility.getGfUrl('getgfusrlist');
     this.UPDATE_USERLIST_GEOFENCE_ENDPOINT = utility.getGfUrl('updateGfUsrList');
+    this.createTaskEndpoint = utility.getTaskUrl('createTask');
   }
 
   log(dataname, data) {
@@ -1034,4 +1036,17 @@ export class TrackerApiService {
       )
     );
   }
+
+  //create assign api start here
+createTaskAssign(data:any){
+  let url = this.util.getTaskUrl('createTask');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
+}
+
+  //create assign api end here
 }

@@ -405,23 +405,24 @@
    <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
       <form [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
         <div class="row">
-          <!-- <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10"> -->
-             <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3 float-start padding-l-r  assign-task-fields">
+          <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
+            <div class="row">
+             <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
               <div class="example-form">
                
                   <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields">
                   <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
-                    <p>{{getErrorEmail()}}</p>
+                    <p class="validation-text">{{getErrorEmail()}}</p>
                   </div>
                </div>
           </div>
-        <div  class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3 float-start padding-l-r  assign-task-fields">
+        <div  class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
           <div class="example-form">
               <!-- <mat-form-field class="example-full-width"> -->
                 <!-- <mat-label>Phone</mat-label> -->
                 <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields">
                 <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
-                  <p>{{getTaskAssignErrorMobile()}}</p>
+                  <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
                 </div>
             </div>
       </div>
@@ -431,15 +432,41 @@
               <!-- <mat-label>Address</mat-label> -->
               <input  placeholder="Address"  formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
-                <p>please enter address</p>
+                <p class="validation-text">Please Enter Address</p>
               </div>
           </div>
        </div>
-      <!-- </div> -->
+       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+        <div class="example-form">
+            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields">
+            <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text">Please Enter Order ID</p>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+        <div class="example-form">
+            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields">
+            <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text">Please Enter Customer Name</p>
+            </div>
+         </div>
+      </div>
+      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+        <div class="example-form">
+         
+            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields">
+            <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text">Please Enter Description</p>
+            </div>
+         </div>
+      </div>
+    </div>
+      </div>
        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
         <div class="assign-task-btn float-start">
          
-          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid">Submit</button>
+          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i)">Submit</button>
           <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign()">Update</button>
        </div>
        </div>
@@ -447,16 +474,18 @@
 
         </div>
       </form>
-        <div class="assign-task-form-div text-left">
+        <div class="assign-task-form-div text-left mbl-task-list-heading">
           <p class="task-list-heading">Task List</p>
           <div class="row task-details-card assign-task-scroll">
             <mat-card *ngFor="let task of TaskAssignData;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
               <mat-card-content class="row">
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
+                <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10">
+                  <div class="row">
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">E-mail</label>
                     <p class="task-details">{{task?.email}}</p>
                   </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Phone</label>
                     <p class="task-details">{{task?.mobile}}</p>
                   </div>
@@ -464,6 +493,20 @@
                     <label class="task-label">Address</label>
                     <p class="task-details">{{task?.address}}</p>
                   </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">Order ID</label>
+                    <p class="task-details">652638490</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">Customer Name</label>
+                    <p class="task-details">Samee Shaik</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">Description</label>
+                    <p class="task-details">Delivery description</p>
+                  </div>
+                </div>
+                </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl">
                     <button class="edit-btn" (click)="taskAssignEdit(task,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
                
@@ -471,6 +514,7 @@
       (click)="copyURL(1)">
      copy </a>
                   </div>
+
               </mat-card-content>
             </mat-card>
 

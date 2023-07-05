@@ -4825,6 +4825,7 @@ width: 50px;
   bottom: 5px;
   margin-right: 5px;
   cursor: pointer;
+  border-radius: 50%;
 }
 //second marker
 .custom-marker{
@@ -5127,7 +5128,7 @@ padding: 0px 10px;
 .assign-task-btn{
   position: relative;
   // top: 30px;
-  top: 5px;
+  top: 32px;
   width: 100%;
 }
 .assign-task-input-fields{
@@ -5208,13 +5209,17 @@ padding: 0px 10px;
   top: 5px;
 }
 .content-height{
-  height: 230px !important;
+  // height: 230px !important;
+  height: 270px !important;
 }
 .info-window-user-name{
   position: relative;
   bottom: 5px;
   text-decoration: underline;
 
+}
+.validation-text{
+  font-size: 12px;
 }
 @media only screen and (max-width: 600px) {
   .mbl-view {
@@ -5234,3 +5239,17 @@ padding: 0px 10px;
 }
 
 //task assign css end 
+@media only screen and (max-width: 991px) {
+ ::ng-deep .team_info_list{
+    ::ng-deep .custome{
+      background-color: transparent;
+    }
+    ::ng-deep .content-height {
+      height: 190px !important;
+  }
+  ::ng-deep .mbl-task-list-heading{
+    margin-top: 50px !important;
+  }
+  }
+
+}

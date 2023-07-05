@@ -27,19 +27,12 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { interval } from 'rxjs';
+import { Observable, interval } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
 import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
-
-
-
-
-
-
-
 
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -1082,9 +1075,12 @@ taskAssignForm(){
   let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
   let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
   this.assignTaskForm = this.formBuilder.group({
-    'email': [null,[Validators.required, Validators.pattern(emailregex)]],
-    'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
-    'address': [null, [Validators.required]]
+    'email':       [null,[Validators.required, Validators.pattern(emailregex)]],
+    'mobile':      [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+    'address':     [null, [Validators.required]],
+    'orderId':     [null, [Validators.required]],
+    'custName':    [null, [Validators.required]],
+    'description': [null, [Validators.required]]
  });
 }
 getTaskAssignErrorEmail() {
@@ -1096,6 +1092,53 @@ getTaskAssignErrorMobile() {
   return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
     this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
    '';
+}
+addTaskAssign(item){
+  console.log(this.assignTaskForm.value,"task data");
+  this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
+    console.log(res.lat(),res.lng(),"address res")
+    let data= {"task" : {
+      "orderId": this.assignTaskForm.value.orderId,
+      "taskerId": item.userUUID,
+      "custName":this.assignTaskForm.value.custName,
+      "custEmail":this.assignTaskForm.value.email,
+      "custMob" : this.assignTaskForm.value.mobile,
+      "custAddr" : { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
+      "description" : this.assignTaskForm.value.description
+  }
+  }
+  console.log(data,"final task data")
+  this._api.createTaskAssign(data).subscribe((res:any)=>{
+    console.log(res,"task assign from api")
+    this.toastr.info(res?.message);
+  },
+  err=>{
+    console.log(err,"eror")
+    this.toastr.error(err?.error?.message);
+  }
+  )
+  })
+
+
+
+}
+
+getGeoLocation(address: string): Observable<any> {
+  console.log('Getting address: ', address);
+  let geocoder = new google.maps.Geocoder();
+  return Observable.create(observer => {
+      geocoder.geocode({
+          'address': address
+      }, (results, status) => {
+          if (status == google.maps.GeocoderStatus.OK) {
+              observer.next(results[0].geometry.location);
+              observer.complete();
+          } else {
+              console.log('Error: ', results, ' & Status: ', status);
+              observer.error();
+          }
+      });
+  });
 }
 
 userInfoShowFun(){
