@@ -142,7 +142,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
        this.data[i].lng = parseFloat(sdata?.lng);
 
       // this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
-       this.dirLatLng =  {lat:Number(sdata?.lat),lng:Number(sdata?.lat)};
+       this.dirLatLng =  {lat:Number(sdata?.lat),lng:Number(sdata?.lng)};
       // this.origin.lng =  Number(sdata?.lat);
        console.log(this.origin,this.data[i],"origin data socket lat lng")
         } 
@@ -161,6 +161,7 @@ setInterval(()=>{
   // let obj = { lat: 12.9761088, lng: 77.6738671 };
   console.log(this.dirLatLng,typeof this.dirLatLng,"check")
   if(this.dirLatLng != undefined){
+    alert("set")
     this.origin =  this.dirLatLng;
   }
  
