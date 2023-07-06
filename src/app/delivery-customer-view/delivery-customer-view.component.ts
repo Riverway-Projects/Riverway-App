@@ -10,7 +10,7 @@ import { LocationService } from '../service/location.service';
 import { LocationEventService } from '../service/tracker-location.service';
 import { EventService } from '../service/event.service';
 import { TrackingUsersService } from '../service/tracking-users';
-import { MapsAPILoader } from '@agm/core';
+import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
@@ -37,6 +37,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   infoShow = "profile"
   SHARE_URL = "https://falcond.riverway.in/delivery";   
   add = "VV Palem Rd"
+  dirLatLng;
   constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -47,10 +48,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
     private trackerEventService?: EventService, private _event?: EventService,
     private _trackerUsers?:TrackingUsersService, private mapsAPILoader?: MapsAPILoader,
     private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
-    private trackerApiSocketService?: TrackerApiSocketService) {
+    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper) {
       this.eventObj = this._appContext.eventData;
       this.userObj = this._appContext.currentUser;
       this.token = this._appContext.socketToken;
+      
      }
   data = [
     
@@ -139,7 +141,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
        this.data[i].lat = parseFloat(sdata?.lat);
        this.data[i].lng = parseFloat(sdata?.lng);
 
-       this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
+      // this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
+       this.dirLatLng =  {lat:Number(sdata?.lat),lng:Number(sdata?.lat)};
       // this.origin.lng =  Number(sdata?.lat);
        console.log(this.origin,this.data[i],"origin data socket lat lng")
         } 
@@ -149,8 +152,45 @@ console.log(this.getGeoLocation(this.add),"address");
 this.getGeoLocation(this.add).subscribe(res=>{
   console.log(res.lat(),res.lng(),"address res")
 })
+// setInterval(()=>{
+//   this.origin = { lat: null, lng: null };
+//   let obj = { lat: 12.9761088, lng: 77.6738671 };
+//   this.origin = obj;
+//   this.destination =  { lat: 15.1723533, lng: 79.7392658}
+
+//   this.data[1].lat = obj.lat;
+//   this.lng[1].lng = obj.lng;
+// },30000)
+setInterval(()=>{
+  //this.origin = { lat: null, lng: null };
+  let obj = { lat: 12.9955662, lng: 77.6847839 };
+  //this.origin = obj;
+  this.gmapsApi.getNativeMap().then(map => {
+    alert("test")
+    var directionsService = new google.maps.DirectionsService;
+    var directionsDisplay = new google.maps.DirectionsRenderer;
+    directionsDisplay.setMap(map);
+    directionsService.route({
+            origin: {lat: obj.lat, lng: obj.lng},
+           // destination: {lat: this.destination.latitude, lng: this.destination.longitude},
+            waypoints: [],
+            optimizeWaypoints: true
+          }, function(response, status) {
+                      if (status === 'OK') {
+                        alert("ok")
+                        directionsDisplay.setOptions({ preserveViewport: true });
+    directionsDisplay.setDirections(response);
+                      } else {
+                        window.alert('Directions request failed due to ' + status);
+                      }
+    });
+
+});
+},30000)
 
   }  
+
+
   getGeoLocation(address: string): Observable<any> {
     console.log('Getting address: ', address);
     let geocoder = new google.maps.Geocoder();

@@ -250,6 +250,7 @@ mobileEditField:boolean = false;
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             for (let user in userList) {
               if (userList[user]['userUUID'] != this.userObj['userUUID']) {
+                localStorage.setItem(userList[user]['userUUID'],"");
                 var sdata = { eventId: this._appContext.eventData['eventUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
                 if (this._appContext.iotadmin == true) {
                   this.locservice.userEventsSubscribe(sdata);
@@ -1047,17 +1048,27 @@ getLat(data){
     return true;
   }
 //Task Assign start
-taskAssign(){
+taskAssign(i){
   this.userInfoShow = false;
   this.taskAssignShow = true;
   this.taskAssignForm();
+  this.getTaskassignData(i);
+}
+getTaskassignData(i){
+  let userUUID = i.userUUID.split(':')[1];
+  this._api.getTaskAssignData(userUUID).subscribe(res=>{
+    console.log(res,"get task assign list")
+  })
 }
 taskAssignEdit(task,index){
   this.assignTaskForm.setValue(
     {
       email:task?.email,
       mobile:task?.mobile,
-      address:task?.address
+      address:task?.address,
+      orderId:task?.orderId,
+      custName:task?.custName,
+      description:task?.description
 
     }
   );
@@ -1095,11 +1106,12 @@ getTaskAssignErrorMobile() {
 }
 addTaskAssign(item){
   console.log(this.assignTaskForm.value,"task data");
+  let userUUID = item.userUUID.split(':')[1];
   this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
     console.log(res.lat(),res.lng(),"address res")
     let data= {"task" : {
       "orderId": this.assignTaskForm.value.orderId,
-      "taskerId": item.userUUID,
+      "taskerId": userUUID,
       "custName":this.assignTaskForm.value.custName,
       "custEmail":this.assignTaskForm.value.email,
       "custMob" : this.assignTaskForm.value.mobile,

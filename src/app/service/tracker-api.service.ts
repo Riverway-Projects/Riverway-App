@@ -1047,6 +1047,17 @@ createTaskAssign(data:any){
       error => this.error('created task assign unsucessfully!', error)
     ))
 }
+getTaskAssignData(id) {
+  let url = this.util.getTaskUrl(`getTasks?userId=${id}`);
+  return this._http.get(url, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('getGFList_ForSocketServiceSubscribe', data),
+      error => this.error('getGFList_ForSocketServiceSubscribe', error)
+    )
+  );
+}
 
   //create assign api end here
 }
