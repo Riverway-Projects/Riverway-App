@@ -105,7 +105,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 console.log(typeof lati,typeof long,"datatype")
                 console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-                let del:any = { lat: this.lat, lng: this.lng,userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false,userProfile:users['usersData'][i].userProfile };
+                let del:any = { lat: parseFloat(this.lat), lng: parseFloat(this.lng),userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false,userProfile:users['usersData'][i].userProfile };
                 this.data.push(del);
                 this.currentUserDataMap = users['usersData'][i];
                 console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
@@ -152,40 +152,52 @@ console.log(this.getGeoLocation(this.add),"address");
 this.getGeoLocation(this.add).subscribe(res=>{
   console.log(res.lat(),res.lng(),"address res")
 })
-// setInterval(()=>{
-//   this.origin = { lat: null, lng: null };
-//   let obj = { lat: 12.9761088, lng: 77.6738671 };
-//   this.origin = obj;
-//   this.destination =  { lat: 15.1723533, lng: 79.7392658}
 
-//   this.data[1].lat = obj.lat;
-//   this.lng[1].lng = obj.lng;
-// },30000)
 setInterval(()=>{
   //this.origin = { lat: null, lng: null };
-  let obj = { lat: 12.9955662, lng: 77.6847839 };
-  //this.origin = obj;
-  this.gmapsApi.getNativeMap().then(map => {
-    alert("test")
-    var directionsService = new google.maps.DirectionsService;
-    var directionsDisplay = new google.maps.DirectionsRenderer;
-    directionsDisplay.setMap(map);
-    directionsService.route({
-            origin: {lat: obj.lat, lng: obj.lng},
-           // destination: {lat: this.destination.latitude, lng: this.destination.longitude},
-            waypoints: [],
-            optimizeWaypoints: true
-          }, function(response, status) {
-                      if (status === 'OK') {
-                        alert("ok")
-                        directionsDisplay.setOptions({ preserveViewport: true });
-    directionsDisplay.setDirections(response);
-                      } else {
-                        window.alert('Directions request failed due to ' + status);
-                      }
-    });
+  //let obj = { lat: 12.9955662, lng: 77.6847839 };
+ 
+   //this.origin = { lat: null, lng: null };
+  // let obj = { lat: 12.9761088, lng: 77.6738671 };
+  console.log(this.dirLatLng,typeof this.dirLatLng,"check")
+  if(this.dirLatLng != undefined){
+    this.origin =  this.dirLatLng;
+  }
+ 
 
-});
+   //this.destination =  { lat: 15.1723533, lng: 79.7392658}
+
+
+ 
+
+   //this.data[1].lat = obj?.lat;
+
+  //this.data[1].lng = obj?.lng;
+  
+
+// },30000)
+  //this.origin = obj;
+//   this.gmapsApi.getNativeMap().then(map => {
+//     alert("test")
+//     var directionsService = new google.maps.DirectionsService;
+//     var directionsDisplay = new google.maps.DirectionsRenderer;
+// //     directionsDisplay.setMap(map);
+//     directionsService.route({
+//             origin: {lat: obj.lat, lng: obj.lng},
+//            // destination: {lat: this.destination.latitude, lng: this.destination.longitude},
+//             waypoints: [],
+//             optimizeWaypoints: true
+//           }, function(response, status) {
+//                       if (status === 'OK') {
+//                         alert("ok")
+//                         directionsDisplay.setOptions({ preserveViewport: true });
+//     directionsDisplay.setDirections(response);
+//                       } else {
+//                         window.alert('Directions request failed due to ' + status);
+//                       }
+//     });
+
+// });
 },30000)
 
   }  

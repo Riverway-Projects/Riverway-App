@@ -13,7 +13,7 @@
     <div class="root-page align-items-center">
      
       <div class="tracker-handles full-width">
-        <agm-map [latitude]="lat" [longitude]="lng">
+        <agm-map [latitude]="lat" [longitude]="lng" [zoomControl]="true">
           <agm-overlay *ngFor="let item of data; let i = index" class="marker_pic"  [animation]="an" 
             [markerClickable]="false"
             [latitude]="item?.lat" [longitude]="item?.lng" [label]="i?.userName">

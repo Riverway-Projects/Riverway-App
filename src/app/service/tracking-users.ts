@@ -17,7 +17,7 @@ export class TrackingUsersService {
     this.init();
   }
   init() {
-    // alert("in it")
+    //alert("in it")
     //testing start
     // this.socket1 = io('https://elpislocationservice.herokuapp.com/', { transports : ['websocket']});
     // this.socket1 = io({
