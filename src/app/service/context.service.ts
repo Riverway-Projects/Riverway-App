@@ -253,6 +253,7 @@ export class ContextService {
 
   retryPeers = {};
   showGlobalLoader = false;
+  globalLoaderMsg: any = {};
   audioMeters = {};
 
   constructor(
@@ -653,5 +654,11 @@ export class ContextService {
     } else {
       return true;
     }
+  }
+
+  addGlobalMsg(msg, sub, kind) {
+    this.globalLoaderMsg.msg = msg;
+    this.globalLoaderMsg.sub = sub;
+    this.globalLoaderMsg.kind = kind;
   }
 }

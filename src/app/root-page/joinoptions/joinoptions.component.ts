@@ -41,11 +41,11 @@ export class JoinoptionsComponent implements OnInit {
     this.isOnlyScreen = this.meetingDetails.isOnlyScreen;
   }
 
-  // ngAfterViewInit() {
-  //   setTimeout(() => {
-  //     this.joinMeeting('withVideo')
-  //   }, 0);
-  // }
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.joinMeeting('withVideo')
+    }, 0);
+  }
 
   joinMeeting(kind) {
     this.disableJoinButton = true;
