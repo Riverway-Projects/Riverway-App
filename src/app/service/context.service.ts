@@ -506,28 +506,28 @@ export class ContextService {
       .tz(meeting.tz_label)
       .format(
         "h:mm a"
-      )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
+      )}\n\nJoin using link: ${meetingLink}\nJoin using Conference Code: ${otum}`;
 
-    let timezone = `\nUTC: ${this.getHumanTime(
+    let timezone = `\nUTC:${this.getHumanTime(
       scheduleMeetStart,
       "UTC"
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "UTC"
-    )}\nIST: ${this.getHumanTime(
+    )}<br>IST: ${this.getHumanTime(
       scheduleMeetStart,
       "Asia/Calcutta"
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "Asia/Calcutta"
-    )}\nEST: ${this.getHumanTime(
+    )}<br>EST: ${this.getHumanTime(
       scheduleMeetStart,
       "EST"
     )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
 
     shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
-    return shareLinkTemplate;
+    return encodeURIComponent(shareLinkTemplate);
   }
 
   getHumanTime(time, tz) {
