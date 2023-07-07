@@ -1,4 +1,4 @@
-.createevent-holder {
+.createuser-holder {
   width: 100%;
   display: flex;
   align-items: center;
@@ -139,7 +139,7 @@
 }
 
 @media screen and (max-width: 1440px) {
-  .createevent-holder {
+  .createuser-holder {
     padding: 0 50px;
   }
 }
@@ -149,7 +149,7 @@
     display: block;
   }
 
-  .createevent-holder {
+  .createuser-holder {
     grid-template-columns: 1fr;
     padding: 0 20px;
     overflow-y: auto;
@@ -182,7 +182,7 @@
     font-size: 16px;
   }
 
-  // .createevent-holder {
+  // .createuser-holder {
   //   display: grid;
   //   height: 100vh;
   // }

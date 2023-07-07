@@ -1362,7 +1362,7 @@ p-dialog.tracker-dialog .p-dialog-content {
   .join-conference-dialog > div > .p-dialog,
   .profile-dialog > div > .p-dialog,
   .calendar-dialog > div > .p-dialog,
-  .create-event-dialog > div > .p-dialog {
+  .create-user-dialog > div > .p-dialog {
     height: calc(100% - 52px);
     max-height: calc(100% - 52px);
     width: 100vw !important;
@@ -1528,7 +1528,7 @@ button:focus {
 
 p-dialog.create-meeting-dialog .p-dialog-content,
 p-dialog.join-options-dialog .p-dialog-content,
-p-dialog.create-event-dialog .p-dialog-content,
+p-dialog.create-user-dialog .p-dialog-content,
 p-dialog.awaiting-dialog .p-dialog-content,
 p-dialog.join-conference-dialog .p-dialog-content,
 p-dialog.create-meeting-dialog .p-dialog-content,
