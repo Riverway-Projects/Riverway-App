@@ -369,6 +369,21 @@ export class AppComponent implements OnInit {
         this.appContext.isMobile = false;
       }
     });
+
+    window.addEventListener("load", (event) => {
+      if (window.performance && window.performance.getEntriesByType) {
+        const navigationEntries = performance.getEntriesByType("navigation");
+
+        if (navigationEntries.length > 0) {
+          const navigationTiming: any = navigationEntries[0];
+          this.logger.info("UI", `Browser metrics`, {
+            pageLoad: Number(
+              Math.abs(navigationTiming.domComplete / 1000).toFixed(2)
+            ),
+          });
+        }
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -380,11 +395,6 @@ export class AppComponent implements OnInit {
       this.appContext.sidebarActive = false;
     }
     this.windowEvents();
-
-    if (!sessionStorage.getItem("refresh")) {
-      location.reload();
-      sessionStorage.setItem("refresh", "true");
-    }
   }
 
   updateMeetingsList() {
