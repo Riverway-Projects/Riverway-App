@@ -935,7 +935,7 @@ export class PeerConnection {
           this.logger.error(
             "Facade",
             `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`,
-            e.message
+            { message: e.message, e }
           );
         console.error("++Error ", e);
       }
