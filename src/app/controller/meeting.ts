@@ -290,7 +290,6 @@ export class Meeting {
             this.screenSharePeers[data.userUUID].addTracks(
               this.screenShareStream
             );
-            console.log("++S+FS", this.screenSharePeers);
           }
           this.logger.info(
             "Facade",
