@@ -1047,14 +1047,25 @@ createTaskAssign(data:any){
       error => this.error('created task assign unsucessfully!', error)
     ))
 }
-getTaskAssignData(id) {
-  let url = this.util.getTaskUrl(`getTasks?userId=${id}`);
+getTaskAssignData(id,status) {
+  let url = this.util.getTaskUrl(`getTasks?userId=${id}&taskStatus=${status}`);
   return this._http.get(url, {
     withCredentials: true
   }).pipe(
     tap( // Log the result or error
-      data => this.log('getGFList_ForSocketServiceSubscribe', data),
-      error => this.error('getGFList_ForSocketServiceSubscribe', error)
+      data => this.log('get task assign data', data),
+      error => this.error('get task assign data', error)
+    )
+  );
+}
+updateTaskDesc(data){
+  let url = this.util.getTaskUrl('updateTaskDesc');
+  return this._http.put(url,data, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('update task desc', data),
+      error => this.error('update task desc', error)
     )
   );
 }

@@ -454,7 +454,7 @@ display: block !important;
         }
     
         img {
-          width: 120px;
+         // width: 120px;
         }
     
         .welcome-sub {
@@ -626,14 +626,17 @@ display: block !important;
     }
     .close-btn{
         width: 100%;
-        height: 40px;
+        // height: 40px;
+        position: relative;
+        top: 16px;
+
     }
     .order-id{
-        text-align: center;
-        font-size: 18px;
-        font-weight: bold;
-        color: #fb8417;
-        margin-bottom: 0px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #f06400;
+      margin-bottom: 0px;
+      padding-top: 5px;
     }
     .address-heading{
         font-size: 16px;
@@ -648,8 +651,10 @@ display: block !important;
         margin-bottom: 0px;
         text-align: center;
         font-size: 14px;
-        padding: 0px 10px 5px;
+        padding: 0px 0px 5px;
         font-weight: bolder;
+        // margin-top: 18px;
+        width: auto;
     }
   
 }
@@ -1044,7 +1049,8 @@ display: block !important;
   background-color: #59d690 !important;
   border-radius: 8px 8px 0 0;
   float: left;
-  padding: 14px 15px 10px;
+  // padding: 14px 15px 10px;
+  padding: 30px 15px 10px;
   width: 100%;
 //   margin-top: 15px;
   }
@@ -1092,7 +1098,9 @@ display: block !important;
   // height: 384px !important; 
   // height: 280px !important; 
   min-height: 250px;
-  top: 0px;
+    //  min-height: fit-content;
+//   top: 0px;
+  top: -16px;
   position: relative;
   }
   .info-show-tabs{
@@ -1416,7 +1424,8 @@ display: block !important;
   
   .teambox_edit_close {
   position: absolute;
-  top: 0;
+  // top: 0;
+  top: 15px;
   right: 0;
   background: rgba(0,0,0,0.35);
   width: 30px;
@@ -1569,7 +1578,9 @@ display: block !important;
     z-index:2;
   }
   .chat_box .title_top_chat {
-    padding: 10px 12px 7px;
+    // padding: 10px 12px 7px;
+    padding: 30px 0px 0px 0px;
+    overflow: clip;
   }
   .chat_box .title_top_chat .profile_name {
     font-size: 16px;
@@ -4351,11 +4362,13 @@ display: block !important;
   }
   .close-icon{
     float: right;
-    position: relative;
+    // position: relative;
+    position: absolute;
     // top: -60px;
-    top: 15px;
+    top: 0px;
     // right: -20px;
     width: 25px;
+    background: #02121c00;
   }
   .compny{
     margin-top: 5%;
@@ -5303,11 +5316,13 @@ display: block !important;
       margin-top: 4rem;
       }
     }
+ 
     .maticoncam
     {
       right: -64%;
     }
   }
+
   @media only screen 
   and (min-device-width: 667px) 
   and (max-device-width: 737px) 
@@ -5646,6 +5661,22 @@ display: block !important;
     display: inline-block;
 
   }
+//   ::ng-deep .view-link{
+//     display: none !important;
+//   }
+  
+//   ::ng-deep .address{
+//     display: none !important;
+//   }
+//   // ::ng-deep .gm-style-iw-d{
+//   //   display: none !important;
+//   // }
+//   ::ng-deep .gm-style-iw-tc{
+//   display: none !important;
+//   }
+//   ::ng-deep .poi-info-window.gm-style{
+//     display: none !important;
+//   }
 
   @media only screen and (max-width: 600px) {
     .mbl-view {
@@ -5674,13 +5705,72 @@ display: block !important;
     height: 80px !important;
 }
 .update-location-btn{
-    background-color: #ff7500;
-    width: 50%;
-    border-radius: 5px;
-    padding: 8px;
-    color: #ffffff;
-    cursor: pointer;
-    padding: 0px;
+  background-color: #ff7500;
+  width: 80%;
+  border-radius: 5px;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0px;
+  position: relative;
+  top: 40px;
+  margin: 0 auto;
+}
+.address-input{
+  width: 90%;
+  border-bottom: 1px solid #676262 !important;
+  border: none;
+  /* padding: 20px 0px; */
+  margin: 0 auto;
+  margin-top: 30px;
+}
+.checkbox-div{
+    position: relative;
+    top: 25px;
+}
+.address{
+   .mat-radio-button {
+        margin-left: 1px !important;
+    }
+}
+.destination-popup-head {
+  background: #2877b6;
+  padding-top: 20px;
+}
+.customer-mobile{
+  text-align: left;
+  padding: 0px 15px;
+  color: #ffffffeb;
+  font-weight: 600;
+  font-size: 12px;
+}
+.customer-email{
+  text-align: left;
+  padding: 0px 15px 5px;
+  color: #ffffffeb;
+  font-weight: 600;
+  font-size: 12px;
+}
+.destination-popup-head1{
+  background: #2877b6;
+  padding-top: 20px;
+  min-height: 90px;
+}
+@media only screen and (max-width: 600px) {
+  .example-radio-group{
+    width: 100%;
+    padding-left: 20px;
+  }
+  .checkbox-div{
+    position: relative;
+    top: 0px;
+}
+.custom-info-window .order-id {
+  font-size: 14px;
+  font-weight: bold;
+  color: #f06400;
+  margin-bottom: 0px;
+  padding-top: 5px;
+}
 }
 //map component css end
     

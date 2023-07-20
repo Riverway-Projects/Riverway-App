@@ -86,12 +86,31 @@
         height:60
   }
 }"     -->
+ <!--task ACCEPT/REJECT html start-->
+ <div class="task-accept-div">
+  <!-- <div class="task-reject-div"> -->
+    <div class="rider-img-div">
+      <img class="rider-img" src="../../assets/img/user_img4.png"/>
+    </div>
+    <div class="rider-info mt-3">
+      <p class="rider-name">Hi Venu Gopal</p>
+      <p class="rider-dec">Task was assigned to you</p>
+    </div>
+    <div class="accept-decline-btn-div">
+      <button class="accept-btn">Accept</button>
+      <button class="reject-btn">Decline</button>
+    </div>
+  <!-- </div> -->
+  <div class="divider-line"></div>
+ </div>
+
+<!--task ACCEPT/REJECT html end-->
 <agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
      
-   
+      <!-- [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
     <agm-marker class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(i),
@@ -99,7 +118,8 @@
           width: 88,
             height:88
       }
-    }"  (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [agmFitBounds]="fitboundShow">
+    }"   
+    (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [agmFitBounds]="fitboundShow">
     <agm-info-window   class="chat_box ">
       <div class="overflow-y-scroll" *ngIf="i?.infoSelected">
         
@@ -135,7 +155,7 @@
                      </div>
                    </li> -->
                    <li>
-                    <div (click)="taskAssign(i)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                    <div (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                       <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
                       <img src="../../assets/icons/task-assign.svg"/>
                     </div>
@@ -430,7 +450,9 @@
         <div class="example-form">
             <!-- <mat-form-field class="example-full-width"> -->
               <!-- <mat-label>Address</mat-label> -->
-              <input  placeholder="Address"  formControlName="address" class="assign-task-input-fields">
+              <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
+              <input  placeholder="Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
+               formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                 <p class="validation-text">Please Enter Address</p>
               </div>
@@ -467,7 +489,7 @@
         <div class="assign-task-btn float-start">
          
           <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign()">Update</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i)">Update</button>
        </div>
        </div>
 
@@ -476,43 +498,57 @@
       </form>
         <div class="assign-task-form-div text-left mbl-task-list-heading">
           <p class="task-list-heading">Task List</p>
+          <form [formGroup]="selectedTaskForm">
+          <mat-form-field>
+            <mat-label>Task Status</mat-label>
+            <mat-select formControlName="selectedStatus">
+              <!-- <mat-option >--select task Status --</mat-option> -->
+              <mat-option   (click)="taskStatusSel(item,i,ind)" *ngFor="let item of taskStatusData" [value]="item">
+                {{item.title}}
+              </mat-option>
+            </mat-select>
+            <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text">Please Enter Description</p>
+            </div>
+          </mat-form-field>
+        </form>
           <div class="row task-details-card assign-task-scroll">
-            <mat-card *ngFor="let task of TaskAssignData;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
+            <mat-card *ngFor="let task of i?.taskAssignList;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
               <mat-card-content class="row">
                 <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10">
                   <div class="row">
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">E-mail</label>
-                    <p class="task-details">{{task?.email}}</p>
+                    <p class="task-details">{{task?.custEmail}}</p>
                   </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Phone</label>
-                    <p class="task-details">{{task?.mobile}}</p>
+                    <p class="task-details">{{task?.custMob}}</p>
                   </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Address</label>
-                    <p class="task-details">{{task?.address}}</p>
+                    <p class="task-details">{{task?.custAddr}}</p>
                   </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Order ID</label>
-                    <p class="task-details">652638490</p>
+                    <p class="task-details">{{task?.orderId}}</p>
                   </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Customer Name</label>
-                    <p class="task-details">Samee Shaik</p>
+                    <p class="task-details">{{task?.custName}}</p>
                   </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Description</label>
-                    <p class="task-details">Delivery description</p>
+                    <p class="task-details">{{task?.description}}</p>
                   </div>
                 </div>
                 </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl">
                     <button class="edit-btn" (click)="taskAssignEdit(task,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
                
-    <a id="shareInviteCopyLink" href="javascript:void(0);"
+    <!-- <a id="shareInviteCopyLink" href="javascript:void(0);"
       (click)="copyURL(1)">
-     copy </a>
+     copy </a> -->
                   </div>
 
               </mat-card-content>
@@ -532,15 +568,12 @@
 
 
      </agm-info-window>
+
      <agm-overlay class="marker_pic" [animation]="an" 
-     [markerClickable]="false"
+     [markerClickable]="false"  [draggable]="true" [visible]="false"
      [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
      >
-<!--task ACCEPT/REJECT html start-->
-     <!-- <div class="task-accept-div">
-      <p>Task Reject</p>
-     </div> -->
-<!--task ACCEPT/REJECT html end-->
+
 
      <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
        <div class="teambox_edit_close delay-msg" (click)="statusShowClose(ind)">

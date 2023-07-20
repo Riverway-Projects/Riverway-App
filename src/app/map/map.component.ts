@@ -170,10 +170,19 @@ mobileEditField:boolean = false;
     {id:11,email:"venu11@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
     {id:12,email:"venu12@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"}
   ]
+  taskStatusData = [
+    {title:"assigned",id:0},
+    {title:"in progress",id:1},
+    {title:"rejected",id:-1}
+  ]
   assignTaskForm: FormGroup;
+  selectedTaskForm: FormGroup;
   taskAssignIndex:number = null;
   taskAssignupdateShow:boolean = false;
   SHARE_URL = "https://falcond.riverway.in/delivery"; 
+  currentuserUUID: any;
+  currentAddres ={addr:null,lat:null,lon:null};
+  currentTaskId;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -288,6 +297,8 @@ mobileEditField:boolean = false;
                 //   users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
                 
                 // }
+              }else{
+                users['usersData'][i]['taskAssignList'] = [];
               }
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
@@ -901,6 +912,9 @@ getLat(data){
          
         }); 
     }
+    markerDragEnd(m, event){
+console.log(m,event,"check drag")
+    }
     clickedMarker(m,infowindow, i){
      for(let i = 0; i < this.userListData?.length;i++){
        if(this.userListData[i].userUUID == m?.userUUID){
@@ -1048,43 +1062,72 @@ getLat(data){
     return true;
   }
 //Task Assign start
-taskAssign(i){
+taskAssign(i,index){
   this.userInfoShow = false;
   this.taskAssignShow = true;
   this.taskAssignForm();
-  this.getTaskassignData(i);
+  this.getTaskassignData(i,0,index);
 }
-getTaskassignData(i){
-  let userUUID = i.userUUID.split(':')[1];
-  this._api.getTaskAssignData(userUUID).subscribe(res=>{
-    console.log(res,"get task assign list")
+getTaskassignData(i,status,ind){
+  this.currentuserUUID = i.userUUID.split(':')[1];
+  this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
+    this.userListData[ind]['taskAssignList']=res?.taskList
+
   })
 }
 taskAssignEdit(task,index){
+  console.log(task,index,"task edit")
   this.assignTaskForm.setValue(
     {
-      email:task?.email,
-      mobile:task?.mobile,
-      address:task?.address,
+      email:task?.custEmail,
+      mobile:task?.custMob,
+      address:task?.custAddr,
       orderId:task?.orderId,
       custName:task?.custName,
       description:task?.description
 
     }
   );
-  this.taskAssignIndex = index;
+  this.currentTaskId = task?.taskId
   this.taskAssignupdateShow = true;
-  console.log(this.taskAssignIndex,typeof this.taskAssignIndex,"check type")
 }
-updateTaskAssign(){
-  this.TaskAssignData[this.taskAssignIndex] = this.assignTaskForm.value;
-  this.taskAssignIndex = null;
-  this.taskAssignupdateShow = false;
-  this.assignTaskForm.reset();
+updateTaskAssign(i){
+  let desc = {
+    taskId:this.currentTaskId,
+    description:this.assignTaskForm.value.description
+}
+	
+  console.log(desc,"updated task assign")
+   this._api.updateTaskDesc(desc).subscribe((res:any)=>{
+      console.log(res,"desc updated sucessfully")
+      this.toastr.info(res?.message);
+    },
+    err=>{
+      console.log(err,"eror")
+      this.toastr.error(err?.error?.message);
+    }
+    )
+}
+handleAddressChange(address: any) {
+  console.log(address,"address");
+  let addr = address?.name ? address?.name +',':'';
+  let final = addr + address.formatted_address;
+  this.currentAddres.addr = final;
+  this.currentAddres.lat = address.geometry.location.lat();
+  this.currentAddres.lon = address.geometry.location.lng();
+  console.log(this.currentAddres,"current address")
+  // this.userAddress = address.formatted_address
+  // this.userLatitude = address.geometry.location.lat()
+  // this.userLongitude = address.geometry.location.lng()
 }
 taskAssignForm(){
   let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
   let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+  let sta = {title:"assigned",id:0}
+  this.selectedTaskForm = this.formBuilder.group({
+    'selectedStatus':       [null,[Validators.required]],
+  });
+  this.selectedTaskForm.get('selectedStatus').setValue(sta)
   this.assignTaskForm = this.formBuilder.group({
     'email':       [null,[Validators.required, Validators.pattern(emailregex)]],
     'mobile':      [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
@@ -1095,6 +1138,7 @@ taskAssignForm(){
  });
 }
 getTaskAssignErrorEmail() {
+  
   return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
     this.assignTaskForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
    '';
@@ -1107,15 +1151,16 @@ getTaskAssignErrorMobile() {
 addTaskAssign(item){
   console.log(this.assignTaskForm.value,"task data");
   let userUUID = item.userUUID.split(':')[1];
-  this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
-    console.log(res.lat(),res.lng(),"address res")
+  // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
+    // console.log(res.lat(),res.lng(),"address res")
     let data= {"task" : {
       "orderId": this.assignTaskForm.value.orderId,
       "taskerId": userUUID,
       "custName":this.assignTaskForm.value.custName,
       "custEmail":this.assignTaskForm.value.email,
       "custMob" : this.assignTaskForm.value.mobile,
-      "custAddr" : { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
+      "custAddr" : this.currentAddres,
+      // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
       "description" : this.assignTaskForm.value.description
   }
   }
@@ -1129,12 +1174,18 @@ addTaskAssign(item){
     this.toastr.error(err?.error?.message);
   }
   )
-  })
-
+  // })
 
 
 }
+taskStatusSel(ev,data,index){
+  console.log(ev,data,index,"ev task data");
+  // this._api.getTaskAssignData(data?.userUUID,ev?.id).subscribe(res=>{
+  //   console.log(res,"get task dta")
+  // })
+  this.getTaskassignData(data,ev?.id,index);
 
+}
 getGeoLocation(address: string): Observable<any> {
   console.log('Getting address: ', address);
   let geocoder = new google.maps.Geocoder();

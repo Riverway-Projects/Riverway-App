@@ -30,7 +30,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   currentPosition;
   browserInterval;
   origin = { lat: null, lng: null };
-  destination = { lat: 15.1723533, lng: 79.7392658 };
+  destination = {lat: 12.9580386, lng: 77.6719213};
   eventObj: any;
   userObj: any;
   token:any;
@@ -38,6 +38,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
   SHARE_URL = "https://falcond.riverway.in/delivery";   
   add = "VV Palem Rd"
   dirLatLng;
+  addressShow:boolean = false;
+  markerMoveShow:boolean = false;
+  markerApproachData = [
+    {title:"Search Destination",checked:false},
+    {title:"Move Marker",checked:false} 
+  ];
   constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -56,9 +62,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
      }
   data = [
     
-    { lat: 15.1723533, lng: 79.7392658,userUUID:"",userName:"target destination",info:false  }
+    { lat: 12.9580386, lng: 77.6719213,userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
   ]
-
+  center;
   ngOnInit() {
     this.mapsAPILoader.load().then(() => {
       // this.setCurrentLocation();
@@ -99,13 +105,16 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 // alert("match")
                 this.lat = lati;
                 this.lng = long;
+                this.center =[lati,long]
                 console.log(typeof lati,typeof long,"datatype")
                 this.origin.lat = Number(lati);
                 this.origin.lng = Number(long);
                 console.log(typeof lati,typeof long,"datatype")
                 console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-                let del:any = { lat: parseFloat(this.lat), lng: parseFloat(this.lng),userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,info:false,userProfile:users['usersData'][i].userProfile };
+                this.zoom = 15;
+                let del:any = { lat: parseFloat(this.lat), lng: parseFloat(this.lng),userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,
+                info:false,userProfile:users['usersData'][i].userProfile,fit:true,markermove:false };
                 this.data.push(del);
                 this.currentUserDataMap = users['usersData'][i];
                 console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
@@ -153,53 +162,18 @@ this.getGeoLocation(this.add).subscribe(res=>{
   console.log(res.lat(),res.lng(),"address res")
 })
 
-setInterval(()=>{
-  //this.origin = { lat: null, lng: null };
-  //let obj = { lat: 12.9955662, lng: 77.6847839 };
- 
-   //this.origin = { lat: null, lng: null };
-  // let obj = { lat: 12.9761088, lng: 77.6738671 };
-  console.log(this.dirLatLng,typeof this.dirLatLng,"check")
-  if(this.dirLatLng != undefined){
-    alert("set")
-    this.origin =  this.dirLatLng;
-  }
- 
-
-   //this.destination =  { lat: 15.1723533, lng: 79.7392658}
-
-
- 
-
-   //this.data[1].lat = obj?.lat;
-
-  //this.data[1].lng = obj?.lng;
+// setInterval(()=>{
   
-
-// },30000)
-  //this.origin = obj;
-//   this.gmapsApi.getNativeMap().then(map => {
-//     alert("test")
-//     var directionsService = new google.maps.DirectionsService;
-//     var directionsDisplay = new google.maps.DirectionsRenderer;
-// //     directionsDisplay.setMap(map);
-//     directionsService.route({
-//             origin: {lat: obj.lat, lng: obj.lng},
-//            // destination: {lat: this.destination.latitude, lng: this.destination.longitude},
-//             waypoints: [],
-//             optimizeWaypoints: true
-//           }, function(response, status) {
-//                       if (status === 'OK') {
-//                         alert("ok")
-//                         directionsDisplay.setOptions({ preserveViewport: true });
-//     directionsDisplay.setDirections(response);
-//                       } else {
-//                         window.alert('Directions request failed due to ' + status);
-//                       }
-//     });
-
-// });
-},30000)
+//   let obj = { lat: 12.9761088, lng: 77.6738671 };
+//   console.log(this.dirLatLng,typeof this.dirLatLng,"check")
+//   this.lat = obj.lat;
+//   this.lng = obj.lng;
+ 
+//    this.center =[obj.lat,obj.lng]
+//     this.origin =  obj;
+//     this.zoom = 15;
+ 
+// },60000)
 
   }  
 
@@ -336,6 +310,7 @@ setInterval(()=>{
     console.log("SHARE LINK: ", this.SHARE_URL);
     window.location.href = "whatsapp://send?text=" + encodeURIComponent( " - " + "let's stay in sync: " + this.SHARE_URL);
   }
+  zoom = 15;
   public renderOptions = {
     suppressMarkers: true,
 }
@@ -343,33 +318,94 @@ public markerOptions = {
   origin: {
       icon: '',
       height:0,
-      width:0
+      width:0,
+      opacity: 0,
+      infoWindow: ``
   },
   destination: {
       icon: '',
       height:0,
-      width:0
-      // infoWindow: `
-      // <h4>Hello<h4>
-      // <a href='http://www-e.ntust.edu.tw/home.php' target='_blank'>Taiwan Tech</a>
-      // `
+      width:0,
+      opacity: 0,
+      infoWindow: ``
   },
 };
+AddressChangeSel(ev,data,i){
+  console.log(ev,data,"address");
+  if(data?.title === 'Search Destination'){
+    this.addressShow = true;
+    this.markerMoveShow = false;
+    this.data[i].markermove = false;
+  }else{
+    this.addressShow = false;
+    this.markerMoveShow = true;
+    this.data[i].markermove = true;
+   
+  }
+}
+handleAddressChange(address: any) {
+  console.log(address,"address")
+  // this.userAddress = address.formatted_address
+  // this.userLatitude = address.geometry.location.lat()
+  // this.userLongitude = address.geometry.location.lng()
+}
 isiOS() {
   return navigator.userAgent.match(/ipad|iphone/i);
 }
-getIconUrl(item){ 
- 
+getIconUrl(i){ 
+  //console.log(i,"user names checking")
+  if(i?.userName !== 'target destination'){
+    // return 'green';
     return '../../assets/img/green-rw-marker-60.svg'
+  }else{
+    return '../../assets/img/destination-icon.svg'
   }
-  getcolor(){ 
-   return 'green';
-   
+  // else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+  // //  return 'blue';
+  // return '../../assets/img/blue-rw-marker-60.svg'
+  // }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+  //  // return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
+  //  return i.userUUID == this.currentUserDataMap?.userUUID ? '../../assets/img/green-rw-marker-60.svg':'../../assets/img/blue-rw-marker-60.svg';
+  // }else if(i?.isGreyOut == true){
+  //   //return 'red';
+  //   return '../../assets/img/red-rw-marker-60.svg';
+  // }
+
+ 
+}
+getcolor(i){ 
+  if(i?.userName !== 'target destination'){
+    return 'green';
   }
+  // else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+  //  return 'blue';
+  // }else if(i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
+  //  return i.userUUID == this.currentUserDataMap?.userUUID ? 'green':'blue';
+  // }else if(i?.isGreyOut == true){
+  //   return 'red';
+  // }
+
+ 
+}
+markerDragEnd(m, event){
+  console.log(m,event?.latLng?.lat(),"check drag");
+  // setTimeout(()=>{
+  this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
+// },100)
+      }
   showinfow(item){
     item.info = true;
   }
   closeInfo(item,i){
+    console.log()
     this.data[i].info = false;
   }
+  clickedMarker(m,infowindow, i){
+    for(let i = 0; i < this.data?.length;i++){
+      if(this.data[i].userUUID == m?.userUUID){
+       this.data[i].info = true;
+      }
+    }
+   
+   }
 }

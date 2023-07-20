@@ -78,7 +78,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { AgmCoreModule, GoogleMapsAPIWrapper } from '@agm/core';
 import { AgmDirectionModule } from 'agm-direction';
 import { AgmOverlays } from "agm-overlays"
-
+import { GooglePlaceModule } from 'ngx-google-places-autocomplete';
 // ngx-bootstrap imports
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -216,6 +216,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
       apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
       libraries: ['places','drawing']
     }),
+    GooglePlaceModule,
     AgmDirectionModule,
     AgmOverlays,
     ReactiveFormsModule,
