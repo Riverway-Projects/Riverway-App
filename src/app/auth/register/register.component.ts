@@ -16,7 +16,8 @@ import {
   GoogleLoginProvider,
   FacebookLoginProvider,
 } from "angularx-social-login";
-import { Ng2TelInputModule } from "ng2-tel-input";
+import * as moment from 'moment';
+
 export class MyErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(
     control: FormControl | null,
@@ -58,6 +59,7 @@ export class RegisterComponent implements OnInit {
   isRegisterWithFacebook = false;
   toggleEmail = true;
   defaultCountry = 91;
+  telInpRef = null;
 
   constructor(
     private api: ApiService,
@@ -91,6 +93,10 @@ export class RegisterComponent implements OnInit {
           });
       }
     });
+
+    if(moment.tz.guess() == 'Asia/Calcutta') {
+      this.toggleEmail = false;
+    }
   }
 
   submitForm() {
@@ -128,7 +134,19 @@ export class RegisterComponent implements OnInit {
     });
   }
 
+  telInputObject(obj) {
+    this.telInpRef = obj;
+  }
+
   onCountryChange(e) {
+    if(e.dialCode != 91) {
+      this.appContext.showSnackBar("warning", "We currently provide support exclusively for India, with plans to include other countries in the near future.", 2000);
+      if(this.telInpRef) {
+        this.telInpRef.setCountry('in');
+      }
+      return;
+    }
+
     this.logger.info("UI", "Country code changed", {
       previousCode: this.defaultCountry,
       countryCode: e.dialCode,

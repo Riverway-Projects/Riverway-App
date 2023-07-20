@@ -33,7 +33,7 @@
 
       <mat-form-field class="w-100">
         <mat-label>Phone Number *</mat-label><br>
-        <input type="text" (countryChange)="onCountryChange($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
+        <input type="text" (countryChange)="onCountryChange($event)" (intlTelInputObject)="telInputObject($event)" [ng2TelInputOptions]="{initialCountry: 'in'}" ng2TelInput matInput [formControl]="phoneNumberFormControl" [errorStateMatcher]="matcher"/>
       </mat-form-field>
     </div>
     

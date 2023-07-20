@@ -33,6 +33,7 @@ export class LoginComponent implements OnInit {
   toggleEmail = false;
   isLogin = 0;
   defaultCountry = 91;
+  telInpRef = null;
 
   constructor(private api: ApiService, private appContext: ContextService, public common: CommonService, public dialogRef: MatDialogRef<LoginComponent>, private router: Router, private socialAuth: SocialAuthService, private logger: LoggerService) { }
 
@@ -118,6 +119,10 @@ export class LoginComponent implements OnInit {
     return `+${this.defaultCountry}${this.phoneNumberFormControl.value}`;
   }
 
+  telInputObject(obj) {
+    this.telInpRef = obj;
+  }
+
   isValidPhone(phoneNumber) {
     var found = phoneNumber.search(
       /^(\+{1}\d{2,3}\s?[(]{1}\d{1,3}[)]{1}\s?\d+|\+\d{2,3}\s{1}\d+|\d+){1}[\s|-]?\d+([\s|-]?\d+){1,2}$/
@@ -132,6 +137,14 @@ export class LoginComponent implements OnInit {
   }
 
   onCountryChange(e) {
+    if(e.dialCode != 91) {
+      this.appContext.showSnackBar("warning", "We currently provide support exclusively for India, with plans to include other countries in the near future.", 2000);
+      if(this.telInpRef) {
+        this.telInpRef.setCountry('in');
+      }
+      return;
+    }
+    
     this.logger.info("UI", "Country code changed", {
       previousCode: this.defaultCountry,
       countryCode: e.dialCode,

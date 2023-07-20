@@ -891,15 +891,15 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   autoGen() {
-    if (this.appContext.currentUser?.isPhoneEmail == "none") {
-      this.appContext.showSnackBar(
-        "warning",
-        `You've not registered. Please register.`,
-        5000
-      );
-      this.common.auth.next("register");
-      return;
-    }
+    // if (this.appContext.currentUser?.isPhoneEmail == "none") {
+    //   this.appContext.showSnackBar(
+    //     "warning",
+    //     `You've not registered. Please register.`,
+    //     5000
+    //   );
+    //   this.common.auth.next("register");
+    //   return;
+    // }
 
     if (this.aiPrompt.trim().length == 0) {
       return;
