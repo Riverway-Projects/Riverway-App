@@ -255,6 +255,7 @@ export class ContextService {
   showGlobalLoader = false;
   globalLoaderMsg: any = {};
   audioMeters = {};
+  doorBellSound: any;
 
   constructor(
     private rtc: RtcService,
