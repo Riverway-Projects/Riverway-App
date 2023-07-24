@@ -520,13 +520,13 @@ export class ContextService {
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "UTC"
-    )}<br>IST: ${this.getHumanTime(
+    )}${encode ? '<br>': '\n'}IST: ${this.getHumanTime(
       scheduleMeetStart,
       "Asia/Calcutta"
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "Asia/Calcutta"
-    )}<br>EST: ${this.getHumanTime(
+    )}${encode ? '<br>': '\n'}EST: ${this.getHumanTime(
       scheduleMeetStart,
       "EST"
     )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
