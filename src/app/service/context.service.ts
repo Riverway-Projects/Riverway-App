@@ -487,9 +487,14 @@ export class ContextService {
     document.getElementById("rtcMessages").appendChild(div);
   }
 
-  generateInvite(data: any) {
-    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } =
-      data;
+  generateInvite(data: any, encode = true) {
+    const {
+      meetingName,
+      scheduleMeetStart,
+      scheduleMeetEnd,
+      otum,
+      meeting,
+    } = data;
     let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
     let conferenceTopic = _.capitalize(meetingName);
@@ -528,7 +533,8 @@ export class ContextService {
 
     shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
-    return encodeURIComponent(shareLinkTemplate);
+    if (encode) return encodeURIComponent(shareLinkTemplate);
+    else return shareLinkTemplate;
   }
 
   getHumanTime(time, tz) {
