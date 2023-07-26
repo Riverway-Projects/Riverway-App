@@ -16,7 +16,7 @@ const routes: Routes = [
   { path: "", component: RootPageComponent },
   // { path: 'join-group', component: JoinEventComponent },
   { path: 'joinconference', component: RootPageComponent },//JoinMeetingComponent
-  { path: 'app', component: DeliveryCustomerViewComponent },
+  { path: 'app', component: RootPageComponent },
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
