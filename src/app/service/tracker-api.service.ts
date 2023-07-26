@@ -1114,5 +1114,14 @@ getTaskOtsDetailsForCustomer(data:any){
     ))
 }
 
+getTaskInfoDetailsForCustomer(data:any){
+  let url = this.util.getTaskUrl(`taskInfo?taskId=${data}`);
+    return this._http.get(url, {
+      // withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
+}
   //create assign api end here
 }

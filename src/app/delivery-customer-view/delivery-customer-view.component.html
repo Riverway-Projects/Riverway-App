@@ -11,14 +11,16 @@
     <app-header></app-header>
 
     <div class="root-page align-items-center">
-     
+      <!-- [zoom]="zoom" [fitBounds]="true" -->
       <div class="tracker-handles full-width">
-        <agm-map [latitude]="lat" [longitude]="lng" [zoomControl]="true" [center]="center"
-        [zoom]="zoom" [fitBounds]="true"
+        <ng-container *ngIf="data?.length > 0">
+        <agm-map [latitude]="lat" [longitude]="lng" 
+     
         
     [disableDefaultUI]="false">
+    
     <ng-container *ngFor="let item of data;let i = index">
-    <agm-marker class="custom-marker" [iconUrl]="
+    <agm-marker  class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(item),
       scaledSize: {
@@ -170,12 +172,12 @@
                 <div class="address">
                   <div  *ngIf="!addressShow" class="popup-main-div"> 
                     <div class="destination-popup-head">
-                  <p class="order-id pt-2">Order ID: <span>001234567</span></p>
-                  <p class="mb-0 pt-2 customer-mobile">Mobile: <span>8865489790</span></p>
-                  <p class="mb-0 customer-email">Email: <span>Testing@riverway.com</span></p>
+                  <p class="order-id pt-2">Order ID: <span>{{customerDetails?.orderId}}</span></p>
+                  <p class="mb-0 pt-2 customer-mobile">Mobile: <span>{{customerDetails?.custMob}}</span></p>
+                  <p class="mb-0 customer-email">Email: <span>{{customerDetails?.custEmail}}</span></p>
                 </div>
                   <p class="address-heading">Address:</p>
-                  <p class="address-text">Address: 3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                  <p class="address-text">{{customerDetails?.custAddr}}</p>
                   </div>
                   <!-- [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  -->
                   <div class="example-form" *ngIf="addressShow">
@@ -209,10 +211,11 @@
        </agm-marker>  
 
     </ng-container>
+ 
         <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
         </agm-direction>
         </agm-map>
-
+      </ng-container>
       </div>
 
     </div>
