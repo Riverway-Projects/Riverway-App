@@ -1585,7 +1585,8 @@ ul#get_direction_content.newdid {
 }
 
 .menu_holder_ul {
-  top: -15px;
+  /* top: -15px; */
+  top: 0px;
 }
 .menu_head {
   padding: 10px;

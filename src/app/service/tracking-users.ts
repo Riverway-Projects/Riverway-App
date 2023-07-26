@@ -86,7 +86,7 @@ export class TrackingUsersService {
      
     });
     this.socket.on('sendUserLocation', (location:any) => {
-      console.log(location,"tracker users location")
+      // console.log(location,"tracker users location")
       // alert("socket enter")
         // let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
         // if (observer) {
@@ -138,7 +138,7 @@ export class TrackingUsersService {
   }
 //changed to single emit
   browserlocationPublished(data){
-    console.log(data,"send the browser location")
+    // console.log(data,"send the browser location")
     // this.socket.emit('userIdReceived',);
     //change the event name to single emiting location streaming
     this.logger.info("UI","[tracking users] userLocationUpdated emit",{data:data})
@@ -147,7 +147,7 @@ export class TrackingUsersService {
   receivingLocationFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('sendUserLocation',(data:any)=>{
-        console.log(data,"location data check from socket")
+        // console.log(data,"location data check from socket")
         Subscriber.next(data)
       })
     })

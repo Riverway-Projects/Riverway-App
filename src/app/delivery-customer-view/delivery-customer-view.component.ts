@@ -14,8 +14,9 @@ import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
-import { type } from 'os';
 import { Observable } from 'rxjs';
+import { PlatformLocation } from '@angular/common';
+import { Router, RoutesRecognized,Event } from '@angular/router';
 
 @Component({
   selector: 'app-delivery-customer-view',
@@ -44,7 +45,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     {title:"Search Destination",checked:false},
     {title:"Move Marker",checked:false} 
   ];
-  constructor(public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
+  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
     private _logger?: LoggerService, private _sanitizer?: DomSanitizer,
@@ -54,7 +55,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
     private trackerEventService?: EventService, private _event?: EventService,
     private _trackerUsers?:TrackingUsersService, private mapsAPILoader?: MapsAPILoader,
     private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
-    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper) {
+    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
+    private router?: Router) {
       this.eventObj = this._appContext.eventData;
       this.userObj = this._appContext.currentUser;
       this.token = this._appContext.socketToken;
@@ -66,13 +68,30 @@ export class DeliveryCustomerViewComponent implements OnInit {
   ]
   center;
   ngOnInit() {
+    // this.router.events.subscribe((event: Event) => {
+    //   // alert("route")
+    //   console.log(event,"event")
+    //   if (!!event && event instanceof RoutesRecognized) {
+    //     const params = event.state.root.firstChild.queryParams;
+    //     console.log("Inside routes recognized ... ", params);
+    //     this._api.getTaskOtsDetailsForCustomer(params).subscribe(res=>{
+    //       console.log(res,"res checking customer")
+    //     })
+    //   }
+    // })
+    let url = (this.pLocation as any).location.href;
+    let ots = url.split('=')[1]
+    console.log(url,ots,"url")
+    this._api.getTaskOtsDetailsForCustomer(ots).subscribe(res=>{
+            console.log(res,"res checking customer")
+          })
     this.mapsAPILoader.load().then(() => {
       // this.setCurrentLocation();
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
           // alert("posi")
-         console.log(position,"position");
-         console.log(position.coords);
+        //  console.log(position,"position");
+        //  console.log(position.coords);
         //  let latLng2 = {
         //   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
         //   accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -85,8 +104,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
             // alert("current")
-            console.log(this._appContext.eventData,"this._appContext.eventData");
-            console.log(this.eventObj,"event obj")
+            // console.log(this._appContext.eventData,"this._appContext.eventData");
+            // console.log(this.eventObj,"event obj")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
@@ -94,30 +113,30 @@ export class DeliveryCustomerViewComponent implements OnInit {
             // alert("ngoninit")
             // let userListData = users['usersData'];
             // this.userListData = users['usersData'];
-            console.log(this._appContext.currentUser,"this._appContext.currentUser")
+            // console.log(this._appContext.currentUser,"this._appContext.currentUser")
             // console.log(this.userListData,"this.userListData checking map1")
             let lati:any = this.currentPosition?.coords?.latitude
             let long:any = this.currentPosition?.coords?.longitude
           let lastLoc = {lat:lati,lng:long};
-          console.log(lastLoc,"lastLoc")
+          // console.log(lastLoc,"lastLoc")
             for(let i = 0;i< users['usersData']?.length;i++){
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
                 // alert("match")
                 this.lat = lati;
                 this.lng = long;
                 this.center =[lati,long]
-                console.log(typeof lati,typeof long,"datatype")
+                // console.log(typeof lati,typeof long,"datatype")
                 this.origin.lat = Number(lati);
                 this.origin.lng = Number(long);
-                console.log(typeof lati,typeof long,"datatype")
-                console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
+                // console.log(typeof lati,typeof long,"datatype")
+                // console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
                 // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                 this.zoom = 15;
                 let del:any = { lat: parseFloat(this.lat), lng: parseFloat(this.lng),userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,
                 info:false,userProfile:users['usersData'][i].userProfile,fit:true,markermove:false };
                 this.data.push(del);
                 this.currentUserDataMap = users['usersData'][i];
-                console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
+                // console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";
                 }
@@ -145,7 +164,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       this._logger.info("UI","location reciving from socket",{data:res})
     for (let i = 0; i < this.data?.length;i++) {
      if(res?.userUUID == this.data[i]?.userUUID){
-      console.log(res,"res socket");
+      // console.log(res,"res socket");
       let sdata = JSON.parse(res?.lastLoc);
        this.data[i].lat = parseFloat(sdata?.lat);
        this.data[i].lng = parseFloat(sdata?.lng);
@@ -153,13 +172,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
       // this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
        this.dirLatLng =  {lat:Number(sdata?.lat),lng:Number(sdata?.lng)};
       // this.origin.lng =  Number(sdata?.lat);
-       console.log(this.origin,this.data[i],"origin data socket lat lng")
+      //  console.log(this.origin,this.data[i],"origin data socket lat lng")
         } 
       }
     })
-console.log(this.getGeoLocation(this.add),"address");
+//console.log(this.getGeoLocation(this.add),"address");
 this.getGeoLocation(this.add).subscribe(res=>{
-  console.log(res.lat(),res.lng(),"address res")
+  // console.log(res.lat(),res.lng(),"address res")
 })
 
 // setInterval(()=>{
@@ -178,15 +197,15 @@ this.getGeoLocation(this.add).subscribe(res=>{
   }  
 
 
-  getGeoLocation(address: string): Observable<any> {
-    console.log('Getting address: ', address);
+  getGeoLocation(latlng: any): Observable<any> {
+    console.log('Getting address: ', latlng);
     let geocoder = new google.maps.Geocoder();
     return Observable.create(observer => {
         geocoder.geocode({
-            'address': address
+          'location': latlng
         }, (results, status) => {
             if (status == google.maps.GeocoderStatus.OK) {
-                observer.next(results[0].geometry.location);
+                observer.next(results[0]?.formatted_address);
                 observer.complete();
             } else {
                 console.log('Error: ', results, ' & Status: ', status);
@@ -243,7 +262,7 @@ this.getGeoLocation(this.add).subscribe(res=>{
                     }else{
                       this.origin.lat = position.coords.latitude;
                       this.origin.lng = position.coords.longitude;
-                      console.log("prev and current not same");
+                      // console.log("prev and current not same");
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                       this._trackerUsers.browserlocationPublished(obj);
                       this.locservice.updateLocation(latLng1);
@@ -307,7 +326,7 @@ this.getGeoLocation(this.add).subscribe(res=>{
     }
     document.execCommand('copy');
     document.body.removeChild(dummy);
-    console.log("SHARE LINK: ", this.SHARE_URL);
+    // console.log("SHARE LINK: ", this.SHARE_URL);
     window.location.href = "whatsapp://send?text=" + encodeURIComponent( " - " + "let's stay in sync: " + this.SHARE_URL);
   }
   zoom = 15;
@@ -330,21 +349,29 @@ public markerOptions = {
       infoWindow: ``
   },
 };
-AddressChangeSel(ev,data,i){
-  console.log(ev,data,"address");
+AddressChangeSel(ev,data,mai,i){
+  // console.log(ev,data,"address");
+  this.markerApproachData[mai]['checked'] = true;
+  // for(let k = 0; k < this.markerApproachData?.length;i++){
   if(data?.title === 'Search Destination'){
+    // alert("true")
     this.addressShow = true;
     this.markerMoveShow = false;
     this.data[i].markermove = false;
+    // this.data[i].info = false;
   }else{
+    // alert("false")
     this.addressShow = false;
     this.markerMoveShow = true;
     this.data[i].markermove = true;
+    this.data[i].info = false;
    
   }
+// }
+  
 }
 handleAddressChange(address: any) {
-  console.log(address,"address")
+  // console.log(address,"address")
   // this.userAddress = address.formatted_address
   // this.userLatitude = address.geometry.location.lat()
   // this.userLongitude = address.geometry.location.lng()
@@ -388,19 +415,40 @@ getcolor(i){
  
 }
 markerDragEnd(m, event){
-  console.log(m,event?.latLng?.lat(),"check drag");
+  // console.log(m,event,event?.latLng?.lat(),"check drag");
   // setTimeout(()=>{
   this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
+  this.getGeoLocation(this.destination).subscribe(res=>{
+    // console.log(res,"get Address");
+  //   let addr = {
+  //     taskId:this.currentTaskId,
+  //     custAddr:  this.currentAddres
+  // }
+ 
+  //     this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+  //       console.log(res,"Address updated sucessfully")
+  //       this.toastr.info(res?.message);
+  //     },
+  //     err=>{
+  //       console.log(err,"eror")
+  //       this.toastr.error(err?.error?.message);
+  //     }
+  //     )
+
+  })
 // },100)
       }
+
+
+      
   showinfow(item){
     item.info = true;
   }
   closeInfo(item,i){
-    console.log()
+    // console.log()
     this.data[i].info = false;
   }
-  clickedMarker(m,infowindow, i){
+  clickedMarker(m,i){
     for(let i = 0; i < this.data?.length;i++){
       if(this.data[i].userUUID == m?.userUUID){
        this.data[i].info = true;

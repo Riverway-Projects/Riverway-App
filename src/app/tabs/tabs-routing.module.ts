@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { RootPageComponent } from '../root-page/root-page.component';
 
 import { TabsPage } from './tabs.page';
+import { TaskManagementComponent } from '../task-management/task-management.component';
 
 
 const routes: Routes = [
@@ -13,6 +14,10 @@ const routes: Routes = [
       {
         path: 'tracker',
         component: RootPageComponent
+      },
+      {
+        path: 'taskManagement',
+        component: TaskManagementComponent
       },
       {
         path: 'chats',

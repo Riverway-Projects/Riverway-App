@@ -38,16 +38,25 @@ export class EventService {
     //   query: { token: token }
     // });
     
-    this.socket = io(this.url, {
-      query: { token, device: 'web' },
-      transports : ['websocket']
-    });
+    // this.socket = io(this.url, {
+    //   query: { token, device: 'web' },
+    //   transports : ['websocket']
+    // });
     // this.socket = io(this.url, { transports : ['websocket'] });
 
     // if (this.subscribedata != null) {
     //   this.socket.emit("subscribe", this.subscribedata);
     //   alert("socket emit")
     // }
+    this.socket = io(this.url, {
+      query: { token: token },
+      transports: ['websocket'],
+      upgrade: false
+      // reconnection: true,
+      // reconnectionDelay: 1000,
+      // reconnectionDelayMax: 5000,
+      // reconnectionAttempts: Infinity
+    });
 
     this.listeners();
   }
@@ -347,10 +356,22 @@ export class EventService {
   }
 
   userEventsSubscribe(data) {
-    // alert("event socket data")
+    alert("event socket data")
+    console.log(data,"data check")
     this.subscribedata = data;
+    console.log(data,"event socket data")
     setTimeout(() => {
       this.socket.emit("subscribeuser", data);
+    }, 500);
+  }
+
+  taskSubscribe(data) {
+    alert("task subscribe")
+    console.log(data,"data check")
+    // this.subscribedata = data;
+    console.log(data,"event socket data")
+    setTimeout(() => {
+      this.socket.emit("subscribeTask", data);
     }, 500);
   }
 
@@ -628,6 +649,23 @@ return sub;
     return observervable
   }
 
+  adminTaskAssignToDelivery(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('taskAdded',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
+  
+  taskStatusUpdated(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('taskStatusUpdated',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {
   //     this.socket.userRemovedObservers[userId] = observer;

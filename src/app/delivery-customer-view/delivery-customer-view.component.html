@@ -26,18 +26,22 @@
             height:88
       }
     }"   
-    (markerClick)="clickedMarker(item,infoWindow,i)" [latitude]="item?.lat" [longitude]="item?.lng"
+    (markerClick)="clickedMarker(item,i)" [latitude]="item?.lat" [longitude]="item?.lng"
     [markerDraggable]="item?.markermove" (dragEnd)="markerDragEnd(item, $event)">
-    <!-- [maxZoom]="15"
+    <!-- [maxZoom]="15" item?.markermove
      -->
           <agm-overlay  class="marker_pic"  [animation]="an" 
           [draggable]="item?.markermove"
             [markerClickable]="false"
             [latitude]="item?.lat" [longitude]="item?.lng" [label]="item?.userName">
               <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
-              <span class="tooltiptext">{{item?.userName}}</span>
+              <span class="tooltiptext ">
+                <span class="d-block">{{item?.userName}}</span>
+                <span class="d-block">Distance: 4.5 km</span>
+                <span class="d-block">Time: 00:23:00</span>
+              </span>
               <img class="profile-pic"   src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
-              <div class="marker" [style.background]="getcolor()">
+              <div class="marker" [style.background]="getcolor(item)">
               </div>
               <span class="beacon"></span>
               </div>
@@ -164,7 +168,7 @@
                 <button class="close-icon" (click)="closeInfo(item,i)"><mat-icon>close</mat-icon></button>
               </div>
                 <div class="address">
-                  <div  *ngIf="!addressShow"> 
+                  <div  *ngIf="!addressShow" class="popup-main-div"> 
                     <div class="destination-popup-head">
                   <p class="order-id pt-2">Order ID: <span>001234567</span></p>
                   <p class="mb-0 pt-2 customer-mobile">Mobile: <span>8865489790</span></p>
@@ -190,7 +194,7 @@
                   <div class="mb-2 full-width checkbox-div">
                     <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
                       <mat-radio-button *ngFor="let section of markerApproachData;let mai = index" [checked]="section?.checked" class="example-radio-button "   
-                      (change)="AddressChangeSel($event,section,mai)" [value]="section"
+                      (change)="AddressChangeSel($event,section,mai,i)" [value]="section" [(ngModel)]="section?.checked"
                         >{{section.title}}</mat-radio-button>
                     </mat-radio-group>
                   </div>

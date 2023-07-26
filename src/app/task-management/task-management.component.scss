@@ -1,0 +1,520 @@
+@import "./../../variables";
+
+.homepage-container {
+  overflow: auto;
+  &.sidebar-active {
+    & .sidebar-holder {
+      display: block;
+      width: $sidebar-width !important;
+      margin: $sidebar-margin;
+      transform: translate(0);
+      left: 0px;
+    }
+  }
+
+  .main-container-holder {
+    height: 100%;
+    background: $main-container-bg;
+    width: 100%;
+    // grid-template-rows: $header-height 0 calc(100vh - #{$header-height});
+  }
+
+  .sidebar-backdrop {
+    height: 100%;
+    width: 100%;
+    position: fixed;
+    z-index: 1001;
+    background: #000a;
+  }
+
+  .sidebar-holder {
+    background: white;
+    transform: translate(-$sidebar-width);
+    transition: 0.3s;
+    left: -1000px;
+    height: 100%;
+  }
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+
+  .sidebar-holder {
+    width: 0px;
+  }
+}
+
+.home-fixed {
+  z-index: 1002;
+  position: fixed;
+}
+
+.logged-in {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: #000e;
+  width: 100%;
+  height: 100%;
+  z-index: 10000;
+
+  color: white;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  line-height: 50px;
+
+  h2 {
+    font-size: 50px;
+    color: white;
+    margin-bottom: 50px;
+    line-height: 50px;
+  }
+
+  p {
+    font-size: 35px;
+    line-height: 40px;
+  }
+}
+
+.social-icons {
+  display: flex;
+  justify-content: space-around;
+  width: 200px;
+  align-items: center;
+
+  img {
+    width: 30px;
+    cursor: pointer;
+  }
+}
+
+/////////////  START INVITE DIALOG CSS   /////////
+.social-icons img {
+  cursor: pointer;
+  margin: 0 12px;
+  height: 30px;
+  width: 30px;
+}
+
+.social-icons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.invite-icons:not(.dialog) {
+  bottom: 120px;
+  position: absolute;
+  background: #fff;
+  width: 90%;
+  left: 50%;
+  border-radius: 30px;
+  padding: 10px;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.invite-icons.dialog {
+  flex-direction: column;
+  margin: 15px 0;
+}
+
+.invite-icons h2 {
+  font-size: 18px !important;
+  text-align: center;
+  margin-bottom: 15px;
+  text-transform: capitalize;
+}
+
+.invite-icons .icons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.invite-icons .icons span {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+
+.button-controllers {
+  width: 100%;
+}
+
+/////////////  END INVITE DIALOG CSS   /////////
+
+.root-page {
+  height: 98%;
+  grid-gap: 2px;
+
+  img {
+    width: 150px;
+  }
+.full-width{
+  width: 100%;
+}
+  .welcome-sub {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 30px;
+    margin: 15px 0;
+  }
+
+  .actions {
+    width: 450px;
+    display: grid;
+    grid-gap: 10px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .meeting-handles {
+    width: 100%;
+    display: flex;
+    padding: 50px 0;
+    position: relative;
+    align-items: center;
+    background: #ffffff;
+    overflow: hidden auto;
+    flex-direction: column;
+    justify-content: center;
+
+    .pwa-container {
+      // position: absolute;
+      // bottom: 70px;
+      margin-top: 80px !important;
+    }
+
+    .pwa-container-2 {
+      position: absolute;
+      display: grid;
+      bottom: 70px;
+      grid-template-columns: 80% 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px;
+      box-shadow: 0 0 2px 1px #0002;
+      justify-content: center;
+      align-items: center;
+
+      .close {
+        position: absolute;
+        left: 6px;
+        cursor: pointer;
+        top: 5px;
+        font-size: 14px;
+      }
+    }
+
+    .welcome-text {
+      font-size: 32px;
+      font-weight: 400;
+      margin-top: 20px;
+      letter-spacing: 1px;
+    }
+
+    .ongoing,
+    .previous {
+      margin-bottom: 40px;
+    }
+
+    .ongoing-meetings,
+    .previous-meetings {
+      font-size: 26px;
+      font-weight: 400;
+      margin-bottom: 25px;
+    }
+
+    .list-container {
+      width: 100%;
+      max-height: 330px;
+      overflow-y: auto;
+
+      .join-meeting {
+        background: #41ba41;
+        padding: 5px 15px;
+        border-radius: 5px;
+        user-select: none;
+        cursor: pointer;
+
+        &:active {
+          transform: scale(0.95);
+        }
+
+        &:disabled {
+          background: #EBEBE4;
+          color: #3337;
+          cursor: not-allowed;
+          pointer-events: none;
+        }
+      }
+
+      .each-meeting {
+        display: flex;
+        padding: 10px;
+        color: white;
+        transition: 0.3s;
+        margin: 10px auto;
+        align-items: center;
+        border-radius: 10px;
+        text-decoration: none;
+        // text-transform: capitalize;
+        box-shadow: 0 0px 2px #0002;
+        justify-content: space-between;
+        background: $new-primary-shade;
+
+        .meeting-topic {
+          font-size: 18px;
+          letter-spacing: 1px;
+          margin-bottom: 5px;
+        }
+
+        .created-by,
+        .created-on {
+          font-size: 12px;
+          font-weight: bold;
+        }
+
+        .actions-card {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          align-items: center;
+
+          i {
+            background: #fff;
+            padding: 4px;
+            color: #333333;
+            border-radius: 50%;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 25px;
+            margin-left: 15px;
+            cursor: pointer;
+
+            &:active {
+              transform: scale(0.95);
+            }
+          }
+        }
+      }
+
+      .each-meeting {
+        .actions {
+          i.fa-eye {
+            background: #a1a1a1;
+          }
+
+          i.fa-eye.active {
+            background: white;
+          }
+        }
+      }
+    }
+  }
+
+  .tracker-handles {
+    padding: 0 20px;
+
+    .tracker-deliveries-btn {
+      border: none;
+      display: flex;
+      color: white;
+      font-size: 15px;
+      transition: 0.3s;
+      padding: 10px 25px;
+      border-radius: 50px;
+      align-items: center;
+      font-family: "Jost";
+      font-weight: bolder;
+      justify-content: center;
+      background-color: rebeccapurple;
+    }
+  }
+
+  .track-btn {
+    width: 30%;
+    background-color: turquoise;
+  }
+}
+
+@media screen and (max-width: 799px) {
+  .root-page {
+    padding: 15px 5px;
+    overflow-y: scroll;
+
+    // .tracker-handles {
+    //   margin-top: 7%;
+    // }
+
+    img {
+      width: 120px;
+    }
+
+    .welcome-sub {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 25px;
+    }
+
+    .actions {
+      margin-bottom: 20px;
+    }
+
+    .list-container {
+      .each-meeting {
+        width: 100%;
+      }
+    }
+
+    .ongoing,
+    .previous {
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 5px;
+    }
+  }
+  .assign-task-btn{
+    width: 100%;
+  }
+  .assignTaskForm{
+    .submit-btn{
+        width: 100% !important;
+      }
+  }
+}
+
+@media screen and (min-width: 799px) {
+  .root-page {
+    // display: flex;
+    padding-top: 25px;
+    background: #f5f5f5;
+    // .tracker-handles {
+    //   margin-top: -55px;
+    // }
+
+    .each-meeting {
+      width: 400px;
+    }
+  }
+}
+
+//samee add css
+// .pos-abs{
+//     position: absolute;
+//     top: 100px;
+// }
+.custom-container{
+    // padding: 0px 15px;
+    width: 100% !important;
+}
+.task-create-title{
+    font-size: 24px;
+    font-weight: bold;
+}
+.assignTaskForm{
+    input{
+    width: 100%;
+    padding: 5px;
+    border: none;
+    border-bottom: 1.5px solid #555151;
+    }
+    .example-form{
+        width: 100%;
+    }
+    .submit-btn{
+        cursor: pointer;
+        color: #ffffff;
+        background: #f68519;
+        width: 100px;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+}
+//accordion css start
+::ng-deep .mat-expansion-panel-header {
+    height: auto !important;
+}
+::ng-deep label {
+    color: gray !important;
+    // margin-left: 5px;
+}
+.label-data{
+    font-weight: bold;
+    font-size: 16px;
+}
+::ng-deep .mat-expansion-indicator{
+    // background: rgb(40, 119, 182);
+    // color: rgb(255, 255, 255);
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    text-align: center;
+    // box-shadow: rgba(0, 0, 0, 0.75) 0px 0px 5px 0px;
+    font-weight: bold;
+    transform: rotate(0deg);
+}  
+::ng-deep .mat-expansion-indicator::after {
+    top: 12px;
+    // color: rgb(255 255 255) !important;
+    position: relative;
+    font-size: 20px;
+    font-weight: bold;
+}
+.create-task-card{
+    box-shadow: 0px 0px 3px 0px rgb(0 0 0 / 48%);
+    background: #ffffff;
+    padding: 15px 15px;
+    border-radius: 5px;
+
+}
+// .task-list-title{
+//     // text-align: center;
+//     padding-top: 25px !important;
+// }
+.mat-expansion-panel{
+    margin-bottom: 15px;
+}
+.edit-btn{
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    position: relative;
+    top: 15px;
+    cursor: pointer;
+    color: #2877b6;
+}
+.edit-icon{
+    font-size: 20px;
+    position: relative;
+    top: 3px;
+}
+.edit-btn:hover{
+    background-color: #2877b6;
+    color: #ffffff;
+}
+.task-list-div{
+    box-shadow: 0px 0px 3px 0px rgb(0 0 0 / 48%);
+    background: #ffffff;
+    padding: 15px 15px;
+    border-radius: 5px;
+    margin-top: 25px;
+}
+.example-form{
+    width: 100%;
+}

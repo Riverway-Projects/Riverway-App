@@ -96,9 +96,12 @@ export class SidebarComponent implements OnInit {
   }
 
   openTrackerDialog() {
-    document.getElementById('track-btn').click();
+    // document.getElementById('track-btn').click();
+    this.router.navigate(['/tracker'])
     this.appContext.sidebarActive = false;
   }
+
+
 
 
   handleButtonClick(type) {
@@ -240,6 +243,9 @@ export class SidebarComponent implements OnInit {
     this.appContext.createJoinMeetingDialog.next(meetingDetails);
     this.appContext.sidebarActive = false;
   }
-
+  taskManagementRoute(){
+    this.router.navigate(['/taskManagement'])
+    this.appContext.sidebarActive = false;
+  }
 
 }

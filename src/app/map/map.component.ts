@@ -183,6 +183,8 @@ mobileEditField:boolean = false;
   currentuserUUID: any;
   currentAddres ={addr:null,lat:null,lon:null};
   currentTaskId;
+  taskApprovalShow:boolean = false;
+  taskAcceptDataFromSocket;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -200,8 +202,8 @@ mobileEditField:boolean = false;
     this.eventObj = this._appContext.eventData;
     this.userObj = this._appContext.currentUser;
     this.token = this._appContext.socketToken;
-    console.log(this.userObj,"this.userObj")
-    console.log(this.token,"this.token")
+    // console.log(this.userObj,"this.userObj")
+    // console.log(this.token,"this.token")
     this.apiURL = environment.apiURL;
 
     if (this.eventObj && !this.eventObj['eventName']) {
@@ -220,7 +222,7 @@ mobileEditField:boolean = false;
     this.lobservable = this._locationservice.getObservable();
 
     this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
-      console.log(data);
+      // console.log(data);
       this.trackerEventService.publishGF(data);
     });
   }
@@ -240,8 +242,8 @@ mobileEditField:boolean = false;
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
           // alert("posi")
-         console.log(position,"position");
-         console.log(position.coords);
+        //  console.log(position,"position");
+        //  console.log(position.coords);
          let latLng2 = {
           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -255,15 +257,16 @@ mobileEditField:boolean = false;
           if(this.currentPosition){
             // alert("current")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+            // console.log(users,"users data")
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             for (let user in userList) {
               if (userList[user]['userUUID'] != this.userObj['userUUID']) {
                 localStorage.setItem(userList[user]['userUUID'],"");
-                var sdata = { eventId: this._appContext.eventData['eventUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
+                var sdata = { eventId: this._appContext.eventData['eventUUID'],userId:userList[user]['userUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
                 if (this._appContext.iotadmin == true) {
                   this.locservice.userEventsSubscribe(sdata);
-                  this._event.userEventsSubscribe(sdata);
+                 this._event.userEventsSubscribe(sdata);
                 }
             
               }
@@ -272,12 +275,12 @@ mobileEditField:boolean = false;
             // alert("ngoninit")
             // let userListData = users['usersData'];
             // this.userListData = users['usersData'];
-            console.log(this._appContext.currentUser,"this._appContext.currentUser")
+            // console.log(this._appContext.currentUser,"this._appContext.currentUser")
             // console.log(this.userListData,"this.userListData checking map1")
             let lati:any = this.currentPosition?.coords?.latitude
             let long:any = this.currentPosition?.coords?.longitude
           let lastLoc = {lat:lati,lng:long};
-          console.log(lastLoc,"lastLoc")
+          // console.log(lastLoc,"lastLoc")
             for(let i = 0;i< users['usersData']?.length;i++){
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
                 // alert("match")
@@ -285,7 +288,7 @@ mobileEditField:boolean = false;
                 this.lng = long;
                 users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['usersData'][i];
-                console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
+                // console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";
                 }
@@ -298,16 +301,22 @@ mobileEditField:boolean = false;
                 
                 // }
               }else{
+                
                 users['usersData'][i]['taskAssignList'] = [];
+               
               }
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
               users['usersData'][i]['infoSelected'] = false;
               users['usersData'][i]['errorSelected'] = false;
               users['usersData'][i]['locationDelaySelected'] = false;
+              users['usersData'][i]['taskApprovalShow'] = false;
+              users['usersData'][i]['taskApprovalData'] = null;
+              this._event.userEventsSubscribe(sdata);
             }
             this.userListData = users['usersData']
-            console.log( this.userListData,"after  this.userListData");
+           
+            // console.log( this.userListData,"after  this.userListData");
             this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
             this.trackFromBrowser();
           
@@ -317,10 +326,10 @@ mobileEditField:boolean = false;
       }
       
     });
-    console.log(this.userListData,"this.userListData test")
+    // console.log(this.userListData,"this.userListData test")
    
     this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-     console.log(res,"user reciving new");
+    //  console.log(res,"user reciving new");
      this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       let useradded = res;
       useradded['isStatus'] = false;
@@ -329,11 +338,11 @@ mobileEditField:boolean = false;
       useradded['errorSelected'] = false;
       useradded['locationDelaySelected'] = false;
      this.userListData.push(useradded);
-      console.log(this.userListData,"this.userListData new user"); 
+      // console.log(this.userListData,"this.userListData new user"); 
     })
 
     this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-      console.log(res,"detils socket");
+      // console.log(res,"detils socket");
       this._logger.info("UI","user details updated Recived from socket",{data:res})
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
@@ -368,6 +377,60 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
     
       } 
     }
+  })
+
+  this.trackerEventService.adminTaskAssignToDelivery().subscribe((res:any)=>{
+    alert("recived");
+    console.log(res,"reciving res");
+   
+    for (let i = 0; i < this.userListData?.length;i++) {
+      let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+      if(res?.taskerId == userUUID){
+        alert("match");
+        console.log(res,this.userListData[i],"match data")
+        this.userListData[i]['taskApprovalShow'] = true;
+        // this.taskAcceptDataFromSocket = res;
+        this.userListData[i]['taskApprovalData'] = res;
+        let socketTaskId = {
+          taskId:res?.taskId
+        }
+        this._event.taskSubscribe(socketTaskId);
+
+      }else{
+        this.userListData[i]['taskApprovalShow'] = false;
+      }
+    }
+
+  })
+
+  this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
+    alert("taskstatus updated");
+    console.log(res,"reciving res task update");
+   
+    for (let i = 0; i < this.userListData?.length;i++) {
+      // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+      // if(res?.taskerId == userUUID){
+        alert("status match");
+        console.log(res,this.userListData[i],"match data")
+        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+          if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
+            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+              this.userListData[i].taskAssignList[j]['taskStatus'] = res.taskStatus
+            }
+          }
+        }
+        // this.userListData[i]['taskApprovalShow'] = true;
+        // this.taskAcceptDataFromSocket = res;
+        // this.userListData[i]['taskApprovalData'] = res;
+      //  for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+      //     if()
+      //  }
+
+      // }else{
+      //   // this.userListData[i]['taskApprovalShow'] = false;
+      // }
+    }
+
   })
 
 setInterval(()=>{
@@ -463,7 +526,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                     if(comp?.lat == position.coords.latitude && comp?.lng == position.coords.longitude){
                       // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                     }else{
-                      console.log("prev and current not same");
+                      // console.log("prev and current not same");
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
                       this._trackerUsers.browserlocationPublished(obj);
                       this.locservice.updateLocation(latLng1);
@@ -557,23 +620,23 @@ for(let i = 0;i < this.userListData?.length;i++){
   mobileSubmit(){
     this.mobileOtp = true;
     this.mobileField = false;
-    console.log(this.mobileForm.value,"email value")
+    // console.log(this.mobileForm.value,"email value")
     this._appContext.currentUser['usermobile'] = this.mobileForm.value.mobile;
     this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
-      console.log(data,"sms data checking")
+      // console.log(data,"sms data checking")
       // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
      // this._logger.info("UI", "Self Marker InfoWindow mobile number changed by sms otp", { component: "map component info window", userUUID: this._appContext.currentUser['userUUID'], markermobile: this.mobileForm.value.mobile });
-      console.log(data)
+      // console.log(data)
     });
     
   }
   mobileOtpSubmit(){
-    console.log(this.mobileOtpForm.value)
+    // console.log(this.mobileOtpForm.value)
     this._api.verifySms(this.mobileOtpForm.value.otp, this.mobileForm.value.mobile).subscribe((data:any) => {
       this._appContext.currentUser['usermobile'] = this.mobileForm.value.mobile;
       this._appContext.currentUser['verifiedmobile'] = this.mobileForm.value.mobile;
       let currentUser;
-      console.log(data,"verify mail data");
+      // console.log(data,"verify mail data");
       if(data?.status == false){
        this.mobileOtpForm.controls['otp'].setValue(null);   
        this.mobileOtpForm.controls['otp'].setValidators(Validators.required);
@@ -581,7 +644,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             this._trackerUsers.userDetailsUpdateEmit(data);
-            console.log(data,"updated mail")
+            // console.log(data,"updated mail")
             this.mobileOtp = false;
             this.mobileField = true;
             this.mobileEditField = false;
@@ -603,28 +666,28 @@ for(let i = 0;i < this.userListData?.length;i++){
   emailSubmit(){
   this.emailField = false;
   this.otpField = true;
-  console.log(this.emailForm.value,"email value")
+  // console.log(this.emailForm.value,"email value")
   this._appContext.currentUser['useremail'] = this.emailForm.value.email;
   this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
     // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
     //this._logger.info("UI", "Self Marker InfoWindow changed email by email otp", { component: "map", userUUID: this._appContext.currentUser['userUUID'], markeremail: this.emailForm.value.email });
-    console.log(data)
+    // console.log(data)
   });
   }
   otpSubmit(){
-    console.log(this.otpForm.value)
+    // console.log(this.otpForm.value)
     this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
       this._appContext.currentUser['useremail'] = this.emailForm.value.email;
       this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
       let currentUser;
-      console.log(data,"verify mail data");
+      // console.log(data,"verify mail data");
       if(data?.status == false){
         this.otpForm.controls['otp'].setValue(null);   
         this.otpForm.controls['otp'].setValidators(Validators.required);
         this.otpmsg = "Invalid OTP";
       }else{
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
-            console.log(data,"updated mail")
+            // console.log(data,"updated mail")
             this._trackerUsers.userDetailsUpdateEmit(data);
             this.otpField = false;
             this.emailField = true;
@@ -642,7 +705,7 @@ for(let i = 0;i < this.userListData?.length;i++){
     });
   }
 onFocusOutEventForUsername(ev){ 
-  console.log(ev.target.value,"user name checking");
+  // console.log(ev.target.value,"user name checking");
   if(ev.target.value != "" && this.currentUserDataMap?.userName != ev.target.value){
     this._appContext.currentUser['userName'] = ev.target.value;
     this.userObj = this._appContext.currentUser;
@@ -653,7 +716,7 @@ onFocusOutEventForUsername(ev){
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
     })
   }else{
-    console.log("same")
+    // console.log("same")
   }
 }
   cameraimagepopup(i,ind) {
@@ -1096,7 +1159,15 @@ updateTaskAssign(i){
     taskId:this.currentTaskId,
     description:this.assignTaskForm.value.description
 }
-	
+let addr = {
+    taskId:this.currentTaskId,
+    custAddr:  this.currentAddres
+}
+let mobile = {
+  taskId: this.currentTaskId,
+  custMob: this.assignTaskForm.value.mobile
+}
+
   console.log(desc,"updated task assign")
    this._api.updateTaskDesc(desc).subscribe((res:any)=>{
       console.log(res,"desc updated sucessfully")
@@ -1107,7 +1178,58 @@ updateTaskAssign(i){
       this.toastr.error(err?.error?.message);
     }
     )
+    this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+      console.log(res,"Address updated sucessfully")
+      this.toastr.info(res?.message);
+    },
+    err=>{
+      console.log(err,"eror")
+      this.toastr.error(err?.error?.message);
+    }
+    )
+    this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
+      console.log(res,"mobile updated sucessfully")
+      this.toastr.info(res?.message);
+    },
+    err=>{
+      console.log(err,"eror")
+      this.toastr.error(err?.error?.message);
+    }
+    )
 }
+acceptTask(data){
+  
+let task = {
+  "taskId": data?.taskApprovalData?.taskId,
+  "taskStatus" : 1
+  }
+
+  this._api.updateTaskStatus(task).subscribe((res:any)=>{
+    console.log(res,"accept task from rider")
+    this.toastr.info(res?.message);
+  },
+  err=>{
+    console.log(err,"eror")
+    this.toastr.error(err?.error?.message);
+  }
+  )
+}
+rejectTask(data){
+  let task = {
+    "taskId": data?.taskApprovalData?.taskId,
+    "taskStatus" : -1
+    }
+  
+    this._api.updateTaskStatus(task).subscribe((res:any)=>{
+      console.log(res,"reject task from rider")
+      this.toastr.info(res?.message);
+    },
+    err=>{
+      console.log(err,"eror")
+      this.toastr.error(err?.error?.message);
+    }
+    )
+  }
 handleAddressChange(address: any) {
   console.log(address,"address");
   let addr = address?.name ? address?.name +',':'';
@@ -1734,6 +1856,8 @@ userInfoShowFun(){
   }
 
   userMapSocketLoad(data, userinfo) {
+    alert("map socket ");
+    console.log(data, userinfo,"data, userinfo")
     this._logger.debug("UI", "load user/event socket", { clientFunction: "userMapSocketLoad", component: "Map" });
 
     this.initMap();

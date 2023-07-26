@@ -87,7 +87,8 @@
   }
 }"     -->
  <!--task ACCEPT/REJECT html start-->
- <div class="task-accept-div">
+ <ng-container *ngFor="let task of userListData">
+ <div class="task-accept-div" *ngIf="task?.taskApprovalShow && currentUserDataMap?.userUUID == task?.userUUID">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
       <img class="rider-img" src="../../assets/img/user_img4.png"/>
@@ -97,13 +98,13 @@
       <p class="rider-dec">Task was assigned to you</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="accept-btn">Accept</button>
-      <button class="reject-btn">Decline</button>
+      <button class="accept-btn" (click)="acceptTask(task)">Accept</button>
+      <button class="reject-btn" (click)="rejectTask(task)">Decline</button>
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
  </div>
-
+</ng-container>
 <!--task ACCEPT/REJECT html end-->
 <agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 

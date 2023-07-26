@@ -141,6 +141,7 @@ import { FeedbackModalComponent } from './feedback-modal/feedback-modal.componen
 import { ReportIssueComponent } from './report-issue/report-issue.component';
 import { FeatureComingSoonComponent } from './feature-coming-soon/feature-coming-soon.component';
 import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
+import { TaskManagementComponent } from './task-management/task-management.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -188,6 +189,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
 
     MapComponent,
     DeliveryCustomerViewComponent,
+    TaskManagementComponent,
     MarkerComponent,
     MapNavbarComponent,
     MapUserviewComponent,
