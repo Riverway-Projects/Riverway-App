@@ -99,7 +99,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
               this.data.push(obj);
               let userid = 'User:'+task?.task?.taskerId
-              let del = { lat:null, lng: null,userUUID:userid,userName:"",info:false ,fit:false,markermove:false}
+              let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:task?.task?.userName,info:false ,fit:false,markermove:false}
               this.customerDetails = task?.task;
               this.data.push(del)
               console.log(this.lat,this.lng,this.data,"final");
@@ -111,14 +111,17 @@ export class DeliveryCustomerViewComponent implements OnInit {
           this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
             this._logger.info("UI","location reciving from socket",{data:res});
             console.log(res,"location from socket in delivery")
+            let userUUID = res?.userUUID.split(':')[1];
           for (let i = 0; i < this.data?.length;i++) {
-           if(res?.userUUID == this.data[i]?.userUUID){
+            console.log(res,this.data[i],"loop")
+          console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+           if(userUUID == this.data[i]?.userUUID){
 
             let loc:any = JSON.parse(res?.lastLoc);
             console.log(loc,this.data[i],"loc parse")
-             this.data[i].lat = loc?.lat;
-             this.data[i].lng = loc?.lng;
-             this.data[i].userName = res?.userName;
+             this.data[i]['lat'] = loc?.lat;
+             this.data[i]['lng'] = loc?.lng;
+             this.data[i]['userName'] = res?.userName;
              this.origin = {lat:loc?.lat,lng:loc?.lng}
              this.deliveryloc.lat = loc?.lat;
              this.deliveryloc.lng = loc?.lat;
