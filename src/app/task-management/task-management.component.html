@@ -92,7 +92,7 @@
             <div class="example-form">
               <label class="ms-1">Assign To</label>
               <mat-form-field class="example-form">
-                <mat-select [(value)]="selected" placeholder="Rider List">
+                <mat-select  placeholder="Rider List">
                     <mat-option value="Rider1">Rider 1</mat-option>
                     <mat-option value="Rider2">Rider 2</mat-option>
                     <mat-option value="Rider3">Rider 3</mat-option>
@@ -109,8 +109,9 @@
           </div>
            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 no-pad">
             <div class="assign-task-btn float-end">
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i)">Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i)">Update</button>
+              <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" >Update</button>
            </div>
            </div>
             </div>
@@ -133,7 +134,7 @@
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-form">
-              <mat-select [(value)]="selected" placeholder="Filter By">
+              <mat-select  placeholder="Filter By">
                   <mat-option value="Rejected">Rejected </mat-option>
                   <mat-option value="Inprogress">Inprogress</mat-option>
                   <mat-option value="Delivered">Delivered</mat-option>

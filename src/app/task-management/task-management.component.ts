@@ -20,7 +20,8 @@ export class TaskManagementComponent implements OnInit {
   emailForm: FormGroup;
   mobileForm: FormGroup;
   toppings = new FormControl('');
-  
+  taskAssignupdateShow:boolean = false;
+  panelOpenState:boolean = true;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
 
@@ -99,5 +100,11 @@ export class TaskManagementComponent implements OnInit {
     return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
       this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
+  }
+  handleAddressChange(address: any) {
+    // console.log(address,"address")
+    // this.userAddress = address.formatted_address
+    // this.userLatitude = address.geometry.location.lat()
+    // this.userLongitude = address.geometry.location.lng()
   }
 }
