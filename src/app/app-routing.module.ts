@@ -20,7 +20,7 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
- // { path: '**', redirectTo: '', pathMatch: 'full' }
+ { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 @NgModule({
   imports: [
