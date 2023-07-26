@@ -107,7 +107,7 @@ export class EventService {
 
     this.socket.on("connect", () => {
       this.logger.info("UI","EVENT Socket connect .... ",{data:this.appContext?.currentUser})
-      console.log("EVENT Socket Connected");
+      console.log("EVENT Socket Connected",this.url);
       this.connected = true;
       if (this.firstTimeConnect) {
         this.logger.error("UI","EVENT Socket reconnected .... ",{data:this.appContext?.currentUser})
