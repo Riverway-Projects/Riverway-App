@@ -253,7 +253,9 @@ export class ContextService {
 
   retryPeers = {};
   showGlobalLoader = false;
+  globalLoaderMsg: any = {};
   audioMeters = {};
+  doorBellSound: any;
 
   constructor(
     private rtc: RtcService,
@@ -485,9 +487,14 @@ export class ContextService {
     document.getElementById("rtcMessages").appendChild(div);
   }
 
-  generateInvite(data: any) {
-    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } =
-      data;
+  generateInvite(data: any, encode = true) {
+    const {
+      meetingName,
+      scheduleMeetStart,
+      scheduleMeetEnd,
+      otum,
+      meeting,
+    } = data;
     let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
     let conferenceTopic = _.capitalize(meetingName);
@@ -505,28 +512,29 @@ export class ContextService {
       .tz(meeting.tz_label)
       .format(
         "h:mm a"
-      )}\nJoin using link: ${meetingLink}\n\nJoin using Conference Code: ${otum}`;
+      )}\n\nJoin using link: ${meetingLink}\nJoin using Conference Code: ${otum}`;
 
-    let timezone = `\nUTC: ${this.getHumanTime(
+    let timezone = `\nUTC:${this.getHumanTime(
       scheduleMeetStart,
       "UTC"
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "UTC"
-    )}\nIST: ${this.getHumanTime(
+    )}${encode ? '<br>': '\n'}IST: ${this.getHumanTime(
       scheduleMeetStart,
       "Asia/Calcutta"
     )} to ${this.getHumanTime(
       scheduleMeetEnd,
       "Asia/Calcutta"
-    )}\nEST: ${this.getHumanTime(
+    )}${encode ? '<br>': '\n'}EST: ${this.getHumanTime(
       scheduleMeetStart,
       "EST"
     )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
 
     shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
-    return shareLinkTemplate;
+    if (encode) return encodeURIComponent(shareLinkTemplate);
+    else return shareLinkTemplate;
   }
 
   getHumanTime(time, tz) {
@@ -653,5 +661,11 @@ export class ContextService {
     } else {
       return true;
     }
+  }
+
+  addGlobalMsg(msg, sub, kind) {
+    this.globalLoaderMsg.msg = msg;
+    this.globalLoaderMsg.sub = sub;
+    this.globalLoaderMsg.kind = kind;
   }
 }

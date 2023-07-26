@@ -320,6 +320,7 @@ export class ScheduleConferenceComponent {
       end: this.endTime,
       scheduleMeetStart: startDate,
       scheduleMeetEnd: endDate,
+      meeting: this.scheduledMeetingData
     });
 
     let googObj: any = {

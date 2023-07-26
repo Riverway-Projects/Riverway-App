@@ -153,8 +153,9 @@
   (userInput)="createMeetingDialogAVInput($event)" (hide)="hideJoinMeeting()">
 </app-joinoptions>
 
-<app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
-</app-createevent>
+<!-- create user -->
+<app-createuser *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
+</app-createuser>
 
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
 

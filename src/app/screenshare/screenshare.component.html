@@ -36,7 +36,7 @@
     appContext.screensharePeerObj?.connection?.iceGatheringState != 'complete')">Screenshare loading...</div>
     <pinch-zoom style="min-height: 240px; min-width: 320px;" limitPan="true" disableZoomControl="disable"
       backgroundColor="#38686a33" #screenSharePinch>
-      <video style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video"
+      <video playsinline style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video"
         [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>

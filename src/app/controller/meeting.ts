@@ -83,7 +83,6 @@ export class Meeting {
   selfUser: any = {};
   meeting: any;
   otum: any;
-  isFirstTime: Boolean = true;
   receivedPeerRq = {};
   approveList = [];
   connectionCheckInterval = null;
@@ -290,7 +289,6 @@ export class Meeting {
             this.screenSharePeers[data.userUUID].addTracks(
               this.screenShareStream
             );
-            console.log("++S+FS", this.screenSharePeers);
           }
           this.logger.info(
             "Facade",
@@ -1056,10 +1054,12 @@ export class Meeting {
       .requestQueueListListener()
       .subscribe((data) => {
         if (this.meeting.meetingUUID == data["meetingUUID"]) {
-          if (!this.isFirstTime) {
-            new Audio("assets/audio/doorbell.mp3").play();
-          }
-          this.isFirstTime = false;
+          if (data.requestQueueWithNames?.length == 0) return;
+          this.appContext.doorBellSound.play().catch((e) => {
+            this.logger.error("Facade", "Error playing doorbell", {
+              error: e.message,
+            });
+          });
           this.approveList = data.requestQueueWithNames;
           this.requestQueueListObs.next(data);
           this.common.requestListObs.next(this.approveList);

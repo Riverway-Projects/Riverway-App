@@ -117,6 +117,12 @@ export class RtcService {
       );
     });
 
+    // client-side
+    this.socket.on("connect_error", (err) => {
+      this.waitForConnectionTrigger.next(false);
+      this.connectedObs.next(false);
+    });
+
     this.socket.on('newConnectionOpened', (data) => {
       this.logger.info(
         "Service",

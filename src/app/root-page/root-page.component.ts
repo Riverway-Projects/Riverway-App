@@ -313,7 +313,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.startMeetingBtnHandle(true);
       }
 
-      this.cWindow.localStorage.removeItem("showcreated");
+      this.cWindow.localStorage.removeItem("refresh_dialog");
+    }
+
+    if (openOnRefreshDialog == "schedule_meeting") {
+      if (this.appContext.currentUser?.userUUID) {
+        this.scheduleMeeting(true);
+      }
+
+      this.cWindow.localStorage.removeItem("refresh_dialog");
     }
   }
 
@@ -440,8 +448,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.common.feedback.next("");
   }
 
-  scheduleMeeting() {
-    this.logger.info("UI", "Schedule meeting button clicked", {});
+  scheduleMeeting(refreshOpen = false) {
+
+    if (!refreshOpen) {
+      this.logger.info("UI", "Schedule meeting button clicked", {});
+    }
 
     if (environment.enableRegistrationCheck) {
       if (
@@ -471,6 +482,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
+      this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");
       this.logger.info(
         "UI",
         "User not registered, Create User dialog opened - schedule meeting"

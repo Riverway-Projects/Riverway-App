@@ -94,143 +94,169 @@ export class AppComponent implements OnInit {
         }
 
         this.appContext.showGlobalLoader = true;
-        this.api.meetingCheck(otum).subscribe((data: any) => {
-          this.appContext.showGlobalLoader = false;
-          if (data.status == "failed") {
-            if (data.code == 404) {
+        this.appContext.addGlobalMsg("Establishing connection...", "", "info");
+
+        this.api.meetingCheck(otum).subscribe({
+          next: (data: any) => {
+            this.appContext.showGlobalLoader = false;
+            if (data.status == "failed") {
+              if (data.code == 404) {
+                this.appContext.showSnackBar(
+                  "error",
+                  "Invalid Conference Code",
+                  2000
+                );
+                this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
+                this.router.navigate([""]);
+                return;
+              }
+
+              this.checkDataAvailable = true;
               this.appContext.showSnackBar(
                 "error",
-                "Invalid Conference Code",
+                "Something went wrong. Please try again",
                 2000
               );
-              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
-              this.router.navigate([""]);
               return;
             }
 
-            this.checkDataAvailable = true;
-            this.appContext.showSnackBar(
-              "error",
-              "Something went wrong. Please try again",
-              2000
-            );
-            return;
-          }
+            let isRegistering = localStorage.getItem("isRegistering");
 
-          let isRegistering = localStorage.getItem("isRegistering");
+            if (!data?.user?.userUUID) {
+              this.appContext.noTokenLogger = this.logger.loggerinit(
+                "notoken",
+                {}
+              );
 
-          if (!data?.user?.userUUID) {
-            this.appContext.noTokenLogger = this.logger.loggerinit(
-              "notoken",
-              {}
-            );
+              // cookies or third-party cookies are blocked
 
-            // cookies or third-party cookies are blocked
+              if (isRegistering && isRegistering == "2") {
+                this.appContext.showNotification({
+                  title: "Enable Cookie to complete registeration ",
+                  body: `It appears that your previous attempt to register was unsuccessful.
+                  Please check your browser's settings to see if third-party cookies are blocked
+                  <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
+                  `,
+                  duration: 50000,
+                  type: "error",
+                  placement: "bottomLeft",
+                });
+              }
 
-            if (isRegistering && isRegistering == "2") {
-              this.appContext.showNotification({
-                title: "Enable Cookie to complete registeration ",
-                body: `It appears that your previous attempt to register was unsuccessful.
-                Please check your browser's settings to see if third-party cookies are blocked
-                <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
-                `,
-                duration: 50000,
-                type: "error",
-                placement: "bottomLeft",
+              if (environment.environment == "local") {
+                this.api.createDummyUser();
+              }
+            }
+
+            this.appContext.meetingCheckData = data;
+
+            if (data?.user?.userUUID) {
+              if (isRegistering && isRegistering == "2") {
+                localStorage.removeItem("isRegistering");
+              }
+
+              this.appContext.recentMeetings = data["allMeetings"].sort(
+                (a, b) =>
+                  Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+              );
+              this.appContext.hostedMeetings =
+                this.appContext.recentMeetings.filter(
+                  (obj) => obj.createdby == data["user"]["userUUID"]
+                );
+              this.appContext.ongoingMeetings =
+                this.appContext.recentMeetings.filter(
+                  (obj) => obj.meetingEnded != "true"
+                );
+              this.appContext.scheduledMeetingsList = data[
+                "allMeetings"
+              ].filter((obj) => obj.type == "scheduled");
+
+              delete data["user"].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response
+              this.appContext.currentUser = data["user"];
+
+              if (!data["user"].hasOwnProperty("translate")) {
+                this.appContext.currentUser["translate"] = false;
+              } else {
+                this.appContext.currentUser["translate"] =
+                  data["user"]["translate"] === "true";
+              }
+              if (!data["user"].hasOwnProperty("translateLanguage")) {
+                this.appContext.currentUser["translateLanguage"] = "en";
+              }
+              if (!data["user"].hasOwnProperty("autoPopup")) {
+                this.appContext.currentUser["autoPopup"] = true;
+              }
+              if (!data["user"].hasOwnProperty("autoPopupDelay")) {
+                this.appContext.currentUser["autoPopupDelay"] = "3";
+              }
+
+              if (data["usrToken"])
+                this.appContext.userToken = data["usrToken"];
+              else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
+
+              this.appContext.showGlobalLoader = true;
+              this.appContext.addGlobalMsg(
+                "Connecting to server...",
+                "",
+                "info"
+              );
+              this.rtc.init(this.appContext.userToken);
+
+              this.rtc.waitUntilConnected().subscribe((data) => {
+                if (data) {
+                  this.checkDataAvailable = true;
+                  this.appContext.showGlobalLoader = false;
+                } else {
+                  this.appContext.addGlobalMsg(
+                    "It looks like something went wrong",
+                    "Please try again in a few minutes or refresh the page now.",
+                    "error"
+                  );
+                }
               });
-            }
 
-            if (environment.environment == "local") {
-              this.api.createDummyUser();
-            }
-          }
+              // get self image here
+              const { imageID, imageType } = data.user;
+              if (imageID) {
+                this.api.getImage({ imageID, imageType }).subscribe({
+                  next: (data: any) => {
+                    const {
+                      image: { base64 },
+                    } = data;
 
-          this.appContext.meetingCheckData = data;
+                    if (base64) {
+                      this.appContext.currentUser.profile = base64;
+                    }
+                  },
+                  error: (err) => {
+                    console.error("+++GETIM error", err);
+                  },
+                });
+              }
 
-          if (data?.user?.userUUID) {
-            if (isRegistering && isRegistering == "2") {
-              localStorage.removeItem("isRegistering");
-            }
-
-            this.appContext.recentMeetings = data["allMeetings"].sort(
-              (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
-            );
-            this.appContext.hostedMeetings =
-              this.appContext.recentMeetings.filter(
-                (obj) => obj.createdby == data["user"]["userUUID"]
-              );
-            this.appContext.ongoingMeetings =
-              this.appContext.recentMeetings.filter(
-                (obj) => obj.meetingEnded != "true"
-              );
-            this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
-              (obj) => obj.type == "scheduled"
-            );
-
-            delete data["user"].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response
-            this.appContext.currentUser = data["user"];
-
-            if (!data["user"].hasOwnProperty("translate")) {
-              this.appContext.currentUser["translate"] = false;
+              if (
+                environment.enableLocalLog ||
+                environment.environment == "production" ||
+                environment.environment == "testing" ||
+                environment.environment == "development"
+              ) {
+                this.logger.loggerinit(
+                  this.appContext.userToken,
+                  data,
+                  this.appContext.noTokenLogger
+                );
+              }
             } else {
-              this.appContext.currentUser["translate"] =
-                data["user"]["translate"] === "true";
-            }
-            if (!data["user"].hasOwnProperty("translateLanguage")) {
-              this.appContext.currentUser["translateLanguage"] = "en";
-            }
-            if (!data["user"].hasOwnProperty("autoPopup")) {
-              this.appContext.currentUser["autoPopup"] = true;
-            }
-            if (!data["user"].hasOwnProperty("autoPopupDelay")) {
-              this.appContext.currentUser["autoPopupDelay"] = "3";
-            }
-
-            if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
-            else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
-
-            this.appContext.showGlobalLoader = true;
-            this.rtc.init(this.appContext.userToken);
-
-            this.rtc.waitUntilConnected().subscribe((data) => {
               this.checkDataAvailable = true;
-              this.appContext.showGlobalLoader = false;
-            });
-
-            // get self image here
-            const { imageID, imageType } = data.user;
-            if (imageID) {
-              this.api.getImage({ imageID, imageType }).subscribe({
-                next: (data: any) => {
-                  const {
-                    image: { base64 },
-                  } = data;
-
-                  if (base64) {
-                    this.appContext.currentUser.profile = base64;
-                  }
-                },
-                error: (err) => {
-                  console.error("+++GETIM error", err);
-                },
-              });
             }
-
-            if (
-              environment.enableLocalLog ||
-              environment.environment == "production" ||
-              environment.environment == "testing" ||
-              environment.environment == "development"
-            ) {
-              this.logger.loggerinit(
-                this.appContext.userToken,
-                data,
-                this.appContext.noTokenLogger
-              );
-            }
-          } else {
-            this.checkDataAvailable = true;
-          }
+          },
+          error: (e) => {
+            this.appContext.addGlobalMsg(
+              "It looks like something went wrong",
+              "Please try again in a few minutes or refresh the page now.",
+              "error"
+            );
+          },
         });
       }
     });
@@ -343,6 +369,21 @@ export class AppComponent implements OnInit {
         this.appContext.isMobile = false;
       }
     });
+
+    window.addEventListener("load", (event) => {
+      if (window.performance && window.performance.getEntriesByType) {
+        const navigationEntries = performance.getEntriesByType("navigation");
+
+        if (navigationEntries.length > 0) {
+          const navigationTiming: any = navigationEntries[0];
+          this.logger.info("UI", `Browser metrics`, {
+            pageLoad: Number(
+              Math.abs(navigationTiming.domComplete / 1000).toFixed(2)
+            ),
+          });
+        }
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -354,11 +395,6 @@ export class AppComponent implements OnInit {
       this.appContext.sidebarActive = false;
     }
     this.windowEvents();
-
-    if (!sessionStorage.getItem("refresh")) {
-      location.reload();
-      sessionStorage.setItem("refresh", "true");
-    }
   }
 
   updateMeetingsList() {

@@ -60,9 +60,9 @@ export class InviteComponent implements OnInit {
           meetingName: meetingName,
           scheduleMeetStart,
           scheduleMeetEnd,
-          meeting: this.meetingObj
-        });
-      }
+          meeting: this.meetingObj,
+        }, false);
+      } 
 
       if (kind == "copy-clipboard") {
         let $temp = $("<textarea></textarea>");
