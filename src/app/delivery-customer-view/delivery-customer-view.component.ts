@@ -123,8 +123,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
              this.data[i]['lng'] = loc?.lng;
              this.data[i]['userName'] = res?.userName;
              this.origin = {lat:loc?.lat,lng:loc?.lng}
-             this.deliveryloc.lat = loc?.lat;
-             this.deliveryloc.lng = loc?.lat;
+             this.deliveryloc = loc;
+            //  this.deliveryloc.lng = loc?.lat;
              console.log(this.data[i],"data socket changed ")
             //  this.userListData[i].currentTS = res?.currentTS;
               } 
@@ -228,7 +228,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
 setInterval(()=>{
   
-  let obj = { lat: this.deliveryloc?.loc, lng: this.deliveryloc?.lng};
+  let obj = this.deliveryloc;
   console.log(this.dirLatLng,typeof this.dirLatLng,"check")
   // this.lat = obj.lat;
   // this.lng = obj.lng;
