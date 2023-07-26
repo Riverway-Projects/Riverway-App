@@ -114,10 +114,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
           for (let i = 0; i < this.data?.length;i++) {
            if(res?.userUUID == this.data[i]?.userUUID){
 
-            let loc = JSON.parse(res?.lastLoc);
+            let loc:any = JSON.parse(res?.lastLoc);
+            console.log(loc,this.data[i],"loc parse")
              this.data[i].lat = loc?.lat;
-             this.data[i].lng = loc?.lat;
+             this.data[i].lng = loc?.lng;
              this.data[i].userName = res?.userName;
+             this.origin = {lat:loc?.lat,lng:loc?.lng}
              this.deliveryloc.lat = loc?.lat;
              this.deliveryloc.lng = loc?.lat;
              console.log(this.data[i],"data socket changed ")
