@@ -353,13 +353,24 @@ export class AppComponent implements OnInit {
     window.addEventListener("beforeunload", (event) => {
       this.logger.info("UI", `Closed/refreshed the tab/window`, { ...event });
 
+      const rootInitTime = sessionStorage.getItem("root_init_time");
+      const startTime = Number(rootInitTime);
+      const endedAt = Date.now();
+      const diffInMilliseconds = Math.abs(startTime - endedAt);
+      const minutes = Math.floor(diffInMilliseconds / (1000 * 60));
+      const seconds = Math.floor(diffInMilliseconds / 1000);
+
+      this.logger.info("Facade", `Session duration`, {
+        seconds,
+        minutes,
+        startTime,
+        endedAt,
+        meetingUUID: sessionStorage.getItem("activeMeeting"),
+      });
+
       if (this.appContext.currentMeetingDialog)
         this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
     });
-
-    // window.addEventListener("unload", (event) => {
-    //   this.logger.info("UI", `Unloaded the browser.`);
-    // });
 
     window.addEventListener("resize", (event) => {
       if (window.innerWidth < 992) {

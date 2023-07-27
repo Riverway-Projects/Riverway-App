@@ -748,6 +748,9 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
+    sessionStorage.setItem("joinTime", Date.now().toString());
+    sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
+
     this.apiService
       .updateMeetingDetails({
         meetingUUID: meetingData["meetingUUID"],
@@ -887,6 +890,23 @@ export class Meeting {
         .subscribe((data) => {
           this.updateMeetingsList(true);
         });
+
+      const joinTime = sessionStorage.getItem("joinTime");
+      if (joinTime) {
+        const startTime = Number(joinTime);
+        const endedAt = Date.now();
+        const diffInMilliseconds = Math.abs(startTime - endedAt);
+        const minutes = Math.floor(diffInMilliseconds / (1000 * 60));
+        const seconds = Math.floor(diffInMilliseconds / 1000);
+
+        this.logger.info("Facade", `Participant duration`, {
+          seconds,
+          minutes,
+          startTime,
+          endedAt,
+          meetingUUID: sessionStorage.getItem("activeMeeting"),
+        });
+      }
     } else {
       const { restartedTime, meetingCreatedTS } =
         this.appContext.currentMeeting;

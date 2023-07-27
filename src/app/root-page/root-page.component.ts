@@ -218,6 +218,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (!sessionStorage.getItem("root_init")) {
       this.logger.info("UI", "Root page initiated", { initial: true });
       sessionStorage.setItem("root_init", "true");
+      sessionStorage.setItem("root_init_time", Date.now().toString());
     } else {
       this.logger.info("UI", "Root page initiated", { initial: false });
     }
@@ -449,7 +450,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting(refreshOpen = false) {
-
     if (!refreshOpen) {
       this.logger.info("UI", "Schedule meeting button clicked", {});
     }
