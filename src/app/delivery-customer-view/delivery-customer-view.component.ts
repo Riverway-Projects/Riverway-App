@@ -122,7 +122,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
              this.data[i]['lat'] = loc?.lat;
              this.data[i]['lng'] = loc?.lng;
              this.data[i]['userName'] = res?.userName;
-             this.origin = {lat:loc?.lat,lng:loc?.lng}
+            //  this.origin = {lat:loc?.lat,lng:loc?.lng}
              this.deliveryloc = loc;
             //  this.deliveryloc.lng = loc?.lat;
              console.log(this.data[i],"data socket changed ")
