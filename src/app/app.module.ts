@@ -102,7 +102,7 @@ import { AppComponent } from "./app.component";
 
 import { HeaderNsidebarModule } from "./headerNsidebar.module";
 import { RootPageComponent } from "./root-page/root-page.component";
-import { CreateeventComponent } from "./create-event/createevent.component";
+import { CreateUserComponent } from "./create-user/create-user.component";
 
 import { InviteComponent } from "./invite/invite.component";
 import { JoinMeetingComponent } from "./join-meeting/join-meeting.component";
@@ -172,7 +172,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
   declarations: [
     AppComponent,
     RootPageComponent,
-    CreateeventComponent,
+    CreateUserComponent,
     AboutComponent,
     ContactComponent,
     TermsComponent,

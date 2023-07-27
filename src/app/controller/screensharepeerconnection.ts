@@ -356,7 +356,7 @@ export class ScreenSharePeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer)
-          this.logger.error("Facade", `Angular exception handler inside addIceCandidate() in screensharepeer.js Facade - ${this.userName}`, e.message);
+          this.logger.error("Facade", `Angular exception handler inside addIceCandidate() in screensharepeer.js Facade - ${this.userName}`, { message: e.message, e });
         console.error("[screenSharePeer]++Error ", e)
       }
     }

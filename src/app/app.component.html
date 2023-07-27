@@ -8,14 +8,11 @@
   <p>Please close this tab</p>
 </div>
 
-<div *ngIf="appContext.showGlobalLoader" class="lds-roller">
-  <div></div>
-  <div></div>
-  <div></div>
-  <div></div>
-  <div></div>
-  <div></div>
-  <div></div>
-  <div></div>
-  <img class="loading-p" src="assets/img/2.webp" alt="Riverway Logo">
+<div class="global-info" *ngIf="appContext.showGlobalLoader">
+  <img class="loading-p" src="assets/img/2.webp" alt="Riverway Logo" />
+  <div *ngIf="appContext.globalLoaderMsg?.kind !== 'error'" class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+  <div class="global-msg" *ngIf="appContext.globalLoaderMsg">
+    <p class="msg">{{appContext.globalLoaderMsg.msg}}</p>
+    <p *ngIf="appContext.globalLoaderMsg.sub" class="smsg">{{appContext.globalLoaderMsg.sub}}</p>
+  </div>
 </div>

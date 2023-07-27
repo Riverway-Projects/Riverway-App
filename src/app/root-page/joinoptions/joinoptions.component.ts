@@ -43,11 +43,17 @@ export class JoinoptionsComponent implements OnInit {
 
   // ngAfterViewInit() {
   //   setTimeout(() => {
-  //     this.joinMeeting('withVideo')
+  //     this.joinMeeting("withVideo");
   //   }, 0);
   // }
 
   joinMeeting(kind) {
+    const _audio = new Audio("assets/audio/doorbell.mp3");
+    _audio.load();
+    _audio.addEventListener("canplaythrough", () => {
+      this.appContext.doorBellSound = _audio;
+    });
+
     this.disableJoinButton = true;
     this.logger.setMeeting(this.meetingDetails);
     this.api
