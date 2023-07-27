@@ -108,24 +108,29 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,info:false ,fit:false,markermove:false}
                 this.customerDetails = task?.task;
                 this.data.push(del)
-              })
-             
-              if(this.customerDetails.taskStatus > 0){
+                // alert("test")
                 for (let i = 0; i < this.data?.length;i++) {
                   console.log(res,this.data[i],"loop")
                 console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
-                 if(this.currentuser?.userUUID == this.data[i]?.userUUID){
+                let userUUID = this.currentuser?.userUUID.split(':')[1];
+                 if(userUUID == this.data[i]?.userUUID){
                   let locp = JSON.parse(this.currentuser?.lastLoc)
                     this.data[i].lat = locp?.lat;
                     this.data[i].lng = locp?.lng;
                     this.origin = locp;
+                    this.origin = locp;
+                    this.deliveryloc = locp;
                  }
 
-              }
+              // }
             }
+              })
+             
+              
               console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
-
+              // if(this.customerDetails?.taskStatus > 0){
+                
               })
           })
           this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
@@ -136,11 +141,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
             for (let i = 0; i < this.data?.length;i++) {
               console.log(res,this.data[i],"loop")
             console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
-             if(this.currentuser?.userUUID == this.data[i]?.userUUID){
+            let userUUID = this.currentuser?.userUUID.split(':')[1];
+             if(userUUID == this.data[i]?.userUUID){
               let locp = JSON.parse(this.currentuser?.lastLoc)
                 this.data[i].lat = locp?.lat;
                 this.data[i].lng = locp?.lng;
                 this.origin = locp;
+                this.deliveryloc = locp;
              }
 
           }
