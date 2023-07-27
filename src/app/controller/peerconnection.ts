@@ -34,6 +34,7 @@ export class PeerConnection {
   videoSender: any; //
   subscribers = [];
   makingOffer = false;
+  isSettingRemoteAnswerPending = false;
   ignoreOffer = false;
   makeSuperior = null;
   // pendingICECandidates = [];
@@ -110,63 +111,28 @@ export class PeerConnection {
           session_description: data.session_description,
         }
       );
-      this.participantRef.connectionLogs.push(
-        `Got SDP - ${remote_description.type}`
-      );
 
-      console.log(
-        `[peerConnection][${this.userUUID}] Got ${
-          remote_description.type == "offer" ? "Offer" : "Answer"
-        } from ${this.userName}`
-      );
-
+      const readyForOffer =
+        this.makingOffer &&
+        (this.connection.signalingState == "stable" ||
+          (this.connection.signalingState == "have-local-offer" &&
+            this.isSettingRemoteAnswerPending));
       const offerCollision =
-        remote_description.type == "offer" &&
-        (this.makingOffer || this.connection.signalingState != "stable");
-      this.ignoreOffer = !this.makeSuperior && offerCollision;
+        remote_description.type == "offer" && !readyForOffer;
+
+      this.ignoreOffer = this.makeSuperior && offerCollision;
 
       if (this.ignoreOffer) {
         return;
       }
 
-      if (offerCollision) {
-        console.log(
-          `[peerConnection][${this.userUUID}] Offer collision - ${this.userUUID} - ${data.userUUID}`
-        );
-        this.participantRef.connectionLogs.push(`Offer collision`);
-        await Promise.all([
-          this.connection.setLocalDescription({ type: "rollback" }),
-          this.connection.setRemoteDescription(remote_description),
-        ]);
+      this.isSettingRemoteAnswerPending = remote_description.type == "answer";
+      await this.connection.setRemoteDescription(remote_description);
+      this.isSettingRemoteAnswerPending = false;
 
-        // this.pendingICECandidates.forEach((candidate) => {
-        //   this.addIceCandidate(candidate);
-        // });
-        // this.pendingICECandidates = [];
-      } else {
-        await this.connection.setRemoteDescription(remote_description);
-        this.participantRef.connectionLogs.push(`Remote desc set`);
-
-        // this.pendingICECandidates.forEach((candidate) => {
-        //   console.log(
-        //     `[peerConnection][${this.userUUID}] PROCESSING PENDING ICE`,
-        //     candidate
-        //   );
-        //   this.addIceCandidate(candidate);
-        // });
-        // this.pendingICECandidates = [];
-      }
       if (remote_description.type == "offer") {
-        this.answer = await this.connection.createAnswer();
-        this.participantRef.connectionLogs.push("Created answer");
-        if (this.connection.signalingState != "stable") {
-          await this.connection.setLocalDescription(this.answer);
-          this.participantRef.connectionLogs.push(`Local answer desc set`);
-        }
+        await this.connection.setLocalDescription();
         this.sendSDP();
-        console.log(
-          `[peerConnection][${this.userUUID}] Created and Sending answer to ${this.userName}`
-        );
         this.logger.info(
           "Facade",
           `Created and Sending answer to ${this.userName}`,
@@ -207,16 +173,14 @@ export class PeerConnection {
             this.participantRef.connectionLogs.push("Retrying send SDP");
           }, 2000);
         } else {
-          this.participantRef.connectionLogs.push(
-            "SDP sent - " + this.connection.localDescription.type
-          );
         }
       }
     );
   }
 
   sendData(data) {
-    if (this.dataChannel && this.dataChannel.readyState == 'open') this.dataChannel.send(JSON.stringify(data));
+    if (this.dataChannel && this.dataChannel.readyState == "open")
+      this.dataChannel.send(JSON.stringify(data));
   }
 
   createObservers() {
@@ -284,20 +248,26 @@ export class PeerConnection {
 
     // Negotitation
     this.connection.onnegotiationneeded = (event) => {
-      this.negotiationTimes++;
-      this.participantRef.connectionLogs.push("negotiation started");
-      console.log(
-        `[peerConnection][${this.userUUID}] Negotiation - ${this.userName} - ${this.connection.iceGatheringState}`,
-        this.connection
-      );
-      this.logger.info(
-        "Facade",
-        `Negotiation needed for ${this.userName}, ${this.negotiationTimes} negotiated`,
-        { ...this.getConnectionStates() }
-      );
-      // this.pendingICECandidates = [];
-      this.generatedICE = [];
-      this.createOffer();
+      try {
+        this.makingOffer = true;
+        this.negotiationTimes++;
+        this.participantRef.connectionLogs.push("negotiation started");
+        console.log(
+          `[peer] [peerConnection][${this.userUUID}] Negotiation - ${this.userName} - ${this.connection.iceGatheringState}`,
+          this.connection
+        );
+        this.logger.info(
+          "Facade",
+          `Negotiation needed for ${this.userName}, ${this.negotiationTimes} negotiated`,
+          { ...this.getConnectionStates() }
+        );
+        this.generatedICE = [];
+        this.createOffer();
+      } catch (e) {
+        console.error("[peer]  Error creating offer:", e);
+      } finally {
+        this.makingOffer = false;
+      }
     };
 
     // Signal state
@@ -390,7 +360,8 @@ export class PeerConnection {
       //   `ICEConnectionState ${this.userName} is ${this.connection.iceConnectionState}`,
       //   { ...this.getConnectionStates() }
       // );
-      this.participantRef.iceConnectionState = this.connection.iceConnectionState;
+      this.participantRef.iceConnectionState =
+        this.connection.iceConnectionState;
 
       // this.participantRef.currentConnectionState =
       //   "ice connection - " + this.connection.iceConnectionState + "...";
@@ -470,36 +441,67 @@ export class PeerConnection {
             }
           );
 
-          if(!this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled) {
-            if(this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'mobile' || this.appContext.currentMeetingFacade.getPlatformDetails().platform_type == 'tablet') {
-              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
-                if(Object.keys(this.appContext.peermanager.peers).length >= 6) {
-                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
-                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
-                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+          if (
+            !this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled
+          ) {
+            if (
+              this.appContext.currentMeetingFacade.getPlatformDetails()
+                .platform_type == "mobile" ||
+              this.appContext.currentMeetingFacade.getPlatformDetails()
+                .platform_type == "tablet"
+            ) {
+              if (this.appContext.currentMeeting.isOnlyScreen == "true") {
+                // audio only meeting
+                if (
+                  Object.keys(this.appContext.peermanager.peers).length >= 6
+                ) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory =
+                    true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg =
+                    "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled =
+                    true;
                 }
               } else {
-                if(Object.keys(this.appContext.peermanager.peers).length >= 3) { // video only meeting
-                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
-                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
-                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
+                if (
+                  Object.keys(this.appContext.peermanager.peers).length >= 3
+                ) {
+                  // video only meeting
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg =
+                    "For a stable connection, it is recommended to switch to a desktop. Connecting with multiple users on a phone may result in connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory =
+                    true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled =
+                    true;
                 }
               }
-            } else { //desktop  
-              if(this.appContext.currentMeeting.isOnlyScreen == 'true') { // audio only meeting
-                if(Object.keys(this.appContext.peermanager.peers).length >= 10) {
-                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
-                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
-                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
-                  
+            } else {
+              //desktop
+              if (this.appContext.currentMeeting.isOnlyScreen == "true") {
+                // audio only meeting
+                if (
+                  Object.keys(this.appContext.peermanager.peers).length >= 10
+                ) {
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg =
+                    "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory =
+                    true;
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled =
+                    true;
                 }
               } else {
-                if(Object.keys(this.appContext.peermanager.peers).length >= 6) { // video only meeting
-                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled = true;
-                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg = "Due to the increased number of users in the meeting, you may encounter connection issues.";
-                  this.appContext.currentMeetingDialog.showMeetingAdvisory = true;
+                if (
+                  Object.keys(this.appContext.peermanager.peers).length >= 6
+                ) {
+                  // video only meeting
+                  this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled =
+                    true;
+                  this.appContext.currentMeetingDialog.showMeetingAdvisoryMsg =
+                    "Due to the increased number of users in the meeting, you may encounter connection issues.";
+                  this.appContext.currentMeetingDialog.showMeetingAdvisory =
+                    true;
                 }
-              }         
+              }
             }
           }
 
@@ -766,6 +768,14 @@ export class PeerConnection {
 
   async createOffer() {
     try {
+      await this.connection.setLocalDescription();
+      this.sendSDP(true);
+    } catch (err) {
+      console.error(err);
+    }
+    return;
+
+    try {
       if ((!this.makingOffer && this.makeSuperior) || this.isScreenShareNego) {
         this.makingOffer = true;
         console.log(
@@ -903,13 +913,14 @@ export class PeerConnection {
         );
       } catch (e) {
         // this.error.showErrorMessage(e.message);
-        if (!this.ignoreOffer)
+        if (!this.ignoreOffer) {
           this.logger.error(
             "Facade",
             `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`,
             { message: e.message, e }
           );
-        console.error("++Error ", e);
+          console.error("++Error ", e);
+        }
       }
     }
   }
@@ -1107,10 +1118,11 @@ export class PeerConnection {
       if (bandwidth === "auto") {
         parameters.encodings[0].maxBitrate =
           this.appContext.maxBandwidth * 1000;
-          parameters.encodings[0].scaleResolutionDownBy = 2;
+        parameters.encodings[0].scaleResolutionDownBy = 2;
       } else {
-        parameters.encodings[0].maxBitrate = useExact ? bandwidth * 1000: 
-          this.appContext.bandwidths[bandwidth].bandwidth * 1000;
+        parameters.encodings[0].maxBitrate = useExact
+          ? bandwidth * 1000
+          : this.appContext.bandwidths[bandwidth].bandwidth * 1000;
       }
 
       sender

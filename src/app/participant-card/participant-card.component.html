@@ -4,11 +4,11 @@
   <mat-icon (click)="retryJoining()" [disabled]="appContext.retryPeers[participantFacade?.userUUID]?.retrying"
     title="{{appContext.retryPeers[participantFacade?.userUUID]?.retrying ? 'Retrying connection': 'Retry connection'}}"
     [ngClass]="{'rotate no-mouse': appContext.retryPeers[participantFacade?.userUUID]?.retrying}"
-    *ngIf="(participantFacade.connection?.connectionState != 'connected' || participantFacade.connection?.sctp?.state != 'connected') && !participantFacade.isSelf()"
+    *ngIf="(participantFacade.connection?.connectionState != 'connected') && !participantFacade.isSelf()"
     class="retry-connection">refresh</mat-icon>
 
   <mat-icon class="connection-lost"
-    *ngIf="(participantFacade.connection?.connectionState != 'connected' || participantFacade.connection?.sctp?.state != 'connected') && !participantFacade.isSelf()">wifi_off</mat-icon>
+    *ngIf="(participantFacade.connection?.connectionState != 'connected') && !participantFacade.isSelf()">wifi_off</mat-icon>
  
   <div class="current-state" [ngClass]="{'pulse2': appContext.retryPeers[participantFacade?.userUUID]?.retrying}" *ngIf="participantFacade.connection?.connectionState != 'connected' && appContext.retryPeers[participantFacade?.userUUID] && 
         !participantFacade.isSelf()">
