@@ -17,7 +17,6 @@ export class PeerConnection {
   rtc: RtcService;
   logger: LoggerService;
   connectObservable: any = null;
-  disconnectObservable: any = null;
   retryObservable: any = null;
   trackObservable: any = null;
   screenshareObservable: any = null;
@@ -220,35 +219,9 @@ export class PeerConnection {
     if (this.dataChannel && this.dataChannel.readyState == 'open') this.dataChannel.send(JSON.stringify(data));
   }
 
-  handleLeave(data = {}) {
-    if (this.disconnectObservable && !this.disconnectObservable.closed) {
-      this.disconnectObservable.next(data);
-    }
-
-    this.participantRef.connectionLogs.push("User left");
-    this.appContext.removeJoiningLog(this.userUUID);
-    this.rtc.sendConnectionStatus(
-      { userUUID: this.userUUID, status: "notConnected" },
-      (data) => {}
-    );
-    this.logger.info("Facade", `${this.userName} left/ reloaded the window.`, {
-      ...this.getConnectionStates(),
-      ...data,
-    });
-    console.log(
-      `[peerConnection][${this.userUUID}] handleLeave ${this.userName}`,
-      data
-    );
-
-    if (this.appContext.audioCtxNodes[this.userUUID]) {
-      this.appContext.audioCtxNodes[this.userUUID].disconnect();
-    }
-  }
-
   createObservers() {
     this.trackObservable = new Subject();
     this.connectObservable = new Subject();
-    this.disconnectObservable = new Subject();
     this.retryObservable = new Subject();
     this.screenshareObservable = new Subject();
 
@@ -417,8 +390,7 @@ export class PeerConnection {
       //   `ICEConnectionState ${this.userName} is ${this.connection.iceConnectionState}`,
       //   { ...this.getConnectionStates() }
       // );
-      this.participantRef.iceConnectionState =
-        this.connection.iceConnectionState;
+      this.participantRef.iceConnectionState = this.connection.iceConnectionState;
 
       // this.participantRef.currentConnectionState =
       //   "ice connection - " + this.connection.iceConnectionState + "...";
@@ -426,15 +398,15 @@ export class PeerConnection {
         "ice connection - " + this.connection.iceConnectionState
       );
 
-      if (
-        this.connection.iceConnectionState === "closed" ||
-        this.connection.iceConnectionState === "failed"
-      ) {
-        this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
-          ...this.getConnectionStates(),
-        });
-        this.reset();
-      }
+      // if (
+      //   this.connection.iceConnectionState === "closed" ||
+      //   this.connection.iceConnectionState === "failed"
+      // ) {
+      //   this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
+      //     ...this.getConnectionStates(),
+      //   });
+      //   this.reset();
+      // }
     };
 
     // ICE candidate error
@@ -559,7 +531,7 @@ export class PeerConnection {
             }
           );
 
-          this.reset();
+          // this.reset();
           break;
       }
     };
@@ -967,7 +939,7 @@ export class PeerConnection {
   reset() {
     try {
       if (this.connection) {
-        this.handleLeave();
+        // this.handleLeave("Resetting connection.");
 
         this.connection.ontrack = null;
         this.connection.oniceconnectionstatechange = null;
@@ -991,7 +963,6 @@ export class PeerConnection {
 
         this.trackObservable.unsubscribe();
         this.connectObservable.unsubscribe();
-        this.disconnectObservable.unsubscribe();
         this.retryObservable.unsubscribe();
         this.screenshareObservable.unsubscribe();
         this.subscribers.map((sub) => sub.unsubscribe());

@@ -368,8 +368,8 @@ export class AppComponent implements OnInit {
         meetingUUID: sessionStorage.getItem("activeMeeting"),
       });
 
-      if (this.appContext.currentMeetingDialog)
-        this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
+      // if (this.appContext.currentMeetingDialog)
+      //   this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
     });
 
     window.addEventListener("resize", (event) => {
