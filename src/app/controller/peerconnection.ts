@@ -369,15 +369,14 @@ export class PeerConnection {
         "ice connection - " + this.connection.iceConnectionState
       );
 
-      // if (
-      //   this.connection.iceConnectionState === "closed" ||
-      //   this.connection.iceConnectionState === "failed"
-      // ) {
-      //   this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
-      //     ...this.getConnectionStates(),
-      //   });
-      //   this.reset();
-      // }
+      if (
+        this.connection.iceConnectionState === "failed"
+      ) {
+        this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
+          ...this.getConnectionStates(),
+        });
+        this.connection.restartIce();
+      }
     };
 
     // ICE candidate error
