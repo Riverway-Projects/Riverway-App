@@ -913,12 +913,12 @@ export class PeerConnection {
       } catch (e) {
         // this.error.showErrorMessage(e.message);
         if (!this.ignoreOffer) {
-          this.logger.error(
-            "Facade",
-            `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`,
-            { message: e.message, e }
-          );
-          console.error("++Error ", e);
+          // this.logger.error(
+          //   "Facade",
+          //   `Angular exception handler inside addIceCandidate() in peerconnection.ts Facade - ${this.userName}`,
+          //   { message: e.message, e }
+          // );
+          // console.error("++Error ", e);
         }
       }
     }
