@@ -946,8 +946,7 @@ export class MeetingDialogComponent implements OnInit {
         this.logger.info("UI", `Generated AI image`, {
           prompt: this.aiPrompt,
           images: [...this.twinImages].map((e) => {
-            delete e.base64;
-            return e;
+            return { type: e.type, imageID: e.imageID }
           }),
         });
       })
