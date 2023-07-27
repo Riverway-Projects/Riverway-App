@@ -70,6 +70,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   customerDetails;
   customerRoomid;
   deliveryloc:any;
+  currentuser;
   ngOnInit() {
     // this.router.events.subscribe((event: Event) => {
     //   // alert("route")
@@ -90,6 +91,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       let socketTaskId = {
         taskId:res?.roomId
       }
+   
       this._event.taskSubscribe(socketTaskId);
             console.log(res,"res checking customer");
             this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
@@ -98,19 +100,80 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.lng = parseFloat(task?.task?.custAddrLon);
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
               this.data.push(obj);
+
               let userid = 'User:'+task?.task?.taskerId
-              let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:task?.task?.userName,info:false ,fit:false,markermove:false}
-              this.customerDetails = task?.task;
-              this.data.push(del)
+              this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
+                console.log(user,"user data")
+                this.currentuser = user?.userDetails;
+                let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,info:false ,fit:false,markermove:false}
+                this.customerDetails = task?.task;
+                this.data.push(del)
+              })
+             
+              if(this.customerDetails.taskStatus > 0){
+                for (let i = 0; i < this.data?.length;i++) {
+                  console.log(res,this.data[i],"loop")
+                console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
+                 if(this.currentuser?.userUUID == this.data[i]?.userUUID){
+                  let locp = JSON.parse(this.currentuser?.lastLoc)
+                    this.data[i].lat = locp?.lat;
+                    this.data[i].lng = locp?.lng;
+                    this.origin = locp;
+                 }
+
+              }
+            }
               console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
 
               })
           })
+          this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
+            // alert("taskstatus updated");
+            console.log(res,this.customerDetails,"reciving res task update delivery");
+           if(this.customerDetails?.taskId == res?.taskId){
+            this.customerDetails.taskStatus = res?.taskStatus;
+            for (let i = 0; i < this.data?.length;i++) {
+              console.log(res,this.data[i],"loop")
+            console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
+             if(this.currentuser?.userUUID == this.data[i]?.userUUID){
+              let locp = JSON.parse(this.currentuser?.lastLoc)
+                this.data[i].lat = locp?.lat;
+                this.data[i].lng = locp?.lng;
+                this.origin = locp;
+             }
 
+          }
+           }
+            // for (let i = 0; i < this.data?.length;i++) {
+            //   // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+            //   // if(res?.taskerId == userUUID){
+            //     // alert("status match");
+            //     console.log(res,this.[i],"match data")
+            //     for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+            //       if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
+            //         if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+            //           this.userListData[i].taskAssignList[j]['taskStatus'] = res.taskStatus
+            //         }
+            //       }
+            //     }
+                // this.userListData[i]['taskApprovalShow'] = true;
+                // this.taskAcceptDataFromSocket = res;
+                // this.userListData[i]['taskApprovalData'] = res;
+              //  for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+              //     if()
+              //  }
+        
+              // }else{
+              //   // this.userListData[i]['taskApprovalShow'] = false;
+              // }
+            // }
+        
+          })
           this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
             this._logger.info("UI","location reciving from socket",{data:res});
             console.log(res,"location from socket in delivery")
+            if(this.customerDetails.taskStatus > 0){
             let userUUID = res?.userUUID.split(':')[1];
           for (let i = 0; i < this.data?.length;i++) {
             console.log(res,this.data[i],"loop")
@@ -128,6 +191,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
              console.log(this.data[i],"data socket changed ")
             //  this.userListData[i].currentTS = res?.currentTS;
               } 
+            }
             }
           })
     // this.mapsAPILoader.load().then(() => {
@@ -237,7 +301,7 @@ setInterval(()=>{
     this.origin =  obj;
     this.zoom = 15;
  
-},60000)
+},30000)
 
   }  
   }

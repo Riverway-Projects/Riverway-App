@@ -231,6 +231,7 @@ mobileEditField:boolean = false;
 
 
   ngOnInit() {
+    console.log(this.eventObj,"this.eventObj")
     this.emailField = true;
     this.mobileField = true;
     this. emailFormVal();
@@ -314,8 +315,30 @@ mobileEditField:boolean = false;
               users['usersData'][i]['taskApprovalData'] = null;
               this._event.userEventsSubscribe(sdata);
             }
-            this.userListData = users['usersData']
-           
+            this.userListData = users['usersData'];
+
+             let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
+  this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
+    console.log(res,"res task list")
+    for(let i = 0; i < this.userListData?.length;i++){
+      console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
+      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+      this.userListData[i]['taskAssignList'] = res?.taskList;
+      console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
+        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+          console.log(this.userListData[i]['taskAssignList'][j],"this.userListData[i]['taskAssignList'][j]")
+          this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+          if(this.userListData[i]['taskAssignList'][j]['taskStatus'] == 0){
+            // alert("test")
+            this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
+          }
+        }
+      }
+      
+    }
+    
+
+  })
             // console.log( this.userListData,"after  this.userListData");
             this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
             this.trackFromBrowser();
@@ -380,37 +403,91 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
   })
 
   this.trackerEventService.adminTaskAssignToDelivery().subscribe((res:any)=>{
-    alert("recived");
+    // alert("recived");
     console.log(res,"reciving res");
-   
-    for (let i = 0; i < this.userListData?.length;i++) {
+    for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this.userListData[i]?.userUUID.split(':')[1];
       if(res?.taskerId == userUUID){
-        alert("match");
-        console.log(res,this.userListData[i],"match data")
-        this.userListData[i]['taskApprovalShow'] = true;
-        // this.taskAcceptDataFromSocket = res;
-        this.userListData[i]['taskApprovalData'] = res;
-        let socketTaskId = {
-          taskId:res?.taskId
-        }
-        this._event.taskSubscribe(socketTaskId);
-
-      }else{
-        this.userListData[i]['taskApprovalShow'] = false;
+        this._api.getTaskAssignData(res?.taskerId,0).subscribe((res1:any)=>{
+          console.log(res,"res task list")
+          for(let i = 0; i < this.userListData?.length;i++){
+            console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
+            if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+            this.userListData[i]['taskAssignList'] = res1?.taskList;
+            console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
+              for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+                console.log(this.userListData[i]['taskAssignList'][j],"this.userListData[i]['taskAssignList'][j]")
+                this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+                console.log(this.userListData[i]['taskAssignList'][j]['taskId'],res?.taskId,"final check")
+                if(this.userListData[i]['taskAssignList'][j]['taskId'] == res?.taskId){
+                  // alert("test")
+                  this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
+                }
+              }
+            }
+            
+          }
+          
+      
+        })
+        // for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+        //   if(res?.taskId == this.userListData[i]['taskAssignList'][j].taskId){
+        //     this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
+        //   }
+        // }
       }
     }
+    // for (let ij = 0; ij < this.userListData?.length;ij++) {
+      // if(this.userListData[ij]?.userUUID == this._appContext.currentUser.userUUID){
+      // let userUUID = this.userListData[ij]?.userUUID.split(':')[1];
+
+      // this._api.getTaskAssignData(userUUID,0).subscribe((res:any)=>{
+      //   for(let i = 0; i < this.userListData?.length;i++){
+      //     let userUUID1 = this.userListData[i]?.userUUID.split(':')[1];
+      //     if(userUUID1 == res?.taskerId){
+      //     this.userListData[i]['taskAssignList']=res?.taskList;
+      //       for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+      //         this.userListData[i]['taskAssignList']['taskApprovalData'] = false;
+      //         if(this.userListData[i]['taskAssignList']['taskerId'] ==  res?.taskId){
+      //           if(this.userListData[i]['taskAssignList'][j].taskStatus == 0){
+      //             this.userListData[i]['taskAssignList']['taskApprovalData'] = true;
+      //           }
+      //         }
+             
+              
+      //       }
+      //     // }
+      //   // }
+        
+    
+      // })
+      // if(res?.taskerId == userUUID){
+      //   // alert("match");
+      //   console.log(res,this.userListData[i],"match data")
+      //   this.userListData[i]['taskApprovalShow'] = true;
+      //   // this.taskAcceptDataFromSocket = res;
+      //   this.userListData[i]['taskApprovalData'] = res;
+      //   let socketTaskId = {
+      //     taskId:res?.taskId
+      //   }
+      //   this._event.taskSubscribe(socketTaskId);
+
+      // }else{
+      //   this.userListData[i]['taskApprovalShow'] = false;
+      // }
+    // }
+  // }
 
   })
 
   this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
-    alert("taskstatus updated");
+    // alert("taskstatus updated");
     console.log(res,"reciving res task update");
    
     for (let i = 0; i < this.userListData?.length;i++) {
       // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
       // if(res?.taskerId == userUUID){
-        alert("status match");
+        // alert("status match");
         console.log(res,this.userListData[i],"match data")
         for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
           if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
@@ -1128,7 +1205,9 @@ console.log(m,event,"check drag")
 taskAssign(i,index){
   this.userInfoShow = false;
   this.taskAssignShow = true;
+  // if(this.eventObj?.eventCreator == this._appContext.currentUser.userUUID){
   this.taskAssignForm();
+  // }
   this.getTaskassignData(i,0,index);
 }
 getTaskassignData(i,status,ind){
@@ -1197,16 +1276,17 @@ let mobile = {
     }
     )
 }
-acceptTask(data){
+acceptTask(user,data,i,j){
   
 let task = {
-  "taskId": data?.taskApprovalData?.taskId,
+  "taskId": data?.taskId,
   "taskStatus" : 1
   }
 
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
     console.log(res,"accept task from rider")
     this.toastr.info(res?.message);
+    this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
   },
   err=>{
     console.log(err,"eror")
@@ -1214,15 +1294,16 @@ let task = {
   }
   )
 }
-rejectTask(data){
+rejectTask(user,data,i,j){
   let task = {
-    "taskId": data?.taskApprovalData?.taskId,
+    "taskId": data?.taskId,
     "taskStatus" : -1
     }
   
     this._api.updateTaskStatus(task).subscribe((res:any)=>{
       console.log(res,"reject task from rider")
       this.toastr.info(res?.message);
+      this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
     },
     err=>{
       console.log(err,"eror")
@@ -1856,7 +1937,7 @@ userInfoShowFun(){
   }
 
   userMapSocketLoad(data, userinfo) {
-    alert("map socket ");
+    // alert("map socket ");
     console.log(data, userinfo,"data, userinfo")
     this._logger.debug("UI", "load user/event socket", { clientFunction: "userMapSocketLoad", component: "Map" });
 

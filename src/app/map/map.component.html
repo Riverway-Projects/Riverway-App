@@ -87,23 +87,27 @@
   }
 }"     -->
  <!--task ACCEPT/REJECT html start-->
- <ng-container *ngFor="let task of userListData">
- <div class="task-accept-div" *ngIf="task?.taskApprovalShow && currentUserDataMap?.userUUID == task?.userUUID">
+ <ng-container *ngFor="let task of userListData;let ti = index">
+  <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index">
+
+ <div class="task-accept-div"  *ngIf="task1?.taskApprovalData && currentUserDataMap?.userUUID == task?.userUUID">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
       <img class="rider-img" src="../../assets/img/user_img4.png"/>
     </div>
     <div class="rider-info mt-3">
-      <p class="rider-name">Hi Venu Gopal</p>
+      <p class="rider-name">{{task1?.custName}}</p>
       <p class="rider-dec">Task was assigned to you</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="accept-btn" (click)="acceptTask(task)">Accept</button>
-      <button class="reject-btn" (click)="rejectTask(task)">Decline</button>
+      <button class="accept-btn" (click)="acceptTask(task,task1,ti,tj)">Accept</button>
+      <button class="reject-btn" (click)="rejectTask(task,task1,ti,tj)">Decline</button>
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
  </div>
+
+</ng-container>
 </ng-container>
 <!--task ACCEPT/REJECT html end-->
 <agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
@@ -155,7 +159,7 @@
                        <i class="fa fa-qrcode fa-lg blue" (click)="getScanner(action)" [disabled]="action.isLoading"></i>
                      </div>
                    </li> -->
-                   <li>
+                   <li  *ngIf="i.userUUID != eventObj?.eventCreator">
                     <div (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                       <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
                       <img src="../../assets/icons/task-assign.svg"/>

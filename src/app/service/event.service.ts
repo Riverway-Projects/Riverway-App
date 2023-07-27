@@ -356,7 +356,7 @@ export class EventService {
   }
 
   userEventsSubscribe(data) {
-    alert("event socket data")
+    // alert("event socket data")
     console.log(data,"data check")
     this.subscribedata = data;
     console.log(data,"event socket data")
@@ -366,7 +366,7 @@ export class EventService {
   }
 
   taskSubscribe(data) {
-    alert("task subscribe")
+    // alert("task subscribe")
     console.log(data,"data check")
     // this.subscribedata = data;
     console.log(data,"event socket data")
