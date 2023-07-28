@@ -41,3 +41,50 @@
     }
   }
 }
+
+.start-tour-pop {
+  position: fixed;
+  bottom: 5px;
+  right: 5px;
+  width: 300px;
+  height: 150px;
+  background: #fff;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+
+  h3 {
+    border-bottom: 1px solid #aaa;
+    margin-bottom: 0px;
+    font-size: 16px;
+    padding: 10px;
+    background-color: #f0f0f0;
+  }
+
+  p {
+    padding: 10px;
+    margin-bottom: 0;
+  }
+
+  .start-tour-buttons {
+    margin-left: 10px;
+    display: flex;
+    gap: 10px;
+
+    button {
+      padding: 3px 10px;
+      border: 1px solid #aaa3;
+      border-radius: 2px;
+    }
+  }
+}
+
+.main-container {
+  padding: 5px;
+  h5 {
+    margin-bottom: 5px;
+  }
+
+  p {
+    margin-bottom: 0px;
+  }
+}

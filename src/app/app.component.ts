@@ -87,7 +87,8 @@ export class AppComponent implements OnInit {
           event.state.url == "/terms" ||
           event.state.url.startsWith("/recordings") ||
           event.state.url == "/privacy" ||
-          event.state.url == "/faq"
+          event.state.url == "/faq" ||
+          event.state.url == "/ngx-bootstrap"
         ) {
           this.checkDataAvailable = true;
           return;
@@ -406,6 +407,15 @@ export class AppComponent implements OnInit {
       this.appContext.sidebarActive = false;
     }
     this.windowEvents();
+  }
+
+  skipTour() {
+    let currentStep: any = this.appContext.tourService.currentStep;
+    if (!this.appContext.skippedTour.includes(currentStep.page)) {
+      this.appContext.skippedTour.push(currentStep.page);
+    }
+
+    localStorage.setItem("skipTour", this.appContext.skippedTour.toString());
   }
 
   updateMeetingsList() {

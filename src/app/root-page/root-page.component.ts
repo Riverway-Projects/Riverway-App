@@ -11,7 +11,6 @@ import {
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Platform } from "@angular/cdk/platform";
-
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
@@ -38,7 +37,6 @@ import { environment } from "src/environments/environment";
   selector: "app-root-page",
   templateUrl: "./root-page.component.html",
   styleUrls: ["./root-page.component.scss"],
-  // providers: [MessageService]
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef })
@@ -59,7 +57,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   meetingDialogFactory: any;
   registerErrorMessage: string = "";
   registerError: Boolean = false;
-
   registerFlow: number = 0;
   ongoingMeetings: number = 0;
   previousMeetings: number = 0;
@@ -139,14 +136,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         5000
       );
     }
-    let isAppFGTrue = localStorage.getItem("isAppFG");
 
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
 
     this.appContext["screenshareEl"] = this.screenShareEl;
-
     this.registerForm = this.formBuilder.group({
       otum: [
         "",
@@ -324,6 +319,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
       this.cWindow.localStorage.removeItem("refresh_dialog");
     }
+
+    setTimeout(() => {
+      this.appContext.initTour('root', true);
+    }, 1000);
   }
 
   ngOnDestroy() {
@@ -426,6 +425,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     ) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
+      this.appContext.initTour('createMeet', true);
     } else {
       if (environment.enableRegistrationCheck) {
         this.common.auth.next("login");

@@ -56,6 +56,7 @@ import { MatCardModule } from "@angular/material/card";
 import { MatInputModule } from "@angular/material/input";
 import { MatToolbarModule } from "@angular/material/toolbar";
 import { MatIconModule } from "@angular/material/icon";
+import { TourNgxBootstrapModule } from 'ngx-ui-tour-ngx-bootstrap';
 import {
   MatDialogModule,
   MatDialogRef,
@@ -224,6 +225,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     FullCalendarModule,
     NgxMaterialTimepickerModule,
     // IonicModule.forRoot(),
+    TourNgxBootstrapModule.forRoot(),
     AutocompleteLibModule,
     DragDropModule,
     MatSliderModule,

@@ -57,7 +57,7 @@
   </button>
   <button mat-menu-item *ngIf="!appContext.currentUser || appContext.currentUser?.isPhoneEmail == 'none'|| appContext.meetingCheckData.user?.email == 'none' || appContext.meetingCheckData.user?.phone == 'none' ">
     <div class="verify-email-button" (click)="handleAuth('register')">
-      <span>Register</span>
+      <span>Create an account</span>
     </div>
   </button>
   <button mat-menu-item *ngIf="!appContext.currentUser || appContext.currentUser?.isPhoneEmail == 'none' || appContext.meetingCheckData.user?.email == 'none' || appContext.meetingCheckData.user?.phone == 'none' " (click)="handleAuth('login')">
@@ -76,7 +76,6 @@
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
-
 </mat-menu>
 
 <nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"

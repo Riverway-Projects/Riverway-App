@@ -17,7 +17,7 @@
 @import "~@ionic/angular/css/structure.css";
 @import "~@ionic/angular/css/typography.css";
 @import "~@ionic/angular/css/display.css";
-
+@import "bootstrap/scss/bootstrap";
 /* Optional CSS utils that can be commented out */
 @import "~@ionic/angular/css/padding.css";
 @import "~@ionic/angular/css/float-elements.css";
@@ -418,15 +418,15 @@ body .p-sidebar .p-sidebar-close {
   z-index: 4 !important;
 }
 
-.popover {
+app-chat .popover {
   max-width: initial;
   border-top-right-radius: 0px;
   border-bottom-right-radius: 0px;
   border-bottom-left-radius: 0px;
 }
 
-.popover-content,
-.popover-body {
+app-chat .popover-content,
+app-chat .popover-body {
   min-height: 500px !important;
   position: absolute !important;
   top: -480px !important;
@@ -434,8 +434,8 @@ body .p-sidebar .p-sidebar-close {
   width: 300px;
 }
 
-.popover-arrow::after,
-.popover-arrow::before {
+app-chat .popover-arrow::after,
+app-chat .popover-arrow::before {
   display: none !important;
 }
 
@@ -1725,4 +1725,14 @@ p.debug-items {
 
 .p-dialog {
   max-height: 100vh !important;
+}
+
+.popover {
+  z-index: 30000;
+}
+
+.ngx-bootstrap.popover {
+  .popover-content {
+    padding: 5px;
+  }
 }
