@@ -497,6 +497,7 @@ export class MeetingDialogComponent implements OnInit {
           this.participantCards[participantFacade.userUUID] || null;
         if (participantCardRef) {
           participantCardRef.participantFacade = participantFacade;
+          participantCardRef.participant = participantFacade.participant;
 
           if (!participantFacade.isSelf()) {
             participantCardRef.createObservers(this.meetingFacade);
