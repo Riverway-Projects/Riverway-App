@@ -72,17 +72,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
   deliveryloc:any;
   currentuser;
   ngOnInit() {
-    // this.router.events.subscribe((event: Event) => {
-    //   // alert("route")
-    //   console.log(event,"event")
-    //   if (!!event && event instanceof RoutesRecognized) {
-    //     const params = event.state.root.firstChild.queryParams;
-    //     console.log("Inside routes recognized ... ", params);
-    //     this._api.getTaskOtsDetailsForCustomer(params).subscribe(res=>{
-    //       console.log(res,"res checking customer")
-    //     })
-    //   }
-    // })
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
     console.log(url,ots,"url")
@@ -105,7 +94,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
                 console.log(user,"user data")
                 this.currentuser = user?.userDetails;
-                let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,info:false ,fit:false,markermove:false}
+                let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,
+                  info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
                 this.customerDetails = task?.task;
                 this.data.push(del)
                 // alert("test")
@@ -113,7 +103,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   console.log(res,this.data[i],"loop")
                 console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
                 let userUUID = this.currentuser?.userUUID.split(':')[1];
-                 if(userUUID == this.data[i]?.userUUID){
+                 if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
                   let locp = JSON.parse(this.currentuser?.lastLoc)
                     this.data[i].lat = locp?.lat;
                     this.data[i].lng = locp?.lng;
@@ -142,7 +132,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               console.log(res,this.data[i],"loop")
             console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
             let userUUID = this.currentuser?.userUUID.split(':')[1];
-             if(userUUID == this.data[i]?.userUUID){
+             if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
               let locp = JSON.parse(this.currentuser?.lastLoc)
                 this.data[i].lat = locp?.lat;
                 this.data[i].lng = locp?.lng;
@@ -152,35 +142,26 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
           }
            }
-            // for (let i = 0; i < this.data?.length;i++) {
-            //   // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
-            //   // if(res?.taskerId == userUUID){
-            //     // alert("status match");
-            //     console.log(res,this.[i],"match data")
-            //     for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-            //       if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
-            //         if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
-            //           this.userListData[i].taskAssignList[j]['taskStatus'] = res.taskStatus
-            //         }
-            //       }
-            //     }
-                // this.userListData[i]['taskApprovalShow'] = true;
-                // this.taskAcceptDataFromSocket = res;
-                // this.userListData[i]['taskApprovalData'] = res;
-              //  for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-              //     if()
-              //  }
-        
-              // }else{
-              //   // this.userListData[i]['taskApprovalShow'] = false;
+         
+          })
+          this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
+            console.log(res,"detils socket");
+            this._logger.info("UI","user details updated Recived from socket",{data:res})
+            // if(res?.userUUID != this._appContext.currentUser.userUUID){
+           
+            for (let i = 0; i < this.data?.length;i++) {
+              let userid = 'User:'+this.data[i]?.userUUID;
+              if(res?.userUUID == userid){
+                this.data[i].userName = res?.userName;
+                this.data[i].userProfile = res?.userProfile;
+                } 
+               }
               // }
-            // }
-        
           })
           this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
             this._logger.info("UI","location reciving from socket",{data:res});
             console.log(res,"location from socket in delivery")
-            if(this.customerDetails.taskStatus > 0){
+            if(this.customerDetails.taskStatus == 1){
             let userUUID = res?.userUUID.split(':')[1];
           for (let i = 0; i < this.data?.length;i++) {
             console.log(res,this.data[i],"loop")
@@ -191,7 +172,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
             console.log(loc,this.data[i],"loc parse")
              this.data[i]['lat'] = loc?.lat;
              this.data[i]['lng'] = loc?.lng;
-             this.data[i]['userName'] = res?.userName;
+            //  this.data[i]['userName'] = res?.userName;
             //  this.origin = {lat:loc?.lat,lng:loc?.lng}
              this.deliveryloc = loc;
             //  this.deliveryloc.lng = loc?.lat;
@@ -201,101 +182,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
             }
             }
           })
-    // this.mapsAPILoader.load().then(() => {
-    //   // this.setCurrentLocation();
-    //   if ('geolocation' in navigator) {
-    //     navigator.geolocation.getCurrentPosition((position) => {
-    //       // alert("posi")
-    //     //  console.log(position,"position");
-    //     //  console.log(position.coords);
-    //     //  let latLng2 = {
-    //     //   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
-    //     //   accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-    //     //   heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-    //     //   userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
-    //     //   currentTS: new Date().getTime()
-    //     // };
-    //     // this.locservice.updateLocation(latLng2);
-    //       this.currentPosition = position;
-    //       this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
-    //       if(this.currentPosition){
-    //         // alert("current")
-    //         // console.log(this._appContext.eventData,"this._appContext.eventData");
-    //         // console.log(this.eventObj,"event obj")
-    //       this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
-    //         let userList = users['usersData'];
-    //         this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
-         
-    //         // alert("ngoninit")
-    //         // let userListData = users['usersData'];
-    //         // this.userListData = users['usersData'];
-    //         // console.log(this._appContext.currentUser,"this._appContext.currentUser")
-    //         // console.log(this.userListData,"this.userListData checking map1")
-    //         let lati:any = this.currentPosition?.coords?.latitude
-    //         let long:any = this.currentPosition?.coords?.longitude
-    //       let lastLoc = {lat:lati,lng:long};
-    //       // console.log(lastLoc,"lastLoc")
-    //         for(let i = 0;i< users['usersData']?.length;i++){
-    //           if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
-    //             // alert("match")
-    //             this.lat = lati;
-    //             this.lng = long;
-    //             this.center =[lati,long]
-    //             // console.log(typeof lati,typeof long,"datatype")
-    //             this.origin.lat = Number(lati);
-    //             this.origin.lng = Number(long);
-    //             // console.log(typeof lati,typeof long,"datatype")
-    //             // console.log(typeof this.origin.lat,typeof this.origin.lng,"datatype1")
-    //             // users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-    //             this.zoom = 15;
-    //             let del:any = { lat: parseFloat(this.lat), lng: parseFloat(this.lng),userUUID:users['usersData'][i].userUUID,userName:users['usersData'][i].userName,
-    //             info:false,userProfile:users['usersData'][i].userProfile,fit:true,markermove:false };
-    //             this.data.push(del);
-    //             this.currentUserDataMap = users['usersData'][i];
-    //             // console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
-    //             if(this.currentUserDataMap?.trackFrom == undefined){
-    //               this.currentUserDataMap["trackFrom"] = "Web App";
-    //             }
-               
-    //           }
-    //           // users['usersData'][i]['isStatus'] = false;
-    //           // users['usersData'][i]['isGreyOut'] = false;
-    //           // users['usersData'][i]['infoSelected'] = false;
-    //           // users['usersData'][i]['errorSelected'] = false;
-    //           // users['usersData'][i]['locationDelaySelected'] = false;
-    //         }
-    //         // this.userListData = users['usersData']
-    //         // console.log( this.userListData,"after  this.userListData");
-    //         this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.data});
-    //         this.trackFromBrowser();
-          
-    //       })
-    //     }
-    //     });
-    //   }
-      
-    // });
    
-    // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-    //   this._logger.info("UI","location reciving from socket",{data:res})
-    // for (let i = 0; i < this.data?.length;i++) {
-    //  if(res?.userUUID == this.data[i]?.userUUID){
-    //   // console.log(res,"res socket");
-    //   let sdata = JSON.parse(res?.lastLoc);
-    //    this.data[i].lat = parseFloat(sdata?.lat);
-    //    this.data[i].lng = parseFloat(sdata?.lng);
-
-    //   // this.origin = {lat:Number(sdata?.lat),lng:Number(sdata?.lat)} ;
-    //    this.dirLatLng =  {lat:Number(sdata?.lat),lng:Number(sdata?.lng)};
-    //   // this.origin.lng =  Number(sdata?.lat);
-    //   //  console.log(this.origin,this.data[i],"origin data socket lat lng")
-    //     } 
-    //   }
-    // })
-//console.log(this.getGeoLocation(this.add),"address");
-// this.getGeoLocation(this.add).subscribe(res=>{
-//   // console.log(res.lat(),res.lng(),"address res")
-// })
 if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
 setInterval(()=>{
   

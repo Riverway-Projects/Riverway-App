@@ -69,7 +69,7 @@ export class MapComponent {
   browserInterval;
   userListData:any = [];
   marker: any;
-  zoom = 10;
+  zoom = 20;
   gfListData: any;
   eventObj: any;
   userObj: any;
@@ -185,6 +185,29 @@ mobileEditField:boolean = false;
   currentTaskId;
   taskApprovalShow:boolean = false;
   taskAcceptDataFromSocket;
+  directionsData = [];
+  origin;
+  destination;
+  deliveryloc;
+  public renderOptions = {
+    suppressMarkers: true,
+}
+public markerOptions = {
+  origin: {
+      icon: '',
+      height:0,
+      width:0,
+      opacity: 0,
+      infoWindow: ``
+  },
+  destination: {
+      icon: '../../assets/img/map-destination-icon.svg.svg',
+      // height:"20p",
+      // width:"20px",
+      opacity: 1,
+      infoWindow: `<h1>`
+  },
+};
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -337,6 +360,28 @@ mobileEditField:boolean = false;
       
     }
     
+
+  })
+
+  this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
+    console.log(res,"res task list")
+    for(let i = 0; i < this.userListData?.length;i++){
+      console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
+      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+      this.userListData[i]['taskAssignList'] = res?.taskList;
+      console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
+        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+          console.log(this.userListData[i]['taskAssignList'][j],"inprogress");
+          let comp = JSON.parse(this.userListData[i].lastLoc);
+          this.origin = comp;
+          this.deliveryloc = comp;
+          this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
+          lng:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLon'])}
+        }
+      }
+      
+    }
+    this.zoom =15;
 
   })
             // console.log( this.userListData,"after  this.userListData");
@@ -525,6 +570,21 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
 }
 },6000)
+
+if(this.origin != undefined){
+  setInterval(()=>{
+  
+    let obj = this.deliveryloc;
+    // console.log(this.dirLatLng,typeof this.dirLatLng,"check")
+    // this.lat = obj.lat;
+    // this.lng = obj.lng;
+   
+    //  this.center =[obj.lat,obj.lng]
+      this.origin =  obj;
+      this.zoom = 15;
+   
+  },30000)
+}
   
   }
   getIconUrl(i){ 
@@ -1277,7 +1337,7 @@ let mobile = {
     )
 }
 acceptTask(user,data,i,j){
-  
+  console.log()
 let task = {
   "taskId": data?.taskId,
   "taskStatus" : 1
@@ -1287,6 +1347,22 @@ let task = {
     console.log(res,"accept task from rider")
     this.toastr.info(res?.message);
     this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+    for(let i = 0; i < this.userListData?.length;i++){
+      console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
+      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+      // this.userListData[i]['taskAssignList'] = res?.taskList;
+      // console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
+        // for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+          // console.log(this.userListData[i]['taskAssignList'][j],"inprogress");
+          let comp = JSON.parse(this.userListData[i].lastLoc);
+          this.origin = comp;
+          this.deliveryloc = comp;
+          this.destination = {lat:parseFloat(data?.custAddrLat),
+          lng:parseFloat(data?.custAddrLon)}
+        // }
+      }
+      
+    }
   },
   err=>{
     console.log(err,"eror")

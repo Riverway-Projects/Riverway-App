@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        stroke: #000;
+        stroke-miterlimit: 10;
+        stroke-width: .25px;
+      }
+
+      .cls-2 {
+        fill: #f55;
+      }
+
+      .cls-3 {
+        fill: #ff2424;
+      }
+
+      .cls-4 {
+        fill: #a00;
+      }
+    </style>
+  </defs>
+  <rect x="19.31" y="10.91" width="1.38" height="29.09"/>
+  <circle class="cls-2" cx="20" cy="11.31" r="11.31"/>
+  <circle class="cls-3" cx="20" cy="11.31" r="7.92"/>
+  <circle class="cls-4" cx="20" cy="11.31" r="3.66"/>
+  <circle class="cls-1" cx="20" cy="11.31" r="2.54"/>
+</svg>

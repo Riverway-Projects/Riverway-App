@@ -642,6 +642,12 @@
 
   </agm-circle> 
 </ng-container>
+<!-- <ng-container *ngFor="let task of userListData;let ti = index">
+  <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index"> -->
+<agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
+</agm-direction>
+<!-- </ng-container>
+</ng-container> -->
   <!-- (mouseOver)="infoWindow()" -->
   </agm-map>
 
