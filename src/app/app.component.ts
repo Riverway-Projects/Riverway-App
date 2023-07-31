@@ -39,8 +39,7 @@ export class AppComponent implements OnInit {
 
   constructor(
     private platform: Platform,
-    // private splashScreen: SplashScreen,
-    // private statusBar: StatusBar,
+
     public appContext: ContextService,
 
     private api: ApiService,
@@ -57,10 +56,6 @@ export class AppComponent implements OnInit {
   }
 
   initializeApp() {
-    // this.platform.ready().then(() => {
-    //   this.statusBar.styleDefault();
-    //   this.splashScreen.hide();
-    // });
   }
 
   ngOnInit() {
@@ -319,24 +314,6 @@ export class AppComponent implements OnInit {
       this.appContext.showSnackBar("error", "You are offline", 2000);
       this.logger.info("UI", `The network connection has been lost`);
     });
-
-    // document.addEventListener("visibilitychange", (event) => {
-    //   if (this.appContext.currentUser) {
-    //     if (document.visibilityState === "visible") {
-    //       this.logger.info(
-    //         "UI",
-    //         "Switched back",
-    //         {}
-    //       );
-    //     } else {
-    //       this.logger.info(
-    //         "UI",
-    //         "Switched away",
-    //         {}
-    //       );
-    //     }
-    //   }
-    // });
 
     window.addEventListener("keydown", (event) => {
       if (
