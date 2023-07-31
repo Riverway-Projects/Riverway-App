@@ -340,7 +340,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingDialog = false;
-    //  this.createMeetingDialog(event)
     this.appContext.localStream = await this.localMedia.getMedia(
       event.audioKind,
       event.videoKind,
@@ -400,7 +399,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduledMeetingData() {
-    // Code here
   }
 
   startMeetingBtnHandle(refreshOpen = false) {
