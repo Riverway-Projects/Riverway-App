@@ -22,7 +22,9 @@ export class InviteComponent implements OnInit {
     private logger: LoggerService
   ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.appContext.checkAndEndTour('root');
+  }
 
   ngAfterViewInit() {
     this.meetingObj =

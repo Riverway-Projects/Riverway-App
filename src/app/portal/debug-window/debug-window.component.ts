@@ -34,6 +34,8 @@ export class DebugWindowComponent implements OnInit {
   relayCandidates = {};
 
   ngOnInit() {
+    this.appContext.checkAndEndTour('root');
+
   }
 
   ngOnDestroy() {

@@ -42,6 +42,8 @@ export class CreatemeetingComponent implements OnInit {
     });
 
     this.appContext.isActiveInMeeting = true;
+    this.appContext.checkAndEndTour('root');
+
   }
 
   close() {

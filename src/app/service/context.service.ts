@@ -273,7 +273,7 @@ export class ContextService {
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
     this.cWindow.appContext = this;
-    this.skippedTour = localStorage.getItem('skipTour')?.split(",") || [];
+    this.skippedTour = localStorage.getItem("skipTour")?.split(",") || [];
   }
 
   createMeetingPeer(userUUID, stream) {
@@ -667,7 +667,7 @@ export class ContextService {
   }
 
   initTour(page, start = false) {
-    if(this.skippedTour.includes(page)) {
+    if (this.skippedTour.includes(page)) {
       return;
     }
 
@@ -676,8 +676,28 @@ export class ContextService {
       endBtnTitle: "Skip Tour",
     });
 
-    if(start) {
+    if (start) {
       this.tourService.start();
+    }
+  }
+
+  skipTour(page = null) {
+    let currentStep: any = this.tourService.currentStep;
+    if (!this.skippedTour.includes(page || currentStep.page)) {
+      this.skippedTour.push(page || currentStep.page);
+    }
+
+    localStorage.setItem("skipTour", this.skippedTour.toString());
+  }
+
+  checkAndEndTour(page_i = null) {
+    if (this.tourService.currentStep) {
+      const currentStep: any = this.tourService.currentStep;
+      const { page } = currentStep;
+
+      if (page == page_i) {
+        this.tourService.end();
+      }
     }
   }
 }

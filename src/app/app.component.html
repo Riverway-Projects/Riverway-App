@@ -59,7 +59,7 @@
         </button>
         <button
           class="btn btn-sm"
-          (click)="skipTour(); appContext.tourService.end()"
+          (click)="appContext.skipTour(); appContext.tourService.end()"
         >
           {{ step?.endBtnTitle }}
         </button>

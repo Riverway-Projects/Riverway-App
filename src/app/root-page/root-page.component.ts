@@ -320,9 +320,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.cWindow.localStorage.removeItem("refresh_dialog");
     }
 
-    setTimeout(() => {
-      this.appContext.initTour('root', true);
-    }, 1000);
+    if (!this.appContext.isActiveInMeeting)
+      this.appContext.initTour("root", true);
   }
 
   ngOnDestroy() {
@@ -334,6 +333,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
+    this.appContext.checkAndEndTour('root');
   }
 
   async meetingTopicInput(event) {
@@ -397,8 +397,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.logger.setMeeting(meetingData);
   }
 
-  scheduledMeetingData() {
-  }
+  scheduledMeetingData() {}
 
   startMeetingBtnHandle(refreshOpen = false) {
     if (!refreshOpen) {
@@ -423,7 +422,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     ) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
-      this.appContext.initTour('createMeet', true);
+      this.appContext.initTour("createMeet", true);
     } else {
       if (environment.enableRegistrationCheck) {
         this.common.auth.next("login");
@@ -470,6 +469,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.meetingCheckData["user"]["email"]
     ) {
       this.showScheduleMeeting = true;
+      this.appContext.checkAndEndTour("root");
       this.logger.info(
         "UI",
         "Schedule-meeting dialog opened",
@@ -477,7 +477,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
       );
-    } else {
+    } else { 
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
       this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");
@@ -509,6 +509,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       Object.keys(this.appContext.meetingCheckData["user"]).length
     ) {
       this.showJoinOtumMeet = true;
+      this.appContext.checkAndEndTour("root");
       this.logger.info("UI", "OTUM join dialog opened");
       setTimeout(() => {
         this.inputConferenceCode.nativeElement.focus();

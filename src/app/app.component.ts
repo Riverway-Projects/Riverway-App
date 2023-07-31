@@ -386,15 +386,6 @@ export class AppComponent implements OnInit {
     this.windowEvents();
   }
 
-  skipTour() {
-    let currentStep: any = this.appContext.tourService.currentStep;
-    if (!this.appContext.skippedTour.includes(currentStep.page)) {
-      this.appContext.skippedTour.push(currentStep.page);
-    }
-
-    localStorage.setItem("skipTour", this.appContext.skippedTour.toString());
-  }
-
   updateMeetingsList() {
     if (!this.appContext.currentUser?.userUUID) return;
 
