@@ -27,5 +27,6 @@ export const environment = {
     "turn:turn.riverway.in:5349",
     "stun:stun.riverway.in:3478",
     "stun:stun.riverway.in:5349",
-  ]
+  ],
+  enableTour: true
 };

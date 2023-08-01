@@ -667,7 +667,11 @@ export class ContextService {
   }
 
   initTour(page, start = false) {
-    if(this.skippedTour.includes(page)) {
+    if(!environment.enableTour) {
+      return
+    };
+
+    if (this.skippedTour.includes(page)) {
       return;
     }
 
@@ -678,6 +682,34 @@ export class ContextService {
 
     if(start) {
       this.tourService.start();
+    }
+  }
+
+  skipTour(page = null) {
+    if(!environment.enableTour) {
+      return
+    };
+
+    let currentStep: any = this.tourService.currentStep;
+    if (!this.skippedTour.includes(page || currentStep.page)) {
+      this.skippedTour.push(page || currentStep.page);
+    }
+
+    localStorage.setItem("skipTour", this.skippedTour.toString());
+  }
+
+  checkAndEndTour(page_i = null) {
+    if(!environment.enableTour) {
+      return
+    };
+    
+    if (this.tourService.currentStep) {
+      const currentStep: any = this.tourService.currentStep;
+      const { page } = currentStep;
+
+      if (page == page_i) {
+        this.tourService.end();
+      }
     }
   }
 }
