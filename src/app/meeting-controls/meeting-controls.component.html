@@ -35,7 +35,7 @@
 <div class="bottom-control-panel"
   [ngClass]="{'d-none': isLandscapeMobileView, 'col-5-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
   <div class="control-item" [ngClass]="{'av-pending': appContext.toggleAVPending }">
-    <span>
+    <span tourAnchor="meetingDialog.muteUnmute.tour">
       <p class="mic-icon">
         <mat-icon (click)="toggleAV('audio')"
           [ngClass]="{'mic-active': appContext.currentUser?.state?.micActive, 'mic-inactive': !appContext.currentUser?.state?.micActive}">{{appContext.currentUser?.state?.micActive
@@ -49,14 +49,14 @@
     </span>
   </div>
   <div class="control-item">
-    <span>
+    <span tourAnchor="meetingDialog.invite.tour">
       <mat-icon (click)="showInvite()">group_add</mat-icon>
       <label (click)="showInvite()">Invite</label>
     </span>
   </div>
 
   <div class="control-item">
-    <span>
+    <span tourAnchor="meetingDialog.share.tour">
       <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
       <label [matMenuTriggerFor]="shareMenuOptions">Share</label>
     </span>
@@ -86,7 +86,7 @@
   </div>
 
   <div class="control-item">
-    <span>
+    <span tourAnchor="meetingDialog.participants.tour">
       <mat-icon (click)="showParticipantListWindow()">group</mat-icon>
       <label (click)="showParticipantListWindow()" style="position: relative;">Participants
         <b class="badge badge-pill badge-danger" *ngIf="participantCards">

@@ -34,10 +34,6 @@
       [style.max-width]="step.stepDimensions?.maxWidth"
       class="main-container"
     >
-      <div *ngIf="!step?.useLegacyTitle && step?.title" class="title-container">
-        <h5>{{ step?.title }}</h5>
-      </div>
-
       <p class="card-text" [innerHTML]="step?.content"></p>
 
       <div class="buttons">
