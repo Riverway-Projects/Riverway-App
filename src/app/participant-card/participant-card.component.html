@@ -49,7 +49,7 @@
       [ngClass]="{'video-active': participant?.state?.videoActive, 'video-inactive': !participant?.state?.videoActive}"
       (click)="participantFacade.toggleAV('video');">{{participant.state.videoActive ? 'videocam':'videocam_off'}}
     </mat-icon>
-    <mat-icon class="more" style="background: #444;" [matMenuTriggerFor]="participantMenuOption">more_horiz
+    <mat-icon class="more" tourAnchor="meetingDialog.moreOptions.tour" style="background: #444;" [matMenuTriggerFor]="participantMenuOption">more_horiz
     </mat-icon>
 
     <mat-menu #participantMenuOption="matMenu" yPosition="below" id="participant-menu-options">
@@ -111,8 +111,8 @@
         <span class="badge badge-pill badge-danger"
           *ngIf="participantFacade.chatCount > 0">{{participantFacade.chatCount}}</span>
       </span>
-      <span class="wave-hand-icon" *ngIf="participantFacade.isSelf()" title="Raise Hand">
-        <mat-icon [ngClass]="{ 'waving': participantFacade?.isWavingHand }" (click)="participantFacade.waveHand()">waving_hand</mat-icon>
+      <span tourAnchor="meetingDialog.handWave.tour" class="wave-hand-icon" *ngIf="participantFacade.isSelf()" title="Raise Hand" >
+        <mat-icon  [ngClass]="{ 'waving': participantFacade?.isWavingHand }" (click)="participantFacade.waveHand()">waving_hand</mat-icon>
       </span>
     </div>
   </div>
