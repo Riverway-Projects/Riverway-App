@@ -39,4 +39,5 @@ export const environment = {
     "stun:stun.riverway.in:3478",
     "stun:stun.riverway.in:5349",
   ],
+  enableTour: false
 };
