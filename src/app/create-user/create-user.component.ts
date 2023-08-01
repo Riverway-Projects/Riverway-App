@@ -32,7 +32,9 @@ export class CreateUserComponent implements OnInit {
     private activatedRoute: ActivatedRoute
   ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.appContext.checkAndEndTour("root");
+  }
 
   create() {
     this.disableSubmit = true;

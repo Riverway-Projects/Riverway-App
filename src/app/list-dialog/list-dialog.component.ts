@@ -49,6 +49,9 @@ export class ListDialogComponent implements OnInit {
         this.groupName = this.appContext.eventData['eventName'];
       }
     });
+
+    this.appContext.checkAndEndTour('root');
+
   }
 
   joinMeeting(meetingUUID) {

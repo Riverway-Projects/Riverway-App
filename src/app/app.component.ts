@@ -39,8 +39,7 @@ export class AppComponent implements OnInit {
 
   constructor(
     private platform: Platform,
-    // private splashScreen: SplashScreen,
-    // private statusBar: StatusBar,
+
     public appContext: ContextService,
 
     private api: ApiService,
@@ -57,10 +56,6 @@ export class AppComponent implements OnInit {
   }
 
   initializeApp() {
-    // this.platform.ready().then(() => {
-    //   this.statusBar.styleDefault();
-    //   this.splashScreen.hide();
-    // });
   }
 
   ngOnInit() {
@@ -87,7 +82,8 @@ export class AppComponent implements OnInit {
           event.state.url == "/terms" ||
           event.state.url.startsWith("/recordings") ||
           event.state.url == "/privacy" ||
-          event.state.url == "/faq"
+          event.state.url == "/faq" ||
+          event.state.url == "/ngx-bootstrap"
         ) {
           this.checkDataAvailable = true;
           return;
@@ -319,24 +315,6 @@ export class AppComponent implements OnInit {
       this.logger.info("UI", `The network connection has been lost`);
     });
 
-    // document.addEventListener("visibilitychange", (event) => {
-    //   if (this.appContext.currentUser) {
-    //     if (document.visibilityState === "visible") {
-    //       this.logger.info(
-    //         "UI",
-    //         "Switched back",
-    //         {}
-    //       );
-    //     } else {
-    //       this.logger.info(
-    //         "UI",
-    //         "Switched away",
-    //         {}
-    //       );
-    //     }
-    //   }
-    // });
-
     window.addEventListener("keydown", (event) => {
       if (
         (event.metaKey && (event.key == "r" || event.key == "R")) ||
@@ -353,13 +331,24 @@ export class AppComponent implements OnInit {
     window.addEventListener("beforeunload", (event) => {
       this.logger.info("UI", `Closed/refreshed the tab/window`, { ...event });
 
-      if (this.appContext.currentMeetingDialog)
-        this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
-    });
+      const rootInitTime = sessionStorage.getItem("root_init_time");
+      const startTime = Number(rootInitTime);
+      const endedAt = Date.now();
+      const diffInMilliseconds = Math.abs(startTime - endedAt);
+      const minutes = Math.floor(diffInMilliseconds / (1000 * 60));
+      const seconds = Math.floor(diffInMilliseconds / 1000);
 
-    // window.addEventListener("unload", (event) => {
-    //   this.logger.info("UI", `Unloaded the browser.`);
-    // });
+      this.logger.info("Facade", `Session duration`, {
+        seconds,
+        minutes,
+        startTime,
+        endedAt,
+        meetingUUID: sessionStorage.getItem("activeMeeting"),
+      });
+
+      // if (this.appContext.currentMeetingDialog)
+      //   this.appContext.currentMeetingDialog.closeDialog("leaveMeeting");
+    });
 
     window.addEventListener("resize", (event) => {
       if (window.innerWidth < 992) {

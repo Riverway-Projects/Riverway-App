@@ -10,9 +10,60 @@
 
 <div class="global-info" *ngIf="appContext.showGlobalLoader">
   <img class="loading-p" src="assets/img/2.webp" alt="Riverway Logo" />
-  <div *ngIf="appContext.globalLoaderMsg?.kind !== 'error'" class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+  <div
+    *ngIf="appContext.globalLoaderMsg?.kind !== 'error'"
+    class="lds-ellipsis"
+  >
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
   <div class="global-msg" *ngIf="appContext.globalLoaderMsg">
-    <p class="msg">{{appContext.globalLoaderMsg.msg}}</p>
-    <p *ngIf="appContext.globalLoaderMsg.sub" class="smsg">{{appContext.globalLoaderMsg.sub}}</p>
+    <p class="msg">{{ appContext.globalLoaderMsg.msg }}</p>
+    <p *ngIf="appContext.globalLoaderMsg.sub" class="smsg">
+      {{ appContext.globalLoaderMsg.sub }}
+    </p>
   </div>
 </div>
+<tour-step-template>
+  <ng-template let-step="step">
+    <div
+      [style.width]="step.stepDimensions?.width"
+      [style.min-width]="step.stepDimensions?.minWidth"
+      [style.max-width]="step.stepDimensions?.maxWidth"
+      class="main-container"
+    >
+      <div *ngIf="!step?.useLegacyTitle && step?.title" class="title-container">
+        <h5>{{ step?.title }}</h5>
+      </div>
+
+      <p class="card-text" [innerHTML]="step?.content"></p>
+
+      <div class="buttons">
+        <button
+          [disabled]="!appContext.tourService.hasPrev(step)"
+          class="btn btn-sm prev"
+          (click)="appContext.tourService.prev()"
+        >
+          <mat-icon>arrow_backward</mat-icon>
+        </button>
+        <button
+          *ngIf="
+            appContext.tourService.hasNext(step) && !step.nextOnAnchorClick
+          "
+          class="btn btn-sm next"
+          (click)="appContext.tourService.next()"
+        >
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+        <button
+          class="btn btn-sm"
+          (click)="appContext.skipTour(); appContext.tourService.end()"
+        >
+          {{ step?.endBtnTitle }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</tour-step-template>

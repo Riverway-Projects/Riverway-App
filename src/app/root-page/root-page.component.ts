@@ -11,7 +11,6 @@ import {
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Platform } from "@angular/cdk/platform";
-
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
 import { ApiService } from "./../service/api.service";
@@ -38,7 +37,6 @@ import { environment } from "src/environments/environment";
   selector: "app-root-page",
   templateUrl: "./root-page.component.html",
   styleUrls: ["./root-page.component.scss"],
-  // providers: [MessageService]
 })
 export class RootPageComponent implements OnInit, AfterViewInit {
   @ViewChild("meetingContainer", { read: ViewContainerRef })
@@ -59,7 +57,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   meetingDialogFactory: any;
   registerErrorMessage: string = "";
   registerError: Boolean = false;
-
   registerFlow: number = 0;
   ongoingMeetings: number = 0;
   previousMeetings: number = 0;
@@ -139,14 +136,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         5000
       );
     }
-    let isAppFGTrue = localStorage.getItem("isAppFG");
 
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
 
     this.appContext["screenshareEl"] = this.screenShareEl;
-
     this.registerForm = this.formBuilder.group({
       otum: [
         "",
@@ -218,6 +213,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (!sessionStorage.getItem("root_init")) {
       this.logger.info("UI", "Root page initiated", { initial: true });
       sessionStorage.setItem("root_init", "true");
+      sessionStorage.setItem("root_init_time", Date.now().toString());
     } else {
       this.logger.info("UI", "Root page initiated", { initial: false });
     }
@@ -323,6 +319,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
       this.cWindow.localStorage.removeItem("refresh_dialog");
     }
+
+    if (!this.appContext.isActiveInMeeting)
+      this.appContext.initTour("root", true);
   }
 
   ngOnDestroy() {
@@ -334,12 +333,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
+    this.appContext.checkAndEndTour('root');
   }
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingDialog = false;
-    //  this.createMeetingDialog(event)
     this.appContext.localStream = await this.localMedia.getMedia(
       event.audioKind,
       event.videoKind,
@@ -398,9 +397,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.logger.setMeeting(meetingData);
   }
 
-  scheduledMeetingData() {
-    // Code here
-  }
+  scheduledMeetingData() {}
 
   startMeetingBtnHandle(refreshOpen = false) {
     if (!refreshOpen) {
@@ -425,6 +422,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     ) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
+      this.appContext.initTour("createMeet", true);
     } else {
       if (environment.enableRegistrationCheck) {
         this.common.auth.next("login");
@@ -449,7 +447,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   scheduleMeeting(refreshOpen = false) {
-
     if (!refreshOpen) {
       this.logger.info("UI", "Schedule meeting button clicked", {});
     }
@@ -472,6 +469,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.meetingCheckData["user"]["email"]
     ) {
       this.showScheduleMeeting = true;
+      this.appContext.checkAndEndTour("root");
       this.logger.info(
         "UI",
         "Schedule-meeting dialog opened",
@@ -479,7 +477,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
       );
-    } else {
+    } else { 
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
       this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");
@@ -511,6 +509,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       Object.keys(this.appContext.meetingCheckData["user"]).length
     ) {
       this.showJoinOtumMeet = true;
+      this.appContext.checkAndEndTour("root");
       this.logger.info("UI", "OTUM join dialog opened");
       setTimeout(() => {
         this.inputConferenceCode.nativeElement.focus();

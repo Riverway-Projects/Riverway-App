@@ -184,10 +184,10 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.participantFacade.retry((response) => {
       if (!response.status && response.msg == "usernotfound") {
         this.appContext.showSnackBar("error", "User not found!", 2000);
-        this.participantFacade.peermanager.handleLeave(
-          this.participantFacade.userUUID,
-          this.meetingHandler.meetingDetails
-        );
+        // this.participantFacade.peermanager.handleLeave(
+        //   this.participantFacade.userUUID,
+        //   this.meetingHandler.meetingDetails
+        // );
       }
       console.log(response);
     }, true);
