@@ -57,7 +57,9 @@ export class FeedbackComponent implements OnInit {
     public dialogRef: MatDialogRef<FeedbackComponent>
   ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.appContext.checkAndEndTour('root');
+  }
 
   submitForm() {
     this.disabledButton = true;

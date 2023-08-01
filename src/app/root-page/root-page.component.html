@@ -20,17 +20,17 @@
           <div class="welcome-sub">Start audio/video conferencing or communicating through chat.</div>
         </div>
 
-        <div class="actions fadeInUp" style="margin-bottom: 10px;">
-          <button [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting"
+        <div class="actions" style="margin-bottom: 10px;">
+          <button tourAnchor="start.meeting.tour" [disabled]="appContext.isActiveInMeeting" class="custom-button small green" id="startMeeting"
             (click)="startMeetingBtnHandle()">
             Start Meeting
           </button>
-          <button (click)="scheduleMeeting()"
+          <button  tourAnchor="schedule.meeting.tour" (click)="scheduleMeeting()"
             class="custom-button small orange" id="schedule-meet">
             Schedule Meeting
           </button>
         </div>
-        <div class="actions" style="display:flex; justify-content: center;">
+        <div class="actions" tourAnchor="join.meeting.tour" style="display:flex; justify-content: center;">
           <button [disabled]="appContext.isActiveInMeeting" class="custom-button small primary-2"
             (click)="showJoinOTMUModal()" style="width: 50%">
             Join Meeting

@@ -13,9 +13,10 @@ import { Platform } from "@angular/cdk/platform";
 import * as moment from "moment";
 import { MessageService } from "primeng/api";
 import { environment } from "src/environments/environment";
-import { Participant } from "src/app/controller/participant";
 import { Meeting } from "../controller/meeting";
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
+import { TourService } from "ngx-ui-tour-ngx-bootstrap";
+import { tour } from "../tour";
 
 @Injectable({
   providedIn: "root",
@@ -256,6 +257,7 @@ export class ContextService {
   globalLoaderMsg: any = {};
   audioMeters = {};
   doorBellSound: any;
+  skippedTour = [];
 
   constructor(
     private rtc: RtcService,
@@ -264,12 +266,14 @@ export class ContextService {
     private message: NzMessageService,
     private platform: Platform,
     private notification: NzNotificationService,
+    public tourService: TourService,
     private primeMsgService: MessageService // @Inject(RollbarService) private rollbar: Rollbar
   ) {
     // this.singleConnection.peer_connection = new RTCPeerConnection(this.servers);
     this.joinNotify.src = "assets/audio/doorbell.mp3";
     this.joinNotify.load();
     this.cWindow.appContext = this;
+    this.skippedTour = localStorage.getItem("skipTour")?.split(",") || [];
   }
 
   createMeetingPeer(userUUID, stream) {
@@ -488,13 +492,8 @@ export class ContextService {
   }
 
   generateInvite(data: any, encode = true) {
-    const {
-      meetingName,
-      scheduleMeetStart,
-      scheduleMeetEnd,
-      otum,
-      meeting,
-    } = data;
+    const { meetingName, scheduleMeetStart, scheduleMeetEnd, otum, meeting } =
+      data;
     let meetingLink = `${document.location.origin}/joinconference?otum=${otum}`;
 
     let conferenceTopic = _.capitalize(meetingName);
@@ -517,19 +516,17 @@ export class ContextService {
     let timezone = `\nUTC:${this.getHumanTime(
       scheduleMeetStart,
       "UTC"
-    )} to ${this.getHumanTime(
-      scheduleMeetEnd,
-      "UTC"
-    )}${encode ? '<br>': '\n'}IST: ${this.getHumanTime(
+    )} to ${this.getHumanTime(scheduleMeetEnd, "UTC")}${
+      encode ? "<br>" : "\n"
+    }IST: ${this.getHumanTime(
       scheduleMeetStart,
       "Asia/Calcutta"
-    )} to ${this.getHumanTime(
+    )} to ${this.getHumanTime(scheduleMeetEnd, "Asia/Calcutta")}${
+      encode ? "<br>" : "\n"
+    }EST: ${this.getHumanTime(scheduleMeetStart, "EST")} to ${this.getHumanTime(
       scheduleMeetEnd,
-      "Asia/Calcutta"
-    )}${encode ? '<br>': '\n'}EST: ${this.getHumanTime(
-      scheduleMeetStart,
       "EST"
-    )} to ${this.getHumanTime(scheduleMeetEnd, "EST")}`;
+    )}`;
 
     shareLinkTemplate = shareLinkTemplate + "\n" + timezone;
 
@@ -667,5 +664,52 @@ export class ContextService {
     this.globalLoaderMsg.msg = msg;
     this.globalLoaderMsg.sub = sub;
     this.globalLoaderMsg.kind = kind;
+  }
+
+  initTour(page, start = false) {
+    if(!environment.enableTour) {
+      return
+    };
+
+    if (this.skippedTour.includes(page)) {
+      return;
+    }
+
+    let ss = this.tourService.initialize(tour[page], {
+      delayAfterNavigation: 300,
+      endBtnTitle: "Skip Tour",
+    });
+
+    if (start) {
+      this.tourService.start();
+    }
+  }
+
+  skipTour(page = null) {
+    if(!environment.enableTour) {
+      return
+    };
+
+    let currentStep: any = this.tourService.currentStep;
+    if (!this.skippedTour.includes(page || currentStep.page)) {
+      this.skippedTour.push(page || currentStep.page);
+    }
+
+    localStorage.setItem("skipTour", this.skippedTour.toString());
+  }
+
+  checkAndEndTour(page_i = null) {
+    if(!environment.enableTour) {
+      return
+    };
+    
+    if (this.tourService.currentStep) {
+      const currentStep: any = this.tourService.currentStep;
+      const { page } = currentStep;
+
+      if (page == page_i) {
+        this.tourService.end();
+      }
+    }
   }
 }

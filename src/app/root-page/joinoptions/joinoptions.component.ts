@@ -39,6 +39,7 @@ export class JoinoptionsComponent implements OnInit {
   ngOnInit() {
     this.appContext.isActiveInMeeting = true;
     this.isOnlyScreen = this.meetingDetails.isOnlyScreen;
+    this.appContext.checkAndEndTour('root');
   }
 
   // ngAfterViewInit() {

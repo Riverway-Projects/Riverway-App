@@ -38,6 +38,7 @@ export class Participant {
   newMessageObs = new Subject();
   fullView = false;
   onMeetingEnd = new Subject();
+  leaveObservable  = new Subject();
   stats: any = {};
   speech: any = {};
   soundMeter: any = 0;
@@ -95,11 +96,23 @@ export class Participant {
         .leaveMeetingListener(this.userUUID)
         .subscribe(async (data: any) => {
           this.connectionLogs.push("leave meeting");
-
           if (this.appContext.retryPeers[this.userUUID])
             delete this.appContext.retryPeers[this.userUUID];
-          if (this.peermanager.handleLeave)
-            this.peermanager.handleLeave(this.userUUID, data);
+
+          if (this.appContext.audioCtxNodes[this.userUUID]) {
+            this.appContext.audioCtxNodes[this.userUUID].disconnect();
+          }
+
+          this.rtc.sendConnectionStatus(
+            { userUUID: this.userUUID, status: "notConnected" },
+            (data) => {}
+          );
+
+          this.connectionLogs.push("User left");
+          this.appContext.removeJoiningLog(this.userUUID);
+
+          this.leaveObservable.next("");
+          this.reset();
         })
     );
 
@@ -249,10 +262,6 @@ export class Participant {
 
   onConnect() {
     return this.peermanager.connectObservable(this.userUUID);
-  }
-
-  onDisConnect() {
-    return this.peermanager.disconnectObservable(this.userUUID);
   }
 
   onMeetingEndObs() {
@@ -429,7 +438,8 @@ export class Participant {
           break;
 
         case "meeting-update":
-          this.appContext.currentMeeting.meetingName = data || this.appContext.currentMeeting.meetingName;
+          this.appContext.currentMeeting.meetingName =
+            data || this.appContext.currentMeeting.meetingName;
           break;
 
         default:

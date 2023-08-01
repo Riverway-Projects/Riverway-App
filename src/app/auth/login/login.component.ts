@@ -57,6 +57,7 @@ export class LoginComponent implements OnInit {
           })
       }
     })
+    this.appContext.checkAndEndTour('root');
   }
 
   ngAfterViewInit() {

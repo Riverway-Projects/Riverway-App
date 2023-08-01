@@ -55,9 +55,4 @@ export class MockPeer extends Peermanager {
 
   onRetry(userId) {
   }
-
-
-
-
-
 }

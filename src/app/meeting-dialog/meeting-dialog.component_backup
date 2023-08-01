@@ -176,11 +176,6 @@ export class MeetingDialogComponent implements OnInit {
       }
     });
 
-    this.common.leaveMeetingObs.subscribe((data: any) => {
-      if (data.leave) {
-        this.closeDialog("leaveMeeting");
-      }
-    });
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
     // let max = 7;

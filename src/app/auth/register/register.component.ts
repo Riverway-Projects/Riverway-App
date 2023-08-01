@@ -97,6 +97,8 @@ export class RegisterComponent implements OnInit {
     if(moment.tz.guess() == 'Asia/Calcutta') {
       this.toggleEmail = false;
     }
+
+    this.appContext.checkAndEndTour('root');
   }
 
   submitForm() {

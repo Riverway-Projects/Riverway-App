@@ -22,9 +22,9 @@
               <span *ngIf="environment.environment !== 'production'"> ({{participant.value.participant.userUUID}})</span>
               <small *ngIf="participant.value.participant.userUUID == selfUserData.userUUID"><b>SELF</b></small>
               <small
-                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.createdby"><b>HOST</b></small>
+                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting?.createdby"><b>HOST</b></small>
               <small
-                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting.cohost"><b>CO-HOST</b></small>
+                *ngIf="participant.value.participant.userUUID == appContext.currentMeeting?.cohost"><b>CO-HOST</b></small>
             </span>
           </div>
 

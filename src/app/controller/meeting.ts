@@ -205,7 +205,7 @@ export class Meeting {
                 `Host banned you from the Conference.`,
                 5000
               );
-              this.common.leaveMeetingObs.next(data1);
+              // this.common.leaveMeetingObs.next(data1);
             });
         }
       })
@@ -409,23 +409,23 @@ export class Meeting {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
 
-      // clean up
       if (this.appContext.peermanager?.peers) {
         let peers = this.appContext.peermanager.peers;
         let noOfPeers = Object.keys(peers).length;
 
-        Object.keys(peers).map(async (userUUID) => {
-          let pc = this.appContext.peermanager.peers[userUUID];
-          let connection = pc.connection;
+        // check failed connections every 10 seconds
+        if (this.peerStatusSentCount % 2 === 0) {
+          // clean up
+          Object.keys(peers).map(async (userUUID) => {
+            let pc = this.appContext.peermanager.peers[userUUID];
+            let connection = pc.connection;
 
-          if (
-            ["disconnected", "failed", "closed"].includes(
-              connection.connectionState
-            )
-          ) {
-            pc.reset();
-          }
-        });
+            if (["failed", "closed"].includes(connection.connectionState) && !this.meeting.participants[userUUID].isOnline) {
+              pc.reset();
+              this.meeting.participants[userUUID]?.leaveObservable.next({ type: "cleanup", message: "User is offline." });
+            }
+          });
+        }
 
         adjustBandwidth(noOfPeers);
       }
@@ -748,6 +748,9 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
+    sessionStorage.setItem("joinTime", Date.now().toString());
+    sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
+
     this.apiService
       .updateMeetingDetails({
         meetingUUID: meetingData["meetingUUID"],
@@ -887,6 +890,23 @@ export class Meeting {
         .subscribe((data) => {
           this.updateMeetingsList(true);
         });
+
+      const joinTime = sessionStorage.getItem("joinTime");
+      if (joinTime) {
+        const startTime = Number(joinTime);
+        const endedAt = Date.now();
+        const diffInMilliseconds = Math.abs(startTime - endedAt);
+        const minutes = Math.floor(diffInMilliseconds / (1000 * 60));
+        const seconds = Math.floor(diffInMilliseconds / 1000);
+
+        this.logger.info("Facade", `Participant duration`, {
+          seconds,
+          minutes,
+          startTime,
+          endedAt,
+          meetingUUID: sessionStorage.getItem("activeMeeting"),
+        });
+      }
     } else {
       const { restartedTime, meetingCreatedTS } =
         this.appContext.currentMeeting;
@@ -1003,7 +1023,7 @@ export class Meeting {
   }
 
   fullCleanUp() {
-    this.rtc.leaveMeeting();
+    // this.rtc.leaveMeeting();
     this.subscribers.map((sub) => sub.unsubscribe());
     this.appContext.stopLocalStream();
     this.stopScreenShare();
@@ -1158,36 +1178,36 @@ export class Meeting {
           return;
         }
 
-        if (this.receivedPeerRq[meetingData.joinee]) {
-          console.log(
-            "Already Received Peer request from ",
-            meetingData.joinee
-          );
-          this.logger.info(
-            "Facade",
-            `Already Received Peer request for ${
-              userObj.userName || meetingData.joinee
-            }`,
-            { ...meetingData, of: meetingData.joinee }
-          );
-          this.receivedPeerRq[meetingData.joinee] = false;
-          delete this.receivedPeerRq[meetingData.joinee];
-          cb();
-          return;
-        }
+        // if (this.receivedPeerRq[meetingData.joinee]) {
+        // console.log(
+        //   "Already Received Peer request from ",
+        //   meetingData.joinee
+        // );
+        // this.logger.info(
+        //   "Facade",
+        //   `Already Received Peer request for ${
+        //     userObj.userName || meetingData.joinee
+        //   }`,
+        //   { ...meetingData, of: meetingData.joinee }
+        // );
+        // this.receivedPeerRq[meetingData.joinee] = false;
+        // delete this.receivedPeerRq[meetingData.joinee];
+        // cb();
+        //   return;
+        // }
 
-        if (
-          this.appContext.peermanager.peers[meetingData.joinee]?.connection
-            ?.connectionState == "connected"
-        ) {
-          console.log("User connected", userObj.userName || meetingData.joinee);
-          this.logger.info(
-            "Facade",
-            `User connected already. ${userObj.userName || meetingData.joinee}`,
-            { ...meetingData, of: meetingData.joinee }
-          );
-          return;
-        }
+        // if (
+        //   this.appContext.peermanager.peers[meetingData.joinee]?.connection
+        //     ?.connectionState == "connected"
+        // ) {
+        //   console.log("User connected", userObj.userName || meetingData.joinee);
+        //   this.logger.info(
+        //     "Facade",
+        //     `User connected already. ${userObj.userName || meetingData.joinee}`,
+        //     { ...meetingData, of: meetingData.joinee }
+        //   );
+        //   return;
+        // }
 
         this.logger.info(
           "Facade",
@@ -1196,11 +1216,13 @@ export class Meeting {
           }`,
           { ...meetingData, of: meetingData.joinee }
         );
-        this.receivedPeerRq[meetingData.joinee] = true;
+        // this.receivedPeerRq[meetingData.joinee] = true;
 
         if (this.meeting.participants[meetingData.joinee]) {
+          console.log("resetting peer", userObj.userName || meetingData.joinee);
           this.meeting.participants[meetingData.joinee].reset();
           delete this.meeting.participants[meetingData.joinee];
+          delete this.appContext.peermanager.peers[meetingData.joinee];
         }
 
         const participantObj: any = await this.addParticipant(
