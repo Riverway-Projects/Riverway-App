@@ -398,6 +398,7 @@
   }
 }
 
+
 @media screen and (min-width: 799px) {
   .root-page {
     // display: flex;
@@ -425,24 +426,33 @@
 .task-create-title{
     font-size: 24px;
     font-weight: bold;
+    float: left;
 }
 .assignTaskForm{
     input{
     width: 100%;
     padding: 5px;
     border: none;
-    border-bottom: 1.5px solid #555151;
+    border-bottom: 1px solid #949494;
     }
     .example-form{
         width: 100%;
     }
     .submit-btn{
         cursor: pointer;
-        color: #ffffff;
-        background: #f68519;
         width: 100px;
         border-radius: 5px;
         font-weight: bold;
+        margin: 25px 12px;
+    }
+    .submit{
+        color: #ffffff;
+        background: #f68519;
+    }
+    .cancel{
+        border: 2px solid #f68519;
+        color:  #f68519;
+        background-color: #ffffff;
     }
 }
 //accordion css start
@@ -494,8 +504,8 @@
     width: 35px;
     height: 35px;
     border-radius: 50%;
-    position: relative;
-    top: 15px;
+    // position: relative;
+    // top: 15px;
     cursor: pointer;
     color: #2877b6;
 }
@@ -518,3 +528,79 @@
 .example-form{
     width: 100%;
 }
+.assign-task-btn-div{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+  }
+.create-task-btn{
+    width: 100px;
+    padding: 5px;
+    border-radius: 5px;
+    background: #f68619;
+    color: #ffffff;
+    font-weight: 600;
+    margin: 5px 15px;
+    cursor: pointer;
+    transition: height 2s;
+}
+::ng-deep .select-all{
+    font-size: inherit;
+    line-height: 3em;
+    height: 3em;
+    padding: 0 16px;
+}
+::ng-deep .mat-form-field-appearance-fill .mat-form-field-flex {
+    background-color: rgb(255 255 255) !important;
+}
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+    background-color: #2877b6 !important;
+}
+::ng-deep .autocomplete-custom{
+    .mat-form-field-wrapper {
+        padding-bottom: 10px !important;
+    }
+}
+
+::ng-deep .accordion-custom{
+
+    .edit-btn-div{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 5%;
+        // margin-top: 30%;
+    }
+}
+
+@media screen and (max-width: 576px) {
+    .mbl-edit{
+        display: block;
+        position: absolute;
+        right: 15px;
+        top: 15px;
+    }
+    .desktop-edit{
+        display: none;
+    }
+    // .row > * {
+    //     // width: 50% ;
+    //     // max-width: 100%;
+    // }
+    .task-details-mbl-col{
+        width: 50%;
+        float: left;
+    }
+    .task-details-destination-mbl{
+        width: 100% ;
+    }
+ }
+ @media screen and (min-width: 577px) {
+    .desktop-edit{
+        display: block;
+    }
+    .mbl-edit{
+        display: none;
+    }
+ }

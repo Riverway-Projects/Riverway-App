@@ -1,11 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,ViewChild } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { ContextService } from '../service/context.service';
 import {MatButtonModule} from '@angular/material/button';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/core';
+import { Observable } from 'rxjs';
 // import { Observable, interval } from 'rxjs';
+import {map, startWith} from 'rxjs/operators';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -22,6 +26,13 @@ export class TaskManagementComponent implements OnInit {
   toppings = new FormControl('');
   taskAssignupdateShow:boolean = false;
   panelOpenState:boolean = true;
+  createTaskShow:boolean = false;
+  allSelected=false;
+  @ViewChild('select') select: MatSelect;
+  options: string[] = ['One', 'Two', 'Three'];
+filteredOptions: Observable<string[]>;
+myControl = new FormControl();
+  
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
 
@@ -29,7 +40,41 @@ export class TaskManagementComponent implements OnInit {
 
     console.log(this._appContext,"app")
     this.taskAssignForm();
+    this.filteredOptions = this.myControl.valueChanges
+    .pipe(
+      startWith(''),
+      map(value => this._filter(value))
+    );
   }
+
+//select rider dropdown start
+
+   riders: any[] = [
+    {value: 'samee-0', viewValue: 'Samee Shaik'},
+    {value: 'venu-1', viewValue: 'Venugopal'},
+    {value: 'manoj-2', viewValue: 'Manoj'}
+  ];
+  toggleAllSelection() {
+    if (this.allSelected) {
+      this.select.options.forEach((item: MatOption) => item.select());
+    } else {
+      this.select.options.forEach((item: MatOption) => item.deselect());
+    }
+  }
+   optionClick() {
+    let newStatus = true;
+    this.select.options.forEach((item: MatOption) => {
+      if (!item.selected) {
+        newStatus = false;
+      }
+    });
+    this.allSelected = newStatus;
+  }
+
+//select  rider dropdown end
+//autocomplete start
+
+//autocomplete end
   toppingList: string[] = ['Select All', 'Samee Shaik', 'Venugopal', 'Manoj',];
   taskAssignForm(){
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
@@ -106,5 +151,16 @@ export class TaskManagementComponent implements OnInit {
     // this.userAddress = address.formatted_address
     // this.userLatitude = address.geometry.location.lat()
     // this.userLongitude = address.geometry.location.lng()
+  }
+  showCreatetask(){
+    this.createTaskShow = true;
+  }
+  createTaskSubmit(){
+    this.createTaskShow = false;
+  }
+  private _filter(value: string): string[] {
+    const filterValue = value.toLowerCase();
+
+    return this.options.filter(option => option.toLowerCase().includes(filterValue));
   }
 }

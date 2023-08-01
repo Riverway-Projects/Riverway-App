@@ -425,7 +425,8 @@ public markerOptions = {
     })
    
 this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-  this._logger.info("UI","location reciving from socket",{data:res})
+  this._logger.info("UI","location reciving from socket",{data:res});
+  console.log(res,"reciving location from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
    this.userListData[i].lastLoc = res?.lastLoc;
@@ -586,6 +587,10 @@ if(this.origin != undefined){
   },30000)
 }
   
+  }
+  getUserUUId(id){
+    let userUUID = id?.split(':')[1];
+    return userUUID;
   }
   getIconUrl(i){ 
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){

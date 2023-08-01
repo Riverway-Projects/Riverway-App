@@ -21,8 +21,9 @@
 
     
       <div class="custom-container">
-        <div class="create-task-card">
-        <p class="task-create-title">Create Task </p>
+        <!--create task html start-->
+        <div *ngIf="createTaskShow" class="create-task-card">
+        <!-- <p class="task-create-title">Create Task </p> -->
         <div class="row">
           <form [formGroup]="assignTaskForm" class="assignTaskForm col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 assign-task-form-div pos-main-div">
             <div class="row">
@@ -105,36 +106,63 @@
                 </div> -->
              </div>
           </div>
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3  mb-2 no-pad">
+            <div class="assign-task-btn assign-task-btn-div">
+              <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
+              <button mat-button class="submit-btn cancel" (click)="createTaskSubmit()" >Cancel</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" >Update</button>
+           </div>
+           </div>
         </div>
           </div>
-           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 no-pad">
-            <div class="assign-task-btn float-end">
-              <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn" [disabled]="!assignTaskForm.valid" >Update</button>
-           </div>
-           </div>
+
             </div>
           </form>    
         </div>
       </div>
-
+            <!--create task html end-->
       <div class="task-list-div">
         <div class="row">
-          <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
             <p class="task-create-title task-list-title">Task List </p>
+            <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
+          </div>
+          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Number</mat-label>
+              <input type="text"
+                     placeholder="Pick one"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl"
+                     [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-form">
               <mat-label>Select Riders</mat-label>
-              <mat-select   [formControl]="toppings" multiple>
-                <mat-option *ngFor="let topping of toppingList" [value]="topping">{{topping}}</mat-option>
+              <mat-select  #select multiple>
+                <div class="select-all">
+                    <mat-checkbox [(ngModel)]="allSelected"
+                                    [ngModelOptions]="{standalone: true}"
+                                    (change)="toggleAllSelection()">Select All</mat-checkbox>
+                </div>
+                <mat-option (click)="optionClick()" *ngFor="let rider of riders" [value]="rider">
+                  {{rider.viewValue}}
+                </mat-option>
               </mat-select>
             </mat-form-field>
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-form">
-              <mat-select  placeholder="Filter By">
+              <mat-select  placeholder="Filter By Status">
+                <mat-option value="All">All </mat-option>
                   <mat-option value="Rejected">Rejected </mat-option>
                   <mat-option value="Inprogress">Inprogress</mat-option>
                   <mat-option value="Delivered">Delivered</mat-option>
@@ -143,61 +171,72 @@
           </div>
         </div>
         <div class="row">
-          <mat-accordion class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+          <mat-accordion class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
             <mat-expansion-panel (opened)="panelOpenState = true"
                                  (closed)="panelOpenState = false">
               <mat-expansion-panel-header>
             <div class="row w-100">
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+              <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Order ID</label>
                 <p class="label-data">8765432098</p>
+                <button class="edit-btn mbl-edit float-end"><mat-icon class="edit-icon">edit</mat-icon></button>
               </div>
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-5">
-                <label>Destination</label>
-                <p class="label-data"> No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, </p>
-              </div>
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+              <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
                 <p class="label-data">Venugopal</p>
               </div>
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-1">
+              <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Status</label>
                 <p class="label-data">Delivered</p>
               </div>
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-1">
+              <div class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Task Duration</label>
                 <p class="label-data">30 min</p>
               </div>
-              <div class="col-sm-12 col-md-6 col-lg-4 col-xl-1">
-                  <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+              <div class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
+                <label>Destination</label>
+                <p class="label-data"> No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, </p>
+                <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
               </div>
+              <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 desktop-edit">
+                <div class="edit-btn-div">
+                  <!-- <label>Edit</label> -->
+                  <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+                </div>
+                </div>
             </div>
               </mat-expansion-panel-header>
               <div class="row w-100">
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Customer Name</label>
                   <p class="label-data">Elpis It Solutions</p>
                 </div>
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Mobile No:</label>
                   <p class="label-data">8763549274</p>
                 </div>
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Email</label>
                   <p class="label-data">xyz@elpis.com</p>
                 </div>
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Description</label>
                   <p class="label-data">Ring the bell</p>
                 </div> 
-                 <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Task Created Time</label>
                   <p class="label-data">1:00pm</p>
                 </div>
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-2">
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Assigned Time</label>
                   <p class="label-data">1:15pm</p>
                 </div>
+                <!-- <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 mbl-edit">
+                  <div class="edit-btn-div">
+                    <label>Edit</label>
+                    <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+                  </div>
+                  </div> -->
               </div>
             </mat-expansion-panel>
 
