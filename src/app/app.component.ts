@@ -291,6 +291,10 @@ export class AppComponent implements OnInit {
           this.logger.info("UI", `The network connection got back`);
         }
       }
+
+      if(this.appContext.currentMeetingFacade) {
+        this.appContext.currentMeetingFacade.fireVerifyConnection();
+      }
     });
 
     window.addEventListener("offline", (event) => {

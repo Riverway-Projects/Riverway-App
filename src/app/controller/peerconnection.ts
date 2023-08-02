@@ -533,6 +533,9 @@ export class PeerConnection {
           );
 
           // this.reset();
+          if(this.appContext.currentMeetingFacade) {
+            this.appContext.currentMeetingFacade.fireVerifyConnection();
+          }
           break;
       }
     };

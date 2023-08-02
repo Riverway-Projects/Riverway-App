@@ -246,13 +246,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           2000
         );
       }
-      if (data === "connected") {
+      if (data === "connected" || data === "reconnected") {
         this.appContext.showSnackBar(
           "success",
           `Connected with server.`,
           2000,
           "rtc-connect"
         );
+
+        if(this.appContext.currentMeetingFacade) {
+          this.appContext.currentMeetingFacade.fireVerifyConnection();
+        }
       }
     });
 
