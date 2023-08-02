@@ -545,6 +545,9 @@
     cursor: pointer;
     transition: height 2s;
 }
+.example-full-width {
+    width: 100%;
+}
 ::ng-deep .select-all{
     font-size: inherit;
     line-height: 3em;

@@ -7,6 +7,7 @@ import { RouterModule, RouteReuseStrategy } from '@angular/router';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
+import { NgxLoadingModule, ngxLoadingAnimationTypes } from 'ngx-loading';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
 import { StatusBar } from '@ionic-native/status-bar/ngx';
 
@@ -230,6 +231,14 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ImageCropperModule,
     MatAutocompleteModule,
     IonicModule.forRoot(),
+    NgxLoadingModule.forRoot({
+      animationType: ngxLoadingAnimationTypes.threeBounce,
+      backdropBackgroundColour: 'rgba(0,0,0,0.1)', 
+      backdropBorderRadius: '4px',
+      primaryColour: '#006db5',
+      secondaryColour: '#006db5',
+      tertiaryColour: '#006db5'
+    }),
     ToastrModule.forRoot(
 
       {

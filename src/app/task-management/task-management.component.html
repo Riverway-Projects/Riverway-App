@@ -124,15 +124,15 @@
             <!--create task html end-->
       <div class="task-list-div">
         <div class="row">
-          <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <p class="task-create-title task-list-title">Task List </p>
             <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
-              <mat-label>Number</mat-label>
+              <mat-label>Search By Order ID</mat-label>
               <input type="text"
-                     placeholder="Pick one"
+                     placeholder="Enter Order ID"
                      aria-label="Number"
                      matInput
                      [formControl]="myControl"
@@ -144,6 +144,39 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
+          <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Search By Email</mat-label>
+              <input type="text"
+                     placeholder="Enter Emial"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl"
+                     [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Search By Mobile</mat-label>
+              <input type="text"
+                     placeholder="Enter Mobile"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl"
+                     [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div> -->
+
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-form">
               <mat-label>Select Riders</mat-label>
@@ -201,7 +234,7 @@
               <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 desktop-edit">
                 <div class="edit-btn-div">
                   <!-- <label>Edit</label> -->
-                  <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+                  <button (click)="showCreatetask()" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
                 </div>
                 </div>
             </div>

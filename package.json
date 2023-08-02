@@ -65,6 +65,7 @@
     "ngx-bootstrap": "^7.0.0",
     "ngx-google-places-autocomplete": "^2.0.5",
     "ngx-image-cropper": "^6.2.2",
+    "ngx-loading": "^13.0.0",
     "ngx-material-timepicker": "^5.5.3",
     "ngx-pinch-zoom": "^2.6.2",
     "ngx-scanner-qrcode": "^1.0.17",

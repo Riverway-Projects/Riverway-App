@@ -29,10 +29,10 @@ export class TaskManagementComponent implements OnInit {
   createTaskShow:boolean = false;
   allSelected=false;
   @ViewChild('select') select: MatSelect;
-  options: string[] = ['One', 'Two', 'Three'];
-filteredOptions: Observable<string[]>;
-myControl = new FormControl();
-  
+  option: string[] = ['One', 'Two', 'Three'];
+  filteredOptions: Observable<string[]>;
+  myControl = new FormControl();
+    
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
 
@@ -160,7 +160,6 @@ myControl = new FormControl();
   }
   private _filter(value: string): string[] {
     const filterValue = value.toLowerCase();
-
-    return this.options.filter(option => option.toLowerCase().includes(filterValue));
+    return this.option.filter(option => option.toLowerCase().includes(filterValue));
   }
 }

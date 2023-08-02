@@ -493,8 +493,8 @@
        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
         <div class="assign-task-btn float-start">
          
-          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i)">Update</button>
+          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)">Submit</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
        </div>
        </div>
 
@@ -512,8 +512,8 @@
                 {{item.title}}
               </mat-option>
             </mat-select>
-            <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
-              <p class="validation-text">Please Enter Description</p>
+            <div *ngIf="!selectedTaskForm.controls['selectedStatus'].valid && selectedTaskForm.controls['selectedStatus'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text">Please Select Task Status</p>
             </div>
           </mat-form-field>
         </form>
@@ -678,7 +678,7 @@
 <app-geofence></app-geofence>
 
 <app-grouphistorypage></app-grouphistorypage> -->
-
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading> 
 </p-dialog>
 <div #map class="my-google-map" style="display: none;"></div>
 <ng-template #markerContainer style="display: none;"></ng-template> 

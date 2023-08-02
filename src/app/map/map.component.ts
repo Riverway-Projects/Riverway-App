@@ -208,6 +208,7 @@ public markerOptions = {
       infoWindow: `<h1>`
   },
 };
+loading:boolean = false;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -225,10 +226,7 @@ public markerOptions = {
     this.eventObj = this._appContext.eventData;
     this.userObj = this._appContext.currentUser;
     this.token = this._appContext.socketToken;
-    // console.log(this.userObj,"this.userObj")
-    // console.log(this.token,"this.token")
     this.apiURL = environment.apiURL;
-
     if (this.eventObj && !this.eventObj['eventName']) {
       $('#map').css('display', 'none');
       this.showCreate = true;
@@ -245,16 +243,12 @@ public markerOptions = {
     this.lobservable = this._locationservice.getObservable();
 
     this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
-      // console.log(data);
       this.trackerEventService.publishGF(data);
     });
   }
 
 
-
-
   ngOnInit() {
-    console.log(this.eventObj,"this.eventObj")
     this.emailField = true;
     this.mobileField = true;
     this. emailFormVal();
@@ -262,12 +256,8 @@ public markerOptions = {
     this.otpFormVal();
     this.mobileOtpFormVal();
     this.mapsAPILoader.load().then(() => {
-      // this.setCurrentLocation();
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
-          // alert("posi")
-        //  console.log(position,"position");
-        //  console.log(position.coords);
          let latLng2 = {
           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -275,13 +265,10 @@ public markerOptions = {
           userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
           currentTS: new Date().getTime()
         };
-        // this.locservice.updateLocation(latLng2);
           this.currentPosition = position;
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
-            // alert("current")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
-            // console.log(users,"users data")
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             for (let user in userList) {
@@ -296,38 +283,22 @@ public markerOptions = {
               }
               this._appContext.userDict[userList[user]['userUUID']] = userList[user];
             }
-            // alert("ngoninit")
-            // let userListData = users['usersData'];
-            // this.userListData = users['usersData'];
-            // console.log(this._appContext.currentUser,"this._appContext.currentUser")
-            // console.log(this.userListData,"this.userListData checking map1")
             let lati:any = this.currentPosition?.coords?.latitude
             let long:any = this.currentPosition?.coords?.longitude
           let lastLoc = {lat:lati,lng:long};
-          // console.log(lastLoc,"lastLoc")
             for(let i = 0;i< users['usersData']?.length;i++){
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
-                // alert("match")
                 this.lat = lati;
                 this.lng = long;
                 users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['usersData'][i];
-                // console.log(typeof this.currentUserDataMap?.trackFrom,"type check")
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";
                 }
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
                 this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
-                // console.log(users['usersData'][i],"users['usersData'][i]")
-                // if (this.userObj['lastLoc'] != undefined) {
-                //   let lastLoc = JSON.parse(this.userObj['lastLoc']);
-                //   users['usersData'][i].lastLoc = JSON.stringify({ lat: lastLoc['lat'], lng: lastLoc['lng'] });
-                
-                // }
               }else{
-                
                 users['usersData'][i]['taskAssignList'] = [];
-               
               }
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
@@ -339,15 +310,11 @@ public markerOptions = {
               this._event.userEventsSubscribe(sdata);
             }
             this.userListData = users['usersData'];
-
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
   this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
-    console.log(res,"res task list")
     for(let i = 0; i < this.userListData?.length;i++){
-      console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       this.userListData[i]['taskAssignList'] = res?.taskList;
-      console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
         for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
           console.log(this.userListData[i]['taskAssignList'][j],"this.userListData[i]['taskAssignList'][j]")
           this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
@@ -360,7 +327,6 @@ public markerOptions = {
       
     }
     
-
   })
 
   this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
@@ -476,54 +442,9 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
           
       
         })
-        // for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-        //   if(res?.taskId == this.userListData[i]['taskAssignList'][j].taskId){
-        //     this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
-        //   }
-        // }
       }
     }
-    // for (let ij = 0; ij < this.userListData?.length;ij++) {
-      // if(this.userListData[ij]?.userUUID == this._appContext.currentUser.userUUID){
-      // let userUUID = this.userListData[ij]?.userUUID.split(':')[1];
-
-      // this._api.getTaskAssignData(userUUID,0).subscribe((res:any)=>{
-      //   for(let i = 0; i < this.userListData?.length;i++){
-      //     let userUUID1 = this.userListData[i]?.userUUID.split(':')[1];
-      //     if(userUUID1 == res?.taskerId){
-      //     this.userListData[i]['taskAssignList']=res?.taskList;
-      //       for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-      //         this.userListData[i]['taskAssignList']['taskApprovalData'] = false;
-      //         if(this.userListData[i]['taskAssignList']['taskerId'] ==  res?.taskId){
-      //           if(this.userListData[i]['taskAssignList'][j].taskStatus == 0){
-      //             this.userListData[i]['taskAssignList']['taskApprovalData'] = true;
-      //           }
-      //         }
-             
-              
-      //       }
-      //     // }
-      //   // }
-        
-    
-      // })
-      // if(res?.taskerId == userUUID){
-      //   // alert("match");
-      //   console.log(res,this.userListData[i],"match data")
-      //   this.userListData[i]['taskApprovalShow'] = true;
-      //   // this.taskAcceptDataFromSocket = res;
-      //   this.userListData[i]['taskApprovalData'] = res;
-      //   let socketTaskId = {
-      //     taskId:res?.taskId
-      //   }
-      //   this._event.taskSubscribe(socketTaskId);
-
-      // }else{
-      //   this.userListData[i]['taskApprovalShow'] = false;
-      // }
-    // }
-  // }
-
+   
   })
 
   this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
@@ -531,9 +452,6 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
     console.log(res,"reciving res task update");
    
     for (let i = 0; i < this.userListData?.length;i++) {
-      // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
-      // if(res?.taskerId == userUUID){
-        // alert("status match");
         console.log(res,this.userListData[i],"match data")
         for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
           if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
@@ -542,16 +460,6 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
             }
           }
         }
-        // this.userListData[i]['taskApprovalShow'] = true;
-        // this.taskAcceptDataFromSocket = res;
-        // this.userListData[i]['taskApprovalData'] = res;
-      //  for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-      //     if()
-      //  }
-
-      // }else{
-      //   // this.userListData[i]['taskApprovalShow'] = false;
-      // }
     }
 
   })
@@ -1276,10 +1184,17 @@ taskAssign(i,index){
   this.getTaskassignData(i,0,index);
 }
 getTaskassignData(i,status,ind){
+  this.loading = true;
   this.currentuserUUID = i.userUUID.split(':')[1];
   this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
-    this.userListData[ind]['taskAssignList']=res?.taskList
+    this.userListData[ind]['taskAssignList']=res?.taskList;
+    this.loading = false;
 
+  },
+  err=>{
+    console.log(err,"eror");
+    this.loading = false;
+    this.toastr.error(err?.error?.message);
   })
 }
 taskAssignEdit(task,index){
@@ -1298,7 +1213,8 @@ taskAssignEdit(task,index){
   this.currentTaskId = task?.taskId
   this.taskAssignupdateShow = true;
 }
-updateTaskAssign(i){
+updateTaskAssign(i,ind){
+  this.loading = true;
   let desc = {
     taskId:this.currentTaskId,
     description:this.assignTaskForm.value.description
@@ -1340,15 +1256,17 @@ let mobile = {
       this.toastr.error(err?.error?.message);
     }
     )
+    this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
-  console.log()
+  this.loading = true;
 let task = {
   "taskId": data?.taskId,
   "taskStatus" : 1
   }
 
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
+    this.loading = false;
     console.log(res,"accept task from rider")
     this.toastr.info(res?.message);
     this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
@@ -1372,10 +1290,12 @@ let task = {
   err=>{
     console.log(err,"eror")
     this.toastr.error(err?.error?.message);
+    this.loading = false;
   }
   )
 }
 rejectTask(user,data,i,j){
+  this.loading = true;
   let task = {
     "taskId": data?.taskId,
     "taskStatus" : -1
@@ -1384,10 +1304,12 @@ rejectTask(user,data,i,j){
     this._api.updateTaskStatus(task).subscribe((res:any)=>{
       console.log(res,"reject task from rider")
       this.toastr.info(res?.message);
+      this.loading = false;
       this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
     },
     err=>{
-      console.log(err,"eror")
+      console.log(err,"eror");
+      this.loading = false;
       this.toastr.error(err?.error?.message);
     }
     )
@@ -1432,7 +1354,8 @@ getTaskAssignErrorMobile() {
     this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
    '';
 }
-addTaskAssign(item){
+addTaskAssign(item,ind){
+  this.loading = true;
   console.log(this.assignTaskForm.value,"task data");
   let userUUID = item.userUUID.split(':')[1];
   // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
@@ -1452,9 +1375,15 @@ addTaskAssign(item){
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     console.log(res,"task assign from api")
     this.toastr.info(res?.message);
+    this.loading = false;
+    this.assignTaskForm.reset();
+    
+    this.getTaskassignData(item,0,ind);
   },
   err=>{
-    console.log(err,"eror")
+    console.log(err,"eror");
+    this.assignTaskForm.reset();
+    this.loading = false;
     this.toastr.error(err?.error?.message);
   }
   )
