@@ -29,9 +29,15 @@ export class TaskManagementComponent implements OnInit {
   createTaskShow:boolean = false;
   allSelected=false;
   @ViewChild('select') select: MatSelect;
-  option: string[] = ['One', 'Two', 'Three'];
+  option: string[] = ['001', '002', '003'];
+  option1: string[] = ["9182373745","1234567890", "7755443322"];
+  option2: string[] = ['venu@gmail.com', 'samee@gmail.com', 'manoj@gmail.com'];
   filteredOptions: Observable<string[]>;
   myControl = new FormControl();
+  filteredOptions1: Observable<string[]>;
+  myControl1 = new FormControl();
+  filteredOptions2: Observable<string[]>;
+  myControl2 = new FormControl();
     
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
@@ -44,6 +50,16 @@ export class TaskManagementComponent implements OnInit {
     .pipe(
       startWith(''),
       map(value => this._filter(value))
+    );
+    this.filteredOptions1 = this.myControl1.valueChanges
+    .pipe(
+      startWith(''),
+      map(value => this._filter1(value))
+    );
+    this.filteredOptions2 = this.myControl2.valueChanges
+    .pipe(
+      startWith(''),
+      map(value => this._filter2(value))
     );
   }
 
@@ -161,5 +177,13 @@ export class TaskManagementComponent implements OnInit {
   private _filter(value: string): string[] {
     const filterValue = value.toLowerCase();
     return this.option.filter(option => option.toLowerCase().includes(filterValue));
+  }
+  private _filter1(value: string): string[] {
+    const filterValue = value.toLowerCase();
+    return this.option1.filter(option => option.toLowerCase().includes(filterValue));
+  }
+  private _filter2(value: string): string[] {
+    const filterValue = value.toLowerCase();
+    return this.option2.filter(option => option.toLowerCase().includes(filterValue));
   }
 }

@@ -144,38 +144,38 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-          <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+       <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Email</mat-label>
               <input type="text"
                      placeholder="Enter Emial"
                      aria-label="Number"
                      matInput
-                     [formControl]="myControl"
-                     [matAutocomplete]="auto">
-              <mat-autocomplete #auto="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                     [formControl]="myControl2"
+                     [matAutocomplete]="auto1">
+              <mat-autocomplete #auto1="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions2 | async" [value]="option">
                   {{option}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
           </div>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+             <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Mobile</mat-label>
               <input type="text"
                      placeholder="Enter Mobile"
                      aria-label="Number"
                      matInput
-                     [formControl]="myControl"
-                     [matAutocomplete]="auto">
-              <mat-autocomplete #auto="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                     [formControl]="myControl1"
+                     [matAutocomplete]="auto2">
+              <mat-autocomplete #auto2="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions1 | async" [value]="option">
                   {{option}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
-          </div> -->
+          </div>
 
           <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
             <mat-form-field class="example-form">
