@@ -25,6 +25,9 @@ export class TaskManagementComponent implements OnInit {
   mobileForm: FormGroup;
   toppings = new FormControl('');
   taskAssignupdateShow:boolean = false;
+  filterStatusInMobileShow:boolean = false;
+  selectRiderInMobileShow:boolean = false;
+  moreOptionsInMobileShow:boolean = false;
   panelOpenState:boolean = true;
   createTaskShow:boolean = false;
   allSelected=false;
@@ -168,12 +171,41 @@ export class TaskManagementComponent implements OnInit {
     // this.userLatitude = address.geometry.location.lat()
     // this.userLongitude = address.geometry.location.lng()
   }
+  //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;
   }
   createTaskSubmit(){
     this.createTaskShow = false;
   }
+    //Create Task show & Hide funcation end//
+  //mobile header features filter,select rider, more options funcation start//
+  filterByStatusMobile(){
+    this.filterStatusInMobileShow = true;
+    this.selectRiderInMobileShow = false;
+    this.moreOptionsInMobileShow = false;
+  }
+  filterByStatusMobileClose(){
+    this.filterStatusInMobileShow = false;
+  }
+  selectRiderMobile(){
+    this.filterStatusInMobileShow = false;
+    this.selectRiderInMobileShow = true;
+    this.moreOptionsInMobileShow = false;
+  }
+  selectRiderMobileClose(){
+    this.selectRiderInMobileShow = false;
+  }
+  moreOptionsMobile(){
+    this.filterStatusInMobileShow = false;
+    this.selectRiderInMobileShow = false;
+    this.moreOptionsInMobileShow = true;
+  }
+  moreOptionsClose(){
+    this.moreOptionsInMobileShow = false;
+  }
+  //mobile header features filter,select rider, more options funcation end//
+  // Header Autocomplete filter start//
   private _filter(value: string): string[] {
     const filterValue = value.toLowerCase();
     return this.option.filter(option => option.toLowerCase().includes(filterValue));
@@ -186,4 +218,5 @@ export class TaskManagementComponent implements OnInit {
     const filterValue = value.toLowerCase();
     return this.option2.filter(option => option.toLowerCase().includes(filterValue));
   }
+  // Header Autocomplete filter end//
 }

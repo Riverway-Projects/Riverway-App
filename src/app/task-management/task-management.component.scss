@@ -512,7 +512,8 @@
 .edit-icon{
     font-size: 20px;
     position: relative;
-    top: 3px;
+    top: 4px;
+    right: 0px;
 }
 .edit-btn:hover{
     background-color: #2877b6;
@@ -525,6 +526,11 @@
     border-radius: 5px;
     margin-top: 25px;
 }
+.more-icon{
+    rotate: 90deg; 
+    top: 1px !important;
+    right: 2px !important;
+}
 .example-form{
     width: 100%;
 }
@@ -536,16 +542,18 @@
   }
 .create-task-btn{
     // width: 100px;
-    width: 90px;
+    width: 80px;
     padding: 5px;
     border-radius: 5px;
     background: #f68619;
     color: #ffffff;
     font-weight: 600;
     // margin: 5px 15px;
-    margin: 5px 5px;
+    margin: 5px 3px;
     cursor: pointer;
     transition: height 2s;
+    float: left;
+    font-size: 12px;
 }
 .example-full-width {
     width: 100%;
@@ -578,13 +586,71 @@
         margin-top: 20px;
     }
 }
+.filter-btn{
+    margin: 0px 5px;
+}
+.filter-dropdown-div{
+    position: absolute;
+    top: 45px;
+    z-index: 9;
+    width: 300px;
+    min-height: 100px;
+    max-height: 250px;
+    padding-bottom: 20px;
+    overflow: auto;
+    background: #ffffff;
+    right: 0px;
+    box-shadow: 0px 0px 5px 0px rgb(0 0 0 / 38%);
+    // height:300px;
+    transition:height 0.5s linear 0s;
+}
 
+.arrow-riders:before {
+    content: "";
+    border-top: 10px solid #5f5f5f80;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    position: absolute;
+    top: 35px;
+    right: 103px;
+    rotate: 180deg; 
+  }
+.arrow-filter:before {
+    content: "";
+    border-top: 10px solid #5f5f5f80;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    position: absolute;
+    top: 35px;
+    right: 58px;
+    rotate: 180deg; 
+  }
+  .arrow-more-options:before {
+    content: "";
+    border-top: 10px solid #5f5f5f80;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    position: absolute;
+    top: 35px;
+    right: 13px;
+    rotate: 180deg; 
+  }
+.more-options-fields{
+    padding: 0px 15px;
+}
 @media screen and (max-width: 576px) {
     .mbl-edit{
         display: block;
         position: absolute;
-        right: 15px;
-        top: 15px;
+        right: 30px;
+        top: 10px;
+    }
+    .mbl-fillter{
+        display: block;
+        position: relative;
+        margin: 5px 0px;
+        float: right;
+        left: 10px;
     }
     .desktop-edit{
         display: none;
@@ -606,6 +672,9 @@
         display: block;
     }
     .mbl-edit{
+        display: none;
+    }
+    .mbl-fillter{
         display: none;
     }
  }

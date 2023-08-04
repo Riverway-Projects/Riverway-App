@@ -119,16 +119,58 @@
 
             </div>
           </form>    
-        </div>
+        </div> 
       </div>
             <!--create task html end-->
       <div class="task-list-div">
-        <div class="row">
-          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
-            <p class="task-create-title task-list-title">Task List </p>
+        <div class="row mb-3">
+           <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 ">
+            <div>
+              <p class="task-create-title task-list-title">Task List </p>
             <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
           </div>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+            <div class="mbl-fillter">
+            <button (click)="moreOptionsMobile()" class="edit-btn float-end filter-btn"><mat-icon class="edit-icon more-icon">more_horiz</mat-icon></button>
+            <button (click)="filterByStatusMobile()" class="edit-btn float-end  filter-btn"><mat-icon class="edit-icon">filter_list</mat-icon></button>
+            <button (click)="selectRiderMobile()"class="edit-btn float-end filter-btn"><mat-icon class="edit-icon ">people</mat-icon></button>
+            <!--Select Rider Mobile dropdown htmls start-->
+            <span class="arrow-riders"  *ngIf="selectRiderInMobileShow"></span>
+            <div *ngIf="selectRiderInMobileShow" class="filter-dropdown-div">
+            <button (click)="selectRiderMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
+            <mat-form-field class="example-form more-options-fields">
+              <mat-label>Select Riders</mat-label>
+              <mat-select  #select multiple>
+                <div class="select-all">
+                    <mat-checkbox [(ngModel)]="allSelected"
+                                    [ngModelOptions]="{standalone: true}"
+                                    (change)="toggleAllSelection()">Select All</mat-checkbox>
+                </div>
+                <mat-option (click)="optionClick()" *ngFor="let rider of riders" [value]="rider">
+                  {{rider.viewValue}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            </div>
+            <!--Select Rider Mobile dropdown htmls end-->
+            <!--Filter by status mobile dropdown html start-->
+            <span class="arrow-filter"  *ngIf="filterStatusInMobileShow"></span>
+            <div *ngIf="filterStatusInMobileShow" class="filter-dropdown-div">
+            <button (click)="filterByStatusMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
+            <mat-form-field class="example-form more-options-fields">
+              <mat-select  placeholder="Filter By Status">
+                <mat-option value="All">All </mat-option>
+                  <mat-option value="Rejected">Rejected </mat-option>
+                  <mat-option value="Inprogress">Inprogress</mat-option>
+                  <mat-option value="Delivered">Delivered</mat-option>
+              </mat-select>
+          </mat-form-field>
+            </div>
+           <!--Filter by status mobile dropdown html end-->
+           <!--More options Example: Autocomplete html start-->
+           <span class="arrow-more-options"  *ngIf="moreOptionsInMobileShow"></span>
+           <div *ngIf="moreOptionsInMobileShow" class="filter-dropdown-div">
+           <button (click)="moreOptionsClose()" class="float-end">	<mat-icon>close</mat-icon></button>
+           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Order ID</mat-label>
               <input type="text"
@@ -144,7 +186,7 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-       <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Email</mat-label>
               <input type="text"
@@ -160,7 +202,7 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-             <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Mobile</mat-label>
               <input type="text"
@@ -176,8 +218,59 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-
-          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+           </div>
+           <!--More options Example: Autocomplete html end-->
+           </div>
+          </div>
+           <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 desktop-edit">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Search By Order ID</mat-label>
+              <input type="text"
+                     placeholder="Enter Order ID"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl"
+                     [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+           <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 desktop-edit">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Search By Email</mat-label>
+              <input type="text"
+                     placeholder="Enter Emial"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl2"
+                     [matAutocomplete]="auto1">
+              <mat-autocomplete #auto1="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions2 | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+             <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 desktop-edit">
+            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+              <mat-label>Search By Mobile</mat-label>
+              <input type="text"
+                     placeholder="Enter Mobile"
+                     aria-label="Number"
+                     matInput
+                     [formControl]="myControl1"
+                     [matAutocomplete]="auto2">
+              <mat-autocomplete #auto2="matAutocomplete">
+                <mat-option *ngFor="let option of filteredOptions1 | async" [value]="option">
+                  {{option}}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 desktop-edit">
             <mat-form-field class="example-form">
               <mat-label>Select Riders</mat-label>
               <mat-select  #select multiple>
@@ -192,7 +285,7 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+          <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 desktop-edit">
             <mat-form-field class="example-form">
               <mat-select  placeholder="Filter By Status">
                 <mat-option value="All">All </mat-option>
