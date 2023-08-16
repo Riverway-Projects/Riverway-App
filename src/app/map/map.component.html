@@ -96,14 +96,14 @@
       <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
       <p class="rider-dec">Lorem ipsum dolor sit amet, consectetur</p>
     </div>
-    <div *ngIf="endshow" class="accept-decline-btn-div">
+    <div class="accept-decline-btn-div">
       <button class="end-task-btn">End Task</button>
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
  </div>
 
-  <button class="end-task-btn">End Task</button>
+  <!-- <button class="end-task-btn">End Task</button> -->
  <!--task ACCEPT/REJECT html start-->
  <ng-container *ngFor="let task of userListData;let ti = index">
   <ng-container *ngFor="let task1 of task?.taskAssignPopup;let tj = index">

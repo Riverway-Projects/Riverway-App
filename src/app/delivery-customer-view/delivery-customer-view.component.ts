@@ -527,14 +527,14 @@ markerDragEnd(m, event){
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
   }
   console.log(addr,"address input delivery")
-      this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+      this._api.updateTaskCustAddress(addr).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res,"Address updated sucessfully")
         this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
         this.customerDetails.custAddr = res;
         this.customerDetails.custAddrLat = event?.latLng?.lat();
         this.customerDetails.custAddrLon = event?.latLng?.lng();
-        this.toastr.info(res?.message);
+        this.toastr.info(res1?.message);
       },
       err=>{
         console.log(err,"eror")
@@ -570,6 +570,9 @@ markerDragEnd(m, event){
    showLocation(){
     // alert("change")
     this.showUpdateLocation = true;
+    for(let i=0; i < this.markerApproachData?.length;i++){
+      this.markerApproachData[i].checked = false;
+    }
    }
    submitUpdateLocation(data,ind){
 

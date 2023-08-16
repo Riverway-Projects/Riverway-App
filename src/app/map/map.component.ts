@@ -512,7 +512,7 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
   })
 
   this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
-    // alert("taskstatus updated");
+    alert("taskstatus updated");
     console.log(res,"reciving res task update");
    
     for (let i = 0; i < this.userListData?.length;i++) {
