@@ -47,10 +47,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
     {title:"Search Destination",checked:false},
     {title:"Move Marker",checked:false} 
   ];
-  distance:any;
+  distance = [];
   showContent:boolean = false;
   showData = "";
   changeAddress = {addr:null,lat:null,lon:null};
+  timedata;
+  distanceData:any = [];
   constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -116,15 +118,33 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.data[i].lat = locp?.lat;
                     this.data[i].lng = locp?.lng;
                     this.origin = locp;
-                    this.origin = locp;
                     this.deliveryloc = locp;
-                    const mexicoCity = new google.maps.LatLng(12.9955937,77.6848696);
-                    const jacksonville = new google.maps.LatLng(12.9497612,77.6971875);
-                    const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-                    const finaldis:any = distance.toFixed(3);
-                    this.distance = (finaldis/1000).toFixed(3);
-                    console.log(finaldis,"distance")
-                    console.log(finaldis/1000,"km")
+                    console.log(this.lat,this.lng,this.data,"final");
+              this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
+                let service:any = new google.maps.DistanceMatrixService();
+                console.log(service,"service")
+                let req =  {
+                  origins: [this.origin],
+                  destinations: [this.destination],
+                  travelMode: google.maps.TravelMode.DRIVING,
+                  unitSystem: google.maps.UnitSystem.METRIC,
+                  avoidHighways: false,
+                  avoidTolls: false,
+                }
+                service.getDistanceMatrix(req).then((response) => {
+
+                  this.distanceData = response?.rows[0]?.elements[0];
+                  console.log(this.distanceData,"distancedata") 
+                })
+                
+            
+                    // const mexicoCity = new google.maps.LatLng(12.9955937,77.6848696);
+                    // const jacksonville = new google.maps.LatLng(12.9497612,77.6971875);
+                    // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+                    // const finaldis:any = distance.toFixed(3);
+                    // this.distance = (finaldis/1000).toFixed(3);
+                    // console.log(finaldis,"distance")
+                    // console.log(finaldis/1000,"km")
                  }
                  else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 0){
                   this.showContent = true;
@@ -145,10 +165,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               })
              
               
-              console.log(this.lat,this.lng,this.data,"final");
-              this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
-              // if(this.customerDetails?.taskStatus > 0){
-                
+              
               })
           })
           this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
@@ -168,13 +185,27 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.data[i].lng = locp?.lng;
                 this.origin = locp;
                 this.deliveryloc = locp;
-                const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
-                const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-                const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-                const finaldis:any = distance.toFixed(3);
-                this.distance = (finaldis/1000).toFixed(3);
-                console.log(finaldis,"distance")
-                console.log(finaldis/1000,"km")
+                // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
+                // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
+                // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+                // const finaldis:any = distance.toFixed(3);
+                // this.distance = (finaldis/1000).toFixed(3);
+                // console.log(finaldis,"distance")
+                // console.log(finaldis/1000,"km")
+                let service:any = new google.maps.DistanceMatrixService();
+                let req =  {
+                  origins: [this.origin],
+                  destinations: [this.destination],
+                  travelMode: google.maps.TravelMode.DRIVING,
+                  unitSystem: google.maps.UnitSystem.METRIC,
+                  avoidHighways: false,
+                  avoidTolls: false,
+                }
+                service.getDistanceMatrix(req).then((response) => {
+
+                  this.distanceData = response?.rows[0]?.elements[0];
+                  console.log(this.distanceData,"distancedata") 
+                })
              }
              else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
               this.showContent = true;
@@ -217,14 +248,28 @@ export class DeliveryCustomerViewComponent implements OnInit {
              this.deliveryloc = loc;
             //  this.deliveryloc.lng = loc?.lat;
              console.log(this.data[i],"data socket changed ")
+             let service:any = new google.maps.DistanceMatrixService();
+             let req =  {
+               origins: [this.deliveryloc],
+               destinations: [this.destination],
+               travelMode: google.maps.TravelMode.DRIVING,
+               unitSystem: google.maps.UnitSystem.METRIC,
+               avoidHighways: false,
+               avoidTolls: false,
+             }
+             service.getDistanceMatrix(req).then((response) => {
+
+               this.distanceData = response?.rows[0]?.elements[0];
+               console.log(this.distanceData,"distancedata") 
+             })
             //  this.userListData[i].currentTS = res?.currentTS;
-            const mexicoCity = new google.maps.LatLng(loc?.lat,loc?.lng);
-            const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-            const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-            const finaldis:any = distance.toFixed(3);
-            this.distance = (finaldis/1000).toFixed(3);
-            console.log(finaldis,"distance")
-            console.log(finaldis/1000,"km")
+            // const mexicoCity = new google.maps.LatLng(loc?.lat,loc?.lng);
+            // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
+            // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+            // const finaldis:any = distance.toFixed(3);
+            // this.distance = (finaldis/1000).toFixed(3);
+            // console.log(finaldis,"distance")
+            // console.log(finaldis/1000,"km")
               } 
             }
             }
@@ -483,7 +528,7 @@ markerDragEnd(m, event){
   }
   console.log(addr,"address input delivery")
       this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
-        alert("api updated")
+        // alert("api updated")
         console.log(res,"Address updated sucessfully")
         this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
         this.customerDetails.custAddr = res;
@@ -558,15 +603,15 @@ markerDragEnd(m, event){
       // //  this.origin = {lat:loc?.lat,lng:loc?.lng}
       //  this.deliveryloc = loc;
       //  this.deliveryloc.lng = loc?.lat;
-       console.log(this.data[i],"data socket changed ")
+      //  console.log(this.data[i],"data socket changed ")
       //  this.userListData[i].currentTS = res?.currentTS;
-      const mexicoCity = new google.maps.LatLng( this.data[i]['lat'],this.data[i]['lng']);
-      const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-      const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-      const finaldis:any = distance.toFixed(3);
-      this.distance = (finaldis/1000).toFixed(3);
-      console.log(finaldis,"distance")
-      console.log(finaldis/1000,"km")
+      // const mexicoCity = new google.maps.LatLng( this.data[i]['lat'],this.data[i]['lng']);
+      // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
+      // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+      // const finaldis:any = distance.toFixed(3);
+      // this.distance = (finaldis/1000).toFixed(3);
+      // console.log(finaldis,"distance")
+      // console.log(finaldis/1000,"km")
         } 
       }
    }

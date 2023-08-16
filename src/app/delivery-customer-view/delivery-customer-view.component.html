@@ -45,8 +45,8 @@
               <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
               <span class="tooltiptext ">
                 <span class="d-block">{{item?.userName}}</span>
-                <span class="d-block">Distance: {{distance}} km</span>
-                <span class="d-block">Time: 00:23:00</span>
+                <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
+                <span class="d-block">Time: {{distanceData?.duration?.text}}</span>
               </span>
               <img class="profile-pic"   src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
               <div class="marker" [style.background]="getcolor(item)">

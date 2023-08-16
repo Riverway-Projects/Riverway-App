@@ -256,6 +256,28 @@ distance:any;
 
 
   ngOnInit() {
+    var origin1 = new google.maps.LatLng(12.9955192,77.6847989);
+
+var destinationA = 'meghana foods marathahalli bangalore';
+
+
+var service = new google.maps.DistanceMatrixService();
+service.getDistanceMatrix(
+  {
+    origins: [origin1],
+    destinations: [destinationA],
+    travelMode: google.maps.TravelMode.DRIVING,
+    unitSystem: google.maps.UnitSystem.METRIC,
+    avoidHighways: false,
+    avoidTolls: false,
+  }, callback);
+
+function callback(response, status) {
+  // See Parsing the Results for
+
+  console.log(response, status,"response, status")
+  // the basics of a callback function.
+}
     this.emailField = true;
     this.mobileField = true;
     this. emailFormVal();
@@ -330,7 +352,6 @@ distance:any;
           console.log(this.userListData[i]['taskAssignPopup'][j],"this.userListData[i]['taskAssignPopup'][j]")
           // this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
           if(this.userListData[i]['taskAssignPopup'][j]['taskStatus'] == 0){
-            alert("test")
             this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
             this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
             this.audio?.nativeElement?.play();
@@ -508,7 +529,6 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
   })
 
   this.trackerEventService.taskAddressUpdated().subscribe((res:any)=>{
-    alert("address update")
     console.log(res,"address update socket")
   })
 
