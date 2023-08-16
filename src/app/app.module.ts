@@ -218,7 +218,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     // AIzaSyCw8Bgx1gjb59lAo5hhcz0Kf3HmTdqM4nQ
     AgmCoreModule.forRoot({
       apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
-      libraries: ['places','drawing']
+      libraries: ['places','drawing','geometry']
     }),
     GooglePlaceModule,
     AgmDirectionModule,

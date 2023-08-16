@@ -86,17 +86,34 @@
         height:60
   }
 }"     -->
+
+<div class="task-accept-div">
+  <!-- <div class="task-reject-div"> -->
+    <div class="rider-img-div">
+      <img class="rider-img" src="../../assets/img/user_img4.png"/>
+    </div>
+    <div class="rider-info mt-3">
+      <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
+      <p class="rider-dec">Lorem ipsum dolor sit amet, consectetur</p>
+    </div>
+    <div *ngIf="endshow" class="accept-decline-btn-div">
+      <button class="end-task-btn">End Task</button>
+    </div>
+  <!-- </div> -->
+  <div class="divider-line"></div>
+ </div>
+
+  <button class="end-task-btn">End Task</button>
  <!--task ACCEPT/REJECT html start-->
  <ng-container *ngFor="let task of userListData;let ti = index">
-  <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index">
-<p>{{getUserUUId(task?.userUUID)}}-{{task1?.taskerId}}</p>
+  <ng-container *ngFor="let task1 of task?.taskAssignPopup;let tj = index">
  <div class="task-accept-div"  *ngIf="task1?.taskApprovalData && getUserUUId(task?.userUUID) === task1?.taskerId">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
       <img class="rider-img" src="../../assets/img/user_img4.png"/>
     </div>
     <div class="rider-info mt-3">
-      <p class="rider-name">{{task1?.custName}}</p>
+      <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
       <p class="rider-dec">Task was assigned to you</p>
     </div>
     <div class="accept-decline-btn-div">
@@ -109,6 +126,12 @@
 
 </ng-container>
 </ng-container>
+
+ 
+
+<audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
+  <source [src]="audioPath" type="audio/mp3">
+</audio>
 <!--task ACCEPT/REJECT html end-->
 <agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
@@ -131,16 +154,38 @@
        <div class="chat_box teambox user_profile" id="team_user_profile">
            <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
              <div class="chat_profile_top_inner">
-               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile_head " style="margin-top: 0px;width:100px;">
+               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head " style="margin-top: 0px;width:100px;">
                  <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
                </div>
-               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun()" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+               
+                <span>
+                 <!-- <mat-icon>person</mat-icon> -->
+                 <img class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+               </span><span class="info-window-user-name">{{i?.userName}}</span>
+                </div>
+               <!-- {{currentUserDataMap?.userUUID}}-{{eventObj?.eventCreator}} -->
+               <div *ngIf="currentUserDataMap?.userUUID == i?.userUUID && currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                <!-- <h1>hii</h1>
+                <img src="../../assets/icons/task-assign.svg"/> -->
+                <ul class="call_action_ul">
+                  <li>
+                   <div href="javascript:void(0)" class="team_chat_view not_self task-assign-icon" style="display:block;">
+                     <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                     <img src="../../assets/icons/task-assign.svg"/>
+                   </div>
+                 </li>
+                </ul>
+              </div>
+               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
                
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
                 <img class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
               </span><span class="info-window-user-name">{{i?.userName}}</span>
                </div>
+           
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
                  <a href="javascript:void(0)">
                    <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
@@ -185,7 +230,7 @@
              </div>
            </div>
        <!-- current user Image start here -->
-          <div *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="sub_bottom_bx user_profile_bot">
+          <div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
              <!-- <div class="profile_user">
                <img src="assets/img/default-user.png" alt="user_icon" />
              </div> -->
@@ -211,7 +256,7 @@
            </div>
            <!-- current user Image end here -->
            <!-- other user image start here -->
-           <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && userInfoShow" class="sub_bottom_bx user_profile_bot">
+           <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
              <div class="profile_user">
                <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
               
@@ -225,7 +270,7 @@
          </div>
           <!-- self user edit fields --> 
 <!-- current user HTML end -->
-<div *ngIf="i.userUUID == currentUserDataMap?.userUUID" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+<div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
 <div class="email_container team_info_edit_wrapper" *ngIf="emailField">
  <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()" >
  <div class="email_holder_new form_group" >
@@ -392,7 +437,7 @@
 </div>
 <!-- current user HTML end -->
 <!-- other users html start -->
-<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
  <div class="email_container team_info_edit_wrapper" >
  
    <div class="email_holder_new form_group" >
@@ -425,10 +470,10 @@
 <!-- other users html end -->
 
 <!-- task assign info start -->
-<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && taskAssignShow">
+<div *ngIf="i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
   <div  class="team_info_list team_info_edit_row mt-15">
    <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
-      <form [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+      <form *ngIf="i.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
         <div class="row">
           <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
             <div class="row">

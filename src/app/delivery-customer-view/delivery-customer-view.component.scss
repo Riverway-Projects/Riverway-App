@@ -5588,6 +5588,23 @@ display: block !important;
     cursor: pointer;
     z-index: 99;
   }
+  ::ng-deep .mat-radio-group{
+    display: block !important; 
+}
+.width-300{
+  width: 300px;
+}
+.address-submit-btn{
+  position: relative;
+  width: 70%;
+  margin: 0 auto;
+  top: 75px;
+  padding: 10px;
+  border-radius: 5px;
+  background: #f68619;
+  color: #ffffff;
+  font-weight: bold;
+}
   //location issue msg css end
   @media only screen and (max-width: 600px) {
     ::ng-deep  .agm-info-window-close-icon{
@@ -5714,7 +5731,8 @@ display: block !important;
   cursor: pointer;
   padding: 0px;
   position: relative;
-  top: 40px;
+  // top: 40px;
+  top: 15px;
   margin: 0 auto;
 }
 .address-input{
@@ -5732,6 +5750,9 @@ display: block !important;
 .address{
    .mat-radio-button {
         margin-left: 1px !important;
+        // width: 50%;
+        // padding: 10px;
+        // margin: 0 auto;
     }
 }
 .destination-popup-head {
@@ -5773,6 +5794,62 @@ display: block !important;
   margin-bottom: 0px;
   padding-top: 5px;
 }
+}
+.task-accept-div {
+  position: absolute;
+  width: 250px;
+  height: 45px;
+  // width: 320px;
+  // height: 60px;
+  background: #ffffff;
+  text-align: left;
+  padding: 5px;
+  top: 130px;
+  z-index: 2;
+  right: 0px;
+  border-radius: 5px;
+  // padding: 5px;
+  -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  transition: width 1.5s;
+  border-left: 10px solid #f68519;
+p{
+  margin: 0px;
+}
+.rider-img-div{
+  width: 50px;
+  height: 50px;
+  float: left;
+  padding: 5px;
+
+}
+.rider-img{
+  border-radius: 50%;
+  border: 2px solid #f68619;
+}
+.rider-info{
+  width: 260px;
+  float: left;
+}
+.accept-decline-btn-div{
+  width: 100%;
+  float: left;
+  padding: 0px 20px;
+}
+.rider-name{
+  font-size: 14px;
+  font-weight: bold;
+  width: 100%;
+  line-height: 15px;
+  margin-bottom: 5px;
+}
+.rider-dec{
+  font-size: 12px;
+  line-height: 9px;
+}
+
+
 }
 //map component css end
     

@@ -209,6 +209,13 @@ public markerOptions = {
   },
 };
 loading:boolean = false;
+audioPath ="";
+customerDetails = [];
+distance:any;
+@ViewChild('audio') audio: ElementRef;
+@ViewChild('options') text: ElementRef;
+@ViewChild('button') btn: ElementRef;
+  endshow: boolean = false;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -258,6 +265,7 @@ loading:boolean = false;
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
+          console.log(position,"position check")
          let latLng2 = {
           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -307,20 +315,26 @@ loading:boolean = false;
               users['usersData'][i]['locationDelaySelected'] = false;
               users['usersData'][i]['taskApprovalShow'] = false;
               users['usersData'][i]['taskApprovalData'] = null;
+              users['usersData'][i]['taskAssignShow'] = false;
+              users['usersData'][i]['userInfoShow'] = true;
               this._event.userEventsSubscribe(sdata);
             }
             this.userListData = users['usersData'];
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
-  this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
+    this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
     for(let i = 0; i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       this.userListData[i]['taskAssignList'] = res?.taskList;
-        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-          console.log(this.userListData[i]['taskAssignList'][j],"this.userListData[i]['taskAssignList'][j]")
-          this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
-          if(this.userListData[i]['taskAssignList'][j]['taskStatus'] == 0){
-            // alert("test")
-            this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
+      this.userListData[i]['taskAssignPopup'] = res?.taskList;
+        for(let j = 0;j < this.userListData[i]['taskAssignPopup']?.length;j++){
+          console.log(this.userListData[i]['taskAssignPopup'][j],"this.userListData[i]['taskAssignPopup'][j]")
+          // this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+          if(this.userListData[i]['taskAssignPopup'][j]['taskStatus'] == 0){
+            alert("test")
+            this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
+            this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
+            this.audio?.nativeElement?.play();
+            
           }
         }
       }
@@ -330,24 +344,27 @@ loading:boolean = false;
   })
 
   this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
-    console.log(res,"res task list")
-    for(let i = 0; i < this.userListData?.length;i++){
-      console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
-      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-      this.userListData[i]['taskAssignList'] = res?.taskList;
-      console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
-        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-          console.log(this.userListData[i]['taskAssignList'][j],"inprogress");
-          let comp = JSON.parse(this.userListData[i].lastLoc);
+    console.log(res,"res task list");
+    let userData = this.userListData;
+    for(let i = 0; i < userData?.length;i++){
+      console.log(userData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
+      if(userData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+      userData[i]['taskAssignList'] = res?.taskList;
+      console.log(userData[i]['taskAssignList'],"userData[i]['taskAssignList']")
+        for(let j = 0;j < userData[i]['taskAssignList']?.length;j++){
+          console.log(userData[i]['taskAssignList'][j],"inprogress");
+          this.customerDetails.push(userData[i]['taskAssignList'][j]);
+          let comp = JSON.parse(userData[i].lastLoc);
           this.origin = comp;
           this.deliveryloc = comp;
-          this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
-          lng:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLon'])}
+          this.destination = {lat:parseFloat(userData[i]['taskAssignList'][j]['custAddrLat']),
+          lng:parseFloat(userData[i]['taskAssignList'][j]['custAddrLon'])};
         }
       }
       
     }
     this.zoom =15;
+    console.log(this.customerDetails,"customerDetails")
 
   })
             // console.log( this.userListData,"after  this.userListData");
@@ -392,11 +409,27 @@ loading:boolean = false;
    
 this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
   this._logger.info("UI","location reciving from socket",{data:res});
-  console.log(res,"reciving location from socket");
+  // console.log(res,"reciving location from socket");
 for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
    this.userListData[i].lastLoc = res?.lastLoc;
    this.userListData[i].currentTS = res?.currentTS;
+  //  taskerId
+        for(let ti = 0;ti < this.customerDetails?.length;ti++){
+          let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+          if(this.customerDetails[ti]?.taskerId === userUUID){
+            const mexicoCity = new google.maps.LatLng(12.9955937,77.6848696);
+            const jacksonville = new google.maps.LatLng(12.9497612,77.6971875);
+            const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+            const finaldis:any = distance.toFixed(3);
+            this.distance = (finaldis/1000).toFixed(3);
+            console.log(finaldis,"distance")
+            console.log(finaldis/1000,"km")
+            if(finaldis < 20){
+              this.endshow = true;
+            }
+          }
+        }
     } 
   }
 })
@@ -425,15 +458,25 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
           for(let i = 0; i < this.userListData?.length;i++){
             console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
             if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-            this.userListData[i]['taskAssignList'] = res1?.taskList;
-            console.log(this.userListData[i]['taskAssignList'],"this.userListData[i]['taskAssignList']")
-              for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-                console.log(this.userListData[i]['taskAssignList'][j],"this.userListData[i]['taskAssignList'][j]")
-                this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
-                console.log(this.userListData[i]['taskAssignList'][j]['taskId'],res?.taskId,"final check")
-                if(this.userListData[i]['taskAssignList'][j]['taskId'] == res?.taskId){
+            this.userListData[i]['taskAssignPopup'] = res1?.taskList;
+            console.log(this.userListData[i]['taskAssignPopup'],"this.userListData[i]['taskAssignList']")
+              for(let j = 0;j < this.userListData[i]['taskAssignPopup']?.length;j++){
+                console.log(this.userListData[i]['taskAssignPopup'][j],"this.userListData[i]['taskAssignPopup'][j]")
+                // this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+                console.log(this.userListData[i]['taskAssignPopup'][j]['taskId'],res?.taskId,"final check")
+                if(this.userListData[i]['taskAssignPopup'][j]['taskId'] == res?.taskId){
                   // alert("test")
-                  this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = true;
+                  this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
+                  this.audioPath = "https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
+                  this.audio?.nativeElement?.play();
+                  // this.text.nativeElement.innerHTML = `autoplay: ${
+                  //   this.audio.nativeElement.autoplay ? 'on' : 'off'
+                  // } loop: ${this.audio.nativeElement.loop} muted: ${
+                  //   this.audio.nativeElement.muted
+                  // }`;
+              
+                  // this.btn.nativeElement.click();
+                  // this.audio.nativeElement.play();
                 }
               }
             }
@@ -462,6 +505,11 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
         }
     }
 
+  })
+
+  this.trackerEventService.taskAddressUpdated().subscribe((res:any)=>{
+    alert("address update")
+    console.log(res,"address update socket")
   })
 
 setInterval(()=>{
@@ -1176,8 +1224,8 @@ console.log(m,event,"check drag")
   }
 //Task Assign start
 taskAssign(i,index){
-  this.userInfoShow = false;
-  this.taskAssignShow = true;
+  i.userInfoShow = false;
+  i.taskAssignShow = true;
   // if(this.eventObj?.eventCreator == this._appContext.currentUser.userUUID){
   this.taskAssignForm();
   // }
@@ -1259,17 +1307,19 @@ let mobile = {
     this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
+  alert("accept")
   this.loading = true;
 let task = {
   "taskId": data?.taskId,
   "taskStatus" : 1
   }
-
+  
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
     this.loading = false;
     console.log(res,"accept task from rider")
     this.toastr.info(res?.message);
-    this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+   
+    this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = false;
     for(let i = 0; i < this.userListData?.length;i++){
       console.log(this.userListData[i].userUUID,this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,"task checking")
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -1292,20 +1342,25 @@ let task = {
     this.toastr.error(err?.error?.message);
     this.loading = false;
   }
-  )
+  );
+  this.audioPath = "";
+  this.audio.nativeElement?.stop();
+  
 }
 rejectTask(user,data,i,j){
+  alert("reject")
   this.loading = true;
   let task = {
     "taskId": data?.taskId,
     "taskStatus" : -1
     }
-  
+   
     this._api.updateTaskStatus(task).subscribe((res:any)=>{
       console.log(res,"reject task from rider")
       this.toastr.info(res?.message);
       this.loading = false;
-      this.userListData[i]['taskAssignList'][j]['taskApprovalData'] = false;
+     
+      this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = false;
     },
     err=>{
       console.log(err,"eror");
@@ -1313,6 +1368,8 @@ rejectTask(user,data,i,j){
       this.toastr.error(err?.error?.message);
     }
     )
+    this.audioPath = "";
+    this.audio?.nativeElement?.stop();
   }
 handleAddressChange(address: any) {
   console.log(address,"address");
@@ -1417,9 +1474,9 @@ getGeoLocation(address: string): Observable<any> {
   });
 }
 
-userInfoShowFun(){
-  this.userInfoShow = true;
-  this.taskAssignShow = false;
+userInfoShowFun(i,ind){
+  i.userInfoShow = true;
+  i.taskAssignShow = false;
 }
   sanitizeImage(image) {
     return 'data:image/jpg;base64,' + image;
