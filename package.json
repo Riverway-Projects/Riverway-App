@@ -46,7 +46,6 @@
     "detectrtc": "^1.4.1",
     "font-awesome": "^4.7.0",
     "intl-tel-input": "^17.0.18",
-    "janus-gateway": "^1.1.4",
     "jquery": "^3.6.0",
     "lodash": "^4.17.21",
     "lodash.debounce": "^4.0.8",

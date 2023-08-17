@@ -21,7 +21,6 @@ import { DebugWindowComponent } from "./../portal/debug-window/debug-window.comp
 import { MatDialog } from "@angular/material/dialog";
 import { RegisterComponent } from "./../auth/register/register.component";
 import { LoginComponent } from "./../auth/login/login.component";
-import { JanusJS } from 'janus-gateway';
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
