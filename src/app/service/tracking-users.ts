@@ -55,8 +55,8 @@ export class TrackingUsersService {
 
 
     //testing end
-   
-    this.socket = io('https://locservice.onrender.com/', { transports : ['websocket'] });
+    // https://locservice.onrender.com/
+    this.socket = io('http://localhost:7892', { transports : ['websocket'] });
     this.socket.on("disconnect", (msg:any) => {
       console.log("tracker users Socket disconnect called", msg);
       this.logger.error("UI","tracker users Socket disconnect called",{data:this.appcontext?.currentUser,msg:msg});

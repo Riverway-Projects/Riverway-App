@@ -435,22 +435,6 @@ for (let i = 0; i < this.userListData?.length;i++) {
  if(res?.userUUID == this.userListData[i]?.userUUID){
    this.userListData[i].lastLoc = res?.lastLoc;
    this.userListData[i].currentTS = res?.currentTS;
-  //  taskerId
-        for(let ti = 0;ti < this.customerDetails?.length;ti++){
-          let userUUID = this.userListData[i]?.userUUID.split(':')[1];
-          if(this.customerDetails[ti]?.taskerId === userUUID){
-            const mexicoCity = new google.maps.LatLng(12.9955937,77.6848696);
-            const jacksonville = new google.maps.LatLng(12.9497612,77.6971875);
-            const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-            const finaldis:any = distance.toFixed(3);
-            this.distance = (finaldis/1000).toFixed(3);
-            console.log(finaldis,"distance")
-            console.log(finaldis/1000,"km")
-            if(finaldis < 20){
-              this.endshow = true;
-            }
-          }
-        }
     } 
   }
 })
