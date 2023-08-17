@@ -196,6 +196,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
+
+
+    
+    // // Initialize Janus
+    // const janus = new JanusJS.Janus({
+    //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL
+    //   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], // Add your STUN/TURN servers if needed
+    //   success: () => {
+    //     // Janus is initialized, do additional setup here if needed
+    //   },
+    //   error: (error) => {
+    //     console.error('Error initializing Janus:', error);
+    //   },
+    // });
   }
 
   ngAfterViewInit() {
