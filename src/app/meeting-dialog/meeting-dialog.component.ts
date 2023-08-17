@@ -917,6 +917,9 @@ export class MeetingDialogComponent implements OnInit {
         if (data.status === "failed") {
           this.aiError = true;
           this.aiErrorMsg = data.message;
+          if(data.error) {
+            this.aiErrorMsg = this.aiErrorMsg + "\n" + data.error.message;
+          }
           return;
         }
 
