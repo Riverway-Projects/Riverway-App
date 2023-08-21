@@ -152,7 +152,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
                   this.showContent = true;
-                  this.showData = "You order is delivered";
+                  this.showData = "Your order is delivered";
                  }
                  else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == -1){
                   this.showContent = true;
