@@ -87,7 +87,7 @@
   }
 }"     -->
 
-<div class="task-accept-div">
+<div *ngIf="endshow" class="task-accept-div">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
       <img class="rider-img" src="../../assets/img/user_img4.png"/>
@@ -182,8 +182,8 @@
                
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
-                <img class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
-              </span><span class="info-window-user-name">{{i?.userName}}</span>
+                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+              </span><span class="" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
                </div>
            
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
@@ -473,7 +473,8 @@
 <div *ngIf="i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
   <div  class="team_info_list team_info_edit_row mt-15">
    <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
-      <form *ngIf="i.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+    <!-- *ngIf="i.userUUID == eventObj?.eventCreator" -->
+      <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
         <div class="row">
           <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
             <div class="row">
