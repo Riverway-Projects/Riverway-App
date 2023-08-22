@@ -87,7 +87,6 @@ adminSubmitShow:boolean = true;
 
   create() {
     this.disableSubmit = true;
-console.log(this.appContext.newEvent,"event")
     // setTimeout(() => {
       if (this.appContext.newEvent.username.trim() && this.appContext.newEvent.roomname.trim()) {
         this.appContext.showLoader = true;
@@ -111,7 +110,7 @@ console.log(this.appContext.newEvent,"event")
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
-              console.log(data,"wait until")
+              // console.log(data,"wait until")
               this.hide.next(true);
               this.nextDialog.next(true);
             // });
@@ -145,7 +144,7 @@ console.log(this.appContext.newEvent,"event")
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
         this.trackingUsersSocketService.userAddedEmit(data['data']['userData'])
-        this.rtc.init(data['data']['userData']['token']);
+        // this.rtc.init(data['data']['userData']['token']);
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(data['data']['userData']['token']);

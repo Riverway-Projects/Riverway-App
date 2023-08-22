@@ -94,8 +94,8 @@ export class MapUserviewComponent implements OnInit {
     this._appContext.hmark[this.viewUser['userObject']['userUUID']] = marker;
     this._appContext.userDict[this.viewUser['userObject']['userUUID']] = this.viewUser['userObject'];
 
-    var sdata = { userUUID: this.viewUser['userObject']['userUUID'], userName: this.viewUser['userObject']['userName'], source: "web" }
-    this.locservice.userEventsSubscribe(sdata);
+    // var sdata = { userUUID: this.viewUser['userObject']['userUUID'], userName: this.viewUser['userObject']['userName'], source: "web" }
+    // this.locservice.userEventsSubscribe(sdata);
     //  }
   }
 

@@ -82,7 +82,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   ngOnInit() {
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
-    console.log(url,ots,"url")
+    // console.log(url,ots,"url")
     this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
       this.customerRoomid = res;
       let socketTaskId = {
@@ -90,9 +90,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
       }
    
       this._event.taskSubscribe(socketTaskId);
-            console.log(res,"res checking customer");
+            // console.log(res,"res checking customer");
             this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
-                console.log(task,"task data");
+                // console.log(task,"task data");
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
@@ -100,7 +100,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
               let userid = 'User:'+task?.task?.taskerId
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
-                console.log(user,"user data")
+                // console.log(user,"user data")
                 this.currentuser = user?.userDetails;
                 let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
@@ -108,8 +108,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.data.push(del)
                 // alert("test")
                 for (let i = 0; i < this.data?.length;i++) {
-                  console.log(res,this.data[i],"loop")
-                console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
+                  // console.log(res,this.data[i],"loop")
+                // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
                 let userUUID = this.currentuser?.userUUID.split(':')[1];
                  if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
                   this.showContent = true;
@@ -119,10 +119,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.data[i].lng = locp?.lng;
                     this.origin = locp;
                     this.deliveryloc = locp;
-                    console.log(this.lat,this.lng,this.data,"final");
+                    // console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
                 let service:any = new google.maps.DistanceMatrixService();
-                console.log(service,"service")
+                // console.log(service,"service")
                 let req =  {
                   origins: [this.origin],
                   destinations: [this.destination],
@@ -134,7 +134,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 service.getDistanceMatrix(req).then((response) => {
 
                   this.distanceData = response?.rows[0]?.elements[0];
-                  console.log(this.distanceData,"distancedata") 
+                  // console.log(this.distanceData,"distancedata") 
                 })
                 
             
@@ -170,12 +170,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
           })
           this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
             // alert("taskstatus updated");
-            console.log(res,this.customerDetails,"reciving res task update delivery");
+            // console.log(res,this.customerDetails,"reciving res task update delivery");
            if(this.customerDetails?.taskId == res?.taskId){
             this.customerDetails.taskStatus = res?.taskStatus;
             for (let i = 0; i < this.data?.length;i++) {
-              console.log(res,this.data[i],"loop")
-            console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
+              // console.log(res,this.data[i],"loop")
+            // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
             let userUUID = this.currentuser?.userUUID.split(':')[1];
              if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
               this.showContent = true;
@@ -204,7 +204,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 service.getDistanceMatrix(req).then((response) => {
 
                   this.distanceData = response?.rows[0]?.elements[0];
-                  console.log(this.distanceData,"distancedata") 
+                  // console.log(this.distanceData,"distancedata") 
                 })
              }
              else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
@@ -216,7 +216,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
          
           })
           this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-            console.log(res,"detils socket");
+            // console.log(res,"detils socket");
             this._logger.info("UI","user details updated Recived from socket",{data:res})
             // if(res?.userUUID != this._appContext.currentUser.userUUID){
            
@@ -260,7 +260,7 @@ setInterval(()=>{
     }
     service.getDistanceMatrix(req).then((response) => {
       this.distanceData = response?.rows[0]?.elements[0];
-      console.log(this.distanceData,"distancedata"); 
+      // console.log(this.distanceData,"distancedata"); 
     })
  
 },30000)
@@ -269,7 +269,7 @@ setInterval(()=>{
   }
 
   getGeoLocation(latlng: any): Observable<any> {
-    console.log('Getting address: ', latlng);
+    // console.log('Getting address: ', latlng);
     let geocoder = new google.maps.Geocoder();
     return Observable.create(observer => {
         geocoder.geocode({
@@ -279,7 +279,7 @@ setInterval(()=>{
                 observer.next(results[0]?.formatted_address);
                 observer.complete();
             } else {
-                console.log('Error: ', results, ' & Status: ', status);
+                // console.log('Error: ', results, ' & Status: ', status);
                 observer.error();
             }
         });
@@ -496,16 +496,16 @@ markerDragEnd(m, event){
   // setTimeout(()=>{
  
   this.getGeoLocation(this.destination).subscribe(res=>{
-    console.log(this.customerDetails,res,"get Address");
+    // console.log(this.customerDetails,res,"get Address");
    
   let addr =   {
      taskId: this.customerDetails.taskId,
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
   }
-  console.log(addr,"address input delivery")
+  // console.log(addr,"address input delivery")
       this._api.updateTaskCustAddress(addr).subscribe((res1:any)=>{
         // alert("api updated")
-        console.log(res,"Address updated sucessfully")
+        // console.log(res,"Address updated sucessfully")
         this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
         this.customerDetails.custAddr = res;
         this.customerDetails.custAddrLat = event?.latLng?.lat();
@@ -562,13 +562,13 @@ markerDragEnd(m, event){
     this.customerDetails.custAddr = this.changeAddress?.addr;
     this.customerDetails.custAddrLat = this.changeAddress?.lat;
     this.customerDetails.custAddrLon = this.changeAddress?.lon;
-    console.log(this.destination,"this.destination")
-    console.log(this.customerDetails,"this.customerDetails")
+    // console.log(this.destination,"this.destination")
+    // console.log(this.customerDetails,"this.customerDetails")
    
     for (let i = 0; i < this.data?.length;i++) {
       // console.log(res,this.data[i],"loop")
     // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-    console.log(this.data[i],"this.data[i]")
+    // console.log(this.data[i],"this.data[i]")
      if(data?.userUUID == this.data[i]?.userUUID){
       this.data[i]['lat'] = this.changeAddress?.lat;
       this.data[i]['lng'] = this.changeAddress?.lon;
