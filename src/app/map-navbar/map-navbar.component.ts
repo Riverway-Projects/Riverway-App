@@ -94,18 +94,30 @@ export class MapNavbarComponent implements OnInit {
         }
       }, 10);
     });
-    this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-      // alert("recived");
-      console.log(res,"user reciving new");
-      this._appContext.userDict[res['userUUID']] = res;
-      let userObj = res;
-      let userUUID = userObj['userUUID'];
-      this.usersList[userUUID] = userObj;
-      this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-      this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-      // this.userAddedAudio();
-     })
+    // this._trackerUsers.userAddedOn().subscribe((res:any) =>{
+    //   // alert("recived");
+    //   console.log(res,"user reciving new");
+    //   this._appContext.userDict[res['userUUID']] = res;
+    //   let userObj = res;
+    //   let userUUID = userObj['userUUID'];
+    //   this.usersList[userUUID] = userObj;
+    //   this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
+    //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //   this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    //   // this.userAddedAudio();
+    //  })
+    this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+      // alert("user added map nav")
+      console.log(res?.userObject,"res user added")
+      this._appContext.userDict[res['userUUID']] = res?.userObject;
+        let userObj = res;
+        let userUUID = userObj['userUUID'];
+        this.usersList[userUUID] = userObj;
+        this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
+        this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+        this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+
+    })
     appContext.userListUpdated.subscribe((userList: any) => {
       if (userList == "") return;
       this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });

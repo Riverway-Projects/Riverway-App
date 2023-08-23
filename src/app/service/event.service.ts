@@ -674,6 +674,14 @@ return sub;
       })
     })
   }
+  userAddedtoGroupFromSocket(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('UserAdded',(data:any)=>{
+        // console.log(data,"location data check from socket")
+        Subscriber.next(data)
+      })
+    })
+  }
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {
   //     this.socket.userRemovedObservers[userId] = observer;

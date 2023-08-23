@@ -317,7 +317,10 @@ function callback(response, status) {
             let lati:any = this.currentPosition?.coords?.latitude
             let long:any = this.currentPosition?.coords?.longitude
           let lastLoc = {lat:lati,lng:long};
-            for(let i = 0;i< users['usersData']?.length;i++){
+          let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
+           this._event.groupEventsSubscribe(edata);
+           this.locservice.groupEventsSubscribe(edata);
+          for(let i = 0;i< users['usersData']?.length;i++){
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
                 this.lat = lati;
                 this.lng = long;
@@ -340,9 +343,11 @@ function callback(response, status) {
               users['usersData'][i]['taskApprovalData'] = null;
               users['usersData'][i]['taskAssignShow'] = false;
               users['usersData'][i]['userInfoShow'] = true;
-              let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" }
-              this._event.userEventsSubscribe(sdata);
-              this.locservice.userEventsSubscribe(sdata);
+            
+              let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'],
+               eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
+              this._event.userEventsSubscribe(udata);
+              this.locservice.userEventsSubscribe(udata);
             }
             this.userListData = users['usersData'];
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
@@ -403,20 +408,36 @@ function callback(response, status) {
     });
     // console.log(this.userListData,"this.userListData test")
    
-    this._trackerUsers.userAddedOn().subscribe((res:any) =>{
-    //  console.log(res,"user reciving new");
-     this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
-      let useradded = res;
-      useradded['isStatus'] = false;
-      useradded['isGreyOut'] = false;
-      useradded['infoSelected'] = false;
-      useradded['errorSelected'] = false;
-      useradded['locationDelaySelected'] = false;
-     this.userListData.push(useradded);
-     let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
-     this._event.userEventsSubscribe(sdata);
-     this.locservice.userEventsSubscribe(sdata);
-      // console.log(this.userListData,"this.userListData new user"); 
+    // this._trackerUsers.userAddedOn().subscribe((res:any) =>{
+    // //  console.log(res,"user reciving new");
+    //  this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+    //   let useradded = res;
+    //   useradded['isStatus'] = false;
+    //   useradded['isGreyOut'] = false;
+    //   useradded['infoSelected'] = false;
+    //   useradded['errorSelected'] = false;
+    //   useradded['locationDelaySelected'] = false;
+    //  this.userListData.push(useradded);
+    //  let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+    //  this._event.userEventsSubscribe(sdata);
+    //  this.locservice.userEventsSubscribe(sdata);
+    //   // console.log(this.userListData,"this.userListData new user"); 
+    // })
+    this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+      // alert("user added")
+      console.log(res?.userObject,"res user added")
+      this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+        let useradded = res;
+        useradded['isStatus'] = false;
+        useradded['isGreyOut'] = false;
+        useradded['infoSelected'] = false;
+        useradded['errorSelected'] = false;
+        useradded['locationDelaySelected'] = false;
+       this.userListData.push(useradded);
+       let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+       this._event.userEventsSubscribe(sdata);
+       this.locservice.userEventsSubscribe(sdata);
+         console.log(this.userListData,"this.userListData new user"); 
     })
 
     this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
