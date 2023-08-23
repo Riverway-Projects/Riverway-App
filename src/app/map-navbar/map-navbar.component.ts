@@ -108,26 +108,26 @@ export class MapNavbarComponent implements OnInit {
     //  })
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
       // alert("user added map nav")
-      console.log(res?.userObject,"res user added")
       this._appContext.userDict[res['userUUID']] = res?.userObject;
-        let userObj = res;
+        let userObj = res?.userObject;
         let userUUID = userObj['userUUID'];
         this.usersList[userUUID] = userObj;
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+        console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT")
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
-    appContext.userListUpdated.subscribe((userList: any) => {
-      if (userList == "") return;
-      this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
-      this.usersList = {};
-      for (let user in userList) {
-        this.usersList[userList[user]['userUUID']] = userList[user];
-        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
-      }
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-    });
+    // appContext.userListUpdated.subscribe((userList: any) => {
+    //   if (userList == "") return;
+    //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
+    //   this.usersList = {};
+    //   for (let user in userList) {
+    //     this.usersList[userList[user]['userUUID']] = userList[user];
+    //     this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+    //   }
+    //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    // });
 
 
     _event.eventUpdated().subscribe((updatedEventDetails: any) => {
@@ -219,7 +219,17 @@ export class MapNavbarComponent implements OnInit {
       this.appPromptEvent = event;
       this.showInstallButton = true;
     });
-
+    this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+      let userList = users['usersData'];
+      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
+        this.usersList = {};
+      for (let user in userList) {
+        this.usersList[userList[user]['userUUID']] = userList[user];
+        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+      }
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+     
+    })
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
     $(document).ready(function () {
       if ($(".p-dialog-maximized").length) {
