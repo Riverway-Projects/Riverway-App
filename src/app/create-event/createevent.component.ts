@@ -155,10 +155,10 @@ adminSubmitShow:boolean = true;
         //   console.log(res,"res join event");
         //   // this.trackingUsersSocketService.userAddedEmit(res?.)
         // })
-        this.rtc.waitUntilConnected().subscribe((data) => {
+        // this.rtc.waitUntilConnected().subscribe((data) => {
           this.hide.emit(true);
           this.nextDialog.emit(true);
-        });
+        // });
 
         if (environment.environment == 'production' || environment.environment == 'testing')
           this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
