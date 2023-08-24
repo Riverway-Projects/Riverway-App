@@ -133,7 +133,6 @@ export class MapNavbarComponent implements OnInit {
     })
     
     this._event.userRemovedFromSocket().subscribe((res:any)=>{
-      alert("remove");
       console.log(res,"res user remove")
       let userObj = res['userObject'];
         let userUUID = userObj['userUUID'];

@@ -454,11 +454,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         }
     })
     this._event.userRemovedFromSocket().subscribe((res:any)=>{
-      alert("remove");
+      // alert("remove");
       console.log(res,"res user remove")
       let userObj = res['userObject'];
       for(let i = 0;i < this.userListData?.length;i++){
-        if(userObj?.userUUID === this.userListData){
+        if(userObj?.userUUID === this.userListData[i]?.userUUID){
             this.userListData.splice(i,1);
         }
       }
@@ -1050,9 +1050,9 @@ onFocusOutEventForUsername(ev,i){
   }
   close() {
     this.hide.emit(true);
-    // this._api.removeUserFromGroup().subscribe((res:any)=>{
+    this._api.removeUserFromGroup().subscribe((res:any)=>{
 
-    // })
+    })
 
   } 
   getScanner(data){

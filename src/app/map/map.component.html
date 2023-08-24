@@ -147,7 +147,14 @@
       }
     }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
     <agm-marker class="custom-marker" 
-   
+    [iconUrl]="
+    {
+      url: getIconUrl(i),
+      scaledSize: {
+          width: 88,
+            height:88
+      }
+    }" 
     (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [agmFitBounds]="fitboundShow">
     <agm-info-window   class="chat_box ">
       <div class="overflow-y-scroll" *ngIf="i?.infoSelected">
@@ -665,7 +672,9 @@
            </div>
        </div> -->
  <div class="marker-parent-div " >
-   <span class="tooltiptext">{{i?.userName}}</span>
+   <span *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="tooltiptext">{{currentUserDataMap?.userName}}</span>
+   <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
+
    <!-- ../../assets/img/Default_dark_grey.svg -->
    <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  src="{{currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
    <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
