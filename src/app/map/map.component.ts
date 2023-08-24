@@ -635,6 +635,11 @@ if(this.origin != undefined){
 
    
   }
+  getImageUrl(data){
+    // alert("test")
+    console.log(data,"data")
+    return this.userListData[data]?.userProfile != undefined ? this.userListData[data]?.userProfile :'../../assets/img/Default_dark_grey.svg'
+  }
   getcolor(i){ 
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       return 'green';

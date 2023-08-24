@@ -138,15 +138,16 @@
   >
     <ng-container *ngFor="let i of userListData;let ind = index">
      
-      <!-- [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
-    <agm-marker class="custom-marker" [iconUrl]="
+      <!--   [iconUrl]="
     {
       url: getIconUrl(i),
       scaledSize: {
           width: 88,
             height:88
       }
-    }"   
+    }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
+    <agm-marker class="custom-marker" 
+   
     (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [agmFitBounds]="fitboundShow">
     <agm-info-window   class="chat_box ">
       <div class="overflow-y-scroll" *ngIf="i?.infoSelected">
@@ -666,8 +667,9 @@
  <div class="marker-parent-div " >
    <span class="tooltiptext">{{i?.userName}}</span>
    <!-- ../../assets/img/Default_dark_grey.svg -->
-   <img class="profile-pic"  src="{{i.userProfile ? i.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
- <div class="marker" [style.background]="getcolor(i)"> 
+   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  src="{{currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
+   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
+   <div class="marker" [style.background]="getcolor(i)"> 
   
   
  </div>
