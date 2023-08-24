@@ -23,7 +23,6 @@ export class ScheduleConferenceComponent {
   date;
   minDate = new Date();
   display: Boolean = true;
-  username: string = "";
   dateValue = `${
     new Date().getMonth() + 1
   }/${new Date().getDate()}/${new Date().getFullYear()}`;
@@ -38,7 +37,6 @@ export class ScheduleConferenceComponent {
   meetingName: string;
   meetingHost: string;
   meetingUUID: string;
-  copyMeetingUUID: string;
   startTime: string;
   filteredCountries = [];
   endTime: string;
@@ -64,6 +62,7 @@ export class ScheduleConferenceComponent {
   timeZoneNames = moment.tz.names();
   timeZones = [];
   scheduledMeetingData: any = {};
+  formDate = new FormControl(new Date())
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -72,12 +71,10 @@ export class ScheduleConferenceComponent {
     public platform: Platform,
     private logger: LoggerService
   ) {
-    this.username = data.username;
     this.showSchedule = data.openShare ? false : true;
     this.link = data.link;
     this.meetingName = data.meetingName;
     this.meetingHost = data.meetingHost;
-    this.copyMeetingUUID = data.meetingUUID;
     this.allMeetingDetails =
       this.appContext.meetingCheckData["allMeetings"] || [];
 
@@ -108,6 +105,26 @@ export class ScheduleConferenceComponent {
   }
 
   calendarOptions: CalendarOptions = {};
+
+  ngOnInit(): void {
+    if (this.appContext.editScheduleMeetingObj) {
+      const {
+        meetingName,
+        isOnlyScreen,
+        scheduleMeetStart,
+        scheduleMeetEnd,
+        tz_value
+      } = this.appContext.editScheduleMeetingObj;
+
+      this.topic = meetingName;
+      this.isOnlyScreen = isOnlyScreen;
+      this.formDate = new FormControl(new Date(scheduleMeetStart));
+      this.date = moment(scheduleMeetStart).format("YYYY-MM-DD");
+      this.timeStartValue = moment(scheduleMeetStart).format("hh:mm a");
+      this.timeEndValue = moment(scheduleMeetEnd).format("hh:mm a");
+      this.currentTZ = this.timeZones.find(e => e.tz_value == tz_value)
+    }
+  }
 
   handleDateClick(test) {
     console.log(test.event._def.extendedProps);
@@ -236,73 +253,145 @@ export class ScheduleConferenceComponent {
     this.showError = false;
     this.showShare = false;
 
-    this.api.createMeeting({ meetingName: this.topic }).subscribe((data) => {
-      let meetingData = data["meetingData"];
-      this.meetingUUID = meetingData.meetingUUID;
-      this.meetingName = meetingData.meetingName;
-      this.startTime = startTime;
-      this.endTime = endTime;
 
-      this.appContext.showSnackBar(
-        "success",
-        `Meeting Scheduled successfully..!`,
-        3000
-      );
-
-      this.scheduledMeetingData = {
-        meetingUUID: this.meetingUUID,
-        initiated: false,
-        scheduleMeetDate: this.date,
-        scheduleMeetStart: moment
-          .tz(
-            `${this.date} ${startTime}`,
-            "YYYY-MM-DD h:mm a",
-            this.currentTZ.tz_label
-          )
-          .format(),
-        scheduleMeetEnd: moment
-          .tz(
-            `${this.date} ${endTime}`,
-            "YYYY-MM-DD h:mm a",
-            this.currentTZ.tz_label
-          )
-          .format(),
-        type: "scheduled",
-        isOnlyScreen: this.isOnlyScreen.toString(),
-        ...this.currentTZ,
-      };
-
-      // name is required only for UI for ng-autocomplete component.
-      delete this.scheduledMeetingData.name;
-
-      this.logger.info(
-        "UI",
-        "Scheduled meeting.",
-        this.scheduledMeetingData,
-        this.scheduledMeetingData.meetingUUID
-      );
-
-      this.appContext.inviteMeetingDetails = {
-        ...meetingData,
-        ...this.scheduledMeetingData,
-      };
-
-      this.api
-        .updateMeetingDetails(this.scheduledMeetingData)
-        .subscribe((tempD) => {
-          this.showSchedule = false;
-          this.showShare = true;
-          this.appContext.getMeetingsTrigger.next("get");
-          this.disableButton = false;
-          this.allMeetingDetails.push({
-            ...meetingData,
-            ...this.scheduledMeetingData,
+    // not edit schedule meeting
+    if(!this.appContext.editScheduleMeetingObj) {
+      this.api.createMeeting({ meetingName: this.topic }).subscribe((data) => {
+        let meetingData = data["meetingData"];
+        this.meetingUUID = meetingData.meetingUUID;
+        this.meetingName = meetingData.meetingName;
+        this.startTime = startTime;
+        this.endTime = endTime;
+  
+        this.appContext.showSnackBar(
+          "success",
+          `Meeting Scheduled successfully..!`,
+          3000
+        );
+  
+        this.scheduledMeetingData = {
+          meetingUUID: this.meetingUUID,
+          initiated: false,
+          scheduleMeetDate: this.date,
+          scheduleMeetStart: moment
+            .tz(
+              `${this.date} ${startTime}`,
+              "YYYY-MM-DD h:mm a",
+              this.currentTZ.tz_label
+            )
+            .format(),
+          scheduleMeetEnd: moment
+            .tz(
+              `${this.date} ${endTime}`,
+              "YYYY-MM-DD h:mm a",
+              this.currentTZ.tz_label
+            )
+            .format(),
+          type: "scheduled",
+          isOnlyScreen: this.isOnlyScreen.toString(),
+          ...this.currentTZ,
+        };
+  
+        // name is required only for UI for ng-autocomplete component.
+        delete this.scheduledMeetingData.name;
+  
+        this.logger.info(
+          "UI",
+          "Scheduled meeting.",
+          this.scheduledMeetingData,
+          this.scheduledMeetingData.meetingUUID
+        );
+  
+        this.appContext.inviteMeetingDetails = {
+          ...meetingData,
+          ...this.scheduledMeetingData,
+        };
+  
+        this.api
+          .updateMeetingDetails(this.scheduledMeetingData)
+          .subscribe((tempD) => {
+            this.showSchedule = false;
+            this.showShare = true;
+            this.appContext.getMeetingsTrigger.next("get");
+            this.disableButton = false;
+            this.allMeetingDetails.push({
+              ...meetingData,
+              ...this.scheduledMeetingData,
+            });
+  
+            this.renderItems();
+            this.otum = meetingData.meetingOTUM;
           });
+      });
+    } else {
+      let meetingData = this.appContext.editScheduleMeetingObj;
+        this.meetingUUID = meetingData.meetingUUID;
+        this.meetingName = this.topic;
+        this.startTime = startTime;
+        this.endTime = endTime;
+  
+        this.appContext.showSnackBar(
+          "success",
+          `Meeting Updated successfully..!`,
+          3000
+        );
+  
+        this.scheduledMeetingData = {
+          meetingUUID: this.meetingUUID,
+          initiated: false,
+          scheduleMeetDate: this.date,
+          meetingName: this.meetingName,
+          scheduleMeetStart: moment
+            .tz(
+              `${this.date} ${startTime}`,
+              "YYYY-MM-DD h:mm a",
+              this.currentTZ.tz_label
+            )
+            .format(),
+          scheduleMeetEnd: moment
+            .tz(
+              `${this.date} ${endTime}`,
+              "YYYY-MM-DD h:mm a",
+              this.currentTZ.tz_label
+            )
+            .format(),
+          type: "scheduled",
+          isOnlyScreen: this.isOnlyScreen.toString(),
+          ...this.currentTZ,
+        };
+  
+        // name is required only for UI for ng-autocomplete component.
+        delete this.scheduledMeetingData.name;
+  
+        this.logger.info(
+          "UI",
+          "Scheduled meeting updated.",
+          this.scheduledMeetingData,
+          this.scheduledMeetingData.meetingUUID
+        );
+  
+        this.appContext.inviteMeetingDetails = {
+          ...meetingData,
+          ...this.scheduledMeetingData,
+        };
+  
+        this.api
+          .updateMeetingDetails(this.scheduledMeetingData)
+          .subscribe((tempD) => {
+            this.showSchedule = false;
+            this.showShare = true;
+            this.appContext.getMeetingsTrigger.next("get");
+            this.disableButton = false;
+            this.allMeetingDetails.push({
+              ...meetingData,
+              ...this.scheduledMeetingData,
+            });
+  
+            this.renderItems();
+            this.otum = meetingData.meetingOTUM;
+          });
+    }
 
-          this.renderItems();
-          this.otum = meetingData.meetingOTUM;
-        });
-    });
   }
 
   addToGoogEvent() {
@@ -320,7 +409,7 @@ export class ScheduleConferenceComponent {
       end: this.endTime,
       scheduleMeetStart: startDate,
       scheduleMeetEnd: endDate,
-      meeting: this.scheduledMeetingData
+      meeting: this.scheduledMeetingData,
     });
 
     let googObj: any = {

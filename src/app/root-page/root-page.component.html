@@ -61,11 +61,16 @@
                 </span>
               </span>
               <div class="actions-card">
-                <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
+                <div class="button-group">
+                  <button [disabled]="appContext.isActiveInMeeting" class="join-meeting"
                   [class.pulse]="meeting.joinAnimation" (click)="joinMeeting(meeting.meetingUUID)">
                   {{ meeting.meetingEnded == 'true' && meeting.createdby == appContext.currentUser.userUUID ? 'Restart':
                   'Join' }}
                 </button>
+                <button *ngIf="meeting.type == 'scheduled' && meeting.createdby == appContext.currentUser.userUUID" [disabled]="appContext.isActiveInMeeting" class="join-meeting" (click)="scheduleMeeting(false, meeting)">
+                  Edit
+                </button>
+                </div>
                 <div class="share" (click)="meetingInvite(meeting)">
                   <i class="fa fa-share-alt"></i>
                 </div>

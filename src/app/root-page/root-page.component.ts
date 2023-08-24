@@ -274,6 +274,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
+    this.common.scheduleMeeting.subscribe(data => {
+      if(data == 'open') {
+        this.showScheduleMeeting = true;
+      }
+    });
+
     this.common.auth.subscribe((data) => {
       if (data == "register") {
         this.cWindow.localStorage.setItem("isRegistering", "1");
@@ -464,7 +470,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.common.feedback.next("");
   }
 
-  scheduleMeeting(refreshOpen = false) {
+  scheduleMeeting(refreshOpen = false, editMeeting = null) {
     if (!refreshOpen) {
       this.logger.info("UI", "Schedule meeting button clicked", {});
     }
@@ -486,6 +492,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser ||
       this.appContext.meetingCheckData["user"]["email"]
     ) {
+      if(editMeeting) {
+        this.appContext.editScheduleMeetingObj = editMeeting;
+      } else {
+        this.appContext.editScheduleMeetingObj = null;
+      }
+
       this.showScheduleMeeting = true;
       this.appContext.checkAndEndTour("root");
       this.logger.info(
