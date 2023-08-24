@@ -95,11 +95,11 @@ export class GlobalChatComponent implements OnInit {
     }, 1500)
   }
 
-  initializeChatHandler(dialogHandler: any, meetingHandler: any) {
-    console.log(dialogHandler,meetingHandler,"meetingHandler global")
-    this.dialogHandler = dialogHandler;
-    this.meetingHandler = meetingHandler;
-  }
+  // initializeChatHandler(dialogHandler: any, meetingHandler: any) {
+  //   console.log(dialogHandler,meetingHandler,"meetingHandler global")
+  //   this.dialogHandler = dialogHandler;
+  //   this.meetingHandler = meetingHandler;
+  // }
 
   fullScreenMode() {
     $(this.chatWindow.nativeElement).toggleClass('chat-fullscreen');

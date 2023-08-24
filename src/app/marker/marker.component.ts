@@ -143,16 +143,16 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       }
     });
 
-    this.eventService.userRemovedFor(userData['userUUID']).subscribe((removeUser) => {
-      this._logger.debug("UI", "User Removed, So Marker Removed", { component: "Marker", userData: removeUser, userUUID: removeUser['userUUID'] });
+    // this.eventService.userRemovedFor(userData['userUUID']).subscribe((removeUser) => {
+    //   this._logger.debug("UI", "User Removed, So Marker Removed", { component: "Marker", userData: removeUser, userUUID: removeUser['userUUID'] });
 
-      try {
-        this.onRemove();
-      }
-      catch (err) {
-        this._logger.error("UI", "Marker userRemovedFor", { component: "Marker", errorMessage: 'Error at Remove', userUUID: removeUser['userUUID'] });
-      }
-    });
+    //   try {
+    //     this.onRemove();
+    //   }
+    //   catch (err) {
+    //     this._logger.error("UI", "Marker userRemovedFor", { component: "Marker", errorMessage: 'Error at Remove', userUUID: removeUser['userUUID'] });
+    //   }
+    // });
 
     if (this.isSelf) {
       this.globalNotification.listenAcceptNotification.subscribe(data => {
@@ -272,9 +272,9 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.panByMarker = false;
     }.bind(this));
 
-    this.eventService.userDetailUpdatedFor(userData['userUUID']).subscribe((updateUser) => {
-      this.userUpdated(updateUser);
-    });
+    // this.eventService.userDetailUpdatedFor(userData['userUUID']).subscribe((updateUser) => {
+    //   this.userUpdated(updateUser);
+    // });
 
     this._appContext.selfuserupdated.subscribe((updateUser) => {
       if (updateUser == undefined || updateUser == undefined) return;

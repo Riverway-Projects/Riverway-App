@@ -196,38 +196,38 @@ export class MeetingDialogComponent implements OnInit {
     }
   }
 
-  ngAfterViewInit() {
-    // alert("ngAfterinit")
-    try {
-      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
-      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
-      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
-      this.chatComponentReference.initializeChatHandler(this,'');
+  // ngAfterViewInit() {
+  //   // alert("ngAfterinit")
+  //   try {
+  //     this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+  //     this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+  //     this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+  //     this.chatComponentReference.initializeChatHandler(this,'');
 
-      this.chatComponentReference.chatUser = "everyone";
-      this.chatComponentReference.chatUserselected = "everyone";
-      this.chatComponentReference.selectedChatUser = "Select User";
-      this.chatComponentReference.loadChatHistory();
+  //     this.chatComponentReference.chatUser = "everyone";
+  //     this.chatComponentReference.chatUserselected = "everyone";
+  //     this.chatComponentReference.selectedChatUser = "Select User";
+  //     this.chatComponentReference.loadChatHistory();
 
-      if (window.innerWidth > 1090) {
-        setTimeout(() => {
-          let offset = $(".meeting-dialog-close-icon").offset();
-          if (offset)
-            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
-        }, 1000);
-      }
+  //     if (window.innerWidth > 1090) {
+  //       setTimeout(() => {
+  //         let offset = $(".meeting-dialog-close-icon").offset();
+  //         if (offset)
+  //           this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+  //       }, 1000);
+  //     }
 
-      this.appContext.peermanager = new PeertoPeerManager(this.inject);
-      if (this.newMeeting == true) {
-        this.startMeeting();
-      } else {
-        this.joinMeeting();
-      }
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
-    }
+  //     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+  //     if (this.newMeeting == true) {
+  //       this.startMeeting();
+  //     } else {
+  //       this.joinMeeting();
+  //     }
+  //   } catch (error) {
+  //     this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, this.meetingDetails.meetingUUID);
+  //   }
 
-  }
+  // }
 
   allowHost(type) {
     if (type == 'allow' && this.hostUnmuting != null)

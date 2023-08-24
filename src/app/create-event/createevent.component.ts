@@ -106,6 +106,7 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = "Web App";
             // this.rtc.init(data['data']['userData']['token']);
+            this.event.init(data['data']['userData']['token']);
             this.locationService.listeners(data['data']['userData']['token']); 
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker

@@ -400,42 +400,42 @@ export class EventService {
     return observervable;
   };
 
-  userRemovedFor = userId => {
-    let observervable = Observable.create(observer => {
-      this.socket.userRemovedObservers[userId] = observer;
-    });
-    return observervable;
-  };
+  // userRemovedFor = userId => {
+  //   let observervable = Observable.create(observer => {
+  //     this.socket.userRemovedObservers[userId] = observer;
+  //   });
+  //   return observervable;
+  // };
 
-  userDetailUpdated = () => {
-    return Observable.create(observer => {
-      this.socket.on("UserUpdated", userObj => { 
-        observer.next(userObj);
-      });
-    });
-  };
+  // userDetailUpdated = () => {
+  //   return Observable.create(observer => {
+  //     this.socket.on("UserUpdated", userObj => { 
+  //       observer.next(userObj);
+  //     });
+  //   });
+  // };
 
-  userRemoved = () => {
-    return Observable.create(observer => {
-      this.socket.on("UserRemoved", userObj => {
-        observer.next(userObj);
-      });
-    });
-    this.socket.on("UserRemoved", user => {
-        let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-        if (observer) {
-          observer.next(user);
-        }
-      });
-  };
+  // userRemoved = () => {
+  //   return Observable.create(observer => {
+  //     this.socket.on("UserRemoved", userObj => {
+  //       observer.next(userObj);
+  //     });
+  //   });
+  //   this.socket.on("UserRemoved", user => {
+  //       let observer = this.socket.userRemovedObservers[user.userObject.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+  //       if (observer) {
+  //         observer.next(user);
+  //       }
+  //     });
+  // };
 
-  eventUpdated = () => {
-    return Observable.create(observer => {
-      this.socket.on("EventDetailsUpdated", eventObj => {
-        observer.next(eventObj);
-      });
-    });
-  };
+  // eventUpdated = () => {
+  //   return Observable.create(observer => {
+  //     this.socket.on("EventDetailsUpdated", eventObj => {
+  //       observer.next(eventObj);
+  //     });
+  //   });
+  // };
 
 
 
@@ -677,6 +677,30 @@ return sub;
   userAddedtoGroupFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('UserAdded',(data:any)=>{
+        // console.log(data,"location data check from socket")
+        Subscriber.next(data)
+      })
+    })
+  }
+  userDetailsUpdateFromSocket(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('UserUpdated',(data:any)=>{
+        // console.log(data,"location data check from socket")
+        Subscriber.next(data)
+      })
+    })
+  }
+  eventDetailsUpdateFromSocket(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('EventDetailsUpdated',(data:any)=>{
+        // console.log(data,"location data check from socket")
+        Subscriber.next(data)
+      })
+    })
+  }
+ userRemovedFromSocket(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('UserRemoved',(data:any)=>{
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
       })

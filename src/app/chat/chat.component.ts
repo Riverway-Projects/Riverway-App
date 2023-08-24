@@ -104,31 +104,31 @@ export class ChatComponent implements OnInit {
     }, 1500)
   }
 
-  initializeChatHandler(meetingHandler: any,type:any) {
-    console.log(type,"type")
-    console.log(meetingHandler,"meeting hander")
-    this.meetingHandler = meetingHandler;
-    if(type == 'map'){
-      this.meetingUUID = meetingHandler['appContext']['meetingCheckData']['allMeetings'][0]['meetingUUID'];
-      console.log(this.meetingUUID,"this.meetingUUID")
-    }else{
-      this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
-    }
+  // initializeChatHandler(meetingHandler: any,type:any) {
+  //   console.log(type,"type")
+  //   console.log(meetingHandler,"meeting hander")
+  //   this.meetingHandler = meetingHandler;
+  //   if(type == 'map'){
+  //     this.meetingUUID = meetingHandler['appContext']['meetingCheckData']['allMeetings'][0]['meetingUUID'];
+  //     console.log(this.meetingUUID,"this.meetingUUID")
+  //   }else{
+  //     this.meetingUUID = meetingHandler['meetingDetails']['meetingUUID'];
+  //   }
     
   
-    this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
-      //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
-      this.newMeetingMessage(messageData);
-    })
+  //   this.meetingHandler.meetingFacade.newGlobalMessageListner().subscribe((messageData) => {
+  //     //   messageData.fromName = this.appContext.allUsersObj[messageData.from].userName;
+  //     this.newMeetingMessage(messageData);
+  //   })
 
-    this.meetingHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
-      if (messageData.meetingUUID == this.meetingUUID) {
-        this.deleteMeetingMessage(messageData);
-      }
-    })
+  //   this.meetingHandler.meetingFacade.deleteMessageListen().subscribe((messageData) => {
+  //     if (messageData.meetingUUID == this.meetingUUID) {
+  //       this.deleteMeetingMessage(messageData);
+  //     }
+  //   })
 
-    this.cd.detectChanges()
-  }
+  //   this.cd.detectChanges()
+  // }
 
   moveOnTop() {
     let zIndex: string = $(".p-dialog").css("z-index");

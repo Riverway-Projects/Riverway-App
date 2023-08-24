@@ -107,8 +107,6 @@ export class MapNavbarComponent implements OnInit {
     //   // this.userAddedAudio();
     //  })
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      // alert("user added map nav")
-      this._appContext.userDict[res['userUUID']] = res?.userObject;
         let userObj = res?.userObject;
         let userUUID = userObj['userUUID'];
         this.usersList[userUUID] = userObj;
@@ -118,6 +116,31 @@ export class MapNavbarComponent implements OnInit {
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
+    this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
+      let userObj = res;
+      let userUUID = userObj['userUUID'];
+      this.usersList[userUUID] = userObj;
+      this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
+    })
+    this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
+        if (res['eventUUID'] == this.eventObj['eventUUID']) {
+          this._logger.info("UI", 'Event Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+          console.log("event Details updated");
+          this.appContext.eventData = res;
+          this.eventObj = res;
+          this.EVENTNAME = res['eventName'].toUpperCase();
+        }
+    })
+    
+    this._event.userRemovedFromSocket().subscribe((res:any)=>{
+      alert("remove");
+      console.log(res,"res user remove")
+      let userObj = res['userObject'];
+        let userUUID = userObj['userUUID'];
+        delete this.usersList[userUUID];
+        this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+        this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+  })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
@@ -130,47 +153,47 @@ export class MapNavbarComponent implements OnInit {
     // });
 
 
-    _event.eventUpdated().subscribe((updatedEventDetails: any) => {
-      console.log(updatedEventDetails);
-      if (updatedEventDetails['eventUUID'] == this.eventObj['eventUUID']) {
-        this._logger.info("UI", 'Event Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-        console.log("event Details updated");
-        this.eventObj = updatedEventDetails;
-        this.EVENTNAME = updatedEventDetails['eventName'].toUpperCase();
-        console.log(updatedEventDetails);
-      }
-    });
+    // _event.eventUpdated().subscribe((updatedEventDetails: any) => {
+    //   console.log(updatedEventDetails);
+    //   if (updatedEventDetails['eventUUID'] == this.eventObj['eventUUID']) {
+    //     this._logger.info("UI", 'Event Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    //     console.log("event Details updated");
+    //     this.eventObj = updatedEventDetails;
+    //     this.EVENTNAME = updatedEventDetails['eventName'].toUpperCase();
+    //     console.log(updatedEventDetails);
+    //   }
+    // });
 
-    _event.userAdded().subscribe((newUser: any) => {
-      let userObj = newUser['userObject'];
-      let userUUID = userObj['userUUID'];
-      this.usersList[userUUID] = userObj;
-      this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-      this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-      this.userAddedAudio();
-    });
+    // _event.userAdded().subscribe((newUser: any) => {
+    //   let userObj = newUser['userObject'];
+    //   let userUUID = userObj['userUUID'];
+    //   this.usersList[userUUID] = userObj;
+    //   this.usersList[userUUID].uniqName = userObj.userUUID.split('User:')[1];
+    //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //   this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    //   this.userAddedAudio();
+    // });
 
-    _event.userRemoved().subscribe((removedUser: any) => {
-      let userObj = removedUser['userObject'];
-      let userUUID = userObj['userUUID'];
-      delete this.usersList[userUUID];
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-      this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-      this.userRemovedAudio();
-    });
+    // _event.userRemoved().subscribe((removedUser: any) => {
+    //   let userObj = removedUser['userObject'];
+    //   let userUUID = userObj['userUUID'];
+    //   delete this.usersList[userUUID];
+    //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+    //   this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    //   this.userRemovedAudio();
+    // });
 
-    _event.userDetailUpdated().subscribe((updatedUser: any) => {
-      console.log("*** update user - front end ***");
-      console.log(updatedUser);
-      this.appContext.currentUser = updatedUser;
-      this.usersList[updatedUser['userUUID']] = updatedUser;
-      this.usersList[updatedUser['userUUID']].uniqName = updatedUser.userUUID.split('User:')[1];
-      if (this.userObj['userUUID'] == updatedUser['userUUID']) {
-        this.userObj = updatedUser;
-      }
-      this._logger.info("UI", 'User Details Updated', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-    });
+    // _event.userDetailUpdated().subscribe((updatedUser: any) => {
+    //   console.log("*** update user - front end ***");
+    //   console.log(updatedUser);
+    //   this.appContext.currentUser = updatedUser;
+    //   this.usersList[updatedUser['userUUID']] = updatedUser;
+    //   this.usersList[updatedUser['userUUID']].uniqName = updatedUser.userUUID.split('User:')[1];
+    //   if (this.userObj['userUUID'] == updatedUser['userUUID']) {
+    //     this.userObj = updatedUser;
+    //   }
+    //   this._logger.info("UI", 'User Details Updated', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    // });
 
     this.globalNotification.listenShowNotification.subscribe(data => {
       this.notificationData = data;
@@ -219,7 +242,7 @@ export class MapNavbarComponent implements OnInit {
       this.appPromptEvent = event;
       this.showInstallButton = true;
     });
-    this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+    this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
       let userList = users['usersData'];
       this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
         this.usersList = {};
@@ -728,7 +751,6 @@ export class MapNavbarComponent implements OnInit {
   }
 
   getText(event: any) {
-
     let eventname = event.target.value;
     if (eventname == undefined) return;
     this.EVENTNAME = this.EVENTNAME.toUpperCase();
@@ -813,75 +835,75 @@ export class MapNavbarComponent implements OnInit {
        
       }); 
   }
-  makeRTC(userUUID, rtcType) {
-    console.log(userUUID, rtcType,"userUUID, rtcType checking")
-    $(".team_search").slideToggle("slow");
-    $("#display_members").toggleClass('active');
-    // this._appContext.makeRTCListen.next({ callType: rtcType, userUUID: userUUID });
-    this._appContext.makeRTCListen = { callType: rtcType, userUUID: userUUID };
-    this._appContext.chatboxModal = true;
-    try {
-      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
-      // this.currentUser['userUUID'] = userUUID.value.userUUID;
-      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
-      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
-      this.chatComponentReference.initializeChatHandler(this,'');
+  // makeRTC(userUUID, rtcType) {
+  //   console.log(userUUID, rtcType,"userUUID, rtcType checking")
+  //   $(".team_search").slideToggle("slow");
+  //   $("#display_members").toggleClass('active');
+  //   // this._appContext.makeRTCListen.next({ callType: rtcType, userUUID: userUUID });
+  //   this._appContext.makeRTCListen = { callType: rtcType, userUUID: userUUID };
+  //   this._appContext.chatboxModal = true;
+  //   try {
+  //     this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+  //     // this.currentUser['userUUID'] = userUUID.value.userUUID;
+  //     this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+  //     this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+  //     this.chatComponentReference.initializeChatHandler(this,'');
 
-      this.chatComponentReference.chatUser = "everyone";
-      this.chatComponentReference.chatUserselected = "everyone";
-      this.chatComponentReference.selectedChatUser = "Select User";
-      this.chatComponentReference.loadChatHistory();
+  //     this.chatComponentReference.chatUser = "everyone";
+  //     this.chatComponentReference.chatUserselected = "everyone";
+  //     this.chatComponentReference.selectedChatUser = "Select User";
+  //     this.chatComponentReference.loadChatHistory();
 
-      if (window.innerWidth > 1090) {
-        setTimeout(() => {
-          let offset = $(".meeting-dialog-close-icon").offset();
-          if (offset)
-            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
-        }, 1000);
-      }
+  //     if (window.innerWidth > 1090) {
+  //       setTimeout(() => {
+  //         let offset = $(".meeting-dialog-close-icon").offset();
+  //         if (offset)
+  //           this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+  //       }, 1000);
+  //     }
 
-      this.appContext.peermanager = new PeertoPeerManager(this.inject);
-      if (this.newMeeting == true) {
-        // this.startMeeting();
-      } else {
-        // this.joinMeeting();
-      }
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "this.meetingDetails.meetingUUID");
-    }
-  }
-  ngAfterViewInit() {
-    // alert("ngAfterinit")
-    try {
-      this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
-      this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
-      this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
-      this.chatComponentReference.initializeChatHandler(this,'map');
+  //     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+  //     if (this.newMeeting == true) {
+  //       // this.startMeeting();
+  //     } else {
+  //       // this.joinMeeting();
+  //     }
+  //   } catch (error) {
+  //     this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "this.meetingDetails.meetingUUID");
+  //   }
+  // }
+  // ngAfterViewInit() {
+  //   // alert("ngAfterinit")
+  //   try {
+  //     this.currentUser['userUUID'] = this.appContext.currentUser['userUUID'];
+  //     this.chatComponentFactory = this.resolver.resolveComponentFactory(ChatComponent);
+  //     this.chatComponentReference = this.chatContainer.createComponent(this.chatComponentFactory).instance;
+  //     this.chatComponentReference.initializeChatHandler(this,'map');
 
-      this.chatComponentReference.chatUser = "everyone";
-      this.chatComponentReference.chatUserselected = "everyone";
-      this.chatComponentReference.selectedChatUser = "Select User";
-      this.chatComponentReference.loadChatHistory();
+  //     this.chatComponentReference.chatUser = "everyone";
+  //     this.chatComponentReference.chatUserselected = "everyone";
+  //     this.chatComponentReference.selectedChatUser = "Select User";
+  //     this.chatComponentReference.loadChatHistory();
 
-      if (window.innerWidth > 1090) {
-        setTimeout(() => {
-          let offset = $(".meeting-dialog-close-icon").offset();
-          if (offset)
-            this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
-        }, 1000);
-      }
+  //     if (window.innerWidth > 1090) {
+  //       setTimeout(() => {
+  //         let offset = $(".meeting-dialog-close-icon").offset();
+  //         if (offset)
+  //           this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+  //       }, 1000);
+  //     }
 
-      this.appContext.peermanager = new PeertoPeerManager(this.inject);
-      if (this.newMeeting == true) {
-        // this.startMeeting();
-      } else {
-        // this.joinMeeting();
-      }
-    } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "");
-    }
+  //     this.appContext.peermanager = new PeertoPeerManager(this.inject);
+  //     if (this.newMeeting == true) {
+  //       // this.startMeeting();
+  //     } else {
+  //       // this.joinMeeting();
+  //     }
+  //   } catch (error) {
+  //     this.logger.error("UI", "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component", error, "");
+  //   }
 
-  }
+  // }
   privateChat(item,chat) {
     if (item.value.userUUID != this.currentUser['userUUID']) {
       if (!this.chatComponentReference.showChatWindow) {

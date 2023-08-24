@@ -244,7 +244,7 @@ export class TrackerApiService {
     // }
   }
 
-  removeUser() {
+  removeUserFromGroup() {
     console.log('called removeUSer');
     // TODO: Should return list of user objects from Redis by Event ID
     return this._http.get(this.REMOVE_USER_END_POINT, {

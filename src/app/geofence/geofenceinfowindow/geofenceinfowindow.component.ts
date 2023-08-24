@@ -448,14 +448,14 @@ console.log(fil,"save after selected data");
       }
     });
 
-    this.eventService.userRemoved().subscribe((removeUser: any) => {
-      this.model.userListElement.removeChild(this.userDict[removeUser['userObject']['userUUID']]);
-      delete this.userDict[removeUser['userObject']['userUUID']];
-    });
+    // this.eventService.userRemoved().subscribe((removeUser: any) => {
+    //   this.model.userListElement.removeChild(this.userDict[removeUser['userObject']['userUUID']]);
+    //   delete this.userDict[removeUser['userObject']['userUUID']];
+    // });
 
-    this.eventService.userDetailUpdated().subscribe((updatedUser: any) => {
-      this.updateUserRow(updatedUser);
-    });
+    // this.eventService.userDetailUpdated().subscribe((updatedUser: any) => {
+    //   this.updateUserRow(updatedUser);
+    // });
 
     // this.setContent(this.getGeoFenceInfowindowContent());
 console.log(this.geofenceDetails,"this.geofenceDetails checking")
