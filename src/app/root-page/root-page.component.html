@@ -12,6 +12,7 @@
 
     <div class="root-page align-items-center">
       <!-- *ngIf="appContext.currentUser" -->
+
       <!--Udhay sir told to hide this meeting app UI on 5-12-2022 start-->
       <!-- <div class="meeting-handles">
         <div class="text-center">
@@ -156,8 +157,9 @@
           </ng-template>
         </nz-modal>
       </div> -->
+      
      <!--Udhay sir told to hide this meeting app UI on 5-12-2022 end-->
-      <div class="tracker-handles full-width">
+      <div class="tracker-handles full-width meeting-handles">
         <div class="text-center">
           <img src="assets/img/2.webp" alt="Riverway Logo">
           <div class="welcome-sub">Keep track of which is where when in a group, and only for as long as you and others
@@ -185,11 +187,68 @@
               Track team
             </button>
           </div>
+          <!----latest two records start-->      
+          <div class="d-flex justify-content-center ">
+             <div class="list-container">
+                <div>
+                  <a class="each-meeting shadow-c mb-1">
+                    <span>
+                      <div class="meeting-topic">
+                        Group 1
+                      </div>
+                      <span style="font-size: 11px;">
+                        <div class="created-by">Hosted By:
+                        Samee Shaik
+                        </div>
+                        <div class="created-on" >Started Time:
+                          16 Aug 2023, 08:56 PM
+                        </div>
+                      </span>
+                    </span>
+                    <div class="actions-card">
+                      <button  class="join-meeting">
+                        Join
+                      </button>
+                      <div class="share" (click)="meetingInvite(meeting)">
+                        <i class="fa fa-share-alt"></i>
+                      </div>
+                    </div>
+                  </a>
+                  <a class="each-meeting shadow-c mb-1">
+                    <span>
+                      <div class="meeting-topic">
+                        Group 2
+                      </div>
+                      <span style="font-size: 11px;">
+                        <div class="created-by">Hosted By:
+                     Venugopal
+                        </div>
+                        <div class="created-on" >Started Time:
+                          28 Aug 2023, 10:56 PM
+                        </div>
+                      </span>
+                    </span>
+                    <div class="actions-card">
+                      <button  class="join-meeting">
+                        Join
+                      </button>
+                      <div class="share" (click)="meetingInvite(meeting)">
+                        <i class="fa fa-share-alt"></i>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+          </div>
+<!--latest two records end-->
+          <div class="d-flex justify-content-center mt-3">
+              <button class="custom-button-tiny primary"
+              (click)="openMeetingsListDialog()">
+              More
+            </button>
+          </div>
         </div>
-
       </div>
-
-
     </div>
 
     <ng-template #meetingContainer></ng-template>

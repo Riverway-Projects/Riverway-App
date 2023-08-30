@@ -258,22 +258,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   meetingInvite(meetingDetails: any) {
-    this.api
-      .getMeetingOTMU({ meetingUUID: meetingDetails["meetingUUID"] })
-      .subscribe((data: any) => {
-        this.meetingName = meetingDetails["meetingName"];
-        this.showInvite = true;
-        this.otum = data["otum"];
-        this.inviteMeetingData = meetingDetails;
-      });
+    this.showInvite = true;
+    // this.api
+    //   .getMeetingOTMU({ meetingUUID: meetingDetails["meetingUUID"] })
+    //   .subscribe((data: any) => {
+    //     this.meetingName = meetingDetails["meetingName"];
+    //     this.showInvite = true;
+    //     this.otum = data["otum"];
+    //     this.inviteMeetingData = meetingDetails;
+    //   });
 
-    this.logger.info(
-      "UI",
-      `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
-      { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
-      meetingDetails["meetingUUID"],
-      true
-    );
+    // this.logger.info(
+    //   "UI",
+    //   `User=>'${this.appContext.currentUser.userName}' opened Invite window from root-page in meeting =>'${meetingDetails["meetingName"]}'`,
+    //   { meetingData: meetingDetails, currentUser: this.appContext.currentUser },
+    //   meetingDetails["meetingUUID"],
+    //   true
+    // );
   }
 
   meetingDataInput(data: any) {
