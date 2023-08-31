@@ -191,14 +191,14 @@
           <div class="d-flex justify-content-center ">
              <div class="list-container">
                 <div>
-                  <a class="each-meeting shadow-c mb-1">
+                  <a *ngFor="let item of appContext.allEventList" class="each-meeting shadow-c mb-1">
                     <span>
                       <div class="meeting-topic">
-                        Group 1
+                        {{item?.eventName}}
                       </div>
                       <span style="font-size: 11px;">
                         <div class="created-by">Hosted By:
-                        Samee Shaik
+                        {{item?.eventCreatorName}}
                         </div>
                         <div class="created-on" >Started Time:
                           16 Aug 2023, 08:56 PM
@@ -206,15 +206,15 @@
                       </span>
                     </span>
                     <div class="actions-card">
-                      <button  class="join-meeting">
-                        Join
+                      <button  class="join-meeting" (click)="trackTeams(item)">
+                       Track team
                       </button>
-                      <div class="share" (click)="meetingInvite(meeting)">
+                      <div class="share" >
                         <i class="fa fa-share-alt"></i>
                       </div>
                     </div>
                   </a>
-                  <a class="each-meeting shadow-c mb-1">
+                  <!-- <a class="each-meeting shadow-c mb-1">
                     <span>
                       <div class="meeting-topic">
                         Group 2
@@ -236,7 +236,7 @@
                         <i class="fa fa-share-alt"></i>
                       </div>
                     </div>
-                  </a>
+                  </a> -->
                 </div>
               </div>
           </div>
@@ -284,12 +284,10 @@
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
 
-
-
 <p-dialog [(visible)]="showInvite" styleClass="invites-dialog" [closable]="true" [resizable]="false"
   [dismissableMask]="true" [modal]="true" [baseZIndex]="12000">
   <p-header>
-    Share invites
+    Share invites 
   </p-header>
 
   <div class="social-icons invite-icons dialog">

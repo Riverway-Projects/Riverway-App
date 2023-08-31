@@ -102,6 +102,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
                 // console.log(user,"user data")
                 this.currentuser = user?.userDetails;
+
                 let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
                 this.customerDetails = task?.task;
@@ -114,6 +115,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
                   this.showContent = true;
                   this.showData = "You order is on the way";
+                  console.log(this.currentuser,"this.currentuser")
                   let locp = JSON.parse(this.currentuser?.lastLoc)
                     this.data[i].lat = locp?.lat;
                     this.data[i].lng = locp?.lng;
@@ -215,22 +217,51 @@ export class DeliveryCustomerViewComponent implements OnInit {
            }
          
           })
-          this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-            // console.log(res,"detils socket");
-            this._logger.info("UI","user details updated Recived from socket",{data:res})
-            // if(res?.userUUID != this._appContext.currentUser.userUUID){
+          // this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
+          //   // console.log(res,"detils socket");
+          //   this._logger.info("UI","user details updated Recived from socket",{data:res})
+          //   // if(res?.userUUID != this._appContext.currentUser.userUUID){
            
+          //   for (let i = 0; i < this.data?.length;i++) {
+          //     let userid = 'User:'+this.data[i]?.userUUID;
+          //     if(res?.userUUID == userid){
+          //       this.data[i].userName = res?.userName;
+          //       this.data[i].userProfile = res?.userProfile;
+          //       } 
+          //      }
+          //     // }
+          // })
+          this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
+            this._logger.info("UI","user details updated Recived from socket",{data:res})
+            if(res?.userUUID != this._appContext.currentUser.userUUID){
             for (let i = 0; i < this.data?.length;i++) {
-              let userid = 'User:'+this.data[i]?.userUUID;
-              if(res?.userUUID == userid){
+              if(res?.userUUID == this.data[i]?.userUUID){
                 this.data[i].userName = res?.userName;
                 this.data[i].userProfile = res?.userProfile;
+                this.data[i].usermobile = res?.usermobile;
+                this.data[i].useremail = res?.useremail;
                 } 
                }
-              // }
+              }
           })
-          this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
+          // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
+          //   this._logger.info("UI","location reciving from socket",{data:res});
+          //   if(this.customerDetails.taskStatus == 1){
+          //   let userUUID = res?.userUUID.split(':')[1];
+          // for (let i = 0; i < this.data?.length;i++) {
+          //  if(userUUID == this.data[i]?.userUUID){
+          //   let loc:any = JSON.parse(res?.lastLoc);
+          //    this.data[i]['lat'] = loc?.lat;
+          //    this.data[i]['lng'] = loc?.lng;
+          //    this.deliveryloc = loc;
+          //     } 
+          //   }
+          //   }
+          // })
+          this.locservice.userLoc().subscribe((res:any) =>{
+            // alert("recived location")
             this._logger.info("UI","location reciving from socket",{data:res});
+            console.log(res,"res location")
             if(this.customerDetails.taskStatus == 1){
             let userUUID = res?.userUUID.split(':')[1];
           for (let i = 0; i < this.data?.length;i++) {
@@ -242,7 +273,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
               } 
             }
             }
-          })
+            })
    
 if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
 setInterval(()=>{

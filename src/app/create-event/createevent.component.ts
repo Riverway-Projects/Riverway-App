@@ -12,6 +12,7 @@ import { environment } from 'src/environments/environment';
 import { TrackerEventService } from "../service/tracker-event.service";
 import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
 import { TrackingUsersService } from "../service/tracking-users";
+import { TrackerApiService } from "../service/tracker-api.service";
 
 @Component({
   selector: "app-createevent",
@@ -47,7 +48,8 @@ adminSubmitShow:boolean = true;
     private locationService: LocationEventService,
     private trackerEventService: TrackerEventService,
     private trackerApiSocketService: TrackerApiSocketService,
-    private trackingUsersSocketService: TrackingUsersService
+    private trackingUsersSocketService: TrackingUsersService,
+    public trackerApi?:TrackerApiService
   ) { }
 
   ngOnInit() {
@@ -115,6 +117,10 @@ adminSubmitShow:boolean = true;
               this.hide.next(true);
               this.nextDialog.next(true);
             // });
+            this.trackerApi.getAllEventsApi('').subscribe(res=>{
+              // alert("t")
+              console.log(res,"res checking")
+            })
 
             this.api.generateOneTimeURL().subscribe((otu) => {
               this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");

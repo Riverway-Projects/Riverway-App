@@ -64,7 +64,7 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
   }
   ngOnInit(): void {
     console.log(this.currgeofenceData,"currgeofenceData")
-    this.apiService.getAllUsers().subscribe((users) => {
+    this.apiService.getAllUsers('').subscribe((users) => {
            // alert("all users api")
            this._logger.info("UI","getting all users",{component:"geofenceinfowindow",data:users})
             console.log(users,"get all users")
@@ -374,7 +374,7 @@ console.log(fil,"save after selected data");
       this.eventService.deleteGf(data);
     });
 
-    this.apiService.getAllUsers().subscribe((users) => {
+    this.apiService.getAllUsers('').subscribe((users) => {
       // alert("all users api")
       console.log(users,"get all users")
       let userList = users['usersData'];

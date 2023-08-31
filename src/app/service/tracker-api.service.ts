@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
 import { LoggerService } from './logger/logger.service';
@@ -219,10 +219,10 @@ export class TrackerApiService {
   }
 
 
-  getAllUsers(eventId = '') {
+  getAllUsers(eventId ) {
     console.log(eventId,"eventId")
     // TODO: Should return list of user objects from Redis by Event ID
-    // if (eventId == '') {
+    if (eventId == '' || eventId == undefined || eventId == null) {
       return this._http.get(this.GET_ALL_USERS_END_POINT, {
         withCredentials: true
       }).pipe(
@@ -232,16 +232,16 @@ export class TrackerApiService {
         )
       );
       //we have discussed with maya, maya said to use getallusers route every time.
-    // } else {
-    //   return this._http.post(this.GET_ALL_USERS_EVENT_END_POINT, { eventId: eventId }, {
-    //     withCredentials: true
-    //   }).pipe(
-    //     tap( // Log the result or error
-    //       data => this.log('getAllUsersForEvent', data),
-    //       error => this.error('getAllUsersForEvent`', error)
-    //     )
-    //   );
-    // }
+    } else {
+      return this._http.post(this.GET_ALL_USERS_EVENT_END_POINT, { eventId: eventId }, {
+        withCredentials: true
+      }).pipe(
+        tap( // Log the result or error
+          data => this.log('getAllUsersForEvent', data),
+          error => this.error('getAllUsersForEvent`', error)
+        )
+      );
+    }
   }
 
   removeUserFromGroup() {
@@ -1124,4 +1124,18 @@ getTaskInfoDetailsForCustomer(data:any){
     ))
 }
   //create assign api end here
+  getAllEventsApi(token?:any){
+    let url = this.GET_GROUP_LIST_ENDPOINT;
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'authUsrToken': `bearer ${token}`
+    });
+    
+  const requestOptions = { headers: headers };
+      return this._http.get(url
+        ).pipe(tap( // Log the result or error
+        data => this.log('created task assign sucessfully!', data),
+        error => this.error('created task assign unsucessfully!', error)
+      ))
+  }
 }

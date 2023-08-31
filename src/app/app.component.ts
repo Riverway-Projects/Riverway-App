@@ -20,6 +20,7 @@ import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
 import { LocationEventService } from './service/tracker-location.service';
 import { environment } from 'src/environments/environment';
+import { TrackerApiService } from './service/tracker-api.service';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -50,6 +51,7 @@ export class AppComponent implements OnInit {
     private logger: LoggerService,
     private rtc: RtcService,
     private router: Router,
+    public trackerApi?:TrackerApiService
   ) {
     this.appContext.sidebarActive = false;
   }
@@ -57,13 +59,15 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.router.events.subscribe((event: Event) => {
+    
       if (!!event && event instanceof RoutesRecognized) {
+        console.log(event,"event")
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
 
         let otum = params.otum ? params.otum : params.otu;
         this.otum = otum;
-
+console.log(this.otum,"otum")
         if (params.otu) {
           this.api.check(params.otu).subscribe((response: any) => {
             console.log(response,"respons")
@@ -82,7 +86,7 @@ export class AppComponent implements OnInit {
 
 
             } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
-
+              
             }
 
             if (response['data']['userData']) {
@@ -97,6 +101,15 @@ export class AppComponent implements OnInit {
             }, 500)
           });
         } else {
+          this.api.check(otum).subscribe((response: any) => {
+            console.log(response,"respons else");
+          })
+          // this.trackerApi.check(otum).subscribe((response: any) => {
+          //   console.log(response,"respons else");
+          
+
+          // })
+          
           this.api.meetingCheck(otum).subscribe((data: any) => {
             console.log("meetingcheck ...", data);
             this.appContext.meetingCheckData = data;
@@ -109,8 +122,14 @@ export class AppComponent implements OnInit {
             if (data['user']['userUUID']) { // user exist case..
 
               this.api.getEvent().subscribe((data: any) => {
-                this.appContext.eventData = data['data']['eventData'];
+                this.appContext.eventData = data['data']['eventData'];               
               });
+              this.api.getAllEvents().subscribe((res:any)=>{
+                alert("t")
+                console.log(res,"res checking");
+                this.appContext.allEventList = res?.eventList;
+                
+              })
 
               this.appContext.recentMeetings = data['allMeetings'];
               this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
@@ -130,7 +149,9 @@ export class AppComponent implements OnInit {
             }
           });
         }
+        
       }
+     
     });
 
     this.appContext.getMeetingsTrigger.subscribe(e => {

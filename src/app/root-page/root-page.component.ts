@@ -27,6 +27,7 @@ import * as _ from "lodash";
 import * as $ from "jquery";
 import * as moment from "moment";
 import { FeatureComingSoonComponent } from "../feature-coming-soon/feature-coming-soon.component";
+import { TrackerApiService } from "../service/tracker-api.service";
 
 @Component({
   selector: "app-root-page",
@@ -103,7 +104,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private resolver: ComponentFactoryResolver,
     private common: CommonService,
     public debugDialog: MatDialog,
-    public appContext?: ContextService
+    public appContext?: ContextService,
+    public trackerApi?:TrackerApiService
   ) {}
 
   installPwa(): void {
@@ -111,6 +113,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
@@ -179,6 +182,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     );
 
     this.route.queryParams.subscribe((params) => {
+      console.log(params.otum,"params.otum")
       if (params.otum) {
         //no user case otum case
         if (this.appContext.meetingCheckData["user"]["userUUID"] == undefined) {
@@ -257,7 +261,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
   }
 
-  meetingInvite(meetingDetails: any) {
+  meetingInvite(data) {
     this.showInvite = true;
     // this.api
     //   .getMeetingOTMU({ meetingUUID: meetingDetails["meetingUUID"] })
@@ -401,7 +405,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "show tracker dialog", {});
     }
   }
-
+  trackTeams(data){
+    alert("test")
+    console.log(data,"data")
+    this.appContext.eventData = data;
+    this.showTrackerDialog = true;
+    this.appContext.markerTrigger.next('show');
+  }
   hideTrackerDialog() {
     this.showTrackerDialog = false;
   }

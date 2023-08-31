@@ -257,6 +257,7 @@ distance:any;
 
 
   ngOnInit() {
+  
 //     var origin1 = new google.maps.LatLng(12.9955192,77.6847989);
 
 // var destinationA = 'meghana foods marathahalli bangalore';
@@ -302,6 +303,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.currentPosition = position;
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
+            console.log(this._appContext.eventData,"this.appContext.eventData")
           this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});

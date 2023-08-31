@@ -56,7 +56,7 @@ export class ContextService {
   userToken = "";
   socketToken = null;
   displayPicture = null;
-
+allEventList = [];
   diffLayout = true;
   showLoader = false;
   callingDialogRef;
