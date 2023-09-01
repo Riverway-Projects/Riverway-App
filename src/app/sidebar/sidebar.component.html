@@ -104,11 +104,11 @@
     </div>
   </div> -->
   <div class="sidebar-buttons">
-    <div class="meetings">
+    <!-- <div class="meetings">
       <div class="meeting-button" (click)="handleButtonClick('meeting')">
         Meetings
         <div class="actions">
-          <div class="call">
+          <div class="call" (click)="openMeetingsListDialog()">
             <i class="fa fa-list"></i>
           </div>
           <div class="call" (click)="scheduleMeeting($event);">
@@ -129,9 +129,9 @@
                 <div style="color: #eee; font-weight: normal; font-size: 12px;">Hosted By:
                   {{appContext.allUsersObj[meeting.value.createdby] &&
                   appContext.allUsersObj[meeting.value.createdby].userName}}
-                </div>
+                </div> -->
                 <!-- <span style="font-size: 11px;">{{meeting.key}}</span> -->
-              </span>
+              <!-- </span>
               <div class="actions">
                 <div class="join-meeting" *ngIf="meeting.value.initiated == 'true'" (click)="joinMeeting(meeting.key)">
                   Join
@@ -156,10 +156,10 @@
           </a>
         </div>
       </div>
-    </div>
+    </div> -->
 
 
-    <div class="groups">
+    <!-- <div class="groups">
       <div class="group-button" (click)="handleButtonClick('group')">
         Groups
         <span *ngIf="appContext.groupChats">
@@ -167,7 +167,7 @@
           <span class="badge badge-pill badge-danger">{{appContext.groupChats}}</span>
         </span>
       </div>
-    </div>
+    </div> -->
 
 
     <!-- <div class="chats">
@@ -183,6 +183,14 @@
     <div class="tracker">
       <div class="tracker-button" (click)="openTrackerDialog()">
         Tracker
+        <div class="actions">
+          <div class="call" (click)="openMeetingsListDialogSidenav()">
+            <i class="fa fa-list"></i>
+          </div>
+          <div class="create-meeting" (click)="createMeeting($event)">
+            <i class="fa fa-plus"></i>
+          </div>
+        </div>
         <!-- <span *ngIf="appContext.individualChats">
           <i class="fa fa-comment-o"></i>
           <span class="badge badge-pill badge-danger">{{appContext.individualChats}}</span>

@@ -17,14 +17,13 @@ import { ListDialogComponent } from "./../list-dialog/list-dialog.component";
   styleUrls: ["./sidebar.component.scss"]
 })
 export class SidebarComponent implements OnInit {
-
   constructor(
     private api: ApiService,
     private logger: LoggerService,
     public appContext: ContextService,
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
-    private router?: Router
+    private router?: Router,
   ) {
     // this.meetingModal();
     this.appContext.sidebarEvents.subscribe(data => {
@@ -246,6 +245,10 @@ export class SidebarComponent implements OnInit {
   taskManagementRoute(){
     this.router.navigate(['/taskManagement'])
     this.appContext.sidebarActive = false;
+    
   }
-
+  openMeetingsListDialogSidenav() {
+    this.appContext.sidebarEvents.next("open-list");
+    
+  }
 }

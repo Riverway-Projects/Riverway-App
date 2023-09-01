@@ -91,7 +91,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   registerForm: any;
   inviteMeetingData: any;
   disableJoinButtons = false;
-
   constructor(
     private router: Router,
     private rtc: RtcService,
@@ -773,5 +772,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         panelClass: 'feature-coming-popup',
        
       }); 
+  }
+  taskManagementRoute(){
+    this.router.navigate(['/taskManagement'])
+    this.appContext.sidebarActive = false;
+    this.appContext.isActiveInMeeting = false;
   }
 }
