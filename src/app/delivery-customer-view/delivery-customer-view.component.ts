@@ -291,7 +291,8 @@ setInterval(()=>{
     }
     service.getDistanceMatrix(req).then((response) => {
       this.distanceData = response?.rows[0]?.elements[0];
-      // console.log(this.distanceData,"distancedata"); 
+      console.log(this.distanceData,"distancedata map"); 
+      // if(this.distanceData?.distance?.text < 100)
     })
  
 },30000)
