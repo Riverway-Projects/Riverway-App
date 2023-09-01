@@ -248,7 +248,31 @@ export class SidebarComponent implements OnInit {
     
   }
   openMeetingsListDialogSidenav() {
-    this.appContext.sidebarEvents.next("open-list");
+    this.appContext.sidebarActive = false;
+      const dialogConfig:any = new MatDialogConfig();
+
+      if (window.innerWidth > 800) {
+        dialogConfig.height = "400px";
+        dialogConfig.width = "650px";
+      }
+      dialogConfig.autoFocus = false;
+      dialogConfig.panelClass = "list-dialog-dialog";
+
+      let data: any = {};
+
+        data = {
+          ...data,
+          title: 'Meetings',
+          key: 'meeting',
+          all: this.appContext.meetingsList,
+          hosted: this.appContext.hostedMeetingsList,
+          ongoing: this.appContext.ongoingMeetingsList,
+          scheduled: this.appContext.scheduledMeetingsList,
+          joined: this.appContext.joinedMeetingsList,
+        }
+        dialogConfig.data = data;
+   
+    this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
     
   }
 }

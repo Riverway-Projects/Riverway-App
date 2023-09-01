@@ -81,6 +81,7 @@ export class ListDialogComponent implements OnInit {
     });
   }
   closepopup(){
+    this.appContext.sidebarEvents.next("");
     this.dialogRef.close();
   }
   removeUser(user: any) {
