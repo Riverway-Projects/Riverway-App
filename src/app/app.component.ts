@@ -125,7 +125,7 @@ console.log(this.otum,"otum")
                 this.appContext.eventData = data['data']['eventData'];               
               });
               this.api.getAllEvents().subscribe((res:any)=>{
-                alert("t")
+                // alert("t")
                 console.log(res,"res checking");
                 this.appContext.allEventList = res?.eventList;
                 

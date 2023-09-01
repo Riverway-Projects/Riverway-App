@@ -18,7 +18,7 @@ import { CommonService } from "./../service/common.service";
 import { LoggerService } from "./../service/logger/logger.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { DebugWindowComponent } from "./../portal/debug-window/debug-window.component";
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA, MatDialogConfig } from '@angular/material/dialog';
 
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
@@ -28,6 +28,7 @@ import * as $ from "jquery";
 import * as moment from "moment";
 import { FeatureComingSoonComponent } from "../feature-coming-soon/feature-coming-soon.component";
 import { TrackerApiService } from "../service/tracker-api.service";
+import { ListDialogComponent } from "../list-dialog/list-dialog.component";
 
 @Component({
   selector: "app-root-page",
@@ -104,7 +105,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private common: CommonService,
     public debugDialog: MatDialog,
     public appContext?: ContextService,
-    public trackerApi?:TrackerApiService
+    public trackerApi?:TrackerApiService,
+    private dialog?: MatDialog,
+    private listDialogRef?: MatDialogRef<ListDialogComponent>,
   ) {}
 
   installPwa(): void {
@@ -228,7 +231,32 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   openMeetingsListDialog() {
-    this.appContext.sidebarEvents.next("open-list");
+    // this.appContext.sidebarEvents.next("open-list");
+    this.appContext.sidebarActive = false;
+      const dialogConfig:any = new MatDialogConfig();
+
+      if (window.innerWidth > 800) {
+        dialogConfig.height = "400px";
+        dialogConfig.width = "650px";
+      }
+      dialogConfig.autoFocus = false;
+      dialogConfig.panelClass = "list-dialog-dialog";
+
+      let data: any = {};
+
+        data = {
+          ...data,
+          title: 'Meetings',
+          key: 'meeting',
+          all: this.appContext.meetingsList,
+          hosted: this.appContext.hostedMeetingsList,
+          ongoing: this.appContext.ongoingMeetingsList,
+          scheduled: this.appContext.scheduledMeetingsList,
+          joined: this.appContext.joinedMeetingsList,
+        }
+        dialogConfig.data = data;
+   
+    this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
   }
 
   async meetingTopicInput(event) {
@@ -405,11 +433,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
   trackTeams(data){
-    alert("test")
     console.log(data,"data")
     this.appContext.eventData = data;
     this.showTrackerDialog = true;
     this.appContext.markerTrigger.next('show');
+  }
+  dateconvert(data){ 
+   const d = new Date(1693551270320);
+
+   return d;
   }
   hideTrackerDialog() {
     this.showTrackerDialog = false;
