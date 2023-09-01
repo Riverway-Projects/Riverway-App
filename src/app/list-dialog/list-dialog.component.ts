@@ -80,7 +80,9 @@ export class ListDialogComponent implements OnInit {
       }
     });
   }
-
+  closepopup(){
+    this.dialogRef.close();
+  }
   removeUser(user: any) {
     this.showGroupMembers = false;
     // this.api.removeUser().subscribe((data) => {

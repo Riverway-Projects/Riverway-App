@@ -405,11 +405,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
   trackTeams(data){
-    alert("test")
     console.log(data,"data")
     this.appContext.eventData = data;
     this.showTrackerDialog = true;
     this.appContext.markerTrigger.next('show');
+  }
+  dateconvert(data){ 
+   const d = new Date(1693551270320);
+
+   return d;
   }
   hideTrackerDialog() {
     this.showTrackerDialog = false;
