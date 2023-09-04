@@ -20,7 +20,7 @@ export class ScheduleConferenceComponent {
   @Output() meetingData = new EventEmitter<any>();
 
   myControl = new FormControl("");
-  date;
+  date = moment().format("YYYY-MM-DD");
   minDate = new Date();
   display: Boolean = true;
   dateValue = `${
