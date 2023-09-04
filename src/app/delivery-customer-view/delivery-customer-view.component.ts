@@ -93,6 +93,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
             // console.log(res,"res checking customer");
             this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
                 // console.log(task,"task data");
+                let locTaskId = {
+                  taskId:task?.task?.taskId
+                }
+                this._event.taskSubscribe(locTaskId);
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
@@ -100,7 +104,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
               let userid = 'User:'+task?.task?.taskerId
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
-                // console.log(user,"user data")
+                console.log(user,"delivery user data:IOTGetUserDetails")
                 this.currentuser = user?.userDetails;
                 let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}

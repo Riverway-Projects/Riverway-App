@@ -167,31 +167,90 @@
         <div class="btn-handles">
           <div class="actions fadeInUp" style="margin: 10px auto;">
             <!-- (click)="track_deliveries_tooltip.show()" -->
-            <button class="tracker-deliveries-btn" id="TrackDeliveries" 
-               (click)="trackDeliveries()">
-              Track deliveries
+            <button class="tracker-deliveries-btn" id="track-btn" 
+            (click)="showTrackTeamDialog()">
+            Track team
             </button>
             <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
 #where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
-            <button (click)="trackDeliveries()" 
-               matTooltipPosition="above" class="custom-button small"
-              id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
-              Let others know where I'm
-            </button>
+                <button (click)="taskManagementRoute()"
+                matTooltipPosition="above" class="custom-button small"
+                id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
+                Assign task
+                </button>
           </div>
 
-          <div class="d-flex justify-content-center">
+          <!-- <div class="d-flex justify-content-center">
             <button class="custom-button small track-btn" id="track-btn" (click)="showTrackTeamDialog()">
               Track team
             </button>
-          </div>
+          </div> -->
+                 <!----latest two records start *ngFor="let item of appContext.allEventList"-->      
+                 <div class="d-flex justify-content-center ">
+                  <div class="list-container">
+                     <div>
+                       <a  class="each-meeting shadow-c mb-1">
+                         <span>
+                           <div class="meeting-topic">
+                             <!-- {{item?.eventName}} -->event name
+                           </div>
+                           <span style="font-size: 11px;">
+                             <div class="created-by">Hosted By:
+                             <!-- {{item?.eventCreatorName}} -->venu
+                             </div>
+                             <div class="created-on" >Started Time:
+                               <!-- {{dateconvert(item?.eventCreatedTS) | date}} -->22/03/2023
+                             </div>
+                           </span>
+                         </span>
+                         <div class="actions-card">
+                           <button  class="join-meeting" (click)="trackTeams(item)">
+                            Start
+                           </button>
+                           <div class="share" >
+                             <i class="fa fa-share-alt"></i>
+                           </div>
+                         </div>
+                       </a>
+                       <!-- <a class="each-meeting shadow-c mb-1">
+                         <span>
+                           <div class="meeting-topic">
+                             Group 2
+                           </div>
+                           <span style="font-size: 11px;">
+                             <div class="created-by">Hosted By:
+                          Venugopal
+                             </div>
+                             <div class="created-on" >Started Time:
+                               28 Aug 2023, 10:56 PM
+                             </div>
+                           </span>
+                         </span>
+                         <div class="actions-card">
+                           <button  class="join-meeting">
+                             Join
+                           </button>
+                           <div class="share" (click)="meetingInvite(meeting)">
+                             <i class="fa fa-share-alt"></i>
+                           </div>
+                         </div>
+                       </a> -->
+                     </div>
+                   </div>
+               </div>
+     <!--latest two records end-->
+               <div class="d-flex justify-content-center mt-3">
+                   <button class="custom-button-tiny primary"
+                   (click)="openMeetingsListDialog()">
+                   More
+                 </button>
+               </div>
         </div>
 
       </div>
 
-
     </div>
-
+   
     <ng-template #meetingContainer></ng-template>
     <!-- <ng-template #chatContainer></ng-template> -->
     <!-- <ng-template #autoPopupChatContainer></ng-template> -->
