@@ -35,7 +35,14 @@ export class ParticipantCardComponent implements AfterViewInit {
     private cd: ChangeDetectorRef,
     private common: CommonService,
     private logger: LoggerService
-  ) {}
+  ) {
+    this.appContext.jpeer.onlocalStream.subscribe(stream => {
+      console.log("+++VSSG", this.participantVideo.nativeElement)
+      this.appContext.localStream = stream;
+      this.participantVideo.nativeElement.muted = true;
+      this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+    })
+  }
 
   ngOnInit() {
     this.participant = this.participantFacade?.participant || {};

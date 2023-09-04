@@ -268,14 +268,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           "rtc-connect"
         );
 
-        if(this.appContext.currentMeetingFacade) {
+        if (this.appContext.currentMeetingFacade) {
           this.appContext.currentMeetingFacade.fireVerifyConnection();
         }
       }
     });
 
-    this.common.scheduleMeeting.subscribe(data => {
-      if(data == 'open') {
+    this.common.scheduleMeeting.subscribe((data) => {
+      if (data == "open") {
         this.showScheduleMeeting = true;
       }
     });
@@ -357,7 +357,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
-    this.appContext.checkAndEndTour('root');
+    this.appContext.checkAndEndTour("root");
   }
 
   async meetingTopicInput(event) {
@@ -492,7 +492,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser ||
       this.appContext.meetingCheckData["user"]["email"]
     ) {
-      if(editMeeting) {
+      if (editMeeting) {
         this.appContext.editScheduleMeetingObj = editMeeting;
       } else {
         this.appContext.editScheduleMeetingObj = null;
@@ -507,7 +507,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
       );
-    } else { 
+    } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
       this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");

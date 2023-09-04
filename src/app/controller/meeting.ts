@@ -16,6 +16,7 @@ import { Host } from "./host";
 // import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
 import { PeerConnection } from "./peerconnection";
+import { JPeer } from "../controller/jpeer";
 
 class MeetingState {
   meetingUUID: string;
@@ -748,6 +749,8 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
+    this.appContext.jpeer = new JPeer(this.appContext);
+
     sessionStorage.setItem("joinTime", Date.now().toString());
     sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
 
@@ -791,6 +794,10 @@ export class Meeting {
               "Facade",
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
+
+            setTimeout(() => {
+              this.appContext.jpeer.join();
+            }, 2000);
 
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {

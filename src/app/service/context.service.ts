@@ -17,6 +17,7 @@ import { Meeting } from "../controller/meeting";
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 import { TourService } from "ngx-ui-tour-ngx-bootstrap";
 import { tour } from "../tour";
+import { JPeer } from "../controller/jpeer";
 
 @Injectable({
   providedIn: "root",
@@ -54,6 +55,7 @@ export class ContextService {
   userToken = "";
   socketToken = null;
   displayPicture = null;
+  jpeer: JPeer = null;
 
   showLoader = false;
   isOnline = false;

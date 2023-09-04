@@ -1,0 +1,840 @@
+import Janus from "../../assets/js/janus.es";
+import adapter from "webrtc-adapter";
+import { ContextService } from "./../service/context.service";
+import { Subject } from "rxjs";
+
+export class JPeer {
+  pluginHandle = null;
+  appContext: ContextService;
+  jHandle = null;
+  myid = null;
+  mypvtid = null;
+  feedStreams = {};
+  feeds = [];
+  localVideos = 0;
+  localTracks = {};
+  mystream = null;
+  onlocalStream = new Subject();
+  opaqueId = "videoroomtest-" + Janus.randomString(12);
+  roomId = 1234;
+
+  constructor(appContext) {
+    this.appContext = appContext;
+    this.appContext["janus"] = this;
+    this.setup();
+  }
+
+  async setup() {
+    await this.initJanus();
+    await this.setupJanus();
+    await this.setupPlugin();
+  }
+
+  initJanus() {
+    return new Promise((resolve, reject) => {
+      Janus.init({
+        debug: true,
+        dependencies: Janus.useDefaultDependencies({ adapter: adapter }), // or: Janus.useOldDependencies() to get the behaviour of previous Janus versions
+        callback: () => resolve(true),
+      });
+    });
+  }
+
+  setupJanus() {
+    return new Promise((resolve, reject) => {
+      this.jHandle = new Janus({
+        server:
+          "http://ec2-13-127-220-129.ap-south-1.compute.amazonaws.com:8088/janus",
+        iceServers: [
+          {
+            urls: [
+              "turn:turn.riverway.in:3478",
+              "turn:turn.riverway.in:5349",
+              "stun:stun.riverway.in:3478",
+              "stun:stun.riverway.in:5349",
+            ],
+            username: "riverway",
+            credential: "Apollo13",
+          },
+        ],
+        success: () => {
+          // Done! attach to plugin XYZ
+          console.log("Janus Attach Success.");
+          resolve(true);
+        },
+        error: function (cause) {
+          // Error, can't go on...
+          reject(cause);
+        },
+        destroyed: function () {
+          // I should get rid of this
+        },
+      });
+    });
+  }
+
+  setupPlugin() {
+    this.jHandle.attach({
+      plugin: "janus.plugin.videoroom",
+      opaqueId: this.opaqueId,
+      success: (pluginHandle) => {
+        $("#details").remove();
+        this.pluginHandle = pluginHandle;
+        Janus.log(
+          "Plugin attached! (" +
+            this.pluginHandle.getPlugin() +
+            ", id=" +
+            this.pluginHandle.getId() +
+            ")"
+        );
+        Janus.log("  -- This is a publisher/manager");
+      },
+      error: function (error) {
+        Janus.error("  -- Error attaching plugin...", error);
+      },
+      consentDialog: function (on) {
+        Janus.log("Consent dialog should be " + (on ? "on" : "off") + " now");
+      },
+      iceState: function (state) {
+        Janus.log("ICE state changed to " + state);
+      },
+      mediaState: function (medium, on, mid) {
+        Janus.log(
+          "Janus " +
+            (on ? "started" : "stopped") +
+            " receiving our " +
+            medium +
+            " (mid=" +
+            mid +
+            ")"
+        );
+      },
+      webrtcState: function (on) {
+        Janus.log(
+          "Janus says our WebRTC PeerConnection is: " +
+            (on ? "up" : "down") +
+            " now"
+        );
+        // if (!on) return;
+
+        // $("#bitrate a").click(() => {
+        //   let id = $(this).attr("id");
+        //   let bitrate = parseInt(id) * 1000;
+        //   if (bitrate === 0) {
+        //     Janus.log("Not limiting bandwidth via REMB");
+        //   } else {
+        //     Janus.log("Capping bandwidth to " + bitrate + " via REMB");
+        //   }
+
+        //   this.pluginHandle.send({
+        //     message: { request: "configure", bitrate: bitrate },
+        //   });
+        //   return false;
+        // });
+      },
+      slowLink: function (uplink, lost, mid) {
+        Janus.warn(
+          "Janus reports problems " +
+            (uplink ? "sending" : "receiving") +
+            " packets on mid " +
+            mid +
+            " (" +
+            lost +
+            " lost packets)"
+        );
+      },
+      onmessage: this.handleOnMessage.bind(this),
+      onlocaltrack: (track, on) => {
+        Janus.debug("Local track " + (on ? "added" : "removed") + ":", track);
+        // We use the track ID as name of the element, but it may contain invalid characters
+        let trackId = track.id.replace(/[{}]/g, "");
+        if (!on) {
+          // Track removed, get rid of the stream and the rendering
+          let stream = this.localTracks[trackId];
+          if (stream) {
+            try {
+              let tracks = stream.getTracks();
+              for (let i in tracks) {
+                let mst = tracks[i];
+                if (mst !== null && mst !== undefined) mst.stop();
+              }
+            } catch (e) {}
+          }
+
+          if (track.kind === "video") {
+            $("#myvideo" + trackId).remove();
+            this.localVideos--;
+            if (this.localVideos === 0) {
+              // No video, at least for now: show a placeholder
+            }
+          }
+          delete this.localTracks[trackId];
+          return;
+        }
+
+        // If we're here, a new track was added
+        let stream = this.localTracks[trackId];
+        if (stream) {
+          // We've been here already
+          return;
+        }
+
+        if (track.kind === "audio") {
+          // We ignore local audio tracks, they'd generate echo anyway
+          if (this.localVideos === 0) {
+            // No video, at least for now: show a placeholder
+          }
+        } else {
+          // New video track: create a stream out of it
+          this.localVideos++;
+          stream = new MediaStream([track]);
+          this.localTracks[trackId] = stream;
+          // attach to self card
+          // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
+          // emit local stream to all.
+          this.onlocalStream.next(stream);
+        }
+
+        if (
+          this.pluginHandle.webrtcStuff.pc.iceConnectionState !== "completed" &&
+          this.pluginHandle.webrtcStuff.pc.iceConnectionState !== "connected"
+        ) {
+          // show publishing message here.
+        }
+      },
+      // eslint-disable-next-line no-unused-vars
+      onremotetrack: function (track, mid, on) {
+        // The publisher stream is sendonly, we don't expect anything here
+      },
+      oncleanup: function () {
+        Janus.log(
+          " ::: Got a cleanup notification: we are unpublished now :::"
+        );
+        this.mystream = null;
+        delete this.feedStreams[this.myid];
+        this.localTracks = {};
+        this.localVideos = 0;
+      },
+    });
+  }
+
+  publishOwnFeed(useAudio) {
+    // Publish our stream
+    // We want sendonly audio and video (uncomment the data track
+    // too if you want to publish via datachannels as well)
+    let tracks = [];
+    if (useAudio) tracks.push({ type: "audio", capture: true, recv: false });
+    tracks.push({
+      type: "video",
+      capture: true,
+      recv: false,
+      // We may need to enable simulcast or SVC on the video track
+      simulcast: true,
+      // We only support SVC for VP9 and (still WIP) AV1
+      svc: null,
+    });
+    //~ tracks.push({ type: 'data' });
+
+    this.pluginHandle.createOffer({
+      tracks: tracks,
+      customizeSdp: function (jsep) {
+        // If DTX is enabled, munge the SDP
+        // if(doDtx) {
+        //   jsep.sdp = jsep.sdp.replace("useinbandfec=1", "useinbandfec=1;usedtx=1")
+        // }
+      },
+      success: (jsep) => {
+        Janus.debug("Got publisher SDP!", jsep);
+        let publish = { request: "configure", audio: useAudio, video: true };
+        // You can force a specific codec to use when publishing by using the
+        // audiocodec and videocodec properties, for instance:
+        // 		publish["audiocodec"] = "opus"
+        // to force Opus as the audio codec to use, or:
+        // 		publish["videocodec"] = "vp9"
+        // to force VP9 as the videocodec to use. In both case, though, forcing
+        // a codec will only work if: (1) the codec is actually in the SDP (and
+        // so the browser supports it), and (2) the codec is in the list of
+        // allowed codecs in a room. With respect to the point (2) above,
+        // refer to the text in janus.plugin.videoroom.jcfg for more details.
+        // We allow people to specify a codec via query string, for demo purposes
+        // if(acodec)
+        //   publish["audiocodec"] = acodec;
+        // if(vcodec)
+        //   publish["videocodec"] = vcodec;
+        this.pluginHandle.send({ message: publish, jsep: jsep });
+      },
+      error: function (error) {
+        Janus.error("WebRTC error:", error);
+        if (useAudio) {
+          // publishOwnFeed(false);
+        } else {
+          // bootbox.alert("WebRTC error... " + error.message);
+          // $('#publish').removeAttr('disabled').click(function() { publishOwnFeed(true); });
+        }
+      },
+    });
+  }
+
+  newRemoteFeed(id, display, streams) {
+    // A new feed has been published, create a new plugin handle and attach to it as a subscriber
+    let remoteFeed = null;
+    if (!streams) streams = this.feedStreams[id];
+    this.jHandle.attach({
+      plugin: "janus.plugin.videoroom",
+      opaqueId: this.opaqueId,
+      success: (pluginHandle) => {
+        remoteFeed = pluginHandle;
+        remoteFeed.remoteTracks = {};
+        remoteFeed.remoteVideos = 0;
+        remoteFeed.simulcastStarted = false;
+        remoteFeed.svcStarted = false;
+        Janus.log(
+          "Plugin attached! (" +
+            remoteFeed.getPlugin() +
+            ", id=" +
+            remoteFeed.getId() +
+            ")"
+        );
+        Janus.log("  -- This is a subscriber");
+        // Prepare the streams to subscribe to, as an array: we have the list of
+        // streams the feed is publishing, so we can choose what to pick or skip
+        let subscription = [];
+        for (let i in streams) {
+          let stream = streams[i];
+          // If the publisher is VP8/VP9 and this is an older Safari, let's avoid video
+          if (
+            stream.type === "video" &&
+            Janus.webRTCAdapter.browserDetails.browser === "safari" &&
+            ((stream.codec === "vp9" && !Janus.safariVp9) ||
+              (stream.codec === "vp8" && !Janus.safariVp8))
+          ) {
+            // toastr.warning("Publisher is using " + stream.codec.toUpperCase +
+            // ", but Safari doesn't support it: disabling video stream #" + stream.mindex);
+            continue;
+          }
+          subscription.push({
+            feed: stream.id, // This is mandatory
+            mid: stream.mid, // This is optional (all streams, if missing)
+          });
+          // FIXME Right now, this is always the same feed: in the future, it won't
+          remoteFeed.rfid = stream.id;
+          // remoteFeed.rfdisplay = escapeXmlTags(stream.display);
+          remoteFeed.rfdisplay = this.escapeXmlTags(stream.display);
+        }
+        // We wait for the plugin to send us an offer
+        let subscribe = {
+          request: "join",
+          room: this.roomId,
+          ptype: "subscriber",
+          streams: subscription,
+          use_msid: false,
+          private_id: this.mypvtid,
+        };
+        remoteFeed.send({ message: subscribe });
+      },
+      error: function (error) {
+        Janus.error("  -- Error attaching plugin...", error);
+        // bootbox.alert("Error attaching plugin... " + error);
+      },
+      iceState: function (state) {e43
+        Janus.log(
+          "ICE state (feed #" + remoteFeed.rfindex + ") changed to " + state
+        );
+      },
+      webrtcState: function (on) {
+        Janus.log(
+          "Janus says this WebRTC PeerConnection (feed #" +
+            remoteFeed.rfindex +
+            ") is " +
+            (on ? "up" : "down") +
+            " now"
+        );
+      },
+      slowLink: function (uplink, lost, mid) {
+        Janus.warn(
+          "Janus reports problems " +
+            (uplink ? "sending" : "receiving") +
+            " packets on mid " +
+            mid +
+            " (" +
+            lost +
+            " lost packets)"
+        );
+      },
+      onmessage:  (msg, jsep) => {
+        Janus.debug(" ::: Got a message (subscriber) :::", msg);
+        let event = msg["videoroom"];
+        Janus.debug("Event: " + event);
+        if (msg["error"]) {
+          // bootbox.alert(msg["error"]);
+        } else if (event) {
+          if (event === "attached") {
+            // Subscriber created and attached
+            for (let i = 1; i < 6; i++) {
+              if (!this.feeds[i]) {
+                this.feeds[i] = remoteFeed;
+                remoteFeed.rfindex = i;
+                break;
+              }
+            }
+            Janus.log("Successfully attached to feed in room " + msg["room"]);
+          } else if (event === "event") {
+            // Check if we got a simulcast-related event from this publisher
+            let substream = msg["substream"];
+            let temporal = msg["temporal"];
+            if (
+              (substream !== null && substream !== undefined) ||
+              (temporal !== null && temporal !== undefined)
+            ) {
+              if (!remoteFeed.simulcastStarted) {
+                remoteFeed.simulcastStarted = true;
+                // Add some new buttons
+                // addSimulcastSvcButtons(remoteFeed.rfindex, true);
+              }
+              // We just received notice that there's been a switch, update the buttons
+              // updateSimulcastSvcButtons(remoteFeed.rfindex, substream, temporal);
+            }
+            // Or maybe SVC?
+            let spatial = msg["spatial_layer"];
+            temporal = msg["temporal_layer"];
+            if (
+              (spatial !== null && spatial !== undefined) ||
+              (temporal !== null && temporal !== undefined)
+            ) {
+              if (!remoteFeed.svcStarted) {
+                remoteFeed.svcStarted = true;
+                // Add some new buttons
+                // addSimulcastSvcButtons(remoteFeed.rfindex, true);
+              }
+              // We just received notice that there's been a switch, update the buttons
+              // updateSimulcastSvcButtons(remoteFeed.rfindex, spatial, temporal);
+            }
+          } else {
+            // What has just happened?
+          }
+        }
+
+        if (jsep) {
+          Janus.debug("Handling SDP as well...", jsep);
+          let stereo = jsep.sdp.indexOf("stereo=1") !== -1;
+          // Answer and attach
+          remoteFeed.createAnswer({
+            jsep: jsep,
+            // We only specify data channels here, as this way in
+            // case they were offered we'll enable them. Since we
+            // don't mention audio or video tracks, we autoaccept them
+            // as recvonly (since we won't capture anything ourselves)
+            tracks: [{ type: "data" }],
+            customizeSdp: function (jsep) {
+              if (stereo && jsep.sdp.indexOf("stereo=1") == -1) {
+                // Make sure that our offer contains stereo too
+                jsep.sdp = jsep.sdp.replace(
+                  "useinbandfec=1",
+                  "useinbandfec=1;stereo=1"
+                );
+              }
+            },
+            success: (jsep) => {
+              Janus.debug("Got SDP!", jsep);
+              let body = { request: "start", room: this.roomId };
+              remoteFeed.send({ message: body, jsep: jsep });
+            },
+            error: function (error) {
+              Janus.error("WebRTC error:", error);
+              // bootbox.alert("WebRTC error... " + error.message);
+            },
+          });
+        }
+      },
+      // eslint-disable-next-line no-unused-vars
+      onlocaltrack: function (track, on) {
+        // The subscriber stream is recvonly, we don't expect anything here
+      },
+      onremotetrack: function (track, mid, on, metadata) {
+        Janus.debug(
+          "Remote feed #" +
+            remoteFeed.rfindex +
+            ", remote track (mid=" +
+            mid +
+            ") " +
+            (on ? "added" : "removed") +
+            (metadata ? " (" + metadata.reason + ") " : "") +
+            ":",
+          track
+        );
+        if (!on) {
+          // Track removed, get rid of the stream and the rendering
+          $("#remotevideo" + remoteFeed.rfindex + "-" + mid).remove();
+          if (track.kind === "video") {
+            remoteFeed.remoteVideos--;
+            if (remoteFeed.remoteVideos === 0) {
+              // No video, at least for now: show a placeholder
+              if (
+                $("#videoremote" + remoteFeed.rfindex + " .no-video-container")
+                  .length === 0
+              ) {
+                $("#videoremote" + remoteFeed.rfindex).append(
+                  '<div class="no-video-container">' +
+                    '<i class="fa fa-video-camera fa-5 no-video-icon"></i>' +
+                    '<span class="no-video-text">No remote video available</span>' +
+                    "</div>"
+                );
+              }
+            }
+          }
+          delete remoteFeed.remoteTracks[mid];
+          return;
+        }
+        // If we're here, a new track was added
+        if (remoteFeed.spinner) {
+          remoteFeed.spinner.stop();
+          remoteFeed.spinner = null;
+        }
+        if ($("#remotevideo" + remoteFeed.rfindex + "-" + mid).length > 0)
+          return;
+        if (track.kind === "audio") {
+          // New audio track: create a stream out of it, and use a hidden <audio> element
+          let stream = new MediaStream([track]);
+          remoteFeed.remoteTracks[mid] = stream;
+          Janus.log("Created remote audio stream:", stream);
+          $("#videoremote" + remoteFeed.rfindex).append(
+            '<audio class="hide" id="remotevideo' +
+              remoteFeed.rfindex +
+              "-" +
+              mid +
+              '" autoplay playsinline/>'
+          );
+          Janus.attachMediaStream(
+            $("#remotevideo" + remoteFeed.rfindex + "-" + mid).get(0),
+            stream
+          );
+          if (remoteFeed.remoteVideos === 0) {
+            // No video, at least for now: show a placeholder
+            if (
+              $("#videoremote" + remoteFeed.rfindex + " .no-video-container")
+                .length === 0
+            ) {
+              $("#videoremote" + remoteFeed.rfindex).append(
+                '<div class="no-video-container">' +
+                  '<i class="fa fa-video-camera fa-5 no-video-icon"></i>' +
+                  '<span class="no-video-text">No remote video available</span>' +
+                  "</div>"
+              );
+            }
+          }
+        } else {
+          // New video track: create a stream out of it
+          remoteFeed.remoteVideos++;
+          $(
+            "#videoremote" + remoteFeed.rfindex + " .no-video-container"
+          ).remove();
+          let stream = new MediaStream([track]);
+          remoteFeed.remoteTracks[mid] = stream;
+          Janus.log("Created remote video stream:", stream);
+          $("#videoremote" + remoteFeed.rfindex).append(
+            '<video class="rounded centered" id="remotevideo' +
+              remoteFeed.rfindex +
+              "-" +
+              mid +
+              '" width=100% autoplay playsinline/>'
+          );
+          $("#videoremote" + remoteFeed.rfindex).append(
+            '<span class="label label-primary hide" id="curres' +
+              remoteFeed.rfindex +
+              '" style="position: absolute; bottom: 0px; left: 0px; margin: 15px;"></span>' +
+              '<span class="label label-info hide" id="curbitrate' +
+              remoteFeed.rfindex +
+              '" style="position: absolute; bottom: 0px; right: 0px; margin: 15px;"></span>'
+          );
+          Janus.attachMediaStream(
+            $("#remotevideo" + remoteFeed.rfindex + "-" + mid).get(0),
+            stream
+          );
+          // Note: we'll need this for additional videos too
+          // if (!bitrateTimer[remoteFeed.rfindex]) {
+          //   $("#curbitrate" + remoteFeed.rfindex)
+          //     .removeClass("hide")
+          //     .show();
+          //   bitrateTimer[remoteFeed.rfindex] = setInterval(function () {
+          //     if (!$("#videoremote" + remoteFeed.rfindex + " video").get(0))
+          //       return;
+          //     // Display updated bitrate, if supported
+          //     let bitrate = remoteFeed.getBitrate();
+          //     // $('#curbitrate'+remoteFeed.rfindex).text(bitrate);
+          //     // Check if the resolution changed too
+          //     let width = $("#videoremote" + remoteFeed.rfindex + " video").get(
+          //       0
+          //     ).videoWidth;
+          //     let height = $(
+          //       "#videoremote" + remoteFeed.rfindex + " video"
+          //     ).get(0).videoHeight;
+          //     if (width > 0 && height > 0) {
+          //       let res = width + "x" + height;
+          //       if (remoteFeed.simulcastStarted) res += " (simulcast)";
+          //       else if (remoteFeed.svcStarted) res += " (SVC)";
+          //       // $('#curres'+remoteFeed.rfindex).removeClass('hide').text(res).show();
+          //     }
+          //   }, 1000);
+          // }
+        }
+      },
+      oncleanup: function () {
+        Janus.log(
+          " ::: Got a cleanup notification (remote feed " + id + ") :::"
+        );
+        if (remoteFeed.spinner) remoteFeed.spinner.stop();
+        remoteFeed.spinner = null;
+        $("#remotevideo" + remoteFeed.rfindex).remove();
+        $("#waitingvideo" + remoteFeed.rfindex).remove();
+        $("#novideo" + remoteFeed.rfindex).remove();
+        $("#curbitrate" + remoteFeed.rfindex).remove();
+        $("#curres" + remoteFeed.rfindex).remove();
+        // if (bitrateTimer[remoteFeed.rfindex])
+        //   clearInterval(bitrateTimer[remoteFeed.rfindex]);
+        // bitrateTimer[remoteFeed.rfindex] = null;
+        remoteFeed.simulcastStarted = false;
+        $("#simulcast" + remoteFeed.rfindex).remove();
+        remoteFeed.remoteTracks = {};
+        remoteFeed.remoteVideos = 0;
+      },
+    });
+  }
+
+  handleOnMessage(msg, jsep) {
+    Janus.log(" ::: Got a message (publisher) :::", msg);
+    let event = msg["videoroom"];
+    Janus.log("Event: " + event);
+    if (event) {
+      if (event === "joined") {
+        // Publisher/manager created, negotiate WebRTC and attach to existing feeds, if any
+        this.myid = msg["id"];
+        this.mypvtid = msg["private_id"];
+        Janus.log(
+          "Successfully joined room " + msg["room"] + " with ID " + this.myid
+        );
+
+        this.publishOwnFeed(true);
+
+        // Any new feed to attach to?
+        if (msg["publishers"]) {
+          let list = msg["publishers"];
+          Janus.log("Got a list of available publishers/feeds:", list);
+          for (let f in list) {
+            if (list[f]["dummy"]) continue;
+            let id = list[f]["id"];
+            let streams = list[f]["streams"];
+            let display = list[f]["display"];
+            for (let i in streams) {
+              let stream = streams[i];
+              stream["id"] = id;
+              stream["display"] = display;
+            }
+            this.feedStreams[id] = streams;
+            Janus.log("  >> [" + id + "] " + display + ":", streams);
+            this.newRemoteFeed(id, display, streams);
+          }
+        }
+      } else if (event === "destroyed") {
+        // The room has been destroyed
+        Janus.warn("The room has been destroyed!");
+      } else if (event === "event") {
+        // Any info on our streams or a new feed to attach to?
+        if (msg["streams"]) {
+          let streams = msg["streams"];
+          for (let i in streams) {
+            let stream = streams[i];
+            stream["id"] = this.myid;
+            stream["display"] = "test";
+          }
+
+          this.feedStreams[this.myid] = streams;
+        } else if (msg["publishers"]) {
+          let list = msg["publishers"];
+          Janus.log("Got a list of available publishers/feeds:", list);
+          for (let f in list) {
+            if (list[f]["dummy"]) continue;
+            let id = list[f]["id"];
+            let display = list[f]["display"];
+            let streams = list[f]["streams"];
+            for (let i in streams) {
+              let stream = streams[i];
+              stream["id"] = id;
+              stream["display"] = display;
+            }
+            this.feedStreams[id] = streams;
+            Janus.log("  >> [" + id + "] " + display + ":", streams);
+            this.newRemoteFeed(id, display, streams);
+          }
+        }
+        // else if (msg["leaving"]) {
+        //   // One of the publishers has gone away?
+        //   let leaving = msg["leaving"];
+        //   Janus.log("Publisher left: " + leaving);
+        //   let remoteFeed = null;
+        //   for (let i = 1; i < 6; i++) {
+        //     if (this.feeds[i] && this.feeds[i].rfid == leaving) {
+        //       remoteFeed = this.feeds[i];
+        //       break;
+        //     }
+        //   }
+        //   if (remoteFeed) {
+        //     Janus.log(
+        //       "Feed " +
+        //         remoteFeed.rfid +
+        //         " (" +
+        //         remoteFeed.rfdisplay +
+        //         ") has left the room, detaching"
+        //     );
+        //     $("#remote" + remoteFeed.rfindex)
+        //       .empty()
+        //       .hide();
+        //     $("#videoremote" + remoteFeed.rfindex).empty();
+        //     this.feeds[remoteFeed.rfindex] = null;
+        //     remoteFeed.detach();
+        //   }
+        //   delete feedStreams[leaving];
+        // }
+        // else if (msg["unpublished"]) {
+        //   // One of the publishers has unpublished?
+        //   let unpublished = msg["unpublished"];
+        //   Janus.log("Publisher left: " + unpublished);
+        //   if (unpublished === "ok") {
+        //     // That's us
+        //     this.pluginHandle.hangup();
+        //     return;
+        //   }
+        //   let remoteFeed = null;
+        //   for (let i = 1; i < 6; i++) {
+        //     if (this.feeds[i] && this.feeds[i].rfid == unpublished) {
+        //       remoteFeed = this.feeds[i];
+        //       break;
+        //     }
+        //   }
+        //   if (remoteFeed) {
+        //     Janus.log(
+        //       "Feed " +
+        //         remoteFeed.rfid +
+        //         " (" +
+        //         remoteFeed.rfdisplay +
+        //         ") has left the room, detaching"
+        //     );
+        //     $("#remote" + remoteFeed.rfindex)
+        //       .empty()
+        //       .hide();
+        //     $("#videoremote" + remoteFeed.rfindex).empty();
+        //     this.feeds[remoteFeed.rfindex] = null;
+        //     remoteFeed.detach();
+        //   }
+        //   delete feedStreams[unpublished];
+        // }
+        // else if (msg["error"]) {
+        //   if (msg["error_code"] === 426) {
+        //     // This is a "no such room" error: give a more meaningful description
+        //     bootbox.alert(
+        //       "<p>Apparently room <code>" +
+        //         myroom +
+        //         "</code> (the one this demo uses as a test room) " +
+        //         "does not exist...</p><p>Do you have an updated <code>janus.plugin.videoroom.jcfg</code> " +
+        //         "configuration file? If not, make sure you copy the details of room <code>" +
+        //         myroom +
+        //         "</code> " +
+        //         "from that sample in your current configuration file, then restart Janus and try again."
+        //     );
+        //   } else {
+        //     bootbox.alert(msg["error"]);
+        //   }
+        // }
+      }
+    }
+
+    if (jsep) {
+      Janus.log("Handling SDP as well...", jsep);
+      this.pluginHandle.handleRemoteJsep({ jsep: jsep });
+      // Check if any of the media we wanted to publish has
+      // been rejected (e.g., wrong or unsupported codec)
+      let audio = msg["audio_codec"];
+      if (
+        this.mystream &&
+        this.mystream.getAudioTracks() &&
+        this.mystream.getAudioTracks().length > 0 &&
+        !audio
+      ) {
+        // Audio has been rejected
+        // toastr.warning(
+        //   "Our audio stream has been rejected, viewers won't hear us"
+        // );
+      }
+      let video = msg["video_codec"];
+      if (
+        this.mystream &&
+        this.mystream.getVideoTracks() &&
+        this.mystream.getVideoTracks().length > 0 &&
+        !video
+      ) {
+        // Video has been rejected
+        // toastr.warning(
+        //   "Our video stream has been rejected, viewers won't see us"
+        // );
+        // Hide the webcam video
+        // $("#myvideo").hide();
+        // $("#videolocal").append(
+        //   '<div class="no-video-container">' +
+        //     '<i class="fa fa-video-camera fa-5 no-video-icon" style="height: 100%;"></i>' +
+        //     '<span class="no-video-text" style="font-size: 16px;">Video rejected, no webcam</span>' +
+        //     "</div>"
+        // );
+      }
+    }
+  }
+
+  create() {
+    let register = {
+      request: "create",
+      room: 1234,
+      ptype: "publisher",
+      display: this.appContext.currentUser.userName,
+    };
+
+    this.pluginHandle.send({
+      message: register,
+      // success: function (result) {
+      //   console.log("+++RESULT", result);
+      // },
+      // error: function (error) {
+      //   console.error("Error sending create/join request", error);
+      // },
+    });
+
+    console.log("++SENT");
+  }
+
+  join() {
+    let register = {
+      request: "join",
+      room: this.roomId,
+      ptype: "publisher",
+      display: this.appContext.currentUser.userName,
+    };
+
+    this.pluginHandle.send({
+      message: register,
+      // success: function (result) {
+      //   console.log("+++RESULT", result);
+      // },
+      // error: function (error) {
+      //   console.error("Error sending create/join request", error);
+      // },
+    });
+
+    console.log("++SENT");
+  }
+
+  // Helper to escape XML tags
+  escapeXmlTags(value) {
+    if (value) {
+      let escapedValue = value.replace(new RegExp("<", "g"), "&lt");
+      escapedValue = escapedValue.replace(new RegExp(">", "g"), "&gt");
+      return escapedValue;
+    }
+  }
+}
