@@ -1,7 +1,10 @@
 <div class="list-dialog-container">
   <div class="list-dialog">
     <div>
-      <h2 class="mb-0">{{title}} <i (click)="dialogRef.close()" class="fa fa-times"></i></h2>
+      <h2 class="mb-0">
+        <!-- {{title}}  -->
+        Team tracker session
+        <i (click)="dialogRef.close()" class="fa fa-times"></i></h2>
     </div>
 
     <div *ngIf="key == 'meeting'" class="meeting">
@@ -41,7 +44,7 @@
                 </div>
               </div>
             </a>
-            <div class="no-list-data" *ngIf="appContext.recentMeetings.length == 0">No Meetings</div>
+            <div class="no-list-data" *ngIf="appContext.recentMeetings.length == 0">No Session</div>
           </div>
         </mat-tab>
         <mat-tab label="Hosted By Me">
@@ -70,7 +73,7 @@
                 </div>
               </div>
             </a>
-            <div class="no-list-data" *ngIf="appContext.hostedMeetings.length == 0">No Hosted Meetings</div>
+            <div class="no-list-data" *ngIf="appContext.hostedMeetings.length == 0">No Hosted Session</div>
           </div>
         </mat-tab>
         <mat-tab label="Ongoing">
@@ -94,10 +97,10 @@
                 </div>
               </div>
             </a>
-            <div class="no-list-data" *ngIf="appContext.ongoingMeetings.length == 0">No Ongoing Meetings</div>
+            <div class="no-list-data" *ngIf="appContext.ongoingMeetings.length == 0">No Ongoing Session</div>
           </div>
         </mat-tab>
-        <mat-tab label="Scheduled">
+        <!-- <mat-tab label="Scheduled">
           <div class="list-container">
             <a *ngFor="let meeting of appContext.scheduledMeetingsList" class="each-meeting shadow-c mb-1">
               <span>
@@ -129,7 +132,7 @@
             </a>
             <div class="no-list-data" *ngIf="appContext.scheduledMeetingsList.length == 0">No Scheduled Meetings</div>
           </div>
-        </mat-tab>
+        </mat-tab> -->
         <!-- <mat-tab label="Ongoing">
           <div class="list-container">
             <a *ngIf="appContext.meetingCheckData.ongoing" class="each-meeting shadow-c mb-1">

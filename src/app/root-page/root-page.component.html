@@ -187,55 +187,39 @@
           </div> -->
                  <!----latest two records start *ngFor="let item of appContext.allEventList"-->      
                  <div class="d-flex justify-content-center ">
-                  <div class="list-container">
-                     <div>
-                       <a  class="each-meeting shadow-c mb-1">
-                         <span>
-                           <div class="meeting-topic">
-                             <!-- {{item?.eventName}} -->event name
-                           </div>
-                           <span style="font-size: 11px;">
-                             <div class="created-by">Hosted By:
-                             <!-- {{item?.eventCreatorName}} -->venu
-                             </div>
-                             <div class="created-on" >Started Time:
-                               <!-- {{dateconvert(item?.eventCreatedTS) | date}} -->22/03/2023
-                             </div>
-                           </span>
-                         </span>
-                         <div class="actions-card">
-                           <button  class="join-meeting" (click)="trackTeams(item)">
-                            Start
-                           </button>
-                           <div class="share" >
-                             <i class="fa fa-share-alt"></i>
-                           </div>
-                         </div>
-                       </a>
-                       <!-- <a class="each-meeting shadow-c mb-1">
-                         <span>
-                           <div class="meeting-topic">
-                             Group 2
-                           </div>
-                           <span style="font-size: 11px;">
-                             <div class="created-by">Hosted By:
-                          Venugopal
-                             </div>
-                             <div class="created-on" >Started Time:
-                               28 Aug 2023, 10:56 PM
-                             </div>
-                           </span>
-                         </span>
-                         <div class="actions-card">
-                           <button  class="join-meeting">
-                             Join
-                           </button>
-                           <div class="share" (click)="meetingInvite(meeting)">
-                             <i class="fa fa-share-alt"></i>
-                           </div>
-                         </div>
-                       </a> -->
-                     </div>
+                   <div class="meeting-handles">
+                    <div class="list-container">
+                      <div>
+                        <a class="each-meeting shadow-c mb-1">
+                          <span>
+                            <div class="meeting-topic">
+                              <!-- {{meeting.meetingName}} -->
+                              Demo
+                            </div>
+                            <span style="font-size: 11px;">
+                              <div class="created-by">Hosted By:
+                                <!-- {{ meeting.creatorName }} -->
+                                Samee Shaik
+                              </div>
+                              <div class="created-on" >Start Time:
+                                28 Aug 2023, 10:56 PM</div>
+                              <!-- <div class="created-on">
+                                <span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
+                                {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}
+                              </div> -->
+                            </span>
+                          </span>
+                          <div class="actions-card">
+                            <button class="join-meeting">
+                             Start
+                            </button>
+                            <div class="share" (click)="meetingInvite(meeting)">
+                              <i class="fa fa-share-alt"></i>
+                            </div>
+                          </div>
+                        </a>
+                      </div>
+                    </div>
                    </div>
                </div>
      <!--latest two records end-->
@@ -293,7 +277,7 @@
   </p-header>
 
   <div class="social-icons invite-icons dialog">
-    <h2>Invite people to join this meeting.</h2>
+    <h2>Invite people to join this Group.</h2>
     <div class="icons">
       <span class="whatsapp-social" (click)="shareLink('whatsapp')">
         <img src="assets/img/whatsapp.svg">

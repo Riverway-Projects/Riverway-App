@@ -109,7 +109,8 @@ export class TaskManagementComponent implements OnInit {
       'address':     [null, [Validators.required]],
       'orderId':     [null, [Validators.required]],
       'custName':    [null, [Validators.required]],
-      'description': [null, [Validators.required]]
+      'description': [null, [Validators.required]],
+      'assignToRider': [null, [Validators.required]]
    });
   }
   getTaskAssignErrorEmail() {
@@ -135,7 +136,8 @@ export class TaskManagementComponent implements OnInit {
         "custMob" : this.assignTaskForm.value.mobile,
         "custAddr" : this.currentAddres,
         // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
-        "description" : this.assignTaskForm.value.description
+        "description" : this.assignTaskForm.value.description,
+        "assignToRider": this.assignTaskForm.value.assignToRider,
     }
     }
     console.log(data,"final task data")
@@ -154,17 +156,29 @@ export class TaskManagementComponent implements OnInit {
   
   }
   getErrorEmail() {
-    return this.emailForm.get('email').hasError('required') ? 'Email is required' :
-      this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+    return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
+      this.assignTaskForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
      '';
   }
  
  
   getErrorMobile() {
-    return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
-      this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+    return this.assignTaskForm.get('mobile').hasError('required') ? 'Mobile is required' :
+      this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
   }
+  // getErrorEmail() {
+  //   return this.emailForm.get('email').hasError('required') ? 'Email is required' :
+  //     this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+  //    '';
+  // }
+ 
+ 
+  // getErrorMobile() {
+  //   return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
+  //     this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+  //    '';
+  // }
   handleAddressChange(address: any) {
     // console.log(address,"address")
     // this.userAddress = address.formatted_address

@@ -33,9 +33,9 @@
                   <div class="example-form">
                     <label class="ms-1">E-mail</label>
                       <input  placeholder="Enter E-mail"  formControlName="email" class="assign-task-input-fields">
-                      <!-- <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
+                      <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
                         <p class="validation-text">{{getErrorEmail()}}</p>
-                      </div> -->
+                      </div>
                    </div>
               </div>
             <div  class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
@@ -44,9 +44,9 @@
                     <!-- <mat-label>Phone</mat-label> -->
                     <label class="ms-1">Phone Number</label>
                     <input  placeholder="Enter Phone Number"  formControlName="mobile" class="assign-task-input-fields">
-                    <!-- <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
+                    <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
                       <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
-                    </div> -->
+                    </div>
                 </div>
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
@@ -57,53 +57,53 @@
                   <label class="ms-1">Address</label>
                   <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
                    formControlName="address" class="assign-task-input-fields">
-                  <!-- <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
+                  <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                     <p class="validation-text"> Enter Address</p>
-                  </div> -->
+                  </div>
               </div>
            </div>
            <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <label class="ms-1">Order ID</label>
                 <input  placeholder="Enter Order ID"  formControlName="orderId" class="assign-task-input-fields">
-                <!-- <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
+                <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
                   <p class="validation-text"> Enter Order ID</p>
-                </div> -->
+                </div>
              </div>
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <label class="ms-1">Customer Name</label>
                 <input  placeholder="Enter Customer Name"  formControlName="custName" class="assign-task-input-fields">
-                <!-- <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
+                <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
                   <p class="validation-text"> Enter Customer Name</p>
-                </div> -->
+                </div>
              </div>
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <label class="ms-1">Description</label>
                 <input  placeholder="Enter Description"  formControlName="description" class="assign-task-input-fields">
-                <!-- <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
+                <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
                   <p class="validation-text"> Enter Description</p>
-                </div> -->
+                </div>
              </div>
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <label class="ms-1">Assign To</label>
               <mat-form-field class="example-form">
-                <mat-select  placeholder="Rider List">
+                <mat-select  placeholder="Rider List" formControlName="assignToRider">
                     <mat-option value="Rider1">Rider 1</mat-option>
                     <mat-option value="Rider2">Rider 2</mat-option>
                     <mat-option value="Rider3">Rider 3</mat-option>
-                    <mat-option value="Rider4">Rider 4</mat-option>
+                    <mat-option value="Rider4">Rider 4</mat-option>     
                     <mat-option value="Rider5">Rider 5</mat-option>
                 </mat-select>
             </mat-form-field>
-                <!-- <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
-                  <p class="validation-text">Please Enter Description</p>
-                </div> -->
+                <div *ngIf="!assignTaskForm.controls['assignToRider'].valid && assignTaskForm.controls['assignToRider'].touched" class="email_error_message" style="color: red">
+                  <p class="validation-text"> Select Rider</p>
+                </div>
              </div>
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3  mb-2 no-pad">
