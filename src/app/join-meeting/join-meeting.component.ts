@@ -45,6 +45,7 @@ export class JoinMeetingComponent {
         
         this.meetingData = data;
         this.appContext.meetingCheckData = data;
+        this.appContext.checkAndEndTour('root');
       });
     });
   }

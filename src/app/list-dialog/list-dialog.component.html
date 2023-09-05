@@ -104,6 +104,9 @@
                 <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded != 'true'" (click)="callback('join-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
                   Join
                 </button>
+                <button style="margin-left: 10px;" *ngIf="meeting.type == 'scheduled' && meeting.createdby == appContext.currentUser.userUUID" [disabled]="appContext.isActiveInMeeting" class="join-meeting" (click)="callback('edit-sch-meeting', meeting, 'Hosted_By_Me-meetings-tab')">
+                  Edit
+                </button>
                 <button [disabled]="appContext.isActiveInMeeting" class="join-meeting" *ngIf="meeting.meetingEnded == 'true' && meeting.createdby === appContext.currentUser.userUUID"
                   (click)="callback('restart-meeting', meeting, 'All-meetings-tab')">
                   Restart 

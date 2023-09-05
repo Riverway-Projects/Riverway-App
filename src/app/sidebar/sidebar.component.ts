@@ -1,6 +1,10 @@
 import { Router } from "@angular/router";
 import { Component, OnInit } from "@angular/core";
-import { MatDialog, MatDialogRef, MatDialogConfig } from "@angular/material/dialog";
+import {
+  MatDialog,
+  MatDialogRef,
+  MatDialogConfig,
+} from "@angular/material/dialog";
 
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
@@ -12,10 +16,9 @@ import { CommonService } from "./../service/common.service";
 @Component({
   selector: "app-sidebar",
   templateUrl: "./sidebar.component.html",
-  styleUrls: ["./sidebar.component.scss"]
+  styleUrls: ["./sidebar.component.scss"],
 })
 export class SidebarComponent implements OnInit {
-
   constructor(
     private api: ApiService,
     private logger: LoggerService,
@@ -24,46 +27,41 @@ export class SidebarComponent implements OnInit {
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
     private router?: Router,
     private common?: CommonService
-
   ) {
     // this.meetingModal();
-    this.appContext.sidebarEvents.subscribe(data => {
-      if (data == "")
-        return;
+    this.appContext.sidebarEvents.subscribe((data) => {
+      if (data == "") return;
 
       // if (data == 'audio' || data == 'video')
       //   this.showCallingModal(data);
 
-      if (data == 'invite') {
+      if (data == "invite") {
         // this.invite()
       }
 
-      if (data == 'open-list') {
-        this.handleButtonClick('meeting')
+      if (data == "open-list") {
+        this.handleButtonClick("meeting");
       }
-    })
+    });
   }
 
   ngOnInit() {
-    this.appContext.scheduleMeetingTrigger.subscribe(data => {
-      if (data == "")
-        return;
+    this.appContext.scheduleMeetingTrigger.subscribe((data) => {
+      if (data == "") return;
 
-      if (data == 'show') {
-        this.scheduleMeeting()
+      if (data == "show") {
+        this.scheduleMeeting();
       }
-    })
+    });
 
-    this.appContext.restartMeetingTrigger.subscribe(data => {
-      if (data == "")
-        return;
+    this.appContext.restartMeetingTrigger.subscribe((data) => {
+      if (data == "") return;
 
-      if (data !== '') {
-        this.handleListDialogClicks('restart-meeting', data, '')
+      if (data !== "") {
+        this.handleListDialogClicks("restart-meeting", data, "");
       }
-    })
+    });
   }
-
 
   scheduleMeeting(event?, link?, invite?, topic?, creator?, meetingUUID?) {
     if (event) {
@@ -71,7 +69,7 @@ export class SidebarComponent implements OnInit {
       event.stopPropagation();
     }
 
-    document.getElementById('schedule-meet').click();
+    document.getElementById("schedule-meet").click();
     this.appContext.sidebarActive = false;
   }
 
@@ -81,16 +79,15 @@ export class SidebarComponent implements OnInit {
       event.stopPropagation();
     }
 
-    document.getElementById('startMeeting').click();
+    document.getElementById("startMeeting").click();
     this.appContext.sidebarActive = false;
     // this.appContext.createMeetingDialogTrigger.next('create');
   }
 
   openTrackerDialog() {
-    document.getElementById('track-btn').click();
+    document.getElementById("track-btn").click();
     this.appContext.sidebarActive = false;
   }
-
 
   handleButtonClick(type) {
     try {
@@ -107,50 +104,56 @@ export class SidebarComponent implements OnInit {
       let data: any = {};
       data.callback = this.handleListDialogClicks.bind(this);
 
-      if (type == 'meeting') {
+      if (type == "meeting") {
         data = {
           ...data,
-          title: 'Meetings',
-          key: 'meeting',
+          title: "Meetings",
+          key: "meeting",
           all: this.appContext.meetingsList,
           hosted: this.appContext.hostedMeetingsList,
           scheduled: this.appContext.scheduledMeetingsList,
           joined: this.appContext.joinedMeetingsList,
-        }
+        };
         dialogConfig.data = data;
-        this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
+        this.listDialogRef = this.dialog.open(
+          ListDialogComponent,
+          dialogConfig
+        );
       }
 
-      if (type == 'group') {
+      if (type == "group") {
         data = {
           ...data,
-          title: 'Groups',
-          key: 'group',
-          list: [this.appContext.eventData]
-        }
-        this.appContext['globalChatType'] = 'group';
+          title: "Groups",
+          key: "group",
+          list: [this.appContext.eventData],
+        };
+        this.appContext["globalChatType"] = "group";
         // this.appContext.globalChatTrigger.next("show");
         dialogConfig.data = data;
-        this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
+        this.listDialogRef = this.dialog.open(
+          ListDialogComponent,
+          dialogConfig
+        );
       }
 
-      if (type == 'chat') {
+      if (type == "chat") {
         data = {
           ...data,
-          title: 'Chats',
-          key: 'chat',
-          list: this.appContext.allUsersObj
-        }
-        this.appContext['globalChatType'] = 'individual';
+          title: "Chats",
+          key: "chat",
+          list: this.appContext.allUsersObj,
+        };
+        this.appContext["globalChatType"] = "individual";
         this.appContext.globalChatTrigger.next("show");
       }
 
-      if (type == 'settings') {
+      if (type == "settings") {
         data = {
           ...data,
-          title: 'Settings',
-          key: 'settings',
-        }
+          title: "Settings",
+          key: "settings",
+        };
         dialogConfig.data = data;
         this.dialog.open(ListDialogComponent, dialogConfig);
       }
@@ -161,73 +164,100 @@ export class SidebarComponent implements OnInit {
       // this.listDialogRef.afterOpened().subscribe(() => {
       // });
       if (this.appContext.currentUser) {
-        this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' opened ${type}-list dialog from sidebar.`,
-          { currentUser: this.appContext.currentUser }, this.appContext.currentMeeting ? this.appContext.currentMeeting['meetingUUID'] : '-');
+        this.logger.info(
+          "UI",
+          `User=>'${this.appContext.currentUser.userName}' opened ${type}-list dialog from sidebar.`,
+          { currentUser: this.appContext.currentUser },
+          this.appContext.currentMeeting
+            ? this.appContext.currentMeeting["meetingUUID"]
+            : "-"
+        );
       }
     } catch (error) {
-      this.logger.error("UI", "Angular exception handler inside handleButtonClick() in sidebar.component", error);
+      this.logger.error(
+        "UI",
+        "Angular exception handler inside handleButtonClick() in sidebar.component",
+        error
+      );
     }
   }
 
   handleListDialogClicks(type, arg1, arg2) {
-    this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' click on ${type} button for meeting=>"${arg1['meetingName']}" from ${arg2} in list-dialog triggered from sidebar.`,
-      { currentUser: this.appContext.currentUser, clikedMeetingDetails: arg1, tabName: arg2 }, this.appContext.currentMeeting ? this.appContext.currentMeeting['meetingUUID'] : '-');
+    this.logger.info(
+      "UI",
+      `User=>'${this.appContext.currentUser.userName}' click on ${type} button for meeting=>"${arg1["meetingName"]}" from ${arg2} in list-dialog triggered from sidebar.`,
+      {
+        currentUser: this.appContext.currentUser,
+        clikedMeetingDetails: arg1,
+        tabName: arg2,
+      },
+      this.appContext.currentMeeting
+        ? this.appContext.currentMeeting["meetingUUID"]
+        : "-"
+    );
 
     switch (type) {
-      case 'join-meeting':
+      case "join-meeting":
         this.joinMeeting(arg1);
         this.listDialogRef.close();
         this.appContext.sidebarActive = false;
         this.appContext.isActiveInMeeting = true;
         break;
-      case 'restart-meeting':
-        if (this.listDialogRef.close)
-          this.listDialogRef.close();
-        this.restartMeeting(arg1)
+      case "restart-meeting":
+        if (this.listDialogRef.close) this.listDialogRef.close();
+        this.restartMeeting(arg1);
         this.appContext.isActiveInMeeting = true;
         break;
-      case 'meetingInvite':
+      case "edit-sch-meeting":
+        this.common.scheduleMeeting.next("open");
+        if (arg1) {
+          this.appContext.editScheduleMeetingObj = arg1;
+        } else {
+          this.appContext.editScheduleMeetingObj = null;
+        }
+        if (this.listDialogRef.close) this.listDialogRef.close();
+        break;
+      case "meetingInvite":
         this.listDialogRef.close();
         this.appContext.showMeetingInvite = true;
         this.appContext.inviteMeetingDetails = arg1;
         break;
-      case 'navigateToMsg':
+      case "navigateToMsg":
         this.listDialogRef.close();
 
-        if (arg2 == 'chat') {
-          this.appContext['globalChatType'] = 'group';
+        if (arg2 == "chat") {
+          this.appContext["globalChatType"] = "group";
           this.appContext.globalChatTrigger.next("show");
         }
         break;
-      case 'edit-group':
+      case "edit-group":
         // this.listDialogRef.close();
         this.appContext.groupEditTrigger.next("show");
         break;
-      case 'delete-group':
+      case "delete-group":
         this.listDialogRef.close();
         this.appContext.groupDeleteTrigger.next(arg1);
         break;
     }
   }
 
-  showMeetingInvite(meeting) {
-  }
+  showMeetingInvite(meeting) {}
 
   logout() {
-    this.api.leaveEvent().subscribe(e => {
+    this.api.leaveEvent().subscribe((e) => {
       this.appContext.logoutUser();
-      this.router.navigate(['/create'])
-    })
+      this.router.navigate(["/create"]);
+    });
   }
 
   joinMeeting(meetingDetails: any) {
-    meetingDetails['type'] = "showJoinMeetingDialog";
+    meetingDetails["type"] = "showJoinMeetingDialog";
     this.appContext.createJoinMeetingDialog.next(meetingDetails);
     this.appContext.sidebarActive = false;
   }
 
   restartMeeting(meetingDetails: any) {
-    meetingDetails['type'] = "showJoinMeetingDialog";
+    meetingDetails["type"] = "showJoinMeetingDialog";
     this.appContext.createJoinMeetingDialog.next(meetingDetails);
     this.appContext.sidebarActive = false;
   }

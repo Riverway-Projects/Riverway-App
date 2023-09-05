@@ -85,16 +85,7 @@ export class PeerConnection {
 
     this.receivedICE.push(ice_candidate);
     if (ice_candidate.candidate) {
-      // if (
-      //   this.connection &&
-      //   this.connection.remoteDescription &&
-      //   this.connection.remoteDescription.type
-      // ) {
       this.addIceCandidate(ice_candidate);
-      // } else {
-      //   this.participantRef.connectionLogs.push(`Add pending ICE`);
-      //   this.pendingICECandidates.push(ice_candidate);
-      // }
     }
   }
 
@@ -128,7 +119,7 @@ export class PeerConnection {
 
       this.isSettingRemoteAnswerPending = remote_description.type == "answer";
       await this.connection.setRemoteDescription(remote_description);
-      this.isSettingRemoteAnswerPending = false;
+      this.isSettingRemoteAnswerPending = false; 
 
       if (remote_description.type == "offer") {
         await this.connection.setLocalDescription();
@@ -323,14 +314,6 @@ export class PeerConnection {
         `ice gather state - ${this.connection.iceGatheringState}`
       );
       this.participantRef.iceGatheringState = this.connection.iceGatheringState;
-      // this.participantRef.currentConnectionState = "gathering ice...";
-
-      // this.logger.info(
-      //   "Facade",
-      //   `ICEGatheringState of ${this.userName} is ${this.connection.iceGatheringState}`,
-      //   { ...this.getConnectionStates() }
-      // );
-
       if (this.connection.iceGatheringState == "complete") {
         console.log(
           `[peerConnection][${this.userUUID}] ICE Gather State - ${this.userName} - ${this.connection.iceGatheringState}`
@@ -363,8 +346,6 @@ export class PeerConnection {
       this.participantRef.iceConnectionState =
         this.connection.iceConnectionState;
 
-      // this.participantRef.currentConnectionState =
-      //   "ice connection - " + this.connection.iceConnectionState + "...";
       this.participantRef.connectionLogs.push(
         "ice connection - " + this.connection.iceConnectionState
       );
@@ -533,6 +514,9 @@ export class PeerConnection {
           );
 
           // this.reset();
+          if(this.appContext.currentMeetingFacade) {
+            this.appContext.currentMeetingFacade.fireVerifyConnection();
+          }
           break;
       }
     };
@@ -541,15 +525,7 @@ export class PeerConnection {
     this.connection.onicecandidate = (event: any) => {
       if (event.candidate) {
         this.generatedICE.push(event.candidate);
-        // this.participantRef.currentConnectionState = "generating ice";
         this.participantRef.connectionLogs.push("generating ice and sending");
-
-        // this.logger.info(
-        //   "Facade",
-        //   `Generating ICE for ${this.userName} - ${event.candidate.type}`,
-        //   { ...this.getConnectionStates(), candidate: event.candidate }
-        // );
-
         this.rtc.sendMeetingICE(this.userUUID, event.candidate, null, null);
       } else {
         if (!this.hasNatOrRelayCandidates(this.generatedICE)) {
@@ -559,22 +535,7 @@ export class PeerConnection {
             { ...this.getConnectionStates(), candidates: this.generatedICE },
             this.appContext.currentMeeting?.meetingUUID
           );
-
-          if (environment.environment !== "local") {
-            // this.appContext.showNotification({
-            //   title: `Unable to reach servers`,
-            //   body: `Connection with <b>${this.userName}</b> could be unstable.
-            //   Please try changing network or retry after sometime or leave a feedback in the menu.`,
-            //   duration: 10000,
-            //   type: "error",
-            //   placement: "bottomLeft",
-            // });
-          }
         }
-
-        // if(!this.hasRelayCandidates(this.generatedICE)) {
-        //   console.log('[peerConnection2] GENERATE2 no relay candidates');
-        // }
 
         this.generatedICE = [];
       }

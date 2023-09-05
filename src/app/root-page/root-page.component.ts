@@ -196,6 +196,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
+
+
+    
+    // // Initialize Janus
+    // const janus = new JanusJS.Janus({
+    //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL
+    //   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], // Add your STUN/TURN servers if needed
+    //   success: () => {
+    //     // Janus is initialized, do additional setup here if needed
+    //   },
+    //   error: (error) => {
+    //     console.error('Error initializing Janus:', error);
+    //   },
+    // });
   }
 
   ngAfterViewInit() {
@@ -246,13 +260,23 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           2000
         );
       }
-      if (data === "connected") {
+      if (data === "connected" || data === "reconnected") {
         this.appContext.showSnackBar(
           "success",
           `Connected with server.`,
           2000,
           "rtc-connect"
         );
+
+        if(this.appContext.currentMeetingFacade) {
+          this.appContext.currentMeetingFacade.fireVerifyConnection();
+        }
+      }
+    });
+
+    this.common.scheduleMeeting.subscribe(data => {
+      if(data == 'open') {
+        this.showScheduleMeeting = true;
       }
     });
 
@@ -446,7 +470,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.common.feedback.next("");
   }
 
-  scheduleMeeting(refreshOpen = false) {
+  scheduleMeeting(refreshOpen = false, editMeeting = null) {
     if (!refreshOpen) {
       this.logger.info("UI", "Schedule meeting button clicked", {});
     }
@@ -468,6 +492,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser ||
       this.appContext.meetingCheckData["user"]["email"]
     ) {
+      if(editMeeting) {
+        this.appContext.editScheduleMeetingObj = editMeeting;
+      } else {
+        this.appContext.editScheduleMeetingObj = null;
+      }
+
       this.showScheduleMeeting = true;
       this.appContext.checkAndEndTour("root");
       this.logger.info(

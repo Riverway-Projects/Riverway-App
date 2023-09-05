@@ -55,8 +55,7 @@ export class AppComponent implements OnInit {
     this.initializeApp();
   }
 
-  initializeApp() {
-  }
+  initializeApp() {}
 
   ngOnInit() {
     if (
@@ -216,13 +215,14 @@ export class AppComponent implements OnInit {
               if (imageID) {
                 this.api.getImage({ imageID, imageType }).subscribe({
                   next: (data: any) => {
-                    const {
-                      image: { base64 },
-                    } = data;
-
-                    if (base64) {
-                      this.appContext.currentUser.profile = base64;
-                    }
+                    try {
+                      const {
+                        image: { base64 },
+                      } = data;
+                      if (base64) {
+                        this.appContext.currentUser.profile = base64;
+                      }
+                    } catch (e) {}
                   },
                   error: (err) => {
                     console.error("+++GETIM error", err);
@@ -290,6 +290,10 @@ export class AppComponent implements OnInit {
         } else {
           this.logger.info("UI", `The network connection got back`);
         }
+      }
+
+      if (this.appContext.currentMeetingFacade) {
+        this.appContext.currentMeetingFacade.fireVerifyConnection();
       }
     });
 
