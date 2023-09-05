@@ -258,6 +258,7 @@ export class ContextService {
   audioMeters = {};
   doorBellSound: any;
   skippedTour = [];
+  editScheduleMeetingObj = null;
 
   constructor(
     private rtc: RtcService,

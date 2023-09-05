@@ -489,6 +489,10 @@ export class Participant {
   }
 
   waveHand() {
+    this.logger.info(
+      "UI",
+      `Clicked on Hand wave icon ${this.participant.userName}`
+    );
     this.isWavingHand = !this.isWavingHand;
     this.rtc.waveHand(this.isWavingHand);
   }

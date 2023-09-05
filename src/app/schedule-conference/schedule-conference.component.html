@@ -10,7 +10,7 @@
 >
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
-      <div class="elipse text-left">&nbsp; Schedule Meeting</div>
+      <div class="elipse text-left">&nbsp;{{appContext.editScheduleMeetingObj ? "Update Meeting": "Schedule Meeting"}}</div>
 
       <div class="dialog-controls d-flex">
         <!-- <div class="calendar-dialog" (click)="showCalender()">
@@ -83,6 +83,7 @@
               [min]="minDate"
               (dateInput)="OnDateChange($event.value)"
               required
+              [value]="formDate.value"
               autocomplete="off"
             />
             <mat-datepicker-toggle
@@ -132,7 +133,7 @@
             mat-raised-button
             color="accent"
           >
-            Schedule
+            {{appContext.editScheduleMeetingObj ? "Update": "Schedule"}}
           </button>
         </div>
         <div class="cancel ml-2">
