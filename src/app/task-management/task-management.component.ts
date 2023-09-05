@@ -41,13 +41,25 @@ export class TaskManagementComponent implements OnInit {
   myControl1 = new FormControl();
   filteredOptions2: Observable<string[]>;
   myControl2 = new FormControl();
-    
+  allUsersData = [];
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
 
   ngOnInit() {
+    console.log(this._appContext.eventData,"this._appContext.eventData")
+    this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+    let user = users['usersData'];
+    for(let i = 0; i < user?.length;i++){
+      if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
 
-    console.log(this._appContext,"app")
+      }else{
+        this.allUsersData.push(user[i])
+      }
+    console.log(this.allUsersData,this._appContext,"app")
+    }
+    
+
+    })
     this.taskAssignForm();
     this.filteredOptions = this.myControl.valueChanges
     .pipe(
@@ -123,9 +135,9 @@ export class TaskManagementComponent implements OnInit {
       this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
   }
-  addTaskAssign(item){
+  addTaskAssign(){
     console.log(this.assignTaskForm.value,"task data");
-    let userUUID = item.userUUID.split(':')[1];
+    let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
       let data= {"task" : {
@@ -137,19 +149,19 @@ export class TaskManagementComponent implements OnInit {
         "custAddr" : this.currentAddres,
         // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
         "description" : this.assignTaskForm.value.description,
-        "assignToRider": this.assignTaskForm.value.assignToRider,
+        // "assignToRider": this.assignTaskForm.value.assignToRider,
     }
     }
     console.log(data,"final task data")
-    // this._api.createTaskAssign(data).subscribe((res:any)=>{
-    //   console.log(res,"task assign from api")
-    //   this.toastr.info(res?.message);
-    // },
-    // err=>{
-    //   console.log(err,"eror")
-    //   this.toastr.error(err?.error?.message);
-    // }
-    // )
+    this._api.createTaskAssign(data).subscribe((res:any)=>{
+      console.log(res,"task assign from api")
+      this.toastr.info(res?.message);
+    },
+    err=>{
+      console.log(err,"eror")
+      this.toastr.error(err?.error?.message);
+    }
+    )
 
     // })
   
@@ -181,9 +193,12 @@ export class TaskManagementComponent implements OnInit {
   // }
   handleAddressChange(address: any) {
     // console.log(address,"address")
-    // this.userAddress = address.formatted_address
-    // this.userLatitude = address.geometry.location.lat()
-    // this.userLongitude = address.geometry.location.lng()
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    console.log(this.currentAddres,"current address")
   }
   //Create Task show & Hide funcation start//
   showCreatetask(){

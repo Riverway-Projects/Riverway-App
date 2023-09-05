@@ -1124,4 +1124,22 @@ getTaskInfoDetailsForCustomer(data:any){
     ))
 }
   //create assign api end here
+  getAllEvents() {
+    return this._http.get(
+      `${this.util.getApiUrl('getAllEvents')}`,
+      {
+        withCredentials: true
+      }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.error("getAllEvents",error)
+          console.log(error)
+        }
+      )
+    );
+  }
 }

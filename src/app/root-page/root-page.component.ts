@@ -92,7 +92,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   registerForm: any;
   inviteMeetingData: any;
   disableJoinButtons = false;
-
+  allEventsData;
   constructor(
     private router: Router,
     private rtc: RtcService,
@@ -196,6 +196,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
         }
       }
+      this.trackerApi.getAllEvents().subscribe((res:any)=>{
+        console.log(res,"res all events check")
+        this.allEventsData = res?.eventList;
+      })
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -223,7 +227,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
   }
-
+  startTeamTrack(data:any){
+    this.appContext.eventData = data;
+    this.showTrackTeamDialog();
+  }
   ngOnDestroy() {
     this.subs.map((sub) => sub.complete());
     this.subs = [];

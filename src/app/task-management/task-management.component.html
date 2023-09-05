@@ -94,11 +94,11 @@
               <label class="ms-1">Assign To</label>
               <mat-form-field class="example-form">
                 <mat-select  placeholder="Rider List" formControlName="assignToRider">
-                    <mat-option value="Rider1">Rider 1</mat-option>
-                    <mat-option value="Rider2">Rider 2</mat-option>
+                    <mat-option *ngFor="let item of allUsersData" [value]="item">{{item?.userName}}</mat-option>
+                    <!-- <mat-option value="Rider2">Rider 2</mat-option>
                     <mat-option value="Rider3">Rider 3</mat-option>
                     <mat-option value="Rider4">Rider 4</mat-option>     
-                    <mat-option value="Rider5">Rider 5</mat-option>
+                    <mat-option value="Rider5">Rider 5</mat-option> -->
                 </mat-select>
             </mat-form-field>
                 <div *ngIf="!assignTaskForm.controls['assignToRider'].valid && assignTaskForm.controls['assignToRider'].touched" class="email_error_message" style="color: red">
@@ -110,7 +110,7 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="createTaskSubmit()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" >Submit</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign()" >Submit</button>
               <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" >Update</button>
            </div>
            </div>

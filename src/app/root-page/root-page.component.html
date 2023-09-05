@@ -190,19 +190,18 @@
                    <div class="meeting-handles">
                     <div class="list-container">
                       <div>
-                        <a class="each-meeting shadow-c mb-1">
+                        <a *ngFor="let item of allEventsData" class="each-meeting shadow-c mb-1">
                           <span>
                             <div class="meeting-topic">
-                              <!-- {{meeting.meetingName}} -->
-                              Demo
+                             {{item?.eventName}}
                             </div>
                             <span style="font-size: 11px;">
                               <div class="created-by">Hosted By:
-                                <!-- {{ meeting.creatorName }} -->
-                                Samee Shaik
+                                {{item?.eventCreatorName}}
                               </div>
                               <div class="created-on" >Start Time:
-                                28 Aug 2023, 10:56 PM</div>
+                                {{item?.eventCreatedTS | date}}
+                                </div>
                               <!-- <div class="created-on">
                                 <span>{{ meeting.type == 'scheduled' ? 'Created': 'Started'}}</span> Time:
                                 {{ moment(Number(meeting['meetingCreatedTS'])).format("DD MMM YYYY, hh:mm A") }}
@@ -210,7 +209,7 @@
                             </span>
                           </span>
                           <div class="actions-card">
-                            <button class="join-meeting">
+                            <button class="join-meeting" (click)="startTeamTrack(item)">
                              Start
                             </button>
                             <div class="share" (click)="meetingInvite('meeting')">

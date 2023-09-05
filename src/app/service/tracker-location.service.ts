@@ -148,4 +148,13 @@ export class LocationEventService {
       })
     })
   }
+  taskSubscribe(data) {
+    // alert("task subscribe")
+    console.log(data,"data check")
+    // this.subscribedata = data;
+    console.log(data,"event socket data")
+    setTimeout(() => {
+      this.socket.emit("subscribeTask", data);
+    }, 500);
+  }
 }

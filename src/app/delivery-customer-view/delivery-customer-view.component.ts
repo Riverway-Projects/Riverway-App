@@ -84,6 +84,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     let ots = url.split('=')[1]
     // console.log(url,ots,"url")
     this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
+      console.log(res,"res ots")
       this.customerRoomid = res;
       let socketTaskId = {
         taskId:res?.roomId
@@ -92,15 +93,20 @@ export class DeliveryCustomerViewComponent implements OnInit {
       this._event.taskSubscribe(socketTaskId);
             // console.log(res,"res checking customer");
             this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
-                // console.log(task,"task data");
-                let locTaskId = {
+                console.log(task,"task data");
+                let evTaskId = {
                   taskId:task?.task?.taskId
                 }
-                this._event.taskSubscribe(locTaskId);
+                let locTaskId = {
+                  roomId:task?.task?.taskId
+                }
+                this._event.taskSubscribe(evTaskId);
+                this.locservice.taskSubscribe(locTaskId);
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
-              this.data.push(obj);
+                this.destination = {lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon)}
+                this.data.push(obj);
 
               let userid = 'User:'+task?.task?.taskerId
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
@@ -119,10 +125,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.showContent = true;
                   this.showData = "You order is on the way";
                   let locp = JSON.parse(this.currentuser?.lastLoc)
+                  if(locp?.lat !=null && locp?.lng !=null){
                     this.data[i].lat = locp?.lat;
                     this.data[i].lng = locp?.lng;
                     this.origin = locp;
                     this.deliveryloc = locp;
+                  }
                     // console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
                 let service:any = new google.maps.DistanceMatrixService();
@@ -219,9 +227,24 @@ export class DeliveryCustomerViewComponent implements OnInit {
            }
          
           })
-          this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-            // console.log(res,"detils socket");
-            this._logger.info("UI","user details updated Recived from socket",{data:res})
+          // this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
+          //   console.log(res,"detils socket");
+          //   this._logger.info("UI","user details updated Recived from socket",{data:res})
+          //   // if(res?.userUUID != this._appContext.currentUser.userUUID){
+           
+          //   for (let i = 0; i < this.data?.length;i++) {
+          //     let userid = 'User:'+this.data[i]?.userUUID;
+          //     if(res?.userUUID == userid){
+          //       this.data[i].userName = res?.userName;
+          //       this.data[i].userProfile = res?.userProfile;
+          //       } 
+          //      }
+          //     // }
+          // })
+          this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
+            alert("user det")
+            console.log(res,"res from socket user details customer view")
+            this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})
             // if(res?.userUUID != this._appContext.currentUser.userUUID){
            
             for (let i = 0; i < this.data?.length;i++) {
@@ -231,24 +254,45 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.data[i].userProfile = res?.userProfile;
                 } 
                }
-              // }
           })
-          this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-            this._logger.info("UI","location reciving from socket",{data:res});
+          // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
+          //   this._logger.info("UI","location reciving from socket",{data:res});
+          //   if(this.customerDetails.taskStatus == 1){
+          //   let userUUID = res?.userUUID.split(':')[1];
+          // for (let i = 0; i < this.data?.length;i++) {
+          //  if(userUUID == this.data[i]?.userUUID){
+          //   let loc:any = JSON.parse(res?.lastLoc);
+          //    this.data[i]['lat'] = loc?.lat;
+          //    this.data[i]['lng'] = loc?.lng;
+          //    this.deliveryloc = loc;
+          //     } 
+          //   }
+          //   }
+          // })
+
+          this.locservice.userLoc().subscribe((res:any) =>{
+            console.log(res,"res from socket location customer view")
+            // alert("recived location")
+            this._logger.info("UI","location reciving from socket in customer view",{data:res});
             if(this.customerDetails.taskStatus == 1){
             let userUUID = res?.userUUID.split(':')[1];
+           
           for (let i = 0; i < this.data?.length;i++) {
+            console.log(this.data[i],res,"res loc")
            if(userUUID == this.data[i]?.userUUID){
             let loc:any = JSON.parse(res?.lastLoc);
              this.data[i]['lat'] = loc?.lat;
              this.data[i]['lng'] = loc?.lng;
+console.log(res,loc,this.deliveryloc,"check")
              this.deliveryloc = loc;
               } 
             }
             }
-          })
+            })
    
-if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
+// if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
+  alert("test")
+  console.log(this.origin,this.destination,"destination")
 setInterval(()=>{
   let obj = this.deliveryloc;
     this.origin =  obj;
@@ -269,7 +313,7 @@ setInterval(()=>{
  
 },30000)
 
-  }  
+  // }  
   }
 
   getGeoLocation(latlng: any): Observable<any> {
