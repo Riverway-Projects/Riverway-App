@@ -519,6 +519,8 @@ this.locservice.userLoc().subscribe((res:any) =>{
      this.userListData[i].lastLoc = res?.lastLoc;
      this.userListData[i].currentTS = res?.currentTS;
      this.deliveryloc = JSON.parse(res?.lastLoc);
+     this.userListData[i]['isStatus'] = false;
+    this.userListData[i]['errorSelected'] = false;
       } 
     }
   })
@@ -594,7 +596,7 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
   })
 
   this.trackerEventService.taskAddressUpdated().subscribe((res:any)=>{
-    alert("addr")
+    // alert("addr")
     console.log(res,"address update socket")
   })
 

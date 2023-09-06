@@ -124,6 +124,7 @@ export class LocationEventService {
     console.log(location,"socket location checking venu")
     this.logger.info("UI","[tracker location service]socketLoc emit",{data:location})
     this.socket.emit('socketLoc', location);
+    this.socket.emit('userLocationUpdated',location);
   }
 
   userLocationUpdated = (userId) => {

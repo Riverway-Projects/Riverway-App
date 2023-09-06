@@ -242,7 +242,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
           //     // }
           // })
           this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-            alert("user det")
             console.log(res,"res from socket user details customer view")
             this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})
             // if(res?.userUUID != this._appContext.currentUser.userUUID){
@@ -291,7 +290,6 @@ console.log(res,loc,this.deliveryloc,"check")
             })
    
 // if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
-  alert("test")
   console.log(this.origin,this.destination,"destination")
 setInterval(()=>{
   let obj = this.deliveryloc;

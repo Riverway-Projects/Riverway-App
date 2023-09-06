@@ -122,6 +122,9 @@
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
+  <audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
+    <source [src]="audioPath" type="audio/mp3">
+  </audio>
  </div>
 
 </ng-container>
@@ -129,9 +132,7 @@
 
  
 
-<audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
-  <source [src]="audioPath" type="audio/mp3">
-</audio>
+
 <!--task ACCEPT/REJECT html end-->
 <agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
   (zoomChange)="zoomChange($event)" 
