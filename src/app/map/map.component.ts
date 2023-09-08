@@ -187,8 +187,8 @@ mobileEditField:boolean = false;
   taskAcceptDataFromSocket;
   directionsData = [];
   origin;
-  destination;
-  deliveryloc;
+  destination = {lat:null,lng:null};
+  deliveryloc = {lat:null,lng:null};
   public renderOptions = {
     suppressMarkers: true,
 }
@@ -526,7 +526,8 @@ this.locservice.userLoc().subscribe((res:any) =>{
    if(res?.userUUID === this.userListData[i]?.userUUID){
      this.userListData[i].lastLoc = res?.lastLoc;
      this.userListData[i].currentTS = res?.currentTS;
-     this.deliveryloc = JSON.parse(res?.lastLoc);
+   let loc = JSON.parse(res?.lastLoc);
+   this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
      this.userListData[i]['isStatus'] = false;
     this.userListData[i]['errorSelected'] = false;
       } 
@@ -627,8 +628,9 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
 
-if(this.currentTaskData != undefined){
+
   setInterval(()=>{
+    if(this.deliveryloc?.lat != null && this.destination?.lat != null){
       this.origin = this.deliveryloc;
       this.zoom = 15;
       let service:any = new google.maps.DistanceMatrixService();
@@ -653,8 +655,9 @@ if(this.currentTaskData != undefined){
           }
         }
       })
+    }
   },30000)
-}
+
   
   }
   getUserUUId(id){

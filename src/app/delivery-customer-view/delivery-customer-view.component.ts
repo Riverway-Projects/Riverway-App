@@ -31,7 +31,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   currentPosition;
   browserInterval;
   origin = { lat: null, lng: null };
-  destination:any;
+  destination = {lat:null,lng:null};
   eventObj: any;
   userObj: any;
   token:any;
@@ -168,6 +168,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 })
       
                 this.locservice.userLoc().subscribe((res:any) =>{
+                  // alert("location")
                   console.log(res,this.customerDetails,"res from socket location customer view")
                   this._logger.info("UI","location reciving from socket in customer view",{data:res});
                   if(this.customerDetails.taskStatus == 1){
@@ -282,9 +283,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
               })
           })
          
-if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
-  console.log(this.origin,this.destination,"destination")
+
 setInterval(()=>{
+  if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
+    console.log(this.origin,this.destination,"destination")
   let obj = this.deliveryloc;
     this.origin =  obj;
     this.zoom = 15;
@@ -301,10 +303,10 @@ setInterval(()=>{
       this.distanceData = response?.rows[0]?.elements[0];
       // console.log(this.distanceData,"distancedata"); 
     })
- 
+  } 
 },30000)
 
-  }  
+ 
   }
 
   getGeoLocation(latlng: any): Observable<any> {

@@ -224,7 +224,7 @@
 
     </ng-container>
  
-        <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
+        <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
         </agm-direction>
         </agm-map>
       </ng-container>
