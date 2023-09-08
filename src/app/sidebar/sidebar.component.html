@@ -197,7 +197,7 @@
         </span> -->
       </div>
     </div>
-    <div class="tracker">
+    <div *ngIf="appContext?.allEvents?.length > 0" class="tracker">
       <div class="tracker-button"  (click)="taskManagementRoute()">
         Task Management
         <!-- <span *ngIf="appContext.individualChats">
@@ -210,7 +210,7 @@
 
     <div *ngIf="appContext.isMobile && appContext.areUsersSpeaking" style="border-top: 1px solid grey;">
       <div class="settings">
-        <div class="settings-button" (click)="handleButtonClick('settings')">
+        <div class="settings-button" (click)="handleButtonClick('group')">
           <i class="fa fa-cog"></i>
           Settings
         </div>

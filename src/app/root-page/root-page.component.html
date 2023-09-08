@@ -173,8 +173,8 @@
             </button>
             <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
 #where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
-                <button (click)="taskManagementRoute()"
-                matTooltipPosition="above" class="custom-button small"
+                <button *ngIf="allEventsData?.length > 0" (click)="taskManagementRoute()"
+                matTooltipPosition="above" class="custom-button small" 
                 id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
                 Assign task
                 </button>
@@ -189,9 +189,9 @@
                  <div class="d-flex justify-content-center ">
                    <div class="meeting-handles">
                     <div class="list-container">
-                      <div>
-                        <a *ngFor="let item of allEventsData" class="each-meeting shadow-c mb-1">
-                          <span>
+                      <div *ngFor="let item of allEventsData;let i = index">
+                        <a *ngIf="i == 0 || i == 1" class="each-meeting shadow-c mb-1">
+                          <span >
                             <div class="meeting-topic">
                              {{item?.eventName}}
                             </div>
@@ -212,9 +212,9 @@
                             <button class="join-meeting" (click)="startTeamTrack(item)">
                              Start
                             </button>
-                            <div class="share" (click)="meetingInvite('meeting')">
+                            <!-- <div class="share" (click)="meetingInvite('meeting')">
                               <i class="fa fa-share-alt"></i>
-                            </div>
+                            </div> -->
                           </div>
                         </a>
                       </div>
@@ -222,7 +222,7 @@
                    </div>
                </div>
      <!--latest two records end-->
-               <div class="d-flex justify-content-center mt-3">
+               <div *ngIf="allEventsData?.length > 1" class="d-flex justify-content-center mt-3">
                    <button class="custom-button-tiny primary"
                    (click)="openMeetingsListDialog()">
                    More

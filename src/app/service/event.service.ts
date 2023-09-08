@@ -30,7 +30,6 @@ export class EventService {
   constructor(protected appContext: ContextService, protected logger: LoggerService,public http:HttpClient) { }
 
   init(token) {
-    // alert("init")
     let utility = new Utility();
     this.url = utility.getEventSocketURL("");
 
@@ -442,21 +441,21 @@ export class EventService {
   //////////////////     Tracker events     /////////////////////
 
 
-  userLocationGeoFence = () => {
-    // To Observe Location change and pan all users to bounds
-    return Observable.create((observer) => {
-      this.socket.on('userLoc', (loc) => {
-        observer.next(loc);
-      });
-    });
-    this.socket.on('userLoc', (location) => {
-        console.log('Not Expected on this socket::Location Update from',location.userUUID);
-         let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-         if (observer) {
-           observer.next(location);
-         }
-      });
-  }
+  // userLocationGeoFence = () => {
+  //   // To Observe Location change and pan all users to bounds
+  //   return Observable.create((observer) => {
+  //     this.socket.on('userLoc', (loc) => {
+  //       observer.next(loc);
+  //     });
+  //   });
+  //   this.socket.on('userLoc', (location) => {
+  //       console.log('Not Expected on this socket::Location Update from',location.userUUID);
+  //        let observer = this.socket.userLocationUpdatedObservers[location.userUUID]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+  //        if (observer) {
+  //          observer.next(location);
+  //        }
+  //     });
+  // }
 
   publishGF(data) {
     this.socket.emit('publishGF', data);
@@ -674,6 +673,9 @@ return sub;
       })
     })
   }
+  taskAddrUpdatedClientEmit(data){
+    this.socket.emit("TaskAddrUpdatedClient", data);
+  }
   userAddedtoGroupFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('UserAdded',(data:any)=>{
@@ -688,7 +690,7 @@ return sub;
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
       })
-    })
+    });
   }
   eventDetailsUpdateFromSocket(){
     return new Observable((Subscriber)=>{

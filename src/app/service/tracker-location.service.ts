@@ -147,8 +147,9 @@ export class LocationEventService {
       this.socket.on('userLoc',(data:any)=>{
         Subscriber.next(data)
       })
-    })
+    });
   }
+ 
   taskSubscribe(data) {
     // alert("task subscribe")
     console.log(data,"data check")

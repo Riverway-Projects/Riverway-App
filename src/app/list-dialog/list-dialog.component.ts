@@ -18,6 +18,7 @@ export class ListDialogComponent implements OnInit {
   callback;
   groupMembers = [];
   meetingList: any = {};
+  allEvents:any = {};
   showRenameGroup: boolean = false;
   showGroupMembers: boolean = false;
   groupName: string;
@@ -28,7 +29,7 @@ export class ListDialogComponent implements OnInit {
     public dialogRef: MatDialogRef<ListDialogComponent>,
     private api: ApiService,
     public appContext: ContextService) {
-
+    this.allEvents.all = data.all || [];
     this.title = data.title;
     this.key = data.key;
     this.list = data.list || [];

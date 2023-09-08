@@ -199,6 +199,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.trackerApi.getAllEvents().subscribe((res:any)=>{
         console.log(res,"res all events check")
         this.allEventsData = res?.eventList;
+        this.appContext.allEvents = res?.eventList;
       })
     });
 
@@ -253,8 +254,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         data = {
           ...data,
           title: 'Meetings',
-          key: 'meeting',
-          all: this.appContext.meetingsList,
+          key: 'group',
+          all: this.appContext.allEvents,
           hosted: this.appContext.hostedMeetingsList,
           ongoing: this.appContext.ongoingMeetingsList,
           scheduled: this.appContext.scheduledMeetingsList,

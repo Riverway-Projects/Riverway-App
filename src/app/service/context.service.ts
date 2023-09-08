@@ -33,7 +33,7 @@ export class ContextService {
       },
     ]
   };
-
+allEvents:any[] = [];
   totalChats: number = 0;
   groupChats: number = 0;
   meetingChats: number = 0;

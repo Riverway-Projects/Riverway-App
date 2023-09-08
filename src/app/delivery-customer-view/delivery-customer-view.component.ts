@@ -60,7 +60,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     private resolver?: ComponentFactoryResolver, private injector?: Injector,
     private emitservice?: LocationemitService,
     private _locationservice?: LocationService, private locservice?: LocationEventService,
-    private trackerEventService?: EventService, private _event?: EventService,
+    private _event?: EventService,
     private _trackerUsers?:TrackingUsersService, private mapsAPILoader?: MapsAPILoader,
     private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
     private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
@@ -85,23 +85,126 @@ export class DeliveryCustomerViewComponent implements OnInit {
     // console.log(url,ots,"url")
     this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
       console.log(res,"res ots")
+
       this.customerRoomid = res;
       let socketTaskId = {
         taskId:res?.roomId
       }
-   
-      this._event.taskSubscribe(socketTaskId);
+      this._event?.init(res?.token);
+      this.locservice?.listeners(res?.token);
+      // this._event.taskSubscribe(socketTaskId);
+      // this._eent.taskSubscribe(socketTaskId);
             // console.log(res,"res checking customer");
             this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
                 console.log(task,"task data");
                 let evTaskId = {
                   taskId:task?.task?.taskId
                 }
-                let locTaskId = {
-                  roomId:task?.task?.taskId
-                }
+                // let locTaskId = {
+                //   roomId:task?.task?.taskId
+                // }
+               
                 this._event.taskSubscribe(evTaskId);
-                this.locservice.taskSubscribe(locTaskId);
+                this.locservice.taskSubscribe(evTaskId);
+                this._event.taskStatusUpdated().subscribe((res:any)=>{
+                  // alert("taskstatus updated");
+                  // console.log(res,this.customerDetails,"reciving res task update delivery");
+                 if(this.customerDetails?.taskId == res?.taskId){
+                  this.customerDetails.taskStatus = res?.taskStatus;
+                  for (let i = 0; i < this.data?.length;i++) {
+                    // console.log(res,this.data[i],"loop")
+                  // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
+                  let userUUID = this.currentuser?.userUUID.split(':')[1];
+                   if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                    this.showContent = true;
+                    this.showData = "You order is on the way";
+                    let locp = JSON.parse(this.currentuser?.lastLoc)
+                      this.data[i].lat = locp?.lat;
+                      this.data[i].lng = locp?.lng;
+                      this.origin = locp;
+                      this.deliveryloc = locp;
+                      // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
+                      // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
+                      // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+                      // const finaldis:any = distance.toFixed(3);
+                      // this.distance = (finaldis/1000).toFixed(3);
+                      // console.log(finaldis,"distance")
+                      // console.log(finaldis/1000,"km")
+                      let service:any = new google.maps.DistanceMatrixService();
+                      let req =  {
+                        origins: [this.origin],
+                        destinations: [this.destination],
+                        travelMode: google.maps.TravelMode.DRIVING,
+                        unitSystem: google.maps.UnitSystem.METRIC,
+                        avoidHighways: false,
+                        avoidTolls: false,
+                      }
+                      service.getDistanceMatrix(req).then((response) => {
+      
+                        this.distanceData = response?.rows[0]?.elements[0];
+                        // console.log(this.distanceData,"distancedata") 
+                      })
+                   }
+                   else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
+                    this.showContent = true;
+                    this.showData = "You order is delivered";
+                   }
+                }
+                 }
+               
+                })
+               
+                this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
+                  console.log(res,"res from socket user details customer view")
+                  this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})
+                  // if(res?.userUUID != this._appContext.currentUser.userUUID){
+                  for (let i = 0; i < this.data?.length;i++) {
+                    let userid = 'User:'+this.data[i]?.userUUID;
+                    if(res?.userUUID == userid){
+                      this.data[i].userName = res?.userName;
+                      this.data[i].userProfile = res?.userProfile;
+                      } 
+                     }
+                })
+      
+                this.locservice.userLoc().subscribe((res:any) =>{
+                  console.log(res,this.customerDetails,"res from socket location customer view")
+                  this._logger.info("UI","location reciving from socket in customer view",{data:res});
+                  if(this.customerDetails.taskStatus == 1){
+                  let userUUID = res?.userUUID.split(':')[1];
+                 
+                for (let i = 0; i < this.data?.length;i++) {
+                  console.log(this.data[i],userUUID,"res loc")
+                 if(userUUID == this.data[i]?.userUUID){
+                  console.log(this.data[i],"data")
+                  let loc:any = JSON.parse(res?.lastLoc);
+                   this.data[i]['lat'] = loc?.lat;
+                   this.data[i]['lng'] = loc?.lng;
+                    console.log(res,loc,this.deliveryloc,"check")
+                   this.deliveryloc = loc;
+                    } 
+                  }
+                  }
+                  })
+                  this._event.taskAddressUpdated().subscribe((res:any)=>{
+                    if(this.customerDetails?.taskId === res?.taskId){
+                    this.customerDetails.custAddr = res?.custAddr;
+                    this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon}
+                    let userUUID = this.currentuser?.userUUID.split(':')[1];
+                    for(let i = 0;i < this.data?.length;i++){
+                      if(userUUID != this.data[i]?.userUUID){
+                        this.data[i].lat = res?.custAddrLat;
+                        this.data[i].lng = res?.custAddrLon;
+                      }
+                    }
+                    }
+                  })
+              let userid = 'User:'+task?.task?.taskerId
+              this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
+                console.log(user,"delivery user data:IOTGetUserDetails")
+                // userDetails?.token
+                console.log(task,"task data");
+                
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
                 let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
@@ -109,8 +212,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this.data.push(obj);
 
               let userid = 'User:'+task?.task?.taskerId
-              this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
-                console.log(user,"delivery user data:IOTGetUserDetails")
                 this.currentuser = user?.userDetails;
                 let del = { lat:null, lng: null,userUUID:task?.task?.taskerId,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
@@ -180,116 +281,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
               
               })
           })
-          this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
-            // alert("taskstatus updated");
-            // console.log(res,this.customerDetails,"reciving res task update delivery");
-           if(this.customerDetails?.taskId == res?.taskId){
-            this.customerDetails.taskStatus = res?.taskStatus;
-            for (let i = 0; i < this.data?.length;i++) {
-              // console.log(res,this.data[i],"loop")
-            // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
-            let userUUID = this.currentuser?.userUUID.split(':')[1];
-             if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
-              this.showContent = true;
-              this.showData = "You order is on the way";
-              let locp = JSON.parse(this.currentuser?.lastLoc)
-                this.data[i].lat = locp?.lat;
-                this.data[i].lng = locp?.lng;
-                this.origin = locp;
-                this.deliveryloc = locp;
-                // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
-                // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-                // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-                // const finaldis:any = distance.toFixed(3);
-                // this.distance = (finaldis/1000).toFixed(3);
-                // console.log(finaldis,"distance")
-                // console.log(finaldis/1000,"km")
-                let service:any = new google.maps.DistanceMatrixService();
-                let req =  {
-                  origins: [this.origin],
-                  destinations: [this.destination],
-                  travelMode: google.maps.TravelMode.DRIVING,
-                  unitSystem: google.maps.UnitSystem.METRIC,
-                  avoidHighways: false,
-                  avoidTolls: false,
-                }
-                service.getDistanceMatrix(req).then((response) => {
-
-                  this.distanceData = response?.rows[0]?.elements[0];
-                  // console.log(this.distanceData,"distancedata") 
-                })
-             }
-             else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
-              this.showContent = true;
-              this.showData = "You order is delivered";
-             }
-          }
-           }
          
-          })
-          // this._trackerUsers.sendUpdatedUserDetail().subscribe((res:any)=>{
-          //   console.log(res,"detils socket");
-          //   this._logger.info("UI","user details updated Recived from socket",{data:res})
-          //   // if(res?.userUUID != this._appContext.currentUser.userUUID){
-           
-          //   for (let i = 0; i < this.data?.length;i++) {
-          //     let userid = 'User:'+this.data[i]?.userUUID;
-          //     if(res?.userUUID == userid){
-          //       this.data[i].userName = res?.userName;
-          //       this.data[i].userProfile = res?.userProfile;
-          //       } 
-          //      }
-          //     // }
-          // })
-          this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-            console.log(res,"res from socket user details customer view")
-            this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})
-            // if(res?.userUUID != this._appContext.currentUser.userUUID){
-           
-            for (let i = 0; i < this.data?.length;i++) {
-              let userid = 'User:'+this.data[i]?.userUUID;
-              if(res?.userUUID == userid){
-                this.data[i].userName = res?.userName;
-                this.data[i].userProfile = res?.userProfile;
-                } 
-               }
-          })
-          // this._trackerUsers.receivingLocationFromSocket().subscribe((res:any) =>{
-          //   this._logger.info("UI","location reciving from socket",{data:res});
-          //   if(this.customerDetails.taskStatus == 1){
-          //   let userUUID = res?.userUUID.split(':')[1];
-          // for (let i = 0; i < this.data?.length;i++) {
-          //  if(userUUID == this.data[i]?.userUUID){
-          //   let loc:any = JSON.parse(res?.lastLoc);
-          //    this.data[i]['lat'] = loc?.lat;
-          //    this.data[i]['lng'] = loc?.lng;
-          //    this.deliveryloc = loc;
-          //     } 
-          //   }
-          //   }
-          // })
-
-          this.locservice.userLoc().subscribe((res:any) =>{
-            console.log(res,"res from socket location customer view")
-            // alert("recived location")
-            this._logger.info("UI","location reciving from socket in customer view",{data:res});
-            if(this.customerDetails.taskStatus == 1){
-            let userUUID = res?.userUUID.split(':')[1];
-           
-          for (let i = 0; i < this.data?.length;i++) {
-            console.log(this.data[i],res,"res loc")
-           if(userUUID == this.data[i]?.userUUID){
-            let loc:any = JSON.parse(res?.lastLoc);
-             this.data[i]['lat'] = loc?.lat;
-             this.data[i]['lng'] = loc?.lng;
-console.log(res,loc,this.deliveryloc,"check")
-             this.deliveryloc = loc;
-              } 
-            }
-            }
-            })
-   
-// if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
+if(this.deliveryloc?.loc !=undefined && this.deliveryloc?.lng !=undefined){
   console.log(this.origin,this.destination,"destination")
 setInterval(()=>{
   let obj = this.deliveryloc;
@@ -311,7 +304,7 @@ setInterval(()=>{
  
 },30000)
 
-  // }  
+  }  
   }
 
   getGeoLocation(latlng: any): Observable<any> {
@@ -551,11 +544,13 @@ markerDragEnd(m, event){
   // console.log(addr,"address input delivery")
       this._api.updateTaskCustAddress(addr).subscribe((res1:any)=>{
         // alert("api updated")
-        // console.log(res,"Address updated sucessfully")
+        console.log(res1,"Address updated sucessfully")
+
         this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
         this.customerDetails.custAddr = res;
         this.customerDetails.custAddrLat = event?.latLng?.lat();
         this.customerDetails.custAddrLon = event?.latLng?.lng();
+        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
         this.toastr.info(res1?.message);
       },
       err=>{

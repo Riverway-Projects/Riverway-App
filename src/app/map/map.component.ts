@@ -371,6 +371,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.userListData = users['usersData'];
             this.trackFromBrowser();
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
+             console.log(this._appContext.currentUser.userUUID,currentuserUUID,"currentuserUUID 0")
     this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
     for(let i = 0; i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -405,6 +406,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         for(let j = 0;j < userData[i]['taskAssignList']?.length;j++){
           // console.log(userData[i]['taskAssignList'][j],"inprogress");
           this.customerDetails.push(userData[i]['taskAssignList'][j]);
+          console.log(this.customerDetails,"this.customerDetails")
+          console.log(userData[i],"userData")
+          let evTaskId = {
+            taskId:userData[i]['taskAssignList'][j].taskId
+          }
+          this._event.taskSubscribe(evTaskId);
+          this.locservice.taskSubscribe(evTaskId);
           let comp = JSON.parse(userData[i].lastLoc);
           this.origin = comp;
           this.deliveryloc = comp;
@@ -511,7 +519,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 //   }
 // })userLoc
 this.locservice.userLoc().subscribe((res:any) =>{
-  // alert("recived location")
+  // alert("location rec map")
     this._logger.info("UI","location reciving from socket",{data:res});
     console.log(res,"reciving location from socket");
   for (let i = 0; i < this.userListData?.length;i++) {
@@ -596,8 +604,11 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
   })
 
   this.trackerEventService.taskAddressUpdated().subscribe((res:any)=>{
-    // alert("addr")
     console.log(res,"address update socket")
+    if(this.currentTaskData?.taskId === res?.taskId){
+    this.currentTaskData = res;
+    this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon}
+    }
   })
 
 setInterval(()=>{
@@ -616,7 +627,7 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
 
-// if(this.origin != undefined){
+if(this.currentTaskData != undefined){
   setInterval(()=>{
       this.origin = this.deliveryloc;
       this.zoom = 15;
@@ -643,7 +654,7 @@ for(let i = 0;i < this.userListData?.length;i++){
         }
       })
   },30000)
-// }
+}
   
   }
   getUserUUId(id){
@@ -787,7 +798,7 @@ for(let i = 0;i < this.userListData?.length;i++){
     clearInterval(this.browserInterval);
   }
   }
-
+  
   getImageUr(data){
     
     if(data?.userUUID == this.currentUserDataMap?.userUUID){
@@ -1414,6 +1425,7 @@ let mobile = {
     )
     this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
       // console.log(res,"Address updated sucessfully")
+      this._event.taskAddrUpdatedClientEmit(addr);
       this.toastr.info(res?.message);
     },
     err=>{
@@ -1441,6 +1453,11 @@ let task = {
   
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
     this.loading = false;
+    let evTaskId = {
+      taskId:data?.taskId
+    }
+    this._event.taskSubscribe(evTaskId);
+    this.locservice.taskSubscribe(evTaskId);
     console.log(res,"accept task from rider")
     this.toastr.info(res?.message);
    
@@ -1508,6 +1525,28 @@ rejectTask(user,data,i,j){
     this.audioPath = "";
     this.audio?.nativeElement?.stop();
   }
+  EndTask(){
+    this.loading = true;
+    let task = {
+      "taskId": this.customerDetails[0]?.taskId,
+      "taskStatus" : 2
+      }
+     
+      this._api.updateTaskStatus(task).subscribe((res:any)=>{
+        console.log(res,"end task from rider")
+        this.toastr.info(res?.message);
+        this.loading = false;
+        this.origin = {lat:null,lng:null};
+        this.destination = {lat:null,lng:null}
+      },
+      err=>{
+        console.log(err,"eror");
+        this.loading = false;
+        this.toastr.error(err?.error?.message);
+      }
+      )
+     
+    }
 handleAddressChange(address: any) {
   console.log(address,"address");
   let addr = address?.name ? address?.name +',':'';
