@@ -1448,6 +1448,7 @@ let mobile = {
     this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
+  console.log(user,data,i,j,"user,data,i,j")
   this.loading = true;
 let task = {
   "taskId": data?.taskId,
@@ -1459,9 +1460,14 @@ let task = {
     let evTaskId = {
       taskId:data?.taskId
     }
+    let task:any = data;
+    task.taskStatus = "1"
+    this.currentTaskData = task;
     this._event.taskSubscribe(evTaskId);
     this.locservice.taskSubscribe(evTaskId);
-    console.log(res,"accept task from rider")
+    console.log(this.currentTaskData,"this.currentTaskData")
+    console.log(res,"accept task from rider");
+
     this.toastr.info(res?.message);
    
     this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = false;
