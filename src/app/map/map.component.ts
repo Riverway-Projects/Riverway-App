@@ -1537,7 +1537,7 @@ rejectTask(user,data,i,j){
   EndTask(){
     this.loading = true;
     let task = {
-      "taskId": this.customerDetails[0]?.taskId,
+      "taskId": this.currentTaskData?.taskId,
       "taskStatus" : 2
       }
      
