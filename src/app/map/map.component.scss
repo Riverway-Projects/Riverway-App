@@ -433,6 +433,7 @@ max-height: 384px !important;
 // height: 280px !important; 
 min-height: 250px;
 top: -15px;
+// top: -30px;
 position: relative;
 }
 // ::ng-deep .gm-style-iw .gm-style-iw-c{
@@ -3690,10 +3691,15 @@ input.example-right-align {
   margin-top: 35px;
 }
 .close-icon{
+  // float: right;
+  // position: relative;
+  // top: -60px;
+  // right: -20px;
+  // width: 25px;
   float: right;
-  position: relative;
-  top: -60px;
-  right: -20px;
+  position: absolute;
+  top: 0px;
+  right: 0px;
   width: 25px;
 }
 .compny{
@@ -4050,7 +4056,11 @@ th:nth-child(5) {
 //table css end
 
 //delete popup css start from here
-
+.custom-scroll{
+  height: 35vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 .delete-popup-close-icon{
   float: right;
   width: 30px;
@@ -4402,7 +4412,8 @@ margin-bottom: 10px;
     overflow: revert;
     width: 90% !important;
     margin: 0 auto;
-    overflow-y: auto;
+    // overflow-y: auto;
+    overflow-y: hidden;
     }
     .instal-text{
       padding-right: 46%;
@@ -4411,13 +4422,13 @@ margin-bottom: 10px;
    .download-btn{
     margin: 0px 15px;
    }
-   .close-icon {
-    float: right;
-    position: relative;
-    top: -55px;
-    right: -10px;
-    width: 25px;
-    }
+  //  .close-icon {
+  //   float: right;
+  //   position: relative;
+  //   top: -55px;
+  //   right: -10px;
+  //   width: 25px;
+  //   }
     .scnner-show {
       position: relative;
       height: 79vh;
@@ -4425,12 +4436,15 @@ margin-bottom: 10px;
       z-index: 10;
     }
   }
-  .scroller{
-    height: 60vh !important;
-    overflow-y: scroll;
-    overflow-x: hidden;
-   }
-  .overflow-y-scroll{overflow-y: scroll;}
+  // .scroller{
+  //   height: 60vh !important;
+  //   overflow-y: scroll;
+  //   overflow-x: hidden;
+  //  }
+  .overflow-y-scroll{
+    // overflow-y: scroll;
+    overflow-y: auto;
+  }
   .btn.btn-secondary{
       color: #fff;
       background-color: #fb8417;

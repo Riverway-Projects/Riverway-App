@@ -110,8 +110,8 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="createTaskSubmit()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign()" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" >Update</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
            </div>
            </div>
         </div>
@@ -297,37 +297,37 @@
           </div>
         </div>
         <div class="row">
-          <mat-accordion class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
+          <mat-accordion *ngFor="let item of allTaskData;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
             <mat-expansion-panel (opened)="panelOpenState = true"
                                  (closed)="panelOpenState = false">
               <mat-expansion-panel-header>
             <div class="row w-100">
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Order ID</label>
-                <p class="label-data">8765432098</p>
-                <button class="edit-btn mbl-edit float-end"><mat-icon class="edit-icon">edit</mat-icon></button>
+                <p class="label-data">{{item?.orderId}}</p>
+                <button class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
-                <p class="label-data">Venugopal</p>
+                <p class="label-data">Venugopal *</p>
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Status</label>
-                <p class="label-data">Delivered</p>
+                <p class="label-data">{{item.taskStatus}}</p>
               </div>
               <div class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Task Duration</label>
-                <p class="label-data">30 min</p>
+                <p class="label-data">30 min *</p>
               </div>
               <div class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
                 <label>Destination</label>
-                <p class="label-data"> No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, </p>
+                <p class="label-data"> {{item.custAddr}} </p>
                 <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
               </div>
               <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 desktop-edit">
                 <div class="edit-btn-div">
                   <!-- <label>Edit</label> -->
-                  <button (click)="showCreatetask()" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+                  <button (click)="taskAssignEdit(item,i)" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
                 </div>
                 </div>
             </div>
@@ -335,27 +335,27 @@
               <div class="row w-100">
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Customer Name</label>
-                  <p class="label-data">Elpis It Solutions</p>
+                  <p class="label-data">{{item.custName}}</p>
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Mobile No:</label>
-                  <p class="label-data">8763549274</p>
+                  <p class="label-data">{{item.custMob}}</p>
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Email</label>
-                  <p class="label-data">xyz@elpis.com</p>
+                  <p class="label-data">{{item.custEmail}}</p>
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Description</label>
-                  <p class="label-data">Ring the bell</p>
+                  <p class="label-data">{{item.description}}</p>
                 </div> 
                  <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Task Created Time</label>
-                  <p class="label-data">1:00pm</p>
+                  <p class="label-data">{{item.createdAt | date:'MMM d, y, h:mm:ss a'}}</p>
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Assigned Time</label>
-                  <p class="label-data">1:15pm</p>
+                  <p class="label-data">{{item.updatedAt | date:'MMM d, y, h:mm:ss a'}}</p>
                 </div>
                 <!-- <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 mbl-edit">
                   <div class="edit-btn-div">
@@ -381,5 +381,3 @@
 
   </div>
 </div>
-
-

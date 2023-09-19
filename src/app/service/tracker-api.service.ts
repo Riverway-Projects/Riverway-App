@@ -1142,4 +1142,16 @@ getTaskInfoDetailsForCustomer(data:any){
       )
     );
   }
+
+  getAllTaskData(status) {
+    let url = this.util.getTaskUrl(`getEventTasks?taskStatus=${status}`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('get task assign data', data),
+        error => this.error('get task assign data', error)
+      )
+    );
+  }
 }

@@ -10,6 +10,7 @@ import { MatOption } from '@angular/material/core';
 import { Observable } from 'rxjs';
 // import { Observable, interval } from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
+import { EventService } from '../service/event.service';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -42,11 +43,17 @@ export class TaskManagementComponent implements OnInit {
   filteredOptions2: Observable<string[]>;
   myControl2 = new FormControl();
   allUsersData = [];
+  allTaskData = [];
+  loading:boolean = false;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
-    private _api?: TrackerApiService, private formBuilder?: FormBuilder) { }
+    private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,) { }
 
   ngOnInit() {
     console.log(this._appContext.eventData,"this._appContext.eventData")
+    this._api.getAllTaskData(1).subscribe((res:any)=>{
+      console.log(res,"All tasks details");
+      this.allTaskData = res?.taskList;
+    })
     this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
     let user = users['usersData'];
     for(let i = 0; i < user?.length;i++){
@@ -76,7 +83,79 @@ export class TaskManagementComponent implements OnInit {
       startWith(''),
       map(value => this._filter2(value))
     );
+  
   }
+
+
+  //edit and update the task details start
+
+  taskAssignEdit(task,index){
+    this.createTaskShow = true;
+    this.taskAssignForm();
+    console.log(task,index,"task edit")
+    this.assignTaskForm.patchValue(
+      {
+        orderId:task?.orderId,
+        custName:task?.custName,
+        email:task?.custEmail,
+        mobile:task?.custMob,
+        address:task?.custAddr,
+        assignToRider:task?.userUUID,
+        description:task?.description
+  
+      }
+    );
+    this.currentTaskId = task?.taskId
+    this.taskAssignupdateShow = true;
+  }
+  updateTaskAssign(i,ind){
+    this.loading = true;
+    let desc = {
+      taskId:this.currentTaskId,
+      description:this.assignTaskForm.value.description
+  }
+  let addr = {
+      taskId:this.currentTaskId,
+      custAddr:  this.currentAddres
+  }
+  let mobile = {
+    taskId: this.currentTaskId,
+    custMob: this.assignTaskForm.value.mobile
+  }
+  
+    // console.log(desc,"updated task assign")
+     this._api.updateTaskDesc(desc).subscribe((res:any)=>{
+        // console.log(res,"desc updated sucessfully")
+        this.toastr.info(res?.message);
+      },
+      err=>{
+        console.log(err,"eror")
+        this.toastr.error(err?.error?.message);
+      }
+      )
+      this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+        // console.log(res,"Address updated sucessfully")
+        this._event.taskAddrUpdatedClientEmit(addr);
+        this.toastr.info(res?.message);
+      },
+      err=>{
+        console.log(err,"eror")
+        this.toastr.error(err?.error?.message);
+      }
+      )
+      this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
+        console.log(res,"mobile updated sucessfully")
+        this.toastr.info(res?.message);
+      },
+      err=>{
+        console.log(err,"eror")
+        this.toastr.error(err?.error?.message);
+      }
+      )
+      // this.getTaskassignData(i,0,ind);
+  }
+
+ //edit and update the task details end  
 
 //select rider dropdown start
 
@@ -135,7 +214,7 @@ export class TaskManagementComponent implements OnInit {
       this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
   }
-  addTaskAssign(){
+  addTaskAssign(i,ind){
     console.log(this.assignTaskForm.value,"task data");
     let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
@@ -201,9 +280,9 @@ export class TaskManagementComponent implements OnInit {
     console.log(this.currentAddres,"current address")
   }
   //Create Task show & Hide funcation start//
-  showCreatetask(){
-    this.createTaskShow = true;
-  }
+  // showCreatetask(){
+  //   this.createTaskShow = true;
+  // }
   createTaskSubmit(){
     this.createTaskShow = false;
   }
