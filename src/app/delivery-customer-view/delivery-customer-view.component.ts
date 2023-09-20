@@ -151,6 +151,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.origin = {lat:null,lng:null};
                     this.destination = {lat:null,lng:null};
                     this.data.splice(i,1);
+                    this._event.disconnect();
+                    this.locservice.disconnect();
                    }
                 }
                  }
@@ -270,6 +272,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
                   this.showContent = true;
                   this.showData = "Your order is delivered";
+                  this._event.disconnect();
+                    this.locservice.disconnect();
                  }
                  else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == -1){
                   this.showContent = true;

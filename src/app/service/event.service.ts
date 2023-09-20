@@ -708,6 +708,9 @@ return sub;
       })
     })
   }
+  disconnect() {
+    this.socket.emit("subscribeTask",{});
+}
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {
   //     this.socket.userRemovedObservers[userId] = observer;

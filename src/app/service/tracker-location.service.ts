@@ -159,4 +159,7 @@ export class LocationEventService {
       this.socket.emit("subscribeTask", data);
     }, 500);
   }
+  disconnect() {
+      this.socket.emit("subscribeTask",{});
+  }
 }

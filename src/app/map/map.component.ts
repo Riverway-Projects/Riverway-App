@@ -634,7 +634,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   setInterval(()=>{
     if(this.deliveryloc?.lat != null && this.destination?.lat != null){
       this.origin = this.deliveryloc;
-      this.zoom = 15;
+      // this.zoom = 15;
       let service:any = new google.maps.DistanceMatrixService();
       let req =  {
         origins: [this.deliveryloc],
@@ -1550,6 +1550,8 @@ rejectTask(user,data,i,j){
         this.origin = {lat:null,lng:null};
         this.destination = {lat:null,lng:null};
         this.endShow = false;
+        this._event.disconnect();
+        this.locservice.disconnect();
       },
       err=>{
         console.log(err,"eror");
