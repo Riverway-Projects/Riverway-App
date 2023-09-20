@@ -197,7 +197,7 @@
         </span> -->
       </div>
     </div>
-    <div *ngIf="appContext?.allEvents?.length > 0" class="tracker">
+    <div *ngIf="appContext?.allEvents?.length > 0 && appContext.currentUser.userUUID == appContext?.eventData?.eventCreator" class="tracker">
       <div class="tracker-button"  (click)="taskManagementRoute()">
         Task Management
         <!-- <span *ngIf="appContext.individualChats">
