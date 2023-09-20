@@ -110,8 +110,8 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="createTaskSubmit()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign()" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign()">Update</button>
            </div>
            </div>
         </div>

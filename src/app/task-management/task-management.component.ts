@@ -139,7 +139,7 @@ export class TaskManagementComponent implements OnInit {
     this.taskAssignupdateShow = true;
     this.currentIndex = index;
   }
-  updateTaskAssign(i,ind){
+  updateTaskAssign(){
     this.loading = true;
     let desc = {
       taskId:this.currentTaskId,
@@ -264,7 +264,7 @@ export class TaskManagementComponent implements OnInit {
       this.assignTaskForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
   }
-  addTaskAssign(i,ind){
+  addTaskAssign(){
     console.log(this.assignTaskForm.value,"task data");
     let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
