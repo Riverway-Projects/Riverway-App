@@ -22,6 +22,7 @@ export class TaskManagementComponent implements OnInit {
   selectedTaskForm: FormGroup;
   currentAddres ={addr:null,lat:null,lon:null};
   currentTaskId;
+  currentIndex;
   emailForm: FormGroup;
   mobileForm: FormGroup;
   toppings = new FormControl('');
@@ -45,22 +46,27 @@ export class TaskManagementComponent implements OnInit {
   allUsersData = [];
   allTaskData = [];
   loading:boolean = false;
+  taskStatus = [
+    {id:0, title:"Assigned" },
+    {id:1, title:"Inprogress" },
+    {id:2, title:"Delivered" },
+    {id:-1, title:"Rejected"}
+  ]
+  userFilter: any = { orderId: '',custEmail:'',custMob:'' };
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,) { }
 
   ngOnInit() {
     console.log(this._appContext.eventData,"this._appContext.eventData")
-    this._api.getAllTaskData(1).subscribe((res:any)=>{
-      console.log(res,"All tasks details");
-      this.allTaskData = res?.taskList;
-    })
-    this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+    this.allTaskDetails(this.taskStatus[1]);
+    this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
     let user = users['usersData'];
     for(let i = 0; i < user?.length;i++){
       if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
 
       }else{
-        this.allUsersData.push(user[i])
+        this.allUsersData.push(user[i]);
+        this.allUsersData['selected'] = false;
       }
     console.log(this.allUsersData,this._appContext,"app")
     }
@@ -85,14 +91,38 @@ export class TaskManagementComponent implements OnInit {
     );
   
   }
+  uniques(array,key) {
+    return array.reduce((acc, curr) => {
+      if (!acc.find(item => item[key] === curr[key])) { acc.push(curr); }
+      return acc;
+    }, []);
+  }
+  taskStatusSel(ev){
+    console.log(ev,"ev task data");
+    this.allTaskDetails(ev);
+  
+  }
 
-
-  //edit and update the task details start
+  allTaskDetails(data){
+  this._api.getAllTaskData(data?.id).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.allTaskData = res?.taskList;
+  })
+} 
+// allTaskData
+ //edit and update the task details start
 
   taskAssignEdit(task,index){
     this.createTaskShow = true;
     this.taskAssignForm();
-    console.log(task,index,"task edit")
+    console.log( this.allUsersData,task,index,"task edit");
+    let data;
+    for(let i = 0;i < this.allUsersData?.length;i++){
+      let UUID = this.allUsersData[i].userUUID.split(':')[1];
+      if(UUID === task?.taskerId){
+        data = this.allUsersData[i]
+      }
+    }
     this.assignTaskForm.patchValue(
       {
         orderId:task?.orderId,
@@ -100,13 +130,14 @@ export class TaskManagementComponent implements OnInit {
         email:task?.custEmail,
         mobile:task?.custMob,
         address:task?.custAddr,
-        assignToRider:task?.userUUID,
+        assignToRider:data,
         description:task?.description
   
       }
     );
-    this.currentTaskId = task?.taskId
+    this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
+    this.currentIndex = index;
   }
   updateTaskAssign(i,ind){
     this.loading = true;
@@ -127,6 +158,7 @@ export class TaskManagementComponent implements OnInit {
      this._api.updateTaskDesc(desc).subscribe((res:any)=>{
         // console.log(res,"desc updated sucessfully")
         this.toastr.info(res?.message);
+        this.allTaskData[this.currentIndex].description = this.assignTaskForm.value.description;
       },
       err=>{
         console.log(err,"eror")
@@ -134,7 +166,8 @@ export class TaskManagementComponent implements OnInit {
       }
       )
       this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
-        // console.log(res,"Address updated sucessfully")
+        // console.log(res,"Address updated sucessfully");
+        this.allTaskData[this.currentIndex].custAddr = this.currentAddres?.addr;
         this._event.taskAddrUpdatedClientEmit(addr);
         this.toastr.info(res?.message);
       },
@@ -144,8 +177,10 @@ export class TaskManagementComponent implements OnInit {
       }
       )
       this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
-        console.log(res,"mobile updated sucessfully")
+        console.log(res,"mobile updated sucessfully");
+        this.allTaskData[this.currentIndex].custMob = this.assignTaskForm.value.mobile;
         this.toastr.info(res?.message);
+        
       },
       err=>{
         console.log(err,"eror")
@@ -165,20 +200,35 @@ export class TaskManagementComponent implements OnInit {
     {value: 'manoj-2', viewValue: 'Manoj'}
   ];
   toggleAllSelection() {
+    let arr = [];
     if (this.allSelected) {
-      this.select.options.forEach((item: MatOption) => item.select());
+      this.select.options.forEach((item: MatOption) => {
+        item.select();
+        arr.push(item?.value?.userName);
+      });
     } else {
-      this.select.options.forEach((item: MatOption) => item.deselect());
+      this.select.options.forEach((item: MatOption) => {
+        item.deselect();
+        arr = [];
+      }
+      );
     }
   }
    optionClick() {
     let newStatus = true;
+    let arr =[]
     this.select.options.forEach((item: MatOption) => {
+      console.log(item,"item")
       if (!item.selected) {
         newStatus = false;
+      }else{
+       arr.push(item?.value?.userName);
       }
     });
     this.allSelected = newStatus;
+    console.log(arr,"arra")
+    // this.userFilter.custEmail = custEmail;
+    
   }
 
 //select  rider dropdown end
@@ -280,9 +330,9 @@ export class TaskManagementComponent implements OnInit {
     console.log(this.currentAddres,"current address")
   }
   //Create Task show & Hide funcation start//
-  // showCreatetask(){
-  //   this.createTaskShow = true;
-  // }
+  showCreatetask(){
+    this.createTaskShow = true;
+  }
   createTaskSubmit(){
     this.createTaskShow = false;
   }
@@ -315,16 +365,53 @@ export class TaskManagementComponent implements OnInit {
   //mobile header features filter,select rider, more options funcation end//
   // Header Autocomplete filter start//
   private _filter(value: string): string[] {
+    console.log(value,"value")
+    if(value != ''){
     const filterValue = value.toLowerCase();
-    return this.option.filter(option => option.toLowerCase().includes(filterValue));
-  }
+    return this.uniques(this.allTaskData.filter(option => option?.orderId?.toLowerCase().includes(filterValue)),'orderId');
+    }else{
+      this.userFilter.orderId = '';
+    }
+  }custMob
   private _filter1(value: string): string[] {
     const filterValue = value.toLowerCase();
-    return this.option1.filter(option => option.toLowerCase().includes(filterValue));
+    if(value != ''){
+      return this.uniques(this.allTaskData.filter(option => option?.custMob?.toLowerCase().includes(filterValue)),'custMob');
+  }else{
+    this.userFilter.custMob = '';
+  }
   }
   private _filter2(value: string): string[] {
+    if(value != ''){
     const filterValue = value.toLowerCase();
-    return this.option2.filter(option => option.toLowerCase().includes(filterValue));
+    return this.uniques(this.allTaskData.filter(option => option?.custEmail?.toLowerCase().includes(filterValue)),'custEmail');
+  }else{
+    this.userFilter.custEmail = '';
+  }
   }
   // Header Autocomplete filter end//
+  filterByOrderid(data){
+    console.log(data,"data")
+    this.userFilter.orderId = data;
+  }
+  filterBycustEmail(custEmail){
+    this.userFilter.custEmail = custEmail;
+  }
+  filterBycustMob(custMob){
+    this.userFilter.custMob = custMob;
+  }
+  getTaskStatus(st){
+    console.log(st,typeof st,"st")
+    let res;
+    if(st === '0'){
+      res = 'Assigned';
+    }else if(st === '1'){
+      res = "In Progress";
+    }else if(st === '2'){
+      res = "Completed";
+    }else if(st === '-1'){
+      res = "Rejected";
+    }
+    return res;
+  }
 }

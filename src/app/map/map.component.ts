@@ -526,10 +526,12 @@ this.locservice.userLoc().subscribe((res:any) =>{
    if(res?.userUUID === this.userListData[i]?.userUUID){
      this.userListData[i].lastLoc = res?.lastLoc;
      this.userListData[i].currentTS = res?.currentTS;
-   let loc = JSON.parse(res?.lastLoc);
-   this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
      this.userListData[i]['isStatus'] = false;
     this.userListData[i]['errorSelected'] = false;
+    if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+      let loc = JSON.parse(res?.lastLoc);
+    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
+    }
       } 
     }
   })
@@ -1546,7 +1548,8 @@ rejectTask(user,data,i,j){
         this.toastr.info(res?.message);
         this.loading = false;
         this.origin = {lat:null,lng:null};
-        this.destination = {lat:null,lng:null}
+        this.destination = {lat:null,lng:null};
+        this.endShow = false;
       },
       err=>{
         console.log(err,"eror");

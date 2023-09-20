@@ -156,7 +156,8 @@
             height:88
       }
     }" 
-    (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [agmFitBounds]="fitboundShow">
+    (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
+     [agmFitBounds]="fitboundShow" [animation]="an" >
     <agm-info-window   class="chat_box ">
       <div class="overflow-y-scroll" *ngIf="i?.infoSelected">
         

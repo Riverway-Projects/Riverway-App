@@ -144,6 +144,7 @@ import { FeatureComingSoonComponent } from './feature-coming-soon/feature-coming
 import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
 import { TaskManagementComponent } from './task-management/task-management.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import { FilterPipeModule } from 'ngx-filter-pipe';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -230,6 +231,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     NgxMaterialTimepickerModule,
     ImageCropperModule,
     MatAutocompleteModule,
+    FilterPipeModule,
     IonicModule.forRoot(),
     NgxLoadingModule.forRoot({
       animationType: ngxLoadingAnimationTypes.threeBounce,

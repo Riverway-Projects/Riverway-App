@@ -158,9 +158,9 @@
             <button (click)="filterByStatusMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
             <mat-form-field class="example-form more-options-fields">
               <mat-select  placeholder="Filter By Status">
-                <mat-option value="All">All </mat-option>
+                <!-- <mat-option value="All">All </mat-option> -->
+                <mat-option value="Inprogress">Inprogress</mat-option>
                   <mat-option value="Rejected">Rejected </mat-option>
-                  <mat-option value="Inprogress">Inprogress</mat-option>
                   <mat-option value="Delivered">Delivered</mat-option>
               </mat-select>
           </mat-form-field>
@@ -177,11 +177,11 @@
                      placeholder="Enter Order ID"
                      aria-label="Number"
                      matInput
-                     [formControl]="myControl"
+                 
                      [matAutocomplete]="auto">
               <mat-autocomplete #auto="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterByOrderid(option?.orderId)" *ngFor="let option of filteredOptions | async" [value]="option?.orderId">
+                  {{option?.orderId}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
@@ -196,7 +196,7 @@
                      [formControl]="myControl2"
                      [matAutocomplete]="auto1">
               <mat-autocomplete #auto1="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions2 | async" [value]="option">
+                <mat-option (click)="filterBycustEmail(option?.custEmail)" *ngFor="let option of filteredOptions2 | async" [value]="option">
                   {{option}}
                 </mat-option>
               </mat-autocomplete>
@@ -212,8 +212,8 @@
                      [formControl]="myControl1"
                      [matAutocomplete]="auto2">
               <mat-autocomplete #auto2="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions1 | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterBycustMob(option?.custMob)" *ngFor="let option of filteredOptions1 | async" [value]="option?.custMob">
+                  {{option?.custMob}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
@@ -232,8 +232,8 @@
                      [formControl]="myControl"
                      [matAutocomplete]="auto">
               <mat-autocomplete #auto="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterByOrderid(option?.orderId)" *ngFor="let option of filteredOptions | async" [value]="option?.orderId">
+                  {{option?.orderId}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
@@ -248,8 +248,8 @@
                      [formControl]="myControl2"
                      [matAutocomplete]="auto1">
               <mat-autocomplete #auto1="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions2 | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterBycustEmail(option?.custEmail)" *ngFor="let option of filteredOptions2 | async" [value]="option?.custEmail">
+                  {{option?.custEmail}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
@@ -264,8 +264,8 @@
                      [formControl]="myControl1"
                      [matAutocomplete]="auto2">
               <mat-autocomplete #auto2="matAutocomplete">
-                <mat-option *ngFor="let option of filteredOptions1 | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterBycustMob(option?.custMob)" *ngFor="let option of filteredOptions1 | async" [value]="option?.custMob">
+                  {{option?.custMob}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
@@ -279,25 +279,25 @@
                                     [ngModelOptions]="{standalone: true}"
                                     (change)="toggleAllSelection()">Select All</mat-checkbox>
                 </div>
-                <mat-option (click)="optionClick()" *ngFor="let rider of riders" [value]="rider">
-                  {{rider.viewValue}}
+                <mat-option (click)="optionClick()" *ngFor="let rider of allUsersData" [value]="rider">
+                  {{rider.userName}}
                 </mat-option>
               </mat-select>
             </mat-form-field>
           </div>
           <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 desktop-edit">
             <mat-form-field class="example-form">
-              <mat-select  placeholder="Filter By Status">
-                <mat-option value="All">All </mat-option>
-                  <mat-option value="Rejected">Rejected </mat-option>
-                  <mat-option value="Inprogress">Inprogress</mat-option>
-                  <mat-option value="Delivered">Delivered</mat-option>
+              <mat-select   placeholder="Filter By Status">
+                <!-- <mat-option value="All">All </mat-option> -->
+                <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item.title}}</mat-option>
+                  <!-- <mat-option value="Rejected">Rejected </mat-option>
+                  <mat-option value="Delivered">Delivered</mat-option> -->
               </mat-select>
           </mat-form-field>
           </div>
         </div>
         <div class="row">
-          <mat-accordion *ngFor="let item of allTaskData;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
+          <mat-accordion *ngFor="let item of allTaskData | filterBy: userFilter;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
             <mat-expansion-panel (opened)="panelOpenState = true"
                                  (closed)="panelOpenState = false">
               <mat-expansion-panel-header>
@@ -313,7 +313,7 @@
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Status</label>
-                <p class="label-data">{{item.taskStatus}}</p>
+                <p class="label-data">{{getTaskStatus(item.taskStatus)}}</p>
               </div>
               <div class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Task Duration</label>
@@ -367,6 +367,8 @@
             </mat-expansion-panel>
 
           </mat-accordion>
+          <div *ngIf="allTaskData?.length === 0">No Data</div>
+          <div *ngIf="(allTaskData | filterBy: userFilter).length === 0">No matching elements</div>
         </div>
       </div>
       </div>
