@@ -17,6 +17,7 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 import { Observable } from 'rxjs';
 import { PlatformLocation } from '@angular/common';
 import { Router, RoutesRecognized,Event } from '@angular/router';
+import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
 
 @Component({
   selector: 'app-delivery-customer-view',
@@ -139,18 +140,20 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         avoidHighways: false,
                         avoidTolls: false,
                       }
-                      service.getDistanceMatrix(req).then((response) => {
-      
+                      service.getDistanceMatrix(req).then((response) => {     
                         this.distanceData = response?.rows[0]?.elements[0];
                         // console.log(this.distanceData,"distancedata") 
                       })
+
                    }
                    else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
                     this.showContent = true;
                     this.showData = "You order is delivered";
                     this.origin = {lat:null,lng:null};
                     this.destination = {lat:null,lng:null};
-                    this.data.splice(i,1);
+                  this.feedbackPopup();
+                    // this.data.splice(i,1);
+                    this.data = [];
                     this._event.disconnect();
                     this.locservice.disconnect();
                    }
@@ -296,7 +299,6 @@ setInterval(()=>{
     console.log(this.origin,this.destination,"destination")
   let obj = this.deliveryloc;
     this.origin =  obj;
-    this.zoom = 15;
     let service:any = new google.maps.DistanceMatrixService();
     let req =  {
       origins: [this.deliveryloc],
@@ -332,6 +334,17 @@ setInterval(()=>{
             }
         });
     });
+}
+feedbackPopup(){
+
+  this.dialog.open(FeedbackModalComponent,
+    {
+      width:'100px',
+      height:'100px',
+      // panelClass: 'feature-coming-popup'
+
+    });
+
 }
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){

@@ -137,7 +137,7 @@
             <span class="arrow-riders"  *ngIf="selectRiderInMobileShow"></span>
             <div *ngIf="selectRiderInMobileShow" class="filter-dropdown-div">
             <button (click)="selectRiderMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
-            <mat-form-field class="example-form more-options-fields">
+            <mat-form-field class="example-form">
               <mat-label>Select Riders</mat-label>
               <mat-select  #select multiple>
                 <div class="select-all">
@@ -145,8 +145,8 @@
                                     [ngModelOptions]="{standalone: true}"
                                     (change)="toggleAllSelection()">Select All</mat-checkbox>
                 </div>
-                <mat-option (click)="optionClick()" *ngFor="let rider of riders" [value]="rider">
-                  {{rider.viewValue}}
+                <mat-option (click)="optionClick()" *ngFor="let rider of allUsersData" [value]="rider">
+                  {{rider.userName}}
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -156,14 +156,16 @@
             <span class="arrow-filter"  *ngIf="filterStatusInMobileShow"></span>
             <div *ngIf="filterStatusInMobileShow" class="filter-dropdown-div">
             <button (click)="filterByStatusMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
-            <mat-form-field class="example-form more-options-fields">
-              <mat-select  placeholder="Filter By Status">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
+            <mat-form-field class="example-form">
+              <mat-select   placeholder="Filter By Status">
                 <!-- <mat-option value="All">All </mat-option> -->
-                <mat-option value="Inprogress">Inprogress</mat-option>
-                  <mat-option value="Rejected">Rejected </mat-option>
-                  <mat-option value="Delivered">Delivered</mat-option>
+                <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item.title}}</mat-option>
+                  <!-- <mat-option value="Rejected">Rejected </mat-option>
+                  <mat-option value="Delivered">Delivered</mat-option> -->
               </mat-select>
           </mat-form-field>
+             </div>
             </div>
            <!--Filter by status mobile dropdown html end-->
            <!--More options Example: Autocomplete html start-->
@@ -177,7 +179,7 @@
                      placeholder="Enter Order ID"
                      aria-label="Number"
                      matInput
-                 
+                     [formControl]="myControl"
                      [matAutocomplete]="auto">
               <mat-autocomplete #auto="matAutocomplete">
                 <mat-option (click)="filterByOrderid(option?.orderId)" *ngFor="let option of filteredOptions | async" [value]="option?.orderId">
@@ -196,27 +198,27 @@
                      [formControl]="myControl2"
                      [matAutocomplete]="auto1">
               <mat-autocomplete #auto1="matAutocomplete">
-                <mat-option (click)="filterBycustEmail(option?.custEmail)" *ngFor="let option of filteredOptions2 | async" [value]="option">
-                  {{option}}
+                <mat-option (click)="filterBycustEmail(option?.custEmail)" *ngFor="let option of filteredOptions2 | async" [value]="option?.custEmail">
+                  {{option?.custEmail}}
                 </mat-option>
               </mat-autocomplete>
             </mat-form-field>
           </div>
              <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
-            <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
-              <mat-label>Search By Mobile</mat-label>
-              <input type="text"
-                     placeholder="Enter Mobile"
-                     aria-label="Number"
-                     matInput
-                     [formControl]="myControl1"
-                     [matAutocomplete]="auto2">
-              <mat-autocomplete #auto2="matAutocomplete">
-                <mat-option (click)="filterBycustMob(option?.custMob)" *ngFor="let option of filteredOptions1 | async" [value]="option?.custMob">
-                  {{option?.custMob}}
-                </mat-option>
-              </mat-autocomplete>
-            </mat-form-field>
+              <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
+                <mat-label>Search By Mobile</mat-label>
+                <input type="text"
+                       placeholder="Enter Mobile"
+                       aria-label="Number"
+                       matInput
+                       [formControl]="myControl1"
+                       [matAutocomplete]="auto2">
+                <mat-autocomplete #auto2="matAutocomplete">
+                  <mat-option (click)="filterBycustMob(option?.custMob)" *ngFor="let option of filteredOptions1 | async" [value]="option?.custMob">
+                    {{option?.custMob}}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
           </div>
            </div>
            <!--More options Example: Autocomplete html end-->
@@ -355,7 +357,8 @@
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Assigned Time</label>
-                  <p class="label-data">{{item.updatedAt | date:'MMM d, y, h:mm:ss a'}}</p>
+                  <p class="label-data"> Sep 21, 2023, 3:32:01 PM *</p>
+                  <!-- <p class="label-data">{{item.updatedAt | date:'MMM d, y, h:mm:ss a'}}</p> -->
                 </div>
                 <!-- <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 mbl-edit">
                   <div class="edit-btn-div">
@@ -367,8 +370,10 @@
             </mat-expansion-panel>
 
           </mat-accordion>
-          <div *ngIf="allTaskData?.length === 0">No Data</div>
-          <div *ngIf="(allTaskData | filterBy: userFilter).length === 0">No matching elements</div>
+          <div class="no-data" *ngIf="allTaskData?.length === 0">No Data</div>
+          <div *ngIf="allTaskData?.length > 0">
+          <div class="no-data" *ngIf="(allTaskData | filterBy: userFilter).length === 0">No matching elements</div>
+        </div>
         </div>
       </div>
       </div>

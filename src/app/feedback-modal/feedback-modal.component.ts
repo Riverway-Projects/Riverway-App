@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ApiService } from '../service/api.service';
 
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ContextService } from '../service/context.service';
+import { MatDialogRef,MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-feedback-modal',
@@ -15,7 +16,8 @@ export class FeedbackModalComponent implements OnInit {
   submitted: boolean = false;
 
   constructor(private _api: ApiService,
-    private _appContext: ContextService, private formBuilder: FormBuilder) { }
+    private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<FeedbackModalComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any) { }
 
 
   ngOnInit() {
