@@ -64,8 +64,8 @@ export class MapComponent {
   @Output() hide = new EventEmitter<boolean>();
   @Output() initMarker = new EventEmitter<any>();
   @ViewChild('scanner', { static: true }) scanner: NgxScannerQrcodeComponent;
-  @ViewChild('map') mapRef: ElementRef;
-  @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
+  // @ViewChild('map') mapRef: ElementRef;
+  // @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
   browserInterval;
   userListData:any = [];
   marker: any;
@@ -259,28 +259,6 @@ distance:any;
 
 
   ngOnInit() {
-//     var origin1 = new google.maps.LatLng(12.9955192,77.6847989);
-
-// var destinationA = 'meghana foods marathahalli bangalore';
-
-
-// var service = new google.maps.DistanceMatrixService();
-// service.getDistanceMatrix(
-//   {
-//     origins: [origin1],
-//     destinations: [destinationA],
-//     travelMode: google.maps.TravelMode.DRIVING,
-//     unitSystem: google.maps.UnitSystem.METRIC,
-//     avoidHighways: false,
-//     avoidTolls: false,
-//   }, callback);
-
-// function callback(response, status) {
-//   // See Parsing the Results for
-
-//   // console.log(response, status,"response, status")
-//   // the basics of a callback function.
-// }
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
@@ -411,6 +389,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           let evTaskId = {
             taskId:userData[i]['taskAssignList'][j].taskId
           }
+          console.log(evTaskId,"evTaskId")
           this._event.taskSubscribe(evTaskId);
           this.locservice.taskSubscribe(evTaskId);
           let comp = JSON.parse(userData[i].lastLoc);
@@ -418,11 +397,38 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.deliveryloc = comp;
           this.destination = {lat:parseFloat(userData[i]['taskAssignList'][j]['custAddrLat']),
           lng:parseFloat(userData[i]['taskAssignList'][j]['custAddrLon'])};
+            let service:any = new google.maps.DistanceMatrixService();
+            let req =  {
+              origins: [this.deliveryloc],
+              destinations: [this.destination],
+              travelMode: google.maps.TravelMode.DRIVING,
+              unitSystem: google.maps.UnitSystem.METRIC,
+              avoidHighways: false,
+              avoidTolls: false,
+            }
+            service.getDistanceMatrix(req).then((response) => {
+              this.distanceData = response?.rows[0]?.elements[0];
+              console.log(this.distanceData,"distancedata"); 
+              let taskId = userData[i]['taskAssignList'][j].taskId;
+              let dir = {taskId :taskId, distance: this.distanceData}
+              this.locservice.directionsUpdatedEmit(dir);
+              if(this.distanceData?.distance?.value < 100){
+                let data = 'User:'+this.currentTaskData?.taskerId;
+                console.log(data,this._appContext.currentUser.userUUID,"this._appContext.currentUser.userUUID")
+                if(this._appContext.currentUser.userUUID == data){
+                    this.endShow = true;
+                }else{
+                  
+                }
+              }
+            })
+          
+          
         }
       }
       
     }
-    this.zoom =15;
+    // this.zoom =15;
     // console.log(this.customerDetails,"customerDetails")
 
   })
@@ -549,7 +555,7 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
     }
   })
 
-  this.trackerEventService.adminTaskAssignToDelivery().subscribe((res:any)=>{
+  this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
     // console.log(res,"reciving res");
     for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this.userListData[i]?.userUUID.split(':')[1];
@@ -590,7 +596,7 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
    
   })
 
-  this.trackerEventService.taskStatusUpdated().subscribe((res:any)=>{
+  this._event.taskStatusUpdated().subscribe((res:any)=>{
     // console.log(res,"reciving res task update");
     for (let i = 0; i < this.userListData?.length;i++) {
         // console.log(res,this.userListData[i],"match data")
@@ -606,7 +612,7 @@ this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
 
   })
 
-  this.trackerEventService.taskAddressUpdated().subscribe((res:any)=>{
+  this._event.taskAddressUpdated().subscribe((res:any)=>{
     console.log(res,"address update socket")
     if(this.currentTaskData?.taskId === res?.taskId){
     this.currentTaskData = res;
@@ -646,6 +652,8 @@ for(let i = 0;i < this.userListData?.length;i++){
       }
       service.getDistanceMatrix(req).then((response) => {
         this.distanceData = response?.rows[0]?.elements[0];
+        let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData}
+        this.locservice.directionsUpdatedEmit(dir);
         console.log(this.distanceData,"distancedata"); 
         if(this.distanceData?.distance?.value < 100){
           let data = 'User:'+this.currentTaskData?.taskerId;
@@ -1496,6 +1504,8 @@ let task = {
       }
       service.getDistanceMatrix(req).then((response) => {
         this.distanceData = response?.rows[0]?.elements[0];
+        let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData}
+        this.locservice.directionsUpdatedEmit(dir);
         console.log(this.distanceData,"distancedata"); 
       })
         // }
@@ -2007,31 +2017,31 @@ userInfoShowFun(i,ind){
   }
 
 
-  initMap() {
-    if (this.userObj['deviceId'] != undefined) {
-      this._logger.debug("UI", "User Has a Device,Not Emitting, Not plotting self marker", { component: "Map" });
-      console.log(this.userObj);
-      //  let lastLoc = JSON.parse(this.userObj['lastLoc']);
-      let latLng1 = null;
-      if (this.userObj['lastLoc'] != undefined) {
-        let lastLoc = JSON.parse(this.userObj['lastLoc']);
-        latLng1 = { latLng: { lat: lastLoc['lat'], lng: lastLoc['lng'] } };
-        console.log(latLng1);
-      }
-      let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer });
-      this._appContext.hmark[this.userObj['userUUID']] = marker;
-      return;
-    }
-    if (navigator.geolocation) {
-      this._logger.debug("UI", "Navigator Geolocation Allowed", { component: "Map" });
-      this.lobservable.subscribe((pos) => this.success(pos), this.error.bind(this));
+  // initMap() {
+  //   if (this.userObj['deviceId'] != undefined) {
+  //     this._logger.debug("UI", "User Has a Device,Not Emitting, Not plotting self marker", { component: "Map" });
+  //     console.log(this.userObj);
+  //     //  let lastLoc = JSON.parse(this.userObj['lastLoc']);
+  //     let latLng1 = null;
+  //     if (this.userObj['lastLoc'] != undefined) {
+  //       let lastLoc = JSON.parse(this.userObj['lastLoc']);
+  //       latLng1 = { latLng: { lat: lastLoc['lat'], lng: lastLoc['lng'] } };
+  //       console.log(latLng1);
+  //     }
+  //     let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer });
+  //     this._appContext.hmark[this.userObj['userUUID']] = marker;
+  //     return;
+  //   }
+  //   if (navigator.geolocation) {
+  //     this._logger.debug("UI", "Navigator Geolocation Allowed", { component: "Map" });
+  //     this.lobservable.subscribe((pos) => this.success(pos), this.error.bind(this));
 
-    } else {
-      this._logger.error("UI", "Navigator Geolocation Not Allowed/Not Present", { component: "Map" });
-      alert("Geolocation is not supported by this browser.");
-    }
+  //   } else {
+  //     this._logger.error("UI", "Navigator Geolocation Not Allowed/Not Present", { component: "Map" });
+  //     alert("Geolocation is not supported by this browser.");
+  //   }
 
-  }
+  // }
   handleKeyUp(data){
 
   }
@@ -2176,40 +2186,40 @@ userInfoShowFun(i,ind){
     this.errorval = true;
   };
 
-  createCM(latLng, userDetails) {
-    this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
+  // createCM(latLng, userDetails) {
+  //   this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
 
-    let factory = this.resolver.resolveComponentFactory(MarkerComponent);
-    let marker = this.markerContainer.createComponent(factory);
-    // let marker = factory.create(this.injector, [], null);
-    marker.instance.initCM(latLng, userDetails);
-    return marker.instance;
-  }
+  //   let factory = this.resolver.resolveComponentFactory(MarkerComponent);
+  //   let marker = this.markerContainer.createComponent(factory);
+  //   // let marker = factory.create(this.injector, [], null);
+  //   marker.instance.initCM(latLng, userDetails);
+  //   return marker.instance;
+  // }
 
-  userMapSocketLoad(data, userinfo) {
-    console.log(data, userinfo,"data, userinfo")
-    this._logger.debug("UI", "load user/event socket", { clientFunction: "userMapSocketLoad", component: "Map" });
+  // userMapSocketLoad(data, userinfo) {
+  //   console.log(data, userinfo,"data, userinfo")
+  //   this._logger.debug("UI", "load user/event socket", { clientFunction: "userMapSocketLoad", component: "Map" });
 
-    this.initMap();
+  //   this.initMap();
 
-    this._appContext.eventName.next(data);
-    //  this._api.getGFList_ForSocketServiceSubscribe().subscribe((gfdata) => {
-    //      var gfdata = {};
-    //  var sdata = {gfList:gfdata, eventId: data['eventUUID'], userId: userinfo['userUUID'],eventName: data['eventName'], userName: userinfo['userName'],source:"web" }
-    var sdata = { eventId: data['eventUUID'], userUUID: userinfo['userUUID'], userId: userinfo['userUUID'], eventName: data['eventName'], userName: userinfo['userName'], source: "web" }
-    //    if(this._appContext.iotadmin !=true)  this._event.groupEventsSubscribe(sdata);
-    console.log(sdata);
-    if (this._appContext.iotadmin != true) {
-      // this.locservice.groupEventsSubscribe(sdata);
-      console.log(sdata);
-      // this._event.groupEventsSubscribe(sdata);
-      // this.locservice.userEventsSubscribe(sdata);
-      // this._event.userEventsSubscribe(sdata);
-    }
-    //});
+  //   this._appContext.eventName.next(data);
+  //   //  this._api.getGFList_ForSocketServiceSubscribe().subscribe((gfdata) => {
+  //   //      var gfdata = {};
+  //   //  var sdata = {gfList:gfdata, eventId: data['eventUUID'], userId: userinfo['userUUID'],eventName: data['eventName'], userName: userinfo['userName'],source:"web" }
+  //   var sdata = { eventId: data['eventUUID'], userUUID: userinfo['userUUID'], userId: userinfo['userUUID'], eventName: data['eventName'], userName: userinfo['userName'], source: "web" }
+  //   //    if(this._appContext.iotadmin !=true)  this._event.groupEventsSubscribe(sdata);
+  //   console.log(sdata);
+  //   if (this._appContext.iotadmin != true) {
+  //     // this.locservice.groupEventsSubscribe(sdata);
+  //     console.log(sdata);
+  //     // this._event.groupEventsSubscribe(sdata);
+  //     // this.locservice.userEventsSubscribe(sdata);
+  //     // this._event.userEventsSubscribe(sdata);
+  //   }
+  //   //});
 
 
-  }
+  // }
 
   ngOnDestroy() {
     this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
@@ -2221,7 +2231,7 @@ userInfoShowFun(i,ind){
 
 
   afterShare() {
-    this.userMapSocketLoad(this.eventObj, this.userObj);
+    // this.userMapSocketLoad(this.eventObj, this.userObj);
     this.showCreate = false;
     this.showTip = true;
   }

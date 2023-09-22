@@ -159,7 +159,19 @@ export class LocationEventService {
       this.socket.emit("subscribeTask", data);
     }, 500);
   }
-  disconnect() {
-      this.socket.emit("subscribeTask",{});
+  directionsUpdatedEmit(data) {
+    alert("directions emit")
+    console.log(data,"directions emit")
+      this.socket.emit("directionsUpdated",data);
   }
+  disconnect() {
+    this.socket.emit("subscribeTask",{});
+}
+directionsOn(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('directions',(data:any)=>{
+      Subscriber.next(data)
+    })
+  });
+}
 }

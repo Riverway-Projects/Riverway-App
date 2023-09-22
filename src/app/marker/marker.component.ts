@@ -18,7 +18,7 @@ import * as EventEmitter from 'events';
 
 // declare var google: any;
 
-export class MarkerComponent extends google.maps.OverlayView implements OnInit {
+export class MarkerComponent  implements OnInit {
   @ViewChild("markerIWContainer", { read: ViewContainerRef }) markerIWContainer: any;
   @Output() initIW = new EventEmitter();
 
@@ -53,7 +53,7 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     private resolver: ComponentFactoryResolver, private injector: Injector,
     private _appContext: ContextService, private _logger: LoggerService, private globalNotification: globalNotification
   ) {
-    super();
+    // super();
   }
 
   ngOnInit() {
@@ -301,12 +301,12 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
     });
 
     if (location) {
-      this.setMap(this.map_);
+      // this.setMap(this.map_);
       this.setPosition(new google.maps.LatLng(location['latLng']['lat'], location['latLng']['lng']));
     }
 
     if (userData['lastLoc']) {
-      this.setMap(this.map_);
+      // this.setMap(this.map_);
       let lastlocJson = JSON.parse(userData['lastLoc']);
       // console.log(lastlocJson)
       this.map_.setCenter(new google.maps.LatLng(lastlocJson['lat'], lastlocJson['lng']))
@@ -355,22 +355,22 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
       this.div_.style.zIndex = "10000";
   }
 
-  draw() {
-    var projection, point;
+  // draw() {
+  //   var projection, point;
 
-    // setTimeout(() => {
-    if (this.div_ && (projection = this.getProjection()) && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
-      //  console.log('drawn for:',this.latLng_);
-      this.div_.style.left = point.x - 0 + 'px';
-      this.div_.style.top = point.y - 0 + 'px';
-    } else {
-      this._logger.error("UI", "Marker draw", {
-        component: "Marker", userUUID: this.userData_['userUUID'],
-        errorMessage: "WARNING: CustomMarker draw is called before initialization!"
-      });
-    }
-    // }, 7000)
-  };
+  //   // setTimeout(() => {
+  //   if (this.div_ && (projection = this.getProjection()) && (point = projection.fromLatLngToDivPixel(this.latLng_))) {
+  //     //  console.log('drawn for:',this.latLng_);
+  //     this.div_.style.left = point.x - 0 + 'px';
+  //     this.div_.style.top = point.y - 0 + 'px';
+  //   } else {
+  //     this._logger.error("UI", "Marker draw", {
+  //       component: "Marker", userUUID: this.userData_['userUUID'],
+  //       errorMessage: "WARNING: CustomMarker draw is called before initialization!"
+  //     });
+  //   }
+  //   // }, 7000)
+  // };
 
   locationupdated(location) {
     if (location['device'] != undefined && this.isSelf == true) {
@@ -612,9 +612,9 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
   }
 
   onLocationUpdate(location) {
-    if (!this.getMap()) {
-      this.setMap(this.map_);
-    }
+    // if (!this.getMap()) {
+    //   this.setMap(this.map_);
+    // }
     if (this.locationPrev) {
       if ((this.locationPrev['latitude'] == location['coords']['latitude']) && (this.locationPrev['longitude'] == location['coords']['longitude'])) {
         this.div_.style.transition = '0s';
@@ -669,10 +669,10 @@ export class MarkerComponent extends google.maps.OverlayView implements OnInit {
 
   setPosition(latLng_) {
     this.latLng_ = latLng_;
-    if (this.getMap()) { // is the marker added to the map
-      this.draw(); // FORCE Re-Drawing the marker for the new location
-    }
-    this.setMap(this.map_);
+    // if (this.getMap()) { // is the marker added to the map
+    //   this.draw(); // FORCE Re-Drawing the marker for the new location
+    // }
+    // this.setMap(this.map_);
     // this.infoWindow.setPosition(latLng_);
   };
 

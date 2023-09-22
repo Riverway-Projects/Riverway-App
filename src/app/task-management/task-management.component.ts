@@ -68,7 +68,8 @@ export class TaskManagementComponent implements OnInit {
         this.allUsersData.push(user[i]);
         this.allUsersData['selected'] = false;
       }
-    console.log(this.allUsersData,this._appContext,"app")
+    console.log(this.allUsersData,this._appContext,"app");
+    
     }
     
 
@@ -89,7 +90,17 @@ export class TaskManagementComponent implements OnInit {
       startWith(''),
       map(value => this._filter2(value))
     );
-  
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      // console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                this.allTaskData[i]['taskStatus'] = res.taskStatus
+                
+              }
+            }
+          })
   }
   uniques(array,key) {
     return array.reduce((acc, curr) => {

@@ -134,9 +134,10 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" [zoom]="zoom"
-  (zoomChange)="zoomChange($event)" 
+<agm-map *ngIf="userListData?.length > 0"  [fitBounds]="fitboundShow" #AgmMap [latitude]="lat" [longitude]="lng" 
+ 
   >
+  <!-- [zoom]="zoom"  (zoomChange)="zoomChange($event)"  -->
     <ng-container *ngFor="let i of userListData;let ind = index">
      
       <!--   [iconUrl]="

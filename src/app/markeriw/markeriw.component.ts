@@ -12,7 +12,7 @@ import { globalNotification } from '../service/globalnotification.service';
   styleUrls: ['./markeriw.component.css']
 })
 
-export class MarkeriwComponent extends google.maps.InfoWindow implements AfterViewInit {
+export class MarkeriwComponent implements AfterViewInit {
   model;
   globalModal;
   appContext;
@@ -42,9 +42,9 @@ export class MarkeriwComponent extends google.maps.InfoWindow implements AfterVi
 
   constructor(private eventService: EventService, private rtcService: RtcService,
     private _logger: LoggerService, private _appContext: ContextService) {
-    super({
-      pixelOffset: new google.maps.Size(-9, -65)
-    });
+    // super({
+    //   pixelOffset: new google.maps.Size(-9, -65)
+    // });
     this.appContext = _appContext.eventData;
 
     this._logger.debug("UI", "Marker InfoWindow Constructor", { currentUser: _appContext.currentUser });

@@ -131,19 +131,19 @@ export class DeliveryCustomerViewComponent implements OnInit {
                       // this.distance = (finaldis/1000).toFixed(3);
                       // console.log(finaldis,"distance")
                       // console.log(finaldis/1000,"km")
-                      let service:any = new google.maps.DistanceMatrixService();
-                      let req =  {
-                        origins: [this.origin],
-                        destinations: [this.destination],
-                        travelMode: google.maps.TravelMode.DRIVING,
-                        unitSystem: google.maps.UnitSystem.METRIC,
-                        avoidHighways: false,
-                        avoidTolls: false,
-                      }
-                      service.getDistanceMatrix(req).then((response) => {     
-                        this.distanceData = response?.rows[0]?.elements[0];
-                        // console.log(this.distanceData,"distancedata") 
-                      })
+                      // let service:any = new google.maps.DistanceMatrixService();
+                      // let req =  {
+                      //   origins: [this.origin],
+                      //   destinations: [this.destination],
+                      //   travelMode: google.maps.TravelMode.DRIVING,
+                      //   unitSystem: google.maps.UnitSystem.METRIC,
+                      //   avoidHighways: false,
+                      //   avoidTolls: false,
+                      // }
+                      // service.getDistanceMatrix(req).then((response) => {     
+                      //   this.distanceData = response?.rows[0]?.elements[0];
+                      //   // console.log(this.distanceData,"distancedata") 
+                      // })
 
                    }
                    else if(userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
@@ -174,7 +174,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                       } 
                      }
                 })
-      
+                
                 this.locservice.userLoc().subscribe((res:any) =>{
                   // alert("location")
                   console.log(res,this.customerDetails,"res from socket location customer view")
@@ -208,6 +208,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     }
                     }
                   })
+                  this.locservice.directionsOn().subscribe((res:any) =>{
+                    console.log(res,"res from socket directions customer view")
+                      if(this.customerDetails.taskId === res?.taskId){
+                        this.distanceData = res?.distance;
+                      }
+                    })
               let userid = 'User:'+task?.task?.taskerId
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
                 console.log(user,"delivery user data:IOTGetUserDetails")
@@ -243,21 +249,21 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   }
                     // console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
-                let service:any = new google.maps.DistanceMatrixService();
-                // console.log(service,"service")
-                let req =  {
-                  origins: [this.origin],
-                  destinations: [this.destination],
-                  travelMode: google.maps.TravelMode.DRIVING,
-                  unitSystem: google.maps.UnitSystem.METRIC,
-                  avoidHighways: false,
-                  avoidTolls: false,
-                }
-                service.getDistanceMatrix(req).then((response) => {
+                // let service:any = new google.maps.DistanceMatrixService();
+                // // console.log(service,"service")
+                // let req =  {
+                //   origins: [this.origin],
+                //   destinations: [this.destination],
+                //   travelMode: google.maps.TravelMode.DRIVING,
+                //   unitSystem: google.maps.UnitSystem.METRIC,
+                //   avoidHighways: false,
+                //   avoidTolls: false,
+                // }
+                // service.getDistanceMatrix(req).then((response) => {
 
-                  this.distanceData = response?.rows[0]?.elements[0];
-                  // console.log(this.distanceData,"distancedata") 
-                })
+                //   this.distanceData = response?.rows[0]?.elements[0];
+                //   // console.log(this.distanceData,"distancedata") 
+                // })
                 
             
                     // const mexicoCity = new google.maps.LatLng(12.9955937,77.6848696);
@@ -294,26 +300,26 @@ export class DeliveryCustomerViewComponent implements OnInit {
           })
          
 
-setInterval(()=>{
-  if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
-    console.log(this.origin,this.destination,"destination")
-  let obj = this.deliveryloc;
-    this.origin =  obj;
-    let service:any = new google.maps.DistanceMatrixService();
-    let req =  {
-      origins: [this.deliveryloc],
-      destinations: [this.destination],
-      travelMode: google.maps.TravelMode.DRIVING,
-      unitSystem: google.maps.UnitSystem.METRIC,
-      avoidHighways: false,
-      avoidTolls: false,
-    }
-    service.getDistanceMatrix(req).then((response) => {
-      this.distanceData = response?.rows[0]?.elements[0];
-      // console.log(this.distanceData,"distancedata"); 
-    })
-  } 
-},30000)
+// setInterval(()=>{
+//   if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
+//     console.log(this.origin,this.destination,"destination")
+//   let obj = this.deliveryloc;
+//     this.origin =  obj;
+//     let service:any = new google.maps.DistanceMatrixService();
+//     let req =  {
+//       origins: [this.deliveryloc],
+//       destinations: [this.destination],
+//       travelMode: google.maps.TravelMode.DRIVING,
+//       unitSystem: google.maps.UnitSystem.METRIC,
+//       avoidHighways: false,
+//       avoidTolls: false,
+//     }
+//     service.getDistanceMatrix(req).then((response) => {
+//       this.distanceData = response?.rows[0]?.elements[0];
+//       // console.log(this.distanceData,"distancedata"); 
+//     })
+//   } 
+// },30000)
 
  
   }
