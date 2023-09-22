@@ -160,7 +160,6 @@ export class LocationEventService {
     }, 500);
   }
   directionsUpdatedEmit(data) {
-    alert("directions emit")
     console.log(data,"directions emit")
       this.socket.emit("directionsUpdated",data);
   }
