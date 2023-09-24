@@ -53,6 +53,8 @@ export class Participant {
   cd = null;
   isWavingHand = false;
   hasRisenHand = false;
+  vStream: MediaStream;
+  aStream: MediaStream;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -211,7 +213,7 @@ export class Participant {
         })
     );
 
-    this.subscribers.push(
+    this.subscribers.push(  
       this.rtc
         .userStateChangeObsListener(this.userUUID)
         .subscribe(async (userStateData) => {
@@ -224,7 +226,7 @@ export class Participant {
     return this.peermanager.createConnection(addPeerData, this, meetingUUID);
   }
 
-  startConnection(addPeerData, meetingUUID) {
+  startConnection(addPeerData, meetingUUID) { 
     this.peermanager.startConnection(addPeerData, meetingUUID);
     this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
       this.retryCount++;
@@ -498,6 +500,7 @@ export class Participant {
   }
 
   async createAudioMeter(stream) {
+    return;
     if (this.appContext.audioMeters[this.userUUID]) {
       this.appContext.audioMeters[this.userUUID].suspend();
       delete this.appContext.audioMeters[this.userUUID];

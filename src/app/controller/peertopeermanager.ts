@@ -32,15 +32,15 @@ export class PeertoPeerManager extends Peermanager {
           delete this.peers[addPeerData.joinee];
         }
 
-        this.peers[addPeerData.joinee] = new PeerConnection(
-          addPeerData.joinee,
-          this.inject
-        );
+        // this.peers[addPeerData.joinee] = new PeerConnection(
+        //   addPeerData.joinee,
+        //   this.inject
+        // );
         
-        await this.peers[addPeerData.joinee].createConnection(
-          addPeerData.makeSuperior,
-          participantRef
-        );
+        // await this.peers[addPeerData.joinee].createConnection(
+        //   addPeerData.makeSuperior,
+        //   participantRef
+        // );
 
         res("done");
       } catch (e) {

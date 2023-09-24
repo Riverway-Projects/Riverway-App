@@ -3,9 +3,7 @@ import { ApiService } from '../service/api.service';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { Injector } from '@angular/core';
-import { PeerConnection } from "./peerconnection";
 import { Subject, of } from 'rxjs';
-import { Peermanager } from './peermanager';
 import { CommonService } from '../service/common.service';
 
 export class SelfUser extends Participant {
@@ -29,7 +27,7 @@ export class SelfUser extends Participant {
       if (data.stats && !data.fromRTC) {
         this.toggleAV(data.toggleType);
       }
-    })
+    });
   }
 
   onTrack() {
