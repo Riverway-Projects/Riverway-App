@@ -23,7 +23,6 @@ export class JPeer {
   constructor(appContext) {
     this.appContext = appContext;
     this.appContext["janus"] = this;
-    this.setup();
   }
 
   async setup() {
@@ -75,156 +74,161 @@ export class JPeer {
     });
   }
 
-  setupPlugin() {
-    this.jHandle.attach({
-      plugin: "janus.plugin.videoroom",
-      opaqueId: this.opaqueId,
-      success: (pluginHandle) => {
-        $("#details").remove();
-        this.pluginHandle = pluginHandle;
-        Janus.log(
-          "Plugin attached! (" +
-            this.pluginHandle.getPlugin() +
-            ", id=" +
-            this.pluginHandle.getId() +
-            ")"
-        );
-        Janus.log("  -- This is a publisher/manager");
-      },
-      error: function (error) {
-        console.log("[debug] error: ", error);
-        Janus.error("  -- Error attaching plugin...", error);
-      },
-      consentDialog: function (on) {
-        Janus.log("Consent dialog should be " + (on ? "on" : "off") + " now");
-      },
-      iceState: function (state) {
-        Janus.log("ICE state changed to " + state);
-      },
-      mediaState: function (medium, on, mid) {
-        console.log("[debug] media state: ", on);
+  async setupPlugin() {
+    return new Promise((resolve, reject) => {
+      this.jHandle.attach({
+        plugin: "janus.plugin.videoroom",
+        opaqueId: this.opaqueId,
+        success: (pluginHandle) => {
+          $("#details").remove();
+          this.pluginHandle = pluginHandle;
+          Janus.log(
+            "Plugin attached! (" +
+              this.pluginHandle.getPlugin() +
+              ", id=" +
+              this.pluginHandle.getId() +
+              ")"
+          );
+          Janus.log("  -- This is a publisher/manager");
+          resolve(true);
+        },
+        error: function (error) {
+          console.log("[debug] error: ", error);
+          Janus.error("  -- Error attaching plugin...", error);
+        },
+        consentDialog: function (on) {
+          Janus.log("Consent dialog should be " + (on ? "on" : "off") + " now");
+        },
+        iceState: function (state) {
+          Janus.log("ICE state changed to " + state);
+        },
+        mediaState: function (medium, on, mid) {
+          console.log("[debug] media state: ", on);
 
-        Janus.log(
-          "Janus " +
-            (on ? "started" : "stopped") +
-            " receiving our " +
-            medium +
-            " (mid=" +
-            mid +
-            ")"
-        );
-      },
-      webrtcState: function (on) {
-        console.log("[debug] webrtc state: ", on);
+          Janus.log(
+            "Janus " +
+              (on ? "started" : "stopped") +
+              " receiving our " +
+              medium +
+              " (mid=" +
+              mid +
+              ")"
+          );
+        },
+        webrtcState: (on) => {
+          console.log("[debug] webrtc state: ", on);
 
-        Janus.log(
-          "Janus says our WebRTC PeerConnection is: " +
-            (on ? "up" : "down") +
-            " now"
-        );
-        // if (!on) return;
+          Janus.log(
+            "Janus says our WebRTC PeerConnection is: " +
+              (on ? "up" : "down") +
+              " now"
+          );
+          if (!on) return;
 
-        // $("#bitrate a").click(() => {
-        //   let id = $(this).attr("id");
-        //   let bitrate = parseInt(id) * 1000;
-        //   if (bitrate === 0) {
-        //     Janus.log("Not limiting bandwidth via REMB");
-        //   } else {
-        //     Janus.log("Capping bandwidth to " + bitrate + " via REMB");
-        //   }
+          // $("#bitrate a").click(() => {
+          //   let id = $(this).attr("id");
+          //   let bitrate = parseInt(id) * 1000;
+          //   if (bitrate === 0) {
+          //     Janus.log("Not limiting bandwidth via REMB");
+          //   } else {
+          //     Janus.log("Capping bandwidth to " + bitrate + " via REMB");
+          //   }
 
-        //   this.pluginHandle.send({
-        //     message: { request: "configure", bitrate: bitrate },
-        //   });
-        //   return false;
-        // });
-      },
-      slowLink: function (uplink, lost, mid) {
-        console.log("[debug] slow link");
-        Janus.warn(
-          "Janus reports problems " +
-            (uplink ? "sending" : "receiving") +
-            " packets on mid " +
-            mid +
-            " (" +
-            lost +
-            " lost packets)"
-        );
-      },
-      onmessage: this.handleOnMessage.bind(this),
-      onlocaltrack: (track, on) => {
-        console.log("[debug] local track", track);
-        Janus.debug("Local track " + (on ? "added" : "removed") + ":", track);
-        // We use the track ID as name of the element, but it may contain invalid characters
-        let trackId = track.id.replace(/[{}]/g, "");
-        if (!on) {
-          // Track removed, get rid of the stream and the rendering
-          let stream = this.localTracks[trackId];
-          if (stream) {
-            try {
-              let tracks = stream.getTracks();
-              for (let i in tracks) {
-                let mst = tracks[i];
-                if (mst !== null && mst !== undefined) mst.stop();
+          // TODO send once.
+          this.pluginHandle.send({
+            message: { request: "configure", bitrate: 0 },
+          });
+          //   return false;
+          // });
+        },
+        slowLink: function (uplink, lost, mid) {
+          console.log("[debug] slow link");
+          Janus.warn(
+            "Janus reports problems " +
+              (uplink ? "sending" : "receiving") +
+              " packets on mid " +
+              mid +
+              " (" +
+              lost +
+              " lost packets)"
+          );
+        },
+        onmessage: this.handleOnMessage.bind(this),
+        onlocaltrack: (track, on) => {
+          console.log("[debug] local track", track);
+          Janus.debug("Local track " + (on ? "added" : "removed") + ":", track);
+          // We use the track ID as name of the element, but it may contain invalid characters
+          let trackId = track.id.replace(/[{}]/g, "");
+          if (!on) {
+            // Track removed, get rid of the stream and the rendering
+            let stream = this.localTracks[trackId];
+            if (stream) {
+              try {
+                let tracks = stream.getTracks();
+                for (let i in tracks) {
+                  let mst = tracks[i];
+                  if (mst !== null && mst !== undefined) mst.stop();
+                }
+              } catch (e) {}
+            }
+
+            if (track.kind === "video") {
+              $("#myvideo" + trackId).remove();
+              this.localVideos--;
+              if (this.localVideos === 0) {
+                // No video, at least for now: show a placeholder
               }
-            } catch (e) {}
+            }
+            delete this.localTracks[trackId];
+            return;
           }
 
-          if (track.kind === "video") {
-            $("#myvideo" + trackId).remove();
-            this.localVideos--;
+          // If we're here, a new track was added
+          let stream = this.localTracks[trackId];
+          if (stream) {
+            // We've been here already
+            return;
+          }
+
+          if (track.kind === "audio") {
+            // We ignore local audio tracks, they'd generate echo anyway
             if (this.localVideos === 0) {
               // No video, at least for now: show a placeholder
             }
+          } else {
+            // New video track: create a stream out of it
+            this.localVideos++;
+            stream = new MediaStream([track]);
+            this.localTracks[trackId] = stream;
+            // attach to self card
+            // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
+            // emit local stream to all.
+            this.onlocalStream.next(stream);
           }
-          delete this.localTracks[trackId];
-          return;
-        }
 
-        // If we're here, a new track was added
-        let stream = this.localTracks[trackId];
-        if (stream) {
-          // We've been here already
-          return;
-        }
-
-        if (track.kind === "audio") {
-          // We ignore local audio tracks, they'd generate echo anyway
-          if (this.localVideos === 0) {
-            // No video, at least for now: show a placeholder
+          if (
+            this.pluginHandle.webrtcStuff.pc.iceConnectionState !==
+              "completed" &&
+            this.pluginHandle.webrtcStuff.pc.iceConnectionState !== "connected"
+          ) {
+            // show publishing message here.
           }
-        } else {
-          // New video track: create a stream out of it
-          this.localVideos++;
-          stream = new MediaStream([track]);
-          this.localTracks[trackId] = stream;
-          // attach to self card
-          // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
-          // emit local stream to all.
-          this.onlocalStream.next(stream);
-        }
-
-        if (
-          this.pluginHandle.webrtcStuff.pc.iceConnectionState !== "completed" &&
-          this.pluginHandle.webrtcStuff.pc.iceConnectionState !== "connected"
-        ) {
-          // show publishing message here.
-        }
-      },
-      // eslint-disable-next-line no-unused-vars
-      onremotetrack: function (track, mid, on) {
-        console.log("[debug] remote track", track);
-        // The publisher stream is sendonly, we don't expect anything here
-      },
-      oncleanup: function () {
-        Janus.log(
-          " ::: Got a cleanup notification: we are unpublished now :::"
-        );
-        this.mystream = null;
-        delete this.feedStreams[this.myid];
-        this.localTracks = {};
-        this.localVideos = 0;
-      },
+        },
+        // eslint-disable-next-line no-unused-vars
+        onremotetrack: function (track, mid, on) {
+          console.log("[debug] remote track", track);
+          // The publisher stream is sendonly, we don't expect anything here
+        },
+        oncleanup: function () {
+          Janus.log(
+            " ::: Got a cleanup notification: we are unpublished now :::"
+          );
+          this.mystream = null;
+          delete this.feedStreams[this.myid];
+          this.localTracks = {};
+          this.localVideos = 0;
+        },
+      });
     });
   }
 
@@ -239,7 +243,7 @@ export class JPeer {
       capture: true,
       recv: false,
       // We may need to enable simulcast or SVC on the video track
-      simulcast: true,
+      simulcast: false,
       // We only support SVC for VP9 and (still WIP) AV1
       svc: null,
     });

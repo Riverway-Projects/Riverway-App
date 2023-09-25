@@ -40,27 +40,47 @@ export class SelfUser extends Participant {
 
   async toggleAV(type) {
     this.appContext.toggleAVPending = true;
-    if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
-      this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
-      this.participant.state.videoActive = !this.participant.state.videoActive;
+    if (type == 'video') {
+    // if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
+      // this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
+      // this.participant.state.videoActive = !this.participant.state.videoActive;
 
-      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-          let pc = this.appContext.peermanager.peers[userUUID].connection;
-          if (pc) {
-            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
-            if (sender) {
-              sender.track.enabled = this.participant.state.videoActive
-            }
-          }
-        })
+      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
+      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
+      //     let pc = this.appContext.peermanager.peers[userUUID].connection;
+      //     if (pc) {
+      //       let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
+      //       if (sender) {
+      //         sender.track.enabled = this.participant.state.videoActive
+      //       }
+      //     }
+      //   })
+      // }
+
+      
+      const isVideoMuted = this.appContext.jpeer.pluginHandle.isVideoMuted();
+
+      if(isVideoMuted) {
+        this.appContext.jpeer.pluginHandle.unmuteVideo()
+      } else {
+        this.appContext.jpeer.pluginHandle.muteVideo()
       }
 
       this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
       this.appContext.toggleAVPending = false;
-    } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
-      this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-      this.participant.state.micActive = !this.participant.state.micActive;
+    // } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
+    } else if(type == 'audio') {
+      const isAudioMuted = this.appContext.jpeer.pluginHandle.isAudioMuted();
+
+      if(isAudioMuted) {
+        this.appContext.jpeer.pluginHandle.unmuteAudio()
+      } else {
+        this.appContext.jpeer.pluginHandle.muteAudio()
+      }
+
+
+      // this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
+      // this.participant.state.micActive = !this.participant.state.micActive;
       this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
       this.appContext.toggleAVPending = false;
     }

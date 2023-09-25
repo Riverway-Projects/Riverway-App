@@ -125,9 +125,9 @@
   <div class="d-flex justify-content-center align-items-center h-100">
     <video #participantVideo autoplay playsinline [srcObject]="participantFacade.vStream" [ngClass]="{'video-contain': participant.fullscreen && participant.fullView }" class="participant-video"></video>
     <audio #participantAudio autoplay playsinline [srcObject]="participantFacade.aStream" class="hidden"></audio>
-    <!-- <img *ngIf="!participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
+    <!-- <img *ngIf="!participant.profile" class="default-user-img" [hidden]="appContext.jpeer?.pluginHandle?.isVideoMuted() !== true"
       src="assets/img/user.svg" />
-    <img *ngIf="participant.profile" class="default-user-img" [hidden]="participant?.state?.videoActive == true"
+    <img *ngIf="participant.profile" class="default-user-img" [hidden]="appContext.jpeer?.pluginHandle?.isVideoMuted() !== true"
       style="width: 100%; height: 100%; object-fit: cover;" [src]="participant.profile" /> -->
   </div>
 </div>

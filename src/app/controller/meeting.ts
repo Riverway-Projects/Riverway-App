@@ -1,4 +1,7 @@
 import { Participant } from "./participant";
+import {
+  ChangeDetectorRef,
+} from "@angular/core";
 import { SelfUser } from "./selfuser";
 import { of } from "rxjs";
 import { ApiService } from "../service/api.service";
@@ -92,10 +95,12 @@ export class Meeting {
   onDeviceChangeCalled = false;
   cwindow: any = window;
   peerStatusSentCount = 0;
+  cd;
 
   constructor(private inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
+    this.cd = inject.get(ChangeDetectorRef);
     this.rtc = inject.get(RtcService);
     this.media = inject.get(LocalmediaService);
     //  this.participant = new Participant(inject);
@@ -396,9 +401,9 @@ export class Meeting {
 
     setInterval(() => {
       let videoStatus =
-        this.appContext.localStream.getVideoTracks()[0]?.enabled;
+        this.appContext.localStream?.getVideoTracks()[0]?.enabled;
       let audioStatus =
-        this.appContext.localStream.getAudioTracks()[0]?.enabled;
+        this.appContext.localStream?.getAudioTracks()[0]?.enabled;
       this.rtc.sendPeerStatus({
         audioStatus: audioStatus,
         videoStatus: videoStatus,
@@ -746,7 +751,7 @@ export class Meeting {
       });
   }
 
-  joinMeeting(meetingToken, selfUser, meetingData) {
+  async joinMeeting(meetingToken, selfUser, meetingData) {
     this.meetingData = meetingData;
     this.meeting.meetingUUID = meetingData["meetingUUID"];
     this.meeting.meetingTopic = meetingData["meetingName"];
@@ -756,13 +761,16 @@ export class Meeting {
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
     this.appContext.jpeer = new JPeer(this.appContext);
+    await this.appContext.jpeer.setup();
 
     this.appContext.jpeer.onremoteStream.subscribe((data: any) => {
       let { track, userUUID } = data;
       const participantObj = this.meeting.participants[userUUID];
 
-      if(!participantObj)
-      return;
+      if(!participantObj) {
+        console.log("[debug] card not found") 
+        return;
+      }
 
       console.log("[debug]3 got remote track: ", track, userUUID) 
 
@@ -774,6 +782,7 @@ export class Meeting {
       // this.appContext.localStream = track;
       // this.participantVideo.nativeElement.muted = true;
       // this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
+      this.cd.detectChanges();
     })
 
     this.appContext.jpeer.onlocalStream.subscribe((stream: MediaStream) => {
@@ -826,10 +835,10 @@ export class Meeting {
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
 
-            setTimeout(() => {
+            if(isHost) {
               this.appContext.jpeer.join();
-            }, 2000);
-
+            }
+            
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {
               this.appContext.showSnackBar(
@@ -1087,6 +1096,7 @@ export class Meeting {
         if (data.cstatus == "approved") {
           this.rtc.getScreenShare();
 
+          this.appContext.jpeer.join();
           this.apiService
             .getMeetingDetails(this.meeting.meetingUUID)
             .subscribe((data: any) => {
