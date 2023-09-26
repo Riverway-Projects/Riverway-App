@@ -762,10 +762,12 @@ export class Meeting {
     await this.appContext.jpeer.setup();
 
     this.appContext.jpeer.onNewUser.subscribe(async (userUUID: any) => {
+      console.log("[debug] on new user", userUUID);
       const participantObj: any = await this.addParticipant(
         Object.assign({}, this.appContext.currentMeeting, { joinee: userUUID })
       ); // create WebRTC peer connection object and setup.
 
+      console.log("[debug] on new user part obj", participantObj);
       this.meetingPeerObs.next(participantObj); // create card UI
     });
 
@@ -773,12 +775,14 @@ export class Meeting {
       let { track, userUUID } = data;
       const participantObj = this.meeting.participants[userUUID];
 
+      console.log("[debug] on remote stream: ", data);
+
       if (!participantObj) {
         console.log("[debug] card not found");
         return;
       }
 
-      console.log("[debug]3 got remote track: ", track, userUUID);
+      console.log("[debug] got remote track: ", track, userUUID);
 
       if (track.kind == "audio") {
         participantObj.aStream = new MediaStream([track]);
