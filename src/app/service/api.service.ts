@@ -1110,9 +1110,9 @@ export class ApiService {
             `dummy user ${userName} created`,
             2000
           );
-          setTimeout(() => {
+          // setTimeout(() => {
             location.reload();
-          }, 2000);
+          // }, 2000);
         });
       });
     });

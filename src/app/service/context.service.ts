@@ -33,8 +33,8 @@ export class ContextService {
     iceServers: [
       {
         urls: environment.iceServers,
-        username: "riverway",
-        credential: "Apollo13",
+        username: environment.iceUser,
+        credential: environment.icePassword,
       },
     ],
   };

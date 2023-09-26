@@ -2,6 +2,7 @@ import Janus from "../../assets/js/janus.es";
 import adapter from "webrtc-adapter";
 import { ContextService } from "./../service/context.service";
 import { Subject } from "rxjs";
+import { environment } from '../../environments/environment'
 
 export class JPeer {
   pluginHandle = null;
@@ -44,18 +45,12 @@ export class JPeer {
   setupJanus() {
     return new Promise((resolve, reject) => {
       this.jHandle = new Janus({
-        server:
-          "http://ec2-13-127-220-129.ap-south-1.compute.amazonaws.com:8088/janus",
+        server: environment.serverUrl,
         iceServers: [
           {
-            urls: [
-              "turn:turn.riverway.in:3478",
-              "turn:turn.riverway.in:5349",
-              "stun:stun.riverway.in:3478",
-              "stun:stun.riverway.in:5349",
-            ],
-            username: "riverway",
-            credential: "Apollo13",
+            urls: environment.iceServers,
+            username: environment.iceUser,
+            credential: environment.icePassword,
           },
         ],
         success: () => {
