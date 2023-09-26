@@ -1,7 +1,5 @@
 import { Participant } from "./participant";
-import {
-  ChangeDetectorRef,
-} from "@angular/core";
+import { ChangeDetectorRef } from "@angular/core";
 import { SelfUser } from "./selfuser";
 import { of } from "rxjs";
 import { ApiService } from "../service/api.service";
@@ -763,18 +761,26 @@ export class Meeting {
     this.appContext.jpeer = new JPeer(this.appContext);
     await this.appContext.jpeer.setup();
 
+    this.appContext.jpeer.onNewUser.subscribe(async (userUUID: any) => {
+      const participantObj: any = await this.addParticipant(
+        Object.assign({}, this.appContext.currentMeeting, { joinee: userUUID })
+      ); // create WebRTC peer connection object and setup.
+
+      this.meetingPeerObs.next(participantObj); // create card UI
+    });
+
     this.appContext.jpeer.onremoteStream.subscribe((data: any) => {
       let { track, userUUID } = data;
       const participantObj = this.meeting.participants[userUUID];
 
-      if(!participantObj) {
-        console.log("[debug] card not found") 
+      if (!participantObj) {
+        console.log("[debug] card not found");
         return;
       }
 
-      console.log("[debug]3 got remote track: ", track, userUUID) 
+      console.log("[debug]3 got remote track: ", track, userUUID);
 
-      if(track.kind == 'audio') {
+      if (track.kind == "audio") {
         participantObj.aStream = new MediaStream([track]);
       } else {
         participantObj.vStream = new MediaStream([track]);
@@ -783,10 +789,10 @@ export class Meeting {
       // this.participantVideo.nativeElement.muted = true;
       // this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
       this.cd.detectChanges();
-    })
+    });
 
     this.appContext.jpeer.onlocalStream.subscribe((stream: MediaStream) => {
-      console.log("[debug]3 got local stream: ", stream)
+      console.log("[debug]3 got local stream: ", stream);
       this.appContext.localStream = stream;
       this.selfUser.vStream = stream;
     });
@@ -812,7 +818,7 @@ export class Meeting {
         this.inject,
         this
       );
- 
+
       this.apiService
         .joinMeeting(meetingData["meetingUUID"])
         .subscribe(async (joinedData: any) => {
@@ -835,10 +841,10 @@ export class Meeting {
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
 
-            if(isHost) {
+            if (isHost) {
               this.appContext.jpeer.join();
             }
-            
+
             this.verifyMeetingToken(meetingToken, res);
             if (meetingData.isOnlyScreen == "true") {
               this.appContext.showSnackBar(
@@ -1199,13 +1205,13 @@ export class Meeting {
         //   return;
         // }
 
-        this.logger.info(
-          "Facade",
-          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
-            meetingData.retrying ? "Retry" : "Normal"
-          }`,
-          { ...meetingData, of: meetingData.joinee }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
+        //     meetingData.retrying ? "Retry" : "Normal"
+        //   }`,
+        //   { ...meetingData, of: meetingData.joinee }
+        // );
         // this.receivedPeerRq[meetingData.joinee] = true;
 
         // if (this.meeting.participants[meetingData.joinee]) {
@@ -1215,25 +1221,25 @@ export class Meeting {
         //   delete this.appContext.peermanager.peers[meetingData.joinee];
         // }
 
-        const participantObj: any = await this.addParticipant(
-          Object.assign({}, meetingData),
-          userObj
-        ); // create WebRTC peer connection object and setup.
+        // const participantObj: any = await this.addParticipant(
+        //   Object.assign({}, meetingData),
+        //   userObj
+        // ); // create WebRTC peer connection object and setup.
 
-        this.meetingPeerObs.next(participantObj); // create card UI  
+        // this.meetingPeerObs.next(participantObj); // create card UI
 
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
 
-        this.logger.info(
-          "Facade",
-          `Participant Object created - ${
-            userObj.userName || meetingData.joinee
-          }`,
-          { ...meetingData, of: meetingData.joinee }
-        );
+        // this.logger.info(
+        //   "Facade",
+        //   `Participant Object created - ${
+        //     userObj.userName || meetingData.joinee
+        //   }`,
+        //   { ...meetingData, of: meetingData.joinee }
+        // );
 
         // participantObj.startConnection(meetingData, meetingData.meetingUUID);
-        this.stateChange.next(this.getJSON());
+        // this.stateChange.next(this.getJSON());
         // this.receivedPeerRq[meetingData.joinee] = false;
         // participantObj.isSuperior = meetingData.makeSuperior;
 
@@ -1245,7 +1251,7 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  addParticipant(meetingData, userObj) {
+  addParticipant(meetingData) {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
       this.apiService

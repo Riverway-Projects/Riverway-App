@@ -17,6 +17,7 @@ export class JPeer {
   mystream = null;
   onlocalStream = new Subject();
   onremoteStream = new Subject();
+  onNewUser = new Subject();
   opaqueId = "videoroomtest-" + Janus.randomString(12);
   roomId = 1234;
   remoteFeeds = {};
@@ -75,7 +76,7 @@ export class JPeer {
         plugin: "janus.plugin.videoroom",
         opaqueId: this.opaqueId,
         success: (pluginHandle) => {
-          $("#details").remove();
+          // $("#details").remove();
           this.pluginHandle = pluginHandle;
           Janus.log(
             "Plugin attached! (" +
@@ -295,6 +296,8 @@ export class JPeer {
     if (!streams) streams = this.feedStreams[id];
     console.log("[debug] adding remote feed", id, display, streams);
 
+    this.onNewUser.next(display);
+    
     let remoteFeed = null;
 
     this.jHandle.attach({
@@ -858,8 +861,6 @@ export class JPeer {
       //   console.error("Error sending create/join request", error);
       // },
     });
-
-    console.log("++SENT");
   }
 
   join() {
@@ -879,8 +880,6 @@ export class JPeer {
       //   console.error("Error sending create/join request", error);
       // },
     });
-
-    console.log("++SENT");
   }
 
   // Helper to escape XML tags
