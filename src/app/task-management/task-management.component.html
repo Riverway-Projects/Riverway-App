@@ -281,7 +281,7 @@
                                     [ngModelOptions]="{standalone: true}"
                                     (change)="toggleAllSelection()">Select All</mat-checkbox>
                 </div>
-                <mat-option (click)="optionClick()" *ngFor="let rider of allUsersData" [value]="rider">
+                <mat-option (click)="optionClick(rider)" *ngFor="let rider of allUsersData" [value]="rider">
                   {{rider?.userName}}
                 </mat-option>
               </mat-select>
@@ -311,7 +311,7 @@
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
-                <p class="label-data">Venugopal *</p>
+                <p class="label-data">{{getUsername(item)}}</p>
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Status</label>

@@ -20,7 +20,6 @@ import * as $ from 'jquery';
 import { MarkerComponent } from '../marker/marker.component';
 
 import { environment } from '../../environments/environment';
-import { TrackingUsersService } from '../service/tracking-users';
 import { MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -227,7 +226,7 @@ distance:any;
     private emitservice: LocationemitService, public createGroupService: createGroupService,
     private _locationservice: LocationService, private locservice: LocationEventService,
     private trackerEventService: EventService, private _event: EventService,
-    private _trackerUsers:TrackingUsersService, private mapsAPILoader: MapsAPILoader,
+     private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
     private trackerApiSocketService: TrackerApiSocketService
   ) {
@@ -541,19 +540,19 @@ this.locservice.userLoc().subscribe((res:any) =>{
       } 
     }
   })
-this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
-  this._logger.info("UI","grey color marker res from socket",{data:res})
-  for (let i = 0; i < this.userListData?.length;i++) {
-   if(res?.userUUID == this.userListData[i]?.userUUID){
-    //  console.log("matching")
-     this.userListData[i]['isGreyOut'] = res?.isGreyOut;
-     if(res?.isGreyOut == false){
-      this.userListData[i]['errorSelected'] = false;
-     }
+// this._trackerUsers.greyColorMarkerSocket().subscribe((res:any) =>{
+//   this._logger.info("UI","grey color marker res from socket",{data:res})
+//   for (let i = 0; i < this.userListData?.length;i++) {
+//    if(res?.userUUID == this.userListData[i]?.userUUID){
+//     //  console.log("matching")
+//      this.userListData[i]['isGreyOut'] = res?.isGreyOut;
+//      if(res?.isGreyOut == false){
+//       this.userListData[i]['errorSelected'] = false;
+//      }
     
-      } 
-    }
-  })
+//       } 
+//     }
+//   })
 
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
     // console.log(res,"reciving res");
@@ -1086,7 +1085,7 @@ onFocusOutEventForUsername(ev,i){
       // console.log(data,"draw data checking")
       let gfList = data['gfList'];
       this.gfListData = data['gfList']; 
-      this._trackerUsers.sendGfList(this.gfListData)
+      // this._trackerUsers.sendGfList(this.gfListData)
       if (this.gfListData.length > 0) {
         for(let i = 0; i < this.gfListData?.length;i++){
           setTimeout(()=>{
@@ -1706,6 +1705,10 @@ userInfoShowFun(i,ind){
     }
     trackChangeSel(ev,data){
       console.log(ev,data,"track checking");
+      
+      this._appContext.currentUser['trackFrom'] = data.title;
+      this.userObj = this._appContext.currentUser;
+      this.currentUserDataMap = this._appContext.currentUser;
       if(data.title === 'Mobile App'){
         // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
         this.mapDeviceScanShow = true;
@@ -1713,12 +1716,11 @@ userInfoShowFun(i,ind){
       }else{
         this.mapDeviceScanShow = false; 
         this.qrInputShow = false;
+        this.trackFromBrowser();
       }
-      this._appContext.currentUser['trackFrom'] = data.title;
-      this.userObj = this._appContext.currentUser;
-      this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
-      this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
-        this.currentUserDataMap = data;
+      // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
+      this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data1) => {
+        
         this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
         
         
@@ -1988,8 +1990,8 @@ userInfoShowFun(i,ind){
       console.log(this.gfListData,"this.gfListData after added")
       this._appContext.geoFenceList.push(data['geofence'].fenceDetails);  
       // console.log(this._appContext.geoFenceList,"this._appContext.geoFenceList checking");
-      this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData})
-      this._trackerUsers.sendGfList(this.gfListData);
+      this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
+      //this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
       // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     });

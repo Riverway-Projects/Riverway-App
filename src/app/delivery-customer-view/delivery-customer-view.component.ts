@@ -9,7 +9,6 @@ import { LocationemitService } from '../service/locationemit.service';
 import { LocationService } from '../service/location.service';
 import { LocationEventService } from '../service/tracker-location.service';
 import { EventService } from '../service/event.service';
-import { TrackingUsersService } from '../service/tracking-users';
 import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
@@ -61,8 +60,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     private resolver?: ComponentFactoryResolver, private injector?: Injector,
     private emitservice?: LocationemitService,
     private _locationservice?: LocationService, private locservice?: LocationEventService,
-    private _event?: EventService,
-    private _trackerUsers?:TrackingUsersService, private mapsAPILoader?: MapsAPILoader,
+    private _event?: EventService, private mapsAPILoader?: MapsAPILoader,
     private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
     private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
     private router?: Router) {
@@ -211,6 +209,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.locservice.directionsOn().subscribe((res:any) =>{
                     console.log(res,"res from socket directions customer view")
                       if(this.customerDetails.taskId === res?.taskId){
+                       let obj = this.deliveryloc;
+                        this.origin =  obj;
                         this.distanceData = res?.distance;
                       }
                     })
@@ -352,80 +352,7 @@ feedbackPopup(){
     });
 
 }
-  trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
-      this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
-      this.browserInterval = setInterval(()=>{
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              (position) => {
-                if (position) {
-                  for(let i = 0;i< this.data?.length;i++){
-                    if(this.data[i].userUUID == this._appContext.currentUser.userUUID){
-                        let sendData = [{
-                                          userUUID:this.data[i].userUUID,
-                                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-                                        }]
-                        let latLng1 = {
-                          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
-                          accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-                          heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-                          userName: this.data[i]['userName'], userUUID: this.data[i]['userUUID'], eventId: this._appContext.eventData['eventUUID'],
-                          currentTS: new Date().getTime()
-                        };
-                        let obj = {
-                          "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                          "accuracy": position.coords.accuracy,
-                          "altitude": position.coords.altitude,
-                          "altitudeAccuracy": position.coords.altitudeAccuracy,
-                          "heading": position.coords.heading,
-                          "speed": position.coords.speed,
-                          "loctimestamp": position.timestamp,
-                          "userName": this.userObj['userName'],
-                          "userUUID": this.userObj['userUUID'],
-                          "eventId": this._appContext.eventData['eventUUID'],
-                          "trackFrom": "Web App",
-                          "currentTS": new Date().getTime()
-                        }
-                        // console.log(obj,"obj cheking")
-                      // }
-                    //   console.log(this.userListData[i],"current user after location changing")
-                    // console.log(this.eventObj['eventUUID'],"this.eventObj['eventUUID']")
-                    // console.log(latLng1,"latLng1")
-                      // this.locservice.updateLocation(latLng1);
-                      // this.locservice.updateSocketLocation(latLng1);
-                    // let comp = JSON.parse(this.userListData[i].lastLoc);
-                    if(this.data[i]?.lat == position.coords.latitude && this.data[i]?.lng == position.coords.longitude){
-                      // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
-                    }else{
-                      this.origin.lat = position.coords.latitude;
-                      this.origin.lng = position.coords.longitude;
-                      // console.log("prev and current not same");
-                      this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
-                      this._trackerUsers.browserlocationPublished(obj);
-                      this.locservice.updateLocation(latLng1);
-                      
-                    }
-                      
-                    }
-                  }
-  
-                }
-              },
-              (error) => console.log(error)
-            );
-          } else {
-            this._logger.error("UI","Geolocation is not supported by this browser",{data:this._appContext?.currentUser},"");
-            alert('Geolocation is not supported by this browser.');
-          // }
-        }
-        }, 2000);
-  }else{
-    // alert("coming from mobile")get
-    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser})
-    clearInterval(this.browserInterval);
-  }
-  }
+
   infotabsShow(data){
     this.infoShow = data;
   }

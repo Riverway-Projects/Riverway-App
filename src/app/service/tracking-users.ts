@@ -14,7 +14,7 @@ export class TrackingUsersService {
   public socket1: any;
 
   constructor(public http:HttpClient,private logger:LoggerService,private appcontext:ContextService) { 
-    this.init();
+   
   }
   init() {
     //alert("in it")

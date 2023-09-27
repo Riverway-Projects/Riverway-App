@@ -52,7 +52,7 @@ export class TaskManagementComponent implements OnInit {
     {id:2, title:"Delivered" },
     {id:-1, title:"Rejected"}
   ]
-  userFilter: any = { orderId: '',custEmail:'',custMob:'' };
+  userFilter: any = { orderId: '',custEmail:'',custMob:'',taskerId:''};
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,) { }
 
@@ -215,12 +215,15 @@ export class TaskManagementComponent implements OnInit {
     if (this.allSelected) {
       this.select.options.forEach((item: MatOption) => {
         item.select();
-        arr.push(item?.value?.userName);
+        let uuid = item?.value?.userUUID.split(':')[1];
+        arr.push(uuid);
       });
+      this.userFilter.taskerId = { $or: arr };
     } else {
       this.select.options.forEach((item: MatOption) => {
         item.deselect();
         arr = [];
+        this.userFilter.taskerId = '';
       }
       );
     }
@@ -233,12 +236,18 @@ export class TaskManagementComponent implements OnInit {
       if (!item.selected) {
         newStatus = false;
       }else{
-       arr.push(item?.value?.userName);
+        let uuid = item?.value?.userUUID.split(':')[1];
+       arr.push(uuid);
       }
     });
     this.allSelected = newStatus;
-    console.log(arr,"arra")
-    // this.userFilter.custEmail = custEmail;
+    console.log(arr,"arra");
+    if(arr?.length > 0){
+      this.userFilter.taskerId = { $or: arr };
+    }else{
+      this.userFilter.taskerId = '';
+    }
+   
     
   }
 
@@ -424,5 +433,12 @@ export class TaskManagementComponent implements OnInit {
       res = "Rejected";
     }
     return res;
+  }
+  getUsername(item){
+    console.log(item,"get user")
+    let id = "User:"+ item?.taskerId;
+    const ind = this.allUsersData.findIndex(item => item.userUUID === id);
+    console.log(this.allUsersData,"ind")
+    return this.allUsersData[ind]?.userName;
   }
 }

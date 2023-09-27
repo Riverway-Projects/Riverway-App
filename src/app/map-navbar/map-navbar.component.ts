@@ -19,7 +19,6 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { environment } from '../../environments/environment';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 import { ChatComponent } from '../chat/chat.component';
-import { TrackingUsersService } from '../service/tracking-users';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 
 export interface JavaScriptInterface {
@@ -72,7 +71,7 @@ export class MapNavbarComponent implements OnInit {
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService,
     public resolver: ComponentFactoryResolver,private inject: Injector,
-    private logger: LoggerService, private _trackerUsers:TrackingUsersService,public dialog: MatDialog) {
+    private logger: LoggerService,public dialog: MatDialog) {
 
     this.notificationData = { caller: null, type: null, callType: null };
     this.userObj = appContext.currentUser;

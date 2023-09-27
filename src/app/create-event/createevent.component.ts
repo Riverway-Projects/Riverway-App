@@ -11,7 +11,6 @@ import { LocationEventService } from '../service/tracker-location.service';
 import { environment } from 'src/environments/environment';
 import { TrackerEventService } from "../service/tracker-event.service";
 import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
-import { TrackingUsersService } from "../service/tracking-users";
 
 @Component({
   selector: "app-createevent",
@@ -46,8 +45,7 @@ adminSubmitShow:boolean = true;
     private activatedRoute: ActivatedRoute,
     private locationService: LocationEventService,
     private trackerEventService: TrackerEventService,
-    private trackerApiSocketService: TrackerApiSocketService,
-    private trackingUsersSocketService: TrackingUsersService
+    private trackerApiSocketService: TrackerApiSocketService
   ) { }
 
   ngOnInit() {
@@ -144,7 +142,6 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
-        this.trackingUsersSocketService.userAddedEmit(data['data']['userData'])
         // this.rtc.init(data['data']['userData']['token']);
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
