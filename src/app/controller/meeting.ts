@@ -763,12 +763,6 @@ export class Meeting {
 
     this.appContext.jpeer.onNewUser.subscribe(async (userUUID: any) => {
       console.log("[debug] on new user", userUUID);
-      const participantObj: any = await this.addParticipant(
-        Object.assign({}, this.appContext.currentMeeting, { joinee: userUUID })
-      ); // create WebRTC peer connection object and setup.
-
-      console.log("[debug] on new user part obj", participantObj);
-      this.meetingPeerObs.next(participantObj); // create card UI
     });
 
     this.appContext.jpeer.onremoteStream.subscribe((data: any) => {
@@ -1255,21 +1249,22 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  addParticipant(meetingData) {
+  addParticipant(joinee) {
     return new Promise(async (res, rej) => {
       let participantObj: Participant;
       this.apiService
-        .getUserDetailsOf(meetingData.joinee, meetingData.meetingUUID)
+        .getUserDetailsOf(joinee, this.meeting.meetingUUID)
         .subscribe(async (userData: any) => {
           let userObj = userData.userDetails;
-          if (userObj != undefined && meetingData.joinee) {
+          if (userObj != undefined && joinee) {
             participantObj = new Participant(
               userObj,
               this.meeting.meetingUUID,
               this.inject,
               this
             );
-            this.meeting.participants[meetingData.joinee] = participantObj;
+            this.meeting.participants[joinee] = participantObj;
+            this.meetingPeerObs.next(participantObj); // create card UI
 
             // get image
             const { imageID, imageType } = userObj;
@@ -1295,17 +1290,7 @@ export class Meeting {
             // );
             res(participantObj);
           } else {
-            console.log("User not found: ", meetingData, userObj);
-            this.logger.error(
-              "Facade",
-              `User not found: ${userObj.userName || userObj.userUUID}`,
-              { ...meetingData, of: userObj.userUUID }
-            );
-            this.appContext.showSnackBar(
-              "error",
-              `User not found: ${userObj.userName || userObj.userUUID}`,
-              2000
-            );
+            this.logger.error("Facade", `User not found`, { userUUID: joinee });
             rej("User not found.");
           }
         });

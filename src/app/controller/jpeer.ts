@@ -291,11 +291,13 @@ export class JPeer {
   }
 
   // when a new user wants publishes their media.
-  newRemoteFeed(id, display, streams) {
+  async newRemoteFeed(id, display, streams) {
     // A new feed has been published, create a new plugin handle and attach to it as a subscriber
     if (!streams) streams = this.feedStreams[id];
     console.log("[debug] adding remote feed", id, display, streams);
 
+    // TODO: find a better solution to create participant obj before onremoteStream is called.
+    await this.appContext.currentMeetingFacade.addParticipant(display);
     this.onNewUser.next(display);
     
     let remoteFeed = null;
