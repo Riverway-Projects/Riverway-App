@@ -22,7 +22,7 @@ export class JoinoptionsComponent implements OnInit {
 
   moment = moment;
   display: Boolean = true;
-  muteAudio: Boolean = false;
+  muteAudio: boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isOnlyScreen = "false";
   disableJoinButton = false;
@@ -76,6 +76,9 @@ export class JoinoptionsComponent implements OnInit {
           return;
         }
 
+        this.appContext.avSelected.videoKind = kind;
+        this.appContext.avSelected.audioKind = this.muteAudio;
+        
         this.userInput.next({
           audioKind: this.muteAudio,
           videoKind: kind,

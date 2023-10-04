@@ -1,12 +1,15 @@
 import Janus from "../../assets/js/janus.es";
 import adapter from "webrtc-adapter";
 import { ContextService } from "./../service/context.service";
+import { LoggerService } from "./../service/logger/logger.service";
 import { Subject } from "rxjs";
-import { environment } from '../../environments/environment'
+import { environment } from "../../environments/environment";
+import { Injector } from "@angular/core";
 
 export class JPeer {
   pluginHandle = null;
   appContext: ContextService;
+  logger: LoggerService;
   jHandle = null;
   myid = null;
   mypvtid = null;
@@ -15,16 +18,19 @@ export class JPeer {
   localVideos = 0;
   localTracks = {};
   mystream = null;
-  onlocalStream = new Subject();
-  onremoteStream = new Subject();
+  onLocalStream = new Subject();
+  onRemoteStream = new Subject();
   onNewUser = new Subject();
   opaqueId = "videoroomtest-" + Janus.randomString(12);
   roomId = 1234;
   remoteFeeds = {};
+  meeting: any = {};
 
-  constructor(appContext) {
+  constructor(appContext, logger) {
     this.appContext = appContext;
     this.appContext["janus"] = this;
+    this.logger = logger;
+    this.meeting = this.appContext.currentMeeting;
   }
 
   async setup() {
@@ -199,7 +205,7 @@ export class JPeer {
             // attach to self card
             // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
             // emit local stream to all.
-            this.onlocalStream.next(stream);
+            this.onLocalStream.next(stream);
           }
 
           if (
@@ -280,6 +286,9 @@ export class JPeer {
       error: (error) => {
         console.log("[debug] webrtc error", error);
         Janus.error("WebRTC error:", error);
+        this.logger.error("Facade", `publishOwnFeed error`, {
+          message: error.message,
+        });
         if (useAudio) {
           this.publishOwnFeed(false);
         } else {
@@ -296,16 +305,17 @@ export class JPeer {
     if (!streams) streams = this.feedStreams[id];
     console.log("[debug] adding remote feed", id, display, streams);
 
-    // TODO: find a better solution to create participant obj before onremoteStream is called.
-    await this.appContext.currentMeetingFacade.addParticipant(display);
-    this.onNewUser.next(display);
-    
+    // TODO: find a better solution to create participant obj before onRemoteStream is called.
+    const participantObj: any = await this.appContext.currentMeetingFacade.addParticipant(display);
+    this.onNewUser.next(display); 
+
     let remoteFeed = null;
 
     this.jHandle.attach({
       plugin: "janus.plugin.videoroom",
       opaqueId: this.opaqueId,
       success: (handle) => {
+        participantObj.jHandle = handle;
         if (!this.remoteFeeds[display]) {
           this.remoteFeeds[display] = handle;
         }
@@ -535,7 +545,7 @@ export class JPeer {
         if ($("#remotevideo" + remoteFeed.rfindex + "-" + mid).length > 0)
           return;
 
-        this.onremoteStream.next({ track, userUUID: display });
+        this.onRemoteStream.next({ track, userUUID: display }); 
         return;
         if (track.kind === "audio") {
           // New audio track: create a stream out of it, and use a hidden <audio> element
@@ -627,20 +637,7 @@ export class JPeer {
         Janus.log(
           " ::: Got a cleanup notification (remote feed " + id + ") :::"
         );
-        if (remoteFeed.spinner) remoteFeed.spinner.stop();
-        remoteFeed.spinner = null;
-        $("#remotevideo" + remoteFeed.rfindex).remove();
-        $("#waitingvideo" + remoteFeed.rfindex).remove();
-        $("#novideo" + remoteFeed.rfindex).remove();
-        $("#curbitrate" + remoteFeed.rfindex).remove();
-        $("#curres" + remoteFeed.rfindex).remove();
-        // if (bitrateTimer[remoteFeed.rfindex])
-        //   clearInterval(bitrateTimer[remoteFeed.rfindex]);
-        // bitrateTimer[remoteFeed.rfindex] = null;
         remoteFeed.simulcastStarted = false;
-        $("#simulcast" + remoteFeed.rfindex).remove();
-        remoteFeed.remoteTracks = {};
-        remoteFeed.remoteVideos = 0;
       },
     });
   }
@@ -776,10 +773,7 @@ export class JPeer {
                 remoteFeed.rfdisplay +
                 ") has left the room, detaching"
             );
-            $("#remote" + remoteFeed.rfindex)
-              .empty()
-              .hide();
-            $("#videoremote" + remoteFeed.rfindex).empty();
+
             this.remoteFeeds[remoteFeed.userUUID] = null;
             remoteFeed.detach();
             delete this.remoteFeeds[remoteFeed.userUUID];

@@ -10,14 +10,11 @@ import { CommonService } from "../service/common.service";
 import { LocalmediaService } from "../service/localmedia.service";
 import { Injector } from "@angular/core";
 import { Subject } from "rxjs";
-import { MockPeer } from "./mockpeer";
 import { ScreenSharePeerConnection } from "./screensharepeerconnection";
 import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
-// import { SoundMeter } from "./../portal/soundmeter";
 import * as Bowser from "bowser";
 import { PeerConnection } from "./peerconnection";
-import { JPeer } from "../controller/jpeer";
 
 class MeetingState {
   meetingUUID: string;
@@ -50,7 +47,6 @@ export class Meeting {
   common: CommonService;
 
   waitInterval;
-  Mee;
   meetingDetailsInteval = null;
   subscribers = [];
   subscribersObj = {};
@@ -107,8 +103,6 @@ export class Meeting {
     this.common = inject.get(CommonService);
     this.appContext.isActiveInMeeting = true;
 
-    if (this.appContext.peermanager == undefined)
-      this.appContext.peermanager = new MockPeer(inject);
     //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
     //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
@@ -758,42 +752,9 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
-    this.appContext.jpeer = new JPeer(this.appContext);
-    await this.appContext.jpeer.setup();
-
-    this.appContext.jpeer.onNewUser.subscribe(async (userUUID: any) => {
-      console.log("[debug] on new user", userUUID);
-    });
-
-    this.appContext.jpeer.onremoteStream.subscribe((data: any) => {
-      let { track, userUUID } = data;
-      const participantObj = this.meeting.participants[userUUID];
-
-      console.log("[debug] on remote stream: ", data);
-
-      if (!participantObj) {
-        console.log("[debug] card not found");
-        return;
-      }
-
-      console.log("[debug] got remote track: ", track, userUUID);
-
-      if (track.kind == "audio") {
-        participantObj.aStream = new MediaStream([track]);
-      } else {
-        participantObj.vStream = new MediaStream([track]);
-      }
-      // this.appContext.localStream = track;
-      // this.participantVideo.nativeElement.muted = true;
-      // this.participantVideo.nativeElement.srcObject = this.appContext.localStream;
-      this.cd.detectChanges();
-    });
-
-    this.appContext.jpeer.onlocalStream.subscribe((stream: MediaStream) => {
-      console.log("[debug]3 got local stream: ", stream);
-      this.appContext.localStream = stream;
-      this.selfUser.vStream = stream;
-    });
+    // this.appContext.jpeer.onNewUser.subscribe(async (userUUID: any) => {
+    //   console.log("[debug] on new user", userUUID);
+    // });
 
     sessionStorage.setItem("joinTime", Date.now().toString());
     sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
@@ -839,8 +800,12 @@ export class Meeting {
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
 
+
+            // create and setup janus
+            await this.appContext.peermanager.createPeer();
+
             if (isHost) {
-              this.appContext.jpeer.join();
+              this.appContext.peermanager.joinMeeting();
             }
 
             this.verifyMeetingToken(meetingToken, res);
@@ -1100,7 +1065,9 @@ export class Meeting {
         if (data.cstatus == "approved") {
           this.rtc.getScreenShare();
 
-          this.appContext.jpeer.join();
+          // join Janus meeting
+          this.appContext.peermanager.joinMeeting();
+
           this.apiService
             .getMeetingDetails(this.meeting.meetingUUID)
             .subscribe((data: any) => {
@@ -1161,7 +1128,6 @@ export class Meeting {
     this.subscribersObj["addMeetingPeerListener"] = this.rtc
       .addMeetingPeerListener()
       .subscribe(async ({ meetingData, cb }) => {
-        let userObj = meetingData.userObj;
         if (meetingData.code == 404) {
           // this.receivedPeerRq[meetingData.joinee] = false;
           // delete this.receivedPeerRq[meetingData.joinee];
@@ -1284,10 +1250,6 @@ export class Meeting {
               });
             }
 
-            // await participantObj.createConnection(
-            //   meetingData,
-            //   this.meeting.meetingUUID
-            // );
             res(participantObj);
           } else {
             this.logger.error("Facade", `User not found`, { userUUID: joinee });

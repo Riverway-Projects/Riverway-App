@@ -16,8 +16,6 @@ export class PeerConnection {
   error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
-  connectObservable: any = null;
-  retryObservable: any = null;
   trackObservable: any = null;
   screenshareObservable: any = null;
   iceObservable: any;
@@ -48,6 +46,7 @@ export class PeerConnection {
   addedICE = [];
   iceErrorInterval = null;
   dataChannel = null;
+  connectionState;
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -176,8 +175,6 @@ export class PeerConnection {
 
   createObservers() {
     this.trackObservable = new Subject();
-    this.connectObservable = new Subject();
-    this.retryObservable = new Subject();
     this.screenshareObservable = new Subject();
 
     console.log(
@@ -401,9 +398,6 @@ export class PeerConnection {
       );
       switch (this.connection.connectionState) {
         case "connected":
-          if (this.connectObservable && !this.connectObservable.closed) {
-            this.connectObservable.next("connected");
-          }
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "connected" },
             (data) => {}
@@ -485,11 +479,8 @@ export class PeerConnection {
             }
           }
 
-          // this.setBandwidth(cWindow.bandwidth);
-          // cWindow.setBandwidth = this.setBandwidth.bind(this);
           cWindow.setBandwidthNew = this.setBandwidthNew.bind(this);
           this.setBandwidthNew(this.appContext.currentBandwidth);
-          this.participantRef.resetRetry();
           delete this.appContext.retryPeers[this.userUUID];
           break;
         case "failed":
@@ -933,8 +924,6 @@ export class PeerConnection {
         );
 
         this.trackObservable.unsubscribe();
-        this.connectObservable.unsubscribe();
-        this.retryObservable.unsubscribe();
         this.screenshareObservable.unsubscribe();
         this.subscribers.map((sub) => sub.unsubscribe());
       }

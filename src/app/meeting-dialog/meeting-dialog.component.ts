@@ -172,10 +172,10 @@ export class MeetingDialogComponent implements OnInit {
   ngOnInit() {
     try {
       if (screen?.orientation) {
-        screen.orientation
-          .lock("natural")
-          .then(() => {})
-          .catch((error) => {});
+        // screen.orientation.
+        //   .lock("natural")
+        //   .then(() => {})
+        //   .catch((error) => {});
       }
     } catch (e) {
       console.log(e);
@@ -503,6 +503,10 @@ export class MeetingDialogComponent implements OnInit {
             participantCardRef.createObservers(this.meetingFacade);
           }
 
+          if (participantFacade.isSelf()) {
+            participantCardRef.createLocalStreamObs(this.meetingFacade);
+          }
+
           resolve("done");
           return;
         }
@@ -532,6 +536,10 @@ export class MeetingDialogComponent implements OnInit {
 
         if (!participantFacade.isSelf())
           participantCardRef.createObservers(this.meetingFacade);
+
+        if (participantFacade.isSelf()) {
+          participantCardRef.createLocalStreamObs(this.meetingFacade);
+        }
 
         this.windowResize = "default";
         if (participantFacade.isSelf()) {

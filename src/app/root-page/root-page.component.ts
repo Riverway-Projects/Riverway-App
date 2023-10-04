@@ -197,8 +197,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
-
-    
     // // Initialize Janus
     // const janus = new JanusJS.Janus({
     //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL

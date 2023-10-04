@@ -1,42 +1,45 @@
 import { Injectable } from "@angular/core";
 import { Injector } from "@angular/core";
-import { Observable, BehaviorSubject, Subject } from "rxjs";
-import { Peermanager } from "./peermanager";
-import { MockPeer } from "./mockpeer";
-import { PeerConnection } from "./peerconnection";
 import { ContextService } from "../service/context.service";
+import { LoggerService } from "../service/logger/logger.service";
+import { JPeer } from "../controller/jpeer";
 
 @Injectable({
   providedIn: "root",
 })
-export class PeertoPeerManager extends Peermanager {
+export class PeertoPeerManager {
   peers = [];
-  appContext: any;
+  appContext: ContextService;
   cWindow: any = window;
+  logger: LoggerService;
+  jPeer: JPeer;
+
   constructor(private inject: Injector) {
-    super();
     this.appContext = inject.get(ContextService);
+    this.logger = inject.get(LoggerService);
     this.cWindow.peers = this.peers;
   }
 
-  createConnection(addPeerData, participantRef, meetingUUID?) {
-    console.log(
-      "[peerConnection][PeerManager] connect method",
-      this.peers,
-      addPeerData
-    );
+  createPeer(peerData?) {
     return new Promise(async (res, rej) => {
       try {
-        if (this.peers[addPeerData.joinee]) {
-          this.peers[addPeerData.joinee].reset();
-          delete this.peers[addPeerData.joinee];
+        if (this.appContext.isServer) {
+          // create janus js peer connection
+          this.jPeer = new JPeer(this.appContext, this.logger);
+          await this.jPeer.setup();
+        } else {
         }
+
+        // if (this.peers[addPeerData.joinee]) {
+        //   this.peers[addPeerData.joinee].reset();
+        //   delete this.peers[addPeerData.joinee];
+        // }
 
         // this.peers[addPeerData.joinee] = new PeerConnection(
         //   addPeerData.joinee,
         //   this.inject
         // );
-        
+
         // await this.peers[addPeerData.joinee].createConnection(
         //   addPeerData.makeSuperior,
         //   participantRef
@@ -44,30 +47,29 @@ export class PeertoPeerManager extends Peermanager {
 
         res("done");
       } catch (e) {
-        console.log("++++ e", e);
         rej(e);
       }
     });
   }
 
-  startConnection(addPeerData, meetingUUID?) {
+  async setup(addPeerData?) {
     if (this.peers[addPeerData.joinee]) {
       this.peers[addPeerData.joinee].startConnection();
     }
   }
 
-  reconnect() {}
-
-  addAnswer(addPeerData) {
-    this.peers[addPeerData.joinee].addAnswer(addPeerData);
+  onLocalStream() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.onLocalStream;
+    }
   }
 
-  onTrack(userId) {
+  onRemoteTrack(userId) {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.onRemoteStream;
+    }
+
     if (this.peers[userId]) return this.peers[userId].trackObservable;
-  }
-
-  connectObservable(userId) {
-    if (this.peers[userId]) return this.peers[userId].connectObservable;
   }
 
   onDisConnect(userId) {
@@ -79,14 +81,6 @@ export class PeertoPeerManager extends Peermanager {
   }
 
   retryObservable(userId) {
-    if (this.peers[userId]) return this.peers[userId].retryObservable;
-  }
-
-  onConnect(userId) {
-    if (this.peers[userId]) return this.peers[userId].connectObservable;
-  }
-
-  onRetry(userId) {
     if (this.peers[userId]) return this.peers[userId].retryObservable;
   }
 
@@ -102,12 +96,13 @@ export class PeertoPeerManager extends Peermanager {
     if (this.peers[userId]) this.peers[userId].handleSDP(data);
   }
 
-  // handleLeave(userId, data) {
-  //   if (this.peers[userId])
-  //     this.peers[userId].handleLeave(data);
-  // }
-
   leaveObservable(userId) {
     if (this.peers[userId]) return this.peers[userId].leaveObservable;
+  }
+
+  joinMeeting() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.join();
+    }
   }
 }

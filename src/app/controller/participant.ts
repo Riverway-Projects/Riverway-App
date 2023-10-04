@@ -6,17 +6,17 @@ import { LoggerService } from "../service/logger/logger.service";
 import { CommonService } from "../service/common.service";
 import { Injector } from "@angular/core";
 import { Subject } from "rxjs";
-// import { Peermanager } from './peermanager';
 import { RtcService } from "../service/rtc.service";
 import { Meeting } from "./meeting";
 import { PeerConnection } from "./peerconnection";
+import { PeertoPeerManager } from "./peertopeermanager";
 
 export class Participant {
   participant: any = {};
   apiService: ApiService;
   appContext: ContextService;
   logger: LoggerService;
-  peermanager: any;
+  peermanager: PeertoPeerManager;
   rtc: RtcService;
   common: CommonService;
   userUUID: any;
@@ -49,12 +49,14 @@ export class Participant {
   connectionLogs = [];
   isUnmuteCalled = false;
   connection: PeerConnection;
+  chatCount;
   audioLevel = null;
   cd = null;
   isWavingHand = false;
   hasRisenHand = false;
   vStream: MediaStream;
   aStream: MediaStream;
+  jHandle: any;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -223,11 +225,11 @@ export class Participant {
   }
 
   createConnection(addPeerData, meetingUUID) {
-    return this.peermanager.createConnection(addPeerData, this, meetingUUID);
+    // return this.peermanager.createConnection(addPeerData, this, meetingUUID);
   }
 
   startConnection(addPeerData, meetingUUID) { 
-    this.peermanager.startConnection(addPeerData, meetingUUID);
+    // this.peermanager.startConnection(addPeerData, meetingUUID);
     this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
       this.retryCount++;
       this.retryInitiated = true;
@@ -249,21 +251,12 @@ export class Participant {
     );
   }
 
-  resetRetry() {
-    this.retryCount = 0;
-    this.retryInitiated = false;
+  onLocalStream() {
+    return this.peermanager.onLocalStream();
   }
 
-  addAnswer(addPeerData) {
-    this.peermanager.addAnswer(addPeerData);
-  }
-
-  onTrack() {
-    return this.peermanager.onTrack(this.userUUID);
-  }
-
-  onConnect() {
-    return this.peermanager.connectObservable(this.userUUID);
+  onRemoteTrack() {
+    return this.peermanager.onRemoteTrack(this.userUUID);
   }
 
   onMeetingEndObs() {

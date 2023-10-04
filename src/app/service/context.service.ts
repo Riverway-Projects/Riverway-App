@@ -18,6 +18,7 @@ import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.compone
 import { TourService } from "ngx-ui-tour-ngx-bootstrap";
 import { tour } from "../tour";
 import { JPeer } from "../controller/jpeer";
+import { PeertoPeerManager } from "../controller/peertopeermanager";
 
 @Injectable({
   providedIn: "root",
@@ -25,7 +26,7 @@ import { JPeer } from "../controller/jpeer";
 export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
-  peermanager: any;
+  peermanager: PeertoPeerManager;
   meetingCheckData: any;
   servers: any = {
     iceTransportPolicy: "all",
@@ -261,6 +262,8 @@ export class ContextService {
   doorBellSound: any;
   skippedTour = [];
   editScheduleMeetingObj = null;
+  isServer = true;
+  avSelected = { videoKind: "withoutVideo", audioKind: false };
 
   constructor(
     private rtc: RtcService,
@@ -670,9 +673,9 @@ export class ContextService {
   }
 
   initTour(page, start = false) {
-    if(!environment.enableTour) {
-      return
-    };
+    if (!environment.enableTour) {
+      return;
+    }
 
     if (this.skippedTour.includes(page)) {
       return;
@@ -689,9 +692,9 @@ export class ContextService {
   }
 
   skipTour(page = null) {
-    if(!environment.enableTour) {
-      return
-    };
+    if (!environment.enableTour) {
+      return;
+    }
 
     let currentStep: any = this.tourService.currentStep;
     if (!this.skippedTour.includes(page || currentStep.page)) {
@@ -702,10 +705,10 @@ export class ContextService {
   }
 
   checkAndEndTour(page_i = null) {
-    if(!environment.enableTour) {
-      return
-    };
-    
+    if (!environment.enableTour) {
+      return;
+    }
+
     if (this.tourService.currentStep) {
       const currentStep: any = this.tourService.currentStep;
       const { page } = currentStep;

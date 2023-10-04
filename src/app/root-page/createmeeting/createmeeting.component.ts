@@ -16,7 +16,7 @@ export class CreatemeetingComponent implements OnInit {
   display: Boolean = true;
   pattern = /^[0-9a-zA-z ]/;
   isSubmitted: Boolean = false;
-  isOnlyScreen = "true";
+  isOnlyScreen = "false";
   registerForm: FormGroup;
   disableCreateButton = false;
   isAgreed = this.appContext.currentUser?.isAgreed == "true" || false;
