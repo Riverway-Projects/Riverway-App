@@ -134,7 +134,6 @@ adminSubmitShow:boolean = true;
 
   joinGroup() {
     this.api.joinNewUserByLink(this.appContext.newEvent.username).subscribe(data => {
-      console.log(data,"data checking join group")
       if (data['status'] == 202) {
         this.appContext.currentUser = data['data']['userData'];
         this.appContext.currentUser['translate'] = false;

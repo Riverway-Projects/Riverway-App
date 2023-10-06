@@ -3,7 +3,13 @@
 }
 /*================================================*/
 /*header css start*/
-
+.no-location{
+  font-size: 20px;
+  position: relative;
+  left: 5px;
+  color: red;
+  top: 7px;
+}
 #livelogs {
   display: none;
   word-wrap: break-word;

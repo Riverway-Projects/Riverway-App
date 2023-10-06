@@ -111,7 +111,12 @@ export class MapNavbarComponent implements OnInit {
         this.usersList[userUUID] = userObj;
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-        console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT")
+        console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
+        this.usersList[userUUID].locationHandler =  (loc)=>{
+          console.log(loc,"location checking socket")
+           this.updateUserLocation(this.usersList[userUUID],loc)
+         }
+         this._location.userRoomSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler)
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
@@ -135,10 +140,12 @@ export class MapNavbarComponent implements OnInit {
       console.log(res,"res user remove")
       let userObj = res['userObject'];
         let userUUID = userObj['userUUID'];
+        this._location.userRoomUnSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler);
         delete this.usersList[userUUID];
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
         this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-  })
+        
+      })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
@@ -247,6 +254,11 @@ export class MapNavbarComponent implements OnInit {
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+        this.usersList[userList[user]['userUUID']].locationHandler =  (loc)=>{
+          console.log(loc,"location checking socket")
+           this.updateUserLocation(this.usersList[userList[user]['userUUID']],loc)
+         }
+         this._location.userRoomSubscribe(this.usersList[userList[user]['userUUID']].userUUID,this.usersList[userList[user]['userUUID']].locationHandler)
       }
       this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
      
@@ -531,7 +543,12 @@ export class MapNavbarComponent implements OnInit {
     //   window['urlstring'] = this.SHARE_URL;
     // });
   }
-
+  updateUserLocation(user:any,location:any){
+    console.log(user,location,"checking")
+     user.lastLoc = location?.lastLoc;
+    user.currentTS = location?.currentTS;
+   
+ }
   userAddedAudio() {
     // let audio = new Audio();
     // audio.src = "assets/audio/userAdd.ogg";

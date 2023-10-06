@@ -110,6 +110,7 @@ export class LocationEventService {
   userEventsSubscribe(data) {
     this.subscribedata = data;
     this.socket.emit('subscribeuser', data);
+
   }
 
   userEventsUnsubscribe(data) {
@@ -124,7 +125,7 @@ export class LocationEventService {
     console.log(location,"socket location checking venu")
     this.logger.info("UI","[tracker location service]socketLoc emit",{data:location})
     this.socket.emit('socketLoc', location);
-    this.socket.emit('userLocationUpdated',location);
+    // this.socket.emit('userLocationUpdated',location);
   }
 
   userLocationUpdated = (userId) => {
@@ -150,6 +151,26 @@ export class LocationEventService {
     });
   }
  
+  userRoomSubscribe(userUUID,locationHandler){
+    console.log(userUUID,"userUUID")
+    // return new Observable((Subscriber)=>{
+  this.socket.on
+      ('userLoc:'+userUUID,(data:any)=>{
+        console.log(data,"data socket");
+        locationHandler(data)
+        // callback(data);
+      //  process.nextTick(locationHandler,data)
+      // Subscriber.next(data)
+   
+    });
+  }
+  userRoomUnSubscribe(userUUID,locationHandler){
+    this.socket.off
+      ('userLoc:'+ userUUID,locationHandler);
+      
+
+
+  }
   taskSubscribe(data) {
     // alert("task subscribe")
     console.log(data,"data check")
