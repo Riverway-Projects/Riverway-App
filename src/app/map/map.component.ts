@@ -341,7 +341,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'],
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
               this._event.userEventsSubscribe(udata);
-              this.locservice.userEventsSubscribe(udata);
+              // this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
                 console.log(loc,"location checking socket")
                  this.updateUserLocation(users['usersData'][i],loc)
