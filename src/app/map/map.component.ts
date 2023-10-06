@@ -886,10 +886,10 @@ onFocusOutEventForUsername(ev,i){
       })
   }
   zoomChange(ev){
-    // this.zoom = ev;
+    this.zoom = ev;
   }
   mapNavUserListDropdown(ev){
-    this.zoom = null;
+    // this.zoom = null;
     let len = this.userListData?.length - 1;
     for(let i = 0;i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == ev?.key){
