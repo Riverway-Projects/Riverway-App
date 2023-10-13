@@ -653,7 +653,6 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "userName": this._appContext.currentUser.userName,
                           "userUUID": this._appContext.currentUser.userUUID,
                           "eventId": this.eventObj['eventUUID'],
-                          "trackFrom": "Web App",
                           "currentTS": new Date().getTime(),
                           "taskId":this.currentTaskData?.taskId
                         }
@@ -669,7 +668,6 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "userName": this._appContext.currentUser.userName,
                           "userUUID": this._appContext.currentUser.userUUID,
                           "eventId": this.eventObj['eventUUID'],
-                          "trackFrom": "Web App",
                           "currentTS": new Date().getTime()
                         }
                       }
@@ -1044,6 +1042,19 @@ onFocusOutEventForUsername(ev,i){
       
     })
   }
+  unMapDevice(){
+    this._api.IOTUnMapDeviceToUser(this._appContext.currentUser.userUUID,this.deviceId).subscribe(res=>{
+      this.toastr.error('Un Map device to user sucessfully');
+      this._logger.info("UI","Map device to user sucessfully",{userUUID:this._appContext.currentUser.userUUID,deviceID:"deviceId"});
+        for(let i = 0;i< this.userListData?.length;i++){
+          if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
+            this.deviceId = '';
+            this.userListData[i]['deviceId'] = '';
+          }
+        }
+    })
+  }
+
   //map start
 getLat(data){
   if(data != undefined || data != null){
