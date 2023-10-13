@@ -1056,7 +1056,7 @@ onFocusOutEventForUsername(ev,i){
       // unmapDevice
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'unmapDevice'){
-          this._api.IOTUnMapDeviceToUser(this._appContext.currentUser.userUUID,this.deviceId).subscribe(res=>{
+          this._api.IOTUnMapDeviceToUser(this.deviceId,this._appContext.currentUser.userUUID).subscribe(res=>{
             this.toastr.error('Un Map device to user sucessfully');
             this._logger.info("UI","Un Map device to user sucessfully",{userUUID:this._appContext.currentUser.userUUID,deviceID:"deviceId"});
               for(let i = 0;i< this.userListData?.length;i++){
