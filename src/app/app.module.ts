@@ -120,7 +120,7 @@ import { DebugWindowComponent } from "./portal/debug-window/debug-window.compone
 import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 
 // Tracker specific components
-import { CameraImagePopup, MapComponent,MapUnmapDevicePopup } from './map/map.component';
+import { CameraImagePopup, MapComponent,MapUnmapDevicePopup, UnmapDevicePopup } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
 import { MapNavbarComponent } from './map-navbar/map-navbar.component';
@@ -208,9 +208,10 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ReportIssueComponent,
     CameraImagePopup,
     MapUnmapDevicePopup,
+    UnmapDevicePopup,
     FeatureComingSoonComponent
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,FeatureComingSoonComponent],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent],
   imports: [
     FormsModule,
     BrowserModule,

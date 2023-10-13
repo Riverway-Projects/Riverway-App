@@ -1038,21 +1038,38 @@ onFocusOutEventForUsername(ev,i){
             }
           }
          
+      }else if(res.status == 501){
+        this.toastr.error(res?.message);
       }
       
     })
   }
-  unMapDevice(){
-    this._api.IOTUnMapDeviceToUser(this._appContext.currentUser.userUUID,this.deviceId).subscribe(res=>{
-      this.toastr.error('Un Map device to user sucessfully');
-      this._logger.info("UI","Map device to user sucessfully",{userUUID:this._appContext.currentUser.userUUID,deviceID:"deviceId"});
-        for(let i = 0;i< this.userListData?.length;i++){
-          if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-            this.deviceId = '';
-            this.userListData[i]['deviceId'] = '';
-          }
+  unMapDevice(i){
+   this.userListData[i].infoSelected = false;
+   let dialogRef = this.dialog.open(UnmapDevicePopup,
+      {
+        width:'400px',
+        height:'300px',
+        panelClass: 'feature-coming-popup',
+       
+      }); 
+      // unmapDevice
+      dialogRef.afterClosed().subscribe((result:any) => {
+        if(result?.events == 'unmapDevice'){
+          this._api.IOTUnMapDeviceToUser(this._appContext.currentUser.userUUID,this.deviceId).subscribe(res=>{
+            this.toastr.error('Un Map device to user sucessfully');
+            this._logger.info("UI","Un Map device to user sucessfully",{userUUID:this._appContext.currentUser.userUUID,deviceID:"deviceId"});
+              for(let i = 0;i< this.userListData?.length;i++){
+                if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
+                  this.deviceId = '';
+                  this.userListData[i]['deviceId'] = '';
+                }
+              }
+      })
+        }else{
         }
-    })
+      })
+
   }
 
   //map start
@@ -2248,3 +2265,24 @@ export class MapUnmapDevicePopup implements OnInit {
 }
 
 //map or unmap device end here
+
+//un map device popup start
+//map or unmap device popup start here
+@Component({
+  selector: 'unmap-device-popup',
+  templateUrl: './unmap.html',
+  styleUrls: ['./unmap.scss']
+})
+
+export class UnmapDevicePopup implements OnInit {
+
+  constructor(public dialogRef: MatDialogRef<UnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
+  private _logger:LoggerService) { }
+
+  ngOnInit(): void {
+  }
+  unMapDevice(){
+    this.dialogRef.close({ events: 'unmapDevice'});
+  }
+}
+//un map device popup end

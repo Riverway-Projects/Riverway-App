@@ -439,7 +439,7 @@
 <div *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="">
  <div class="map-device-btn">
    <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
-    <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice()" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
+    <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice(ind)" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
  </div>
 
 </div>
