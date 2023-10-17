@@ -48,6 +48,7 @@ export class PeerConnection {
   addedICE = [];
   iceErrorInterval = null;
   dataChannel = null;
+  deviceSrc = "web";
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -196,6 +197,8 @@ export class PeerConnection {
     this.participant = participantRef.participant;
     this.userName = this.participant.userName || this.userUUID;
     this.participantRef.isUnmuteCalled = false;
+    const { user_src } = this.participant;
+    this.deviceSrc = user_src;
 
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior;
@@ -258,7 +261,20 @@ export class PeerConnection {
           { ...this.getConnectionStates() }
         );
         this.generatedICE = [];
-        this.createOffer();
+
+        // iOS should create offer always due to issue with perfect negotiation.
+        if(this.deviceSrc !== 'iOS') {
+          console.log(
+            `[peerConnection][${this.userUUID}] will create offer - device: ${this.deviceSrc}`,
+            this.connection
+          );
+          this.createOffer();
+        } else {
+          console.log(
+            `[peerConnection][${this.userUUID}] will wait for offer - device: ${this.deviceSrc}`,
+            this.connection
+          );
+        }
       } catch (e) {
         console.error("[peer]  Error creating offer:", e);
       } finally {
