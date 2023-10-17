@@ -250,7 +250,6 @@ export class PeerConnection {
       try {
         this.makingOffer = true;
         this.negotiationTimes++;
-        this.participantRef.connectionLogs.push("negotiation started");
         console.log(
           `[peer] [peerConnection][${this.userUUID}] Negotiation - ${this.userName} - ${this.connection.iceGatheringState}`,
           this.connection
@@ -270,6 +269,8 @@ export class PeerConnection {
           );
           this.createOffer();
         } else {
+          this.makingOffer = false;
+          this.negotiationTimes--;
           console.log(
             `[peerConnection][${this.userUUID}] will wait for offer - device: ${this.deviceSrc}`,
             this.connection
