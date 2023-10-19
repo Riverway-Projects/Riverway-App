@@ -1,0 +1,72 @@
+::ng-deep .highcharts-credits{
+    display: none !important;
+}
+// ::ng-deep .highcharts-label .highcharts-tooltip {
+//     display: none !important;
+//   }
+::ng-deep g.highcharts-label.highcharts-tooltip.highcharts-color-0 {
+    display: none !important;
+}
+::ng-deep .donut-div{
+    .highcharts-exporting-group{
+        display: none !important;
+    }
+}
+.parent-div{
+    // width: 25%;
+    width: 50%;
+    overflow: hidden;
+    float: left;
+}
+.report-name{
+    float: left;
+    position: relative;
+    left: 15%;
+    width: 100%;
+}
+
+/* Extra small devices (phones, 600px and down) */
+// @media only screen and (max-width: 475px) {
+//     .parent-div{
+//         width: 70% !important;
+//         overflow: hidden;
+//         float: left;
+//         margin: 0 auto !important;
+//     }
+// }
+// @media only screen and (max-width: 600px) {
+//     .parent-div{
+//         width: 100% !important;
+//         overflow: hidden;
+//         float: left;
+//     }
+// }
+@media only screen and (max-width: 990px) {
+ .report-name{
+    float: left;
+    position: relative;
+    /* left: 15%; */
+    // padding-top: 20%;
+    font-size: 18px;
+    font-weight: bold;
+ }
+}
+
+/* Medium devices (landscape tablets, 768px and up) */
+// @media only screen and (max-width: 1275px) {
+//     .parent-div{
+//         width: 50%;
+//         overflow: hidden;
+//         float: left;
+//     }
+// }
+@media only screen and (max-width: 768px) {
+    .parent-div{
+        width: 50%;
+        overflow: hidden;
+        float: left;
+    }
+    .report-name{
+        left: 10%;
+    }
+}

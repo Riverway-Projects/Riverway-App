@@ -5,7 +5,7 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
 // import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
-
+import { HighchartsChartModule } from 'highcharts-angular';
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { NgxLoadingModule, ngxLoadingAnimationTypes } from 'ngx-loading';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -145,6 +145,13 @@ import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery
 import { TaskManagementComponent } from './task-management/task-management.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import { FilterPipeModule } from 'ngx-filter-pipe';
+import { ReportsComponent } from './reports/reports.component';
+import { MatNativeDateModule } from '@angular/material/core';
+import { LineChartComponent } from './line-chart/line-chart.component';
+import { DonutChartComponent } from './donut-chart/donut-chart.component';
+import { PaginationComponent } from './pagination/pagination.component';
+import { NgxPaginationModule } from 'ngx-pagination';
+import { NgxStarRatingModule } from 'ngx-star-rating';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -193,6 +200,9 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MapComponent,
     DeliveryCustomerViewComponent,
     TaskManagementComponent,
+    ReportsComponent,
+    DonutChartComponent,
+    LineChartComponent,
     MarkerComponent,
     MapNavbarComponent,
     MapUserviewComponent,
@@ -208,7 +218,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ReportIssueComponent,
     CameraImagePopup,
     MapUnmapDevicePopup,
-    FeatureComingSoonComponent
+    FeatureComingSoonComponent,
+    PaginationComponent
   ],
   entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,FeatureComingSoonComponent],
   imports: [
@@ -216,6 +227,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
+    HighchartsChartModule,
     // AIzaSyCw8Bgx1gjb59lAo5hhcz0Kf3HmTdqM4nQ
     AgmCoreModule.forRoot({
       apiKey: 'AIzaSyB-WYhP_iPtB07YJCk5k18DwOC6uQJxHlw', 
@@ -275,6 +287,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatTabsModule,
     MatCheckboxModule,
     MatRadioModule,
+    MatNativeDateModule,
 
     NzNotificationModule,
     NzMessageModule,
@@ -285,6 +298,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     NzInputModule,
     ModalModule,
     NgxScannerQrcodeModule,
+    NgxStarRatingModule,
     PopoverModule.forRoot(),
     CarouselModule.forRoot(),
     BsDropdownModule.forRoot(),
@@ -301,7 +315,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PinchZoomModule,
     MatTooltipModule,
     Ng2SearchPipeModule,
-    MatExpansionModule
+    MatExpansionModule,
+    NgxPaginationModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [

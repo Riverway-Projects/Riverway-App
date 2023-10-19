@@ -1,0 +1,233 @@
+
+<div class="homepage-container h-100 m-0 " [class.sidebar-active]="_appContext.sidebarActive"
+  [class.home-grid]="!_appContext.isMobile">
+  <div class="sidebar-backdrop" *ngIf="_appContext?.isMobile && _appContext?.sidebarActive"
+    (click)="_appContext.sidebarActive = false">
+  </div>
+  <!--Sidebar HTML START-->
+  <div class="sidebar-holder" [class.home-fixed]="_appContext?.isMobile"> 
+    <app-sidebar></app-sidebar>
+  </div>
+  <!--Sidebar HTML END-->
+  <div class="main-container-holder">
+    <!--Header HTML START-->
+    <app-header></app-header>
+     <!--Header HTML END-->
+    <div class="root-page align-items-center ">
+      <div class="tracker-handles full-width pos-abs">
+       <div class="custom-container">
+        <!--Heading & FIlter Dropdown HTML START-->
+        <form [formGroup]="reportFilterForm" class="row">
+         
+          <div [ngClass]="reportFilterForm?.value?.filterDuration === 'Custom' ? 'col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3':'col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6'">
+            <p class="dashboard-name m-0">Dashboard</p>
+            <p class="sub-headign m-0">Hi Udhay, Welcome to Riverway Tracker Team!</p>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-form-field class="example-form">
+              <mat-label>Select Riders</mat-label>
+              <mat-select  #select multiple formControlName="selectRider">
+                <div class="select-all">
+                    <mat-checkbox [(ngModel)]="allSelected"
+                                    [ngModelOptions]="{standalone: true}"
+                                    (change)="toggleAllSelection()">Select All</mat-checkbox>
+                </div>
+                <mat-option (click)="optionClick()" *ngFor="let rider of ridersList" [value]="rider">
+                  {{rider}}
+                </mat-option>
+              </mat-select>
+                   <!-- <div *ngIf="!reportFilterForm.controls['selectRider'].valid && reportFilterForm.controls['selectRider'].touched" class="email_error_message" style="color: red">
+                  <p class="validation-text"> Select Rider</p>
+                </div> -->
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <div class="example-form">
+              <mat-form-field class="example-form">
+                <mat-select  placeholder="Filter Duration" formControlName="filterDuration">
+                    <mat-option *ngFor="let item of filterDuration" [value]="item">{{item}}</mat-option>
+                </mat-select>
+            </mat-form-field>
+                <!-- <div *ngIf="!reportFilterForm.controls['filterDuration'].valid && reportFilterForm.controls['filterDuration'].touched" class="email_error_message" style="color: red">
+                  <p class="validation-text"> Select Rider</p>
+                </div> -->
+             </div>
+          </div>
+          <div *ngIf="reportFilterForm?.value?.filterDuration === 'Custom'" class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-form-field class="example-form">
+              <mat-label>Enter a date range</mat-label>
+              <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                <input matStartDate formControlName="start" placeholder="Start date">
+                <input matEndDate formControlName="end" placeholder="End date">
+              </mat-date-range-input>
+              <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            
+              <mat-error *ngIf="range.controls.start.hasError('matStartDateInvalid')">Invalid start date</mat-error>
+              <mat-error *ngIf="range.controls.end.hasError('matEndDateInvalid')">Invalid end date</mat-error>
+            </mat-form-field>
+          </div>
+        </form>
+        <!--Heading & FIlter Dropdown HTML END-->
+        <!--Global Order Details  HTML START-->
+        <div class="row">
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-card class="mt-2 global-order-card custom-card">
+              <div class="circle-icon"> 
+                <img src="../../assets/img/report-dashboard/SVG Icons/a-icon.svg"/>
+              </div>
+              <div class="global-order-details">
+                <p class="m-0 g-order-val">75</p>
+                <p class="m-0">Total Orders</p>
+                  <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/e-icon.svg"/></span>
+                  <span class="g-o-duraction">81% (30 days)</span>
+              </div>
+            </mat-card>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-card class="mt-2 global-order-card custom-card">
+              <div class="circle-icon"> 
+                <img src="../../assets/img/report-dashboard/SVG Icons/b-icon.svg"/>
+              </div>
+              <div class="global-order-details">
+                <p class="m-0 g-order-val">62</p>
+                <p class="m-0">Orders Accepted</p>
+                  <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/e-icon.svg"/></span>
+                  <span class="g-o-duraction">70% (30 days)</span>
+              </div>
+            </mat-card>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-card class="mt-2 global-order-card custom-card">
+              <div class="circle-icon"> 
+                <img src="../../assets/img/report-dashboard/SVG Icons/c-icon.svg"/>
+              </div>
+              <div class="global-order-details">
+                <p class="m-0 g-order-val">13</p>
+                <p class="m-0">Orders Rejected</p>
+                  <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/f-icon.svg"/></span>
+                  <span class="g-o-duraction">10% (30 days)</span>
+              </div>
+            </mat-card>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-card class="mt-2 global-order-card custom-card">
+              <div class="circle-icon">
+                <img src="../../assets/img/report-dashboard/SVG Icons/d-icon.svg"/>
+              </div>
+              <div class="global-order-details">
+                <p class="m-0 g-order-val">22</p>
+                <p class="m-0">Orders Delivered</p>
+                  <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/f-icon.svg"/></span>
+                  <span class="g-o-duraction">12% (30 days)</span>
+              </div>
+            </mat-card>
+          </div>
+        </div>
+         <!--Global Order Details  HTML END-->
+         <!--Chart & Graph HTMLS START-->
+        <div class="row">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 mt-2">
+            <mat-card class="mt-2 chart-card">
+              <!-- <p class="title">Details</p> -->
+              <div class="donut-chart">
+                <app-donut-chart   *ngFor="let item of serirs" [series]="item?.data[0]?.series" [text]="item?.data[0]?.text"></app-donut-chart>
+              </div>
+            </mat-card>
+          </div>
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 mt-2">
+            <mat-card class="mt-2 chart-card">
+              <app-line-chart></app-line-chart>
+            </mat-card>
+          </div>
+        </div>
+         <!--Chart & Graph HTMLS END-->
+         <!--Table HTML START-->
+        <div class="row mt-3">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <mat-card class="mt-2 table-card">
+            <div class="row">
+              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                <mat-form-field class="w-100">
+                  <mat-icon matSuffix>search</mat-icon>
+                 <input [(ngModel)]="SearchModal" autocomplete="off" name="Search"  matInput type="search" placeholder="Search" class="search-input">
+               </mat-form-field>
+              </div>
+              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                <mat-form-field class="w-100">
+                  <mat-label>Items per page</mat-label>
+                  <mat-select  [(ngModel)]="itemVal">
+                      <mat-option (click)="itemsperpage(val1.value)" #val1 [value]="'5'">5</mat-option>
+                      <mat-option (click)="itemsperpage(val2.value)" #val2 [value]="'10'">10</mat-option>
+                      <mat-option (click)="itemsperpage(val3.value)" #val3 [value]="'20'">20</mat-option>
+                  </mat-select>
+              </mat-form-field>
+              </div>
+              <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                <app-pagination *ngIf="paginationShow" [config]="config"></app-pagination>
+              </div>
+            </div>
+              <table class="responsive-card-table unstriped">
+                <thead>
+                  <tr >
+                    <th *ngFor="let header of riderDetailsHeader">{{header?.title}}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of riderDetailsData | filter: SearchModal | paginate: config ? config : '' ">
+                    <td  *ngFor="let header of riderDetailsHeader " data-label="header.title" [attr.data-label]="header.title">
+                     <div *ngIf="header?.title !== 'Ratings'" class="td-data">{{item[header.name]}}</div> 
+                    <div class="td-data">
+                      <ngx-star-rating *ngIf="header?.title === 'Ratings'"  [ngModel]="item[header.name]" [disabled]="true"></ngx-star-rating>
+                    </div>
+                    </td>
+                    <!-- <td data-label="Last Name">Wayne</td>
+                    <td data-label="Hero Title">Batman</td> -->
+                  </tr>  
+                </tbody>
+              </table>    
+              <div class="not-matching" *ngIf="(riderDetailsData | filter: SearchModal).length === 0">No results match your search criteria</div>          
+            </mat-card>
+          </div>
+        </div>
+         <!--Table HTML END-->
+         <!--Feedback HTML START-->
+          <div class="row mx-auto my-auto justify-content-center feedback">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+              <p class="title mb-0 mt-2 text-start">Customer Feedback</p>
+              <div class="float-end">
+                <button type="button" class="btn" (click)="prev()">
+                  <mat-icon>keyboard_arrow_left</mat-icon>
+                </button>
+                <button type="button" class="btn" (click)="next()">
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </div>
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3 mt-2" *ngFor="let item of feedbackSlidesData | slice:start:end;let i = index" >
+              <mat-card class="feedback-card">
+                <div class="custom-grid position-relative">
+                  <img class="feedback-img" src="{{item?.imagepath}}"/>
+                  <div>
+                    <p class="mb-0 feedback-user">{{item?.custName}}-{{item.id}}</p>
+                    <p class="mb-0 feedback-duraction">{{item.duraction}}</p>
+                  </div>
+                  <!-- <img class="cart-icon" src="../../assets/img/report-dashboard/SVG Icons/h-icon.svg"/> -->
+                </div>
+                <div>
+                  <p>{{item?.feedbackContent}}</p>
+                </div>
+                <div class="mb-5">
+                    <ngx-star-rating  [ngModel]="item.ratings" [disabled]="true"></ngx-star-rating>     
+                </div>
+              </mat-card>
+            </div> 
+          </div>
+         <!--Feedback HTML END-->
+       </div>
+      </div>
+    </div>
+</div>
+</div>
+

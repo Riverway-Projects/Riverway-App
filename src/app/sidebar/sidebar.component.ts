@@ -247,6 +247,10 @@ export class SidebarComponent implements OnInit {
     this.router.navigate(['/taskManagement'])
     this.appContext.sidebarActive = false;
   }
+  reportsRoute(){
+    this.router.navigate(['/reports'])
+    this.appContext.sidebarActive = false;
+  }
   openMeetingsListDialogSidenav(){
     this.appContext.sidebarActive = false;
     const dialogConfig:any = new MatDialogConfig();

@@ -6,6 +6,7 @@ import { RootPageComponent } from './root-page/root-page.component';
 import { PortalComponent } from './portal/portal.component';
 import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
 import { TaskManagementComponent } from './task-management/task-management.component';
+import { ReportsComponent } from './reports/reports.component';
 
 const routes: Routes = [
   {
@@ -19,6 +20,7 @@ const routes: Routes = [
   { path: 'app', component: RootPageComponent },
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
+  {path: 'reports', component:ReportsComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
  { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
