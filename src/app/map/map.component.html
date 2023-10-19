@@ -134,7 +134,7 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map *ngIf="userListData?.length > 0"   #AgmMap [latitude]="lat" [longitude]="lng" 
+<agm-map *ngIf="userListData?.length > 0"  [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" 
  
   >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
