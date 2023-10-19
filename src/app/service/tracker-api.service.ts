@@ -621,8 +621,8 @@ export class TrackerApiService {
   IOTMapDeviceToUser(deviceId, userId) {
     console.log(deviceId,userId,"service mapto user")
     var url = this.util.getIotUrl('mapdevicetouser');
-
-    return this._http.post(url, { deviceId: deviceId, userId: userId }, {
+let data = { deviceId: deviceId, userId: userId };
+    return this._http.post(url, data, {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error
@@ -633,8 +633,10 @@ export class TrackerApiService {
   }
 
   IOTUnMapDeviceToUser(deviceId, userId) {
+    console.log(deviceId,userId,"un map service");
     var url = this.util.getIotUrl('unmapdevicetouser');
-    return this._http.post(url, { deviceId: deviceId, userId: userId }, {
+    let data = { deviceId: deviceId, userId: userId };
+    return this._http.post(url, data, {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error

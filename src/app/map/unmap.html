@@ -1,0 +1,21 @@
+<div class="content-container custom-container">   
+    <div class="row">
+        <div class="col-12 pad-30">
+          <h2 class="popup-title">Confirmation</h2>   
+             <div class="delete-popup-close-icon" id="close-icon">
+                <mat-icon matDialogClose >close </mat-icon>
+                <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
+              </div>
+        </div> 
+      </div>
+      <p class="divider"></p>
+  
+ <div class="popup-content-div pad-30"> 
+    <p class="popup-content-txt" >Are you sure you want to unmap the device?</p>
+</div> 
+<div class="close-btn-div" >
+  <!-- <p matDialogClose class="close-text" >Close</p>    -->
+  <button matDialogClose type="button" class="delete-popup-cancel-btn" aria-label="Close">Cancel</button>
+  <button class="btn  close-popup-btn" type="button" (click)="unMapDevice()">Unmap</button>
+</div>
+</div>  

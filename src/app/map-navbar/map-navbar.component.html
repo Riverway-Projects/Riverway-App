@@ -213,9 +213,11 @@
                           [src]="item.value.userimg ? getBackground(item.value.userimg) : 'assets/img/user-prof-pic.png'" />
                       </span>
                       <h3 title="{{item.value.userUUID}}">{{item.value.userName}} <span
-                          *ngIf="userObj.userUUID == item.value.userUUID">(Me)</span> <span
+                          *ngIf="userObj.userUUID == item.value.userUUID">(Me)</span>  <mat-icon class="no-location" *ngIf="item?.value?.lastLoc == undefined"> location_off</mat-icon><span
                           (click)="panUser(item.value.userUUID, $event, true)"
-                          class="userlist-message {{item.value.uniqName}}"></span></h3>
+                          class="userlist-message {{item.value.uniqName}}"></span>
+                         
+                        </h3>
                     </div>
                     <div class="userList_icons userlist-icons-{{item.value.uniqName}}">
                       <span class="message" style="display: none;"><i class="fa fa-comment"></i></span>
