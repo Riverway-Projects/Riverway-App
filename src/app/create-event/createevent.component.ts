@@ -104,8 +104,9 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = "Web App";
             // this.rtc.init(data['data']['userData']['token']);
+            console.log(data,"listeners create")
             this.event.init(data['data']['userData']['token']);
-            this.locationService.listeners(data['data']['userData']['token']); 
+            this.locationService.listeners(data['data']['token']); 
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
@@ -142,10 +143,11 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
         // this.rtc.init(data['data']['userData']['token']);
+        console.log(data,"listeners join group")
         this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(data['data']['userData']['token']);
-        this.locationService.listeners(data['data']['userData']['token']); 
+        this.locationService.listeners(data['data']['token']); 
         // this.locationService.locationInit();
         // this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
         //   alert("call")

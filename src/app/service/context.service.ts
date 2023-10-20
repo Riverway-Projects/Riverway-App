@@ -53,6 +53,7 @@ allEvents:any[] = [];
   };
   currentUser = null;
   eventData = null;
+  eventToken = "";
   userToken = "";
   socketToken = null;
   displayPicture = null;
