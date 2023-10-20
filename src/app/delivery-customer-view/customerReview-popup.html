@@ -1,0 +1,39 @@
+<div class="content-container custom-feedback-container">   
+    <div class="row">
+        <div class="col-12 pad-30">
+          <h2 class="popup-title">Feedback</h2>   
+             <div class="delete-popup-close-icon" id="close-icon">
+                <mat-icon matDialogClose >close </mat-icon>
+                <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
+              </div>
+        </div> 
+      </div>
+      <p class="divider"></p>
+  
+ <div class="popup-content-div pad-30"> 
+    <form [formGroup]="feedbackForm">
+    <div class="form-group">
+        <label>Comment</label>
+        <textarea id="feedbackComment" class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+          formControlName="feedbackComment"
+          [ngClass]="{ 'is-invalid': submitted && f.feedbackComment.errors }"></textarea>
+        <div *ngIf="submitted && f.feedbackComment.errors" class="invalid-feedback">
+          <div *ngIf="f.feedbackComment.errors.required">Enter your Comment.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div>
+          <label>Rate us</label>
+        </div>
+        <div class="rating-container">
+            <ngx-star-rating  ></ngx-star-rating>
+        </div>
+      </div>
+    </form>
+</div> 
+<div class="close-btn-div" >
+  <!-- <p matDialogClose class="close-text" >Close</p>    -->
+  <!-- <button type="button" class="close-text" disabled aria-label="Close"></button> -->
+  <button  matDialogClose class="btn  close-popup-btn" type="button">Close</button>
+</div>
+</div>  

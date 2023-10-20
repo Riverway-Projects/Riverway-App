@@ -344,7 +344,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
                 console.log(loc,"location checking socket")
-                 this.updateUserLocation(users['usersData'][i],loc)
+                 this.updateUserLocation(users['usersData'][i],loc);
                }
                this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
             }

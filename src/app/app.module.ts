@@ -141,7 +141,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
 import { FeedbackModalComponent } from './feedback-modal/feedback-modal.component';
 import { ReportIssueComponent } from './report-issue/report-issue.component';
 import { FeatureComingSoonComponent } from './feature-coming-soon/feature-coming-soon.component';
-import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
+import { DeliveryCustomerViewComponent, CustomerReviewPopup } from './delivery-customer-view/delivery-customer-view.component';
 import { TaskManagementComponent } from './task-management/task-management.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import { FilterPipeModule } from 'ngx-filter-pipe';
@@ -220,9 +220,10 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MapUnmapDevicePopup,
     FeatureComingSoonComponent,
     PaginationComponent,
-    UnmapDevicePopup
+    UnmapDevicePopup,
+    CustomerReviewPopup
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup],
   imports: [
     FormsModule,
     BrowserModule,
