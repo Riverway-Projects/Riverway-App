@@ -25,18 +25,29 @@ export class JPeer {
   roomId = 1234;
   remoteFeeds = {};
   meeting: any = {};
+  meetingData: any;
+  isOnlyScreen: any;
+  audioOnlyRmtStr = null;
 
   constructor(appContext, logger) {
     this.appContext = appContext;
     this.appContext["janus"] = this;
     this.logger = logger;
     this.meeting = this.appContext.currentMeeting;
+
+    const { isOnlyScreen } = this.meeting;
+    this.isOnlyScreen = isOnlyScreen;
   }
 
   async setup() {
     await this.initJanus();
     await this.setupJanus();
-    await this.setupPlugin();
+
+    if (this.isOnlyScreen == "true") {
+      await this.setupABPlugin();
+    } else {
+      await this.setupVRPlugin();
+    }
   }
 
   initJanus() {
@@ -76,7 +87,180 @@ export class JPeer {
     });
   }
 
-  async setupPlugin() {
+  // audiobridge plugin
+  async setupABPlugin() {
+    console.log("+++SETTTING UP AB");
+    return new Promise((resolve, reject) => {
+      this.jHandle.attach({
+        plugin: "janus.plugin.audiobridge",
+        opaqueId: this.opaqueId,
+        success: (pluginHandle) => {
+          // $("#details").remove();
+          this.pluginHandle = pluginHandle;
+          Janus.log(
+            "Plugin attached! (" +
+              this.pluginHandle.getPlugin() +
+              ", id=" +
+              this.pluginHandle.getId() +
+              ")"
+          );
+          Janus.log("  -- This is a publisher/manager");
+          resolve(true);
+        },
+        error: function (error) {
+          console.log("[debug] error: ", error);
+          Janus.error("  -- Error attaching plugin...", error);
+        },
+        consentDialog: function (on) {
+          Janus.log("Consent dialog should be " + (on ? "on" : "off") + " now");
+        },
+        iceState: function (state) {
+          Janus.log("ICE state changed to " + state);
+        },
+        mediaState: function (medium, on, mid) {
+          console.log("[debug] media state: ", on);
+
+          Janus.log(
+            "Janus " +
+              (on ? "started" : "stopped") +
+              " receiving our " +
+              medium +
+              " (mid=" +
+              mid +
+              ")"
+          );
+        },
+        webrtcState: (on) => {
+          console.log("[debug] webrtc state: ", on);
+
+          Janus.log(
+            "Janus says our WebRTC PeerConnection is: " +
+              (on ? "up" : "down") +
+              " now"
+          );
+          if (!on) return;
+
+          // $("#bitrate a").click(() => {
+          //   let id = $(this).attr("id");
+          //   let bitrate = parseInt(id) * 1000;
+          //   if (bitrate === 0) {
+          //     Janus.log("Not limiting bandwidth via REMB");
+          //   } else {
+          //     Janus.log("Capping bandwidth to " + bitrate + " via REMB");
+          //   }
+
+          // TODO send once.
+          this.pluginHandle.send({
+            message: { request: "configure", bitrate: 0 },
+          });
+          //   return false;
+          // });
+        },
+        slowLink: function (uplink, lost, mid) {
+          console.log("[debug] slow link");
+          Janus.warn(
+            "Janus reports problems " +
+              (uplink ? "sending" : "receiving") +
+              " packets on mid " +
+              mid +
+              " (" +
+              lost +
+              " lost packets)"
+          );
+        },
+        onmessage: this.handleOnMessage.bind(this),
+        onlocaltrack: (track, on) => {
+          console.log("[debug] local track", track);
+          Janus.debug("Local track " + (on ? "added" : "removed") + ":", track);
+          // let stream = new MediaStream([track]);
+          // this.onLocalStream.next(stream);
+        },
+        // eslint-disable-next-line no-unused-vars
+        onremotetrack: (track, mid, on, metadata) => {
+          Janus.log(
+            "Remote track (mid=" +
+              mid +
+              ") " +
+              (on ? "added" : "removed") +
+              (metadata ? " (" + metadata.reason + ") " : "") +
+              ":",
+            track
+          );
+          if (this.audioOnlyRmtStr || track.kind !== "audio") return;
+          if (!on) {
+            // Track removed, get rid of the stream and the rendering
+            this.audioOnlyRmtStr = null;
+            $("#roomaudio").remove();
+            return;
+          }
+          this.audioOnlyRmtStr = new MediaStream([track]);
+
+          console.log("+++AUDIOSTREAM", this.audioOnlyRmtStr);
+
+          // $("#room").removeClass("hide").show();
+          // if ($("#roomaudio").length === 0) {
+          //   $("#mixedaudio").append(
+          //     '<audio class="rounded centered" id="roomaudio" width="100%" height="100%" autoplay/>'
+          //   );
+          // }
+          // Janus.attachMediaStream($("#roomaudio").get(0), this.audioOnlyRmtStr);
+          // Mute button
+          // let audioenabled = true;
+
+          // this.pluginHandle.send({
+          //   message: { request: "configure", muted: !audioenabled },
+          // });
+
+          // $("#toggleaudio")
+          //   .click(() => {
+          //     audioenabled = !audioenabled;
+          //     if (audioenabled)
+          //       $("#toggleaudio")
+          //         .html("Mute")
+          //         .removeClass("btn-success")
+          //         .addClass("btn-danger");
+          //     else
+          //       $("#toggleaudio")
+          //         .html("Unmute")
+          //         .removeClass("btn-danger")
+          //         .addClass("btn-success");
+
+          //   })
+          //   .removeClass("hide")
+          //   .show();
+          // Spatial position, if enabled
+          // $("#position").click(function () {
+          //   bootbox.prompt(
+          //     "Insert new spatial position: [0-100] (0=left, 50=center, 100=right)",
+          //     function (result) {
+          //       let spatial = parseInt(result);
+          //       if (isNaN(spatial) || spatial < 0 || spatial > 100) {
+          //         bootbox.alert("Invalid value");
+          //         return;
+          //       }
+          //       mixertest.send({
+          //         message: { request: "configure", spatial_position: spatial },
+          //       });
+          //     }
+          //   );
+          // });
+        },
+        oncleanup: function () {
+          Janus.log(
+            " ::: Got a cleanup notification: we are unpublished now :::"
+          );
+          this.mystream = null;
+          delete this.feedStreams[this.myid];
+          this.localTracks = {};
+          this.localVideos = 0;
+        },
+      });
+    });
+  }
+
+  // videoroom plugin
+  async setupVRPlugin() {
+    console.log("+++SETTTING UP VR");
     return new Promise((resolve, reject) => {
       this.jHandle.attach({
         plugin: "janus.plugin.videoroom",
@@ -234,28 +418,43 @@ export class JPeer {
     });
   }
 
-  publishOwnFeed(useAudio) {
+  publishOwnFeed(useAudio, pluginType = "ab") {
+    console.log("+++Pub own feed", pluginType);
     // Publish our stream
     // We want sendonly audio and video (uncomment the data track
     // too if you want to publish via datachannels as well)
     let tracks = [];
-    if (useAudio) tracks.push({ type: "audio", capture: true, recv: false });
-    tracks.push({
-      type: "video",
-      capture: true,
-      recv: false,
-      // We may need to enable simulcast or SVC on the video track
-      simulcast: false,
-      // We only support SVC for VP9 and (still WIP) AV1
-      svc: null,
-    });
-    //~ tracks.push({ type: 'data' });
+    if (useAudio)
+      tracks.push({
+        type: "audio",
+        capture: true,
+        recv: pluginType == "ab" ? true : false,
+      });
+
+    if (pluginType == "vr") {
+      tracks.push({
+        type: "video",
+        capture: true,
+        recv: false,
+        // We may need to enable simulcast or SVC on the video track
+        simulcast: false,
+        // We only support SVC for VP9 and (still WIP) AV1
+        svc: null,
+      });
+    }
 
     console.log("[debug] create offer");
 
     this.pluginHandle.createOffer({
       tracks: tracks,
       customizeSdp: function (jsep) {
+        if (pluginType == "audiobridge") {
+          // if you need stereo
+          // if(jsep.sdp.indexOf("stereo=1") == -1) {
+          //   // Make sure that our offer contains stereo too
+          //   jsep.sdp = jsep.sdp.replace("useinbandfec=1", "useinbandfec=1;stereo=1");
+          // }
+        }
         // If DTX is enabled, munge the SDP
         // if(doDtx) {
         //   jsep.sdp = jsep.sdp.replace("useinbandfec=1", "useinbandfec=1;usedtx=1")
@@ -264,7 +463,13 @@ export class JPeer {
       success: (jsep) => {
         console.log("[debug] got offer SDP", jsep);
         Janus.debug("Got publisher SDP!", jsep);
-        let publish = { request: "configure", audio: useAudio, video: true };
+        let publish;
+
+        if (pluginType == "vr") {
+          publish = { request: "configure", audio: useAudio, video: true };
+        } else if (pluginType == "ab") {
+          publish = { request: "configure", muted: false };
+        }
         // You can force a specific codec to use when publishing by using the
         // audiocodec and videocodec properties, for instance:
         // 		publish["audiocodec"] = "opus"
@@ -306,8 +511,9 @@ export class JPeer {
     console.log("[debug] adding remote feed", id, display, streams);
 
     // TODO: find a better solution to create participant obj before onRemoteStream is called.
-    const participantObj: any = await this.appContext.currentMeetingFacade.addParticipant(display);
-    this.onNewUser.next(display); 
+    const participantObj: any =
+      await this.appContext.currentMeetingFacade.addParticipant(display);
+    this.onNewUser.next(display);
 
     let remoteFeed = null;
 
@@ -545,7 +751,7 @@ export class JPeer {
         if ($("#remotevideo" + remoteFeed.rfindex + "-" + mid).length > 0)
           return;
 
-        this.onRemoteStream.next({ track, userUUID: display }); 
+        this.onRemoteStream.next({ track, userUUID: display });
         return;
         if (track.kind === "audio") {
           // New audio track: create a stream out of it, and use a hidden <audio> element
@@ -646,8 +852,10 @@ export class JPeer {
   handleOnMessage(msg, jsep) {
     Janus.log(" ::: Got a message (publisher) :::", msg);
     console.log("[debug] onmessage: ", msg, jsep);
-    let event = msg["videoroom"];
-    Janus.log("Event: " + event);
+
+    const pluginType = this.isOnlyScreen == "true" ? "ab" : "vr";
+    let event = pluginType == "vr" ? msg["videoroom"] : msg["audiobridge"];
+    Janus.log("Event: " + event, msg);
     if (event) {
       if (event === "joined") {
         // Publisher/manager created, negotiate WebRTC and attach to existing feeds, if any
@@ -658,9 +866,9 @@ export class JPeer {
         );
 
         // create offer and get media streams
-        this.publishOwnFeed(true);
+        this.publishOwnFeed(true, this.isOnlyScreen == "true" ? "ab" : "vr");
 
-        // Any new feed to attach to?
+        // Any new feed to attach to? only in VR
         if (msg["publishers"]) {
           let list = msg["publishers"];
           Janus.log("Got a list of available publishers/feeds:", list);
@@ -677,6 +885,90 @@ export class JPeer {
             this.feedStreams[id] = streams;
             Janus.log("  >> [" + id + "] " + display + ":", streams);
             this.newRemoteFeed(id, display, streams);
+          }
+        }
+
+        // Any room participant? only in AB
+        if (msg["participants"]) {
+          let list = msg["participants"];
+          Janus.log("Got a list of participants:", list);
+          for (let f in list) {
+            let id = list[f]["id"];
+            let display = this.escapeXmlTags(list[f]["display"]);
+            let setup = list[f]["setup"];
+            let muted = list[f]["muted"];
+            let spatial = list[f]["spatial_position"];
+            // Janus.debug("  >> [" + id + "] " + display + " (setup=" + setup + ", muted=" + muted + ")");
+            // if($('#rp' + id).length === 0) {
+            //   // Add to the participants list
+            //   let slider = '';
+            //   if(spatial !== null && spatial !== undefined)
+            //     slider = '<span>[L <input id="sp' + id + '" type="text" style="width: 10%;"/> R] </span>';
+            //   $('#list').append('<li id="rp' + id +'" class="list-group-item">' +
+            //     slider +
+            //     display +
+            //     ' <i class="absetup fa fa-chain-broken"></i>' +
+            //     ' <i class="abmuted fa fa-microphone-slash"></i></li>');
+            //   if(spatial !== null && spatial !== undefined) {
+            //     $('#sp' + id).slider({ min: 0, max: 100, step: 1, value: 50, handle: 'triangle', enabled: false });
+            //     $('#position').removeClass('hide').show();
+            //   }
+            //   $('#rp' + id + ' > i').hide();
+            // }
+            // if(muted === true || muted === "true")
+            //   $('#rp' + id + ' > i.abmuted').removeClass('hide').show();
+            // else
+            //   $('#rp' + id + ' > i.abmuted').hide();
+            // if(setup === true || setup === "true")
+            //   $('#rp' + id + ' > i.absetup').hide();
+            // else
+            //   $('#rp' + id + ' > i.absetup').removeClass('hide').show();
+            // if(spatial !== null && spatial !== undefined)
+            //   $('#sp' + id).slider('setValue', spatial);
+          }
+        }
+      } else if (event === "roomchanged") {
+        // The user switched to a different room
+        this.myid = msg["id"];
+        Janus.log("Moved to room " + msg["room"] + ", new ID: " + this.myid);
+        // Any room participant?
+        $("#list").empty();
+        if (msg["participants"]) {
+          let list = msg["participants"];
+          Janus.debug("Got a list of participants:", list);
+          for (let f in list) {
+            let id = list[f]["id"];
+            let display = this.escapeXmlTags(list[f]["display"]);
+            let setup = list[f]["setup"];
+            let muted = list[f]["muted"];
+            let spatial = list[f]["spatial_position"];
+            // Janus.debug("  >> [" + id + "] " + display + " (setup=" + setup + ", muted=" + muted + ")");
+            // if($('#rp' + id).length === 0) {
+            //   // Add to the participants list
+            //   let slider = '';
+            //   if(spatial !== null && spatial !== undefined)
+            //     slider = '<span>[L <input id="sp' + id + '" type="text" style="width: 10%;"/> R] </span>';
+            //   $('#list').append('<li id="rp' + id +'" class="list-group-item">' +
+            //     slider +
+            //     display +
+            //     ' <i class="absetup fa fa-chain-broken"></i>' +
+            //     ' <i class="abmuted fa fa-microphone-slash"></i></li>');
+            //   if(spatial !== null && spatial !== undefined) {
+            //     $('#sp' + id).slider({ min: 0, max: 100, step: 1, value: 50, handle: 'triangle', enabled: false });
+            //     $('#position').removeClass('hide').show();
+            //   }
+            //   $('#rp' + id + ' > i').hide();
+            // }
+            // if(muted === true || muted === "true")
+            //   $('#rp' + id + ' > i.abmuted').removeClass('hide').show();
+            // else
+            //   $('#rp' + id + ' > i.abmuted').hide();
+            // if(setup === true || setup === "true")
+            //   $('#rp' + id + ' > i.absetup').hide();
+            // else
+            //   $('#rp' + id + ' > i.absetup').removeClass('hide').show();
+            // if(spatial !== null && spatial !== undefined)
+            //   $('#sp' + id).slider('setValue', spatial);
           }
         }
       } else if (event === "destroyed") {
@@ -711,6 +1003,43 @@ export class JPeer {
             this.feedStreams[id] = streams;
             Janus.log("[debug]  >> [" + id + "] " + display + ":", streams);
             this.newRemoteFeed(id, display, streams);
+          }
+        } else if (msg["participants"]) {
+          let list = msg["participants"];
+          Janus.log("Got a list of participants:", list);
+          for (let f in list) {
+            let id = list[f]["id"];
+            let display = this.escapeXmlTags(list[f]["display"]);
+            let setup = list[f]["setup"];
+            let muted = list[f]["muted"];
+            let spatial = list[f]["spatial_position"];
+            // Janus.debug("  >> [" + id + "] " + display + " (setup=" + setup + ", muted=" + muted + ")");
+            // if($('#rp' + id).length === 0) {
+            //   // Add to the participants list
+            //   let slider = '';
+            //   if(spatial !== null && spatial !== undefined)
+            //     slider = '<span>[L <input id="sp' + id + '" type="text" style="width: 10%;"/> R] </span>';
+            //   $('#list').append('<li id="rp' + id +'" class="list-group-item">' +
+            //     slider +
+            //     display +
+            //     ' <i class="absetup fa fa-chain-broken"></i>' +
+            //     ' <i class="abmuted fa fa-microphone-slash"></i></li>');
+            //   if(spatial !== null && spatial !== undefined) {
+            //     $('#sp' + id).slider({ min: 0, max: 100, step: 1, value: 50, handle: 'triangle', enabled: false });
+            //     $('#position').removeClass('hide').show();
+            //   }
+            //   $('#rp' + id + ' > i').hide();
+            // }
+            // if(muted === true || muted === "true")
+            //   $('#rp' + id + ' > i.abmuted').removeClass('hide').show();
+            // else
+            //   $('#rp' + id + ' > i.abmuted').hide();
+            // if(setup === true || setup === "true")
+            //   $('#rp' + id + ' > i.absetup').hide();
+            // else
+            //   $('#rp' + id + ' > i.absetup').removeClass('hide').show();
+            // if(spatial !== null && spatial !== undefined)
+            //   $('#sp' + id).slider('setValue', spatial);
           }
         }
         // else if (msg["leaving"]) {
