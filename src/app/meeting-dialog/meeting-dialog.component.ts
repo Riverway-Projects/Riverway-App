@@ -970,7 +970,6 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   imageCropped(event: any) {
-    console.log("++S+FSF", event)
     this.croppedImgUrl = event.base64;
   }
 
@@ -1214,7 +1213,6 @@ export class MeetingDialogComponent implements OnInit {
         // if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
         this.meetingFacade.endMeeting();
       } else {
-        console.log("+++HERE ")
         this.meetingFacade.leaveMeeting();
       }
       delete this.meetingFacade;
