@@ -184,7 +184,7 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingName = this.meetingDetails["meetingName"];
     this.appContext.peermanager = new PeertoPeerManager(this.inject);
 
-    this.meetingFacade = new Meeting(this.inject);
+    this.meetingFacade = new Meeting(this.inject, this); 
     if (
       this.appContext.currentUser["userUUID"] ==
       this.meetingDetails["createdby"]
@@ -759,12 +759,7 @@ export class MeetingDialogComponent implements OnInit {
               //         }
               //       );
 
-              //       this.participantDynRefs[
-              //         participantFacade.userUUID
-              //       ].destroy();
-              //       delete this.participantDynRefs[participantFacade.userUUID];
-              //       delete this.participantCards[participantFacade.userUUID];
-
+              // this.removeParticipantCard(participantFacade.userUUID);
               //       this.meetingFacade.cleanUp(participantFacade.userUUID);
               //       this.chatMembers = _.filter(
               //         this.chatMembers,
@@ -839,6 +834,12 @@ export class MeetingDialogComponent implements OnInit {
         this.meetingDetails.meetingUUID
       );
     }
+  }
+
+  removeParticipantCard(userUUID) {
+    this.participantDynRefs[userUUID].destroy();
+    delete this.participantDynRefs[userUUID];
+    delete this.participantCards[userUUID];
   }
 
   calculateScrollAndShowDown(target) {

@@ -15,6 +15,7 @@ import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 import * as Bowser from "bowser";
 import { PeerConnection } from "./peerconnection";
+import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
 class MeetingState {
   meetingUUID: string;
@@ -91,7 +92,10 @@ export class Meeting {
   peerStatusSentCount = 0;
   cd;
 
-  constructor(private inject: Injector) {
+  constructor(
+    private inject: Injector,
+    private meetingDialogRef: MeetingDialogComponent
+  ) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.cd = inject.get(ChangeDetectorRef);
@@ -800,7 +804,6 @@ export class Meeting {
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
 
-
             // create and setup janus
             await this.appContext.peermanager.createPeer();
 
@@ -965,7 +968,7 @@ export class Meeting {
     });
   }
 
-  cleanUp(userUUID) {
+  removeUserAndCard(userUUID) {
     if (userUUID && this.meeting.participants[userUUID]) {
       this.meeting.participants[userUUID].reset();
       this.meeting.participants[userUUID].subscribers.map(
@@ -978,7 +981,23 @@ export class Meeting {
       delete this.appContext.peermanager.peers[userUUID];
     }
 
-    // this.updateMeetingsList(true);
+    if (userUUID && this.meetingDialogRef) {
+      this.meetingDialogRef.removeParticipantCard(userUUID);
+    }
+  }
+
+  cleanUp(userUUID) {
+    if (userUUID && this.meeting.participants[userUUID]) {
+      this.meeting.participants[userUUID].reset();
+      this.meeting.participants[userUUID].subscribers.map(
+        (s) => s && s.unsubscribe()
+      );
+      delete this.meeting.participants[userUUID];
+    }
+
+    if (userUUID && this.appContext.peermanager.peers[userUUID]) {
+      delete this.appContext.peermanager.peers[userUUID];
+    }
   }
 
   fullCleanUp() {
@@ -1718,5 +1737,16 @@ export class Meeting {
       browser_name: browserObj["parsedResult"]["browser"]["name"],
       browser_version: browserObj["parsedResult"]["browser"]["version"],
     };
+  }
+
+  // get participant.js object of user by janus ID.
+  getPeerByJID(jID) {
+    for (let userUUID in this.meeting.participants) {
+      if (this.meeting.participants[userUUID].jID == jID) {
+        return this.meeting.participants[userUUID];
+      }
+    }
+
+    return null;
   }
 }

@@ -264,6 +264,7 @@ export class ContextService {
   editScheduleMeetingObj = null;
   isServer = true;
   avSelected = { videoKind: "withoutVideo", audioKind: false };
+  globalABAudio: any;
 
   constructor(
     private rtc: RtcService,

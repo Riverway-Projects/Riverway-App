@@ -194,8 +194,7 @@ export class JPeer {
             return;
           }
           this.audioOnlyRmtStr = new MediaStream([track]);
-
-          console.log("+++AUDIOSTREAM", this.audioOnlyRmtStr);
+          this.appContext.globalABAudio = this.audioOnlyRmtStr;
 
           // $("#room").removeClass("hide").show();
           // if ($("#roomaudio").length === 0) {
@@ -513,6 +512,7 @@ export class JPeer {
     // TODO: find a better solution to create participant obj before onRemoteStream is called.
     const participantObj: any =
       await this.appContext.currentMeetingFacade.addParticipant(display);
+    participantObj.jID = id;
     this.onNewUser.next(display);
 
     let remoteFeed = null;
@@ -849,7 +849,7 @@ export class JPeer {
   }
 
   // local handle on message
-  handleOnMessage(msg, jsep) {
+  async handleOnMessage(msg, jsep) {
     Janus.log(" ::: Got a message (publisher) :::", msg);
     console.log("[debug] onmessage: ", msg, jsep);
 
@@ -898,6 +898,17 @@ export class JPeer {
             let setup = list[f]["setup"];
             let muted = list[f]["muted"];
             let spatial = list[f]["spatial_position"];
+
+            const participantObj: any =
+              await this.appContext.currentMeetingFacade.addParticipant(
+                display
+              );
+
+            // this ID is required for removal of card.
+            participantObj.jID = list[f]["id"];
+            this.onNewUser.next(display);
+
+            console.log("++++ NEW USER", display, setup, muted, spatial);
             // Janus.debug("  >> [" + id + "] " + display + " (setup=" + setup + ", muted=" + muted + ")");
             // if($('#rp' + id).length === 0) {
             //   // Add to the participants list
@@ -1041,18 +1052,44 @@ export class JPeer {
             // if(spatial !== null && spatial !== undefined)
             //   $('#sp' + id).slider('setValue', spatial);
           }
+        } else if (msg["leaving"]) {
+          // One of the publishers has gone away?
+          let jID = msg["leaving"];
+          const participantObj =
+            this.appContext.currentMeetingFacade.getPeerByJID(jID);
+
+          Janus.log("Publisher left: " + jID, participantObj);
+
+          if (participantObj) {
+            this.appContext.currentMeetingFacade.removeUserAndCard(
+              participantObj.userUUID
+            );
+          }
         }
-        // else if (msg["leaving"]) {
-        //   // One of the publishers has gone away?
-        //   let leaving = msg["leaving"];
-        //   Janus.log("Publisher left: " + leaving);
+        // else if (msg["unpublished"]) {
+        //   // One of the publishers has unpublished?
+        //   let unpublished = msg["unpublished"];
+        //   Janus.log("Publisher left: " + unpublished);
+        //   if (unpublished === "ok") {
+        //     // That's us
+        //     this.pluginHandle.hangup();
+        //     return;
+        //   }
+
         //   let remoteFeed = null;
-        //   for (let i = 1; i < 6; i++) {
-        //     if (this.feeds[i] && this.feeds[i].rfid == leaving) {
-        //       remoteFeed = this.feeds[i];
+        //   for (let key in this.remoteFeeds) {
+        //     if (this.remoteFeeds[key].rfid == unpublished) {
+        //       remoteFeed = this.remoteFeeds[key];
         //       break;
         //     }
         //   }
+
+        //   // for (let i = 1; i < 6; i++) {
+        //   //   if (this.feeds[i] && this.feeds[i].rfid == unpublished) {
+        //   //     break;
+        //   //   }
+        //   // }
+
         //   if (remoteFeed) {
         //     Janus.log(
         //       "Feed " +
@@ -1061,53 +1098,12 @@ export class JPeer {
         //         remoteFeed.rfdisplay +
         //         ") has left the room, detaching"
         //     );
-        //     $("#remote" + remoteFeed.rfindex)
-        //       .empty()
-        //       .hide();
-        //     $("#videoremote" + remoteFeed.rfindex).empty();
-        //     this.feeds[remoteFeed.rfindex] = null;
+
+        //     this.remoteFeeds[remoteFeed.userUUID] = null;
         //     remoteFeed.detach();
+        //     delete this.remoteFeeds[remoteFeed.userUUID];
         //   }
-        //   delete feedStreams[leaving];
         // }
-        else if (msg["unpublished"]) {
-          // One of the publishers has unpublished?
-          let unpublished = msg["unpublished"];
-          Janus.log("Publisher left: " + unpublished);
-          if (unpublished === "ok") {
-            // That's us
-            this.pluginHandle.hangup();
-            return;
-          }
-
-          let remoteFeed = null;
-          for (let key in this.remoteFeeds) {
-            if (this.remoteFeeds[key].rfid == unpublished) {
-              remoteFeed = this.remoteFeeds[key];
-              break;
-            }
-          }
-
-          // for (let i = 1; i < 6; i++) {
-          //   if (this.feeds[i] && this.feeds[i].rfid == unpublished) {
-          //     break;
-          //   }
-          // }
-
-          if (remoteFeed) {
-            Janus.log(
-              "Feed " +
-                remoteFeed.rfid +
-                " (" +
-                remoteFeed.rfdisplay +
-                ") has left the room, detaching"
-            );
-
-            this.remoteFeeds[remoteFeed.userUUID] = null;
-            remoteFeed.detach();
-            delete this.remoteFeeds[remoteFeed.userUUID];
-          }
-        }
         // else if (msg["error"]) {
         //   if (msg["error_code"] === 426) {
         //     // This is a "no such room" error: give a more meaningful description
