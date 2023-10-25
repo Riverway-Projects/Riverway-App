@@ -48,6 +48,7 @@ export class PeerConnection {
   addedICE = [];
   iceErrorInterval = null;
   dataChannel = null;
+  deviceSrc = "web";
 
   constructor(userUUID, private inject: Injector) {
     this.apiService = inject.get(ApiService);
@@ -114,15 +115,20 @@ export class PeerConnection {
       this.ignoreOffer = this.makeSuperior && offerCollision;
 
       if (this.ignoreOffer) {
+        console.log(`[peerConnection][${this.userUUID}] Ignoring offer`);
+        this.logger.info("Facade", `Ignoring offer ${this.userName}`, {
+          ...this.getConnectionStates(),
+        });
         return;
       }
 
       this.isSettingRemoteAnswerPending = remote_description.type == "answer";
       await this.connection.setRemoteDescription(remote_description);
-      this.isSettingRemoteAnswerPending = false; 
+      this.isSettingRemoteAnswerPending = false;
 
       if (remote_description.type == "offer") {
         await this.connection.setLocalDescription();
+        console.log(`[peerConnection][${this.userUUID}] created answer`);
         this.sendSDP();
         this.logger.info(
           "Facade",
@@ -191,6 +197,8 @@ export class PeerConnection {
     this.participant = participantRef.participant;
     this.userName = this.participant.userName || this.userUUID;
     this.participantRef.isUnmuteCalled = false;
+    const { user_src } = this.participant;
+    this.deviceSrc = user_src;
 
     return new Promise((resolve, reject) => {
       this.makeSuperior = makeSuperior;
@@ -242,7 +250,6 @@ export class PeerConnection {
       try {
         this.makingOffer = true;
         this.negotiationTimes++;
-        this.participantRef.connectionLogs.push("negotiation started");
         console.log(
           `[peer] [peerConnection][${this.userUUID}] Negotiation - ${this.userName} - ${this.connection.iceGatheringState}`,
           this.connection
@@ -253,7 +260,22 @@ export class PeerConnection {
           { ...this.getConnectionStates() }
         );
         this.generatedICE = [];
-        this.createOffer();
+
+        // iOS should create offer always due to issue with perfect negotiation.
+        if(this.deviceSrc !== 'iOS') {
+          console.log(
+            `[peerConnection][${this.userUUID}] will create offer - device: ${this.deviceSrc}`,
+            this.connection
+          );
+          this.createOffer();
+        } else {
+          this.makingOffer = false;
+          this.negotiationTimes--;
+          console.log(
+            `[peerConnection][${this.userUUID}] will wait for offer - device: ${this.deviceSrc}`,
+            this.connection
+          );
+        }
       } catch (e) {
         console.error("[peer]  Error creating offer:", e);
       } finally {
@@ -350,9 +372,7 @@ export class PeerConnection {
         "ice connection - " + this.connection.iceConnectionState
       );
 
-      if (
-        this.connection.iceConnectionState === "failed"
-      ) {
+      if (this.connection.iceConnectionState === "failed") {
         this.logger.info("Facade", `Restarting ICE of ${this.userName}`, {
           ...this.getConnectionStates(),
         });
@@ -514,7 +534,7 @@ export class PeerConnection {
           );
 
           // this.reset();
-          if(this.appContext.currentMeetingFacade) {
+          if (this.appContext.currentMeetingFacade) {
             this.appContext.currentMeetingFacade.fireVerifyConnection();
           }
           break;
@@ -729,6 +749,7 @@ export class PeerConnection {
   async createOffer() {
     try {
       await this.connection.setLocalDescription();
+      console.log(`[peerConnection][${this.userUUID}] created offer`);
       this.sendSDP(true);
     } catch (err) {
       console.error(err);
