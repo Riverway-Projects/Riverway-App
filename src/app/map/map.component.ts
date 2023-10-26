@@ -439,15 +439,14 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded['errorSelected'] = false;
         useradded['locationDelaySelected'] = false;
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+        this._event.userEventsSubscribe(sdata);
+        this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
          console.log(loc,"location checking socket")
           this.updateUserLocation(sdata,loc)
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
        this.userListData.push(useradded);
-      
-       this._event.userEventsSubscribe(sdata);
-       this.locservice.userEventsSubscribe(sdata);
          console.log(this.userListData,"this.userListData new user"); 
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
@@ -1533,7 +1532,7 @@ userInfoShowFun(i,ind){
     trackChangeSel(ev,data){
       this._appContext.currentUser['trackFrom'] = data.title;
       this.userObj = this._appContext.currentUser;
-      this.currentUserDataMap = this._appContext.currentUser;
+      this.currentUserDataMap.trackFrom = data.title;
       if(data.title === 'Mobile App'){
         // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
         this.mapDeviceScanShow = true;
@@ -1543,6 +1542,7 @@ userInfoShowFun(i,ind){
         this.qrInputShow = false;
         
       }
+      console.log(this.currentUserDataMap,"this.currentUserDataMap.trackFrom")
       this.trackFromBrowser();
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data1) => {
