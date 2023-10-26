@@ -379,15 +379,19 @@
    <!-- [ngClass]="mapDeviceScanShow ? 'popover-parent':'popover-parent1'" -->
    <div class="popover-parent pad-l-r-10 margin-top-5" >
      <span class="track-location-heading">Track location from:</span>
-     <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
-       <!-- [checked]="(deviceId == i?.deviceId && section.title == 'Mobile App') || (deviceId != i?.deviceId && section.title != 'Mobile App')  ? true:false " -->
+     <!-- <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
+       !-- [checked]="(deviceId == i?.deviceId && section.title == 'Mobile App') || (deviceId != i?.deviceId && section.title != 'Mobile App')  ? true:false " --
        <mat-radio-button *ngFor="let section of approachData" class="example-radio-button "  [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  [value]="section"
        (change)="trackChangeSel($event,section)" 
          >{{section.title}}</mat-radio-button>
-       <!-- [outsideClick]="true" placement="top" [popover]="section.title == 'Mobile App' ? popTemplateMobile:''"   -->
-     </mat-radio-group>
+       !-- [outsideClick]="true" placement="top" [popover]="section.title == 'Mobile App' ? popTemplateMobile:''"   --
+     </mat-radio-group> -->
      <!-- "section.title == 'Mobile' ? right : top" -->
      <!-- section.title == 'Mobile' ? 'top right' : top -->
+     <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel()">
+			<mat-radio-button id="radio_1" value="Web App">Web App</mat-radio-button>
+			<mat-radio-button id="radio_2" value="Mobile App">Mobile App</mat-radio-button>
+		</mat-radio-group>
      <ng-template  #popTemplateMobile>
        <div class="pop-over-main-div">
         <p class="mr-b-0">The tracker mobile app would ensure that the

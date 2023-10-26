@@ -343,7 +343,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               this._event.userEventsSubscribe(udata);
               this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
-                console.log(loc,"location checking socket")
                  this.updateUserLocation(users['usersData'][i],loc);
                }
                this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
@@ -442,7 +441,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
-         console.log(loc,"location checking socket")
           this.updateUserLocation(sdata,loc)
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
@@ -570,7 +568,6 @@ for(let i = 0;i < this.userListData?.length;i++){
   
   }
   updateUserLocation(user:any,location:any){
-   console.log(user,location,"checking")
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
    user['isStatus'] = false;
@@ -1529,11 +1526,10 @@ userInfoShowFun(i,ind){
     }
     radiusChange(ev){
     }
-    trackChangeSel(ev,data){
-      this._appContext.currentUser['trackFrom'] = data.title;
+    trackChangeSel(){
+      this._appContext.currentUser['trackFrom'] = this.currentUserDataMap.trackFrom;
       this.userObj = this._appContext.currentUser;
-      this.currentUserDataMap.trackFrom = data.title;
-      if(data.title === 'Mobile App'){
+      if(this.currentUserDataMap.trackFrom === 'Mobile App'){
         // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
         this.mapDeviceScanShow = true;
         
@@ -1547,7 +1543,7 @@ userInfoShowFun(i,ind){
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data1) => {
         
-        this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
+        this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:this.currentUserDataMap.trackFrom });
         
         
       })

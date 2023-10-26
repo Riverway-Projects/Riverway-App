@@ -156,7 +156,6 @@ export class LocationEventService {
     // return new Observable((Subscriber)=>{
   this.socket.on
       ('userLoc:'+userUUID,(data:any)=>{
-        console.log(data,"data socket");
         locationHandler(data)
         // callback(data);
       //  process.nextTick(locationHandler,data)

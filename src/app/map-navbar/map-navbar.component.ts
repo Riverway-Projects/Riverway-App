@@ -255,7 +255,6 @@ export class MapNavbarComponent implements OnInit {
         this.usersList[userList[user]['userUUID']] = userList[user];
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
         this.usersList[userList[user]['userUUID']].locationHandler =  (loc)=>{
-          console.log(loc,"location checking socket")
            this.updateUserLocation(this.usersList[userList[user]['userUUID']],loc)
          }
          this._location.userRoomSubscribe(this.usersList[userList[user]['userUUID']].userUUID,this.usersList[userList[user]['userUUID']].locationHandler)
@@ -544,7 +543,6 @@ export class MapNavbarComponent implements OnInit {
     // });
   }
   updateUserLocation(user:any,location:any){
-    console.log(user,location,"checking")
      user.lastLoc = location?.lastLoc;
     user.currentTS = location?.currentTS;
    
