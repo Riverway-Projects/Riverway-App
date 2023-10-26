@@ -1156,4 +1156,13 @@ getTaskInfoDetailsForCustomer(data:any){
       )
     );
   }
+  sendCustomerFeedBack(data){
+    let url = this.util.getTaskUrl('feedback');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
+  }
 }
