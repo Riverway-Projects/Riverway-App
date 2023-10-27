@@ -1526,7 +1526,9 @@ userInfoShowFun(i,ind){
     }
     radiusChange(ev){
     }
-    trackChangeSel(){
+    trackChangeSel(ev){
+      console.log(ev,"totle");
+      this.currentUserDataMap.trackFrom = ev?.value;
       this._appContext.currentUser['trackFrom'] = this.currentUserDataMap.trackFrom;
       this.userObj = this._appContext.currentUser;
       if(this.currentUserDataMap.trackFrom === 'Mobile App'){

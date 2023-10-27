@@ -388,7 +388,7 @@
      </mat-radio-group> -->
      <!-- "section.title == 'Mobile' ? right : top" -->
      <!-- section.title == 'Mobile' ? 'top right' : top -->
-     <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel()">
+     <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel($event)">
 			<mat-radio-button id="radio_1" value="Web App">Web App</mat-radio-button>
 			<mat-radio-button id="radio_2" value="Mobile App">Mobile App</mat-radio-button>
 		</mat-radio-group>
