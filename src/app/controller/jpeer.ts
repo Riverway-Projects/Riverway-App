@@ -28,6 +28,7 @@ export class JPeer {
   meetingData: any;
   isOnlyScreen: any;
   audioOnlyRmtStr = null;
+  webrtcUp = false;
 
   constructor(appContext, logger) {
     this.appContext = appContext;
@@ -244,10 +245,11 @@ export class JPeer {
           //   );
           // });
         },
-        oncleanup: function () {
+        oncleanup: () => {
           Janus.log(
             " ::: Got a cleanup notification: we are unpublished now :::"
           );
+          this.webrtcUp = false;
           this.mystream = null;
           delete this.feedStreams[this.myid];
           this.localTracks = {};
@@ -442,12 +444,12 @@ export class JPeer {
       });
     }
 
-    console.log("[debug] create offer");
+    console.log("[debug] create offer", tracks);
 
     this.pluginHandle.createOffer({
       tracks: tracks,
       customizeSdp: function (jsep) {
-        if (pluginType == "audiobridge") {
+        if (pluginType == "ab") {
           // if you need stereo
           // if(jsep.sdp.indexOf("stereo=1") == -1) {
           //   // Make sure that our offer contains stereo too
@@ -865,8 +867,16 @@ export class JPeer {
           "Successfully joined room " + msg["room"] + " with ID " + this.myid
         );
 
-        // create offer and get media streams
-        this.publishOwnFeed(true, this.isOnlyScreen == "true" ? "ab" : "vr");
+        if (pluginType == "ab" && this.myid) {
+          if (!this.webrtcUp) {
+            this.webrtcUp = true;
+            // create offer and get media streams
+            this.publishOwnFeed(
+              true,
+              this.isOnlyScreen == "true" ? "ab" : "vr"
+            );
+          }
+        }
 
         // Any new feed to attach to? only in VR
         if (msg["publishers"]) {
