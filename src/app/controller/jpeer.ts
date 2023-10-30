@@ -871,17 +871,11 @@ export class JPeer {
           if (!this.webrtcUp) {
             this.webrtcUp = true;
             // create offer and get media streams
-            this.publishOwnFeed(
-              true,
-              "ab"
-            );
+            this.publishOwnFeed(true, "ab");
           }
-        } else {
+        } else if (pluginType == "vr") {
           // create offer and get media streams
-          this.publishOwnFeed(
-            true,
-            "vr"
-          );
+          this.publishOwnFeed(true, "vr");
         }
 
         // Any new feed to attach to? only in VR
