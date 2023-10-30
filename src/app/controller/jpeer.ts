@@ -174,7 +174,7 @@ export class JPeer {
           console.log("[debug] local track", track);
           Janus.debug("Local track " + (on ? "added" : "removed") + ":", track);
           // let stream = new MediaStream([track]);
-          // this.onLocalStream.next(stream);
+          this.onLocalStream.next(null);
         },
         // eslint-disable-next-line no-unused-vars
         onremotetrack: (track, mid, on, metadata) => {
@@ -873,9 +873,15 @@ export class JPeer {
             // create offer and get media streams
             this.publishOwnFeed(
               true,
-              this.isOnlyScreen == "true" ? "ab" : "vr"
+              "ab"
             );
           }
+        } else {
+          // create offer and get media streams
+          this.publishOwnFeed(
+            true,
+            "vr"
+          );
         }
 
         // Any new feed to attach to? only in VR

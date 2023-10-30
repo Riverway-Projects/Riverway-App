@@ -74,13 +74,14 @@ export class ParticipantCardComponent implements AfterViewInit {
 
   createLocalStreamObs(meetingFacade) {
     this.participantFacade.onLocalStream().subscribe((stream: any) => {
-      console.log("++++GOT LOCAL STREAM", stream);
-      this.appContext.localStream = stream;
-      this.participantFacade.vStream = stream;
+      if(stream) {
+        this.appContext.localStream = stream;
+        this.participantFacade.vStream = stream;
+      }
 
       if (this.appContext.avSelected.videoKind == "withoutVideo") {
         this.appContext.peermanager.jPeer.pluginHandle.muteVideo();
-      }
+      } 
 
       if (!this.appContext.avSelected.audioKind) {
         this.appContext.peermanager.jPeer.pluginHandle.muteAudio();
