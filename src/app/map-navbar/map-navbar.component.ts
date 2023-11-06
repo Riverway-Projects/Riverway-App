@@ -543,8 +543,8 @@ export class MapNavbarComponent implements OnInit {
     // });
   }
   updateUserLocation(user:any,location:any){
-     user.lastLoc = location?.lastLoc;
-    user.currentTS = location?.currentTS;
+     user!.lastLoc = location?.lastLoc;
+    user!.currentTS = location?.currentTS;
    
  }
   userAddedAudio() {

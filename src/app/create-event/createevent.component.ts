@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { ApiService } from "../service/api.service";
@@ -20,7 +20,7 @@ import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
 export class CreateeventComponent implements OnInit {
   @Output() hide = new EventEmitter<boolean>();
   @Output() nextDialog = new EventEmitter<any>();
-
+  @Input() allEventsData;
   otp: string;
   display = true;
   createLoginFlow: number = 0;
@@ -50,7 +50,7 @@ adminSubmitShow:boolean = true;
 
   ngOnInit() {
     this.appContext.newEvent.username = "";
-    this.appContext.newEvent.roomname = "my default group";
+    this.appContext.newEvent.roomname = "";
   }
 
   // hideScanner() {
@@ -111,6 +111,7 @@ adminSubmitShow:boolean = true;
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
               // console.log(data,"wait until")
+              this.appContext["nextDialog"] = "tracker"
               this.hide.next(true);
               this.nextDialog.next(true);
             // });
@@ -168,7 +169,11 @@ adminSubmitShow:boolean = true;
       }
     })
   }
-
+  createMultipleEvents(){
+    this.api.createMultipleEvents().subscribe(res=>{
+      console.log(res,"multiple events")
+    })
+  }
   joinSwitch() {
     this.joinExisting = !this.joinExisting;
   }

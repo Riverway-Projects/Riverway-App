@@ -165,11 +165,11 @@
         </div>
 
         <div class="btn-handles">
-          <div class="actions fadeInUp" style="margin: 10px auto;">
+          <div [ngClass]="allEventsData?.length == 0 ? 'custom-btn-handles':'actions'" class=" fadeInUp" style="margin: 10px auto;">
             <!-- (click)="track_deliveries_tooltip.show()" -->
             <button class="tracker-deliveries-btn" id="track-btn" 
             (click)="showTrackTeamDialog()">
-            Track team
+            Start team
             </button>
             <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
 #where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
@@ -248,14 +248,14 @@
 
 
 
-<app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
-  (hide)="hideCreateMeeting($event)"> </app-createmeeting>
+<!-- <app-createmeeting *ngIf="showCreateMeetingTopic" (meetingData)="meetingDataInput($event)"
+  (hide)="hideCreateMeeting($event)"> </app-createmeeting> -->
 
-<app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
+<!-- <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
   (userInput)="createMeetingDialogAVInput($event)" (hide)="hideJoinMeeting()">
-</app-joinoptions>
+</app-joinoptions> -->
 
-<app-createevent *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
+<app-createevent [allEventsData]="allEventsData" *ngIf="showCreateUser" (hide)="hideCreateUserDialog()" (nextDialog)="showNextDialog()">
 </app-createevent>
 
 <app-schedule-conference *ngIf="showScheduleMeeting" (hide)="hideScheduleMeetingDialog()"></app-schedule-conference>
