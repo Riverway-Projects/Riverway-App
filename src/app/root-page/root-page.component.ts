@@ -437,6 +437,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     ) {
       this.showTrackerDialog = true;
       this.appContext.markerTrigger.next('show');
+      this.common.setupPrereq.next("setup");
     } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "tracker";

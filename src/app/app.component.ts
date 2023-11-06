@@ -19,6 +19,7 @@ import { LoggerService } from './service/logger/logger.service';
 import { ContextService } from './service/context.service';
 import { EventService } from './service/event.service';
 import { LocationEventService } from './service/tracker-location.service';
+import { CommonService } from './service/common.service';
 import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-root',
@@ -49,6 +50,7 @@ export class AppComponent implements OnInit {
 
     private logger: LoggerService,
     private rtc: RtcService,
+    private common: CommonService,
     private router: Router,
   ) {
     this.appContext.sidebarActive = false;
@@ -140,6 +142,15 @@ export class AppComponent implements OnInit {
         }
       }
     });
+
+    this.common.setupPrereq.subscribe(data => {
+      this.api.getEvent().subscribe((eventData: any) => {
+        this.appContext.eventData = eventData['data']['eventData'];
+        this.appContext.eventToken = eventData['data']['token'] 
+        this.appContext.currentUser = eventData['data']['userData'];
+        this.appContext.userToken = eventData['data']['userData']['token'];
+      });
+    })
 
     this.appContext.getMeetingsTrigger.subscribe(e => {
       this.updateMeetingsList();
