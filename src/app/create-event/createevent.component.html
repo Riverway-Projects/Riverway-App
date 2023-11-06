@@ -96,7 +96,7 @@
                 
                 </button> -->
                   <!-- Group -->
-                  <h1>{{appContext?.eventData?.eventCreatorName}}</h1>
+                  <!-- <h1>{{appContext?.eventData?.eventCreatorName}}</h1> -->
                 <button *ngIf="appContext?.eventData?.eventCreatorName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                 </button>
