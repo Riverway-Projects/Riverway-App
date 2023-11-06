@@ -887,10 +887,10 @@ onFocusOutEventForUsername(ev,i){
     // this.zoom = null;
     console.log(ev,"ev checking")
    
-    for(let i = 0;i < this.userListData?.length;i++){
-      if(this.userListData[i].userUUID == ev?.key){
-        if(this.userListData[i]?.lastLoc != undefined){
-        let lastLoc = JSON.parse(this.userListData[i]?.lastLoc );
+    // for(let i = 0;i < this.userListData?.length;i++){
+      // if(this.userListData[i].userUUID == ev?.key){
+        if(ev?.value?.lastLoc != undefined){
+        let lastLoc = JSON.parse(ev?.value?.lastLoc);
       //  let data = this.userListData[i];
       //  this.userListData.splice(i,1);
       //  let len = this.userListData?.length;
@@ -907,8 +907,8 @@ onFocusOutEventForUsername(ev,i){
         }else{
           this.toastr.error("No location")
         }
-      }
-    }
+      // }
+    // }
   }
   ngAfterContentChecked() {
     this.cdref.detectChanges();

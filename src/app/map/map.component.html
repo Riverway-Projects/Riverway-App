@@ -134,7 +134,7 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map   [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" 
+<agm-map   [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
   >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
