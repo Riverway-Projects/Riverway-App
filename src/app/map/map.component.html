@@ -134,8 +134,7 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map *ngIf="userListData?.length > 0"  [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" 
- 
+<agm-map   [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" 
   >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
@@ -148,12 +147,12 @@
             height:88
       }
     }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
-    <agm-marker class="custom-marker" 
+    <agm-marker *ngIf="i?.lastLoc != undefined" class="custom-marker" 
     [iconUrl]="
     {
       url: getIconUrl(i),
       scaledSize: {
-          width: 88,
+          width: 60,
             height:88
       }
     }" 

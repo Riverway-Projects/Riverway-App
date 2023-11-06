@@ -68,7 +68,7 @@ export class MapComponent {
   browserInterval;
   userListData:any = [];
   marker: any;
-  zoom = 20;
+  zoom = 5;
   gfListData: any;
   eventObj: any;
   userObj: any;
@@ -280,7 +280,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.currentPosition = position;
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
-          this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+          this._api.getAllUsersForEvent(this._appContext.eventData['eventUUID']).subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             // for (let user in userList) {
@@ -464,8 +464,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       let userObj = res['userObject'];
       for(let i = 0;i < this.userListData?.length;i++){
         if(userObj?.userUUID === this.userListData[i]?.userUUID){
+          this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.userListData.splice(i,1);
-            this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
         }
       }
       
@@ -519,21 +519,21 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     }
   })
 
-setInterval(()=>{
-let d = new Date();
-for(let i = 0;i < this.userListData?.length;i++){
-  var t1 = new Date();
-  var t2 = this.userListData[i].currentTS;
-  var dif = Math.abs(t1.getTime() - t2) / 1000;
-  if(dif > 6){
-    this.userListData[i]['isStatus'] = true;
-  }else{
-    this.userListData[i]['isStatus'] = false;
-    this.userListData[i]['errorSelected'] = false;
-   // this.statusShowClose();
-  }
-}
-},6000)
+// setInterval(()=>{
+// let d = new Date();
+// for(let i = 0;i < this.userListData?.length;i++){
+//   var t1 = new Date();
+//   var t2 = this.userListData[i].currentTS;
+//   var dif = Math.abs(t1.getTime() - t2) / 1000;
+//   if(dif > 6){
+//     this.userListData[i]['isStatus'] = true;
+//   }else{
+//     this.userListData[i]['isStatus'] = false;
+//     this.userListData[i]['errorSelected'] = false;
+//    // this.statusShowClose();
+//   }
+// }
+// },6000)
 
 
   setInterval(()=>{
@@ -886,20 +886,21 @@ onFocusOutEventForUsername(ev,i){
   mapNavUserListDropdown(ev){
     // this.zoom = null;
     console.log(ev,"ev checking")
-    // let len = this.userListData?.length - 1;
+   
     for(let i = 0;i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == ev?.key){
         if(this.userListData[i]?.lastLoc != undefined){
         let lastLoc = JSON.parse(this.userListData[i]?.lastLoc );
-      //  let data = this.userListData[i];
-      //  this.userListData.splice(i,1);
-      //  this.userListData[len] = data;
-      //  let final = this.userListData;
-      //  this.userListData = [];
-      //  setTimeout(()=>{
+       let data = this.userListData[i];
+       this.userListData.splice(i,1);
+       let len = this.userListData?.length;
+       this.userListData[len] = data;
+       let final = this.userListData;
+       this.userListData = [];
+       setTimeout(()=>{
 
-      //  this.userListData = final;
-      // },0);
+       this.userListData = final;
+      },0);
         this.lat = lastLoc?.lat;
         this.lng = lastLoc?.lng; 
         this.zoom = 20;

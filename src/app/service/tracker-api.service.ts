@@ -243,6 +243,27 @@ export class TrackerApiService {
     //   );
     // }
   }
+  getAllUsersForEvent(eventUUID) {
+    return this._http
+      .post(
+        `${this.util.getApiUrl('getAllUsersForEvent')}`,
+        { eventId: eventUUID },
+        {
+          withCredentials: true
+        }
+      ).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.error("getAllUsersForEvent",error)
+            // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
+      );
+  }
 
   removeUserFromGroup() {
     console.log('called removeUSer');

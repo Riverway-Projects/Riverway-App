@@ -204,6 +204,29 @@ export class ApiService {
       )
     );
   }
+  createMultipleEvents() {
+    let obj: any = this.appContext.newEvent;
+    return this._http.post(
+      // `${this.util.getApiUrl(list > 0 ? 'createEventWU' : 'createeum')}`,
+      `${this.util.getApiUrl('createEventWU')}`,
+      {
+        eventName: obj.roomname
+      },
+      {
+        withCredentials: true
+      }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.error("createEventWU",error)
+          console.log(error)
+        }
+      )
+    );
+  }
 
   updateEventDetails(eventData) {
     // TODO: Create and return Event & Person Objects with UUID, Store in Redis & in local storage,
