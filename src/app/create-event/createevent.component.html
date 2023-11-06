@@ -5,7 +5,7 @@
     <div class="dialog-header d-flex">
       <div class="elipse text-left">
         <span *ngIf="!appContext.currentUser && appContext.eventData">Join a Group</span>
-        <span *ngIf="newCreateUser">&nbsp; Create Group</span>
+        <span *ngIf="!appContext.currentUser && !appContext.eventData">&nbsp; Create Group</span>
       </div>
 
       <div class="dialog-controls d-flex">

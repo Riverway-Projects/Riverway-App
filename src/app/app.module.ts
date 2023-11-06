@@ -94,18 +94,18 @@ import { HeaderNsidebarModule } from './headerNsidebar.module';
 import { RootPageComponent } from './root-page/root-page.component';
 import { CreateeventComponent } from "./create-event/createevent.component";
 
-// import { InviteComponent } from './invite/invite.component';
+import { InviteComponent } from './invite/invite.component';
 // import { JoinEventComponent } from './join-event/join-event.component';
-// import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
-// import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
-// import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
-// import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
-// import { ParticipantCardComponent } from './participant-card/participant-card.component';
-// import { ParticipantsListComponent } from './participants-list/participants-list.component';
+import { JoinMeetingComponent } from './join-meeting/join-meeting.component';
+import { MeetingtestComponent } from './testing/meetingtest/meetingtest.component';
+import { MeetingDialogComponent } from './meeting-dialog/meeting-dialog.component';
+import { MeetingControlsComponent } from './meeting-controls/meeting-controls.component';
+import { ParticipantCardComponent } from './participant-card/participant-card.component';
+import { ParticipantsListComponent } from './participants-list/participants-list.component';
 
-// import { ChatComponent } from './chat/chat.component';
-// import { GlobalChatComponent } from './global-chat/global-chat.component';
-// import { WhiteboardComponent } from './whiteboard/whiteboard.component';
+import { ChatComponent } from './chat/chat.component';
+import { GlobalChatComponent } from './global-chat/global-chat.component';
+import { WhiteboardComponent } from './whiteboard/whiteboard.component';
 import { ScreenshareComponent } from './screenshare/screenshare.component';
 import { ListDialogComponent } from './list-dialog/list-dialog.component';
 import { AutoPopupChatComponent } from './auto-popup-chat/auto-popup-chat.component';
@@ -170,20 +170,20 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     RootPageComponent,
     CreateeventComponent,
     // FilterPipe,
-    // InviteComponent,
+    InviteComponent,
     // JoinEventComponent,
-    // JoinMeetingComponent,
-    // MeetingtestComponent,
-    // MeetingDialogComponent,
-    // MeetingControlsComponent,
-    // ParticipantCardComponent,
-    // ParticipantsListComponent,
+    JoinMeetingComponent,
+    MeetingtestComponent,
+    MeetingDialogComponent,
+    MeetingControlsComponent,
+    ParticipantCardComponent,
+    ParticipantsListComponent,
 
     NumberDirective,
 
-    // ChatComponent,
-    // GlobalChatComponent,
-    // WhiteboardComponent,
+    ChatComponent,
+    GlobalChatComponent,
+    WhiteboardComponent,
     ListDialogComponent,
     ScreenshareComponent,
     AutoPopupChatComponent,

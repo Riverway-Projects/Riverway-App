@@ -92,7 +92,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   registerForm: any;
   inviteMeetingData: any;
   disableJoinButtons = false;
-  allEventsData;
+  allEventsData = [];
+  newCreateUser:boolean = false;
   constructor(
     private router: Router,
     private rtc: RtcService,
@@ -196,11 +197,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
         }
       }
-      this.trackerApi.getAllEvents().subscribe((res:any)=>{
-        console.log(res,"res all events check")
-        this.allEventsData = res?.eventList;
-        this.appContext.allEvents = res?.eventList;
-      })
+      if(this.appContext?.currentUser != undefined){
+        this.trackerApi.getAllEvents().subscribe((res:any)=>{
+          console.log(res,"res all events check")
+          this.allEventsData = res?.eventList;
+          this.appContext.allEvents = res?.eventList;
+        });
+      }
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -230,7 +233,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
   startTeamTrack(data:any){
     this.appContext.eventData = data;
-    this.showTrackTeamDialog();
+    // this.showTrackTeamDialog();
+    this.appContext["nextDialog"] = "tracker";
+    this.showTrackerDialog = true;
+    
   }
   ngOnDestroy() {
     this.subs.map((sub) => sub.complete());
@@ -398,14 +404,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
-  showNextDialog() {
-    if (this.appContext["nextDialog"] == "meeting") {
-      this.showCreateMeetingTopic = true;
-    } else if (this.appContext["nextDialog"] == "schedule-meeting") {
-      this.showScheduleMeeting = true;
-    } else if (this.appContext["nextDialog"] == "tracker") {
-      this.showTrackerDialog = true;
-    }
+showNextDialog() {
+    // if (this.appContext["nextDialog"] == "meeting") {
+    //   this.showCreateMeetingTopic = true;
+    // } else if (this.appContext["nextDialog"] == "schedule-meeting") {
+    //   this.showScheduleMeeting = true;
+    // } else if (this.appContext["nextDialog"] == "tracker") {
+    //   this.showTrackerDialog = true;
+    // }
+    this.trackerApi.getAllEvents().subscribe((res:any)=>{
+      console.log(res,"res all events check")
+      this.allEventsData = res?.eventList;
+      this.appContext.allEvents = res?.eventList;
+    })
+    this.appContext["nextDialog"] = "tracker";
+    this.showTrackerDialog = true;
     delete this.appContext["nextDialog"];
   }
 
