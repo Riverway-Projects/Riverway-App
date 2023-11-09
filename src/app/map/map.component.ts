@@ -269,7 +269,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.mobileOtpFormVal();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
+        navigator.geolocation.watchPosition((position) => {
          let latLng2 = {
           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -621,7 +621,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
+            navigator.geolocation.watchPosition(
               (position) => {
                 if (position) { 
                   // for(let i = 0;i< this.userListData?.length;i++){
@@ -916,7 +916,7 @@ onFocusOutEventForUsername(ev,i){
      }
   private setCurrentLocation() { 
     if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition((position) => {
+      navigator.geolocation.watchPosition((position) => {
         this.currentPosition = position;
         if(this.currentPosition){
         this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
