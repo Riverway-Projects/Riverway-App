@@ -455,6 +455,7 @@ AddressChangeSel(ev,data,mai,i){
     this.markerMoveShow = false;
     this.data[i].markermove = false;
     this.showUpdateLocation = false;
+    this.showSubmitUpdateLocation = true;
     // this.data[i].info = false;
   }else{
     // alert("false")
@@ -517,26 +518,25 @@ getcolor(i){
  
 }
 markerDragEnd(m, event){
-  // console.log(m,event,event?.latLng?.lat(),"check drag");
+  console.log(m,event,event?.latLng?.lat(),"check drag");
   // setTimeout(()=>{
  
-  this.getGeoLocation(this.destination).subscribe(res=>{
-    // console.log(this.customerDetails,res,"get Address");
+  this.getGeoLocation({lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}).subscribe(res=>{
+    console.log(res,"get Address");
+    this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
    
-  let addr =   {
+  const ca =   {
      taskId: this.customerDetails.taskId,
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
-  }
+  };
   // console.log(addr,"address input delivery")
-      this._api.updateTaskCustAddress(addr).subscribe((res1:any)=>{
+      this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
-
-        this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
-        this.customerDetails.custAddr = res;
-        this.customerDetails.custAddrLat = event?.latLng?.lat();
-        this.customerDetails.custAddrLon = event?.latLng?.lng();
-        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        console.log(res,"res check")
+       
+        
+       
         this.toastr.info(res1?.message);
       },
       err=>{
@@ -544,8 +544,15 @@ markerDragEnd(m, event){
         this.toastr.error(err?.error?.message);
       }
       )
-
+      setTimeout(()=>{
+        this.customerDetails.custAddr = res;
+        this.customerDetails.custAddrLat = event?.latLng?.lat();
+        this.customerDetails.custAddrLon = event?.latLng?.lng();
+        console.log(this.customerDetails,"customer details")
+        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+      },100)
   })
+ 
   for(let i = 0;i < this.data?.length;i++){
     this.data[i].markermove = false;
   }

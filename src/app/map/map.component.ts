@@ -269,7 +269,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.mobileOtpFormVal();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
-        navigator.geolocation.watchPosition((position) => {
+        navigator.geolocation.getCurrentPosition((position) => {
          let latLng2 = {
           lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
           accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
@@ -307,6 +307,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                 this.currentUserDataMap = users['usersData'][i];
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";
+                  users['usersData'][i]["trackFrom"] = "Web App";
                 }
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
                 this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
@@ -324,7 +325,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "trackFrom": "Web App",
                   "currentTS": new Date().getTime()
                 }
-                this.locservice.updateSocketLocation(obj)
+                if(this.currentUserDataMap["trackFrom"] == "Web App"){
+                this.locservice.updateSocketLocation(obj);
+                }
               }else{
                 users['usersData'][i]['taskAssignList'] = [];
               }
@@ -617,11 +620,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   }
 
   trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
+    if(this.currentUserDataMap?.trackFrom == "Web App"){
       this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
-            navigator.geolocation.watchPosition(
+            navigator.geolocation.getCurrentPosition(
               (position) => {
                 if (position) { 
                   // for(let i = 0;i< this.userListData?.length;i++){
@@ -693,8 +696,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         }
         }, 2000);
   }else{
-    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser})
     clearInterval(this.browserInterval);
+    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser});
   }
   }
   
@@ -916,7 +919,7 @@ onFocusOutEventForUsername(ev,i){
      }
   private setCurrentLocation() { 
     if ('geolocation' in navigator) {
-      navigator.geolocation.watchPosition((position) => {
+      navigator.geolocation.getCurrentPosition((position) => {
         this.currentPosition = position;
         if(this.currentPosition){
         this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
