@@ -17,7 +17,7 @@ import { Meeting } from "../controller/meeting";
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 import { TourService } from "ngx-ui-tour-ngx-bootstrap";
 import { tour } from "../tour";
-import { JPeer } from "../controller/jpeer";
+import { JPeer } from "../controller/janus/jpeer";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
 
 @Injectable({
@@ -265,6 +265,7 @@ export class ContextService {
   isServer = true;
   avSelected = { videoKind: "withoutVideo", audioKind: false };
   globalABAudio: any;
+  globalSS: any;
 
   constructor(
     private rtc: RtcService,

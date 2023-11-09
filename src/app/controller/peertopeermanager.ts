@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { Injector } from "@angular/core";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
-import { JPeer } from "../controller/jpeer";
+import { JPeer } from "./janus/jpeer";
 
 @Injectable({
   providedIn: "root",

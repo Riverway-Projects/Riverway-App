@@ -1,13 +1,14 @@
-import Janus from "../../assets/js/janus.es";
+import Janus from "../../../assets/js/janus.es";
 import adapter from "webrtc-adapter";
-import { ContextService } from "./../service/context.service";
-import { LoggerService } from "./../service/logger/logger.service";
+import { ContextService } from "../../service/context.service";
+import { LoggerService } from "../../service/logger/logger.service";
 import { Subject } from "rxjs";
-import { environment } from "../../environments/environment";
-import { Injector } from "@angular/core";
+import { environment } from "../../../environments/environment";
+import { JScreenShare } from "./plugins/screenshare";
 
 export class JPeer {
   pluginHandle = null;
+  screenHandle: JScreenShare;
   appContext: ContextService;
   logger: LoggerService;
   jHandle = null;
@@ -29,6 +30,7 @@ export class JPeer {
   isOnlyScreen: any;
   audioOnlyRmtStr = null;
   webrtcUp = false;
+  screenRoom = null;
 
   constructor(appContext, logger) {
     this.appContext = appContext;
@@ -418,6 +420,9 @@ export class JPeer {
       });
     });
   }
+
+  // uses videoroom plugin
+  attachScreensharePlugin() {}
 
   publishOwnFeed(useAudio, pluginType = "ab") {
     console.log("+++Pub own feed", pluginType);
@@ -1194,23 +1199,68 @@ export class JPeer {
     });
   }
 
-  join() {
-    let register = {
-      request: "join",
-      room: this.roomId,
-      ptype: "publisher",
-      display: this.appContext.currentUser.userUUID,
-    };
+  async setupScreenshare(details, roomId?) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        this.screenHandle = new JScreenShare(
+          this.appContext,
+          this.logger,
+          this.jHandle,
+          details
+        );
 
-    this.pluginHandle.send({
-      message: register,
-      // success: function (result) {
-      //   console.log("+++RESULT", result);
-      // },
-      // error: function (error) {
-      //   console.error("Error sending create/join request", error);
-      // },
+        await this.screenHandle.attachScreensharePlugin(); 
+
+        if (roomId) {
+          this.join("screen", roomId);
+          resolve(null);
+        } else {
+          const roomId = await this.screenHandle.createScreenshareRoom();
+          resolve(roomId);
+        }
+
+      } catch (e) {
+        reject(e);
+      }
     });
+  }
+
+  join(type = "ab", roomId?) {
+    let message;
+
+    if (type == "ab" || type == "vr") {
+      message = {
+        request: "join",
+        room: this.roomId,
+        ptype: "publisher",
+        display: this.appContext.currentUser.userUUID,
+      };
+
+      this.pluginHandle.send({
+        message,
+        success: function (result) {
+          console.log("Joined");
+        },
+        error: function (error) {
+          console.error("Error sending create/join request", error);
+        },
+      });
+    } else if (type == "screen") {
+      this.screenHandle.join(roomId);
+    }
+  }
+
+  screenshareConfiguredOk() {
+    return this.screenHandle.configuredOk;
+  }
+
+  screenshareEnded() {
+    return this.screenHandle.onScreenshareEnd;
+  }
+
+  stopScreenshare() {
+    this.screenHandle.hangup();
+    this.screenHandle = null;
   }
 
   // Helper to escape XML tags

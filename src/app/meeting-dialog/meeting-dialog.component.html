@@ -238,7 +238,7 @@
     <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()"
       [disabled]="appContext && appContext.screenshareStream">
       {{
-      meetingFacade && meetingFacade.screenShareStream
+      meetingFacade && meetingFacade.screenShareStarted
       ? "Stop Screenshare"
       : "Start Screenshare"
       }}

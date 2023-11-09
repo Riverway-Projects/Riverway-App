@@ -998,7 +998,7 @@ export class MeetingDialogComponent implements OnInit {
       this.meetingFacade.logger.info(
         "UI",
         `User=>'${this.appContext.currentUser["userName"]}' ${
-          this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+          this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
         } screenshare from meeting-control in meeting=>'${
           this.meetingFacade.meetingData["meetingName"]
         }'`,
