@@ -21,13 +21,13 @@ export class LineChartComponent implements OnInit {
     xAxis: { type: 'datetime' },
     series: [
       {
-        name: 'Temperature',
+        name: 'User 1',
         data: [[40], [32], [30]],
         color: 'black',
         tooltip: { valueSuffix: '°C' },
       },
       {
-        name: 'Humidity',
+        name: 'User 2',
         data: [[58], [76], [26]],
       },
     ],

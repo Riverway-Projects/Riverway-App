@@ -23,8 +23,7 @@ range = new FormGroup({
   end: new FormControl(null),
 });
 rating = 3;
-start = 0;
-end = 2;
+
 serirs = [
   {
     data:[
@@ -106,7 +105,7 @@ serirs = [
 //report riders details table start
 riderDetailsHeader = [
   { id: 1, isFilter: false, hideFilter: false, name: "riderName", title: "Rider Name", order: 1, isHide: false },
-  { id: 2, isFilter: false, hideFilter: false, name: "numOfOrders", title: "Asset Name", order: 2, isHide: false },
+  { id: 2, isFilter: false, hideFilter: false, name: "numOfOrders", title: "Number of Orders", order: 2, isHide: false },
   { id: 3, isFilter: false, hideFilter: false, name: "numOfAccepted", title: "Number of Accepted", order: 3, isHide: false },
   { id: 4, isFilter: false, hideFilter: false, name: "numOfRejected", title: "Number of Rejected", order: 4, isHide: true },
   { id: 5, isFilter: false, hideFilter: false, name: "numOfDelivered", title: "Number of Delivered", order: 5, isHide: false },
@@ -249,7 +248,7 @@ feedbackSlidesData = [
   {
     id:6,
     imagepath: "../../assets/img/user_img2.png",
-    custName: "Sowmya",
+    custName: "Nagraj",
     duraction: "25 days ago",
     feedbackContent: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever..",
     ratings: "3"
@@ -257,7 +256,7 @@ feedbackSlidesData = [
   {
     id:7,
     imagepath: "../../assets/img/user_img2.png",
-    custName: "Sowmya",
+    custName: "Naveen",
     duraction: "25 days ago",
     feedbackContent: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever..",
     ratings: "3"
@@ -296,14 +295,19 @@ globalOrderDetails = [
     arrowIcon: "../../assets/img/report-dashboard/SVG Icons/f-icon.svg",
     duraction: "12% (30 days)"
   }
-]
+];
+
+feedbackPagePersize = 4;
 config: any;
 paginationShow = false;
+start = 0;
+end = this.feedbackPagePersize;
 //report rider details table end
 @ViewChild('select') select: MatSelect;
   constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder) { }
 
   ngOnInit() {
+    // this.feedbackSlidesData = this.feedbackSlidesDataMain;
     // console.log(this._appContext,"_appContext",)
     this.reportFilterFormVal();
     this.getPaginationConfig();
@@ -376,26 +380,19 @@ paginationShow = false;
   }
   prev(){
    
-    if(this.start >= 0){
+    if(this.start > 0){
     this.end = this.start;
-    this.start = this.start - 2;
-    }
-    else{
-      this.start = this.feedbackSlidesData?.length - 2;
-      this.end = this.feedbackSlidesData?.length;
+    this.start = this.start - this.feedbackPagePersize;
     }
     
   }
 next(){
   console.log(this.feedbackSlidesData?.length,"feedbackSlidesData");
-  let len = Math.ceil(this.feedbackSlidesData?.length / 2);
+  let len = Math.ceil(this.feedbackSlidesData?.length / this.feedbackPagePersize);
 
   if(this.end < this.feedbackSlidesData?.length){
   this.start = this.end;
-  this.end = this.end + 2;
-  }else{
-    this.start = 0;
-    this.end = 2;
+  this.end = this.end + this.feedbackPagePersize;
   }
 }
 

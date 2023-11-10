@@ -197,10 +197,10 @@
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
               <p class="title mb-0 mt-2 text-start">Customer Feedback</p>
               <div class="float-end">
-                <button type="button" class="btn" (click)="prev()">
+                <button [disabled]="this.start === 0" type="button" class="btn next-btn" (click)="prev()" matTooltip="Previous">
                   <mat-icon>keyboard_arrow_left</mat-icon>
                 </button>
-                <button type="button" class="btn" (click)="next()">
+                <button [disabled]="this.end > this.feedbackSlidesData?.length" type="button" class="btn next-btn" (click)="next()" matTooltip="Next">
                   <mat-icon>keyboard_arrow_right</mat-icon>
                 </button>
               </div>
@@ -210,7 +210,7 @@
                 <div class="custom-grid position-relative">
                   <img class="feedback-img" src="{{item?.imagepath}}"/>
                   <div>
-                    <p class="mb-0 feedback-user">{{item?.custName}}-{{item.id}}</p>
+                    <p class="mb-0 feedback-user">{{item?.custName}}</p>
                     <p class="mb-0 feedback-duraction">{{item.duraction}}</p>
                   </div>
                   <!-- <img class="cart-icon" src="../../assets/img/report-dashboard/SVG Icons/h-icon.svg"/> -->
