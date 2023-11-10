@@ -80,7 +80,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
   deliveryloc:any;
   currentuser;
   ngOnInit() {
-    this.feedbackPopup();
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
     // console.log(url,ots,"url")
@@ -118,7 +117,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   // let userUUID = this.currentuser?.userUUID.split(':')[1];
                    if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
                     this.showContent = true;
-                    this.showData = "You order is on the way";
+                    this.showData = "Your order is on the way";
+                    this.data[i].locationHandler =  (loc)=>{
+                      console.log(loc,"location checking socket")
+                       this.updateUserLocation(this.data[i],loc)
+                     }
+                     this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
                     if(this.currentuser?.lastLoc != undefined){
                     let locp = JSON.parse(this.currentuser?.lastLoc)
                       this.data[i].lat = locp?.lat;
@@ -126,12 +130,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                       this.origin = locp;
                       this.deliveryloc = locp;
                     }
-                      this.data[i].locationHandler =  (loc)=>{
-                        console.log(loc,"location checking socket")
-                         this.updateUserLocation(this.data[i],loc)
-                       }
-                       this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler)
-                      // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
+                     
+                       // const mexicoCity = new google.maps.LatLng(locp?.lat,locp?.lng);
                       // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
                       // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
                       // const finaldis:any = distance.toFixed(3);
@@ -241,7 +241,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 let del = { lat:null, lng: null,userUUID:this.currentuser?.userUUID,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
                 this.customerDetails = task?.task;
-                this.data.push(del)
+                this.data.push(del);
                 // alert("test")
                 for (let i = 0; i < this.data?.length;i++) {
                   // console.log(res,this.data[i],"loop")
@@ -249,7 +249,16 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 // let userUUID = this.currentuser?.userUUID.split(':')[1];
                  if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
                   this.showContent = true;
-                  this.showData = "You order is on the way";
+                  this.showData = "Your order is on the way";
+                  // let udata = { eventId: this._appContext.eventData['eventUUID'],userId:this.currentuser?.userUUID, userUUID: this.currentuser?.userUUID,
+                  // eventName: this._appContext.eventData['eventName'], userName: this.currentuser['userName'], source: "web" };
+                //  this._event.userEventsSubscribe(udata);
+                //  this.locservice.userEventsSubscribe(udata);
+                  this.data[i].locationHandler =  (loc)=>{
+                    console.log(loc,"location checking socket")
+                     this.updateUserLocation(this.data[i],loc)
+                   }
+                   this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler)
                   if(this.currentuser?.lastLoc != undefined){
                   let locp = JSON.parse(this.currentuser?.lastLoc)
                   if(locp?.lat !=null && locp?.lng !=null){
@@ -260,11 +269,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    
                   }
                 }
-                this.data[i].locationHandler =  (loc)=>{
-                  console.log(loc,"location checking socket")
-                   this.updateUserLocation(this.data[i],loc)
-                 }
-                 this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler)
+                
                     // console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
                 // let service:any = new google.maps.DistanceMatrixService();
@@ -369,13 +374,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
     });
 }
 feedbackPopup(){
-
   this.dialog.open(CustomerReviewPopup,
     {
       width:'500px',
       height:'500px',
-      // panelClass: 'feature-coming-popup'
-
+      panelClass: 'review-coming-popup',
+      data:this.customerDetails
     });
 
 }
@@ -451,6 +455,7 @@ AddressChangeSel(ev,data,mai,i){
     this.markerMoveShow = false;
     this.data[i].markermove = false;
     this.showUpdateLocation = false;
+    this.showSubmitUpdateLocation = true;
     // this.data[i].info = false;
   }else{
     // alert("false")
@@ -513,26 +518,25 @@ getcolor(i){
  
 }
 markerDragEnd(m, event){
-  // console.log(m,event,event?.latLng?.lat(),"check drag");
+  console.log(m,event,event?.latLng?.lat(),"check drag");
   // setTimeout(()=>{
  
-  this.getGeoLocation(this.destination).subscribe(res=>{
-    // console.log(this.customerDetails,res,"get Address");
+  this.getGeoLocation({lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}).subscribe(res=>{
+    console.log(res,"get Address");
+    this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
    
-  let addr =   {
+  const ca =   {
      taskId: this.customerDetails.taskId,
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
-  }
+  };
   // console.log(addr,"address input delivery")
-      this._api.updateTaskCustAddress(addr).subscribe((res1:any)=>{
+      this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
-
-        this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
-        this.customerDetails.custAddr = res;
-        this.customerDetails.custAddrLat = event?.latLng?.lat();
-        this.customerDetails.custAddrLon = event?.latLng?.lng();
-        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        console.log(res,"res check")
+       
+        
+       
         this.toastr.info(res1?.message);
       },
       err=>{
@@ -540,8 +544,15 @@ markerDragEnd(m, event){
         this.toastr.error(err?.error?.message);
       }
       )
-
+      setTimeout(()=>{
+        this.customerDetails.custAddr = res;
+        this.customerDetails.custAddrLat = event?.latLng?.lat();
+        this.customerDetails.custAddrLon = event?.latLng?.lng();
+        console.log(this.customerDetails,"customer details")
+        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+      },100)
   })
+ 
   for(let i = 0;i < this.data?.length;i++){
     this.data[i].markermove = false;
   }
@@ -630,14 +641,15 @@ export class CustomerReviewPopup implements OnInit {
   rating:any;
   feedbackForm: FormGroup;
   submitted: boolean = false;
-  constructor(private _api: ApiService,
-    private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<FeedbackModalComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any) { }
+  constructor(private _api: TrackerApiService,
+    private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<CustomerReviewPopup>,
+    @Inject(MAT_DIALOG_DATA) public data: any,private toastr?: ToastrService) { }
     ngOnInit() {
 
       //Form
       this.feedbackForm = this.formBuilder.group({
-        feedbackComment: ['', Validators.required],
+        feedbackComment: ['', [Validators.required]],
+        rating:[null,[Validators.required]]
       });
       // var rating_length;
       // //RatingJS
@@ -663,6 +675,24 @@ export class CustomerReviewPopup implements OnInit {
   
  // convenience getter for easy access to form fields
  get f() { return this.feedbackForm.controls; }
+ submitRating(){
+  console.log(this.data,this.feedbackForm.value,"submitRating()");
+  let feedback = {
+    taskId: this.data?.taskId,
+    ratings: this.feedbackForm?.value?.rating,
+    review:this.feedbackForm?.value?.feedbackComment
+  }
+  this._api.sendCustomerFeedBack(feedback).subscribe((res:any)=>{
+    console.log(res,"feedback res");
+    this.toastr.success(res?.message);
+    this.dialogRef.close();
+  },
+  err=>{
+    console.log(err,"eror");
+    this.dialogRef.close();
+    this.toastr.error(err?.error?.message);
+  })
+ }
 //  getRating(val){
 //    this.rating = val;
 //  }

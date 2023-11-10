@@ -68,7 +68,7 @@ export class MapComponent {
   browserInterval;
   userListData:any = [];
   marker: any;
-  zoom = 20;
+  zoom = 5;
   gfListData: any;
   eventObj: any;
   userObj: any;
@@ -280,7 +280,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.currentPosition = position;
           this._logger.info("UI","getting location from browser initial",{userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
-          this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
+          this._api.getAllUsersForEvent(this._appContext.eventData['eventUUID']).subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             // for (let user in userList) {
@@ -307,6 +307,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                 this.currentUserDataMap = users['usersData'][i];
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";
+                  users['usersData'][i]["trackFrom"] = "Web App";
                 }
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
                 this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
@@ -321,10 +322,12 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "userName": users['usersData'][i].userName,
                   "userUUID": users['usersData'][i].userUUID,
                   "eventId": this.eventObj['eventUUID'],
-                  "trackFrom": "Web App",
+                  "trackFrom": users['usersData'][i]?.trackFrom,
                   "currentTS": new Date().getTime()
                 }
-                this.locservice.updateSocketLocation(obj)
+                if(this.currentUserDataMap["trackFrom"] == "Web App"){
+                this.locservice.updateSocketLocation(obj);
+                }
               }else{
                 users['usersData'][i]['taskAssignList'] = [];
               }
@@ -343,7 +346,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               this._event.userEventsSubscribe(udata);
               this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
-                console.log(loc,"location checking socket")
                  this.updateUserLocation(users['usersData'][i],loc);
                }
                this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
@@ -439,15 +441,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded['errorSelected'] = false;
         useradded['locationDelaySelected'] = false;
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+        this._event.userEventsSubscribe(sdata);
+        this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
-         console.log(loc,"location checking socket")
           this.updateUserLocation(sdata,loc)
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
        this.userListData.push(useradded);
-      
-       this._event.userEventsSubscribe(sdata);
-       this.locservice.userEventsSubscribe(sdata);
          console.log(this.userListData,"this.userListData new user"); 
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
@@ -467,8 +467,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       let userObj = res['userObject'];
       for(let i = 0;i < this.userListData?.length;i++){
         if(userObj?.userUUID === this.userListData[i]?.userUUID){
+          this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.userListData.splice(i,1);
-            this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
         }
       }
       
@@ -522,21 +522,21 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     }
   })
 
-setInterval(()=>{
-let d = new Date();
-for(let i = 0;i < this.userListData?.length;i++){
-  var t1 = new Date();
-  var t2 = this.userListData[i].currentTS;
-  var dif = Math.abs(t1.getTime() - t2) / 1000;
-  if(dif > 6){
-    this.userListData[i]['isStatus'] = true;
-  }else{
-    this.userListData[i]['isStatus'] = false;
-    this.userListData[i]['errorSelected'] = false;
-   // this.statusShowClose();
-  }
-}
-},6000)
+// setInterval(()=>{
+// let d = new Date();
+// for(let i = 0;i < this.userListData?.length;i++){
+//   var t1 = new Date();
+//   var t2 = this.userListData[i].currentTS;
+//   var dif = Math.abs(t1.getTime() - t2) / 1000;
+//   if(dif > 6){
+//     this.userListData[i]['isStatus'] = true;
+//   }else{
+//     this.userListData[i]['isStatus'] = false;
+//     this.userListData[i]['errorSelected'] = false;
+//    // this.statusShowClose();
+//   }
+// }
+// },6000)
 
 
   setInterval(()=>{
@@ -571,7 +571,6 @@ for(let i = 0;i < this.userListData?.length;i++){
   
   }
   updateUserLocation(user:any,location:any){
-   console.log(user,location,"checking")
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
    user['isStatus'] = false;
@@ -621,7 +620,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
 
   trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == undefined || this.currentUserDataMap?.trackFrom == "Web App"){
+    if(this.currentUserDataMap?.trackFrom == "Web App"){
       this._logger.info("UI","trackfrombrowser function executing",{data:this._appContext.currentUser})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
@@ -697,8 +696,8 @@ for(let i = 0;i < this.userListData?.length;i++){
         }
         }, 2000);
   }else{
-    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser})
     clearInterval(this.browserInterval);
+    this._logger.info("UI","clear the set interval for location",{data:this._appContext?.currentUser});
   }
   }
   
@@ -890,13 +889,14 @@ onFocusOutEventForUsername(ev,i){
   mapNavUserListDropdown(ev){
     // this.zoom = null;
     console.log(ev,"ev checking")
-    // let len = this.userListData?.length - 1;
-    for(let i = 0;i < this.userListData?.length;i++){
-      if(this.userListData[i].userUUID == ev?.key){
-        if(this.userListData[i]?.lastLoc != undefined){
-        let lastLoc = JSON.parse(this.userListData[i]?.lastLoc );
+   
+    // for(let i = 0;i < this.userListData?.length;i++){
+      // if(this.userListData[i].userUUID == ev?.key){
+        if(ev?.value?.lastLoc != undefined){
+        let lastLoc = JSON.parse(ev?.value?.lastLoc);
       //  let data = this.userListData[i];
       //  this.userListData.splice(i,1);
+      //  let len = this.userListData?.length;
       //  this.userListData[len] = data;
       //  let final = this.userListData;
       //  this.userListData = [];
@@ -906,12 +906,12 @@ onFocusOutEventForUsername(ev,i){
       // },0);
         this.lat = lastLoc?.lat;
         this.lng = lastLoc?.lng; 
-        this.zoom = 20;
+        this.zoom = 24;
         }else{
           this.toastr.error("No location")
         }
-      }
-    }
+      // }
+    // }
   }
   ngAfterContentChecked() {
     this.cdref.detectChanges();
@@ -994,9 +994,9 @@ onFocusOutEventForUsername(ev,i){
   }
   close() {
     this.hide.emit(true);
-    this._api.removeUserFromGroup().subscribe((res:any)=>{
+    // this._api.removeUserFromGroup().subscribe((res:any)=>{
 
-    })
+    // })
 
   } 
   getScanner(data){
@@ -1530,11 +1530,12 @@ userInfoShowFun(i,ind){
     }
     radiusChange(ev){
     }
-    trackChangeSel(ev,data){
-      this._appContext.currentUser['trackFrom'] = data.title;
+    trackChangeSel(ev){
+      console.log(ev,"totle");
+      this.currentUserDataMap.trackFrom = ev?.value;
+      this._appContext.currentUser['trackFrom'] = this.currentUserDataMap.trackFrom;
       this.userObj = this._appContext.currentUser;
-      this.currentUserDataMap = this._appContext.currentUser;
-      if(data.title === 'Mobile App'){
+      if(this.currentUserDataMap.trackFrom === 'Mobile App'){
         // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
         this.mapDeviceScanShow = true;
         
@@ -1543,11 +1544,12 @@ userInfoShowFun(i,ind){
         this.qrInputShow = false;
         
       }
+      console.log(this.currentUserDataMap,"this.currentUserDataMap.trackFrom")
       this.trackFromBrowser();
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data1) => {
         
-        this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:data });
+        this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:this.currentUserDataMap.trackFrom });
         
         
       })

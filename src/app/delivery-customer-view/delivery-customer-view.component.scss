@@ -5960,6 +5960,16 @@ p{
 }
  
 }
+::ng-deep .review-coming-popup{
+  @media screen and (min-width: 992px){
+  .mat-dialog-container {
+    min-width: 300px !important;
+    resize: none !important;
+    overflow: clip;
+    padding: 35px 0px;
+  }
+}
+}
 
 //feedback popup end
     

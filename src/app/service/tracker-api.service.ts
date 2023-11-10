@@ -243,6 +243,27 @@ export class TrackerApiService {
     //   );
     // }
   }
+  getAllUsersForEvent(eventUUID) {
+    return this._http
+      .post(
+        `${this.util.getApiUrl('getAllUsersForEvent')}`,
+        { eventId: eventUUID },
+        {
+          withCredentials: true
+        }
+      ).pipe(
+        tap( // Log the result or error
+          data => {
+            console.log(data)
+          },
+          error => {
+            this.error("getAllUsersForEvent",error)
+            // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
+            console.error(error)
+          }
+        )
+      );
+  }
 
   removeUserFromGroup() {
     console.log('called removeUSer');
@@ -1155,5 +1176,14 @@ getTaskInfoDetailsForCustomer(data:any){
         error => this.error('get task assign data', error)
       )
     );
+  }
+  sendCustomerFeedBack(data){
+    let url = this.util.getTaskUrl('feedback');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
   }
 }

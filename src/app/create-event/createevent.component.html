@@ -17,7 +17,7 @@
   </p-header>
 
   <div class="content">
-    <img src="assets/img/2.webp" class="riverway-logo" alt="Riverway_Logo " style="padding: 14px" >
+    <img src="assets/img/2.webp" class="riverway-logo custom-logo" alt="Riverway_Logo" style="padding: 14px" >
 
     <div class="createevent-holder">
       <div class="event-card">
@@ -25,7 +25,10 @@
 
           <mat-card-header *ngIf="createLoginFlow === 0 && !joinExisting">
             <mat-card-title>Your Name</mat-card-title>
-            <mat-card-subtitle>Start messaging, video and audio calling your friends.</mat-card-subtitle>
+            <mat-card-subtitle>
+              <!-- Start messaging, video and audio calling your friends. -->
+              This what user will see you as.
+            </mat-card-subtitle>
           </mat-card-header>
 
           <mat-card-header *ngIf="!appContext.currentUser && appContext.eventData">
@@ -65,11 +68,18 @@
             <mat-card-content *ngIf="createLoginFlow === 0">
               <div class="room-form row">
 
-                <div class="username col-12">
+                <div class="username col-12" *ngIf="allEventsData?.length == 0">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
                       name="appContext.newEvent.username" maxlength="18" /><!-- required -->
+                  </mat-form-field>
+                </div>
+                <div class="username col-12"   *ngIf="(appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser) || (appContext?.eventData?.eventCreatorName == undefined)">
+                  <mat-form-field class="username w-100">
+                    <!-- <mat-label>User Name</mat-label> -->
+                    <input  matInput placeholder="Enter Event Title" autofocus [(ngModel)]="appContext.newEvent.roomname"
+                      name="appContext.newEvent.roomname" maxlength="18" /><!-- required -->
                   </mat-form-field>
                 </div>
                 <!-- <div class="roomname col-12">
@@ -81,10 +91,19 @@
                 </div> *ngIf="appContext?.eventData?.eventCreatorName == undefined"-->
               </div>
               <div class="dialog-actions">
+                <!-- <button *ngIf="newCreateUser == true" (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                  class="text-white ml-3 mr-1 custom-button tiny primary">Submit
+                
+                </button> -->
+                  <!-- Group -->
+                  <!-- <h1>{{appContext?.eventData?.eventCreatorName}}</h1> -->
                 <button *ngIf="appContext?.eventData?.eventCreatorName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
-                  <!-- Group -->
                 </button>
+                <button *ngIf="appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser" (click)="createMultipleEvents();" [disabled]="!appContext.newEvent.roomname || disableSubmit"
+                  class="text-white ml-3 mr-1 custom-button tiny primary" > add Submit
+                  </button>
+                <!-- Group -->
                 <!-- class="text-white ml-3 mr-1 custom-button tiny primary">Submit -->
                 <!-- Group -->
                 <button (click)="joinGroup();" [disabled]="!appContext.newEvent.username"
