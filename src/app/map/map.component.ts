@@ -322,7 +322,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "userName": users['usersData'][i].userName,
                   "userUUID": users['usersData'][i].userUUID,
                   "eventId": this.eventObj['eventUUID'],
-                  "trackFrom": "Web App",
+                  "trackFrom": users['usersData'][i]?.trackFrom,
                   "currentTS": new Date().getTime()
                 }
                 if(this.currentUserDataMap["trackFrom"] == "Web App"){
@@ -994,9 +994,9 @@ onFocusOutEventForUsername(ev,i){
   }
   close() {
     this.hide.emit(true);
-    this._api.removeUserFromGroup().subscribe((res:any)=>{
+    // this._api.removeUserFromGroup().subscribe((res:any)=>{
 
-    })
+    // })
 
   } 
   getScanner(data){
