@@ -94,6 +94,7 @@ export class AppComponent implements OnInit {
                 this.appContext.eventData = data['data']['eventData'];
                 this.appContext.eventToken = data['data']['token'];
                 this.trackerEvent.listeners(this.appContext.eventToken);
+                this.event.init(this.appContext.userToken);
   
               });
               this.initializeData(response['data']['userData']);
@@ -116,11 +117,11 @@ export class AppComponent implements OnInit {
 
             if (data['user']['userUUID']) { // user exist case..
 
-              this.api.getEvent().subscribe((data: any) => {
-                this.appContext.eventData = data['data']['eventData'];
-                this.appContext.eventToken = data['data']['token']
-                this.trackerEvent.listeners(this.appContext.eventToken);
-              });
+              // this.api.getEvent().subscribe((data: any) => {
+              //   this.appContext.eventData = data['data']['eventData'];
+              //   this.appContext.eventToken = data['data']['token']
+              //   this.trackerEvent.listeners(this.appContext.eventToken);
+              // });
 
               this.appContext.recentMeetings = data['allMeetings'];
               this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
@@ -178,7 +179,7 @@ export class AppComponent implements OnInit {
 
     // this.rtc.init(this.appContext.userToken);
     console.log(this.appContext,"listeners app component")
-    this.event.init(this.appContext.userToken);
+    // this.event.init(this.appContext.userToken);
     
     //udhay sir said remove it no need rtc socket in tracker
     // this.rtc.waitUntilConnected().subscribe((data) => {

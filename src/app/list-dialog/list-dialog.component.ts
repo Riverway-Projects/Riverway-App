@@ -29,16 +29,17 @@ export class ListDialogComponent implements OnInit {
     public dialogRef: MatDialogRef<ListDialogComponent>,
     private api: ApiService,
     public appContext: ContextService) {
-    this.allEvents.all = data.all || [];
-    this.title = data.title;
-    this.key = data.key;
-    this.list = data.list || [];
-    this.callback = data.callback;
-    this.meetingList.all = data.all || null;
-    this.meetingList.ongoing = data.ongoing || null;
-    this.meetingList.scheduled = data.scheduled || null;
-    this.meetingList.joined = data.joined || null;
-    this.meetingList.hosted = data.hosted || null;
+      console.log(data,"key data")
+    this.allEvents.all = data?.data.all || [];
+    this.title = data?.data.title;
+    this.key = data?.data.key;
+    this.list = data?.data.list || [];
+    this.callback = data?.data.callback;
+    this.meetingList.all = data?.data.all || null;
+    this.meetingList.ongoing = data?.data.ongoing || null;
+    this.meetingList.scheduled = data?.data.scheduled || null;
+    this.meetingList.joined = data?.data.joined || null;
+    this.meetingList.hosted = data?.data.hosted || null;
   }
 
   ngOnInit(): void {
@@ -87,5 +88,8 @@ export class ListDialogComponent implements OnInit {
     // this.api.removeUser().subscribe((data) => {
     //   console.log(data)
     // });
+  }
+  eventStart(ev){
+  this.dialogRef.close({event:'start',data:ev});
   }
 }

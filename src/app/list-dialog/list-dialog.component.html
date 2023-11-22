@@ -230,16 +230,18 @@
             <span class="font-10">Created By: {{event.eventCreatorName}}</span>
             <span class="font-10">Created On: {{event.eventCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}</span>
           </div>
-          <div class="actions" *ngIf="event.eventCreator == appContext.currentUser.userUUID">
-            <div class="update-group-members" (click)="callback('update-group-members', event, 'group')">
-              <i class="fa fa-users"></i>
+          <!-- *ngIf="event.eventCreator == appContext.currentUser.userUUID" -->
+          <div class="actions" >
+            <div class="update-group-members">
+              <!-- <i class="fa fa-users"></i> -->
+              <button class="custom-btn" (click)="eventStart(event)">start</button>
             </div>
-            <div class="edit-group" (click)="callback('edit-group', event, 'group')">
+            <!-- <div class="edit-group" (click)="callback('edit-group', event, 'group')">
               <i class="fa fa-pencil"></i>
             </div>
             <div class="delete-group" (click)="callback('delete-group', event, 'group')">
               <i class="fa fa-trash"></i>
-            </div>
+            </div> -->
           </div>
         </a>
       </div>

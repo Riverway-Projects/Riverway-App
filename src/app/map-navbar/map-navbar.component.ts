@@ -1,6 +1,6 @@
 import { NgForm } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, ComponentFactoryResolver, EventEmitter, Injector, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, EventEmitter, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RtcService } from '../service/rtc.service';
@@ -37,6 +37,7 @@ declare var openLinkFirefox: any;
 export class MapNavbarComponent implements OnInit {
   showInstallButton = true;
   appPromptEvent;
+  @Input() userListData;
   @Output() mapNavUserListDropdown = new EventEmitter<any>();
   @Output() showAllMarkersEmit =  new EventEmitter<any>();
   // title = "TTEX";
@@ -249,6 +250,7 @@ export class MapNavbarComponent implements OnInit {
     });
     this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
       let userList = users['usersData'];
+      console.log(users,"user map-nav")
       this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
         this.usersList = {};
       for (let user in userList) {
