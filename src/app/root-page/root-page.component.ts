@@ -29,6 +29,8 @@ import * as moment from "moment";
 import { FeatureComingSoonComponent } from "../feature-coming-soon/feature-coming-soon.component";
 import { ListDialogComponent } from "../list-dialog/list-dialog.component";
 import { TrackerApiService } from "../service/tracker-api.service";
+import { LocationEventService } from "../service/tracker-location.service";
+import { EventService } from "../service/event.service";
 
 @Component({
   selector: "app-root-page",
@@ -98,6 +100,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     private router: Router,
     private rtc: RtcService,
     private api: ApiService,
+    private trackerEventLocation: LocationEventService,
+    private event: EventService,
     public platform: Platform,
     private logger: LoggerService,
     private route: ActivatedRoute,
@@ -197,10 +201,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.showjoinoptions = true;
         }
       }
+      console.log(this.appContext?.currentUser,"this.appContext?.currentUser")
       if(this.appContext?.currentUser != undefined){
         this.trackerApi.getAllEvents().subscribe((res:any)=>{
           console.log(res,"res all events check")
           this.allEventsData = res?.eventList;
+          this.appContext.eventData = res?.eventList[0];
           this.appContext.allEvents = res?.eventList;
         });
       }
@@ -233,9 +239,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
   startTeamTrack(data:any){
     this.appContext.eventData = data;
+    this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
+      console.log(res,"cureent details");
+      this.appContext.eventData = res['eventData'];
+      this.appContext.eventToken = res['token'] 
+      this.appContext.currentUser = res['userData'];
+      console.log(this.appContext,"this.appContext")
+      this.trackerEventLocation.listeners(this.appContext.eventToken);
+      this.event.init(this.appContext.userToken);
+      this.appContext["nextDialog"] = "tracker";
+      this.showTrackerDialog = true;
+    })
     // this.showTrackTeamDialog();
-    this.appContext["nextDialog"] = "tracker";
-    this.showTrackerDialog = true;
+   
     
   }
   ngOnDestroy() {
@@ -269,7 +285,19 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         }
         dialogConfig.data = data;
    
-    this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
+    // this.listDialogRef = this.dialog.open(ListDialogComponent, dialogConfig);
+    let dialogRef = this.dialog.open(ListDialogComponent,
+      {
+
+        data:dialogConfig,
+         panelClass: 'customcamerimagepopup'
+      });
+      dialogRef.afterClosed().subscribe((result:any) => {
+       if(result?.event === 'start'){
+        console.log(result?.data,"respected event")
+        this.startTeamTrack(result?.data);
+       }
+      })
   }
   taskManagementRoute(){
     this.router.navigate(['/taskManagement'])
@@ -444,18 +472,22 @@ showNextDialog() {
   }
 
   showTrackTeamDialog() {
-    if (
-      this.appContext.currentUser ||
-      Object.keys(this.appContext.meetingCheckData["user"]).length
-    ) {
-      this.showTrackerDialog = true;
-      this.appContext.markerTrigger.next('show');
-      this.common.setupPrereq.next("setup");
-    } else {
-      this.showCreateUser = true;
-      this.appContext["nextDialog"] = "tracker";
-      this.logger.info("UI", "show tracker dialog", {});
-    }
+    // if (
+    //   this.appContext.currentUser ||
+    //   Object.keys(this.appContext.meetingCheckData["user"]).length
+    // ) {
+    //   alert("if")
+    //   this.showTrackerDialog = true;
+    //   this.appContext.markerTrigger.next('show');
+    //   this.common.setupPrereq.next("setup");
+    // } else {
+    //   alert("else")
+    //   this.showCreateUser = true;
+    //   this.appContext["nextDialog"] = "tracker";
+    //   this.logger.info("UI", "show tracker dialog", {});
+    // }
+
+    this.showCreateUser = true;
   }
 
   hideTrackerDialog() {

@@ -145,7 +145,7 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['trackFrom'] = "Web App";
         // this.rtc.init(data['data']['userData']['token']);
         console.log(data,"listeners join group")
-        this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
+        // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(data['data']['userData']['token']);
         this.locationService.listeners(data['data']['token']); 
@@ -170,8 +170,15 @@ adminSubmitShow:boolean = true;
     })
   }
   createMultipleEvents(){
-    this.api.createMultipleEvents().subscribe(res=>{
-      console.log(res,"multiple events")
+    this.api.createMultipleEvents().subscribe(data=>{
+      console.log(data,"multiple events");
+      this.appContext["nextDialog"] = "tracker";
+      this.appContext.eventData = data['data']['eventData'];
+      this.trackerEventService.eventInit(data['data']['userData']['token']);
+      this.event.init(data['data']['userData']['token']);
+      this.locationService.listeners(data['data']['token']); 
+      this.hide.next(true);
+      this.nextDialog.next(true);
     })
   }
   joinSwitch() {
