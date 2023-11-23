@@ -3,6 +3,7 @@ import { ContextService } from '../service/context.service';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { TrackerApiService } from '../service/tracker-api.service';
 
 
 
@@ -23,7 +24,14 @@ range = new FormGroup({
   end: new FormControl(null),
 });
 rating = 3;
-
+allTaskData = [];
+taskStatus = [
+  {id:0, title:"Assigned" },
+  {id:1, title:"Inprogress" },
+  {id:2, title:"Delivered" },
+  {id:-1, title:"Rejected"}
+]
+globalOrderData = [];
 serirs = [
   {
     data:[
@@ -296,22 +304,214 @@ globalOrderDetails = [
     duraction: "12% (30 days)"
   }
 ];
+totalTasksData = [
+
+{
+  orderId: "678906543289",
+  assignedTo: "Samee Shaik",
+  status: "In Progress",
+  customerName: "John",
+  destination: "BTM Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Oct 17, 2023, 3:32:01 PM"
+
+},
+{
+  orderId: "345890718326",
+  assignedTo: "Manoj",
+  status: "Rejected",
+  customerName: "Udhay",
+  destination: "Mico Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+
+},
+{
+  orderId: "563098439865",
+  assignedTo: "Venu",
+  status: "Delivered",
+  customerName: "Samee Shaik",
+  destination: "HSR Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Sep 21, 2023, 3:32:01 PM"
+
+},
+{
+  orderId: "765430981234",
+  assignedTo: "Sayan",
+  status: "In Progress",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+},
+{
+  orderId: "096431864325",
+  assignedTo: "Vijay",
+  status: "Rejected",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+},
+{
+  orderId: "864321095432",
+  assignedTo: "Naveen",
+  status: "Delivered",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+}
+,
+{
+  orderId: "64329876529",
+  assignedTo: "Selvam",
+  status: "Delivered",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+}
+]
+tasksAcceptedData = [
+  {
+    orderId: "678906543289",
+    assignedTo: "Samee Shaik",
+    status: "In Progress",
+    customerName: "John",
+    destination: "BTM Layout, Bengaluru, Karnataka, India",
+    assignedTime: "Oct 17, 2023, 3:32:01 PM"
+  
+  },
+  {
+    orderId: "765430981234",
+    assignedTo: "Sayan",
+    status: "In Progress",
+    customerName: "Udhay",
+    destination: "TRS Layout, Bengaluru, Karnataka, India",
+    assignedTime: "Nov 27, 2023, 3:32:01 PM"
+  }
+]
+tasksRejectedData = [
+  {
+    orderId: "345890718326",
+    assignedTo: "Manoj",
+    status: "Rejected",
+    customerName: "Udhay",
+    destination: "Mico Layout, Bengaluru, Karnataka, India",
+    assignedTime: "Nov 27, 2023, 3:32:01 PM"
+  
+  },
+  {
+    orderId: "096431864325",
+    assignedTo: "Vijay",
+    status: "Rejected",
+    customerName: "Udhay",
+    destination: "TRS Layout, Bengaluru, Karnataka, India",
+    assignedTime: "Nov 27, 2023, 3:32:01 PM"
+  }
+]
+tasksDeliveredData = [
+  {
+    orderId: "563098439865",
+    assignedTo: "Venu",
+    status: "Delivered",
+    customerName: "Samee Shaik",
+    destination: "HSR Layout, Bengaluru, Karnataka, India",
+    assignedTime: "Sep 21, 2023, 3:32:01 PM"
+
+},
+{
+  orderId: "864321095432",
+  assignedTo: "Naveen",
+  status: "Delivered",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+},
+{
+  orderId: "64329876529",
+  assignedTo: "Selvam",
+  status: "Delivered",
+  customerName: "Udhay",
+  destination: "TRS Layout, Bengaluru, Karnataka, India",
+  assignedTime: "Nov 27, 2023, 3:32:01 PM"
+}
+]
+
 
 feedbackPagePersize = 4;
 config: any;
 paginationShow = false;
 start = 0;
 end = this.feedbackPagePersize;
+globalOrderTitle = 'Total Orders';
+
 //report rider details table end
 @ViewChild('select') select: MatSelect;
-  constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder) { }
+  constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder,  private _api?: TrackerApiService) { }
 
+      //global tasks detials header start
+
+      globalOrderDataHeader = [
+        { id: 1, isFilter: false, hideFilter: false, name: "orderId", title: "Order ID", order: 1, isHide: false },
+        { id: 2, isFilter: false, hideFilter: false, name: "assignedTo", title: "Assigned To", order: 2, isHide: false },
+        { id: 3, isFilter: false, hideFilter: false, name: "status", title: "Status", order: 3, isHide: false },
+        { id: 4, isFilter: false, hideFilter: false, name: "customerName", title: "Customer Name", order: 4, isHide: true },
+        { id: 5, isFilter: false, hideFilter: false, name: "destination",slidetogglekey: true, title: "Destination", order: 5, isHide: false },
+        { id: 6, isFilter: false, hideFilter: false, name: "assignedTime", title: "Assigned Time", order: 6, isHide: false },
+        // { id: 7, isFilter: false, hideFilter: false, name: "versionNo", title: "Purchase Vendor", order: 7, isHide: true },
+        // { id: 8, isFilter: false, hideFilter: false, name: "deviceTopicIn", title: "Product Manufacturer Name", order: 8, isHide: true },
+        // { id: 9, isFilter: false, hideFilter: false, name: "deviceTopicOut", title: "Date Of Comissioning, ", order: 9, isHide: true },
+        // { id: 10, isFilter: false, hideFilter: false, name: "deviceTypeId", title: "Category Name ", order: 10, isHide: true },
+        // { id: 11, isFilter: false, hideFilter: false, name: "cityOfInstallation", title: "AMC Date", order: 11, isHide: true },
+        // { id: 12, isFilter: false, hideFilter: false, name: "placeOfInstallation", title: "Price", order: 12, isHide: true },
+        // { id: 13, isFilter: false, hideFilter: false, name: "timeZone", title: "Time Zone", order: 13, isHide: true },
+        // { id: 14, isFilter: false, hideFilter: false, name: "dataFormatTypeId", title: "Data Format Type ", order: 14, isHide: true },
+        // { id: 15, isFilter: false, hideFilter: false, name: "customerId", title: "Customer ", order: 15, isHide: true },
+        // { id: 16, isFilter: false, hideFilter: false, name: "email", title: "Email", order: 16, isHide: true },
+        // { id: 17, isFilter: false, hideFilter: false, name: "useDeviceTime", slidetogglekey: true, title: "Use Device Time", order: 17, isHide: true },
+        // { id: 18, isFilter: false, hideFilter: false, name: "isActive", isActiveKey: true, title: "Status", order: 18, isHide: false },
+        // { id: 19, isFilter: false, hideFilter: false, name: "isGateway", slidetogglekey: true, title: "IsGateway", order: 19, isHide: true },
+        // { id: 20, isFilter: false, hideFilter: false, name: "isLatLong", slidetogglekey: true, title: "IsLatLong", order: 20, isHide: true },
+        // { id: 21, isFilter: false, hideFilter: false, name: "deviceIP", title: "deviceIP", order: 21, isHide: true },
+    
+      ]
+      //global tasks details header end
   ngOnInit() {
     // this.feedbackSlidesData = this.feedbackSlidesDataMain;
     // console.log(this._appContext,"_appContext",)
+    this.globalOrderData = this.totalTasksData;
     this.reportFilterFormVal();
     this.getPaginationConfig();
   }
+  showGlobalOrderData(item){
+    if(item?.orderTitle === 'Total Orders'){
+      this.globalOrderData = this.totalTasksData;
+      this.globalOrderTitle = 'Total Orders';
+    }
+    else if(item?.orderTitle === 'Orders Accepted'){
+      this.globalOrderData = this.tasksAcceptedData;
+      this.globalOrderTitle = 'Orders Accepted';
+    }
+    else if(item?.orderTitle === 'Orders Rejected'){
+      this.globalOrderData = this.tasksRejectedData;
+      this.globalOrderTitle = 'Orders Rejected';
+    }
+    else if(item?.orderTitle === 'Orders Delivered'){
+      this.globalOrderData = this.tasksDeliveredData;
+      this.globalOrderTitle = 'Orders Delivered';
+    }
+  }
+
+  getStatus(status){
+    var classList='';
+    if(status === 'In Progress'){
+       classList = 'in-progress'; 
+    }else if (status === 'Delivered'){
+        classList = 'delivered';
+    }else if(status === 'Rejected'){
+        classList = 'rejected';
+    }else{
+      classList = '';
+    }
+    return classList;
+  }
+  
   async getPaginationConfig(){
     this.paginationShow = true;
     this.config ={
@@ -395,7 +595,32 @@ next(){
   this.end = this.end + this.feedbackPagePersize;
   }
 }
+taskStatusSel(ev){
+  console.log(ev,"ev task data");
+  // this.allTaskDetails(ev);
 
+}
 
+// allTaskDetails(data){
+//   this._api.getAllTaskData(data?.id).subscribe((res:any)=>{
+//     console.log(res,"All tasks details");
+//     // this.allTaskData = res?.riderDetailsData;
+//   })
+// } 
+
+getTaskStatus(st){
+  console.log(st,typeof st,"st")
+  let res;
+  if(st === '0'){
+    res = 'Assigned';
+  }else if(st === '1'){
+    res = "In Progress";
+  }else if(st === '2'){
+    res = "Completed";
+  }else if(st === '-1'){
+    res = "Rejected";
+  }
+  return res;
+}
 }
 

@@ -11,7 +11,9 @@
       left: 0px;
     }
   }
-
+.custom-card{
+  cursor: pointer;
+}
   .main-container-holder {
     height: 100%;
     background: $main-container-bg;
@@ -733,11 +735,25 @@
   font-size: 24px;
   fill: #333333;
   font-weight: bold;
+  float: left;
 }
 ::ng-deep .mat-datepicker-toggle {
   position: absolute;
   top: -8px;
   right: 0px;
+}
+.sub-title{
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  color: #716b6b;
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  width: 100%;
+  background: white;
+  padding: 10px 0px;
+  margin-bottom: 0px;
 }
 //table css start
 .responsive-card-table {
@@ -772,6 +788,8 @@
 .table-card table tbody tr:nth-child(even) {
   background-color: #e6e6e64a;
 }
+
+
 @media screen and (max-width: 768px) {
   // .responsive-card-table {
     
@@ -829,6 +847,7 @@
     z-index: 0;
   }
 }
+//table css end
 .feedback-card{
   // width: 80%;
   .custom-grid{
@@ -864,9 +883,6 @@
   }
 
 }
-
-
-//table css end
 @media screen and (max-width: 576px) {
     .mbl-edit{
         display: block;
@@ -906,4 +922,48 @@
     .mbl-fillter{
         display: none;
     }
+ }
+
+ .global-status{
+  max-height: 390px;
+  overflow: auto;
+  .label{
+    color: #6f6c6c;
+    margin-bottom: 0px;
+  }
+  .label-data{
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 0px;
+  }
+  .rejected{
+    background-color: red;
+    color: #ffffff;
+    padding: 0px 10px 0px 10px;
+    border-radius: 5px;
+    float: left;
+    width: 100px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .delivered{
+    background-color: #41ba41;
+    color: #ffffff;
+    padding: 0px 10px 0px 10px;
+    border-radius: 5px;
+    float: left;
+    width: 100px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .in-progress{
+    background-color: orange;
+    color: #ffffff;
+    padding: 0px 10px 0px 10px;
+    border-radius: 5px;
+    float: left;
+    width: 100px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
  }

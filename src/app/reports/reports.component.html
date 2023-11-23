@@ -72,14 +72,27 @@
         <!--Heading & FIlter Dropdown HTML END-->
         <!--Global Order Details  HTML START-->
         <div class="row">
-          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-            <mat-card class="mt-2 global-order-card custom-card">
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3" *ngFor="let item of globalOrderDetails">
+            <mat-card (click)="showGlobalOrderData(item)" class="mt-2 global-order-card custom-card cursor-pointer">
+              <div class="circle-icon"> 
+                <img src="{{item.orderIcon}}"/>
+              </div>
+              <div class="global-order-details">
+                <p class="m-0 g-order-val">{{item.orderValue}}</p>
+                <p class="m-0">{{item.orderTitle}}</p>
+                  <span><img class="g-order-arrow" src="{{item.arrowIcon}}"/></span>
+                  <span class="g-o-duraction">{{item.duraction}}</span>
+              </div>
+            </mat-card>
+          </div>
+          <!-- <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+            <mat-card class="mt-2 global-order-card custom-card cursor-pointer">
               <div class="circle-icon"> 
                 <img src="../../assets/img/report-dashboard/SVG Icons/a-icon.svg"/>
               </div>
               <div class="global-order-details">
                 <p class="m-0 g-order-val">75</p>
-                <p class="m-0">Total Orders</p>
+                <p class="m-0">Total Tasks</p>
                   <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/e-icon.svg"/></span>
                   <span class="g-o-duraction">81% (30 days)</span>
               </div>
@@ -92,7 +105,7 @@
               </div>
               <div class="global-order-details">
                 <p class="m-0 g-order-val">62</p>
-                <p class="m-0">Orders Accepted</p>
+                <p class="m-0">Tasks Accepted</p>
                   <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/e-icon.svg"/></span>
                   <span class="g-o-duraction">70% (30 days)</span>
               </div>
@@ -105,7 +118,7 @@
               </div>
               <div class="global-order-details">
                 <p class="m-0 g-order-val">13</p>
-                <p class="m-0">Orders Rejected</p>
+                <p class="m-0">Tasks Rejected</p>
                   <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/f-icon.svg"/></span>
                   <span class="g-o-duraction">10% (30 days)</span>
               </div>
@@ -118,22 +131,176 @@
               </div>
               <div class="global-order-details">
                 <p class="m-0 g-order-val">22</p>
-                <p class="m-0">Orders Delivered</p>
+                <p class="m-0">Tasks Delivered</p>
                   <span><img class="g-order-arrow" src="../../assets/img/report-dashboard/SVG Icons/f-icon.svg"/></span>
                   <span class="g-o-duraction">12% (30 days)</span>
               </div>
             </mat-card>
-          </div>
+          </div> -->
         </div>
          <!--Global Order Details  HTML END-->
          <!--Chart & Graph HTMLS START-->
         <div class="row">
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 mt-2">
-            <mat-card class="mt-2 chart-card">
-              <!-- <p class="title">Details</p> -->
-              <div class="donut-chart">
-                <app-donut-chart   *ngFor="let item of serirs" [series]="item?.data[0]?.series" [text]="item?.data[0]?.text"></app-donut-chart>
+            <mat-card class="mt-2 chart-card global-status">
+              <p class="sub-title">{{globalOrderTitle}}</p>
+              <mat-accordion>
+                <mat-expansion-panel *ngFor="let item of globalOrderData"
+                  (opened)="panelOpenState = true"
+                  (closed)="panelOpenState = false" >
+                  <mat-expansion-panel-header>
+                    <div class="row w-100">
+                      <ng-container *ngFor="let header of globalOrderDataHeader;let hi = index">
+                      <div *ngIf="hi <= 2"  class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p class="label">{{header?.title}}</p>
+                        <p class="label-data" [ngClass]="header?.name === 'status' ? getStatus(item[header?.name]):''">{{item[header?.name]}}</p>
+                        <!-- <p class="label-data" [ngClass]="getStatus(info.priority)">{{item[header?.name ]}}</p> -->
+                      </div>
+                    </ng-container>
+                      <!-- <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p  class="label">Assigned To</p>
+                        <p class="label-data">Venu</p>
+                      </div>
+                      <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p  class="label">Status</p>
+                        <p class="label-data delivered">Delivered</p>
+                      </div> -->
+                    </div>
+                  </mat-expansion-panel-header>
+                  <div class="row">
+                    <ng-container *ngFor="let header of globalOrderDataHeader;let hi = index">
+                      <div *ngIf="hi > 2"  class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p class="label">{{header?.title}}</p>
+                        <p class="label-data">{{item[header?.name]}}</p>
+                      </div>
+                    </ng-container>
+                    <!-- <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Customer Name</p>
+                      <p class="label-data">Samee Shaik</p>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Destination</p>
+                      <p class="label-data">HSR Layout, Bengaluru, Karnataka, India</p>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Assigned Time</p>
+                      <p class="label-data">Sep 21, 2023, 3:32:01 PM</p>
+                    </div> -->
+                  </div>
+                </mat-expansion-panel>
+              </mat-accordion>
+
+              <!-- <mat-accordion>
+                <mat-expansion-panel
+                  (opened)="panelOpenState = true"
+                  (closed)="panelOpenState = false" >
+                  <mat-expansion-panel-header>
+                    <div class="row w-100">
+                      <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p class="label">Order ID</p>
+                        <p class="label-data">563098439865</p>
+                      </div>
+                      <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p  class="label">Assigned To</p>
+                        <p class="label-data">Venu</p>
+                      </div>
+                      <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                        <p  class="label">Status</p>
+                        <p class="label-data delivered">Delivered</p>
+                      </div>
+                    </div>
+                  </mat-expansion-panel-header>
+                  <div class="row">
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Customer Name</p>
+                      <p class="label-data">Samee Shaik</p>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Destination</p>
+                      <p class="label-data">HSR Layout, Bengaluru, Karnataka, India</p>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                      <p  class="label">Assigned Time</p>
+                      <p class="label-data">Sep 21, 2023, 3:32:01 PM</p>
+                    </div>
+                  </div>
+                </mat-expansion-panel>
+
+                <mat-expansion-panel
+                (opened)="panelOpenState = true"
+                (closed)="panelOpenState = false" >
+                <mat-expansion-panel-header>
+                  <div class="row w-100">
+                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                      <p class="label">Order ID</p>
+                      <p class="label-data">564390874287</p>
+                    </div>
+                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                      <p  class="label">Assigned To</p>
+                      <p class="label-data">Sayan</p>
+                    </div>
+                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                      <p  class="label">Status</p>
+                      <p class="label-data in-progress">In Progress</p>
+                    </div>
+                  </div>
+                </mat-expansion-panel-header>
+                <div class="row">
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                    <p  class="label">Customer Name</p>
+                    <p class="label-data">Samee Shaik</p>
+                  </div>
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                    <p  class="label">Destination</p>
+                    <p class="label-data">HSR Layout, Bengaluru, Karnataka, India</p>
+                  </div>
+                  <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                    <p  class="label">Assigned Time</p>
+                    <p class="label-data">Sep 21, 2023, 3:32:01 PM</p>
+                  </div>
+                </div>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel
+              (opened)="panelOpenState = true"
+              (closed)="panelOpenState = false" >
+              <mat-expansion-panel-header>
+                <div class="row w-100">
+                  <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                    <p class="label">Order ID</p>
+                    <p class="label-data">768654329765</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                    <p  class="label">Assigned To</p>
+                    <p class="label-data">Shibin</p>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                    <p  class="label">Status</p>
+                    <p class="label-data rejected">Rejected</p>
+                  </div>
+                </div>
+              </mat-expansion-panel-header>
+              <div class="row">
+                <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                  <p  class="label">Customer Name</p>
+                  <p class="label-data">Samee Shaik</p>
+                </div>
+                <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                  <p  class="label">Destination</p>
+                  <p class="label-data">HSR Layout, Bengaluru, Karnataka, India</p>
+                </div>
+                <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-4">
+                  <p  class="label">Assigned Time</p>
+                  <p class="label-data">Sep 21, 2023, 3:32:01 PM</p>
+                </div>
               </div>
+            </mat-expansion-panel>
+              </mat-accordion> -->
+              
+              <!-- <p class="title">Details</p> -->
+              <!-- <div class="donut-chart">
+                <app-donut-chart   *ngFor="let item of serirs" [series]="item?.data[0]?.series" [text]="item?.data[0]?.text"></app-donut-chart>
+              </div> -->
             </mat-card>
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 mt-2">
@@ -148,13 +315,23 @@
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             <mat-card class="mt-2 table-card">
             <div class="row">
-              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+              <div class="col-12 col-sm-12 col-md-4 col-lg-3 col-xl-3">
                 <mat-form-field class="w-100">
                   <mat-icon matSuffix>search</mat-icon>
                  <input [(ngModel)]="SearchModal" autocomplete="off" name="Search"  matInput type="search" placeholder="Search" class="search-input">
                </mat-form-field>
               </div>
-              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+              <div class="col-12 col-sm-12 col-md-4 col-lg-3 col-xl-3">
+                <mat-form-field class="example-form">
+                  <mat-select   placeholder="Filter By Status">
+                    <!-- <mat-option value="All">All </mat-option> -->
+                    <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item.title}}</mat-option>
+                      <!-- <mat-option value="Rejected">Rejected </mat-option>
+                      <mat-option value="Delivered">Delivered</mat-option> -->
+                  </mat-select>
+              </mat-form-field>
+              </div>
+              <div class="col-12 col-sm-12 col-md-4 col-lg-3 col-xl-3">
                 <mat-form-field class="w-100">
                   <mat-label>Items per page</mat-label>
                   <mat-select  [(ngModel)]="itemVal">
@@ -164,7 +341,7 @@
                   </mat-select>
               </mat-form-field>
               </div>
-              <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+              <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
                 <app-pagination *ngIf="paginationShow" [config]="config"></app-pagination>
               </div>
             </div>

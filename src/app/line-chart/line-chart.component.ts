@@ -18,17 +18,25 @@ export class LineChartComponent implements OnInit {
     chart: { type: 'line', height: 350 },
 
     title: { text: '' },
-    xAxis: { type: 'datetime' },
+    xAxis: { 
+      type: 'datetime',
+      categories:['12-01-2022 17:42:48','13-01-2022 18:02:06','14-01-2022 19:55:48']
+     },
+     yAxis: {
+      title: { text: 'Duraction' }
+  },
     series: [
       {
         name: 'User 1',
         data: [[40], [32], [30]],
         color: 'black',
-        tooltip: { valueSuffix: '°C' },
+        tooltip: { valueSuffix: 'hours' },
       },
       {
         name: 'User 2',
-        data: [[58], [76], [26]],
+        data: [[10], [20], [10]],
+        color: 'blue',
+        tooltip: { valueSuffix: 'hours' }
       },
     ],
   };

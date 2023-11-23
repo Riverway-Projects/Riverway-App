@@ -13,7 +13,7 @@
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
       <div class="task-accept-div" *ngIf="showContent">
-          <div class="rider-info mt-2">
+          <div class="rider-info">
             <p class="rider-name">{{showData}}</p>
           </div>
         <div class="divider-line"></div>
@@ -183,7 +183,7 @@
                   <p class="mb-0 customer-email">Email: <span>{{customerDetails?.custEmail}}</span></p>
                 </div>
                   <p *ngIf="!showUpdateLocation"  class="address-heading">Address:</p>
-                  <p *ngIf="!showUpdateLocation"  class="address-text">{{customerDetails?.custAddr}}</p>
+                  <p *ngIf="!showUpdateLocation"  class="address-text p-2">{{customerDetails?.custAddr}}</p>
                   </div>
                   <!-- [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  -->
                   <div class="example-form width-300" *ngIf="addressShow">
