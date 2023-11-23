@@ -1209,7 +1209,7 @@ export class JPeer {
           details
         );
 
-        await this.screenHandle.attachScreensharePlugin(); 
+        await this.screenHandle.attachScreensharePlugin();
 
         if (roomId) {
           this.join("screen", roomId);
@@ -1218,7 +1218,6 @@ export class JPeer {
           const roomId = await this.screenHandle.createScreenshareRoom();
           resolve(roomId);
         }
-
       } catch (e) {
         reject(e);
       }
@@ -1259,8 +1258,10 @@ export class JPeer {
   }
 
   stopScreenshare() {
-    this.screenHandle.hangup();
-    this.screenHandle = null;
+    if (this.screenHandle) {
+      this.screenHandle.hangup();
+      this.screenHandle = null;
+    }
   }
 
   // Helper to escape XML tags

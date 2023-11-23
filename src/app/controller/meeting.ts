@@ -247,14 +247,16 @@ export class Meeting {
       this.rtc.screenShareListener().subscribe(async ({ data, cb }) => {
         console.log(`[screen] screenShareListener`, data);
 
-        const { roomId, started, userUUID, meetingUUID } = data;
+        const { roomId, started, userUUID, meetingUUID, get } = data;
 
-        if (started) {
+        // when a SS is started by someone.
+        // get is true when someone is already sharing.
+        if (started || get) {
           await this.appContext.peermanager.jPeer.setupScreenshare(
             { userUUID, meetingUUID },
-            roomId
+            Number(roomId)
           );
-        } else {
+        } else { // when ss stopped.
           this.appContext.screenshareStream = null;
           this.appContext.currentMeetingDialog.showScreenshareStarted = false;
           this.appContext.peermanager.jPeer.stopScreenshare();

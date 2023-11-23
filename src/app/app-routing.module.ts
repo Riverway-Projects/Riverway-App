@@ -9,14 +9,8 @@ import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.componen
 import { FaqComponent } from './faq/faq.component';
 
 const routes: Routes = [
-  // {
-  //   path: '',
-  //   loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
-  // },
-  // { path: "create", component: CreateeventComponent },
   { path: "", redirectTo: 'meeting', pathMatch: 'full' },
   { path: "meeting", component: RootPageComponent },
-  // { path: 'testing', component: MeetingtestComponent },
   { path: 'joinconference', redirectTo: 'meeting/joinconference', pathMatch: 'full' },//JoinMeetingComponent
   { path: 'meeting/joinconference', component: RootPageComponent },//JoinMeetingComponent
   { path: 'terms', component: TermsComponent }, // new portal component
