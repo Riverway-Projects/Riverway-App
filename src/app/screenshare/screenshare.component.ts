@@ -1,15 +1,7 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  Input,
-  ChangeDetectorRef,
-} from "@angular/core";
+import { Component, OnInit, ViewChild, ElementRef, Input } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { CommonService } from "../service/common.service";
-import { Participant } from "../controller/participant";
 @Component({
   selector: "app-screenshare",
   templateUrl: "./screenshare.component.html",
@@ -33,7 +25,6 @@ export class ScreenshareComponent implements OnInit {
   names = [];
   display = true;
   isShowVideos = false;
-  screenSharedBy = "";
 
   dialogHandler: any;
   meetingHandler: any;
@@ -45,21 +36,13 @@ export class ScreenshareComponent implements OnInit {
   isMute = false;
   resize = false;
 
-  constructor(
-    public appContext: ContextService,
-    public common: CommonService,
-    public cd: ChangeDetectorRef
-  ) {
+  constructor(public appContext: ContextService, public common: CommonService) {
     this.selfUser = this.appContext.selfUserRef;
   }
 
   ngOnInit(): void {}
 
   ngAfterViewInit() {
-    this.screenShareElement.nativeElement.srcObject =
-      this.appContext.screenshareStream.stream;
-    this.screenSharedBy = this.appContext.screenshareStream.user.userName;
-
     if (
       document.querySelector(".screenshare-dialog .p-dialog-header-maximize")
     ) {
@@ -90,15 +73,7 @@ export class ScreenshareComponent implements OnInit {
       }
     });
 
-    this.common.screenShareStream.subscribe((data: any) => {
-      if (this.screenShareElement?.nativeElement) {
-        this.screenShareElement.nativeElement.srcObject =
-          this.appContext.screenshareStream.stream;
-      }
-    });
-
     this.common.requestListObs.next("request");
-    this.cd.detectChanges();
   }
 
   reset() {

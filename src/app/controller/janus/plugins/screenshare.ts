@@ -15,6 +15,7 @@ export class JScreenShare {
   localTracks = {};
   configuredOk = new Subject();
   onScreenshareEnd = new Subject();
+  onScreenshare = new Subject();
   opaqueId = "screenshare-" + Janus.randomString(12);
   roomId = null;
   remoteFeeds = {};
@@ -290,13 +291,10 @@ export class JScreenShare {
           return;
         }
 
-        let stream = new MediaStream([track]);
-        this.appContext.screenshareStream = {
-          stream: stream,
-          user: {},
-        };
-        this.appContext.currentMeetingDialog.showScreenshareStarted = true;
-        return;
+        if (!track.muted) {
+          let stream = new MediaStream([track]);
+          this.onScreenshare.next({ userUUID: display, stream });
+        }
       },
       oncleanup: function () {
         console.log(
@@ -427,7 +425,7 @@ export class JScreenShare {
     this.screenHandle.send({
       message,
       success: function (result) {
-        console.log("[janus][screenshare]  Joined", result);
+        console.log("[janus][screenshare] Joined", result);
       },
       error: function (error) {
         console.error(" Error sending create/join request", error);

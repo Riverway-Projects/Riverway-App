@@ -28,8 +28,9 @@ export class JPeer {
     await this.setupJanus();
 
     // enable audio/video/screen
-    await this.setupAudioBridge();
+    await this.setupAudioBridge(); 
     await this.setupVideoRoom();
+    await this.setupScreenshare();
   }
 
   initJanus() {
@@ -79,7 +80,7 @@ export class JPeer {
     };
   }
 
-  async setupScreenshare(details, roomId?) {
+  async setupScreenshare(details?) {
     return new Promise(async (resolve, reject) => {
       try {
         this.screenRoom = new JScreenShare(
@@ -90,14 +91,7 @@ export class JPeer {
         );
 
         await this.screenRoom.attachScreensharePlugin();
-
-        if (roomId) {
-          this.joinRoom("screen", roomId);
-          resolve(null);
-        } else {
-          const roomId = await this.screenRoom.createScreenshareRoom();
-          resolve(roomId);
-        }
+        resolve('done');
       } catch (e) {
         reject(e);
       }
@@ -186,6 +180,10 @@ export class JPeer {
 
   onLocalAudio() {
     return this.audioRoom?.onLocalAudio || null;
+  }
+
+  onScreenshare() {
+    return this.screenRoom?.onScreenshare || null;
   }
 
   // Helper to escape XML tags

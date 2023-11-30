@@ -35,7 +35,7 @@
     </div>
 
     <div class="screenshare-dialog"
-      *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream && appContext.isMobile">
+      *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream?.stream && appContext.isMobile">
       <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
       <div class="toggleSS" (click)="appContext.isShowScreenShare = true"
           style=" background: #fff; height: 15px; width: 150px; position: absolute; top: 35px; right: 50px; z-index: 1000; font-size: 10px; text-align: center; border-radius: 5px; color: #000; cursor: pointer;">

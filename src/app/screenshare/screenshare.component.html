@@ -4,7 +4,7 @@
 
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
-      <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName}}</span>
+      <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName || appContext.screenshareStream?.user?.userUUID}}</span>
       <div>
         <mat-icon (click)="minimizeScreen()">close</mat-icon>
         <div class="reqTooltip" *ngIf="resize"
@@ -36,7 +36,7 @@
     appContext.screensharePeerObj?.connection?.iceGatheringState != 'complete')">Screenshare loading...</div>
     <pinch-zoom style="min-height: 240px; min-width: 320px;" limitPan="true" disableZoomControl="disable"
       backgroundColor="#38686a33" #screenSharePinch>
-      <video playsinline style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video"
+      <video autoplay [srcObject]="appContext.screenshareStream?.stream" playsinline style="min-height: 240px; min-width: 320px;" #screenShare class="screenshare-video"
         [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>

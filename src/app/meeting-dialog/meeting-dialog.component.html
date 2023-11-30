@@ -9,7 +9,7 @@
       </div>
 
       <div class="dialog-controls d-flex">
-        <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream">
+        <div class="screenshare-dialog" *ngIf="!appContext.isShowScreenShare && appContext.screenshareStream?.stream">
           <mat-icon (click)="appContext.isShowScreenShare = true" (mouseover)="toggleSS(false)"
             (mouseout)="toggleSS(true)">screen_share</mat-icon>
           <div class="toggleSS" (click)="appContext.isShowScreenShare = true" *ngIf="!isToggleSS" style="
@@ -236,7 +236,7 @@
 
   <mat-menu #shareMenuOptions="matMenu" yPosition="above">
     <button mat-menu-item *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'" (click)="screenshare()"
-      [disabled]="appContext && appContext.screenshareStream">
+      [disabled]="appContext && appContext.screenshareStream?.stream">
       {{
       meetingFacade && meetingFacade.screenShareStarted
       ? "Stop Screenshare"

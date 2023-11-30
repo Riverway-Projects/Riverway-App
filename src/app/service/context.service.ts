@@ -120,7 +120,7 @@ export class ContextService {
     drawingBoardPeers: {},
   };
 
-  screenshareStream = null;
+  screenshareStream: null | any = {};
   screensharePeerObj: any = {};
   screenshareEl = null;
 

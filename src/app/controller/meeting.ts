@@ -252,8 +252,8 @@ export class Meeting {
         // when a SS is started by someone.
         // get is true when someone is already sharing.
         if (started || get) {
-          await this.appContext.peermanager.jPeer.setupScreenshare(
-            { userUUID, meetingUUID },
+          await this.appContext.peermanager.jPeer.joinRoom(
+            "screen",
             Number(roomId)
           );
         } else {
@@ -1432,10 +1432,8 @@ export class Meeting {
     }
 
     try {
-      const roomId = await this.appContext.peermanager.jPeer.setupScreenshare({
-        userUUID: this.appContext.currentUser.userUUID,
-        meetingUUID: this.meeting.meetingUUID,
-      });
+      const roomId =
+        await this.appContext.peermanager.jPeer.screenRoom.createScreenshareRoom();
 
       this.appContext.peermanager.jPeer
         .screenshareConfiguredOk()

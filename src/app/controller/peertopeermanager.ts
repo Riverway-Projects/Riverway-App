@@ -65,6 +65,7 @@ export class PeertoPeerManager {
     let onRemoteVideo = this.jPeer.onRemoteVideo();
     let onLocalVideo = this.jPeer.onLocalVideo();
     let onLocalAudio = this.jPeer.onLocalAudio();
+    let onScreenshare = this.jPeer.onScreenshare();
 
     if (onRemoteVideo) {
       onRemoteVideo.subscribe((data: any) => {
@@ -96,6 +97,18 @@ export class PeertoPeerManager {
     if (onLocalAudio) {
       onLocalAudio.subscribe((track) => {
         console.log("[janus][p2pm] onLocalAudio", track);
+      });
+    }
+
+    if (onScreenshare) {
+      onScreenshare.subscribe((data: any) => {
+        const { stream, userUUID } = data;
+
+        this.appContext.screenshareStream.stream = stream;
+        this.appContext.screenshareStream.user = { userUUID };
+
+        this.appContext.currentMeetingDialog.showScreenshareStarted = true;
+        console.log("[janus][p2pm] onScreenshare", stream);
       });
     }
   }

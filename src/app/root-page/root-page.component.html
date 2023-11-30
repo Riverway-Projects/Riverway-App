@@ -168,7 +168,7 @@
 
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
 
-<app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>
+<app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream?.stream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
