@@ -129,10 +129,6 @@ export class PeertoPeerManager {
     if (this.peers[userId]) return this.peers[userId].disconnectedObservable;
   }
 
-  onScreenShare(userId) {
-    if (this.peers[userId]) return this.peers[userId].screenshareObservable;
-  }
-
   retryObservable(userId) {
     if (this.peers[userId]) return this.peers[userId].retryObservable;
   }
@@ -180,6 +176,12 @@ export class PeertoPeerManager {
   screenshareConfiguredOk() {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.screenshareConfiguredOk();
+    }
+  }
+
+  async setupScreenshare() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.setupScreenshare();
     }
   }
 }

@@ -256,7 +256,7 @@ export class Participant {
   }
 
   onScreenShare() {
-    return this.peermanager.onScreenShare(this.userUUID);
+    // return this.peermanager.onScreenShare(this.userUUID);
   }
 
   retry(cb, isManual = false) {

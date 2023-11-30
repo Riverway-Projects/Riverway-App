@@ -13,6 +13,8 @@ export class JPeer {
   audioRoom: JAudioBridge;
   videoRoom: JVideoRoom;
   appContext: ContextService;
+  onScreenshareStream = new Subject();
+  screenshareSubs = null;
   logger: LoggerService;
   jHandle = null;
   meeting: any = {};
@@ -28,7 +30,7 @@ export class JPeer {
     await this.setupJanus();
 
     // enable audio/video/screen
-    await this.setupAudioBridge(); 
+    await this.setupAudioBridge();
     await this.setupVideoRoom();
     await this.setupScreenshare();
   }
@@ -91,12 +93,18 @@ export class JPeer {
         );
 
         await this.screenRoom.attachScreensharePlugin();
-        resolve('done');
+        this.screenshareSubs = this.screenRoom.onScreenshare.subscribe(
+          (data) => {
+            this.onScreenshareStream.next(data);
+          }
+        );
+
+        resolve("done");
       } catch (e) {
         reject(e);
       }
     });
-  } 
+  }
 
   async setupAudioBridge(details?) {
     return new Promise(async (resolve, reject) => {
@@ -162,8 +170,10 @@ export class JPeer {
   async stopScreenshare() {
     if (this.screenRoom) {
       this.screenRoom.hangup();
+      this.screenRoom.screenHandle = null;
+      this.screenRoom = null;
 
-      await this.screenRoom.attachScreensharePlugin();
+      if (this.screenshareSubs) this.screenshareSubs.unsubscribe();
     }
   }
 
@@ -184,11 +194,11 @@ export class JPeer {
   }
 
   onScreenshare() {
-    return this.screenRoom?.onScreenshare || null;
+    return this.onScreenshareStream;
   }
 
   createScreenshareRoom() {
-    return this.screenRoom.createScreenshareRoom()
+    return this.screenRoom.createScreenshareRoom();
   }
 
   // Helper to escape XML tags

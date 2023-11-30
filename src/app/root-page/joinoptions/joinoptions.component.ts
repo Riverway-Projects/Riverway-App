@@ -42,11 +42,11 @@ export class JoinoptionsComponent implements OnInit {
     this.appContext.checkAndEndTour('root');
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => {
-      this.joinMeeting("withoutVideo");
-    }, 0);
-  }
+  // ngAfterViewInit() {
+  //   setTimeout(() => {
+  //     this.joinMeeting("withoutVideo");
+  //   }, 0);
+  // }
 
   joinMeeting(kind) {
     const _audio = new Audio("assets/audio/doorbell.mp3");

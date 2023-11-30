@@ -252,12 +252,13 @@ export class Meeting {
         // when a SS is started by someone.
         // get is true when someone is already sharing.
         if (started || get) {
+          await this.appContext.peermanager.setupScreenshare();
           await this.appContext.peermanager.joinJRoom("screen", Number(roomId));
         } else {
           // when ss stopped.
-          this.appContext.screenshareStream = null;
+          this.appContext.screenshareStream = {};
           this.appContext.currentMeetingDialog.showScreenshareStarted = false;
-          this.appContext.peermanager.stopScreenshare(); 
+          this.appContext.peermanager.stopScreenshare();
         }
 
         return;
@@ -823,19 +824,19 @@ export class Meeting {
             }
 
             this.verifyMeetingToken(meetingToken, res);
-            if (meetingData.isOnlyScreen == "true") {
-              this.appContext.showSnackBar(
-                "success",
-                `This is Screenshare only meeting. Video will be disabled.`,
-                5000
-              );
-            } else {
-              this.appContext.showSnackBar(
-                "success",
-                `This is Video only meeting. Screenshare will be disabled.`,
-                5000
-              );
-            }
+            // if (meetingData.isOnlyScreen == "true") {
+            //   this.appContext.showSnackBar(
+            //     "success",
+            //     `This is Screenshare only meeting. Video will be disabled.`,
+            //     5000
+            //   );
+            // } else {
+            //   this.appContext.showSnackBar(
+            //     "success",
+            //     `This is Video only meeting. Screenshare will be disabled.`,
+            //     5000
+            //   );
+            // }
           } else {
             this.appContext.showSnackBar(
               "error",
@@ -1429,6 +1430,7 @@ export class Meeting {
     }
 
     try {
+      await this.appContext.peermanager.setupScreenshare();
       const roomId = await this.appContext.peermanager.createScreenshareRoom();
 
       this.appContext.peermanager
@@ -1445,7 +1447,7 @@ export class Meeting {
           this.screenShareStarted = false;
           this.rtc.screenShare({ type: "stop", roomId });
           this.appContext.peermanager.stopScreenshare();
-        } 
+        }
       });
 
       // this.screenShareStream = await this.media.getDisplayMedia();
@@ -1568,6 +1570,7 @@ export class Meeting {
   // }
 
   async handleIO(type, deviceId, newRes = null) {
+    return;
     return new Promise(async (resolve, reject) => {
       if (type == "audioinput") {
         this.appContext.localStream.getAudioTracks().forEach((track) => {
