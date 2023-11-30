@@ -72,95 +72,87 @@ export class ParticipantCardComponent implements AfterViewInit {
     this.appContext.currentBandwidth = bandwidth;
   }
 
-  createLocalStreamObs(meetingFacade) {
-    this.participantFacade.onLocalStream().subscribe((stream: any) => {
-      if(stream) {
-        this.appContext.localStream = stream;
-        this.participantFacade.vStream = stream;
-      }
-
-      if (this.appContext.avSelected.videoKind == "withoutVideo") {
-        this.appContext.peermanager.jPeer.pluginHandle.muteVideo();
-      } 
-
-      if (!this.appContext.avSelected.audioKind) {
-        this.appContext.peermanager.jPeer.pluginHandle.muteAudio();
-      }
-    });
+  createLocalStreamObs() {
+    // this.participantFacade.onLocalStream().subscribe((stream: any) => {
+    //   if(stream) {
+    //     this.appContext.localStream = stream;
+    //     this.participantFacade.vStream = stream;
+    //   }
+    // });
   }
 
   createObservers(meetingFacade) {
     try {
       this.participantFacade.subscribers.push(
-        this.participantFacade.onRemoteTrack().subscribe((remoteData: any) => {
-          try {
-            const { track: remoteTrack, userUUID } = remoteData;
-            console.log("++++ remoteTrack TRACK", userUUID, remoteTrack);
+        // this.participantFacade.onRemoteTrack().subscribe((remoteData: any) => {
+        //   try {
+        //     const { track: remoteTrack, userUUID } = remoteData;
+        //     console.log("++++ remoteTrack TRACK", userUUID, remoteTrack);
 
-            if (remoteTrack.kind == "audio") {
-              this.participantFacade.aStream = new MediaStream([remoteTrack]);
-            } else {
-              this.participantFacade.vStream = new MediaStream([remoteTrack]);
-            }
+        //     if (remoteTrack.kind == "audio") {
+        //       this.participantFacade.aStream = new MediaStream([remoteTrack]);
+        //     } else {
+        //       this.participantFacade.vStream = new MediaStream([remoteTrack]);
+        //     }
 
-            return;
-            let stream: MediaStream = remoteTrack[0];
+        //     return;
+        //     let stream: MediaStream = remoteTrack[0];
 
-            if (stream) {
-              // setTimeout(() => {
-              if (this.participantVideo?.nativeElement) {
-                this.participantFacade.createAudioMeter(stream);
-                this.participantVideo.nativeElement.srcObject = stream;
-                try {
-                  this.participantVideo.nativeElement.play();
-                } catch (e) {}
-                this.meetingHandler.logger.info(
-                  "UI",
-                  "Ontrack event - Stream attached to video element.",
-                  {
-                    stream,
-                    of: this.participantFacade.userUUID,
-                    isPlaying: !this.participantVideo.nativeElement.paused,
-                  }
-                );
-                if (this.appContext.audioCtx) {
-                  this.appContext.audioCtxNodes[
-                    this.participantFacade["userUUID"]
-                  ] = this.appContext.audioCtx
-                    .createMediaStreamSource(stream)
-                    .connect(this.appContext.recorderDestination);
-                }
+        //     if (stream) {
+        //       // setTimeout(() => {
+        //       if (this.participantVideo?.nativeElement) {
+        //         this.participantFacade.createAudioMeter(stream);
+        //         this.participantVideo.nativeElement.srcObject = stream;
+        //         try {
+        //           this.participantVideo.nativeElement.play();
+        //         } catch (e) {}
+        //         this.meetingHandler.logger.info(
+        //           "UI",
+        //           "Ontrack event - Stream attached to video element.",
+        //           {
+        //             stream,
+        //             of: this.participantFacade.userUUID,
+        //             isPlaying: !this.participantVideo.nativeElement.paused,
+        //           }
+        //         );
+        //         if (this.appContext.audioCtx) {
+        //           this.appContext.audioCtxNodes[
+        //             this.participantFacade["userUUID"]
+        //           ] = this.appContext.audioCtx
+        //             .createMediaStreamSource(stream)
+        //             .connect(this.appContext.recorderDestination);
+        //         }
 
-                this.rtc.userStateChange(
-                  {
-                    type: "av-change",
-                    data: meetingFacade.selfUser.participant.state,
-                  },
-                  function () {}
-                );
-              } else {
-                this.meetingHandler.logger.info(
-                  "UI",
-                  "Ontrack event - Participant video element not rendered.",
-                  { stream, of: this.participantFacade.userUUID }
-                );
-              }
-              // }, 500);
-            } else {
-              this.meetingHandler.logger.info(
-                "UI",
-                "Ontrack event - stream is not available.",
-                { stream, of: this.participantFacade.userUUID }
-              );
-            }
-          } catch (error) {
-            this.meetingHandler.logger.error(
-              "UI",
-              "Angular exception handler inside createObservers() in participant-card.component",
-              { error: error.message }
-            );
-          }
-        })
+        //         this.rtc.userStateChange(
+        //           {
+        //             type: "av-change",
+        //             data: meetingFacade.selfUser.participant.state,
+        //           },
+        //           function () {}
+        //         );
+        //       } else {
+        //         this.meetingHandler.logger.info(
+        //           "UI",
+        //           "Ontrack event - Participant video element not rendered.",
+        //           { stream, of: this.participantFacade.userUUID }
+        //         );
+        //       }
+        //       // }, 500);
+        //     } else {
+        //       this.meetingHandler.logger.info(
+        //         "UI",
+        //         "Ontrack event - stream is not available.",
+        //         { stream, of: this.participantFacade.userUUID }
+        //       );
+        //     }
+        //   } catch (error) {
+        //     this.meetingHandler.logger.error(
+        //       "UI",
+        //       "Angular exception handler inside createObservers() in participant-card.component",
+        //       { error: error.message }
+        //     );
+        //   }
+        // })
       );
 
       // this.participantFacade.subscribers.push(

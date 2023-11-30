@@ -256,7 +256,8 @@ export class Meeting {
             { userUUID, meetingUUID },
             Number(roomId)
           );
-        } else { // when ss stopped.
+        } else {
+          // when ss stopped.
           this.appContext.screenshareStream = null;
           this.appContext.currentMeetingDialog.showScreenshareStarted = false;
           this.appContext.peermanager.jPeer.stopScreenshare();
@@ -821,7 +822,7 @@ export class Meeting {
             await this.appContext.peermanager.createPeer();
 
             if (isHost) {
-              this.appContext.peermanager.joinMeeting();
+              this.appContext.peermanager.joinJRoom();
             }
 
             this.verifyMeetingToken(meetingToken, res);
@@ -1098,7 +1099,7 @@ export class Meeting {
           this.rtc.getScreenShare();
 
           // join Janus meeting
-          this.appContext.peermanager.joinMeeting();
+          this.appContext.peermanager.joinJRoom();
 
           this.apiService
             .getMeetingDetails(this.meeting.meetingUUID)
@@ -1249,6 +1250,11 @@ export class Meeting {
 
   addParticipant(joinee) {
     return new Promise(async (res, rej) => {
+      if (this.meeting.participants[joinee]) {
+        rej("User exist");
+        return;
+      }
+
       let participantObj: Participant;
       this.apiService
         .getUserDetailsOf(joinee, this.meeting.meetingUUID)
@@ -1782,5 +1788,10 @@ export class Meeting {
     }
 
     return null;
+  }
+
+  // get participant.js object of user by UserUUID.
+  getPeerByUserUUID(userUUID) {
+    return this.meeting.participants[userUUID] || null;
   }
 }

@@ -27,7 +27,7 @@
     </mat-card-content>
     <mat-card-actions class="w-100">
       <div class="text-center">
-          <mat-slide-toggle [(ngModel)]="muteAudio">{{muteAudio ? 'Mic is On' : 'Mic is Off'}}</mat-slide-toggle>
+          <mat-slide-toggle [(ngModel)]="isAudioOn">{{isAudioOn ? 'Audio On' : 'Audio Off'}}</mat-slide-toggle>
       </div>
       <div class="actions mt-3 d-flex" style="flex-direction: column;">
         <div class="create grid-two-col" *ngIf="isOnlyScreen && isOnlyScreen == 'false'">

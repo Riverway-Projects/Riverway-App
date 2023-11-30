@@ -3,6 +3,7 @@ import { Injector } from "@angular/core";
 import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
 import { JPeer } from "./janus/jpeer";
+import { Participant } from "./participant";
 
 @Injectable({
   providedIn: "root",
@@ -27,6 +28,8 @@ export class PeertoPeerManager {
           // create janus js peer connection
           this.jPeer = new JPeer(this.appContext, this.logger);
           await this.jPeer.setup();
+
+          this.setupServerSubscribers();
         } else {
         }
 
@@ -58,17 +61,54 @@ export class PeertoPeerManager {
     }
   }
 
-  onLocalStream() {
-    if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.onLocalStream;
+  setupServerSubscribers() {
+    let onRemoteVideo = this.jPeer.onRemoteVideo();
+    let onLocalVideo = this.jPeer.onLocalVideo();
+    let onLocalAudio = this.jPeer.onLocalAudio();
+
+    if (onRemoteVideo) {
+      onRemoteVideo.subscribe((data: any) => {
+        const { stream, userUUID } = data;
+        console.log("[janus][p2pm] onRemoteVideo", userUUID, stream);
+        const participantObj: Participant =
+          this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID);
+
+        if (participantObj) {
+          participantObj.vStream = stream;
+          console.log("[janus][p2pm] vStream attached", participantObj);
+        } else {
+          console.log("[janus][p2pm] Participant not found", userUUID);
+        }
+      });
+    }
+
+    if (onLocalVideo) {
+      onLocalVideo.subscribe((stream) => {
+        console.log(
+          "[janus][p2pm] onLocalVideo",
+          stream,
+          this.appContext.currentMeetingFacade
+        );
+        this.appContext.currentMeetingFacade.selfUser.vStream = stream;
+      });
+    }
+
+    if (onLocalAudio) {
+      onLocalAudio.subscribe((track) => {
+        console.log("[janus][p2pm] onLocalAudio", track);
+      });
     }
   }
 
-  onRemoteTrack(userId) {
-    if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.onRemoteStream;
-    }
+  onRemoteVideo(userId) {
+    if (this.peers[userId]) return this.peers[userId].trackObservable;
+  }
 
+  onLocalVideo(userId) {
+    if (this.peers[userId]) return this.peers[userId].trackObservable;
+  }
+
+  onLocalAudio(userId) {
     if (this.peers[userId]) return this.peers[userId].trackObservable;
   }
 
@@ -100,9 +140,9 @@ export class PeertoPeerManager {
     if (this.peers[userId]) return this.peers[userId].leaveObservable;
   }
 
-  joinMeeting() {
+  joinJRoom() {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.join();
+      return this.jPeer.joinRoom("av");
     }
   }
 }

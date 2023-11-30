@@ -32,18 +32,18 @@
   </div>
 </mat-menu>
 
-<div class="bottom-control-panel"
-  [ngClass]="{'d-none': isLandscapeMobileView, 'col-5-grid': appContext.currentMeeting?.isOnlyScreen == 'false' }">
+<div class="bottom-control-panel col-5-grid"
+  [ngClass]="{'d-none': isLandscapeMobileView }">
   <div class="control-item" [ngClass]="{'av-pending': appContext.toggleAVPending }">
     <span tourAnchor="meetingDialog.muteUnmute.tour">
       <p class="mic-icon">
         <mat-icon (click)="toggleAV('audio')"
-          [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted()
+          [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()
           ? 'mic': 'mic_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
       </p>
       <label (click)="toggleAV('audio')"
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.pluginHandle?.isAudioMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()
         ? 'Mute': 'Unmute'}}
       </label>
     </span>
@@ -69,18 +69,18 @@
     </span>
   </div> -->
 
-  <div class="control-item" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
+  <div class="control-item">
     <span>
       <p class="mic-icon">
         <mat-icon
         (click)="toggleAV('video')"
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()
         ? 'videocam': 'videocam_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="videoOptions"></i>
       </p>
       
       <label
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.pluginHandle?.isVideoMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()
         ? 'Stop Video': 'Start Video'}}</label>
     </span>
   </div>

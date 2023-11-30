@@ -251,14 +251,6 @@ export class Participant {
     );
   }
 
-  onLocalStream() {
-    return this.peermanager.onLocalStream();
-  }
-
-  onRemoteTrack() {
-    return this.peermanager.onRemoteTrack(this.userUUID);
-  }
-
   onMeetingEndObs() {
     return this.onMeetingEnd;
   }

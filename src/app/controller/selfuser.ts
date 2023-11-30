@@ -55,43 +55,46 @@ export class SelfUser extends Participant {
       //   })
       // }
 
-      const isVideoMuted = this.peermanager.jPeer.pluginHandle.isVideoMuted();
+      if (this.peermanager.jPeer?.videoRoom?.videoHandle) {
+        const isVideoMuted =
+          this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
 
-      if (isVideoMuted) {
-        this.peermanager.jPeer.pluginHandle.unmuteVideo();
-      } else {
-        this.peermanager.jPeer.pluginHandle.muteVideo();
+        if (isVideoMuted) {
+          this.peermanager.jPeer.videoRoom.videoHandle.unmuteVideo();
+        } else {
+          this.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
+        }
+
+        this.participant.state.videoActive = isVideoMuted;
+        this.logger.info(
+          "Facade",
+          `Toggle Video ${this.participant.state.videoActive}`,
+          { videoActive: this.participant.state.videoActive },
+          this.meetingUUID
+        );
       }
 
-      this.participant.state.videoActive = isVideoMuted;
-
-      this.logger.info(
-        "Facade",
-        `Toggle Video ${this.participant.state.videoActive}`,
-        { videoActive: this.participant.state.videoActive },
-        this.meetingUUID
-      );
       this.appContext.toggleAVPending = false;
-      // } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
     } else if (type == "audio") {
-      const isAudioMuted = this.peermanager.jPeer.pluginHandle.isAudioMuted();
+      if (this.peermanager.jPeer?.audioRoom?.audioHandle) {
+        const isAudioMuted =
+          this.peermanager.jPeer.audioRoom.audioHandle.isAudioMuted();
 
-      if (isAudioMuted) {
-        this.peermanager.jPeer.pluginHandle.unmuteAudio();
-      } else {
-        this.peermanager.jPeer.pluginHandle.muteAudio();
+        if (isAudioMuted) {
+          this.peermanager.jPeer.audioRoom.audioHandle.unmuteAudio();
+        } else {
+          this.peermanager.jPeer.audioRoom.audioHandle.muteAudio();
+        }
+
+        this.participant.state.micActive = isAudioMuted;
+        this.logger.info(
+          "Facade",
+          `Toggle Audio ${this.participant.state.micActive}`,
+          { micActive: this.participant.state.micActive },
+          this.meetingUUID
+        );
       }
 
-      // this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-      console.log("+++AUDIO", isAudioMuted)
-      this.participant.state.micActive = isAudioMuted;
-
-      this.logger.info(
-        "Facade",
-        `Toggle Audio ${this.participant.state.micActive}`,
-        { micActive: this.participant.state.micActive },
-        this.meetingUUID
-      );
       this.appContext.toggleAVPending = false;
     }
 
