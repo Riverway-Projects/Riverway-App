@@ -293,6 +293,7 @@ export class JScreenShare {
 
         if (!track.muted) {
           let stream = new MediaStream([track]);
+          console.log("[janus][screenshare] Triggering screenshare", stream, track, this.onScreenshare)
           this.onScreenshare.next({ userUUID: display, stream });
         }
       },
@@ -302,6 +303,8 @@ export class JScreenShare {
             id +
             ") :::"
         );
+
+        remoteFeed.send({ message: "leave" });
         remoteFeed.simulcastStarted = false;
       },
     });
@@ -362,7 +365,7 @@ export class JScreenShare {
           }
         } else if (msg["unpublished"]) {
         } else if (msg["error"]) {
-          alert("ERror" + msg["error"]);
+          alert("Error" + msg["error"]);
         }
       }
     }
@@ -422,12 +425,13 @@ export class JScreenShare {
     };
 
     this.roomId = roomId;
+
     this.screenHandle.send({
       message,
-      success: function (result) {
-        console.log("[janus][screenshare] Joined", result);
+      success: (result) => {
+        console.log("[janus][screenshare] Joined", roomId);
       },
-      error: function (error) {
+      error: (error) => {
         console.error(" Error sending create/join request", error);
       },
     });
@@ -435,6 +439,11 @@ export class JScreenShare {
 
   hangup() {
     this.screenHandle.hangup();
+    this.screenHandle.send({
+      message: "leave",
+    });
+
+    // this.screenHandle = null;
   }
 
   // Helper to escape XML tags

@@ -96,7 +96,7 @@ export class JPeer {
         reject(e);
       }
     });
-  }
+  } 
 
   async setupAudioBridge(details?) {
     return new Promise(async (resolve, reject) => {
@@ -159,10 +159,11 @@ export class JPeer {
     return this.screenRoom.onScreenshareEnd;
   }
 
-  stopScreenshare() {
+  async stopScreenshare() {
     if (this.screenRoom) {
       this.screenRoom.hangup();
-      this.screenRoom = null;
+
+      await this.screenRoom.attachScreensharePlugin();
     }
   }
 
@@ -184,6 +185,10 @@ export class JPeer {
 
   onScreenshare() {
     return this.screenRoom?.onScreenshare || null;
+  }
+
+  createScreenshareRoom() {
+    return this.screenRoom.createScreenshareRoom()
   }
 
   // Helper to escape XML tags

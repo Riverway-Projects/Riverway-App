@@ -153,9 +153,33 @@ export class PeertoPeerManager {
     if (this.peers[userId]) return this.peers[userId].leaveObservable;
   }
 
-  joinJRoom() {
+  joinJRoom(type = "av", roomId?) {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.joinRoom("av");
+      return this.jPeer.joinRoom(type, roomId);
+    }
+  }
+
+  createScreenshareRoom() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.createScreenshareRoom();
+    }
+  }
+
+  stopScreenshare() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.stopScreenshare();
+    }
+  }
+
+  screenshareEnded() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.screenshareEnded();
+    }
+  } 
+
+  screenshareConfiguredOk() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.screenshareConfiguredOk();
     }
   }
 }

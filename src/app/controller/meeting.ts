@@ -252,15 +252,12 @@ export class Meeting {
         // when a SS is started by someone.
         // get is true when someone is already sharing.
         if (started || get) {
-          await this.appContext.peermanager.jPeer.joinRoom(
-            "screen",
-            Number(roomId)
-          );
+          await this.appContext.peermanager.joinJRoom("screen", Number(roomId));
         } else {
           // when ss stopped.
           this.appContext.screenshareStream = null;
           this.appContext.currentMeetingDialog.showScreenshareStarted = false;
-          this.appContext.peermanager.jPeer.stopScreenshare();
+          this.appContext.peermanager.stopScreenshare(); 
         }
 
         return;
@@ -1427,15 +1424,14 @@ export class Meeting {
     if (this.screenShareStarted) {
       this.screenShareStarted = false;
       this.rtc.screenShare({ type: "stop" });
-      this.appContext.peermanager.jPeer.stopScreenshare();
+      this.appContext.peermanager.stopScreenshare();
       return;
     }
 
     try {
-      const roomId =
-        await this.appContext.peermanager.jPeer.screenRoom.createScreenshareRoom();
+      const roomId = await this.appContext.peermanager.createScreenshareRoom();
 
-      this.appContext.peermanager.jPeer
+      this.appContext.peermanager
         .screenshareConfiguredOk()
         .subscribe((data) => {
           if (data == "ok") {
@@ -1444,12 +1440,12 @@ export class Meeting {
           }
         });
 
-      this.appContext.peermanager.jPeer.screenshareEnded().subscribe((data) => {
+      this.appContext.peermanager.screenshareEnded().subscribe((data) => {
         if (data == "stopped") {
           this.screenShareStarted = false;
           this.rtc.screenShare({ type: "stop", roomId });
-          this.appContext.peermanager.jPeer.stopScreenshare();
-        }
+          this.appContext.peermanager.stopScreenshare();
+        } 
       });
 
       // this.screenShareStream = await this.media.getDisplayMedia();
