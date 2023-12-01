@@ -171,7 +171,7 @@
     </div>
   </div>
 
-  <div *ngIf="appContext.currentMeeting?.isOnlyScreen == 'true'">
+  <div>
     <audio #globalABAudio autoplay [srcObject]="appContext.globalABAudio" class="hidden"></audio>
   </div>
   <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{ 'control-panel': !isLandscapeMobileView }">

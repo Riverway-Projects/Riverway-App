@@ -76,9 +76,9 @@ export class PeertoPeerManager {
 
         if (participantObj) {
           participantObj.vStream = stream;
-          console.log("[janus][p2pm] vStream attached", participantObj);
+          console.log("[janus][p2pm] onRemoteVideo vStream attached", participantObj);
         } else {
-          console.log("[janus][p2pm] Participant not found", userUUID);
+          console.log("[janus][p2pm] onRemoteVideo Participant not found", userUUID);
         }
       });
     }
