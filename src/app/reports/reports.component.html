@@ -161,9 +161,7 @@
             <mat-card class="mt-2 chart-card global-status">
               <p class="sub-title">{{globalOrderTitle}}</p>
               <mat-accordion>
-                <mat-expansion-panel *ngFor="let item of globalOrderData"
-                  (opened)="panelOpenState = true"
-                  (closed)="panelOpenState = false" >
+                <mat-expansion-panel *ngFor="let item of globalOrderData">
                   <mat-expansion-panel-header>
                     <div class="row w-100">
                       <ng-container *ngFor="let header of globalOrderDataHeader;let hi = index">
