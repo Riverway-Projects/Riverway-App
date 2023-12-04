@@ -91,8 +91,20 @@
           </div>
           <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
-              <label class="ms-1">Assign To</label>
-              <mat-form-field class="example-form">
+              <mat-form-field class="example-form  mt-3">
+                <mat-select  placeholder="Select Group" formControlName="selectGroup">
+                    <mat-option *ngFor="let item of selectGroup" [value]="item">{{item}}</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <div *ngIf="!assignTaskForm.controls['selectGroup'].valid && assignTaskForm.controls['selectGroup'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text"> Select Group</p>
+            </div>
+             </div>
+          </div>
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form">
+              <!-- <label class="ms-1">Assign To</label> -->
+              <mat-form-field class="example-form mt-3">
                 <mat-select  placeholder="Rider List" formControlName="assignToRider">
                     <mat-option *ngFor="let item of allUsersData" [value]="item">{{item?.userName}}</mat-option>
                     <!-- <mat-option value="Rider2">Rider 2</mat-option>
@@ -106,7 +118,7 @@
                 </div>
              </div>
           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3  mb-2 no-pad">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12  mb-2 no-pad">
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="createTaskSubmit()" >Cancel</button>
@@ -124,11 +136,16 @@
             <!--create task html end-->
       <div class="task-list-div">
         <div class="row mb-3">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <p class="task-create-title task-list-title">Task List </p>
+          <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
+        </div>
            <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 ">
-            <div>
-              <p class="task-create-title task-list-title">Task List </p>
-            <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
-          </div>
+            <mat-form-field class="example-form">
+              <mat-select  placeholder="Select Group" [formControl]="gloabalGroupControl">
+                  <mat-option *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
+              </mat-select>
+          </mat-form-field>
             <div class="mbl-fillter">
             <button (click)="moreOptionsMobile()" class="edit-btn float-end filter-btn"><mat-icon class="edit-icon more-icon">more_horiz</mat-icon></button>
             <button (click)="filterByStatusMobile()" class="edit-btn float-end  filter-btn"><mat-icon class="edit-icon">filter_list</mat-icon></button>
@@ -351,10 +368,10 @@
                   <label>Description</label>
                   <p class="label-data">{{item?.description}}</p>
                 </div> 
-                 <!-- <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
+                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Task Created Time</label>
                   <p class="label-data">{{item?.createdAt | date:'MMM d, y, h:mm:ss a'}}</p>
-                </div> -->
+                </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Assigned Time</label>
                   <p class="label-data"> Sep 21, 2023, 3:32:01 PM *</p>

@@ -30,7 +30,7 @@
     {
       url: getIconUrl(item),
       scaledSize: {
-          width: 88,
+          width: 65,
             height:88
       }
     }"   
@@ -48,10 +48,11 @@
                 <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
                 <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
               </span>
-              <img class="profile-pic"   src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
-              <div class="marker" [style.background]="getcolor(item)">
-              </div>
-              <span class="beacon"></span>
+              <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
+              <!-- <img class="profile-pic"   src="{{item?.url}}"/> -->
+              <!-- <div class="marker" [style.background]="getcolor(item)"> -->
+              <!-- </div> -->
+              <!-- <span class="beacon"></span> -->
               </div>
               <!-- <img *ngIf="item?.userName == 'target destination'" class="profile-pic destination-icon target-destination-icon" (click)="showinfow(item)"  src="../../assets/img/destination-icon.svg"/> -->
           

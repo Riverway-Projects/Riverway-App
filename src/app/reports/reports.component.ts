@@ -13,8 +13,9 @@ import { TrackerApiService } from '../service/tracker-api.service';
   styleUrls: ['./reports.component.scss'],
 })
 export class ReportsComponent implements OnInit {
-ridersList = ['Samee Shaik', 'Venugopal', 'Manoj'];
-filterDuration = ['Month', 'Week', 'Day', 'Custom'];
+ridersList = [];
+filterDuration = ['Last Month', 'Last Week', 'Yesterday', 'Custom'];
+selectGroup = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5']
 allSelected=false;
 SearchModal: any = "";
 itemVal = 5;
@@ -440,10 +441,11 @@ paginationShow = false;
 start = 0;
 end = this.feedbackPagePersize;
 globalOrderTitle = 'Total Orders';
-
+allEventsData = [];
+eventData;
 //report rider details table end
 @ViewChild('select') select: MatSelect;
-  constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder,  private _api?: TrackerApiService) { }
+  constructor(public _appContext?: ContextService,  private formBuilder?: FormBuilder,  private trackerApi?: TrackerApiService) { }
 
       //global tasks detials header start
 
@@ -475,9 +477,38 @@ globalOrderTitle = 'Total Orders';
   ngOnInit() {
     // this.feedbackSlidesData = this.feedbackSlidesDataMain;
     // console.log(this._appContext,"_appContext",)
+    console.log(this._appContext?.currentUser,"this.appContext?.currentUser")
+      if(this._appContext?.currentUser != undefined){
+        this.trackerApi.getAllEvents().subscribe((res:any)=>{
+          console.log(res,"res all events check")
+          this.allEventsData = res?.eventList;
+          this.eventData = res?.eventList[0];
+        this.getAllusersBasedOnEventId(this.eventData)
+         
+        });
+      }
     this.globalOrderData = this.totalTasksData;
     this.reportFilterFormVal();
     this.getPaginationConfig();
+
+  }
+  getAllusersBasedOnEventId(data){
+    this.ridersList = [];
+    this.trackerApi.getAllUsers(data?.eventUUID).subscribe((users) => {
+      let user = users['usersData'];
+      for(let i = 0; i < user?.length;i++){
+        if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+  
+        }else{
+          this.ridersList.push(user[i]);
+          this.ridersList['selected'] = false;
+        }
+      console.log(this.ridersList,"report all users");
+      
+      }
+      
+  
+      })
   }
   showGlobalOrderData(item){
     if(item?.orderTitle === 'Total Orders'){
@@ -537,7 +568,8 @@ globalOrderTitle = 'Total Orders';
   reportFilterFormVal(){
     this.reportFilterForm = this.formBuilder.group({
       'selectRider': [null ],
-      'filterDuration': [null]
+      'filterDuration': [null],
+      'selectGroup': [null]
    });
   }
   toggleAllSelection() {

@@ -240,7 +240,18 @@ export class MapNavbarComponent implements OnInit {
       }
     });
   }
+//customer seetings popup function start
+customerSeetingsPopupFun(){
+  this.dialog.open(CustomerSettingsPopup,
+    {
+      width:'600px',
+      height:'350px',
+      panelClass: 'customer-settings-popup',
+    });
 
+}
+
+//customer seetings popup function end
   ngOnInit() {
 
     // promt user to install app.
@@ -1116,3 +1127,94 @@ export class MapNavbarComponent implements OnInit {
     this.showAllMarkersEmit.emit();
   }
 }
+
+//customer settings popup start
+@Component({
+  selector: 'customer-settings',
+  templateUrl: './customerSettings-popup.html',
+  styleUrls: ['./map-navbar.component.css', '../map/style-iw.css']
+})
+
+export class CustomerSettingsPopup implements OnInit {
+
+  isSelected = false;
+  selectMarkerData = [
+    {
+      id:1,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:true
+    },
+    {
+      id:2,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:3,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:4,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:5,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:6,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:7,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:8,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:9,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:10,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:11,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    {
+      id:12,
+      imgUrl: "../../assets/img/you-pin.png",
+      isSelected:false
+    },
+    
+  ];
+  constructor() { }
+
+  ngOnInit() {}
+  
+  selectMarkerFun(item){
+   for(let i = 0;i < this.selectMarkerData?.length;i++){
+    if(this.selectMarkerData[i].id === item?.id){
+      this.selectMarkerData[i].isSelected = true;
+    }else{
+      this.selectMarkerData[i].isSelected = false;
+    }
+   }
+  }
+
+}
+
+//customer settings popup end

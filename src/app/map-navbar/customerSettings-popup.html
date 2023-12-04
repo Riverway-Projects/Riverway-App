@@ -1,0 +1,44 @@
+<div class="basic-container">
+    <div class="close-icon-div">
+        <p class="popup-heading">
+            Choose Marker
+            <mat-icon class="float-end" matDialogClose >close </mat-icon>
+        </p>
+    </div>
+    <!-- <mat-divider></mat-divider> -->
+    <mat-tab-group mat-stretch-tabs>
+      <mat-tab label="Custom Marker">
+        <p>Custom Marker In-Progress</p>
+      </mat-tab>
+      <mat-tab label="Seasons">
+        <!-- <p>Content for tab #2 goes here</p> -->
+        <div class="row content-scroll">
+            <div *ngFor="let item of selectMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+                <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectMarkerFun(item)" 
+                    class="cursor-pointer marker-card text-center">
+                    <img  class="marker-img" src="{{item?.imgUrl}}"/>
+                </mat-card>
+            </div>
+        </div>
+      <div class="row bg-white">
+        <button matDialogClose mat-button class="submit-btn cancel-btn">Cancel</button>
+        <button mat-button class="submit-btn">Submit</button>
+      </div>
+      </mat-tab>
+      <mat-tab label="Food & Drink">
+        <p>Content for tab #3 goes here</p>
+      </mat-tab>
+      <mat-tab label="Travel & Places">
+        <p>Content for tab #4 goes here</p>
+      </mat-tab>
+      <mat-tab label="Shopping">
+        <p>Content for tab #4 goes here</p>
+      </mat-tab>
+      <mat-tab label="Delivery">
+        <p>Content for tab #4 goes here</p>
+      </mat-tab>
+    </mat-tab-group>
+    <!-- <span class="version-info">Current build: {{version.full}}</span> -->
+  </div>
+
+  

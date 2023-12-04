@@ -200,9 +200,8 @@ public markerOptions = {
       infoWindow: ``
   },
   destination: {
-      icon: '../../assets/img/map-destination-icon.svg.svg',
-      // height:"20p",
-      // width:"20px",
+      icon: '../../assets/img/cd.svg',
+     
       opacity: 1,
       infoWindow: `<h1>`
   },

@@ -123,7 +123,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { CameraImagePopup, MapComponent,MapUnmapDevicePopup, UnmapDevicePopup } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
-import { MapNavbarComponent } from './map-navbar/map-navbar.component';
+import { CustomerSettingsPopup, MapNavbarComponent } from './map-navbar/map-navbar.component';
 import { MarkeriwComponent } from './markeriw/markeriw.component';
 import { createGroupService } from './map/map.component';
 
@@ -152,6 +152,7 @@ import { DonutChartComponent } from './donut-chart/donut-chart.component';
 import { PaginationComponent } from './pagination/pagination.component';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxStarRatingModule } from 'ngx-star-rating';
+import {MatDividerModule} from '@angular/material/divider';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -221,10 +222,12 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     FeatureComingSoonComponent,
     PaginationComponent,
     UnmapDevicePopup,
-    CustomerReviewPopup
+    CustomerReviewPopup,
+    CustomerSettingsPopup
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup],
   imports: [
+    MatDividerModule,
     FormsModule,
     BrowserModule,
     AppRoutingModule,
@@ -318,7 +321,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatTooltipModule,
     Ng2SearchPipeModule,
     MatExpansionModule,
-    NgxPaginationModule
+    NgxPaginationModule,
+    
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [

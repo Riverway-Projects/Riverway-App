@@ -232,14 +232,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
-                let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false}
+                let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg'}
                 this.destination = {lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon)}
                 this.data.push(obj);
 
               let userid = 'User:'+task?.task?.taskerId
                 this.currentuser = user?.userDetails;
                 let del = { lat:null, lng: null,userUUID:this.currentuser?.userUUID,userName:this.currentuser?.userName,
-                  info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile}
+                  info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
                 this.customerDetails = task?.task;
                 this.data.push(del);
                 // alert("test")
@@ -484,12 +484,12 @@ isiOS() {
 }
 getIconUrl(i){ 
   //console.log(i,"user names checking")
-  if(i?.userName !== 'target destination'){
-    // return 'green';
-    return '../../assets/img/green-rw-marker-60.svg'
-  }else{
-    return '../../assets/img/destination-icon.svg'
-  }
+  // if(i?.userName !== 'target destination'){
+  //   // return 'green';
+  //   return '../../assets/img/green-rw-marker-60.svg'
+  // }else{
+    return i?.url;
+  // }
   // else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
   // //  return 'blue';
   // return '../../assets/img/blue-rw-marker-60.svg'

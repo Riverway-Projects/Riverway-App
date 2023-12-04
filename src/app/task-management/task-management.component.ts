@@ -7,10 +7,11 @@ import { ContextService } from '../service/context.service';
 import {MatButtonModule} from '@angular/material/button';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 // import { Observable, interval } from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
+import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -43,6 +44,7 @@ export class TaskManagementComponent implements OnInit {
   myControl1 = new FormControl();
   filteredOptions2: Observable<string[]>;
   myControl2 = new FormControl();
+  gloabalGroupControl = new FormControl();
   allUsersData = [];
   allTaskData = [];
   loading:boolean = false;
@@ -52,55 +54,115 @@ export class TaskManagementComponent implements OnInit {
     {id:2, title:"Delivered" },
     {id:-1, title:"Rejected"}
   ]
+  selectGroup = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5']
   userFilter: any = { orderId: '',custEmail:'',custMob:'',taskerId:''};
+  allEventsData = [];
+  eventData;
+  paramsSubscription : Subscription;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
-    private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,) { }
+    private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
+    private activatedRoute? : ActivatedRoute) { }
 
   ngOnInit() {
-    console.log(this._appContext.eventData,"this._appContext.eventData")
-    this.allTaskDetails(this.taskStatus[1]);
-    this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
-    let user = users['usersData'];
-    for(let i = 0; i < user?.length;i++){
-      if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
-
-      }else{
-        this.allUsersData.push(user[i]);
-        this.allUsersData['selected'] = false;
-      }
-    console.log(this.allUsersData,this._appContext,"app");
     
-    }
-    
-
-    })
-    this.taskAssignForm();
-    this.filteredOptions = this.myControl.valueChanges
-    .pipe(
-      startWith(''),
-      map(value => this._filter(value))
-    );
-    this.filteredOptions1 = this.myControl1.valueChanges
-    .pipe(
-      startWith(''),
-      map(value => this._filter1(value))
-    );
-    this.filteredOptions2 = this.myControl2.valueChanges
-    .pipe(
-      startWith(''),
-      map(value => this._filter2(value))
-    );
-    this._event.taskStatusUpdated().subscribe((res:any)=>{
-      // console.log(res,"reciving res task update");
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-          // console.log(res,this.userListData[i],"match data")
-            
-              if(this.allTaskData[i]?.taskId == res?.taskId){
-                this.allTaskData[i]['taskStatus'] = res.taskStatus
-                
+    this.paramsSubscription = this.activatedRoute.params.subscribe( params => {
+      console.log(this._appContext.eventData,"this._appContext.eventData")
+      // this._api?.joinEvent(this._appContext.eventData?.eventUUID).subscribe((res:any)=>{
+      //   console.log(res,"cureent details");
+      //   this._appContext.eventData = res['eventData'];
+      //   this._appContext.eventToken = res['token'] 
+      //   this._appContext.currentUser = res['userData'];
+      //   console.log(this._appContext,"this.appContext")
+        this.allTaskDetails(this.taskStatus[1]);
+        if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
+          this._api.getAllEvents().subscribe((res:any)=>{
+            // alert("not")
+            console.log(res,"res all events check")
+            this.allEventsData = res?.eventList;
+            this.eventData = res?.eventList[0];
+            this._appContext.eventData = res?.eventList[0];
+          this.getAllusersBasedOnEventId(this.eventData)
+           
+          });
+        }else{
+          // alert("in")
+          this.eventData = this._appContext.eventData;
+          this.getAllusersBasedOnEventId(this.eventData)
+        }
+     
+      // })
+     
+      // this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
+      // let user = users['usersData'];
+      // for(let i = 0; i < user?.length;i++){
+      //   if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+  
+      //   }else{
+      //     this.allUsersData.push(user[i]);
+      //     this.allUsersData['selected'] = false;
+      //   }
+      // console.log(this.allUsersData,this._appContext,"app");
+      
+      // }
+      
+  
+      // })
+      this.taskAssignForm();
+      this.filteredOptions = this.myControl.valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this._filter(value))
+      );
+      this.filteredOptions1 = this.myControl1.valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this._filter1(value))
+      );
+      this.filteredOptions2 = this.myControl2.valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this._filter2(value))
+      );
+      this._event.taskStatusUpdated().subscribe((res:any)=>{
+        // console.log(res,"reciving res task update");
+        for (let i = 0; i < this.allTaskData?.length;i++) {
+            // console.log(res,this.userListData[i],"match data")
+              
+                if(this.allTaskData[i]?.taskId == res?.taskId){
+                  this.allTaskData[i]['taskStatus'] = res.taskStatus
+                  
+                }
               }
-            }
-          })
+            })
+    });
+   
+  }
+  ngOnDestroy() {
+    console.log("Component will be destroyed");
+    this.paramsSubscription.unsubscribe();
+  }
+  getAllusersBasedOnEventId(data){
+    this.allUsersData = [];
+    this._api.getAllUsers(data?.eventUUID).subscribe((users) => {
+      let user = users['usersData'];
+      for(let i = 0; i < user?.length;i++){
+        console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
+        if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+          
+        }else{
+          
+          user[i]['selected'] = false;
+          this.allUsersData.push(user[i]);
+          console.log(user[i],"user[i]")
+          // this.allUsersData['selected'] = false;
+
+        }
+      console.log(this.allUsersData,"report all users");
+      
+      }
+      
+  
+      })
   }
   uniques(array,key) {
     return array.reduce((acc, curr) => {
@@ -271,7 +333,8 @@ export class TaskManagementComponent implements OnInit {
       'orderId':     [null, [Validators.required]],
       'custName':    [null, [Validators.required]],
       'description': [null, [Validators.required]],
-      'assignToRider': [null, [Validators.required]]
+      'assignToRider': [null, [Validators.required]],
+      'selectGroup': [null, [Validators.required]]
    });
   }
   getTaskAssignErrorEmail() {
@@ -421,7 +484,6 @@ export class TaskManagementComponent implements OnInit {
     this.userFilter.custMob = custMob;
   }
   getTaskStatus(st){
-    console.log(st,typeof st,"st")
     let res;
     if(st === '0'){
       res = 'Assigned';
@@ -435,10 +497,8 @@ export class TaskManagementComponent implements OnInit {
     return res;
   }
   getUsername(item){
-    console.log(item,"get user")
     let id = "User:"+ item?.taskerId;
     const ind = this.allUsersData.findIndex(item => item.userUUID === id);
-    console.log(this.allUsersData,"ind")
     return this.allUsersData[ind]?.userName;
   }
 }

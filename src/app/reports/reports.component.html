@@ -18,10 +18,23 @@
        <div class="custom-container">
         <!--Heading & FIlter Dropdown HTML START-->
         <form [formGroup]="reportFilterForm" class="row">
-         
-          <div [ngClass]="reportFilterForm?.value?.filterDuration === 'Custom' ? 'col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3':'col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6'">
+          <!-- <div [ngClass]="reportFilterForm?.value?.filterDuration === 'Custom' ? 'col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3':'col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6'">
             <p class="dashboard-name m-0">Dashboard</p>
             <p class="sub-headign m-0">Hi Udhay, Welcome to Riverway Tracker Team!</p>
+          </div> -->
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <p class="dashboard-name m-0">Dashboard</p>
+            <p class="sub-headign m-0">Hi Udhay, Welcome to Riverway Tracker Team!</p>
+          </div>
+          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+              <mat-form-field class="example-form">
+                <mat-select  placeholder="Select Group" formControlName="selectGroup">
+                    <mat-option (click)="getAllusersBasedOnEventId(item)" *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
+                </mat-select>
+            </mat-form-field>
+                   <!-- <div *ngIf="!reportFilterForm.controls['selectRider'].valid && reportFilterForm.controls['selectRider'].touched" class="email_error_message" style="color: red">
+                  <p class="validation-text"> Select Rider</p>
+                </div> -->
           </div>
           <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
             <mat-form-field class="example-form">
@@ -30,10 +43,10 @@
                 <div class="select-all">
                     <mat-checkbox [(ngModel)]="allSelected"
                                     [ngModelOptions]="{standalone: true}"
-                                    (change)="toggleAllSelection()">Select All</mat-checkbox>
+                                    (change)="toggleAllSelection()"> All</mat-checkbox>
                 </div>
                 <mat-option (click)="optionClick()" *ngFor="let rider of ridersList" [value]="rider">
-                  {{rider}}
+                  {{rider?.userName}}
                 </mat-option>
               </mat-select>
                    <!-- <div *ngIf="!reportFilterForm.controls['selectRider'].valid && reportFilterForm.controls['selectRider'].touched" class="email_error_message" style="color: red">
@@ -41,7 +54,7 @@
                 </div> -->
             </mat-form-field>
           </div>
-          <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
+          <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
             <div class="example-form">
               <mat-form-field class="example-form">
                 <mat-select  placeholder="Filter Duration" formControlName="filterDuration">
@@ -53,8 +66,9 @@
                 </div> -->
              </div>
           </div>
-          <div *ngIf="reportFilterForm?.value?.filterDuration === 'Custom'" class="col-12 col-sm-6 col-md-6 col-lg-3 col-xl-3">
-            <mat-form-field class="example-form">
+          <div  class="col-12 col-sm-6 col-md-8 col-lg-4 col-xl-4">
+            <div *ngIf="reportFilterForm?.value?.filterDuration === 'Custom'">
+            <mat-form-field class="calendar-width">
               <mat-label>Enter a date range</mat-label>
               <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
                 <input matStartDate formControlName="start" placeholder="Start date">
@@ -67,6 +81,8 @@
               <mat-error *ngIf="range.controls.start.hasError('matStartDateInvalid')">Invalid start date</mat-error>
               <mat-error *ngIf="range.controls.end.hasError('matEndDateInvalid')">Invalid end date</mat-error>
             </mat-form-field>
+          </div>
+          <button mat-button class="report-submit">Submit</button>
           </div>
         </form>
         <!--Heading & FIlter Dropdown HTML END-->

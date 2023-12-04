@@ -5372,3 +5372,11 @@ p{
   }
 
 }
+
+::ng-deep agm-directions-sebm-google-map-marker[ng-reflect-name="destination"] {
+  img.agm-marker {
+    width: 40px !important;  // Set your custom width
+    height: 40px !important; // Set your custom height
+    // Additional styles if needed
+  }
+}
