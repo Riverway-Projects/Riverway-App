@@ -66,25 +66,36 @@ export class PeertoPeerManager {
     let onLocalVideo = this.jPeer.onLocalVideo();
     let onLocalAudio = this.jPeer.onLocalAudio();
     let onScreenshare = this.jPeer.onScreenshare();
+    let onLeave = this.jPeer.onLeave();
 
     if (onRemoteVideo) {
       onRemoteVideo.subscribe((data: any) => {
-        const { stream, userUUID } = data;
+        const { stream, userUUID, videoHandle } = data;
         console.log("[janus][p2pm] onRemoteVideo", userUUID, stream);
         const participantObj: Participant =
           this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID);
 
+        console.log("[debug] Got participant video", participantObj);
+
         if (participantObj) {
+          participantObj.videoHandle = videoHandle;
           participantObj.vStream = stream;
-          console.log("[janus][p2pm] onRemoteVideo vStream attached", participantObj);
+          console.log(
+            "[janus][p2pm] onRemoteVideo vStream attached",
+            participantObj
+          );
         } else {
-          console.log("[janus][p2pm] onRemoteVideo Participant not found", userUUID);
+          alert("Participant obj not found.");
+          console.log(
+            "[janus][p2pm] onRemoteVideo Participant not found",
+            userUUID
+          );
         }
       });
     }
 
     if (onLocalVideo) {
-      onLocalVideo.subscribe((stream) => {
+      onLocalVideo.subscribe((stream: MediaStream) => {
         console.log(
           "[janus][p2pm] onLocalVideo",
           stream,
@@ -109,6 +120,23 @@ export class PeertoPeerManager {
 
         this.appContext.currentMeetingDialog.showScreenshareStarted = true;
         console.log("[janus][p2pm] onScreenshare", stream);
+      });
+    }
+
+    if (onLeave) {
+      onLeave.subscribe((aID: any) => {
+        const participantObj: Participant =
+          this.appContext.currentMeetingFacade.getPeerByAID(aID);
+
+        if (participantObj) {
+          if (this.jPeer.videoRoom.remoteFeeds[participantObj.userUUID]) {
+            delete this.jPeer.videoRoom.remoteFeeds[participantObj.userUUID];
+          }
+
+          this.appContext.currentMeetingFacade.removeUserAndCard(
+            participantObj.userUUID
+          );
+        }
       });
     }
   }
@@ -171,7 +199,7 @@ export class PeertoPeerManager {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.screenshareEnded();
     }
-  } 
+  }
 
   screenshareConfiguredOk() {
     if (this.appContext.isServer && this.jPeer) {
@@ -183,5 +211,21 @@ export class PeertoPeerManager {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.setupScreenshare();
     }
+  }
+
+  isAudioMuted() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.audioRoom?.audioHandle?.isAudioMuted();
+    }
+
+    return false;
+  }
+
+  isVideoMuted() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.videoRoom?.videoHandle?.isVideoMuted();
+    }
+
+    return false;
   }
 }

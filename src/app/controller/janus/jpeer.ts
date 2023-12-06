@@ -193,6 +193,10 @@ export class JPeer {
     return this.audioRoom?.onLocalAudio || null;
   }
 
+  onLeave() {
+    return this.audioRoom?.onLeave || null;
+  }
+
   onScreenshare() {
     return this.onScreenshareStream;
   }

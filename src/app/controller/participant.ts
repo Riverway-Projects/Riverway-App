@@ -21,7 +21,6 @@ export class Participant {
   common: CommonService;
   userUUID: any;
   userName: any;
-  // displayPicture: any;
   media: any;
   userStateChangeObs = new Subject();
   meetingUUID: any;
@@ -44,19 +43,23 @@ export class Participant {
   soundMeter: any = 0;
   meetingFacade: Meeting;
   isOnline: Boolean = false;
-  cardRef: any = {};
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
   isUnmuteCalled = false;
   connection: PeerConnection;
-  chatCount;
+  chatCount = 0;
   audioLevel = null;
   cd = null;
   isWavingHand = false;
   hasRisenHand = false;
   vStream: MediaStream;
-  aStream: MediaStream;
+  // aStream: MediaStream;
+  videoHandle: any;
   jHandle: any;
+  uiCardRef: any;
+  fullscreen = false;
+  aID;
+  vID;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -380,6 +383,8 @@ export class Participant {
 
       switch (type) {
         case "av-change":
+
+        console.log("++GOT CHANGE"), data;
           const { micActive, videoActive } = data;
           this.participant.state.micActive = micActive;
           this.participant.state.videoActive = videoActive;

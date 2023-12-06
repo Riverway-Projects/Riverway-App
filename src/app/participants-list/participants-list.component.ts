@@ -1,44 +1,33 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  ViewChild,
+} from "@angular/core";
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
 import { environment } from "src/environments/environment";
+import { Meeting } from "../controller/meeting";
 
 @Component({
-  selector: 'app-participants-list',
-  templateUrl: './participants-list.component.html',
-  styleUrls: ['./participants-list.component.scss'],
+  selector: "app-participants-list",
+  templateUrl: "./participants-list.component.html",
+  styleUrls: ["./participants-list.component.scss"],
 })
 export class ParticipantsListComponent implements OnInit {
-  @Input('selfUserData') selfUserData: any;
-  @Input('meetingFacade') meetingFacade: any;
-  @Input('participantCards') participantCards: any;
-  @Input('meetingHandler') meetingHandler: any;
+  @Input("meetingFacade") meetingFacade: Meeting;
   @ViewChild("participantListDialog") participantListDialog;
 
   environment = environment;
-  // participantsType = [{ label: "Active", value: "Active" }, { label: "Inactive", value: "Inactive" }];
   showParticipantsWindow: Boolean = false;
-  // selectedParticipantType = "Active";
-
   showRenameBox;
-
-  currentUser: any;
   Object = Object;
+  constructor(public appContext: ContextService, public rtc: RtcService) {}
 
-  meetingObj: any;
-  participantObjs: any;
-
-  constructor(public appContext: ContextService, public rtc: RtcService) { }
-
-  ngOnInit() { }
+  ngOnInit() {}
 
   ngAfterViewInit() {
     let data = this.meetingFacade.getJSON();
-    this.meetingObj = data.meeting;
-
-    this.meetingFacade.stateChange.subscribe((data) => {
-      this.meetingObj = data.meeting;
-    })
 
     this.appContext.showParticipantWindow.subscribe((data: any) => {
       if (data === "show") {
@@ -49,19 +38,19 @@ export class ParticipantsListComponent implements OnInit {
       } else {
         this.showParticipantsWindow = false;
       }
-    })
+    });
   }
 
-  removeParticipant(userUUID, kind = 'block') {
+  removeParticipant(userUUID, kind = "block") {
     this.rtc.removeParticipant(userUUID, kind);
     this.meetingFacade.updateBlockUser(userUUID, kind);
   }
 
   privateChat(uuid: string) {
-    this.meetingHandler.privateChat(uuid);
+    this.meetingFacade.meetingDialogRef.privateChat(uuid);
   }
 
-  makeParticipantHost(uuid: string) { }
+  makeParticipantHost(uuid: string) {}
 
   hostMute(type, uuid) {
     this.meetingFacade.toggleAV(type, uuid);
@@ -72,13 +61,13 @@ export class ParticipantsListComponent implements OnInit {
     this.appContext.inviteMeetingDetails = this.appContext.currentMeeting;
   }
 
-  hostMuteAll() { }
+  hostMuteAll() {}
 
-  hostUnMuteAll() { }
+  hostUnMuteAll() {}
 
-  setVolume() { }
+  setVolume() {}
 
-  globalChat() { }
+  globalChat() {}
 
-  ringUser() { }
+  ringUser() {}
 }

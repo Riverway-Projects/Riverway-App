@@ -326,8 +326,7 @@
 </p-dialog>
 
 <div class="participants-window" *ngIf="meetingFacade && selfUserData">
-  <app-participants-list [meetingFacade]="meetingFacade" [selfUserData]="selfUserData.participant"
-    [participantCards]="participantCards" [meetingHandler]="this">
+  <app-participants-list [meetingFacade]="meetingFacade">
   </app-participants-list>
 </div>
 

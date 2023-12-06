@@ -334,14 +334,6 @@ export class RtcService {
     });
   }
 
-  verifyMeetingTokenListener = () => {
-    return Observable.create((observer) => {
-      this.socket.on('verifyToken', (meetingData, cb) => {
-        observer.next(meetingData);
-      });
-    });
-  }
-
   newConnectionOpened = () => {
     return Observable.create((observer) => {
       this.socket.on('newConnectionOpened', (meetingData, cb) => {
@@ -358,10 +350,9 @@ export class RtcService {
     });
   }
 
-  verifyMeetingToken = (meetingToken, reVerify, cb) => {
+  verifyMeetingToken = (meetingToken, cb) => {
     this.socket.emit('verifyMeetingToken', {
-      meetingToken,
-      reVerify
+      meetingToken
     }, cb);
   }
 
@@ -583,6 +574,7 @@ export class RtcService {
       });
     });
   }
+
 
   // endMeetingListener() {
   //   return Observable.create((observer) => {
@@ -865,6 +857,14 @@ export class RtcService {
   personalChatListener() {
     return Observable.create((observer) => {
       this.socket.on('personalChat', (data) => {
+        observer.next(data);
+      });
+    });
+  }
+  
+  userJoinedListener() {
+    return Observable.create((observer) => {
+      this.socket.on('user_joined', (data) => {
         observer.next(data);
       });
     });

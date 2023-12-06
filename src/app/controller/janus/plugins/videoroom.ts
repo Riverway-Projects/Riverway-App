@@ -165,13 +165,13 @@ export class JVideoRoom {
       success: (jsep) => {
         let publish = { request: "configure", audio: false, video: true };
         this.videoHandle.send({ message: publish, jsep: jsep });
-        console.log("[janus][videoroom] [debug] Created and sent offer SDP", {
+        console.log("[janus][videoroom] Created and sent offer SDP", {
           message: publish,
           jsep: jsep,
         });
       },
       error: (error) => {
-        console.log("[janus][videoroom] [debug] webrtc error", error);
+        console.log("[janus][videoroom] webrtc error", error);
         this.logger.error("Facade", `publishOwnFeed error`, {
           message: error.message,
         });
@@ -187,9 +187,11 @@ export class JVideoRoom {
 
     console.log("[janus][videoroom] Adding remote feed", id, userUUID, streams);
 
-    let remoteFeed = null;
+    const participantObj =
+      this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID);
+    participantObj.vID = id;
 
-    await this.createNewUser(id, userUUID);
+    let remoteFeed = null;
 
     this.jHandle.attach({
       plugin: "janus.plugin.videoroom",
@@ -338,7 +340,11 @@ export class JVideoRoom {
 
         if (!track.muted) {
           const stream = new MediaStream([track]);
-          this.onRemoteVideo.next({ stream, userUUID });
+          this.onRemoteVideo.next({
+            stream,
+            userUUID,
+            videoHandle: remoteFeed,
+          });
         }
       },
       oncleanup: function () {
@@ -426,20 +432,9 @@ export class JVideoRoom {
           console.log("[janus][videoroom] Got a list of participants:", list);
         } else if (msg["leaving"]) {
           // One of the publishers has gone away?
-          let jID = msg["leaving"];
-          const participantObj =
-            this.appContext.currentMeetingFacade.getPeerByJID(jID);
-
-          console.log(
-            "[janus][videoroom] Publisher left: " + jID,
-            participantObj
-          );
-
-          if (participantObj) {
-            this.appContext.currentMeetingFacade.removeUserAndCard(
-              participantObj.userUUID
-            );
-          }
+          // let vID = msg["leaving"];
+          // const participantObj = this.appContext.currentMeetingFacade.getPeerByVID(vID);
+          // console.log("[janus][videoroom] Publisher left: " + vID, participantObj.userUUID);
         }
       }
     }
@@ -496,25 +491,5 @@ export class JVideoRoom {
       escapedValue = escapedValue.replace(new RegExp(">", "g"), "&gt");
       return escapedValue;
     }
-  }
-
-  async createNewUser(id, userUUID) {
-    return;
-    return new Promise(async (resolve, reject) => {
-      try {
-        // race condition between videoroom and audiobridge
-        if (this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID)) {
-          return;
-        }
-
-        const participantObj: any =
-          await this.appContext.currentMeetingFacade.addParticipant(userUUID);
-
-        resolve(participantObj);
-      } catch (e) {
-        console.log(e);
-        reject(e);
-      }
-    });
   }
 }

@@ -39,7 +39,7 @@ export class JoinoptionsComponent implements OnInit {
   ngOnInit() {
     this.appContext.isActiveInMeeting = true;
     this.isOnlyScreen = this.meetingDetails.isOnlyScreen;
-    this.appContext.checkAndEndTour('root');
+    this.appContext.checkAndEndTour("root");
   }
 
   // ngAfterViewInit() {
@@ -78,7 +78,7 @@ export class JoinoptionsComponent implements OnInit {
 
         this.appContext.avSelected.videoKind = kind;
         this.appContext.avSelected.audioKind = this.isAudioOn;
-        
+
         this.userInput.next({
           audioKind: this.isAudioOn,
           videoKind: kind,

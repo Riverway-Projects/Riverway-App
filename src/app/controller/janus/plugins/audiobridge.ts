@@ -12,6 +12,7 @@ export class JAudioBridge {
   onLocalAudio = new Subject();
   onRemoteAudio = new Subject();
   onNewUser = new Subject();
+  onLeave = new Subject();
   opaqueId = "audiobridge-" + Janus.randomString(12);
   meeting: any = {};
   details = null;
@@ -192,30 +193,31 @@ export class JAudioBridge {
 
         // Any room participant? only in AB
         if (msg["participants"] && msg["participants"].length > 0) {
-          this.createNewUsersUI(msg["participants"]);
+          msg["participants"].map((participant) => {
+            const participantObj =
+              this.appContext.currentMeetingFacade.getPeerByUserUUID(
+                participant.display
+              );
+            participantObj.aID = participant.id;
+          });
         }
       } else if (event === "destroyed") {
         // The room has been destroyed
         console.warn("[janus][audiobridge] The room has been destroyed!");
       } else if (event === "event") {
         if (msg["participants"] && msg["participants"].length > 0) {
-          this.createNewUsersUI(msg["participants"]);
+          msg["participants"].map((participant) => {
+            const participantObj =
+              this.appContext.currentMeetingFacade.getPeerByUserUUID(
+                participant.display
+              );
+            participantObj.aID = participant.id;
+          });
         } else if (msg["leaving"]) {
           // One of the publishers has gone away?
-          let jID = msg["leaving"];
-          const participantObj =
-            this.appContext.currentMeetingFacade.getPeerByJID(jID);
-
-          console.log(
-            "[janus][audiobridge] Publisher left: " + jID,
-            participantObj
-          );
-
-          if (participantObj) {
-            this.appContext.currentMeetingFacade.removeUserAndCard(
-              participantObj.userUUID
-            );
-          }
+          let aID = msg["leaving"];
+          console.log("[janus][audiobridge] Publisher left: " + aID);
+          this.onLeave.next(aID);
         }
       }
     }
@@ -259,30 +261,6 @@ export class JAudioBridge {
       let escapedValue = value.replace(new RegExp("<", "g"), "&lt");
       escapedValue = escapedValue.replace(new RegExp(">", "g"), "&gt");
       return escapedValue;
-    }
-  }
-
-  async createNewUsersUI(list) {
-    console.log("[janus][audiobridge] Got a list of participants:", list);
-
-    for (let f in list) {
-      let id = list[f]["id"];
-      let userUUID = this.escapeXmlTags(list[f]["display"]);
-
-      // race condition between videoroom and audiobridge
-      if (this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID)) {
-        return;
-      }
-
-      try {
-        const participantObj: any =
-          await this.appContext.currentMeetingFacade.addParticipant(userUUID);
-        // this ID is required for removal of card.
-        participantObj.jID = id;
-        this.onNewUser.next(userUUID);
-      } catch (e) {
-        console.log(e);
-      }
     }
   }
 }
