@@ -823,10 +823,10 @@ export class ApiService {
       );
   }
 
-  getMeetingDetails(meetingUUID) {
+  getMeetingDetailsWithToken(meetingUUID) {
     return this._http
       .post(
-        `${this.util.getMeetingUrl("getMeetingDetails")}`,
+        `${this.util.getMeetingUrl("getMeetingDetailsWithToken")}`,
         { meetingUUID },
         {
           withCredentials: true,
@@ -837,7 +837,7 @@ export class ApiService {
           // Log the result or error
           (data) => {},
           (error) => {
-            // this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "getMeetingDetailsWithToken error: " + error.message, 5000);
             console.error(error);
           }
         )

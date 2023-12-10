@@ -128,11 +128,12 @@ export class JVideoRoom {
             // attach to self card
             // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
             // emit local stream to all.
-            this.onLocalVideo.next(stream);
 
             if (this.appContext.avSelected.videoKind == "withoutVideo") {
               this.appContext.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
             }
+
+            this.onLocalVideo.next(stream);
           }
         },
         oncleanup: function () {

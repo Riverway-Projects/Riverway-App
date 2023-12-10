@@ -42,8 +42,7 @@ export class CreatemeetingComponent implements OnInit {
     });
 
     this.appContext.isActiveInMeeting = true;
-    this.appContext.checkAndEndTour('root');
-
+    this.appContext.checkAndEndTour("root");
   }
 
   close() {
@@ -72,7 +71,6 @@ export class CreatemeetingComponent implements OnInit {
       this.api
         .createMeeting({
           meetingName: this.registerForm.value.meetingName,
-          isOnlyScreen: this.isOnlyScreen.toString(),
         })
         .subscribe((meetingData: any) => {
           if (meetingData.status == "failed") {

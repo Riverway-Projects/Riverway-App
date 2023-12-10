@@ -85,7 +85,6 @@ export class MeetingDialogComponent implements OnInit {
   showRenameMeetingTitle: Boolean = false;
 
   otum: string;
-  token: string;
   audioKind: Boolean;
   videoKind: string;
   meetingDetails: any;
@@ -408,6 +407,7 @@ export class MeetingDialogComponent implements OnInit {
       }
 
       this.appContext.peermanager = new PeertoPeerManager(this.inject);
+
       if (this.newMeeting == true) {
         // join click, new meeting
         this.startMeeting();
@@ -594,7 +594,6 @@ export class MeetingDialogComponent implements OnInit {
       this.hostFacade = this.meetingFacade.getHost();
 
       let isInitiated: any = await this.meetingFacade.joinMeeting(
-        this.token,
         this.appContext.currentUser,
         this.meetingDetails
       );
@@ -695,42 +694,36 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   async joinMeeting() {
-    this.api
-      .getMeetingDetails(this.meetingDetails.meetingUUID)
-      .subscribe(async (newMeetingData: any) => {
-        let meetingDetails = newMeetingData.meetingData;
-        if (
-          meetingDetails.meetingEnded == "true" &&
-          meetingDetails.createdby !== this.appContext.currentUser.userUUID
-        ) {
-          this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
-          this.common.nextMessageAwait.next({
-            main: "Meeting Has Ended!",
-            sub: "Meeting you are trying to join has ended.",
-          });
-          return;
-        } else {
-          try {
-            let isJoinedMeeting = await this.meetingFacade.joinMeeting(
-              this.token,
-              this.appContext.currentUser,
-              this.meetingDetails
-            );
-
-            this.hostFacade = this.meetingFacade.getHost();
-
-            if (isJoinedMeeting) {
-              this.meetingOperation("joined");
-            }
-          } catch (error) {
-            this.logger.error(
-              "UI",
-              "Angular exception handler inside joinMeeting() in meeting-dialog.component",
-              error
-            );
-          }
-        }
+    if (
+      this.meetingDetails.meetingEnded == "true" &&
+      this.meetingDetails.createdby !== this.appContext.currentUser.userUUID
+    ) {
+      this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: "Meeting Has Ended!",
+        sub: "Meeting you are trying to join has ended.",
       });
+      return;
+    } else {
+      try {
+        let isJoinedMeeting = await this.meetingFacade.joinMeeting(
+          this.appContext.currentUser,
+          this.meetingDetails
+        );
+
+        this.hostFacade = this.meetingFacade.getHost();
+
+        if (isJoinedMeeting) {
+          this.meetingOperation("joined");
+        }
+      } catch (error) {
+        this.logger.error(
+          "UI",
+          "Angular exception handler inside joinMeeting() in meeting-dialog.component",
+          error
+        );
+      }
+    }
   }
 
   async meetingOperation(type: string) {
@@ -756,6 +749,8 @@ export class MeetingDialogComponent implements OnInit {
                 this.meetingFacade.addParticipantNew(userObj);
               }
             });
+
+            this.meetingFacade.sendPeerStatus();
           }
         });
 
@@ -964,11 +959,11 @@ export class MeetingDialogComponent implements OnInit {
         `User=>'${this.appContext.currentUser["userName"]}' ${
           this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
         } screenshare from meeting-control in meeting=>'${
-          this.meetingFacade.meetingData["meetingName"]
+          this.meetingFacade.meeting["meetingName"]
         }'`,
         {
           currentUser: this.appContext.currentUser,
-          meetingDetails: this.meetingFacade.meetingData,
+          meetingDetails: this.meetingFacade.meeting,
         }
       );
 

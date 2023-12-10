@@ -20,7 +20,7 @@ import { PeertoPeerManager } from "./peertopeermanager";
 
 class MeetingState {
   meetingUUID: string;
-  meetingTopic: string;
+  meetingName: string;
   meetingCreatedTS;
   createdby;
   link: string;
@@ -36,11 +36,12 @@ class MeetingState {
   isConfirmUnmute = false;
   participantsSpeakings = [];
   token;
+  cohost;
 }
 
 export class Meeting {
   // Concept: Update State in this object and inform GUI
-  //  meeting:MeetingState;
+  meeting: MeetingState;
   apiService: ApiService;
   appContext: ContextService;
   error: ErrorService;
@@ -57,7 +58,6 @@ export class Meeting {
   screenSharedBy: any = {};
   meetingUsersList;
   media: any;
-  meetingData: any;
   host;
 
   requestQueueListObs = new Subject();
@@ -80,7 +80,6 @@ export class Meeting {
 
   peermanager: PeertoPeerManager;
   selfUser: SelfUser;
-  meeting: any;
   otum: any;
   receivedPeerRq = {};
   approveList = [];
@@ -108,10 +107,8 @@ export class Meeting {
     this.appContext.isActiveInMeeting = true;
 
     //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
-    //  this.peermanager = new Backendpeer(inject);
     this.meeting = new MeetingState();
     this.meeting.participants = {};
-    this.meeting.gotPeers = {};
     this.receivedPeerRq = {};
     this.approveList = [];
     this.appContext.currentMeetingFacade = this;
@@ -150,7 +147,6 @@ export class Meeting {
           .getTracks()
           .forEach((track) => track.stop());
         this.meeting.participants = {};
-        this.meeting.gotPeers = {};
         this.meeting = null;
 
         if (document.querySelector("#videos"))
@@ -396,6 +392,7 @@ export class Meeting {
         if (userObj) {
           console.log("[debug] new user joiend", userObj);
           this.addParticipantNew(userObj);
+          this.sendPeerStatus();
         }
       })
     );
@@ -410,17 +407,7 @@ export class Meeting {
     };
 
     setInterval(() => {
-      let videoStatus =
-        this.appContext.localStream?.getVideoTracks()[0]?.enabled;
-      let audioStatus =
-        this.appContext.localStream?.getAudioTracks()[0]?.enabled;
-      this.rtc.sendPeerStatus({
-        audioStatus: audioStatus,
-        videoStatus: videoStatus,
-        userName: this.selfUser.userName,
-        waving: this.selfUser.isWavingHand,
-      });
-
+      this.sendPeerStatus();
       if (this.rtc.connected) {
         this.rtc.sendPing({ timestamp: Date.now() });
       }
@@ -497,13 +484,22 @@ export class Meeting {
     this.rtc.verifyConnections({ ...this.getConnectedUsers() });
   }
 
-  createMeeting(meetingTopic, selfUser) {
+  sendPeerStatus() {
+    this.rtc.sendPeerStatus({
+      audioStatus: !this.appContext.peermanager?.isAudioMuted(),
+      videoStatus: !this.appContext.peermanager?.isVideoMuted(),
+      userName: this.selfUser.userName,
+      waving: this.selfUser.isWavingHand,
+    });
+  }
+
+  createMeeting(meetingName, selfUser) {
     return new Promise((resolve, reject) => {
-      this.apiService.createMeeting(meetingTopic).subscribe((data: any) => {
+      this.apiService.createMeeting(meetingName).subscribe((data: any) => {
         if (data.meetingData && data.meetingData["meetingUUID"]) {
           let meetingObj = { ...data.meetingData };
           this.meeting.meetingUUID = data.meetingData["meetingUUID"];
-          this.meeting.meetingTopic = data.meetingData["meetingName"];
+          this.meeting.meetingName = data.meetingData["meetingName"];
           this.meeting.createdby = data.meetingData["createdby"];
           this.meeting.token = data["meetingToken"];
           meetingObj.token = data["meetingToken"];
@@ -534,10 +530,9 @@ export class Meeting {
   }
 
   // called from meeting-dialog.component.ts
-  async joinMeeting(meetingToken, selfUser, meetingData) {
-    this.meetingData = meetingData;
+  async joinMeeting(selfUser, meetingData) {
     this.meeting.meetingUUID = meetingData["meetingUUID"];
-    this.meeting.meetingTopic = meetingData["meetingName"];
+    this.meeting.meetingName = meetingData["meetingName"];
     this.appContext.currentMeeting = meetingData;
     this.logger.setMeeting(meetingData);
     const isHost = meetingData.createdby === selfUser.userUUID;
@@ -566,7 +561,7 @@ export class Meeting {
       );
 
       this.apiService
-        .joinMeeting(meetingData["meetingUUID"])
+        .joinMeeting(this.meeting.meetingUUID)
         .subscribe(async (joinedData: any) => {
           if (joinedData.status == "success") {
             this.logger.info(
@@ -605,22 +600,22 @@ export class Meeting {
     return this.host;
   }
 
-  verifyMeetingToken(token, resolve?) {
-    this.rtc.verifyMeetingToken(token, async (cb) => {
-      this.logger.info(
-        "Facade",
-        `Meeting token verification complete.`,
-        this.selfUser.participant,
-        this.meeting.meetingUUID
-      );
+  // verifyMeetingToken(token, resolve?) {
+  //   this.rtc.verifyMeetingToken(token, async (cb) => {
+  //     this.logger.info(
+  //       "Facade",
+  //       `Meeting token verification complete.`,
+  //       this.selfUser.participant,
+  //       this.meeting.meetingUUID
+  //     );
 
-      if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
-        this.rtc.getScreenShare();
-      }
+  //     if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
+  //       this.rtc.getScreenShare();
+  //     }
 
-      if (resolve) resolve(this.meeting);
-    });
-  }
+  //     if (resolve) resolve(this.meeting);
+  //   });
+  // }
 
   uploadImage(imageUrl, cb) {
     const img: any = new Image();
@@ -712,10 +707,9 @@ export class Meeting {
       })
       .subscribe((data) => {
         this.meeting.cohost = userUUID;
-        this.meetingData.cohost = userUUID;
         this.appContext.showSnackBar("success", "Co-Host created!", 2000);
         this.rtc.userStateChange(
-          { type: "cohost-created", data: this.meetingData.cohost },
+          { type: "cohost-created", data: this.meeting.cohost },
           function () {}
         );
       });
@@ -970,14 +964,6 @@ export class Meeting {
 
           // join Janus meeting
           this.appContext.peermanager.joinJRoom();
-
-          this.apiService
-            .getMeetingDetails(this.meeting.meetingUUID)
-            .subscribe((data: any) => {
-              let meetingData = data.meetingData;
-              this.meetingData.cohost = meetingData.cohost || undefined;
-              this.meeting.cohost = meetingData.cohost || undefined;
-            });
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
             main: "Awaiting Confirmation",
@@ -1165,7 +1151,10 @@ export class Meeting {
       const { userUUID } = userObj;
 
       if (this.meeting.participants[userUUID]) {
-        console.log("[debug] user already exists", this.meeting.participants[userUUID]);
+        console.log(
+          "[debug] user already exists",
+          this.meeting.participants[userUUID]
+        );
         res(this.meeting.participants[userUUID]);
         return;
       }
@@ -1176,11 +1165,15 @@ export class Meeting {
         this.inject,
         this
       );
- 
+
       this.meeting.participants[userUUID] = participantObj;
-      console.log("[debug] participant facade created", participantObj, this.meetingPeerObs.observed);
-      this.meetingPeerObs.next(participantObj); // create card UI 
-  
+      console.log(
+        "[debug] participant facade created",
+        participantObj,
+        this.meetingPeerObs.observed
+      );
+      this.meetingPeerObs.next(participantObj); // create card UI
+
       // get image
       const { imageID, imageType } = userObj;
       if (imageID) {
@@ -1244,6 +1237,10 @@ export class Meeting {
     } else {
       this.meeting.participants[userUUID]?.toggleAV(type);
     }
+  }
+
+  setSelfAVState() {
+    this.selfUser.setSelfAVState(); 
   }
 
   getChatHistory(ID, isGroup = false) {
@@ -1615,17 +1612,15 @@ export class Meeting {
   }
 
   updateMeetingName(meetingName) {
-    if (this.appContext.currentUser.userUUID === this.meetingData.createdby) {
+    if (this.appContext.currentUser.userUUID === this.meeting.createdby) {
       if (meetingName && meetingName.trim().length > 0) {
         this.apiService
           .updateMeetingDetails({
             meetingUUID: this.getMeetingUUID(),
             meetingName,
-            meetingTopic: meetingName,
           })
           .subscribe((data) => {
             this.meeting.meetingName = meetingName;
-            this.meeting.meetingTopic = meetingName;
             this.rtc.userStateChange(
               {
                 type: "meeting-update",

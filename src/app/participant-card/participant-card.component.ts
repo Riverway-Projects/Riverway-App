@@ -30,7 +30,7 @@ export class ParticipantCardComponent implements AfterViewInit {
     // this.participantFacade.createAudioMeter(this.appContext.localStream);
   }
 
-  // async adjustBandwidth(bandwidth) {
+  async adjustBandwidth(bandwidth) {
   //   if (bandwidth == "custom") {
   //     this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
   //     return;
@@ -48,7 +48,7 @@ export class ParticipantCardComponent implements AfterViewInit {
   //   }
 
   //   this.appContext.currentBandwidth = bandwidth;
-  // }
+  }
 
   // retryJoining() {
   //   this.participantFacade.currentConnectionState = "retrying...";

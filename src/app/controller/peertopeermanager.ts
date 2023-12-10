@@ -28,6 +28,7 @@ export class PeertoPeerManager {
           // create janus js peer connection
           this.jPeer = new JPeer(this.appContext, this.logger);
           await this.jPeer.setup();
+          this.cWindow.jp = this.jPeer;
 
           this.setupServerSubscribers();
         } else {
@@ -102,6 +103,7 @@ export class PeertoPeerManager {
           this.appContext.currentMeetingFacade
         );
         this.appContext.currentMeetingFacade.selfUser.vStream = stream;
+        this.appContext.currentMeetingFacade.setSelfAVState();
       });
     }
 
@@ -215,7 +217,7 @@ export class PeertoPeerManager {
 
   isAudioMuted() {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.audioRoom?.audioHandle?.isAudioMuted();
+      return this.jPeer.isAudioMuted();
     }
 
     return false;
@@ -223,7 +225,7 @@ export class PeertoPeerManager {
 
   isVideoMuted() {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.videoRoom?.videoHandle?.isVideoMuted();
+      return this.jPeer.isVideoMuted();
     }
 
     return false;

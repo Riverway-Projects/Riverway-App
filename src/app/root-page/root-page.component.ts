@@ -85,8 +85,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   meetingDetails: any;
   hostrefreshmeeting;
 
-  videoKind: string;
-  audioKind: Boolean;
   meetingToken: string;
   newMeeting: Boolean = false;
   otumEntered: Boolean = false;
@@ -361,19 +359,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingDialog = false;
-    // this.appContext.localStream = await this.localMedia.getMedia(
-    //   event.audioKind,
-    //   event.videoKind,
-    //   this.meetingDetails
-    // );
 
     let meetingDialogReference = this.meetingContainer.createComponent(
       this.meetingDialogFactory
     );
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.audioKind = event.audioKind;
-    meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
+    meetingDialogReferenceInstance.meetingName = event.meetingTopic;
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
     return;
@@ -381,7 +372,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
-    this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
+    this.api.getMeetingDetailsWithToken(meetingUUID).subscribe((data: any) => {
       const {
         meetingData: { meetingEnded, createdby },
       } = data;
@@ -394,7 +385,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       } else {
         this.logger.info("UI", "Clicked on join button in root.");
       }
-      this.createMeetingInput(data);
+
+      this.showJoinOptions(data);
     });
   }
 
@@ -403,20 +395,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.inviteMeetingDetails = meetingDetails;
   }
 
-  createMeetingInput(data: any) {
+  showJoinOptions(data: any) {
     if (this.appContext.isMobile) {
       this.isAppFG = true;
       localStorage.setItem("isAppFG", "false");
     }
+
     this.showCreateMeetingDialog = false;
     this.meetingDetails = data["meetingData"];
     this.meetingToken = data["meetingToken"];
+    this.meetingDetails.meetingToken = this.meetingToken;
     this.newMeeting = true;
     this.showjoinoptions = true;
 
-    let meetingData = data["meetingData"];
-    meetingData["meetingToken"] = data["meetingToken"];
-    this.logger.setMeeting(meetingData);
+    this.logger.setMeeting(this.meetingDetails);
   }
 
   scheduledMeetingData() {}
@@ -531,7 +523,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (!refreshOpen) {
       this.logger.info("UI", "Join meeting button clicked", {});
     }
-
+ 
     if (
       this.appContext.currentUser ||
       Object.keys(this.appContext.meetingCheckData["user"]).length
@@ -539,9 +531,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.showJoinOtumMeet = true;
       this.appContext.checkAndEndTour("root");
       this.logger.info("UI", "OTUM join dialog opened");
-      setTimeout(() => {
-        this.inputConferenceCode.nativeElement.focus();
-      }, 300);
+      // setTimeout(() => {
+      //   this.inputConferenceCode.nativeElement.focus();
+      // }, 300);
     } else {
       this.showCreateUser = true;
       this.cWindow.localStorage.setItem("isRegistering", "1");
@@ -688,61 +680,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
-  joinReqApproved($event) {
-    if ($event == "approved") {
-      this.showconfirm = false;
-      this.showJoinOtumMeet = false;
-      this.createMeetingDialog();
-    }
-  }
-
-  joinReqRejected($event) {
+  async createMeetingDialog() {
     this.showjoinoptions = false;
-  }
-
-  async createMeetingDialogOtum(event) {
-    this.showjoinoptions = false;
-    this.createMeetingDialog();
-  }
-
-  createMeetingDialogAVInput(event) {
-    this.audioKind = event.audioKind;
-    this.videoKind = event.videoKind;
-    this.createMeetingDialog(event.cb); // event not going to be used.
-  }
-
-  async createMeetingDialog(cb = null) {
-    // this.appContext.localStream = await this.localMedia.getMedia(
-    //   this.audioKind,
-    //   this.videoKind,
-    //   this.meetingDetails
-    // );
-    if (!this.meetingToken) {
-      this.api
-        .getMeetingToken(this.meetingDetails["meetingUUID"])
-        .subscribe((data) => {
-          this.meetingToken = data["meetingToken"];
-          this.createMeetingDialogComponent(cb);
-        });
-    } else {
-      this.createMeetingDialogComponent(cb);
-    }
-  }
-
-  createMeetingDialogComponent(cb = null) {
-    this.showjoinoptions = false;
-    if (typeof cb == "function") {
-      cb();
-    }
 
     let meetingDialogReference = this.meetingContainer.createComponent(
       this.meetingDialogFactory
     );
+
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = this.videoKind;
-    meetingDialogReferenceInstance.audioKind = this.audioKind;
     meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
-    meetingDialogReferenceInstance.token = this.meetingToken;
     meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);

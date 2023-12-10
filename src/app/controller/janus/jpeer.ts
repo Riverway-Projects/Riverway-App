@@ -201,6 +201,14 @@ export class JPeer {
     return this.onScreenshareStream;
   }
 
+  isVideoMuted() {
+    return this.videoRoom?.videoHandle?.isVideoMuted()
+  }
+
+  isAudioMuted() {
+    return this.audioRoom?.audioHandle?.isVideoMuted()
+  }
+
   createScreenshareRoom() {
     return this.screenRoom.createScreenshareRoom();
   }

@@ -58,12 +58,12 @@ export class MeetingControlsComponent implements OnInit {
   showParticipantListWindow() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]}'`,
+      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`,
       {
         currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meetingData,
+        meetingDetails: this.meetingFacade.meeting,
       },
-      this.meetingFacade.meetingData["meetingUUID"]
+      this.meetingFacade.meeting["meetingUUID"]
     );
 
     this.appContext.showParticipantWindow.next("show");
@@ -72,12 +72,12 @@ export class MeetingControlsComponent implements OnInit {
   showInvite() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]}'`,
+      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`,
       {
         currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meetingData,
+        meetingDetails: this.meetingFacade.meeting,
       },
-      this.meetingFacade.meetingData["meetingUUID"]
+      this.meetingFacade.meeting["meetingUUID"]
     );
 
     this.appContext.showMeetingInvite = true;
@@ -133,11 +133,11 @@ export class MeetingControlsComponent implements OnInit {
         `User=>'${this.appContext.currentUser["userName"]}' ${
           this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
         } screenshare from meeting-control in meeting=>'${
-          this.meetingFacade.meetingData["meetingName"]
+          this.meetingFacade.meeting["meetingName"]
         }'`,
         {
           currentUser: this.appContext.currentUser,
-          meetingDetails: this.meetingFacade.meetingData,
+          meetingDetails: this.meetingFacade.meeting,
         }
       );
 
@@ -248,7 +248,7 @@ export class MeetingControlsComponent implements OnInit {
       document.body.appendChild(a);
       a.style = "display: none";
       a.href = url;
-      a.download = `${this.meetingFacade.meetingData["meetingName"]}.webm`;
+      a.download = `${this.meetingFacade.meeting["meetingName"]}.webm`;
       a.click();
       window.URL.revokeObjectURL(url);
 
@@ -261,7 +261,7 @@ export class MeetingControlsComponent implements OnInit {
         if (!timeout) {
           this.cWindow.open(
             `${location.origin}/recordings/${btoa(
-              this.meetingFacade.meetingData["meetingUUID"]
+              this.meetingFacade.meeting["meetingUUID"]
             )}`
           );
         }

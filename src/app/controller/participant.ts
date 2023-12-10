@@ -146,7 +146,7 @@ export class Participant {
         .hostChangeListener(this.userUUID)
         .subscribe(async (data: any) => {
           this.meetingFacade.meeting.createdby = this.userUUID;
-          this.meetingFacade.meetingData.createdby = this.userUUID;
+          this.meetingFacade.meeting.createdby = this.userUUID;
           this.appContext.showSnackBar(
             "success",
             "You are the host now.",
