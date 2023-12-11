@@ -960,11 +960,7 @@ export class MeetingDialogComponent implements OnInit {
           this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
         } screenshare from meeting-control in meeting=>'${
           this.meetingFacade.meeting["meetingName"]
-        }'`,
-        {
-          currentUser: this.appContext.currentUser,
-          meetingDetails: this.meetingFacade.meeting,
-        }
+        }'`
       );
 
       this.meetingFacade.startScreenshare();
