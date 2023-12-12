@@ -79,6 +79,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
   customerRoomid;
   deliveryloc:any;
   currentuser;
+  customerAddressModel = "";
+  mapmove:boolean = false;
   ngOnInit() {
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
@@ -220,7 +222,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     console.log(res,"res from socket directions customer view")
                       if(this.customerDetails.taskId === res?.taskId){
                        let obj = this.deliveryloc;
+                       if(this.mapmove === false) {
                         this.origin =  obj;
+                        setTimeout(()=>{
+                          this.mapmove = false;
+                        },500);
+                        
+                       }
                         this.distanceData = res?.distance;
                       }
                     })
@@ -241,6 +249,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 let del = { lat:null, lng: null,userUUID:this.currentuser?.userUUID,userName:this.currentuser?.userName,
                   info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
                 this.customerDetails = task?.task;
+                this.customerAddressModel = this.customerDetails?.custAddr;
                 this.data.push(del);
                 // alert("test")
                 for (let i = 0; i < this.data?.length;i++) {
@@ -266,7 +275,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.data[i].lng = locp?.lng;
                     this.origin = locp;
                     this.deliveryloc = locp;
-                   
                   }
                 }
                 
@@ -387,6 +395,26 @@ feedbackPopup(){
   infotabsShow(data){
     this.infoShow = data;
   }
+  centerChanged(ev){
+  console.log(ev,"ev checking");
+  this.mapmove = true;
+
+  }
+  disableMapmove(){
+    console.log(this.destination,"this.destination")
+    this.lat = null;
+    this.lng = null;
+    setTimeout(()=>{
+      this.lat = this.destination?.lat;
+      this.lng = this.destination?.lng;
+   
+  },100);
+  setTimeout(()=>{
+    this.mapmove = false;
+  },500)
+
+
+  }
   copyURL(source?) {
     
     let isActive = $('#share_modal_id').hasClass('active');
@@ -445,33 +473,36 @@ public markerOptions = {
       infoWindow: ``
   },
 };
-AddressChangeSel(ev,data,mai,i){
+AddressChangeSel(i){
+console.log(i,"index")
+  // ev,data,mai,i
   // console.log(ev,data,"address");
-  this.markerApproachData[mai]['checked'] = true;
-  // for(let k = 0; k < this.markerApproachData?.length;i++){
-  if(data?.title === 'Search Destination'){
-    // alert("true")
-    this.addressShow = true;
-    this.markerMoveShow = false;
-    this.data[i].markermove = false;
-    this.showUpdateLocation = false;
-    this.showSubmitUpdateLocation = true;
-    // this.data[i].info = false;
-  }else{
-    // alert("false")
-    this.addressShow = false;
-    this.markerMoveShow = true;
-    this.data[i].markermove = true;
-    this.data[i].info = false;
-    this.showUpdateLocation = false;
-    this.showSubmitUpdateLocation = false;
+  // this.markerApproachData[mai]['checked'] = true;
+  // // for(let k = 0; k < this.markerApproachData?.length;i++){
+  // if(data?.title === 'Search Destination'){
+  //   // alert("true")
+  //   this.addressShow = true;
+  //   this.markerMoveShow = false;
+  //   this.data[i].markermove = false;
+  //   this.showUpdateLocation = false;
+  //   this.showSubmitUpdateLocation = true;
+  //   // this.data[i].info = false;
+  // }else{
+  //   // alert("false")
+  //   this.addressShow = false;
+  //   this.markerMoveShow = true;
+  //   this.data[i].markermove = true;
+  //   this.data[i].info = false;
+  //   this.showUpdateLocation = false;
+  //   this.showSubmitUpdateLocation = false;
    
-  }
+  // }
 // }
+this.data[i].markermove = true;
   
 }
 handleAddressChange(address: any) {
-  // console.log(address,"address")
+  console.log(address,"address")
   let addr = address?.name ? address?.name +',':'';
   let final = addr + address.formatted_address;
   this.changeAddress.addr = final;
@@ -589,44 +620,68 @@ markerDragEnd(m, event){
     this.addressShow = false;
     this.showUpdateLocation = false;
     this.showSubmitUpdateLocation = false;
-    for(let i = 0; i < this.markerApproachData?.length; i++){
-      this.markerApproachData[i].checked = false;
-    }
-    this.destination = {lat:this.changeAddress?.lat,lng:this.changeAddress?.lon}
-    this.customerDetails.custAddr = this.changeAddress?.addr;
-    this.customerDetails.custAddrLat = this.changeAddress?.lat;
-    this.customerDetails.custAddrLon = this.changeAddress?.lon;
-    // console.log(this.destination,"this.destination")
-    // console.log(this.customerDetails,"this.customerDetails")
-   
-    for (let i = 0; i < this.data?.length;i++) {
-      // console.log(res,this.data[i],"loop")
-    // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-    // console.log(this.data[i],"this.data[i]")
-     if(data?.userUUID == this.data[i]?.userUUID){
-      this.data[i]['lat'] = this.changeAddress?.lat;
-      this.data[i]['lng'] = this.changeAddress?.lon;
-     }else{
-
-      // let loc:any =this.data[i]?.lastLoc;
-      // // console.log(loc,this.data[i],"loc parse")
-      //  this.data[i]['lat'] = loc?.lat;
-      //  this.data[i]['lng'] = loc?.lng;
-      // //  this.data[i]['userName'] = res?.userName;
-      // //  this.origin = {lat:loc?.lat,lng:loc?.lng}
-      //  this.deliveryloc = loc;
-      //  this.deliveryloc.lng = loc?.lat;
-      //  console.log(this.data[i],"data socket changed ")
-      //  this.userListData[i].currentTS = res?.currentTS;
-      // const mexicoCity = new google.maps.LatLng( this.data[i]['lat'],this.data[i]['lng']);
-      // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-      // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-      // const finaldis:any = distance.toFixed(3);
-      // this.distance = (finaldis/1000).toFixed(3);
-      // console.log(finaldis,"distance")
-      // console.log(finaldis/1000,"km")
-        } 
-      }
+    // for(let i = 0; i < this.markerApproachData?.length; i++){
+    //   this.markerApproachData[i].checked = false;
+    // }
+    const ca =   {
+      taskId: this.customerDetails.taskId,
+      custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
+   };
+   // console.log(addr,"address input delivery")
+       this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
+         // alert("api updated")
+       
+        
+         // console.log(this.destination,"this.destination")
+         // console.log(this.customerDetails,"this.customerDetails")
+         setTimeout(()=>{
+          this.destination = {lat:this.changeAddress?.lat,lng:this.changeAddress?.lon}
+         this.customerDetails.custAddr = this.changeAddress?.addr;
+         this.customerDetails.custAddrLat = this.changeAddress?.lat;
+         this.customerDetails.custAddrLon = this.changeAddress?.lon;
+         this.customerAddressModel = this.changeAddress?.addr;
+         console.log(this.customerDetails,"customerDetails")
+         this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+           },100)
+         for (let i = 0; i < this.data?.length;i++) {
+           // console.log(res,this.data[i],"loop")
+         // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+         // console.log(this.data[i],"this.data[i]")
+          if(data?.userUUID == this.data[i]?.userUUID){
+           this.data[i]['lat'] = this.changeAddress?.lat;
+           this.data[i]['lng'] = this.changeAddress?.lon;
+          }else{
+     
+           // let loc:any =this.data[i]?.lastLoc;
+           // // console.log(loc,this.data[i],"loc parse")
+           //  this.data[i]['lat'] = loc?.lat;
+           //  this.data[i]['lng'] = loc?.lng;
+           // //  this.data[i]['userName'] = res?.userName;
+           // //  this.origin = {lat:loc?.lat,lng:loc?.lng}
+           //  this.deliveryloc = loc;
+           //  this.deliveryloc.lng = loc?.lat;
+           //  console.log(this.data[i],"data socket changed ")
+           //  this.userListData[i].currentTS = res?.currentTS;
+           // const mexicoCity = new google.maps.LatLng( this.data[i]['lat'],this.data[i]['lng']);
+           // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
+           // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
+           // const finaldis:any = distance.toFixed(3);
+           // this.distance = (finaldis/1000).toFixed(3);
+           // console.log(finaldis,"distance")
+           // console.log(finaldis/1000,"km")
+             } 
+           }
+         
+        
+         this.toastr.info(res1?.message);
+       },
+       err=>{
+         console.log(err,"eror")
+         this.toastr.error(err?.error?.message);
+       }
+       )
+      //  
+ 
    }
 }
 

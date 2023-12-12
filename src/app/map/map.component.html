@@ -709,6 +709,89 @@
 <!-- <ng-container *ngFor="let task of userListData;let ti = index">
   <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index"> -->
 <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
+  <agm-marker *ngIf="destination?.lat != undefined" class="custom-marker" 
+  [iconUrl]="
+  {
+    url:'../../assets/img/cd.svg',
+    scaledSize: {
+        width: 60,
+          height:88
+    }
+  }" 
+  (markerClick)="clickedDirMarker()" [latitude]="destination?.lat" [longitude]="destination?.lng"
+    [animation]="an" >
+    <agm-info-window   class="chat_box rider-infowindow">
+      <div class="overflow-y-scroll" *ngIf="dirInfo">
+         <div class="chat_box teambox user_profile" id="team_user_profile">
+           <div  class="dirInfo-bg title_top_chat user_profile_top blue_c_bg  mbl-view" style="background-color: #0277b6 !important;">
+             <div class="chat_profile_top_inner">
+               <div style="margin-top: 0px;width:100px;">
+                <p class="profile_name">{{currentTaskData?.custName}}</p>
+                <p class="order-id profile_name">Order ID: {{currentTaskData?.orderId}}</p>
+               </div>
+               <div class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+                  <span class="customer-name"></span>
+                </div>           
+               <div class="teambox_edit_close agm-info-window-close-icon" (click)="dirInfoClose()" >
+                 <a href="javascript:void(0)">
+                   <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+                 </a>
+               </div>
+             </div>
+           </div>
+           <!--user image start here -->
+           <div class="sub_bottom_bx user_profile_bot">
+             <div class="profile_user">
+               <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />           
+           </div>
+             <!-- modified edit -->
+             <h4 class="last-seen"></h4>
+             <h4 class="profile-info"></h4>
+          </div>
+           <!--user image start here -->
+         </div>
+<!-- email and address etc user HTML end -->
+  <div #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+      <div class="email_container team_info_edit_wrapper" >
+        <div class="email_holder_new form_group" >
+          <span class="email_label re_edit_email"></span>
+         <div class="float-start w-100 text-left email-pad">
+            <a class="editEmail" href="javascript:void(0)" >
+              <mat-icon class="float-start info-icon"> email</mat-icon> 
+              <span class="details">{{currentTaskData?.custEmail}}</span></a>
+         </div>
+        </div>
+      </div>
+      <div class="phone_container">
+         <div class="phone_holder">
+            <div class="float-start w-100 text-left email-pad">
+              <a class="editMobile" href="javascript:void(0)" >
+                <mat-icon class="float-start info-icon"> phone</mat-icon> 
+                <span class="details">{{currentTaskData?.custMob}}</span></a>
+            </div>
+         </div>
+      </div>
+      <div class="phone_container">
+        <div class="phone_holder">
+          <span class="mobile_label re_edit_phone"></span>
+          <div class="float-start w-100 text-left email-pad address-width">
+            <a class="editMobile" href="javascript:void(0)" >
+              <div class="float-start address-icon">
+                <mat-icon class="float-start info-icon"> location_on</mat-icon>
+              </div>
+              <div class="float-start address-content mt-2 address-text">
+                {{currentTaskData?.custAddr}}
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+  </div>
+<!-- current user HTML end -->
+ </div>
+     </agm-info-window>
+  </agm-marker>
+
 </agm-direction>
 <!-- </ng-container>
 </ng-container> -->

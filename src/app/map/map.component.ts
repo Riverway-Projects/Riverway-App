@@ -191,6 +191,8 @@ mobileEditField:boolean = false;
   public renderOptions = {
     suppressMarkers: true,
 }
+dirInfo:boolean = false;
+// ../../assets/img/cd.svg
 public markerOptions = {
   origin: {
       icon: '',
@@ -200,10 +202,11 @@ public markerOptions = {
       infoWindow: ``
   },
   destination: {
-      icon: '../../assets/img/cd.svg',
-     
-      opacity: 1,
-      infoWindow: `<h1>`
+    icon: '',
+    height:0,
+    width:0,
+    opacity: 0,
+    infoWindow: ``
   },
 };
 loading:boolean = false;
@@ -1123,6 +1126,12 @@ getLat(data){
   
   // this.previous = infowindow;
   
+    }
+    clickedDirMarker(){
+      this.dirInfo = true;
+    }
+    dirInfoClose(){
+      this.dirInfo = false;
     }
     statusShowFun(data,i){
      this.userListData[i]['errorSelected'] = true;

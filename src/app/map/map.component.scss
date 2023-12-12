@@ -408,13 +408,55 @@ border: none;
 width: 150px;
 background: transparent;
 text-transform: capitalize;
+margin-bottom: 0px;
 }
-
+.chat_box .title_top_chat .order-id{
+    font-size: 12px !important;
+    word-break: keep-all !important;
+    width: 112px !important;
+    font-weight: bold !important;
+    color: #d3d6d8;
+}
+::ng-deep #team_info_list .email-pad{
+  padding: 5px 10px !important;
+}
+::ng-deep #team_info_list .address-width{
+max-width: 300px;
+}
+#team_info_list .address-icon{
+  width: 30px;
+}
+#team_info_list .address-content{
+  height: 80px;
+  overflow: auto;
+  width: 88%;
+  float: left !important;
+  color: #000000 !important;
+  font-weight: 500;
+}
+#team_info_list .address-text{
+font-size: 13px;
+}
+#team_info_list .info-icon{
+  color: #0277b6 !important;
+}
+#team_info_list .details{
+  position: relative;
+  top: 5px;
+  left: 5px;
+  color: #000000 !important;
+  font-weight: 500;
+}
+#team_info_list .icon-color{
+  color: '#0277b6';
+}
 .chat_box .profile_head {
 flex-grow: 1;
 height: 40px;
 }
-
+::ng-deep .dirInfo-bg{
+  background-color: #0277b6 !important;
+}
 .profile_name_audio {
 color: white;
 font-size: 18px;
@@ -4945,6 +4987,15 @@ width: 50px;
   ::ng-deep .delay-msg {
     top: 0px !important;
   }
+  #team_info_list .address-content{
+    height: 80px;
+    overflow: auto;
+    width: 82%;
+    float: left !important;
+    color: #000000 !important;
+    font-weight: 500;
+}
+
 }
 //info window bottom arrow start
 // ::ng-deep  .gm-style .gm-style-iw-tc::after {
@@ -5380,3 +5431,25 @@ p{
     // Additional styles if needed
   }
 }
+//rider info-window css start
+::ng-deep .rider-infowindow{
+
+  .close-icon-rider{
+    position: absolute;
+    right: 5px;
+    top: 10px;
+  }
+  .customer-name{
+    font-size: 18px;
+    position: relative;
+    left: -100px;
+  }
+  .order-id{
+    font-size: 12px !important;
+    word-break: keep-all !important;
+    width: 120px !important;
+    font-weight: bold !important;
+  }
+}
+
+//rider info-widow css end

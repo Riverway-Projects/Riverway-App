@@ -7,21 +7,21 @@
     <app-sidebar></app-sidebar>
   </div>
   <div class="main-container-holder">
-
     <app-header></app-header>
-
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
       <div class="task-accept-div" *ngIf="showContent">
-          <div class="rider-info">
+          <div class="rider-info text-center">
             <p class="rider-name">{{showData}}</p>
+            <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
+              Marker center</button>
           </div>
         <div class="divider-line"></div>
        </div>
       <div class="tracker-handles full-width">
         <ng-container *ngIf="data?.length > 0">
         <agm-map [latitude]="lat" [longitude]="lng" 
-     
+        (centerChange)="centerChanged($event)"
         
     [disableDefaultUI]="false">
     
@@ -177,14 +177,71 @@
                 <button class="close-icon" (click)="closeInfo(item,i)"><mat-icon>close</mat-icon></button>
               </div>
                 <div class="address">
-                  <div  *ngIf="!addressShow" class="popup-main-div"> 
-                    <div class="destination-popup-head">
-                  <p class="order-id pt-2">Order ID: <span>{{customerDetails?.orderId}}</span></p>
-                  <p class="mb-0 pt-2 customer-mobile">Mobile: <span>{{customerDetails?.custMob}}</span></p>
-                  <p class="mb-0 customer-email">Email: <span>{{customerDetails?.custEmail}}</span></p>
+                  <div   class="popup-main-div"> 
+                    <div class="destination-popup-head pb-2">
+                  <p class="order-id pt-2">{{customerDetails?.custName}} <span class="order-heading"><code class="color-white">(</code>Order ID: {{customerDetails?.orderId}}<code class="color-white">)</code></span></p>
+                  <!-- <p class="mb-0 pt-2 customer-mobile">Mobile: <span>{{customerDetails?.custMob}}</span></p>
+                  <p class="mb-0 customer-email">Email: <span>{{customerDetails?.custEmail}}</span></p> -->
                 </div>
-                  <p *ngIf="!showUpdateLocation"  class="address-heading">Address:</p>
-                  <p *ngIf="!showUpdateLocation"  class="address-text p-2">{{customerDetails?.custAddr}}</p>
+                <div class="popup-scroll">
+                  <!-- <p class="address-heading">Address:</p> -->
+                  <div class="parent-address mt-2">
+                    <div class="icon-div">
+                      <mat-icon> phone</mat-icon>
+                    </div>
+                    <div class="icon-content-div"> 
+                      <p  class="address-text address-content">
+                        {{customerDetails?.custMob}}</p>
+                     </div>
+                    </div>
+                  <div class="parent-address mt-2">
+                    <div class="icon-div">
+                      <mat-icon> email</mat-icon>
+                    </div>
+                    <div class="icon-content-div"> 
+                      <p  class="address-text address-content">
+                        {{customerDetails?.custEmail}}</p>
+                     </div>
+                    </div>
+                  <div class="parent-address mt-2" >
+                  <div class="icon-div">
+                    <mat-icon> location_on</mat-icon>
+                    <!-- <img class="icon-animation" src="../../assets/img/customer-destination.svg">
+                    <div class="shadow"></div> -->
+                  </div>
+                  <div class="icon-content-div"> 
+                    <p  class="address-text address-content address-scroll">
+                      {{customerDetails?.custAddr}}</p>
+                   </div>
+                  </div>
+ <!--editable address and move marker html start-->
+                <div class="email_edit_field mt-3" *ngIf="showUpdateLocation">
+                  <div class="form-group">
+                    <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
+                    <div class="btn_close_send">
+                      <button (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+                      <button class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>
+                    </div>
+                  </div>
+                  <!-- <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
+                    <p>{{getErrorEmail()}}</p>
+                  </div> -->
+                </div>
+                <div *ngIf="showUpdateLocation" class="mbl-grid">
+                  <div class="icon-animation-div animation-icon-mbl">
+                    <img class="icon-animation" src="../../assets/img/customer-destination.svg">
+                    <div class="shadow"></div>
+                  </div>
+                  <p class="float-start move-marker" (click)="AddressChangeSel(i)">Click here to move marker</p>
+                 </div>
+ <!--editable address and move marker html end-->
+                  <div class="w-100">
+                    <button (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" 
+                    class="update-location-btn">
+                  Update 
+                  </button>
+                  </div>
+                  </div>
                   </div>
                   <!-- [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  -->
                   <div class="example-form width-300" *ngIf="addressShow">
@@ -194,27 +251,31 @@
                     <!-- <mat-form-field class="example-full-width"> -->
                       <!-- <mat-label>Address</mat-label> -->
                       <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
-                      <input placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
-                        class="assign-task-input-fields address-input">
+                     
+                      <!-- <input placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
+                        class="assign-task-input-fields address-input"> -->
+
+                        
                       <!-- <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                         <p class="validation-text">Please Enter Address</p>
                       </div> [value]="section" [(ngModel)]="section?.checked"-->
                       <button (click)="submitUpdateLocation(item,i)" *ngIf="showSubmitUpdateLocation" class="address-submit-btn">Submit</button>
                   </div>
-                  <button (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" 
-                  mat-raised-button class="update-location-btn">
-                    <mat-icon> edit_location</mat-icon>Update Location
-                  </button>
-                  <div *ngIf="showUpdateLocation" class="mb-2 full-width checkbox-div">
+           
+
+
+
+
+                  <!-- <div *ngIf="showUpdateLocation" class="mb-2 full-width checkbox-div">
                     <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
                       <mat-radio-button *ngFor="let section of markerApproachData;let mai = index" [checked]="section?.checked" class="example-radio-button "   
                       (change)="AddressChangeSel($event,section,mai,i)" [value]="section" 
                         >{{section.title}}</mat-radio-button>
                     </mat-radio-group>
-                
                   </div>
-<!--      
-                  <button *ngIf="addressShow" mat-raised-button class="update-location-btn">
+    -->
+
+                 <!--    <button *ngIf="addressShow" mat-raised-button class="update-location-btn">
                     <mat-icon> edit_location</mat-icon>Update Location</button> -->
                 </div>
               </div>
