@@ -436,21 +436,26 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
       this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
-        let useradded = res?.userObject;
-        useradded['isStatus'] = false;
-        useradded['isGreyOut'] = false;
-        useradded['infoSelected'] = false;
-        useradded['errorSelected'] = false;
-        useradded['locationDelaySelected'] = false;
-        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
-        this._event.userEventsSubscribe(sdata);
-        this.locservice.userEventsSubscribe(sdata);
-        useradded.locationHandler =  (loc)=>{
-          this.updateUserLocation(sdata,loc)
-        }
-        this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
-       this.userListData.push(useradded);
-         console.log(this.userListData,"this.userListData new user"); 
+       for(let i = 0;i < this.userListData?.length;i++){
+          if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
+            let useradded = res?.userObject;
+            useradded['isStatus'] = false;
+            useradded['isGreyOut'] = false;
+            useradded['infoSelected'] = false;
+            useradded['errorSelected'] = false;
+            useradded['locationDelaySelected'] = false;
+            let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+            this._event.userEventsSubscribe(sdata);
+            this.locservice.userEventsSubscribe(sdata);
+            useradded.locationHandler =  (loc)=>{
+              this.updateUserLocation(sdata,loc)
+            }
+            this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
+           this.userListData.push(useradded);
+             console.log(this.userListData,"this.userListData new user"); 
+          }
+       }
+     
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       this._logger.info("UI","user details updated Recived from socket",{data:res})
