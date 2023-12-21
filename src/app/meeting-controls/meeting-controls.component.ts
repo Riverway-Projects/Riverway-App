@@ -58,12 +58,7 @@ export class MeetingControlsComponent implements OnInit {
   showParticipantListWindow() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meeting,
-      },
-      this.meetingFacade.meeting["meetingUUID"]
+      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`
     );
 
     this.appContext.showParticipantWindow.next("show");
@@ -72,12 +67,7 @@ export class MeetingControlsComponent implements OnInit {
   showInvite() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meeting,
-      },
-      this.meetingFacade.meeting["meetingUUID"]
+      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`
     );
 
     this.appContext.showMeetingInvite = true;
