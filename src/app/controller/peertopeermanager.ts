@@ -21,13 +21,13 @@ export class PeertoPeerManager {
     this.cWindow.peers = this.peers;
   }
 
-  createPeer(peerData?) {
+  createPeer() {
     return new Promise(async (res, rej) => {
       try {
         if (this.appContext.isServer) {
           // create janus js peer connection
           this.jPeer = new JPeer(this.appContext, this.logger);
-          await this.jPeer.setup();
+            await this.jPeer.setup();
           this.cWindow.jp = this.jPeer;
 
           this.setupServerSubscribers();

@@ -72,9 +72,9 @@ export class JVideoRoom {
           if (!on) return;
 
           // TODO send once.
-          this.videoHandle.send({
-            message: { request: "configure", bitrate: 0 },
-          });
+          // this.videoHandle.send({
+          //   message: { request: "configure", bitrate: 0 },
+          // });
         },
         slowLink: function (uplink, lost, mid) {
           console.log(

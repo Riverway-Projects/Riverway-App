@@ -77,9 +77,9 @@ export class JAudioBridge {
           if (!on) return;
 
           // TODO send once.
-          this.audioHandle.send({
-            message: { request: "configure", bitrate: 0 },
-          });
+          // this.audioHandle.send({
+          //   message: { request: "configure", bitrate: 0 },
+          // });
         },
         slowLink: function (uplink, lost, mid) {
           console.warn(
@@ -273,7 +273,6 @@ export class JAudioBridge {
 
   join(roomId) {
     const { userName, userUUID } = this.appContext.currentUser;
-    console.log("+++JOIN ROROM", roomId);
     let message = {
       request: "join",
       room: roomId,

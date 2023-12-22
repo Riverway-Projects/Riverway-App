@@ -581,7 +581,7 @@ export class Meeting {
             );
 
             // create and setup janus
-            await this.appContext.peermanager.createPeer();
+            await this.appContext.peermanager.createPeer(); 
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
 
             res("joined");

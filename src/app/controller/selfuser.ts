@@ -107,7 +107,6 @@ export class SelfUser extends Participant {
     this.participant.state.videoActive =
       !this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
 
-    console.log("+++SSGSG", this.participant.state, this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted());
   }
 
   dispatchOutgoing() {
@@ -136,7 +135,6 @@ export class SelfUser extends Participant {
 
   setAV(audioKind: Boolean, videoKind: Boolean) {
     alert(0)
-    console.log("++++SGSG",)
     this.participant.state.micActive = audioKind;
     this.participant.state.videoActive = videoKind;
     this.dispatchOutgoing();

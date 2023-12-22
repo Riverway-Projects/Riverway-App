@@ -29,10 +29,9 @@ export class JPeer {
     await this.initJanus();
     await this.setupJanus();
 
-    // enable audio/video/screen
+    // enable audio/video
     await this.setupAudioBridge();
     await this.setupVideoRoom();
-    await this.setupScreenshare();
   }
 
   initJanus() {
@@ -124,12 +123,12 @@ export class JPeer {
     });
   }
 
-  async setupVideoRoom(details?) { 
+  async setupVideoRoom(details?) {
     return new Promise(async (resolve, reject) => {
       try {
         this.videoRoom = new JVideoRoom(
           this.appContext,
-          this.logger, 
+          this.logger,
           this.jHandle,
           details
         );
@@ -202,11 +201,11 @@ export class JPeer {
   }
 
   isVideoMuted() {
-    return this.videoRoom?.videoHandle?.isVideoMuted()
+    return this.videoRoom?.videoHandle?.isVideoMuted();
   }
 
   isAudioMuted() {
-    return this.audioRoom?.audioHandle?.isVideoMuted()
+    return this.audioRoom?.audioHandle?.isVideoMuted();
   }
 
   createScreenshareRoom() {

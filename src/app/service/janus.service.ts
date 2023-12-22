@@ -43,6 +43,8 @@ export class JanusService {
         description: `Audiobridge room for ${meetingName} (${meetingUUID})`,
         audiolevel_ext: true,
         audiolevel_event: true,
+        audio_active_packets: 100,
+        audio_level_average: 25
       };
     } else {
       payload = {
@@ -50,9 +52,10 @@ export class JanusService {
         room: roomId,
         ptype: "publisher",
         description: `Videoroom room for ${meetingName} (${meetingUUID})`,
-        bitrate: 128000,
-        bitrate_cap: true,
-        fir_freq: 10,
+        bitrate: 512000,
+        bitrate_cap: false,
+        publishers: 25,
+        fir_freq: 0,
       };
     }
     

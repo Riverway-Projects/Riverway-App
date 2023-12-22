@@ -81,9 +81,9 @@ export class JScreenShare {
           if (!on) return;
 
           // TODO send once.
-          this.screenHandle.send({
-            message: { request: "configure", bitrate: 0 },
-          });
+          // this.screenHandle.send({
+          //   message: { request: "configure", bitrate: 0 },
+          // });
         },
         slowLink: function (uplink, lost, mid) {
           Janus.warn(

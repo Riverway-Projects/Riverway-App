@@ -6,24 +6,8 @@
     <span>{{appContext.retryPeers[participantFacade?.userUUID]?.message}}</span>
   </div>
 
-  <div class="debug-report"
-    *ngIf="appContext.debugParticipantCard && !participantFacade.isSelf() && participantFacade && participantFacade.stats">
-    <p>A.Sent - {{ participantFacade.stats.report?.audio?.bytesSent/1000 }}</p>
-    <p>A.Rec - {{ participantFacade.stats.report?.audio?.bytesReceived/1000 }}</p>
-    <p>A.Lat - {{ participantFacade.stats.report?.audio?.latency }}</p>
-
-    <p>V.Sent - {{ participantFacade.stats.report?.video?.bytesSent /1000 }}</p>
-    <p>V.Rec - {{ participantFacade.stats.report?.video?.bytesReceived/1000 }}</p>
-    <p>V.Lat - {{ participantFacade.stats.report?.video?.latency }}</p>
-    <p>V.BW - {{ participantFacade.stats.diff / 1000 }} kb</p>
-
-    <p>V.Sent Res - {{ participantFacade.stats.report?.resolutions?.send.width + 'x' +
-      participantFacade.stats.report?.resolutions?.send.height }}</p>
-    <p>V.Recv Res - {{ participantFacade.stats.report?.resolutions?.recv.width + 'x' +
-      participantFacade.stats.report?.resolutions?.recv.height }}</p>
-
-    <p>avail.S BW - {{ participantFacade.stats.report?.bandwidth?.availableSendBandwidth / 1000}}</p>
-    <p>Conn - {{ participantFacade.connection?.connectionState }}</p>
+  <div class="debug-report" *ngIf="appContext.debugParticipantCard && !participantFacade.isSelf()">
+    <p>Receiving Bitrate - {{ participantFacade.videoHandle?.getBitrate() }}</p>
   </div>
 
   <div class="participant-control-options">
@@ -71,6 +55,10 @@
       <button mat-menu-item (click)="participantFacade.removeParticipant('block')"
         *ngIf="!participantFacade.isSelf() && meetingDialogRef.meetingDetails.createdby == meetingDialogRef.appContext.currentUser.userUUID">
         <i class="fa fa-trash"></i>Remove
+      </button>
+      <button mat-menu-item (click)="appContext.debugParticipantCard = !appContext.debugParticipantCard"
+        *ngIf="!participantFacade.isSelf()">
+        Stats
       </button>
     </mat-menu>
     <mat-menu #videoQualityMenu="matMenu" yPosition="below">
