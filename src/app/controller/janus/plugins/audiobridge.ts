@@ -202,26 +202,40 @@ export class JAudioBridge {
               this.appContext.currentMeetingFacade.getPeerByUserUUID(
                 participant.display
               );
-            participantObj.aID = participant.id;
+            if (participantObj) {
+              participantObj.aID = participant.id;
+            } else {
+              console.warn(
+                "[janus][audiobridge] Participant object not found",
+                participant.id
+              );
+            }
           });
         }
       } else if (event === "destroyed") {
         // The room has been destroyed
         console.warn("[janus][audiobridge] The room has been destroyed!");
       } else if (event === "event") {
-
-        if(msg["error"]) {
+        if (msg["error"]) {
           console.error("[janus][audiobridge] ", msg["error"]);
           return;
         }
-        
+
         if (msg["participants"] && msg["participants"].length > 0) {
           msg["participants"].map((participant) => {
             const participantObj =
               this.appContext.currentMeetingFacade.getPeerByUserUUID(
                 participant.display
               );
-            participantObj.aID = participant.id;
+
+            if (participantObj) {
+              participantObj.aID = participant.id;
+            } else {
+              console.warn(
+                "[janus][audiobridge] Participant object not found",
+                participant.id
+              );
+            }
           });
         } else if (msg["leaving"]) {
           // One of the publishers has gone away?
@@ -243,8 +257,7 @@ export class JAudioBridge {
   }
 
   createAudioRoom(meetingName, otum) {
-
-    if(!otum) {
+    if (!otum) {
       throw Error("OTUM is required.");
     }
 
@@ -254,16 +267,18 @@ export class JAudioBridge {
       display: this.appContext.currentUser.userName,
       description: meetingName,
       audiolevel_ext: true,
-      audiolevel_event: true
+      audiolevel_event: true,
     };
   }
 
   join(roomId) {
+    const { userName, userUUID } = this.appContext.currentUser;
+    console.log("+++JOIN ROROM", roomId);
     let message = {
       request: "join",
       room: roomId,
       ptype: "publisher",
-      display: this.appContext.currentUser.userUUID,
+      display: userUUID,
     };
 
     this.roomId = roomId;

@@ -190,7 +190,11 @@ export class JVideoRoom {
 
     const participantObj =
       this.appContext.currentMeetingFacade.getPeerByUserUUID(userUUID);
-    participantObj.vID = id;
+    if (participantObj) {
+      participantObj.vID = id;
+    } else {
+      console.warn("[janus][videoroom] Participant object not found", id);
+    }
 
     let remoteFeed = null;
 
@@ -403,8 +407,7 @@ export class JVideoRoom {
         // The room has been destroyed
         console.log("[janus][videoroom] The room has been destroyed!");
       } else if (event === "event") {
-
-        if(msg["error"]) {
+        if (msg["error"]) {
           console.error("[janus][videoroom] ", msg["error"]);
           return;
         }
@@ -469,8 +472,7 @@ export class JVideoRoom {
   }
 
   createVideoRoom(meetingName, otum) {
-
-    if(!otum) {
+    if (!otum) {
       throw Error("OTUM is required.");
     }
 
@@ -482,16 +484,18 @@ export class JVideoRoom {
       description: meetingName,
       bitrate: 128000,
       bitrate_cap: true,
-      fir_freq: 10
+      fir_freq: 10,
     };
   }
 
   join(roomId) {
+    const { userName, userUUID } = this.appContext.currentUser;
+
     let message = {
       request: "join",
       room: roomId,
       ptype: "publisher",
-      display: this.appContext.currentUser.userUUID,
+      display: userUUID,
     };
 
     this.roomId = roomId;

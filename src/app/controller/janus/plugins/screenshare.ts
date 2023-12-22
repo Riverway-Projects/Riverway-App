@@ -422,11 +422,13 @@ export class JScreenShare {
   }
 
   join(roomId) {
+    const { userName, userUUID } = this.appContext.currentUser;
+    
     let message = {
       request: "join",
       room: roomId,
       ptype: "publisher",
-      display: this.appContext.currentUser.userUUID,
+      display: `${userName} (${userUUID})`,
     };
 
     this.roomId = roomId;

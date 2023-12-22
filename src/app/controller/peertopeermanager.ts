@@ -86,8 +86,7 @@ export class PeertoPeerManager {
             participantObj
           );
         } else {
-          alert("Participant obj not found.");
-          console.log(
+          console.warn(
             "[janus][p2pm] onRemoteVideo Participant not found",
             userUUID
           );

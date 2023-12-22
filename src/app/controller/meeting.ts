@@ -579,15 +579,9 @@ export class Meeting {
               "Facade",
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
-            console.log("asfas", this.meeting.otum);
 
             // create and setup janus
             await this.appContext.peermanager.createPeer();
-
-            if (isHost) {
-              this.appContext.peermanager.joinJRoom("av", this.meeting.otum);
-            }
-
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
 
             res("joined");
