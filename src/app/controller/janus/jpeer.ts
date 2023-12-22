@@ -124,12 +124,12 @@ export class JPeer {
     });
   }
 
-  async setupVideoRoom(details?) {
+  async setupVideoRoom(details?) { 
     return new Promise(async (resolve, reject) => {
       try {
         this.videoRoom = new JVideoRoom(
           this.appContext,
-          this.logger,
+          this.logger, 
           this.jHandle,
           details
         );
@@ -142,16 +142,16 @@ export class JPeer {
     });
   }
 
-  joinRoom(type = "av", roomId?) {
+  joinRoom(type = "av", roomId) {
     console.log("[janus][jpeer] Joining meeting", type, roomId);
 
     if (type == "av") {
-      if (this.audioRoom) this.audioRoom.join(1234);
-      if (this.videoRoom) this.videoRoom.join(1234);
+      if (this.audioRoom) this.audioRoom.join(roomId);
+      if (this.videoRoom) this.videoRoom.join(roomId);
     } else if (type == "vr") {
-      if (this.videoRoom) this.videoRoom.join(1234);
+      if (this.videoRoom) this.videoRoom.join(roomId);
     } else if (type == "ab") {
-      if (this.audioRoom) this.audioRoom.join(1234);
+      if (this.audioRoom) this.audioRoom.join(roomId);
     } else if (type == "screen") {
       if (this.screenRoom) this.screenRoom.join(roomId);
     } else {

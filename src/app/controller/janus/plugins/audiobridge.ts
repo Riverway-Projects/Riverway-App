@@ -27,6 +27,10 @@ export class JAudioBridge {
 
     this.jHandle = jHandle;
     this.details = details;
+
+    // setInterval(() => {
+    //   console.log("++", this.audioHandle.getBitrate());
+    // }, 1000);
   }
 
   // uses videoroom plugin
@@ -205,6 +209,12 @@ export class JAudioBridge {
         // The room has been destroyed
         console.warn("[janus][audiobridge] The room has been destroyed!");
       } else if (event === "event") {
+
+        if(msg["error"]) {
+          console.error("[janus][audiobridge] ", msg["error"]);
+          return;
+        }
+        
         if (msg["participants"] && msg["participants"].length > 0) {
           msg["participants"].map((participant) => {
             const participantObj =
@@ -232,6 +242,22 @@ export class JAudioBridge {
     this.audioHandle.hangup();
   }
 
+  createAudioRoom(meetingName, otum) {
+
+    if(!otum) {
+      throw Error("OTUM is required.");
+    }
+
+    let register = {
+      request: "create",
+      room: otum,
+      display: this.appContext.currentUser.userName,
+      description: meetingName,
+      audiolevel_ext: true,
+      audiolevel_event: true
+    };
+  }
+
   join(roomId) {
     let message = {
       request: "join",
@@ -244,7 +270,7 @@ export class JAudioBridge {
     this.audioHandle.send({
       message,
       success: function (result) {
-        console.log("[janus][audiobridge] Joined room as publisher", roomId);
+        // console.log("[janus][audiobridge] Joined room as publisher", roomId);
       },
       error: function (error) {
         console.error(

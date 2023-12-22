@@ -134,7 +134,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         5000
       );
     }
-
+    
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });

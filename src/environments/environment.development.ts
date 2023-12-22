@@ -31,5 +31,8 @@ export const environment = {
   ],
   iceUser: "riverway",
   icePassword: "Apollo13",
-  enableTour: true
+  enableTour: true,
+  janusAdminUrl: "https://sfu.riverway.in",
+  janusAdminPath: "/admin",
+  janusAdminPassword: "River$wayJanus##"
 };

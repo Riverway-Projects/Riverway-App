@@ -347,6 +347,12 @@ export class JScreenShare {
           }
         }
       } else if (event === "event") {
+
+        if(msg["error"]) {
+          console.error("[janus][screenshare] ", msg["error"]);
+          return;
+        }
+
         if (!msg["streams"] && msg["configured"] == "ok") {
           this.configuredOk.next("ok");
         }
@@ -364,8 +370,6 @@ export class JScreenShare {
             this.newRemoteFeed(id, display);
           }
         } else if (msg["unpublished"]) {
-        } else if (msg["error"]) {
-          alert("Error" + msg["error"]);
         }
       }
     }
@@ -382,8 +386,9 @@ export class JScreenShare {
       // Create a new room
       let create = {
         request: "create",
-        description: "Screenshare room demo",
-        bitrate: 500000,
+        description: "Screenshare room",
+        bitrate: 128000,
+        bitrate_cap: true,
         publishers: 1,
       };
 
@@ -429,7 +434,7 @@ export class JScreenShare {
     this.screenHandle.send({
       message,
       success: (result) => {
-        console.log("[janus][screenshare] Joined", roomId);
+        // console.log("[janus][screenshare] Joined", roomId);
       },
       error: (error) => {
         console.error(" Error sending create/join request", error);

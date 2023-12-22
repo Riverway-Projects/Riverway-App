@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ApiService } from "../../service/api.service";
 import { LoggerService } from "../../service/logger/logger.service";
 import { ContextService } from "../../service/context.service";
+import { JanusService } from "../../service/janus.service";
 
 @Component({
   selector: "app-createmeeting",
@@ -25,7 +26,8 @@ export class CreatemeetingComponent implements OnInit {
     private api: ApiService,
     private appContext: ContextService,
     private formBuilder: FormBuilder,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private janusApi: JanusService
   ) {}
 
   ngOnInit() {
@@ -72,7 +74,7 @@ export class CreatemeetingComponent implements OnInit {
         .createMeeting({
           meetingName: this.registerForm.value.meetingName,
         })
-        .subscribe((meetingData: any) => {
+        .subscribe(async (meetingData: any) => {
           if (meetingData.status == "failed") {
             this.disableCreateButton = false;
             this.isSubmitted = false;
@@ -83,14 +85,41 @@ export class CreatemeetingComponent implements OnInit {
             );
             this.logger.error("UI", `Error creating meeting.`, meetingData);
           } else {
-            this.createMeetingOutput.next(meetingData);
-            this.disableCreateButton = false;
+            const { meetingOTUM, meetingName, meetingUUID } =
+              meetingData.meetingData;
 
-            this.logger.info("UI", `Created a meeting`, {
-              ...this.appContext.removeTokenFromMeetingData(
-                meetingData.meetingData
-              ),
-            });
+            try {
+              let { data: abRoom } = await this.janusApi.createRoom(
+                "ab",
+                Number(meetingOTUM),
+                meetingName,
+                meetingUUID
+              );
+              let { data: vrRoom } = await this.janusApi.createRoom(
+                "vr",
+                Number(meetingOTUM),
+                meetingName,
+                meetingUUID
+              );
+
+              if (
+                abRoom.response.audiobridge == "created" &&
+                vrRoom.response.videoroom == "created"
+              ) {
+                this.logger.info("UI", `Created a meeting`, {
+                  meetingUUID: meetingData.meetingUUID,
+                });
+                this.createMeetingOutput.next(meetingData);
+              }
+            } catch (e) {
+              this.appContext.showSnackBar(
+                "error",
+                "Error creating meeting. Please try again.",
+                2000
+              );
+            } finally {
+              this.disableCreateButton = false;
+            }
 
             this.api
               .updateUserDetails({

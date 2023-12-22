@@ -17,6 +17,7 @@ import * as Bowser from "bowser";
 import { PeerConnection } from "./peerconnection";
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 import { PeertoPeerManager } from "./peertopeermanager";
+import { JanusService } from "./../service/janus.service";
 
 class MeetingState {
   meetingUUID: string;
@@ -37,6 +38,7 @@ class MeetingState {
   participantsSpeakings = [];
   token;
   cohost;
+  otum: number;
 }
 
 export class Meeting {
@@ -89,6 +91,7 @@ export class Meeting {
   onDeviceChangeCalled = false;
   cwindow: any = window;
   peerStatusSentCount = 0;
+  janusApi: JanusService;
   cd;
 
   constructor(
@@ -104,6 +107,7 @@ export class Meeting {
     this.logger = inject.get(LoggerService);
     this.error = inject.get(ErrorService);
     this.common = inject.get(CommonService);
+    this.janusApi = inject.get(JanusService);
     this.appContext.isActiveInMeeting = true;
 
     //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
@@ -493,46 +497,53 @@ export class Meeting {
     });
   }
 
-  createMeeting(meetingName, selfUser) {
-    return new Promise((resolve, reject) => {
-      this.apiService.createMeeting(meetingName).subscribe((data: any) => {
-        if (data.meetingData && data.meetingData["meetingUUID"]) {
-          let meetingObj = { ...data.meetingData };
-          this.meeting.meetingUUID = data.meetingData["meetingUUID"];
-          this.meeting.meetingName = data.meetingData["meetingName"];
-          this.meeting.createdby = data.meetingData["createdby"];
-          this.meeting.token = data["meetingToken"];
-          meetingObj.token = data["meetingToken"];
-          this.appContext.currentMeeting = meetingObj;
+  // createMeeting(meetingName, selfUser) {
+  //   return new Promise((resolve, reject) => {
+  //     this.apiService.createMeeting(meetingName).subscribe((data: any) => {
+  //       if (data.meetingData && data.meetingData["meetingUUID"]) {
+  //         let meetingObj = { ...data.meetingData };
+  //         this.meeting.meetingUUID = data.meetingData["meetingUUID"];
+  //         this.meeting.meetingName = data.meetingData["meetingName"];
+  //         this.meeting.createdby = data.meetingData["createdby"];
+  //         this.meeting.token = data["meetingToken"];
+  //         this.meeting.otum = Number(data.meetingData.meetingOTUM);
+  //         meetingObj.token = data["meetingToken"];
+  //         this.appContext.currentMeeting = meetingObj;
 
-          this.selfUser = new SelfUser(
-            selfUser,
-            this.meeting.meetingUUID,
-            this.inject,
-            this
-          );
-          this.selfUser.setasHost();
-          this.host = new Host(this.inject, this);
-          this.logger.info(
-            "Facade",
-            "create meeting",
-            data,
-            this.meeting.meetingUUID
-          );
+  //         this.selfUser = new SelfUser(
+  //           selfUser,
+  //           this.meeting.meetingUUID,
+  //           this.inject,
+  //           this
+  //         );
+  //         this.selfUser.setasHost();
+  //         this.host = new Host(this.inject, this);
+  //         this.logger.info(
+  //           "Facade",
+  //           "create meeting",
+  //           data,
+  //           this.meeting.meetingUUID
+  //         );
 
-          // this.verifyMeetingToken(this.meeting.token, resolve);
-          // need to error case for verify token ..
-        } else {
-          reject("Couldn't create meeting.");
-        }
-      });
-    });
-  }
+  //         this.janusApi.checkIfRoomExists(this.meeting.otum).then((data) => {
+  //           console.log("++++ GOT ROOM", data);
+  //         });
+
+  //         // this.verifyMeetingToken(this.meeting.token, resolve);
+  //         // need to error case for verify token ..
+  //       } else {
+  //         reject("Couldn't create meeting.");
+  //       }
+  //     });
+  //   });
+  // }
 
   // called from meeting-dialog.component.ts
   async joinMeeting(selfUser, meetingData) {
     this.meeting.meetingUUID = meetingData["meetingUUID"];
     this.meeting.meetingName = meetingData["meetingName"];
+    this.meeting.otum = Number(meetingData.meetingOTUM);
+
     this.appContext.currentMeeting = meetingData;
     this.logger.setMeeting(meetingData);
     const isHost = meetingData.createdby === selfUser.userUUID;
@@ -568,12 +579,13 @@ export class Meeting {
               "Facade",
               `Join meeting successful as ${isHost ? "host" : "participant"}`
             );
+            console.log("asfas", this.meeting.otum);
 
             // create and setup janus
             await this.appContext.peermanager.createPeer();
 
             if (isHost) {
-              this.appContext.peermanager.joinJRoom();
+              this.appContext.peermanager.joinJRoom("av", this.meeting.otum);
             }
 
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
@@ -963,7 +975,7 @@ export class Meeting {
           this.rtc.getScreenShare();
 
           // join Janus meeting
-          this.appContext.peermanager.joinJRoom();
+          this.appContext.peermanager.joinJRoom("av", this.meeting.otum);
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
             main: "Awaiting Confirmation",
@@ -1233,14 +1245,14 @@ export class Meeting {
 
   toggleAV(type, userUUID = "self") {
     if (userUUID == "self" || userUUID == this.selfUser.getUUID()) {
-      this.selfUser.toggleAV(type); 
+      this.selfUser.toggleAV(type);
     } else {
       this.meeting.participants[userUUID]?.toggleAV(type);
     }
   }
 
   setSelfAVState() {
-    this.selfUser.setSelfAVState(); 
+    this.selfUser.setSelfAVState();
   }
 
   getChatHistory(ID, isGroup = false) {

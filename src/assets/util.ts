@@ -47,4 +47,12 @@ export class Utility {
   getIotUrl(apiName) {
     return this.apiURL + '/iot/' + apiName;
   }
+
+  getJanusAdminUrl() {
+    return `${environment.janusAdminUrl}${environment.janusAdminPath}`;
+  }
+
+  getJanusAdminSecret() {
+    return environment.janusAdminPassword;
+  }
 }

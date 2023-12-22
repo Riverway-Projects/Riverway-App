@@ -179,9 +179,9 @@ export class PeertoPeerManager {
     if (this.peers[userId]) return this.peers[userId].leaveObservable;
   }
 
-  joinJRoom(type = "av", roomId?) {
+  joinJRoom(type = "av", roomId) {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.joinRoom(type, roomId);
+      return this.jPeer.joinRoom(type, Number(roomId));
     }
   }
 

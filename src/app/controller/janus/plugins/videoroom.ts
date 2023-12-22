@@ -403,6 +403,12 @@ export class JVideoRoom {
         // The room has been destroyed
         console.log("[janus][videoroom] The room has been destroyed!");
       } else if (event === "event") {
+
+        if(msg["error"]) {
+          console.error("[janus][videoroom] ", msg["error"]);
+          return;
+        }
+
         // Any info on our streams or a new feed to attach to?
         if (msg["streams"]) {
         } else if (msg["publishers"]) {
@@ -462,6 +468,24 @@ export class JVideoRoom {
     this.videoHandle.hangup();
   }
 
+  createVideoRoom(meetingName, otum) {
+
+    if(!otum) {
+      throw Error("OTUM is required.");
+    }
+
+    let register = {
+      request: "create",
+      room: otum,
+      ptype: "publisher",
+      display: this.appContext.currentUser.userName,
+      description: meetingName,
+      bitrate: 128000,
+      bitrate_cap: true,
+      fir_freq: 10
+    };
+  }
+
   join(roomId) {
     let message = {
       request: "join",
@@ -474,7 +498,7 @@ export class JVideoRoom {
     this.videoHandle.send({
       message,
       success: function (result) {
-        console.log("[janus][videoroom] Joined", this.roomId);
+        // console.log("[janus][videoroom] Joined", this.roomId);
       },
       error: function (error) {
         console.error(
