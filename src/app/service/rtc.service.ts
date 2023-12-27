@@ -717,6 +717,18 @@ export class RtcService {
     });
   }
 
+  newJanusPublisher(data) {
+    this.socket.emit('newJanusPublisher', data);
+  }
+
+  newJanusPublisherListener() {
+    return Observable.create((observer) => {
+      this.socket.on('newJanusPublisher', (data) => {
+        observer.next(data);
+      });
+    });
+  }
+
   retryAddingPeer(data) {
     this.socket.emit('retryAddingPeer', data);
   }

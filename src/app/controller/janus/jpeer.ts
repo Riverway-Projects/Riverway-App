@@ -25,13 +25,13 @@ export class JPeer {
     this.meeting = this.appContext.currentMeeting;
   }
 
-  async setup() {
+  async setup(videoKind) {
     await this.initJanus();
     await this.setupJanus();
 
     // enable audio/video
     await this.setupAudioBridge();
-    await this.setupVideoRoom();
+    await this.setupVideoRoom(videoKind);
   }
 
   initJanus() {
@@ -123,17 +123,19 @@ export class JPeer {
     });
   }
 
-  async setupVideoRoom(details?) {
+  async setupVideoRoom(videoKind) {
     return new Promise(async (resolve, reject) => {
       try {
         this.videoRoom = new JVideoRoom(
           this.appContext,
           this.logger,
-          this.jHandle,
-          details
+          this.jHandle
         );
 
-        await this.videoRoom.attachVideoRoomPlugin();
+        if(videoKind == 'withVideo') {
+          await this.videoRoom.attachVideoRoomPlugin();
+        }
+        
         resolve("done");
       } catch (e) {
         reject(e);
@@ -155,7 +157,7 @@ export class JPeer {
       if (this.screenRoom) this.screenRoom.join(roomId);
     } else {
       console.log("Invalid type.");
-    }
+    } 
   }
 
   screenshareConfiguredOk() {
@@ -200,16 +202,42 @@ export class JPeer {
     return this.onScreenshareStream;
   }
 
+  onJanusJoined() {
+    return this.videoRoom?.onJanusJoined || null;
+  }
+
   isVideoMuted() {
-    return this.videoRoom?.videoHandle?.isVideoMuted();
+    return this.videoRoom?.videoHandle?.isVideoMuted() ?? true;
   }
 
   isAudioMuted() {
-    return this.audioRoom?.audioHandle?.isVideoMuted();
+    return this.audioRoom?.audioHandle?.isAudioMuted() ?? true;
   }
 
   createScreenshareRoom() {
     return this.screenRoom.createScreenshareRoom();
+  }
+
+  async attachVideoRoomAsPublisher() {
+    return this.videoRoom.attachVideoRoomPlugin();
+  }
+
+  async attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId) {
+    return this.videoRoom.createSubscriber(userUUID, roomId, privateId, jUserId);
+  }
+
+  detachVideoRoomAsPublisher() {
+    if(this.videoRoom.videoHandle) {
+      this.videoRoom.videoHandle.detach();
+      this.videoRoom.videoHandle = null;
+    }
+  }
+
+  detachVideoRoomAsSubscriber(userUUID) {
+    if(this.videoRoom.subscribers[userUUID]) {
+      this.videoRoom.subscribers[userUUID].detach();
+      this.videoRoom.subscribers[userUUID] = null;
+    }
   }
 
   // Helper to escape XML tags

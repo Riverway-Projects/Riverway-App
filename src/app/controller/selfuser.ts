@@ -56,22 +56,35 @@ export class SelfUser extends Participant {
       // }
 
       if (this.peermanager.jPeer?.videoRoom?.videoHandle) {
-        const isVideoMuted =
-          this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
+        // const isVideoMuted =
+        //   this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
 
-        if (isVideoMuted) {
-          this.peermanager.jPeer.videoRoom.videoHandle.unmuteVideo();
-        } else {
-          this.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
-        }
+        // if (isVideoMuted) {
+        //   this.peermanager.jPeer.videoRoom.videoHandle.unmuteVideo();
+        // } else {
+        //   this.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
+        // }
 
-        this.participant.state.videoActive = isVideoMuted;
+        // this.participant.state.videoActive = isVideoMuted;
+
+
+        // detach video plugin, once video is turned off.
+        await this.appContext.peermanager.detachVideoRoomAsPublisher();
+        this.participant.state.videoActive = false;
+
         this.logger.info(
           "Facade",
           `Toggle Video ${this.participant.state.videoActive}`,
           { videoActive: this.participant.state.videoActive },
           this.meetingUUID
         );
+      } else {
+        await this.appContext.peermanager.attachVideoRoomAsPublisher();
+        this.appContext.peermanager.joinJRoom(
+          "vr",
+          this.meetingFacade.meeting.otum
+        );
+        this.participant.state.videoActive = true;
       }
 
       this.appContext.toggleAVPending = false;
@@ -96,6 +109,14 @@ export class SelfUser extends Participant {
       }
 
       this.appContext.toggleAVPending = false;
+    } else {
+      console.log("Audio handle not found.");
+      this.appContext.showSnackBar(
+        "error",
+        "Audio handle error.",
+        2000
+      );
+
     }
 
     this.dispatchOutgoing();
@@ -111,7 +132,11 @@ export class SelfUser extends Participant {
 
   dispatchOutgoing() {
     this.rtc.userStateChange(
-      { type: "av-change", data: this.participant.state },
+      { type: "av-change", data: this.participant.state, videoInfo: this.participant.state.videoActive ? { 
+        janus_isPublishing: this.appContext.currentUser.janus_isPublishing,
+        janus_jUserId: this.appContext.currentUser.janus_jUserId,
+        janus_jUserPvtId: this.appContext.currentUser.janus_jUserPvtId,
+       }: undefined },
       function () {}
     );
     this.userStateChangeObs.next(this.participant);

@@ -27,7 +27,8 @@ export class PeertoPeerManager {
         if (this.appContext.isServer) {
           // create janus js peer connection
           this.jPeer = new JPeer(this.appContext, this.logger);
-            await this.jPeer.setup();
+          const { videoKind } = this.appContext.avSelected;
+          await this.jPeer.setup(videoKind);
           this.cWindow.jp = this.jPeer;
 
           this.setupServerSubscribers();
@@ -95,7 +96,8 @@ export class PeertoPeerManager {
     }
 
     if (onLocalVideo) {
-      onLocalVideo.subscribe((stream: MediaStream) => {
+      onLocalVideo.subscribe((data: any) => {
+        const { stream, handle } = data;
         console.log(
           "[janus][p2pm] onLocalVideo",
           stream,
@@ -103,6 +105,7 @@ export class PeertoPeerManager {
         );
         this.appContext.currentMeetingFacade.selfUser.vStream = stream;
         this.appContext.currentMeetingFacade.setSelfAVState();
+        this.appContext.currentMeetingFacade.selfUser.videoHandle = handle;
       });
     }
 
@@ -190,6 +193,30 @@ export class PeertoPeerManager {
     }
   }
 
+  attachVideoRoomAsPublisher() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.attachVideoRoomAsPublisher();
+    }
+  }
+
+  attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId) {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId);
+    }
+  }
+
+  detachVideoRoomAsSubscriber(userUUID) {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.detachVideoRoomAsSubscriber(userUUID);
+    }
+  }
+
+  detachVideoRoomAsPublisher() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.detachVideoRoomAsPublisher();
+    }
+  }
+
   stopScreenshare() {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.stopScreenshare();
@@ -228,5 +255,17 @@ export class PeertoPeerManager {
     }
 
     return false;
+  }
+
+  onJanusJoined() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.onJanusJoined();
+    }
+  }
+
+  isConnected() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.audioRoom?.audioHandle?.session?.isConnected() ?? false
+    }
   }
 }

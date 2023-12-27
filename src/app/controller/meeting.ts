@@ -395,8 +395,24 @@ export class Meeting {
         const { userUUID, userObj } = data;
         if (userObj) {
           console.log("[debug] new user joiend", userObj);
-          this.addParticipantNew(userObj);
+          this.addParticipant(userObj);
           this.sendPeerStatus();
+        }
+      })
+    );
+
+    this.subscribers.push(
+      this.rtc.newJanusPublisherListener().subscribe(async (data) => {
+        const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
+        if (isPublishing) {
+          this.appContext.peermanager.attachVideoRoomAsSubscriber(
+            userUUID,
+            this.meeting.otum,
+            jUserPvtId,
+            jUserId
+          );
+        } else {
+          this.appContext.peermanager.detachVideoRoomAsSubscriber(userUUID);
         }
       })
     );
@@ -605,6 +621,7 @@ export class Meeting {
             // create and setup janus
             await this.appContext.peermanager.createPeer();
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
+            this.createJanusSubscribers();
 
             res("joined");
             // this.verifyMeetingToken(meetingToken, res);
@@ -617,6 +634,30 @@ export class Meeting {
             rej("Couldn't join meeting.");
           }
         });
+    });
+  }
+
+  createJanusSubscribers() {
+    this.appContext.peermanager.onJanusJoined().subscribe((data: any) => {
+      let { isPublishing, jUserId, jUserPvtId } = data;
+
+      this.appContext.currentUser["janus_isPublishing"] = isPublishing;
+      this.appContext.currentUser["janus_jUserId"] = jUserId;
+      this.appContext.currentUser["janus_jUserPvtId"] = jUserPvtId;
+
+      this.rtc.newJanusPublisher({
+        userUUID: this.appContext.currentUser.userUUID,
+        isPublishing,
+        jUserId,
+        jUserPvtId,
+      });
+
+      this.apiService
+        .updateUserDetails({
+          ...this.appContext.currentUser,
+          userUUID: this.appContext.currentUser.userUUID,
+        })
+        .subscribe((resp) => {});
     });
   }
 
@@ -990,8 +1031,13 @@ export class Meeting {
         if (data.cstatus == "approved") {
           this.rtc.getScreenShare();
 
+          const { videoKind } = this.appContext.avSelected;
+
           // join Janus meeting
-          this.appContext.peermanager.joinJRoom("av", this.meeting.otum);
+          this.appContext.peermanager.joinJRoom(
+            videoKind == "withVideo" ? "av" : "ab",
+            this.meeting.otum
+          );
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
             main: "Awaiting Confirmation",
@@ -1125,10 +1171,12 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  addParticipant(joinee) {
+  addParticipant(userObj) {
+    const { userUUID: joinee } = userObj;
+
     return new Promise(async (res, rej) => {
       if (this.meeting.participants[joinee]) {
-        rej("User exist");
+        res(this.meeting.participants[joinee]);
         return;
       }
 
@@ -1146,6 +1194,28 @@ export class Meeting {
             );
             this.meeting.participants[joinee] = participantObj;
             this.meetingPeerObs.next(participantObj); // create card UI
+
+            const { janus_isPublishing, janus_jUserId, janus_jUserPvtId } =
+              userObj;
+
+            if (janus_isPublishing == "true" || janus_isPublishing == true) {
+              this.appContext.peermanager.attachVideoRoomAsSubscriber(
+                joinee,
+                this.meeting.otum,
+                Number(janus_jUserPvtId),
+                Number(janus_jUserId)
+              );
+            } else {
+              this.appContext.peermanager.detachVideoRoomAsSubscriber(joinee);
+            }
+
+            console.log("+S+GSG", userObj);
+            //     const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
+            // if (isPublishing) {
+            //   this.appContext.peermanager.attachVideoRoomAsSubscriber(userUUID, this.meeting.otum, jUserPvtId, jUserId);
+            // } else {
+            //   this.appContext.peermanager.detachVideoRoomAsSubscriber(userUUID);
+            // }
 
             // get image
             const { imageID, imageType } = userObj;
@@ -1174,55 +1244,55 @@ export class Meeting {
     });
   }
 
-  addParticipantNew(userObj) {
-    return new Promise(async (res, rej) => {
-      const { userUUID } = userObj;
+  // addParticipantNew(userObj) {
+  //   return new Promise(async (res, rej) => {
+  //     const { userUUID } = userObj;
 
-      if (this.meeting.participants[userUUID]) {
-        console.log(
-          "[debug] user already exists",
-          this.meeting.participants[userUUID]
-        );
-        res(this.meeting.participants[userUUID]);
-        return;
-      }
+  //     if (this.meeting.participants[userUUID]) {
+  //       console.log(
+  //         "[debug] user already exists",
+  //         this.meeting.participants[userUUID]
+  //       );
+  //       res(this.meeting.participants[userUUID]);
+  //       return;
+  //     }
 
-      let participantObj = new Participant(
-        userObj,
-        this.meeting.meetingUUID,
-        this.inject,
-        this
-      );
+  //     let participantObj = new Participant(
+  //       userObj,
+  //       this.meeting.meetingUUID,
+  //       this.inject,
+  //       this
+  //     );
 
-      this.meeting.participants[userUUID] = participantObj;
-      console.log(
-        "[debug] participant facade created",
-        participantObj,
-        this.meetingPeerObs.observed
-      );
-      this.meetingPeerObs.next(participantObj); // create card UI
+  //     this.meeting.participants[userUUID] = participantObj;
+  //     console.log(
+  //       "[debug] participant facade created",
+  //       participantObj,
+  //       this.meetingPeerObs.observed
+  //     );
+  //     this.meetingPeerObs.next(participantObj); // create card UI
 
-      // get image
-      const { imageID, imageType } = userObj;
-      if (imageID) {
-        this.apiService.getImage({ imageID, imageType }).subscribe({
-          next: (data: any) => {
-            const {
-              image: { base64 },
-            } = data;
-            if (base64) {
-              participantObj.participant.profile = base64;
-            }
-          },
-          error: (err) => {
-            console.error("+++GETIM error", err);
-          },
-        });
-      }
+  //     // get image
+  //     const { imageID, imageType } = userObj;
+  //     if (imageID) {
+  //       this.apiService.getImage({ imageID, imageType }).subscribe({
+  //         next: (data: any) => {
+  //           const {
+  //             image: { base64 },
+  //           } = data;
+  //           if (base64) {
+  //             participantObj.participant.profile = base64;
+  //           }
+  //         },
+  //         error: (err) => {
+  //           console.error("+++GETIM error", err);
+  //         },
+  //       });
+  //     }
 
-      res(participantObj);
-    });
-  }
+  //     res(participantObj);
+  //   });
+  // }
 
   removePeer() {}
 

@@ -746,7 +746,7 @@ export class MeetingDialogComponent implements OnInit {
             data.activeUsers.map((userObj) => {
               if (userObj.userUUID != this.appContext.currentUser.userUUID) {
                 console.log("[debug] adding user", userObj);
-                this.meetingFacade.addParticipantNew(userObj);
+                this.meetingFacade.addParticipant(userObj);
               }
             });
 

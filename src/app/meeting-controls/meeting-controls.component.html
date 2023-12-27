@@ -74,13 +74,13 @@
       <p class="mic-icon">
         <mat-icon
         (click)="toggleAV('video')"
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.isVideoMuted(), 'mic-inactive': appContext.peermanager.isVideoMuted()}">{{!appContext.peermanager.isVideoMuted()
         ? 'videocam': 'videocam_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="videoOptions"></i>
       </p>
       
       <label
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted(), 'mic-inactive': appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()}">{{!appContext.peermanager.jPeer?.videoRoom?.videoHandle?.isVideoMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.isVideoMuted(), 'mic-inactive': appContext.peermanager.isVideoMuted()}">{{!appContext.peermanager.isVideoMuted()
         ? 'Stop Video': 'Start Video'}}</label>
     </span>
   </div>

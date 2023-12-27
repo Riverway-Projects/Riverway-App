@@ -13,20 +13,21 @@ export class JVideoRoom {
   localVideoTracks = {};
   onLocalVideo = new Subject();
   onRemoteVideo = new Subject();
+  onJanusJoined = new Subject();
   opaqueId = "videoroom-" + Janus.randomString(12);
   roomId = null;
   remoteFeeds = {};
   meeting: any = {};
   details = null;
   mystream = null;
+  subscribers = {};
 
-  constructor(appContext, logger, jHandle, details) {
+  constructor(appContext, logger, jHandle) {
     this.appContext = appContext;
     this.logger = logger;
     this.meeting = this.appContext.currentMeeting;
 
     this.jHandle = jHandle;
-    this.details = details;
   }
 
   // uses videoroom plugin
@@ -52,7 +53,7 @@ export class JVideoRoom {
         iceState: function (state) {
           console.log("[janus][videoroom] ICE state changed to " + state);
         },
-        mediaState: function (medium, on, mid) {
+        mediaState: (medium, on, mid) => {
           console.log(
             "[janus][videoroom] Janus " +
               (on ? "started" : "stopped") +
@@ -62,6 +63,10 @@ export class JVideoRoom {
               mid +
               ")"
           );
+
+          if(on) { // janus started to receive our video.
+            this.onJanusJoined.next({ isPublishing: true, jUserId: this.myid, jUserPvtId: this.mypvtid });
+          }
         },
         webrtcState: (on) => {
           console.log(
@@ -129,19 +134,22 @@ export class JVideoRoom {
             // Janus.attachMediaStream($("#myvideo" + trackId).get(0), stream);
             // emit local stream to all.
 
-            if (this.appContext.avSelected.videoKind == "withoutVideo") {
-              this.appContext.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
-            }
+            // if (this.appContext.avSelected.videoKind == "withoutVideo") {
+            //   this.appContext.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
+            // }
 
-            this.onLocalVideo.next(stream);
+            this.onLocalVideo.next({ stream, handle: this.videoHandle });
           }
         },
-        oncleanup: function () {
+        oncleanup: () => {
           console.log(
             "[janus][videoroom] ::: Got a cleanup notification: we are unpublished now :::"
           );
           this.mystream = null;
           this.localVideoTracks = {};
+          if(this.videoHandle) {
+            this.onJanusJoined.next({ isPublishing: false, jUserId: null, jUserPvtId: null });
+          }
         },
       });
     });
@@ -363,6 +371,177 @@ export class JVideoRoom {
     });
   }
 
+  async createSubscriber(userUUID, roomId, privateId, jUserId) {
+    return new Promise((resolve, reject) => {
+      let subHandleRef = null;
+      this.jHandle.attach({
+        plugin: "janus.plugin.videoroom",
+        opaqueId: this.opaqueId,
+        success: (subHandle) => {
+          if (!this.subscribers[userUUID]) {
+            this.subscribers[userUUID] = subHandle;
+          }
+
+          subHandleRef = this.subscribers[userUUID];
+          console.log("[janus][videoroom] Subscriber plugin added");
+
+          subHandle.remoteTracks = {};
+          subHandle.remoteVideos = 0;
+          subHandle.simulcastStarted = false;
+          subHandle.svcStarted = false;
+
+          // Prepare the streams to subscribe to, as an array: we have the list of
+          // streams the feed is publishing, so we can choose what to pick or skip
+
+          // for (let i in streams) {
+          //   let stream = streams[i];
+          //   console.log("[janus][videoroom] Remote stream", stream);
+          //   // If the publisher is VP8/VP9 and this is an older Safari, let's avoid video
+          //   if (
+          //     stream.type === "video" &&
+          //     Janus.webRTCAdapter.browserDetails.browser === "safari" &&
+          //     ((stream.codec === "vp9" && !Janus.safariVp9) ||
+          //       (stream.codec === "vp8" && !Janus.safariVp8))
+          //   ) {
+          //     console.error(
+          //       "[janus][videoroom] Publisher is using",
+          //       stream.codec.toUpperCase,
+          //       "but Safari doesn't support it: disabling video stream",
+          //       userUUID
+          //     );
+          //     continue;
+          //   }
+
+          //   subscription.push({
+          //     feed: stream.id, // This is mandatory
+          //     mid: stream.mid, // This is optional (all streams, if missing)
+          //   });
+
+          //   // FIXME Right now, this is always the same feed: in the future, it won't
+          //   remoteFeed.rfid = stream.id;
+          //   // remoteFeed.rfdisplay = escapeXmlTags(stream.display);
+          //   remoteFeed.rfdisplay = this.escapeXmlTags(stream.userUUID);
+          // }
+
+          // We wait for the plugin to send us an offer
+
+          let subscribe = {
+            request: "join",
+            room: roomId,
+            ptype: "subscriber",
+            streams: [{ feed: jUserId }],
+            use_msid: false,
+            private_id: privateId,
+          };
+
+          subHandle.send({ message: subscribe });
+          resolve(subHandleRef);
+        },
+        error: function (error) {
+          console.log("[janus][videoroom] remote error", error);
+        },
+        iceState: function (state) {
+          console.log(
+            "ICE state (feed #" + subHandleRef.rfindex + ") changed to " + state
+          );
+        },
+        webrtcState: function (on) {
+          console.log(
+            "Janus says this WebRTC PeerConnection (feed #" +
+              subHandleRef.rfindex +
+              ") is " +
+              (on ? "up" : "down") +
+              " now"
+          );
+        },
+        slowLink: function (uplink, lost, mid) {
+          console.log(
+            "Janus reports problems " +
+              (uplink ? "sending" : "receiving") +
+              " packets on mid " +
+              mid +
+              " (" +
+              lost +
+              " lost packets)"
+          );
+        },
+        onmessage: (msg, jsep) => {
+          console.log(
+            "[janus][videoroom] ::: Got a message (subscriber) :::",
+            msg
+          );
+
+          let event = msg["videoroom"];
+
+          if (msg["error"]) {
+            console.log("[janus][videoroom] Error", msg["error"]);
+          } else if (event) {
+            if (event === "attached") {
+              console.log(
+                "[janus][videoroom] Successfully attached to feed in room",
+                msg["room"]
+              );
+            }
+          }
+
+          if (jsep) {
+            console.log("[janus][videoroom] Handling SDP as well...", jsep);
+
+            // Answer and attach
+            subHandleRef.createAnswer({
+              jsep: jsep,
+              // We only specify data channels here, as this way in
+              // case they were offered we'll enable them. Since we
+              // don't mention audio or video tracks, we autoaccept them
+              // as recvonly (since we won't capture anything ourselves)
+              tracks: [{ type: "data" }],
+              success: (jsep) => {
+                console.log("[janus][videoroom] Got SDP!", jsep);
+                let body = { request: "start", room: this.roomId };
+                subHandleRef.send({ message: body, jsep: jsep });
+              },
+              error: function (error) {
+                console.error("WebRTC error:", error);
+              },
+            });
+          }
+        },
+        onremotetrack: (track, mid, on, metadata) => {
+          console.log(
+            "[janus][videoroom] Remote track " +
+              (on ? "added" : "removed") +
+              ":",
+            userUUID,
+            track
+          );
+
+          if (!on) {
+            // Track removed, get rid of the stream and the rendering
+            delete subHandleRef.remoteTracks[mid];
+            return;
+          }
+
+          if (!track.muted) {
+            const stream = new MediaStream([track]);
+            this.onRemoteVideo.next({
+              stream,
+              userUUID,
+              videoHandle: subHandleRef,
+            });
+          }
+        },
+        oncleanup: function () {
+          console.log(
+            "[janus][videoroom]  ::: Got a cleanup notification (remote feed " +
+              jUserId +
+              ") :::",
+            userUUID
+          );
+        },
+      });
+    });
+  }
+
   // local handle on message
   async handleOnMessage(msg, jsep) {
     console.log("[janus][videoroom] ::: Got a message (publisher) :::", msg);
@@ -374,7 +553,12 @@ export class JVideoRoom {
         this.myid = msg["id"];
         this.mypvtid = msg["private_id"];
 
-        console.log("[janus][videoroom] Joined room", msg["room"], this.myid);
+        console.log(
+          "[janus][videoroom] Joined room",
+          msg["room"],
+          this.myid,
+          msg
+        );
 
         // create offer and get media streams
         this.publishOwnFeed();
@@ -490,8 +674,9 @@ export class JVideoRoom {
 
   join(roomId) {
     const { userName, userUUID } = this.appContext.currentUser;
+    let message = {};
 
-    let message = {
+    message = {
       request: "join",
       room: roomId,
       ptype: "publisher",
