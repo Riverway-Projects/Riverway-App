@@ -20,7 +20,7 @@
       <small *ngIf="meetingDialogRef.meetingDetails.cohost == participantFacade.userUUID"><b>CO-HOST</b></small>
     </span>
 
-    <mat-icon *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'" class="video-cam"
+    <mat-icon class="video-cam"
       [ngClass]="{'video-active': participantFacade?.participant?.state?.videoActive, 'video-inactive': !participantFacade?.participant?.state?.videoActive}"
       (click)="participantFacade.toggleAV('video');">{{participantFacade?.participant?.state?.videoActive ? 'videocam':'videocam_off'}}
     </mat-icon>

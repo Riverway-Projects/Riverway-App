@@ -383,8 +383,6 @@ export class Participant {
 
       switch (type) {
         case "av-change":
-
-        console.log("++GOT CHANGE"), data;
           const { micActive, videoActive } = data;
           this.participant.state.micActive = micActive;
           this.participant.state.videoActive = videoActive;

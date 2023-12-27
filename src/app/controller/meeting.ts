@@ -549,6 +549,28 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
+    if (isHost) {
+      const resp = await this.janusApi.checkIfRoomExists(
+        "ab",
+        Number(this.meeting.otum)
+      );
+      const { response } = resp.data;
+      if (!response.exists) {
+        await this.janusApi.createRoom(
+          "ab",
+          Number(this.meeting.otum),
+          this.meeting.meetingName,
+          this.meeting.meetingUUID
+        );
+        await this.janusApi.createRoom(
+          "vr",
+          Number(this.meeting.otum),
+          this.meeting.meetingName,
+          this.meeting.meetingUUID
+        );
+      }
+    }
+
     sessionStorage.setItem("joinTime", Date.now().toString());
     sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
 
@@ -581,7 +603,7 @@ export class Meeting {
             );
 
             // create and setup janus
-            await this.appContext.peermanager.createPeer(); 
+            await this.appContext.peermanager.createPeer();
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
 
             res("joined");

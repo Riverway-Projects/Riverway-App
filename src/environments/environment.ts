@@ -24,6 +24,7 @@ export const environment = {
   enableLocalLog: false,
   enableRegistrationCheck: false,
   serverUrl: "https://sfu.riverway.in",
+  serverWsUrl: "ws://sfu.riverway.in:8188",
   iceServers: [
     "turn:turn.riverway.in:3478",
     "turn:turn.riverway.in:5349",
