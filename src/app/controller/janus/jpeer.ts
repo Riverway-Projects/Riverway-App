@@ -171,10 +171,22 @@ export class JPeer {
   async stopPubliserScreenshare() {
     if (this.screenRoom) {
       this.screenRoom.screenHandle.hangup();
+      if (this.screenshareSubs) this.screenshareSubs.unsubscribe();
+
+      if (this.screenRoom.onJanusReceiveScreen) {
+        this.screenRoom.onJanusReceiveScreen.unsubscribe();
+      }
+
+      if (this.screenRoom.onScreenshareEnd) {
+        this.screenRoom.onScreenshareEnd.unsubscribe();
+      }
+
+      if (this.screenRoom.onScreenshare) {
+        this.screenRoom.onScreenshare.unsubscribe();
+      }
+
       this.screenRoom.screenHandle = null;
       this.screenRoom = null;
-
-      if (this.screenshareSubs) this.screenshareSubs.unsubscribe();
     }
   }
 
