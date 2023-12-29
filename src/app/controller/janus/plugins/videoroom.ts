@@ -190,6 +190,7 @@ export class JVideoRoom {
 
   // when a new user wants publishes their media.
   async newRemoteFeed(id, userUUID, streams) {
+    return;
     // A new feed has been published, create a new plugin handle and attach to it as a subscriber
 
     // if (!streams) streams = this.feedStreams[id];
