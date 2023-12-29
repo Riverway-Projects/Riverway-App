@@ -27,6 +27,7 @@ export class JAudioBridge {
 
     this.jHandle = jHandle;
     this.details = details;
+    console.log("[janus][audiobridge] constructor");
 
     // setInterval(() => {
     //   console.log("++", this.audioHandle.getBitrate());

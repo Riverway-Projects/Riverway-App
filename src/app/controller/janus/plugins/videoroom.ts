@@ -28,6 +28,7 @@ export class JVideoRoom {
     this.meeting = this.appContext.currentMeeting;
 
     this.jHandle = jHandle;
+    console.log("[janus][videoroom] constructor");
   }
 
   // uses videoroom plugin

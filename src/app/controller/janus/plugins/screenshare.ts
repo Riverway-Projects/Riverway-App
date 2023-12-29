@@ -5,6 +5,7 @@ import { Subject } from "rxjs";
 
 export class JScreenShare {
   screenHandle = null;
+  receiverHandler = null;
   appContext: ContextService;
   logger: LoggerService;
   jHandle = null;
@@ -13,12 +14,11 @@ export class JScreenShare {
   feedStreams = {};
   feeds = [];
   localTracks = {};
-  configuredOk = new Subject();
+  onJanusReceiveScreen = new Subject();
   onScreenshareEnd = new Subject();
   onScreenshare = new Subject();
   opaqueId = "screenshare-" + Janus.randomString(12);
   roomId = null;
-  remoteFeeds = {};
   meeting: any = {};
   ssPublisher = false;
   details = null;
@@ -30,6 +30,7 @@ export class JScreenShare {
 
     this.jHandle = jHandle;
     this.details = details;
+    console.log("[janus][screenshare] constructor");
   }
 
   // uses videoroom plugin
@@ -60,7 +61,7 @@ export class JScreenShare {
         iceState: function (state) {
           console.log("[janus][screenshare] ICE state changed to " + state);
         },
-        mediaState: function (medium, on, mid) {
+        mediaState: (medium, on, mid) => {
           console.log(
             "[janus][screenshare] Janus " +
               (on ? "started" : "stopped") +
@@ -70,6 +71,10 @@ export class JScreenShare {
               mid +
               ")"
           );
+
+          if(on) {
+            this.onJanusReceiveScreen.next("ok");
+          }
         },
         webrtcState: (on) => {
           console.log(
@@ -176,21 +181,14 @@ export class JScreenShare {
     // A new feed has been published, create a new plugin handle and attach to it as a subscriber
     console.log("[janus][screenshare] Adding remote feed", id, display);
 
-    let remoteFeed = null;
-
     this.jHandle.attach({
       plugin: "janus.plugin.videoroom",
       opaqueId: this.opaqueId,
       success: (handle) => {
-        if (!this.remoteFeeds[display]) {
-          this.remoteFeeds[display] = handle;
-        }
+        this.receiverHandler = handle;
+        this.receiverHandler.display = display;
 
-        remoteFeed = this.remoteFeeds[display];
         console.log("[janus][screenshare] Subscriber plugin added");
-
-        remoteFeed.remoteTracks = {};
-        remoteFeed.remoteVideos = 0;
 
         // We wait for the plugin to send us an offer
         let listen = {
@@ -200,30 +198,30 @@ export class JScreenShare {
           feed: id,
         };
 
-        remoteFeed.send({ message: listen });
+        this.receiverHandler.send({ message: listen });
       },
       error: function (error) {
         console.log("[janus][screenshare] remote error");
         // bootbox.alert("Error attaching plugin... " + error);
       },
-      iceState: function (state) {
+      iceState: (state) => {
         console.log(
           "[janus][screenshare] ICE state (feed #" +
-            remoteFeed.rfindex +
+            this.receiverHandler.rfindex +
             ") changed to " +
             state
         );
       },
-      webrtcState: function (on) {
+      webrtcState: (on) => {
         console.log(
           "[janus][screenshare] Janus says this WebRTC PeerConnection (feed #" +
-            remoteFeed.rfindex +
+            this.receiverHandler.rfindex +
             ") is " +
             (on ? "up" : "down") +
             " now"
         );
       },
-      slowLink: function (uplink, lost, mid) {
+      slowLink: (uplink, lost, mid) => {
         console.log(
           "[janus][screenshare] Janus reports problems " +
             (uplink ? "sending" : "receiving") +
@@ -257,7 +255,7 @@ export class JScreenShare {
         if (jsep) {
           console.log("[janus][screenshare] Handling SDP as well...", jsep);
           // Answer and attach
-          remoteFeed.createAnswer({
+          this.receiverHandler.createAnswer({
             jsep: jsep,
             // We only specify data channels here, as this way in
             // case they were offered we'll enable them. Since we
@@ -267,7 +265,7 @@ export class JScreenShare {
             success: (jsep) => {
               console.log("[janus][screenshare] Got SDP!", jsep);
               let body = { request: "start", room: this.roomId };
-              remoteFeed.send({ message: body, jsep: jsep });
+              this.receiverHandler.send({ message: body, jsep: jsep });
             },
             error: function (error) {
               console.log("[janus][screenshare] WebRTC error:", error);
@@ -285,12 +283,6 @@ export class JScreenShare {
           display
         );
 
-        if (!on) {
-          // Track removed, get rid of the stream and the rendering
-          delete remoteFeed.remoteTracks[mid];
-          return;
-        }
-
         if (!track.muted) {
           let stream = new MediaStream([track]);
           console.log("[janus][screenshare] Triggering screenshare", stream, track, this.onScreenshare)
@@ -303,9 +295,6 @@ export class JScreenShare {
             id +
             ") :::"
         );
-
-        remoteFeed.send({ message: "leave" });
-        remoteFeed.simulcastStarted = false;
       },
     });
   }
@@ -353,10 +342,6 @@ export class JScreenShare {
           return;
         }
 
-        if (!msg["streams"] && msg["configured"] == "ok") {
-          this.configuredOk.next("ok");
-        }
-
         // Any info on our streams or a new feed to attach to?
         if (!this.ssPublisher && msg["publishers"]) {
           // when there's a new user.
@@ -387,8 +372,8 @@ export class JScreenShare {
       let create = {
         request: "create",
         description: "Screenshare room",
-        bitrate: 128000,
-        bitrate_cap: true,
+        bitrate: 2048000,
+        bitrate_cap: false,
         publishers: 1,
       };
 
@@ -442,15 +427,6 @@ export class JScreenShare {
         console.error(" Error sending create/join request", error);
       },
     });
-  }
-
-  hangup() {
-    this.screenHandle.hangup();
-    this.screenHandle.send({
-      message: "leave",
-    });
-
-    // this.screenHandle = null;
   }
 
   // Helper to escape XML tags

@@ -132,10 +132,10 @@ export class JPeer {
           this.jHandle
         );
 
-        if(videoKind == 'withVideo') {
+        if (videoKind == "withVideo") {
           await this.videoRoom.attachVideoRoomPlugin();
         }
-        
+
         resolve("done");
       } catch (e) {
         reject(e);
@@ -157,21 +157,31 @@ export class JPeer {
       if (this.screenRoom) this.screenRoom.join(roomId);
     } else {
       console.log("Invalid type.");
-    } 
+    }
   }
 
-  screenshareConfiguredOk() {
-    return this.screenRoom.configuredOk;
+  onJanusReceiveScreen() {
+    return this.screenRoom.onJanusReceiveScreen;
   }
 
   screenshareEnded() {
     return this.screenRoom.onScreenshareEnd;
   }
 
-  async stopScreenshare() {
+  async stopPubliserScreenshare() {
     if (this.screenRoom) {
-      this.screenRoom.hangup();
+      this.screenRoom.screenHandle.hangup();
       this.screenRoom.screenHandle = null;
+      this.screenRoom = null;
+
+      if (this.screenshareSubs) this.screenshareSubs.unsubscribe();
+    }
+  }
+
+  async stopSubscriberScreenshare() {
+    if (this.screenRoom?.receiverHandler) {
+      this.screenRoom.receiverHandler.hangup();
+      this.screenRoom.receiverHandler = null;
       this.screenRoom = null;
 
       if (this.screenshareSubs) this.screenshareSubs.unsubscribe();
@@ -223,18 +233,23 @@ export class JPeer {
   }
 
   async attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId) {
-    return this.videoRoom.createSubscriber(userUUID, roomId, privateId, jUserId);
+    return this.videoRoom.createSubscriber(
+      userUUID,
+      roomId,
+      privateId,
+      jUserId
+    );
   }
 
   detachVideoRoomAsPublisher() {
-    if(this.videoRoom.videoHandle) {
+    if (this.videoRoom?.videoHandle) {
       this.videoRoom.videoHandle.detach();
       this.videoRoom.videoHandle = null;
     }
   }
 
   detachVideoRoomAsSubscriber(userUUID) {
-    if(this.videoRoom.subscribers[userUUID]) {
+    if (this.videoRoom?.subscribers[userUUID]) {
       this.videoRoom.subscribers[userUUID].detach();
       this.videoRoom.subscribers[userUUID] = null;
     }

@@ -237,20 +237,24 @@ export class Meeting {
 
     this.subscribers.push(
       this.rtc.screenShareListener().subscribe(async ({ data, cb }) => {
-        console.log(`[screen] screenShareListener`, data);
-
         const { roomId, started, userUUID, meetingUUID, get } = data;
 
         // when a SS is started by someone.
         // get is true when someone is already sharing.
         if (started || get) {
+          console.log(
+            `[janus][screenshare][meeting] ${userUUID} Started screenshare. Room ID: ${roomId}`
+          );
           await this.appContext.peermanager.setupScreenshare();
           await this.appContext.peermanager.joinJRoom("screen", Number(roomId));
         } else {
+          console.log(
+            `[janus][screenshare][meeting] ${userUUID} Stopped screenshare.`
+          );
           // when ss stopped.
           this.appContext.screenshareStream = {};
           this.appContext.currentMeetingDialog.showScreenshareStarted = false;
-          this.appContext.peermanager.stopScreenshare();
+          this.appContext.peermanager.stopSubscriberScreenshare();
         }
 
         return;
@@ -1428,28 +1432,30 @@ export class Meeting {
     if (this.screenShareStarted) {
       this.screenShareStarted = false;
       this.rtc.screenShare({ type: "stop" });
-      this.appContext.peermanager.stopScreenshare();
+      this.appContext.peermanager.stopPubliserScreenshare();
       return;
     }
 
     try {
       await this.appContext.peermanager.setupScreenshare();
+      
       const roomId = await this.appContext.peermanager.createScreenshareRoom();
+      console.log(
+        `[janus][screenshare][meeting] Start screenshare, created room ${roomId}`
+      );
 
-      this.appContext.peermanager
-        .screenshareConfiguredOk()
-        .subscribe((data) => {
-          if (data == "ok") {
-            this.screenShareStarted = true;
-            this.rtc.screenShare({ type: "start", roomId });
-          }
-        });
+      this.appContext.peermanager.onJanusReceiveScreen().subscribe((data) => {
+        if (data == "ok") {
+          this.screenShareStarted = true;
+          this.rtc.screenShare({ type: "start", roomId });
+        }
+      });
 
       this.appContext.peermanager.screenshareEnded().subscribe((data) => {
         if (data == "stopped") {
           this.screenShareStarted = false;
           this.rtc.screenShare({ type: "stop", roomId });
-          this.appContext.peermanager.stopScreenshare();
+          this.appContext.peermanager.stopPubliserScreenshare();
         }
       });
 

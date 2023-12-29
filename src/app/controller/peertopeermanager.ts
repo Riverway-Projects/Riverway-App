@@ -217,9 +217,15 @@ export class PeertoPeerManager {
     }
   }
 
-  stopScreenshare() {
+  stopPubliserScreenshare() {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.stopScreenshare();
+      return this.jPeer.stopPubliserScreenshare();
+    }
+  }
+
+  stopSubscriberScreenshare() {
+    if (this.appContext.isServer && this.jPeer) {
+      return this.jPeer.stopSubscriberScreenshare();
     }
   }
 
@@ -229,9 +235,9 @@ export class PeertoPeerManager {
     }
   }
 
-  screenshareConfiguredOk() {
+  onJanusReceiveScreen() {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.screenshareConfiguredOk();
+      return this.jPeer.onJanusReceiveScreen();
     }
   }
 
