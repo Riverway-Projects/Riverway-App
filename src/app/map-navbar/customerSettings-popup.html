@@ -1,14 +1,87 @@
 <div class="basic-container">
-    <div class="close-icon-div">
-        <p class="popup-heading">
-            Choose Marker
-            <mat-icon class="float-end" matDialogClose >close </mat-icon>
-        </p>
-    </div>
+    <form  [formGroup]="globalCustomMarker" class="close-icon-div row position-relative">
+        <div class="popup-heading col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+            Choose Marker For
+        </div>
+        <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
+          <mat-form-field class="example-form w-100">
+              <mat-select  placeholder="Rider List" formControlName="selectRider">
+                  <mat-option *ngFor="let item of allUsersData" [value]="item">{{item?.userName}}</mat-option>
+              </mat-select>
+           </mat-form-field>
+        </div>
+        <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3" *ngIf="this.globalCustomMarker?.value?.selectRider != null">
+          <mat-form-field class="example-form w-100">
+              <mat-select  placeholder="Select User" formControlName="selectUser">
+                  <mat-option (click)="selectImg(item)" *ngFor="let item of currentMarker" [value]="item">{{item?.value}}</mat-option>
+              </mat-select>
+           </mat-form-field>
+        </div>
+        
+        <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3" *ngIf="this.globalCustomMarker?.value?.selectUser != null">
+        <div class="">
+          <span>Current Marker:</span>
+          <img src="{{currentimg}}"  width="50px" height="50px"/>
+        </div>
+        </div>
+        <mat-icon class="close-btn" matDialogClose >close </mat-icon>
+        <!-- <button (click)="submit()">submit</button> -->
+      </form>
     <!-- <mat-divider></mat-divider> -->
-    <mat-tab-group mat-stretch-tabs>
-      <mat-tab label="Custom Marker">
-        <p>Custom Marker In-Progress</p>
+    <mat-tab-group mat-stretch-tabs *ngIf="this.globalCustomMarker?.value?.selectUser != null">
+      <mat-tab label="Custom Marker" class="custom-marker">
+        <!-- <p>Custom Marker In-Progress</p> -->
+            <div class="row scroller mt-3">
+              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                <div class="privew-img1">
+                  <p class="choose-img" *ngIf="croppedImage === ''">Choose an image privew will load</p>
+                  <img *ngIf="croppedImage !== ''" class="profile_picture2" [src]="croppedImage" />
+                </div>
+                <h3 class="prvw">Preview</h3>
+              </div>
+              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                <div *ngIf="!cropImage" class="my-container1" appDnd (fileDropped)="onFileDropped($event)" >
+                  <input type="file" #fileDropRef id="fileDropRef" (change)="fileChangeEvent($event)" accept="image/*" />
+                  <h3 class="uploadheight">Drop file here</h3>
+                  <h3>or</h3>
+                  <label for="fileDropRef">Upload Image</label>
+                </div>
+          
+                <div class="image-cropper-div" *ngIf="cropImage">
+                  <image-cropper class="bor1px privew-img" [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false"
+                  [cropperMinWidth]="256" [resizeToWidth]="300"  [resizeToHeight]="128"   
+                  [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
+                    (cropperReady)="cropperReady()" (loadImageFailed)="loadImageFailed()"></image-cropper>
+                </div>
+                <div class="prvw"> Maximum allowed size is 8kb. </div>
+              </div>
+            <!-- <div class="text-center  col-sm-12 col-md-6 col-lg-6 col-xl-6 margin50">
+              <div class="privew-img1">
+                <img class="profile_picture2" [src]="croppedImage" />
+              </div>
+              <h3 class="prvw">Preview</h3>
+            </div>
+            <div class="text-center col-sm-12 col-md-6 col-lg-6 col-xl-6 ">
+              <div *ngIf="!cropImage" class="my-container1" appDnd (fileDropped)="onFileDropped($event)" >
+                <input type="file" #fileDropRef id="fileDropRef" (change)="fileChangeEvent($event)" accept="image/*" />
+                <h3 class="uploadheight">Drop file here</h3>
+                <h3>or</h3>
+                <label for="fileDropRef">Upload Image</label>
+              </div>
+        
+              <div class="image-cropper-div" *ngIf="cropImage">
+                <image-cropper class="bor1px privew-img" [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false"
+                [cropperMinWidth]="256" [resizeToWidth]="300"  [resizeToHeight]="128"   
+                [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
+                  (cropperReady)="cropperReady()" (loadImageFailed)="loadImageFailed()"></image-cropper>
+              </div>
+              <label> Maximum allowed size is 8kb. </label>
+            </div> -->
+          </div>
+          <button matDialogClose [ngClass]="croppedImage !='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn "
+            color="primary">Apply</button>
+            <button  (click)="cancelUpload()" class="apply-btn cancel"
+            color="primary">cancel</button>
       </mat-tab>
       <mat-tab label="Seasons">
         <!-- <p>Content for tab #2 goes here</p> -->
@@ -20,9 +93,9 @@
                 </mat-card>
             </div>
         </div>
-      <div class="row bg-white">
-        <button matDialogClose mat-button class="submit-btn cancel-btn">Cancel</button>
-        <button mat-button class="submit-btn">Submit</button>
+      <div class="w-100 bg-white">
+        <button matDialogClose mat-button class="submit-btn cancel">Cancel</button>
+        <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
       </div>
       </mat-tab>
       <mat-tab label="Food & Drink">
@@ -38,6 +111,7 @@
         <p>Content for tab #4 goes here</p>
       </mat-tab>
     </mat-tab-group>
+    <p class="select-rider-text" *ngIf="this.globalCustomMarker?.value?.selectUser == null">Please Select From Rider List</p>
     <!-- <span class="version-info">Current build: {{version.full}}</span> -->
   </div>
 

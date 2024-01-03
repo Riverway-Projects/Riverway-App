@@ -328,7 +328,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
              
               
               
-              })
+              },error=>{
+                console.log(error,"error")
+              }
+              )
           })
          
 

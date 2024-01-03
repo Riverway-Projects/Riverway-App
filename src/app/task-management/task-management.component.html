@@ -93,7 +93,7 @@
             <div class="example-form">
               <mat-form-field class="example-form  mt-3">
                 <mat-select  placeholder="Select Group" formControlName="selectGroup">
-                    <mat-option *ngFor="let item of selectGroup" [value]="item">{{item}}</mat-option>
+                    <mat-option (click)="getAllusersBasedOnEventId(item)" *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
                 </mat-select>
             </mat-form-field>
             <div *ngIf="!assignTaskForm.controls['selectGroup'].valid && assignTaskForm.controls['selectGroup'].touched" class="email_error_message" style="color: red">
@@ -143,7 +143,7 @@
            <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 ">
             <mat-form-field class="example-form">
               <mat-select  placeholder="Select Group" [formControl]="gloabalGroupControl">
-                  <mat-option *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
+                  <mat-option (click)="getAllusersBasedOnEventId(item)" *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
               </mat-select>
           </mat-form-field>
             <div class="mbl-fillter">

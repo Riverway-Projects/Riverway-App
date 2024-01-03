@@ -1,4 +1,4 @@
-import { NgForm } from '@angular/forms';
+import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
 import { Component, ComponentFactoryResolver, EventEmitter, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -20,6 +20,8 @@ import { environment } from '../../environments/environment';
 import { PeertoPeerManager } from '../controller/peertopeermanager';
 import { ChatComponent } from '../chat/chat.component';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
+import { ImageCroppedEvent } from 'ngx-image-cropper';
+import { TrackerApiService } from '../service/tracker-api.service';
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -32,7 +34,7 @@ declare var openLinkFirefox: any;
 @Component({
   selector: 'map-navbar',
   templateUrl: './map-navbar.component.html',
-  styleUrls: ['./map-navbar.component.css', '../map/style-iw.css']
+  styleUrls: ['./map-navbar.component.scss', '../map/style-iw.css']
 })
 export class MapNavbarComponent implements OnInit {
   showInstallButton = true;
@@ -1132,12 +1134,25 @@ customerSeetingsPopupFun(){
 @Component({
   selector: 'customer-settings',
   templateUrl: './customerSettings-popup.html',
-  styleUrls: ['./map-navbar.component.css', '../map/style-iw.css']
+  styleUrls: ['./map-navbar.component.scss', '../map/style-iw.css']
 })
 
 export class CustomerSettingsPopup implements OnInit {
-
+  globalCustomMarker: FormGroup;
+  selectRider = ['Rider 1', 'Rider 2', 'Rider 3', 'Rider 4'];
+  selectUser = ['Rider', 'Destination'];
   isSelected = false;
+  currentimg = "";
+  currentMarker = [
+    {
+      value: 'Rider',
+      img: '../../assets/img/rider-destination.svg'
+    },
+    {
+      value: 'Destination',
+      img: '../../assets/img/customer-destination.svg'
+    }
+  ];
   selectMarkerData = [
     {
       id:1,
@@ -1201,10 +1216,47 @@ export class CustomerSettingsPopup implements OnInit {
     },
     
   ];
-  constructor() { }
+  allUsersData = [];
+  constructor(private _api: TrackerApiService,public _appContext: ContextService,
+    private formBuilder: FormBuilder) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.globalCustomMarkerForm();
+    this.getAllusersBasedOnEventId();
+  }
+  globalCustomMarkerForm(){
+    this.globalCustomMarker = this.formBuilder.group({
+      'selectRider':    [null, [Validators.required]],
+      'selectUser': [null, [Validators.required]]
+   });
+   console.log(this.globalCustomMarker.value,"this.globalCustomMarker initial")
+  }
+  submit(){
+    console.log(this.globalCustomMarker.value,"submit checking")
+  }
+  getAllusersBasedOnEventId(){
+    this.allUsersData = [];
+    this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
+      let user = users['usersData'];
+      for(let i = 0; i < user?.length;i++){
+        console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
+        if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+          
+        }else{
+          
+          user[i]['selected'] = false;
+          this.allUsersData.push(user[i]);
+          console.log(user[i],"user[i]")
+          // this.allUsersData['selected'] = false;
+
+        }
+      console.log(this.allUsersData,"report all users");
+      
+      }
+      
   
+      })
+  }
   selectMarkerFun(item){
    for(let i = 0;i < this.selectMarkerData?.length;i++){
     if(this.selectMarkerData[i].id === item?.id){
@@ -1214,6 +1266,84 @@ export class CustomerSettingsPopup implements OnInit {
     }
    }
   }
+
+//upload image start here
+imageChangedEvent: any = '';
+  croppedImage: any = '';
+  AccountOlddata: any;
+  base64profilephoto: any;
+  imageFormat: string = '';
+
+  profilephotoobj: {  userPhoto: string };
+ 
+
+  cropImage: boolean = false;
+  selectImg(item){
+    this.currentimg = item?.img;
+  }
+  fileChangeEvent(event: any): void {
+    this.imageChangedEvent = event;
+    this.cropImage = true;
+    const file: File = event.target.files[0];
+    var pattern = "image/*";
+    var reader = new FileReader();
+    const fileType = file.type;
+    if (!file.type.match(pattern)) {
+      this.cropImage = false;
+      return;
+    }
+    this.imageFormat = fileType.substr(fileType.lastIndexOf('/') + 1);
+  }
+
+  onFileDropped($event) {
+    // this.prepareFilesList($event);
+    this.cropImage = true;
+  }
+
+  imageCropped(event: ImageCroppedEvent) {
+    // console.debug("*****************");
+
+    // console.debug(file);
+
+    this.croppedImage = event.base64;
+    console.debug(this.croppedImage);
+    // this.base64profilephoto= this.croppedImage.split(',')[1];
+    // console.debug(this.base64profilephoto);    
+    // console.debug(event, "image check");
+  }
+
+
+  imageLoaded() {
+    // show cropper
+
+  }
+  cropperReady() {
+    // cropper ready
+  }
+  loadImageFailed() {
+    // show message
+  }
+  apply() {
+    if (this.croppedImage != "") {
+     
+
+      this.profilephotoobj = {
+        userPhoto: this.croppedImage
+      }
+      // this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
+
+    }
+
+    else {
+      // this.dialogRef.close();
+    }
+    this.cropImage = false;
+  }
+//upload image end here
+cancelUpload(){
+  this.croppedImage = '';
+  this.cropImage = false;
+}
 
 }
 

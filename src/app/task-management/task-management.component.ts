@@ -54,7 +54,7 @@ export class TaskManagementComponent implements OnInit {
     {id:2, title:"Delivered" },
     {id:-1, title:"Rejected"}
   ]
-  selectGroup = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5']
+  // selectGroup = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5']
   userFilter: any = { orderId: '',custEmail:'',custMob:'',taskerId:''};
   allEventsData = [];
   eventData;
@@ -81,12 +81,16 @@ export class TaskManagementComponent implements OnInit {
             this.allEventsData = res?.eventList;
             this.eventData = res?.eventList[0];
             this._appContext.eventData = res?.eventList[0];
+            this.gloabalGroupControl.setValue(res?.eventList[0]);
+            this.assignTaskForm.get('selectGroup').setValue(res?.eventList[0]);
           this.getAllusersBasedOnEventId(this.eventData)
            
           });
         }else{
           // alert("in")
           this.eventData = this._appContext.eventData;
+          this.gloabalGroupControl.setValue(this.eventData);
+          this.assignTaskForm.get('selectGroup').setValue(this.eventData);
           this.getAllusersBasedOnEventId(this.eventData)
         }
      
@@ -143,7 +147,7 @@ export class TaskManagementComponent implements OnInit {
   }
   getAllusersBasedOnEventId(data){
     this.allUsersData = [];
-    this._api.getAllUsers(data?.eventUUID).subscribe((users) => {
+    this._api.getAllUsersForEvent(data?.eventUUID).subscribe((users) => {
       let user = users['usersData'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
@@ -497,6 +501,8 @@ export class TaskManagementComponent implements OnInit {
     return res;
   }
   getUsername(item){
+    console.log(item,"item")
+    console.log(this.allUsersData,"this.allUsersData")
     let id = "User:"+ item?.taskerId;
     const ind = this.allUsersData.findIndex(item => item.userUUID === id);
     return this.allUsersData[ind]?.userName;
