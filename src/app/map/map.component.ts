@@ -523,9 +523,23 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   })
 
   this._event.taskAddressUpdated().subscribe((res:any)=>{
+   
     if(this.currentTaskData?.taskId === res?.taskId){
-    this.currentTaskData = res;
-    this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon}
+      this.currentTaskData = res;
+      this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon};
+      for (let i = 0; i < this.userListData?.length;i++) {
+        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+          // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
+            
+            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+              console.log(res," addr res checking")
+              console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j].taskerId")
+              this.userListData[i].taskAssignList[j]['custAddr'] = res.custAddr;
+
+            }
+          // }
+        }
+    }
     }
   })
 

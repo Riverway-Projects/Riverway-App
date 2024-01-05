@@ -16,7 +16,7 @@ import { MatRadioChange } from '@angular/material/radio';
   templateUrl: './geofenceinfowindow.component.html',
   styleUrls: ['./geofenceinfowindow.component.css']
 })
-export class GeofenceinfowindowComponent  extends google.maps.InfoWindow implements OnInit{
+export class GeofenceinfowindowComponent  implements OnInit{
    
   model;
   buzzMode = { audio: null, vibration: null };
@@ -54,11 +54,11 @@ export class GeofenceinfowindowComponent  extends google.maps.InfoWindow impleme
     private _logger: LoggerService, public dialogRef: MatDialogRef<GeofenceinfowindowComponent>,
     dialog: MatDialog,@Inject(MAT_DIALOG_DATA) public data: any) {
      
-    super({
-      pixelOffset: new google.maps.Size(0, 0),
-      disableAutoPan: true,
-      zIndex: 100000
-    });
+    // super({
+    //   pixelOffset: new google.maps.Size(0, 0),
+    //   disableAutoPan: true,
+    //   zIndex: 100000
+    // });
     // alert("info window constru") 
     this._logger.debug("UI", "geofenceinfowindow constructor", { component: 'Geofenceinfowindow' });
   }

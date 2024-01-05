@@ -8,7 +8,7 @@ import { LoggerService } from 'src/app/service/logger/logger.service';
   templateUrl: './geofencemarker.component.html',
   styleUrls: ['./geofencemarker.component.css']
 })
-export class GeofencemarkerComponent extends google.maps.OverlayView {
+export class GeofencemarkerComponent  {
 
   div_: any;
   panes: any;
@@ -21,7 +21,7 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
 
   constructor(private appContext: ContextService, private resolver: ComponentFactoryResolver,
     private injector: Injector) {
-      super();
+      // super();
     }
 
     initGeoFenceMarker(location, geoFenceObj, geofenceDetails, gfCircleNumber) {
@@ -42,24 +42,24 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
       this.geoFenceObj = geoFenceObj;
 
       if(location) {
-        this.setMap(this.map_);
+        // this.setMap(this.map_);
         this.setPosition(location);
       }
     }
 
     draw() {
       var projection, point;
-      if (this.div_
-        && (projection = this.getProjection())
-        && (point = projection.fromLatLngToDivPixel(this.latLng_)))
-        {
-          this.div_.style.left = point.x - 0 + 'px';
-          this.div_.style.top = point.y - 0 + 'px';
-        }
-        else {
-          // nothing to do, yet, until initialized through onAdd
-          console.log("WARNING: CustomMarker draw is called before initialization! USERID: ");
-        }
+      // if (this.div_
+      //   && (projection = this.getProjection())
+      //   && (point = projection.fromLatLngToDivPixel(this.latLng_)))
+      //   {
+      //     this.div_.style.left = point.x - 0 + 'px';
+      //     this.div_.style.top = point.y - 0 + 'px';
+      //   }
+      //   else {
+      //     // nothing to do, yet, until initialized through onAdd
+      //     console.log("WARNING: CustomMarker draw is called before initialization! USERID: ");
+      //   }
       };
 
       onAdd() {
@@ -80,7 +80,7 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
 
         // initially hide the infowindow
         this.infowindow_.style.display = "none";
-        this.panes = this.getPanes();
+        // this.panes = this.getPanes();
         this.panes.overlayLayer.appendChild(this.div_);
         this.panes.overlayMouseTarget.appendChild(this.div_);
         google.maps.event.addDomListener(img, 'click', function(e2) {
@@ -123,10 +123,10 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
       }
 
       onLocationUpdate(location) {
-        if(!this.getMap()){
-          this.setMap(this.map_);
-        }
-        this.setPosition(location);
+        // if(!this.getMap()){
+        //   this.setMap(this.map_);
+        // }
+        // this.setPosition(location);
       }
 
       getPosition() {
@@ -135,11 +135,11 @@ export class GeofencemarkerComponent extends google.maps.OverlayView {
 
       setPosition(latLng_) {
         this.latLng_ = latLng_;
-        if(this.getMap()){ // is the marker added to the map
-          this.draw(); // FORCE Re-Drawing the marker for the new location
-        }
-        this.setMap(this.map_);
-        this.infoWindow.setPosition(latLng_);
+        // if(this.getMap()){ // is the marker added to the map
+        //   this.draw(); // FORCE Re-Drawing the marker for the new location
+        // }
+        // this.setMap(this.map_);
+        // this.infoWindow.setPosition(latLng_);
       };
 
       toggleVisible(toggleStatus) {

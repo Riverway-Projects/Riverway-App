@@ -139,6 +139,17 @@ export class TaskManagementComponent implements OnInit {
               }
             })
     });
+    this._event.taskAddressUpdated().subscribe((res:any)=>{
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+        // console.log(res,this.userListData[i],"match data")
+          
+            if(this.allTaskData[i]?.taskId == res?.taskId){
+              this.allTaskData[i]['custAddr'] = res.custAddr;
+              
+            }
+          }
+        
+    })
    
   }
   ngOnDestroy() {

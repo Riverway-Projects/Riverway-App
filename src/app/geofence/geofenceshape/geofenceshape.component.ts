@@ -13,7 +13,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
   templateUrl: './geofenceshape.component.html',
   styleUrls: ['./geofenceshape.component.css']
 })
-export class GeofenceshapeComponent extends google.maps.Circle {
+export class GeofenceshapeComponent  {
 
   gfCircle;
   map;
@@ -30,7 +30,7 @@ export class GeofenceshapeComponent extends google.maps.Circle {
     public appContext: ContextService, private resolver: ComponentFactoryResolver,
     private injector: Injector, private _logger: LoggerService,
     public dialog: MatDialog ) {
-      super();
+      // super();
       // alert("shape")
     }
 
