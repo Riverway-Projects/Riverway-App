@@ -1736,3 +1736,10 @@ p.debug-items {
     padding: 5px;
   }
 }
+
+.landscape-mode {
+  .bottom-control-panel {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(5, 1fr);
+  }
+}

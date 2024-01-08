@@ -85,69 +85,16 @@
       <mat-icon>chat</mat-icon>
       <span class="chat-window-icon">Chats</span>
     </div>
+    
     <div class="controls-cards">
-      <div class="landscape-controls" [ngClass]="{
-          'd-none': isLandscapeMobileView,
-          'row-4-grid': appContext.currentMeeting?.isOnlyScreen == 'true'
-        }">
-        <div class="control-item">
-          <span>
-            <mat-icon (click)="selfUserData.toggleAV('audio')" [ngClass]="{
-                'mic-active': currentUser?.state?.micActive,
-                'mic-inactive': !currentUser?.state?.micActive
-              }">
-              {{ currentUser?.state?.micActive ? "mic" : "mic_off" }}</mat-icon>
-            <label [ngClass]="{
-                'mic-active': currentUser?.state?.micActive,
-                'mic-inactive': !currentUser?.state?.micActive
-              }">{{ currentUser?.state?.micActive ? "Mute" : "Unmute" }}</label>
-            <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
-          </span>
-        </div>
-        <div class="control-item">
-          <span>
-            <mat-icon (click)="appContext.showMeetingInvite = true">group_add</mat-icon>
-            <label>Invite</label>
-          </span>
-        </div>
-
-        <div class="control-item">
-          <span>
-            <mat-icon [matMenuTriggerFor]="shareMenuOptions">screen_share</mat-icon>
-            <label class="screen-share-span">Share</label>
-          </span>
-        </div>
-
-        <div class="control-item" (click)="selfUserData.toggleAV('video')"
-          *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false'">
-          <span>
-            <mat-icon [ngClass]="{
-                'mic-active': currentUser?.state?.videoActive,
-                'mic-inactive': !currentUser?.state?.videoActive
-              }">
-              {{
-              currentUser?.state?.videoActive ? "videocam" : "videocam_off"
-              }}</mat-icon>
-            <label [ngClass]="{
-                'mic-active': currentUser?.state?.videoActive,
-                'mic-inactive': !currentUser?.state?.videoActive
-              }">{{
-              currentUser?.state?.videoActive ? "Stop Video" : "Start Video"
-              }}</label>
-          </span>
-        </div>
-
-        <div class="control-item" (click)="appContext.showParticipantWindow.next('show')">
-          <span>
-            <mat-icon>group</mat-icon>
-            <label>Participants</label>
-            <b class="badge badge-pill badge-danger" *ngIf="participantCards">
-              {{ Object.keys(participantCards).length }}
-            </b>
-          </span>
-        </div>
+      <!-- controls in landscape mode. -->
+      <div class="control-panel landscape-mode">
+        <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
+          [participantCards]="participantCards"
+          (toggleScreenshareMobile)="isScreenSharePrompt = !isScreenSharePrompt"
+          (toggleWhiteBoard)="isWhiteboard = !isWhiteboard"></app-meeting-controls>
       </div>
-
+      
       <div #participantCardContainerRef class="participant-cards-container" [ngStyle]="getVal()">
         <ng-template #participantsContainer></ng-template>
       </div>
@@ -157,7 +104,8 @@
       </button>
     </div>
 
-    <div *ngIf="meetingDetails && Object.keys(participantCards).length == 1" class="invite-container">
+    <div *ngIf="isShowInviteContainer && meetingDetails && Object.keys(participantCards).length == 1" class="invite-container">
+      <span (click)="isShowInviteContainer=false;"><i class="fa fa-times"></i></span>
       <app-invite></app-invite>
     </div>
 
@@ -174,10 +122,11 @@
   <div>
     <audio #globalABAudio autoplay [srcObject]="appContext.globalABAudio" class="hidden"></audio>
   </div>
-  <div *ngIf="selfUserData && !isLandscapeMobileView" [ngClass]="{ 'control-panel': !isLandscapeMobileView }">
+
+  <!-- in portrait mode. -->
+  <div class="control-panel portrait-mode">
     <app-meeting-controls [selfUserData]="selfUserData" [meetingFacade]="meetingFacade"
       [participantCards]="participantCards"
-      [isLandscapeMobileView]="isLandscapeMobileView"
       (toggleScreenshareMobile)="isScreenSharePrompt = !isScreenSharePrompt"
       (toggleWhiteBoard)="isWhiteboard = !isWhiteboard"></app-meeting-controls>
   </div>

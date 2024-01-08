@@ -355,12 +355,7 @@ export class AppComponent implements OnInit {
     });
 
     window.addEventListener("resize", (event) => {
-      if (window.innerWidth < 992) {
-        this.appContext.isMobile = true;
-        this.appContext.sidebarActive = false;
-      } else {
-        this.appContext.isMobile = false;
-      }
+      this.detectOrientation();
     });
 
     window.addEventListener("load", (event) => {
@@ -379,15 +374,33 @@ export class AppComponent implements OnInit {
     });
   }
 
-  ngAfterViewInit() {
-    this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
-    this.appContext.screenShareContainer = this.screenShareContainer;
+  detectOrientation() {
+    // const viewportWidth = window.innerWidth;
+    // const viewportHeight = window.innerHeight;
+
+    // if (viewportWidth > viewportHeight) {
+    //   this.appContext.isMobile = false;
+    // } else if (viewportWidth < viewportHeight) {
+    //   this.appContext.isMobile = true;
+    //   this.appContext.sidebarActive = false;
+    // } else {
+    //   this.appContext.isMobile = false;
+    // }
 
     if (window.innerWidth < 992) {
       this.appContext.isMobile = true;
       this.appContext.sidebarActive = false;
+    } else {
+      this.appContext.isMobile = false;
     }
+  }
+
+  ngAfterViewInit() {
+    this.appContext.meetingDialogsContainer = this.meetingDialogsContainer;
+    this.appContext.screenShareContainer = this.screenShareContainer;
+
     this.windowEvents();
+    this.detectOrientation();
   }
 
   updateMeetingsList() {

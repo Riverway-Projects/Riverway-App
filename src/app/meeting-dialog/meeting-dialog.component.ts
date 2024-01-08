@@ -97,7 +97,6 @@ export class MeetingDialogComponent implements OnInit {
   notStarted: Boolean;
   display: Boolean = false;
   showconfirm: Boolean = true;
-  isLandscapeMobileView: Boolean = false;
   isToggleSS = false;
 
   isMaximized = false;
@@ -138,6 +137,7 @@ export class MeetingDialogComponent implements OnInit {
   twinImages = [];
   showScreenshareStarted = false;
   isSubmittingProfile = false;
+  isShowInviteContainer = true;
 
   constructor(
     public resolver: ComponentFactoryResolver,

@@ -22,7 +22,6 @@ import RecordRTC from "recordrtc";
 export class MeetingControlsComponent implements OnInit {
   @Input("selfUserData") selfUserData: SelfUser;
   @Input("meetingFacade") meetingFacade: Meeting;
-  @Input("isLandscapeMobileView") isLandscapeMobileView: Meeting;
   @Input("participantCards") participantCards: any;
   @Output() toggleWhiteBoard = new EventEmitter<boolean>();
   @Output() toggleScreenshareMobile = new EventEmitter<boolean>();
