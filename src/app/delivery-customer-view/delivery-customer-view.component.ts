@@ -405,11 +405,13 @@ feedbackPopup(){
   }
   disableMapmove(){
     console.log(this.destination,"this.destination")
-    this.lat = null;
-    this.lng = null;
+    // this.lat = null;
+    // this.lng = null;
     setTimeout(()=>{
-      this.lat = this.destination?.lat;
-      this.lng = this.destination?.lng;
+      // this.lat = this.destination?.lat;
+      // this.lng = this.destination?.lng;
+      this.origin = this.deliveryloc;
+      
    
   },100);
   setTimeout(()=>{
