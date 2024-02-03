@@ -73,9 +73,9 @@ export class PeertoPeerManager {
     )) as MediaStream;
 
     // attach only the video stream to local UI.
-    // this.appContext.selfUserRef.vStream = new MediaStream([
-    //   this.appContext.localStream.getVideoTracks()[0],
-    // ]);
+    this.appContext.selfUserRef.vStream = new MediaStream([
+      this.appContext.localStream.getVideoTracks()[0],
+    ]);
   }
 
   setupServerSubscribers() {
