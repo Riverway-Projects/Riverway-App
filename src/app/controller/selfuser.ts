@@ -14,7 +14,6 @@ export class SelfUser extends Participant {
   constructor(selfUser, meetingUUID, inject: Injector, meetingFacade) {
     super(selfUser, meetingUUID, inject, meetingFacade);
     this.participant["isSelf"] = true;
-    this.participant["state"] = {};
 
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
@@ -39,104 +38,31 @@ export class SelfUser extends Participant {
 
   async toggleAV(type) {
     this.appContext.toggleAVPending = true;
-    if (type == "video") {
-      // if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
-      // this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
-
-      // if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-      //   Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-      //     let pc = this.appContext.peermanager.peers[userUUID].connection;
-      //     if (pc) {
-      //       let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
-      //       if (sender) {
-      //         sender.track.enabled = this.participant.state.videoActive
-      //       }
-      //     }
-      //   })
-      // }
-
-      if (this.peermanager.jPeer?.videoRoom?.videoHandle) {
-        // const isVideoMuted =
-        //   this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
-
-        // if (isVideoMuted) {
-        //   this.peermanager.jPeer.videoRoom.videoHandle.unmuteVideo();
-        // } else {
-        //   this.peermanager.jPeer.videoRoom.videoHandle.muteVideo();
-        // }
-
-        // this.participant.state.videoActive = isVideoMuted;
-
-
-        // detach video plugin, once video is turned off.
-        await this.appContext.peermanager.detachVideoRoomAsPublisher();
-        this.participant.state.videoActive = false;
-
-        this.logger.info(
-          "Facade",
-          `Toggle Video ${this.participant.state.videoActive}`,
-          { videoActive: this.participant.state.videoActive },
-          this.meetingUUID
-        );
-      } else {
-        await this.appContext.peermanager.attachVideoRoomAsPublisher();
-        this.appContext.peermanager.joinJRoom(
-          "vr",
-          this.meetingFacade.meeting.otum
-        );
-        this.participant.state.videoActive = true;
-      }
-
-      this.appContext.toggleAVPending = false;
-    } else if (type == "audio") {
-      if (this.peermanager.jPeer?.audioRoom?.audioHandle) {
-        const isAudioMuted =
-          this.peermanager.jPeer.audioRoom.audioHandle.isAudioMuted();
-
-        if (isAudioMuted) {
-          this.peermanager.jPeer.audioRoom.audioHandle.unmuteAudio();
-        } else {
-          this.peermanager.jPeer.audioRoom.audioHandle.muteAudio();
-        }
-
-        this.participant.state.micActive = isAudioMuted;
-        this.logger.info(
-          "Facade",
-          `Toggle Audio ${this.participant.state.micActive}`,
-          { micActive: this.participant.state.micActive },
-          this.meetingUUID
-        );
-      }
-
-      this.appContext.toggleAVPending = false;
-    } else {
-      console.log("Audio handle not found.");
-      this.appContext.showSnackBar(
-        "error",
-        "Audio handle error.",
-        2000
-      );
-
-    }
-
+    this.peermanager.toggleAV(type);
     this.dispatchOutgoing();
   }
 
   setSelfAVState() {
-    this.participant.state.micActive =
+    this.micState =
       !this.peermanager.jPeer.audioRoom.audioHandle.isAudioMuted();
-    this.participant.state.videoActive =
+    this.videoState =
       !this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
-
   }
 
   dispatchOutgoing() {
     this.rtc.userStateChange(
-      { type: "av-change", data: this.participant.state, videoInfo: this.participant.state.videoActive ? { 
-        janus_isPublishing: this.appContext.currentUser.janus_isPublishing,
-        janus_jUserId: this.appContext.currentUser.janus_jUserId,
-        janus_jUserPvtId: this.appContext.currentUser.janus_jUserPvtId,
-       }: undefined },
+      {
+        type: "av-change",
+        data: { videoState: this.videoState, micState: this.micState },
+        videoInfo: this.videoState
+          ? {
+              janus_isPublishing:
+                this.appContext.currentUser.janus_isPublishing,
+              janus_jUserId: this.appContext.currentUser.janus_jUserId,
+              janus_jUserPvtId: this.appContext.currentUser.janus_jUserPvtId,
+            }
+          : undefined,
+      },
       function () {}
     );
     this.userStateChangeObs.next(this.participant);
@@ -158,10 +84,10 @@ export class SelfUser extends Participant {
     });
   }
 
-  setAV(audioKind: Boolean, videoKind: Boolean) {
-    alert(0)
-    this.participant.state.micActive = audioKind;
-    this.participant.state.videoActive = videoKind;
+  setAV(audioKind: boolean, videoKind: boolean) {
+    alert(0);
+    this.micState = audioKind;
+    this.videoState = videoKind;
     this.dispatchOutgoing();
   }
 

@@ -4,24 +4,28 @@ import { ContextService } from "../service/context.service";
 import { LoggerService } from "../service/logger/logger.service";
 import { JPeer } from "./janus/jpeer";
 import { Participant } from "./participant";
+import { PeerConnection } from "./peerconnection";
+import { LocalmediaService } from "../service/localmedia.service";
 
 @Injectable({
   providedIn: "root",
 })
 export class PeertoPeerManager {
-  peers = [];
+  peers: PeerConnection[] = [];
   appContext: ContextService;
   cWindow: any = window;
   logger: LoggerService;
   jPeer: JPeer;
+  localMedia: LocalmediaService;
 
   constructor(private inject: Injector) {
     this.appContext = inject.get(ContextService);
     this.logger = inject.get(LoggerService);
+    this.localMedia = inject.get(LocalmediaService);
     this.cWindow.peers = this.peers;
   }
 
-  createPeer() {
+  createPeer(addPeerData?, participantRef?) {
     return new Promise(async (res, rej) => {
       try {
         if (this.appContext.isServer) {
@@ -33,22 +37,19 @@ export class PeertoPeerManager {
 
           this.setupServerSubscribers();
         } else {
+          if (this.peers[addPeerData.joinee]) {
+            this.peers[addPeerData.joinee].reset();
+            delete this.peers[addPeerData.joinee];
+          }
+          this.peers[addPeerData.joinee] = new PeerConnection(
+            addPeerData.joinee,
+            this.inject
+          );
+          await this.peers[addPeerData.joinee].createConnection(
+            addPeerData.makeSuperior,
+            participantRef
+          );
         }
-
-        // if (this.peers[addPeerData.joinee]) {
-        //   this.peers[addPeerData.joinee].reset();
-        //   delete this.peers[addPeerData.joinee];
-        // }
-
-        // this.peers[addPeerData.joinee] = new PeerConnection(
-        //   addPeerData.joinee,
-        //   this.inject
-        // );
-
-        // await this.peers[addPeerData.joinee].createConnection(
-        //   addPeerData.makeSuperior,
-        //   participantRef
-        // );
 
         res("done");
       } catch (e) {
@@ -57,10 +58,24 @@ export class PeertoPeerManager {
     });
   }
 
-  async setup(addPeerData?) {
+  async startp2pConnection(addPeerData) {
     if (this.peers[addPeerData.joinee]) {
       this.peers[addPeerData.joinee].startConnection();
     }
+  }
+
+  async setupLocalMedia() {
+    console.log("[debug] setup local");
+    this.appContext.localStream = (await this.localMedia.getMedia(
+      this.appContext.avSelected.audioKind,
+      this.appContext.avSelected.videoKind,
+      this.appContext.currentMeeting
+    )) as MediaStream;
+
+    // attach only the video stream to local UI.
+    // this.appContext.selfUserRef.vStream = new MediaStream([
+    //   this.appContext.localStream.getVideoTracks()[0],
+    // ]);
   }
 
   setupServerSubscribers() {
@@ -145,6 +160,93 @@ export class PeertoPeerManager {
     }
   }
 
+  // self toggle AV
+  async toggleAV(type) {
+    if (type == "video") {
+      if (this.appContext.isServer && this.jPeer) {
+        if (this.jPeer?.videoRoom?.videoHandle) {
+          // detach video plugin, once video is turned off.
+          await this.detachVideoRoomAsPublisher();
+          this.appContext.selfUserRef.videoState = false;
+
+          this.logger.info(
+            "Facade",
+            `Toggle Video ${this.appContext.selfUserRef.videoState}`,
+            { videoActive: this.appContext.selfUserRef.videoState }
+          );
+        } else {
+          await this.attachVideoRoomAsPublisher();
+          this.joinJRoom("vr", this.appContext.currentMeeting.meetingOTUM);
+          this.appContext.selfUserRef.videoState = true;
+        }
+      } else {
+        // p2p mode
+        let tracks = this.appContext.localStream.getVideoTracks();
+        if (tracks.length) {
+          tracks[0].enabled = !tracks[0]?.enabled;
+          this.appContext.selfUserRef.videoState = tracks[0].enabled;
+
+          if (this && this.peers) {
+            Object.keys(this.peers).map(async (userUUID) => {
+              let pc = this.peers[userUUID].connection;
+              if (pc) {
+                let sender = pc
+                  .getSenders()
+                  .filter(
+                    (sender) => sender.track && sender.track.kind == "video"
+                  )[0];
+                if (sender) {
+                  sender.track.enabled = this.appContext.selfUserRef.videoState;
+                }
+              }
+            });
+          }
+        }
+      }
+
+      this.appContext.toggleAVPending = false;
+    } else if (type == "audio") {
+      if (this.appContext.isServer && this.jPeer) {
+        if (this.jPeer?.audioRoom?.audioHandle) {
+          const isAudioMuted = this.jPeer.audioRoom.audioHandle.isAudioMuted();
+
+          if (isAudioMuted) {
+            this.jPeer.audioRoom.audioHandle.unmuteAudio();
+          } else {
+            this.jPeer.audioRoom.audioHandle.muteAudio();
+          }
+
+          this.appContext.selfUserRef.micState = isAudioMuted;
+          this.logger.info(
+            "Facade",
+            `Toggle Audio ${this.appContext.selfUserRef.micState}`,
+            { micActive: this.appContext.selfUserRef.micState }
+          );
+        }
+      } else {
+        // p2p mode
+
+        let tracks = this.appContext.localStream.getAudioTracks();
+        if (tracks.length) {
+          tracks[0].enabled = !tracks[0].enabled;
+          this.appContext.selfUserRef.micState = tracks[0].enabled;
+
+          this.logger.info(
+            "Facade",
+            `Toggle Audio ${this.appContext.selfUserRef.micState}`,
+            { micActive: this.appContext.selfUserRef.micState }
+          );
+          this.appContext.toggleAVPending = false;
+        }
+      }
+
+      this.appContext.toggleAVPending = false;
+    } else {
+      console.log("Audio handle not found.");
+      this.appContext.showSnackBar("error", "Audio handle error.", 2000);
+    }
+  }
+
   onRemoteVideo(userId) {
     if (this.peers[userId]) return this.peers[userId].trackObservable;
   }
@@ -157,14 +259,6 @@ export class PeertoPeerManager {
     if (this.peers[userId]) return this.peers[userId].trackObservable;
   }
 
-  onDisConnect(userId) {
-    if (this.peers[userId]) return this.peers[userId].disconnectedObservable;
-  }
-
-  retryObservable(userId) {
-    if (this.peers[userId]) return this.peers[userId].retryObservable;
-  }
-
   reset(userId) {
     if (this.peers[userId]) this.peers[userId].reset();
   }
@@ -175,10 +269,6 @@ export class PeertoPeerManager {
 
   handleSDP(userId, data) {
     if (this.peers[userId]) this.peers[userId].handleSDP(data);
-  }
-
-  leaveObservable(userId) {
-    if (this.peers[userId]) return this.peers[userId].leaveObservable;
   }
 
   joinJRoom(type = "av", roomId) {
@@ -201,7 +291,12 @@ export class PeertoPeerManager {
 
   attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId) {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId);
+      return this.jPeer.attachVideoRoomAsSubscriber(
+        userUUID,
+        roomId,
+        privateId,
+        jUserId
+      );
     }
   }
 
@@ -247,20 +342,32 @@ export class PeertoPeerManager {
     }
   }
 
+  // self
   isAudioMuted() {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.isAudioMuted();
+    } else {
+      let tracks = this.appContext.localStream?.getAudioTracks() || [];
+      if (tracks.length) {
+        return !tracks[0].enabled;
+      }
     }
 
-    return false;
+    return true;
   }
 
+  // self
   isVideoMuted() {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.isVideoMuted();
+    } else {
+      let tracks = this.appContext.localStream?.getVideoTracks() || [];
+      if (tracks.length) {
+        return !tracks[0].enabled;
+      }
     }
 
-    return false;
+    return true;
   }
 
   onJanusJoined() {
@@ -269,9 +376,11 @@ export class PeertoPeerManager {
     }
   }
 
-  isConnected() {
+  isConnected(userUUID?) {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.audioRoom?.audioHandle?.session?.isConnected() ?? false
+      return this.jPeer.audioRoom?.audioHandle?.session?.isConnected() ?? false;
+    } else {
+      return this.peers[userUUID]?.connection?.connectionState == "connected";
     }
   }
 }

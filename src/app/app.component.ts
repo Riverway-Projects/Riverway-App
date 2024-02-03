@@ -75,7 +75,13 @@ export class AppComponent implements OnInit {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
         let otum = params.otum;
+        let p2p = params.p2p;
         this.otum = otum;
+
+        if(p2p == 'true') {
+          this.appContext.isServer = false;
+        }
+
         if (
           event.state.url == "/contact" ||
           event.state.url == "/terms" ||

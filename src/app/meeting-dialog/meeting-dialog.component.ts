@@ -742,13 +742,15 @@ export class MeetingDialogComponent implements OnInit {
 
             await this.addSelfUICard();
 
-            console.log("[debug] active users", data.activeUsers);
-            data.activeUsers.map((userObj) => {
-              if (userObj.userUUID != this.appContext.currentUser.userUUID) {
-                console.log("[debug] adding user", userObj);
-                this.meetingFacade.addParticipant(userObj);
-              }
-            });
+            if (this.appContext.isServer) {
+              console.log("[debug] active users", data.activeUsers);
+              data.activeUsers.map((userObj) => {
+                if (userObj.userUUID != this.appContext.currentUser.userUUID) {
+                  console.log("[debug] adding user", userObj);
+                  this.meetingFacade.addParticipant(userObj);
+                }
+              });
+            }
 
             this.meetingFacade.sendPeerStatus();
           }
@@ -1032,6 +1034,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   keyBoardShortcuts() {
+    return;
     try {
       let self = this,
         operation;

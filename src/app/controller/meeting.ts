@@ -396,6 +396,9 @@ export class Meeting {
 
     this.subscribers.push(
       this.rtc.userJoinedListener().subscribe(async (data) => {
+        if (!this.appContext.isServer) {
+          return;
+        }
         const { userUUID, userObj } = data;
         if (userObj) {
           console.log("[debug] new user joiend", userObj);
@@ -510,8 +513,8 @@ export class Meeting {
 
   sendPeerStatus() {
     this.rtc.sendPeerStatus({
-      audioStatus: !this.appContext.peermanager?.isAudioMuted(),
-      videoStatus: !this.appContext.peermanager?.isVideoMuted(),
+      micState: !this.appContext.peermanager?.isAudioMuted(),
+      videoState: !this.appContext.peermanager?.isVideoMuted(),
       userName: this.selfUser.userName,
       waving: this.selfUser.isWavingHand,
     });
@@ -623,9 +626,28 @@ export class Meeting {
             );
 
             // create and setup janus
-            await this.appContext.peermanager.createPeer();
+            if (this.appContext.isServer) {
+              await this.appContext.peermanager.createPeer();
+              this.createJanusSubscribers();
+            } else {
+              await this.appContext.peermanager.setupLocalMedia();
+
+              if (meetingData.isOnlyScreen == "true") {
+                this.appContext.showSnackBar(
+                  "success",
+                  `This is Screenshare only meeting. Video will be disabled.`,
+                  5000
+                );
+              } else {
+                this.appContext.showSnackBar(
+                  "success",
+                  `This is Video only meeting. Screenshare will be disabled.`,
+                  5000
+                );
+              }
+            }
+
             this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
-            this.createJanusSubscribers();
 
             res("joined");
             // this.verifyMeetingToken(meetingToken, res);
@@ -642,6 +664,10 @@ export class Meeting {
   }
 
   createJanusSubscribers() {
+    if (!this.appContext.isServer) {
+      return;
+    }
+
     this.appContext.peermanager.onJanusJoined().subscribe((data: any) => {
       let { isPublishing, jUserId, jUserPvtId } = data;
 
@@ -1088,13 +1114,20 @@ export class Meeting {
     this.subscribersObj["addMeetingPeerListener"] = this.rtc
       .addMeetingPeerListener()
       .subscribe(async ({ meetingData, cb }) => {
+        if (this.appContext.isServer) {
+          return;
+        }
+        console.log("addMeetingPeerListener", meetingData);
+
+        let userObj = meetingData.userObj;
         if (meetingData.code == 404) {
-          // this.receivedPeerRq[meetingData.joinee] = false;
-          // delete this.receivedPeerRq[meetingData.joinee];
-          // if (this.meeting.participants[meetingData.joinee]) {
-          //   this.meeting.participants[meetingData.joinee].reset();
-          //   delete this.meeting.participants[meetingData.joinee];
-          // }
+          this.receivedPeerRq[meetingData.joinee] = false;
+          delete this.receivedPeerRq[meetingData.joinee];
+          if (this.meeting.participants[meetingData.joinee]) {
+            this.meeting.participants[meetingData.joinee].reset();
+            delete this.meeting.participants[meetingData.joinee];
+          }
+
           return;
         }
 
@@ -1129,43 +1162,41 @@ export class Meeting {
         //   return;
         // }
 
-        // this.logger.info(
-        //   "Facade",
-        //   `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
-        //     meetingData.retrying ? "Retry" : "Normal"
-        //   }`,
-        //   { ...meetingData, of: meetingData.joinee }
-        // );
+        this.logger.info(
+          "Facade",
+          `add meeting peer for ${userObj.userName || meetingData.joinee} - ${
+            meetingData.retrying ? "Retry" : "Normal"
+          }`,
+          { ...meetingData, of: meetingData.joinee }
+        );
         // this.receivedPeerRq[meetingData.joinee] = true;
 
-        // if (this.meeting.participants[meetingData.joinee]) {
-        //   console.log("resetting peer", userObj.userName || meetingData.joinee);
-        //   this.meeting.participants[meetingData.joinee].reset();
-        //   delete this.meeting.participants[meetingData.joinee];
-        //   delete this.appContext.peermanager.peers[meetingData.joinee];
-        // }
+        if (this.meeting.participants[meetingData.joinee]) {
+          console.log("resetting peer", userObj.userName || meetingData.joinee);
+          this.meeting.participants[meetingData.joinee].reset();
+          delete this.meeting.participants[meetingData.joinee];
+          delete this.appContext.peermanager.peers[meetingData.joinee];
+        }
 
-        // const participantObj: any = await this.addParticipant(
-        //   Object.assign({}, meetingData),
-        //   userObj
-        // ); // create WebRTC peer connection object and setup.
-
-        // this.meetingPeerObs.next(participantObj); // create card UI
+        const participantObj: any = await this.addParticipant(
+          userObj,
+          meetingData
+        ); // create WebRTC peer connection object and setup.
+        this.meetingPeerObs.next(participantObj); // create card UI
 
         if (this.rtc.connected) this.rtc.sendPing({ timestamp: Date.now() });
+        this.logger.info(
+          "Facade",
+          `Participant Object created - ${
+            userObj.userName || meetingData.joinee
+          }`,
+          { ...meetingData, of: meetingData.joinee }
+        );
 
-        // this.logger.info(
-        //   "Facade",
-        //   `Participant Object created - ${
-        //     userObj.userName || meetingData.joinee
-        //   }`,
-        //   { ...meetingData, of: meetingData.joinee }
-        // );
-
-        // participantObj.startConnection(meetingData, meetingData.meetingUUID);
-        // this.stateChange.next(this.getJSON());
-        // this.receivedPeerRq[meetingData.joinee] = false;
-        // participantObj.isSuperior = meetingData.makeSuperior;
+        participantObj.startConnection(meetingData);
+        this.stateChange.next(this.getJSON());
+        this.receivedPeerRq[meetingData.joinee] = false;
+        participantObj.isSuperior = meetingData.makeSuperior;
 
         if (cb) {
           cb();
@@ -1175,7 +1206,7 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  addParticipant(userObj) {
+  addParticipant(userObj, meetingData?) {
     const { userUUID: joinee } = userObj;
 
     return new Promise(async (res, rej) => {
@@ -1197,29 +1228,26 @@ export class Meeting {
               this
             );
             this.meeting.participants[joinee] = participantObj;
-            this.meetingPeerObs.next(participantObj); // create card UI
 
-            const { janus_isPublishing, janus_jUserId, janus_jUserPvtId } =
-              userObj;
+            if (this.appContext.isServer) {
+              this.meetingPeerObs.next(participantObj); // create card UI
 
-            if (janus_isPublishing == "true" || janus_isPublishing == true) {
-              this.appContext.peermanager.attachVideoRoomAsSubscriber(
-                joinee,
-                this.meeting.otum,
-                Number(janus_jUserPvtId),
-                Number(janus_jUserId)
-              );
+              const { janus_isPublishing, janus_jUserId, janus_jUserPvtId } =
+                userObj;
+
+              if (janus_isPublishing == "true" || janus_isPublishing == true) {
+                this.appContext.peermanager.attachVideoRoomAsSubscriber(
+                  joinee,
+                  this.meeting.otum,
+                  Number(janus_jUserPvtId),
+                  Number(janus_jUserId)
+                );
+              } else {
+                this.appContext.peermanager.detachVideoRoomAsSubscriber(joinee);
+              }
             } else {
-              this.appContext.peermanager.detachVideoRoomAsSubscriber(joinee);
+              await participantObj.createPeer(meetingData);
             }
-
-            console.log("+S+GSG", userObj);
-            //     const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
-            // if (isPublishing) {
-            //   this.appContext.peermanager.attachVideoRoomAsSubscriber(userUUID, this.meeting.otum, jUserPvtId, jUserId);
-            // } else {
-            //   this.appContext.peermanager.detachVideoRoomAsSubscriber(userUUID);
-            // }
 
             // get image
             const { imageID, imageType } = userObj;
@@ -1438,7 +1466,7 @@ export class Meeting {
 
     try {
       await this.appContext.peermanager.setupScreenshare();
-      
+
       const roomId = await this.appContext.peermanager.createScreenshareRoom();
       console.log(
         `[janus][screenshare][meeting] Start screenshare, created room ${roomId}`

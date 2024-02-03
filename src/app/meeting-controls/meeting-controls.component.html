@@ -32,17 +32,17 @@
   </div>
 </mat-menu>
 
-<div class="bottom-control-panel">
+<div class="bottom-control-panel" [ngClass]="{'col-5-grid': appContext.currentMeeting?.isOnlyScreen == 'false' || appContext.isServer}">
   <div class="control-item" [ngClass]="{'av-pending': appContext.toggleAVPending }">
     <span tourAnchor="meetingDialog.muteUnmute.tour">
       <p class="mic-icon">
         <mat-icon (click)="toggleAV('audio')"
-          [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()
+          [ngClass]="{'mic-active': !appContext.peermanager.isAudioMuted(), 'mic-inactive': appContext.peermanager.isAudioMuted()}">{{!appContext.peermanager.isAudioMuted()
           ? 'mic': 'mic_off'}}</mat-icon>
         <i class="fa fa-angle-up" [matMenuTriggerFor]="micOptions"></i>
       </p>
       <label (click)="toggleAV('audio')"
-        [ngClass]="{'mic-active': !appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted(), 'mic-inactive': appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()}">{{!appContext.peermanager.jPeer?.audioRoom?.audioHandle?.isAudioMuted()
+        [ngClass]="{'mic-active': !appContext.peermanager.isAudioMuted(), 'mic-inactive': appContext.peermanager.isAudioMuted()}">{{!appContext.peermanager.isAudioMuted()
         ? 'Mute': 'Unmute'}}
       </label>
     </span>
@@ -68,7 +68,7 @@
     </span>
   </div> -->
 
-  <div class="control-item">
+  <div class="control-item" *ngIf="appContext.currentMeeting?.isOnlyScreen == 'false' || appContext.isServer">
     <span>
       <p class="mic-icon">
         <mat-icon

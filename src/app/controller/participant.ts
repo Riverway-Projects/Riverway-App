@@ -29,15 +29,15 @@ export class Participant {
   retryInitiated = false;
   retryCount = 0;
   retryInitiatedAt = 0;
-  iceConnectionState = false;
-  connectionState = false;
-  signalingState = false;
+  iceConnectionState: any = false;
+  connectionState: any = false;
+  signalingState: any = false;
   isSuperior = null;
-  iceGatheringState = false;
+  iceGatheringState: any = false;
   newMessageObs = new Subject();
   fullView = false;
   onMeetingEnd = new Subject();
-  leaveObservable  = new Subject();
+  leaveObservable = new Subject();
   stats: any = {};
   speech: any = {};
   soundMeter: any = 0;
@@ -46,7 +46,7 @@ export class Participant {
   currentConnectionState: string = "connecting...";
   connectionLogs = [];
   isUnmuteCalled = false;
-  connection: PeerConnection;
+  connection: RTCPeerConnection;
   chatCount = 0;
   audioLevel = null;
   cd = null;
@@ -60,6 +60,8 @@ export class Participant {
   fullscreen = false;
   aID;
   vID;
+  micState: boolean = false;
+  videoState: boolean = false;
 
   constructor(userDetails, meetingUUID, inject: Injector, meetingFacade) {
     this.apiService = inject.get(ApiService);
@@ -161,20 +163,12 @@ export class Participant {
         .subscribe(async (data: any) => {
           const { waving } = data;
 
-          if (
-            data.audioStatus &&
-            this.participant.state?.micActive != data.audioStatus &&
-            typeof this.participant.state == "object"
-          ) {
-            this.participant.state.micActive = data.audioStatus;
+          if (data.micState && this.micState != data.micState) {
+            this.micState = data.micState;
           }
 
-          if (
-            data.videoStatus &&
-            this.participant.state?.videoActive != data.videoStatus &&
-            typeof this.participant.state == "object"
-          ) {
-            this.participant.state.videoActive = data.videoStatus;
+          if (data.videoState && this.videoState != data.videoState) {
+            this.videoState = data.videoState;
           }
 
           if (data.userName && this.participant.userName != data.userName) {
@@ -218,7 +212,7 @@ export class Participant {
         })
     );
 
-    this.subscribers.push(  
+    this.subscribers.push(
       this.rtc
         .userStateChangeObsListener(this.userUUID)
         .subscribe(async (userStateData) => {
@@ -227,16 +221,16 @@ export class Participant {
     );
   }
 
-  createConnection(addPeerData, meetingUUID) {
-    // return this.peermanager.createConnection(addPeerData, this, meetingUUID);
+  createPeer(addPeerData) {
+    return this.peermanager.createPeer(addPeerData, this);
   }
 
-  startConnection(addPeerData, meetingUUID) { 
-    // this.peermanager.startConnection(addPeerData, meetingUUID);
-    this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
-      this.retryCount++;
-      this.retryInitiated = true;
-    });
+  startConnection(addPeerData) {
+    this.peermanager.startp2pConnection(addPeerData);
+    // this.peermanager.retryObservable(this.userUUID).subscribe((data) => {
+    //   this.retryCount++;
+    //   this.retryInitiated = true;
+    // });
   }
 
   retryJoining() {
@@ -383,9 +377,9 @@ export class Participant {
 
       switch (type) {
         case "av-change":
-          const { micActive, videoActive } = data;
-          this.participant.state.micActive = micActive;
-          this.participant.state.videoActive = videoActive;
+          const { micState, videoState } = data;
+          this.micState = micState;
+          this.videoState = videoState;
           break;
 
         case "profile-change":
@@ -457,9 +451,9 @@ export class Participant {
     ) {
       console.log("[ToggleAV] toggle AV participant", this.userUUID, type);
       // if (type == 'video') {
-      //   this.participant.state.videoActive = !this.participant.state.videoActive
+      //   this.videoState = !this.videoState
       // } else {
-      //   this.participant.state.micActive = !this.participant.state.micActive
+      //   this.micState = !this.micState
       // }
       // this.dispatchOutgoing('toggleAV');
       this.rtc.hostChangeState(

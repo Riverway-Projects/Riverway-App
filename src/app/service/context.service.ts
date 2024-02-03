@@ -19,6 +19,7 @@ import { TourService } from "ngx-ui-tour-ngx-bootstrap";
 import { tour } from "../tour";
 import { JPeer } from "../controller/janus/jpeer";
 import { PeertoPeerManager } from "../controller/peertopeermanager";
+import { SelfUser } from "../controller/selfuser";
 
 @Injectable({
   providedIn: "root",
@@ -162,7 +163,7 @@ export class ContextService {
   connectionClient: any;
   videos: any;
   localVideo: any;
-  localStream: any;
+  localStream: MediaStream | null;
   userIDTrackMap: any;
   areUsersSpeaking: Boolean = false;
   // selectedSpeakerType= "Active";
@@ -185,7 +186,7 @@ export class ContextService {
   allDeviceStreams: any = {};
   soundMeterObjs: any = {};
 
-  selfUserRef: any = {};
+  selfUserRef: SelfUser;
   isShowScreenShare: Boolean = false;
   debugWindowRef = null;
   isActiveInMeeting = false;

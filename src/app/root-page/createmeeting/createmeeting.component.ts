@@ -17,7 +17,7 @@ export class CreatemeetingComponent implements OnInit {
   display: Boolean = true;
   pattern = /^[0-9a-zA-z ]/;
   isSubmitted: Boolean = false;
-  isOnlyScreen = "false";
+  isOnlyScreen = "true";
   registerForm: FormGroup;
   disableCreateButton = false;
   isAgreed = this.appContext.currentUser?.isAgreed == "true" || false;
@@ -73,6 +73,7 @@ export class CreatemeetingComponent implements OnInit {
       this.api
         .createMeeting({
           meetingName: this.registerForm.value.meetingName,
+          isOnlyScreen: this.isOnlyScreen.toString(),
         })
         .subscribe(async (meetingData: any) => {
           if (meetingData.status == "failed") {
