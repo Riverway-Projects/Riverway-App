@@ -110,7 +110,6 @@ export class InviteComponent implements OnInit {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
-        console.log(meetingLink)
         document.execCommand("copy");
         $temp.remove();
         this.appContext.showSnackBar(

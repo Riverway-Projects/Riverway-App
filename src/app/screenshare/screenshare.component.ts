@@ -73,6 +73,13 @@ export class ScreenshareComponent implements OnInit {
       }
     });
 
+    // this.common.screenShareStream.subscribe((data: any) => {
+    //   if (this.screenShareElement?.nativeElement) {
+    //     this.screenShareElement.nativeElement.srcObject =
+    //       this.appContext.screenshareStream.stream;
+    //   }
+    // });
+
     this.common.requestListObs.next("request");
   }
 
