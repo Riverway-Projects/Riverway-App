@@ -391,4 +391,11 @@ export class PeertoPeerManager {
       return this.peers[userUUID]?.connection?.connectionState == "connected";
     }
   }
+
+  hangupServerFull() {
+    if (this.appContext.isServer && this.jPeer) {
+      this.jPeer.hangupFull();
+      this.jPeer = null;
+    }
+  }
 }

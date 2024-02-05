@@ -37,7 +37,7 @@ export class Participant {
   newMessageObs = new Subject();
   fullView = false;
   onMeetingEnd = new Subject();
-  leaveObservable = new Subject();
+  // leaveObservable = new Subject();
   stats: any = {};
   speech: any = {};
   soundMeter: any = 0;
@@ -104,7 +104,7 @@ export class Participant {
       this.rtc
         .leaveMeetingListener(this.userUUID)
         .subscribe(async (data: any) => {
-          this.connectionLogs.push("leave meeting");
+          console.log("leave called");
           if (this.appContext.retryPeers[this.userUUID])
             delete this.appContext.retryPeers[this.userUUID];
 
@@ -117,11 +117,11 @@ export class Participant {
             (data) => {}
           );
 
-          this.connectionLogs.push("User left");
           this.appContext.removeJoiningLog(this.userUUID);
 
-          this.leaveObservable.next("");
-          this.reset();
+          // this.leaveObservable.next("");
+          // this.reset(); 
+          this.meetingFacade.removeUserAndCard(this.userUUID);
         })
     );
 

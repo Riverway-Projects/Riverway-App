@@ -461,10 +461,10 @@ export class Meeting {
               !this.meeting.participants[userUUID].isOnline
             ) {
               pc.reset();
-              this.meeting.participants[userUUID]?.leaveObservable.next({
-                type: "cleanup",
-                message: "User is offline.",
-              });
+              // this.meeting.participants[userUUID]?.leaveObservable.next({
+              //   type: "cleanup",
+              //   message: "User is offline.",
+              // });
             }
           });
         }
@@ -578,7 +578,7 @@ export class Meeting {
     const isHost = meetingData.createdby === selfUser.userUUID;
     const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
 
-    if (isHost) {
+    if (isHost && this.appContext.isServer) {
       const resp = await this.janusApi.checkIfRoomExists(
         "ab",
         Number(this.meeting.otum)
@@ -633,11 +633,9 @@ export class Meeting {
 
             // create and setup janus
             if (this.appContext.isServer) {
-              await this.appContext.peermanager.createPeer();
-              this.createJanusSubscribers();
+              await this.setupServerFlow();
             } else {
-              await this.appContext.peermanager.setupLocalMedia();
-
+              await this.setupP2PFlow();
               if (meetingData.isOnlyScreen == "true") {
                 this.appContext.showSnackBar(
                   "success",
@@ -666,6 +664,30 @@ export class Meeting {
             rej("Couldn't join meeting.");
           }
         });
+    });
+  }
+
+  async setupServerFlow() {
+    return new Promise(async (resolve, reject) => {
+      await this.appContext.peermanager.createPeer();
+      this.createJanusSubscribers();
+
+      resolve("done");
+    });
+  }
+
+  async destroyServerFlow() {
+    return new Promise(async (resolve, reject) => {
+      await this.appContext.peermanager.hangupServerFull();
+      resolve("done");
+    });
+  }
+
+  async setupP2PFlow() {
+    return new Promise(async (resolve, reject) => {
+      await this.appContext.peermanager.setupLocalMedia();
+
+      resolve("done");
     });
   }
 

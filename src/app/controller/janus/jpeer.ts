@@ -275,4 +275,26 @@ export class JPeer {
       return escapedValue;
     }
   }
+
+  hangupFull() {
+    if(this.jHandle) {
+      this.jHandle.destroy();
+      this.jHandle = null;
+    }
+
+    if (this.videoRoom?.videoHandle) {
+      this.videoRoom.videoHandle.session.destroy();
+      this.videoRoom.videoHandle = null;
+    }
+
+    if (this.audioRoom?.audioHandle) {
+      this.audioRoom.audioHandle.session.destroy();
+      this.audioRoom.audioHandle = null;
+    }
+
+    if (this.screenRoom?.screenHandle) {
+      this.screenRoom.screenHandle.session.destroy();
+      this.screenRoom.screenHandle = null;
+    }
+  }
 }

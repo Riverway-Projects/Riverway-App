@@ -11,7 +11,9 @@ import {
 import { DomSanitizer } from "@angular/platform-browser";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Platform } from "@angular/cdk/platform";
-
+import {
+  Router,
+} from "@angular/router";
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 import { ChatComponent } from "../chat/chat.component";
 // import { WhiteboardComponent } from '../whiteboard/whiteboard.component';
@@ -150,7 +152,8 @@ export class MeetingDialogComponent implements OnInit {
     private inject: Injector,
     public platform: Platform,
     private domSanitizer: DomSanitizer,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private router: Router
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(
@@ -1185,9 +1188,9 @@ export class MeetingDialogComponent implements OnInit {
         // if (this.selfUserData['userUUID'] == this.meetingDetails['createdby']) {
         this.meetingFacade.endMeeting();
       } else {
-        console.log("+++HERE ");
         this.meetingFacade.leaveMeeting();
       }
+
       delete this.meetingFacade;
 
       // hide dialogs
@@ -1197,6 +1200,9 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext.stopLocalStream();
       delete this.appContext.currentMeeting;
       delete this.appContext.currentMeetingDialog;
+
+      // this.router.navigate(['/']);
+      // location.reload();
       $("#meeting-dialog").remove();
       $(this.chatComponentReference.chatWindow.nativeElement).remove();
       $(window).off("keydown");
@@ -1231,7 +1237,7 @@ export class MeetingDialogComponent implements OnInit {
           } else {
             meeting.destroy();
             return false;
-          }
+          } 
         });
     } catch (error) {
       this.logger.error(
