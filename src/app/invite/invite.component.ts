@@ -52,7 +52,7 @@ export class InviteComponent implements OnInit {
 
     try {
       let meetingLink =
-        document.location.origin + "/joinconference?otum=" + this.otum;
+        document.location.origin + "/joinconference?otum=" + this.otum + (this.appContext.isServer ? "": "&p2p=true");
       let conferenceTopic = _.capitalize(this.meetingName);
       let shareLinkTemplate = `${this.appContext.currentUser.userName} is inviting you to join ${conferenceTopic}.\n\nJoin using link: \n${meetingLink}\n\nJoin using Conference Code: ${this.otum}`;
 
@@ -110,11 +110,12 @@ export class InviteComponent implements OnInit {
         var $temp = $("<textarea></textarea>");
         $("body").append($temp);
         $temp.val(meetingLink).select();
+        console.log(meetingLink)
         document.execCommand("copy");
         $temp.remove();
         this.appContext.showSnackBar(
           "success",
-          `Invite Copied To Clipboard`,
+          `Link Copied To Clipboard`,
           2000
         );
       } else if (kind == "copy-code") {

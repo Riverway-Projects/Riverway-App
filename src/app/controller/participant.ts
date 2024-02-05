@@ -163,11 +163,11 @@ export class Participant {
         .subscribe(async (data: any) => {
           const { waving } = data;
 
-          if (data.micState && this.micState != data.micState) {
+          if (data.micState !== undefined) {
             this.micState = data.micState;
           }
 
-          if (data.videoState && this.videoState != data.videoState) {
+          if (data.videoState !== undefined) {
             this.videoState = data.videoState;
           }
 

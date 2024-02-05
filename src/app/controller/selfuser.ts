@@ -38,8 +38,8 @@ export class SelfUser extends Participant {
 
   async toggleAV(type) {
     this.appContext.toggleAVPending = true;
-    this.peermanager.toggleAV(type);
-    this.dispatchOutgoing();
+    await this.peermanager.toggleAV(type);
+    this.dispatchOutgoing(); 
   }
 
   setSelfAVState() {

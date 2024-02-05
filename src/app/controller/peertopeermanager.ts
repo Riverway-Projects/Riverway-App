@@ -72,10 +72,12 @@ export class PeertoPeerManager {
       this.appContext.currentMeeting
     )) as MediaStream;
 
-    // attach only the video stream to local UI.
-    this.appContext.selfUserRef.vStream = new MediaStream([
-      this.appContext.localStream.getVideoTracks()[0],
-    ]);
+    if (this.appContext.avSelected.videoKind == "withVideo") {
+      // attach only the video stream to local UI.
+      this.appContext.selfUserRef.vStream = new MediaStream([
+        this.appContext.localStream.getVideoTracks()[0],
+      ]);
+    }
   }
 
   setupServerSubscribers() {
@@ -162,89 +164,95 @@ export class PeertoPeerManager {
 
   // self toggle AV
   async toggleAV(type) {
-    if (type == "video") {
-      if (this.appContext.isServer && this.jPeer) {
-        if (this.jPeer?.videoRoom?.videoHandle) {
-          // detach video plugin, once video is turned off.
-          await this.detachVideoRoomAsPublisher();
-          this.appContext.selfUserRef.videoState = false;
+    return new Promise(async (resolve, reject) => {
+      if (type == "video") {
+        if (this.appContext.isServer && this.jPeer) {
+          if (this.jPeer?.videoRoom?.videoHandle) {
+            // detach video plugin, once video is turned off.
+            await this.detachVideoRoomAsPublisher();
+            this.appContext.selfUserRef.videoState = false;
 
-          this.logger.info(
-            "Facade",
-            `Toggle Video ${this.appContext.selfUserRef.videoState}`,
-            { videoActive: this.appContext.selfUserRef.videoState }
-          );
-        } else {
-          await this.attachVideoRoomAsPublisher();
-          this.joinJRoom("vr", this.appContext.currentMeeting.meetingOTUM);
-          this.appContext.selfUserRef.videoState = true;
-        }
-      } else {
-        // p2p mode
-        let tracks = this.appContext.localStream.getVideoTracks();
-        if (tracks.length) {
-          tracks[0].enabled = !tracks[0]?.enabled;
-          this.appContext.selfUserRef.videoState = tracks[0].enabled;
-
-          if (this && this.peers) {
-            Object.keys(this.peers).map(async (userUUID) => {
-              let pc = this.peers[userUUID].connection;
-              if (pc) {
-                let sender = pc
-                  .getSenders()
-                  .filter(
-                    (sender) => sender.track && sender.track.kind == "video"
-                  )[0];
-                if (sender) {
-                  sender.track.enabled = this.appContext.selfUserRef.videoState;
-                }
-              }
-            });
-          }
-        }
-      }
-
-      this.appContext.toggleAVPending = false;
-    } else if (type == "audio") {
-      if (this.appContext.isServer && this.jPeer) {
-        if (this.jPeer?.audioRoom?.audioHandle) {
-          const isAudioMuted = this.jPeer.audioRoom.audioHandle.isAudioMuted();
-
-          if (isAudioMuted) {
-            this.jPeer.audioRoom.audioHandle.unmuteAudio();
+            this.logger.info(
+              "Facade",
+              `Toggle Video ${this.appContext.selfUserRef.videoState}`,
+              { videoActive: this.appContext.selfUserRef.videoState }
+            );
           } else {
-            this.jPeer.audioRoom.audioHandle.muteAudio();
+            await this.attachVideoRoomAsPublisher();
+            this.joinJRoom("vr", this.appContext.currentMeeting.meetingOTUM);
+            this.appContext.selfUserRef.videoState = true;
           }
+        } else {
+          // p2p mode
+          let tracks = this.appContext.localStream.getVideoTracks();
+          if (tracks.length) {
+            tracks[0].enabled = !tracks[0]?.enabled;
+            this.appContext.selfUserRef.videoState = tracks[0].enabled;
 
-          this.appContext.selfUserRef.micState = isAudioMuted;
-          this.logger.info(
-            "Facade",
-            `Toggle Audio ${this.appContext.selfUserRef.micState}`,
-            { micActive: this.appContext.selfUserRef.micState }
-          );
+            if (this && this.peers) {
+              Object.keys(this.peers).map(async (userUUID) => {
+                let pc = this.peers[userUUID].connection;
+                if (pc) {
+                  let sender = pc
+                    .getSenders()
+                    .filter(
+                      (sender) => sender.track && sender.track.kind == "video"
+                    )[0];
+                  if (sender) {
+                    sender.track.enabled =
+                      this.appContext.selfUserRef.videoState;
+                  }
+                }
+              });
+            }
+          }
         }
+
+        this.appContext.toggleAVPending = false;
+      } else if (type == "audio") {
+        if (this.appContext.isServer && this.jPeer) {
+          if (this.jPeer?.audioRoom?.audioHandle) {
+            const isAudioMuted =
+              this.jPeer.audioRoom.audioHandle.isAudioMuted();
+
+            if (isAudioMuted) {
+              this.jPeer.audioRoom.audioHandle.unmuteAudio();
+            } else {
+              this.jPeer.audioRoom.audioHandle.muteAudio();
+            }
+
+            this.appContext.selfUserRef.micState = isAudioMuted;
+            this.logger.info(
+              "Facade",
+              `Toggle Audio ${this.appContext.selfUserRef.micState}`,
+              { micActive: this.appContext.selfUserRef.micState }
+            );
+          }
+        } else {
+          // p2p mode
+
+          let tracks = this.appContext.localStream.getAudioTracks();
+          if (tracks.length) {
+            tracks[0].enabled = !tracks[0].enabled;
+            this.appContext.selfUserRef.micState = tracks[0].enabled;
+
+            this.logger.info(
+              "Facade",
+              `Toggle Audio ${this.appContext.selfUserRef.micState}`,
+              { micActive: this.appContext.selfUserRef.micState }
+            );
+            this.appContext.toggleAVPending = false;
+          }
+        }
+
+        this.appContext.toggleAVPending = false;
       } else {
-        // p2p mode
-
-        let tracks = this.appContext.localStream.getAudioTracks();
-        if (tracks.length) {
-          tracks[0].enabled = !tracks[0].enabled;
-          this.appContext.selfUserRef.micState = tracks[0].enabled;
-
-          this.logger.info(
-            "Facade",
-            `Toggle Audio ${this.appContext.selfUserRef.micState}`,
-            { micActive: this.appContext.selfUserRef.micState }
-          );
-          this.appContext.toggleAVPending = false;
-        }
+        console.log("Audio handle not found.");
+        this.appContext.showSnackBar("error", "Audio handle error.", 2000);
       }
 
-      this.appContext.toggleAVPending = false;
-    } else {
-      console.log("Audio handle not found.");
-      this.appContext.showSnackBar("error", "Audio handle error.", 2000);
-    }
+      resolve("done");
+    });
   }
 
   onRemoteVideo(userId) {
