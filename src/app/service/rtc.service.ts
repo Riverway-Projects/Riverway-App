@@ -17,7 +17,7 @@ export class RtcService {
   connectedObs = new Subject();
   reconnectedObs = new Subject();
   disconnectedObs = new Subject();
-  waitForConnectionTrigger = new Subject();
+  connection = new Subject();
 
   constructor(private logger: LoggerService) {
   }
@@ -48,7 +48,7 @@ export class RtcService {
     this.socket.on('disconnect', (msg) => {
       console.log('RTC Socket disconnect called', msg, this.firstTimeConnect);
       // if(this.connected == true)
-      this.waitForConnectionTrigger.next('disconnected');
+      this.connection.next('disconnected');
       this.disconnectedObs.next(true);
       this.connected = false;
       this.logger.info(
@@ -93,11 +93,11 @@ export class RtcService {
       console.log('RTC Socket Connected');
       this.connected = true;
       if (this.firstTimeConnect) {
-        this.waitForConnectionTrigger.next('reconnected');
+        this.connection.next('reconnected');
         this.reconnectedObs.next(true);
       } else {
         this.firstTimeConnect = true;
-        this.waitForConnectionTrigger.next('connected');
+        this.connection.next('connected');
         this.connectedObs.next(true);
       }
 
@@ -119,7 +119,7 @@ export class RtcService {
 
     // client-side
     this.socket.on("connect_error", (err) => {
-      this.waitForConnectionTrigger.next(false);
+      this.connection.next(false);
       this.connectedObs.next(false);
     });
 
@@ -424,7 +424,7 @@ export class RtcService {
 
   waitForConnection() {
     return Observable.create((observer) => {
-      this.waitForConnectionTrigger = observer;
+      this.connection = observer;
 
       if (this.connected) {
         observer.next('connected');

@@ -47,7 +47,7 @@ export class ParticipantsListComponent implements OnInit {
   }
 
   privateChat(uuid: string) {
-    this.meetingFacade.meetingDialogRef.privateChat(uuid);
+    // this.meetingFacade.meetingDialogRef.privateChat(uuid);
   }
 
   makeParticipantHost(uuid: string) {}

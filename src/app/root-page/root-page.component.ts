@@ -8,8 +8,13 @@ import {
   ViewContainerRef,
   NgZone,
 } from "@angular/core";
+import {
+  ActivatedRoute,
+  Event,
+  Router,
+  RoutesRecognized,
+} from "@angular/router";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
 import { Platform } from "@angular/cdk/platform";
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
@@ -25,8 +30,6 @@ import { LoginComponent } from "./../auth/login/login.component";
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
-import * as _ from "lodash";
-import * as $ from "jquery";
 import * as moment from "moment";
 import { FeedbackComponent } from "../feedback/feedback.component";
 import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
@@ -134,7 +137,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         5000
       );
     }
-    
+
     window.addEventListener("beforeinstallprompt", (event) => {
       this.promptEvent = event;
     });
@@ -195,17 +198,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
-    // // Initialize Janus
-    // const janus = new JanusJS.Janus({
-    //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL
-    //   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], // Add your STUN/TURN servers if needed
-    //   success: () => {
-    //     // Janus is initialized, do additional setup here if needed
-    //   },
-    //   error: (error) => {
-    //     console.error('Error initializing Janus:', error);
-    //   },
-    // });
+    
   }
 
   ngAfterViewInit() {
@@ -229,45 +222,167 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
 
     this.route.queryParams.subscribe((params) => {
-      if (params.otum) {
-        //no user case otum case
-        if (this.appContext.meetingCheckData?.user?.userUUID == undefined) {
+      // console.log("==s=gsg", this.route.snapshot.queryParams)
+      // Access query parameters here
+      const otum = params["otum"];
+      const p2p = params["p2p"];
+      this.otum = otum;
+
+      if (p2p == "true") {
+        this.appContext.isServer = false;
+      }
+
+      this.appContext.showGlobalLoader = true;
+      this.appContext.addGlobalMsg("Establishing connection...", "", "info");
+
+      this.api.meetingCheck(otum).subscribe({
+        next: (data: any) => {
+          this.appContext.showGlobalLoader = false;
+          
+          if (data.status == "failed") {
+            if (data.code == 404) {
+              this.appContext.showSnackBar(
+                "error",
+                "Invalid Conference Code",
+                2000
+              );
+              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
+              this.router.navigate([""]);
+              return;
+            }
+
+            // this.checkDataAvailable = true;
+            this.appContext.showSnackBar(
+              "error",
+              "Something went wrong. Please try again",
+              2000
+            );
+            return;
+          }
+
+          let isRegistering = localStorage.getItem("isRegistering");
+
+          if (!data?.user?.userUUID) {
+            this.appContext.noTokenLogger = this.logger.loggerinit(
+              "notoken",
+              {}
+            );
+
+            // cookies or third-party cookies are blocked
+
+            if (isRegistering && isRegistering == "2") {
+              this.appContext.showNotification({
+                title: "Enable Cookie to complete registeration ",
+                body: `It appears that your previous attempt to register was unsuccessful.
+                  Please check your browser's settings to see if third-party cookies are blocked
+                  <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
+                  `,
+                duration: 50000,
+                type: "error",
+                placement: "bottomLeft",
+              });
+            }
+
+            if (environment.environment == "local") {
+              this.api.createDummyUser();
+            }
+          }
+
+          this.appContext.meetingCheckData = data;
           this.meetingDetails = this.appContext.meetingCheckData?.ongoing;
-          this.showjoinmeeting = true;
-        } else {
-          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
-          this.meetingToken = this.appContext.meetingCheckData["meetingToken"];
-          // this.showconfirm = true;
-          this.showjoinoptions = true;
-        }
-      }
-    });
 
-    this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      if (this.appContext.currentMeetingFacade?.selfUser?.isOnline) {
-        this.appContext.currentMeetingFacade.selfUser.isOnline =
-          this.rtc.connected;
-      }
+          if (data?.user?.userUUID) {
+            if (isRegistering && isRegistering == "2") {
+              localStorage.removeItem("isRegistering");
+            }
 
-      if (data === "disconnected") {
-        this.appContext.showSnackBar(
-          "warning",
-          `Lost connection with server. Please check your Internet/Router.`,
-          2000
-        );
-      }
-      if (data === "connected" || data === "reconnected") {
-        this.appContext.showSnackBar(
-          "success",
-          `Connected with server.`,
-          2000,
-          "rtc-connect"
-        );
+            this.appContext.recentMeetings = data["allMeetings"].sort(
+              (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+            );
+            this.appContext.hostedMeetings =
+              this.appContext.recentMeetings.filter(
+                (obj) => obj.createdby == data["user"]["userUUID"]
+              );
+            this.appContext.ongoingMeetings =
+              this.appContext.recentMeetings.filter(
+                (obj) => obj.meetingEnded != "true"
+              );
+            this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
+              (obj) => obj.type == "scheduled"
+            );
 
-        if (this.appContext.currentMeetingFacade) {
-          this.appContext.currentMeetingFacade.fireVerifyConnection();
-        }
-      }
+            this.appContext.currentUser = data["user"];
+
+            if (!data["user"].hasOwnProperty("translate")) {
+              this.appContext.currentUser["translate"] = false;
+            } else {
+              this.appContext.currentUser["translate"] =
+                data["user"]["translate"] === "true";
+            }
+            if (!data["user"].hasOwnProperty("translateLanguage")) {
+              this.appContext.currentUser["translateLanguage"] = "en";
+            }
+            if (!data["user"].hasOwnProperty("autoPopup")) {
+              this.appContext.currentUser["autoPopup"] = true;
+            }
+            if (!data["user"].hasOwnProperty("autoPopupDelay")) {
+              this.appContext.currentUser["autoPopupDelay"] = "3";
+            }
+
+            if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
+            else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
+
+            this.appContext.showGlobalLoader = true;
+            this.appContext.addGlobalMsg("Connecting to server...", "", "info");
+
+            // get self image here
+            const { imageID, imageType } = data.user;
+            if (imageID) {
+              this.api.getImage({ imageID, imageType }).subscribe({
+                next: (data: any) => {
+                  try {
+                    const {
+                      image: { base64 },
+                    } = data;
+                    if (base64) {
+                      this.appContext.currentUser.profile = base64;
+                    }
+                  } catch (e) {}
+                },
+                error: (err) => {
+                  console.error("+++GETIM error", err);
+                },
+              });
+            }
+
+            if (
+              environment.enableLocalLog ||
+              environment.environment == "production" ||
+              environment.environment == "testing" ||
+              environment.environment == "development"
+            ) {
+              this.logger.loggerinit(
+                this.appContext.userToken,
+                data,
+                this.appContext.noTokenLogger
+              );
+            }
+
+            if(otum) {
+              this.showjoinoptions = true;
+            }
+          } else {
+            this.showjoinmeeting = true;
+          }
+        },
+        error: (e) => {
+          this.appContext.addGlobalMsg(
+            "It looks like something went wrong",
+            "Please try again in a few minutes or refresh the page now.",
+            "error"
+          );
+        },
+      });
     });
 
     this.common.scheduleMeeting.subscribe((data) => {
@@ -523,7 +638,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     if (!refreshOpen) {
       this.logger.info("UI", "Join meeting button clicked", {});
     }
- 
+
     if (
       this.appContext.currentUser ||
       Object.keys(this.appContext.meetingCheckData["user"]).length

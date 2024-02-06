@@ -15,35 +15,26 @@ import { ErrorService } from "./../service/error.service";
 import { Host } from "./host";
 import * as Bowser from "bowser";
 import { PeerConnection } from "./peerconnection";
-import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 import { PeertoPeerManager } from "./peertopeermanager";
 import { JanusService } from "./../service/janus.service";
 
-class MeetingState {
+class MeetingIF {
   meetingUUID: string;
   meetingName: string;
   meetingCreatedTS;
   createdby;
-  link: string;
-  participants;
-  isScreenSharing: boolean;
-  isWhiteBoardSharing: boolean;
-  isscreenSharePrompt: boolean;
-  screenSharedBy: string;
-  requestsList: any[];
-  started;
-  requestor;
-  awaitConfirmation = false;
-  isConfirmUnmute = false;
-  participantsSpeakings = [];
-  token;
   cohost;
-  otum: number;
+  meetingOTUM;
+  meetingEnded;
+  createbyName;
+  isOnlyScreen;
+  meetingToken;
+  restartedTime;
 }
 
 export class Meeting {
   // Concept: Update State in this object and inform GUI
-  meeting: MeetingState;
+  meeting: MeetingIF;
   apiService: ApiService;
   appContext: ContextService;
   error: ErrorService;
@@ -67,17 +58,12 @@ export class Meeting {
   meetingJoiningObs = new Subject();
   meetingPeerObs = new Subject();
   endMeetingObs = new Subject();
-  leaveMeetingObs = new Subject();
-  connectionActive = new Subject();
-  newMeetingObs = new Subject();
-  joinMeetingObs = new Subject();
-  restartMeetingObs = new Subject();
-  addMeetingPeerObs = new Subject();
+  leaveMeetingObs = new Subject(); // self
   newUserJoinedObs = new Subject();
   approvalStatusObs = new Subject();
   newGlobalMessageObs = new Subject();
   deleteMessageListener = new Subject();
-  otumObs = new Subject();
+  removePartUI = new Subject();
   stateChange = new Subject();
 
   peermanager: PeertoPeerManager;
@@ -94,15 +80,40 @@ export class Meeting {
   screenShareStream = null;
   janusApi: JanusService;
   cd;
+  participants: any = {};
 
-  constructor(
-    private inject: Injector,
-    public meetingDialogRef: MeetingDialogComponent
-  ) {
+  constructor(private meetingData, private inject: Injector) {
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
     this.cd = inject.get(ChangeDetectorRef);
+
     this.rtc = inject.get(RtcService);
+    this.rtc.init(this.appContext.userToken);
+
+    this.rtc.connection.subscribe((data) => {
+      if (this.selfUser?.isOnline) {
+        this.selfUser.isOnline = this.rtc.connected;
+      }
+
+      if (data === "disconnected") {
+        this.appContext.showSnackBar(
+          "warning",
+          `Lost connection with server. Please check your Internet/Router.`,
+          2000
+        );
+      }
+      if (data === "connected" || data === "reconnected") {
+        this.appContext.showSnackBar(
+          "success",
+          `Connected with server.`,
+          2000,
+          "rtc-connect"
+        );
+
+        this.fireVerifyConnection();
+      }
+    });
+
     this.media = inject.get(LocalmediaService);
     //  this.participant = new Participant(inject);
     this.logger = inject.get(LoggerService);
@@ -111,13 +122,17 @@ export class Meeting {
     this.janusApi = inject.get(JanusService);
     this.appContext.isActiveInMeeting = true;
 
-    //   this.appContext.peermanager = new PeertoPeerManager(this.inject);
-    this.meeting = new MeetingState();
-    this.meeting.participants = {};
+    this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    this.meeting = new MeetingIF();
     this.receivedPeerRq = {};
     this.approveList = [];
     this.appContext.currentMeetingFacade = this;
     this.cwindow.meet = this;
+
+    this.meeting = this.meetingData;
+    this.meeting.meetingOTUM = Number(this.meetingData.meetingOTUM);
+    this.logger.setMeeting(this.meetingData);
+    this.appContext.currentMeeting = this.meetingData;
 
     navigator.mediaDevices.ondevicechange = (event) => {
       if (!this.onDeviceChangeCalled) {
@@ -151,7 +166,7 @@ export class Meeting {
         this.appContext.localStream
           .getTracks()
           .forEach((track) => track.stop());
-        this.meeting.participants = {};
+        this.participants = {};
         this.meeting = null;
 
         if (document.querySelector("#videos"))
@@ -170,17 +185,17 @@ export class Meeting {
           var difference = Math.abs(
             (data[userUUID].timestamp - currentTime) / 1000
           );
-          // console.log("pong response", userUUID, difference, data, this.meeting.participants[userUUID]);
+          // console.log("pong response", userUUID, difference, data, this.participants[userUUID]);
 
-          if (this.meeting.participants[userUUID]) {
-            // console.log("User obj is available", userUUID, difference, data, this.meeting.participants[userUUID])
+          if (this.participants[userUUID]) {
+            // console.log("User obj is available", userUUID, difference, data, this.participants[userUUID])
             if (difference > 30) {
-              this.meeting.participants[userUUID].isOnline = false;
+              this.participants[userUUID].isOnline = false;
             } else {
               if (this.rtc.connected) {
-                this.meeting.participants[userUUID].isOnline = true;
+                this.participants[userUUID].isOnline = true;
               } else {
-                this.meeting.participants[userUUID].isOnline = false;
+                this.participants[userUUID].isOnline = false;
               }
             }
           }
@@ -342,7 +357,7 @@ export class Meeting {
             (track) => {
               this.appContext.screenshareStream = {
                 stream: track.streams[0],
-                user: this.meeting.participants[data.userUUID],
+                user: this.participants[data.userUUID],
               };
               this.common.screenShareStream.next("get");
               this.appContext.currentMeetingDialog.showScreenshareStarted =
@@ -388,7 +403,7 @@ export class Meeting {
     this.subscribers.push(
       this.rtc.waveHandListener().subscribe(async (data) => {
         const { wave, userUUID } = data;
-        let participantObj = this.meeting.participants[userUUID];
+        let participantObj = this.participants[userUUID];
 
         if (participantObj) {
           participantObj.hasRisenHand = wave;
@@ -415,12 +430,28 @@ export class Meeting {
     );
 
     this.subscribers.push(
+      this.rtc.requestQueueListListener().subscribe((data) => {
+        if (this.meeting.meetingUUID == data["meetingUUID"]) {
+          if (data.requestQueueWithNames?.length == 0) return;
+          this.appContext.doorBellSound.play().catch((e) => {
+            this.logger.error("Facade", "Error playing doorbell", {
+              error: e.message,
+            });
+          });
+          this.approveList = data.requestQueueWithNames;
+          this.requestQueueListObs.next(data);
+          this.common.requestListObs.next(this.approveList);
+        }
+      })
+    );
+
+    this.subscribers.push(
       this.rtc.newJanusPublisherListener().subscribe(async (data) => {
         const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
         if (isPublishing) {
           this.appContext.peermanager.attachVideoRoomAsSubscriber(
             userUUID,
-            this.meeting.otum,
+            this.meeting.meetingOTUM,
             jUserPvtId,
             jUserId
           );
@@ -458,10 +489,10 @@ export class Meeting {
 
             if (
               ["failed", "closed"].includes(connection.connectionState) &&
-              !this.meeting.participants[userUUID].isOnline
+              !this.participants[userUUID].isOnline
             ) {
               pc.reset();
-              // this.meeting.participants[userUUID]?.leaveObservable.next({
+              // this.participants[userUUID]?.leaveObservable.next({
               //   type: "cleanup",
               //   message: "User is offline.",
               // });
@@ -568,32 +599,28 @@ export class Meeting {
   // }
 
   // called from meeting-dialog.component.ts
-  async joinMeeting(selfUser, meetingData) {
-    this.meeting.meetingUUID = meetingData["meetingUUID"];
-    this.meeting.meetingName = meetingData["meetingName"];
-    this.meeting.otum = Number(meetingData.meetingOTUM);
-
-    this.appContext.currentMeeting = meetingData;
-    this.logger.setMeeting(meetingData);
-    const isHost = meetingData.createdby === selfUser.userUUID;
-    const endTime = meetingData.meetingEnded == "true" ? Date.now() : undefined;
+  async joinMeeting() {
+    const isHost =
+      this.meeting.createdby === this.appContext.currentUser.userUUID;
+    const endTime =
+      this.meeting.meetingEnded == "true" ? Date.now() : undefined;
 
     if (isHost && this.appContext.isServer) {
       const resp = await this.janusApi.checkIfRoomExists(
         "ab",
-        Number(this.meeting.otum)
+        Number(this.meeting.meetingOTUM)
       );
       const { response } = resp.data;
       if (!response.exists) {
         await this.janusApi.createRoom(
           "ab",
-          Number(this.meeting.otum),
+          Number(this.meeting.meetingOTUM),
           this.meeting.meetingName,
           this.meeting.meetingUUID
         );
         await this.janusApi.createRoom(
           "vr",
-          Number(this.meeting.otum),
+          Number(this.meeting.meetingOTUM),
           this.meeting.meetingName,
           this.meeting.meetingUUID
         );
@@ -601,11 +628,11 @@ export class Meeting {
     }
 
     sessionStorage.setItem("joinTime", Date.now().toString());
-    sessionStorage.setItem("activeMeeting", meetingData["meetingUUID"]);
+    sessionStorage.setItem("activeMeeting", this.meeting.meetingUUID);
 
     this.apiService
       .updateMeetingDetails({
-        meetingUUID: meetingData["meetingUUID"],
+        meetingUUID: this.meeting.meetingUUID,
         leftMeeting: false,
         meetingEnded: false,
         restartedTime: endTime || undefined,
@@ -616,7 +643,7 @@ export class Meeting {
 
     return new Promise(async (res, rej) => {
       this.selfUser = new SelfUser(
-        selfUser,
+        this.appContext.currentUser,
         this.meeting.meetingUUID,
         this.inject,
         this
@@ -636,7 +663,7 @@ export class Meeting {
               await this.setupServerFlow();
             } else {
               await this.setupP2PFlow();
-              if (meetingData.isOnlyScreen == "true") {
+              if (this.meeting.isOnlyScreen == "true") {
                 this.appContext.showSnackBar(
                   "success",
                   `This is Screenshare only meeting. Video will be disabled.`,
@@ -651,7 +678,7 @@ export class Meeting {
               }
             }
 
-            this.meeting.participants[this.selfUser.userUUID] = this.selfUser;
+            this.participants[this.selfUser.userUUID] = this.selfUser;
 
             res("joined");
             // this.verifyMeetingToken(meetingToken, res);
@@ -896,7 +923,7 @@ export class Meeting {
         let pc = this.appContext.peermanager.peers[userUUID];
         pc.reset();
         delete this.appContext.peermanager.peers[userUUID];
-        delete this.meeting.participants[userUUID];
+        delete this.participants[userUUID];
       });
     }
 
@@ -974,30 +1001,24 @@ export class Meeting {
   }
 
   removeUserAndCard(userUUID) {
-    if (userUUID && this.meeting.participants[userUUID]) {
-      this.meeting.participants[userUUID].reset();
-      this.meeting.participants[userUUID].subscribers.map(
-        (s) => s && s.unsubscribe()
-      );
-      delete this.meeting.participants[userUUID];
+    if (userUUID && this.participants[userUUID]) {
+      this.participants[userUUID].reset();
+      this.participants[userUUID].subscribers.map((s) => s && s.unsubscribe());
+      delete this.participants[userUUID];
     }
 
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
     }
 
-    if (userUUID && this.meetingDialogRef) {
-      this.meetingDialogRef.removeParticipantCard(userUUID);
-    }
+    this.removePartUI.next(userUUID);
   }
 
   cleanUp(userUUID) {
-    if (userUUID && this.meeting.participants[userUUID]) {
-      this.meeting.participants[userUUID].reset();
-      this.meeting.participants[userUUID].subscribers.map(
-        (s) => s && s.unsubscribe()
-      );
-      delete this.meeting.participants[userUUID];
+    if (userUUID && this.participants[userUUID]) {
+      this.participants[userUUID].reset();
+      this.participants[userUUID].subscribers.map((s) => s && s.unsubscribe());
+      delete this.participants[userUUID];
     }
 
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
@@ -1013,13 +1034,13 @@ export class Meeting {
 
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async (userUUID) => {
-        this.meeting.participants[userUUID]?.subscribers?.map(
+        this.participants[userUUID]?.subscribers?.map(
           (s) => s && s.unsubscribe()
         );
         let pc = this.appContext.peermanager.peers[userUUID];
         pc.reset();
         delete this.appContext.peermanager.peers[userUUID];
-        delete this.meeting.participants[userUUID];
+        delete this.participants[userUUID];
       });
     }
 
@@ -1028,47 +1049,14 @@ export class Meeting {
   }
 
   updateBlockUser(userUUID, kind) {
-    if (this.meeting.participants[userUUID]) {
-      this.meeting.participants[userUUID].isBlocked =
+    if (this.participants[userUUID]) {
+      this.participants[userUUID].isBlocked =
         kind == "block" ? "true" : "false";
     }
   }
 
-  getOtum() {
-    console.log("getotum", this.otum);
-    if (this.otum != undefined) return of(this.otum);
-    console.log("fetching otum..for:", this.meeting.meetingUUID);
-    this.apiService
-      .getMeetingOTMU({ meetingUUID: this.meeting.meetingUUID })
-      .subscribe((data) => {
-        console.log("Received otum ..", data);
-        this.otumObs.next(data["otum"]);
-        this.otum = data["otum"];
-      });
-    return this.otumObs;
-  }
-
-  requestQueueListListener() {
-    if (this.subscribersObj["requestQueueListListener"]) {
-      this.subscribersObj["requestQueueListListener"].unsubscribe();
-    }
-
-    this.subscribersObj["requestQueueListListener"] = this.rtc
-      .requestQueueListListener()
-      .subscribe((data) => {
-        if (this.meeting.meetingUUID == data["meetingUUID"]) {
-          if (data.requestQueueWithNames?.length == 0) return;
-          this.appContext.doorBellSound.play().catch((e) => {
-            this.logger.error("Facade", "Error playing doorbell", {
-              error: e.message,
-            });
-          });
-          this.approveList = data.requestQueueWithNames;
-          this.requestQueueListObs.next(data);
-          this.common.requestListObs.next(this.approveList);
-        }
-      });
-    return this.requestQueueListObs;
+  getMeetingOTUM() {
+    this.meeting.meetingOTUM;
   }
 
   approvalStatusListener() {
@@ -1094,7 +1082,7 @@ export class Meeting {
           // join Janus meeting
           this.appContext.peermanager.joinJRoom(
             videoKind == "withVideo" ? "av" : "ab",
-            this.meeting.otum
+            this.meeting.meetingOTUM
           );
         } else if (data.cstatus == "not-approved") {
           this.common.nextMessageAwait.next({
@@ -1126,7 +1114,6 @@ export class Meeting {
   meetingJoiningStatus() {
     this.subscribers.push(
       this.rtc.meetingJoiningStatusListener().subscribe((data) => {
-        this.meeting.awaitConfirmation = false;
         if (this.waitInterval) clearTimeout(this.waitInterval);
         this.meetingJoiningObs.next(data);
       })
@@ -1151,9 +1138,9 @@ export class Meeting {
         if (meetingData.code == 404) {
           this.receivedPeerRq[meetingData.joinee] = false;
           delete this.receivedPeerRq[meetingData.joinee];
-          if (this.meeting.participants[meetingData.joinee]) {
-            this.meeting.participants[meetingData.joinee].reset();
-            delete this.meeting.participants[meetingData.joinee];
+          if (this.participants[meetingData.joinee]) {
+            this.participants[meetingData.joinee].reset();
+            delete this.participants[meetingData.joinee];
           }
 
           return;
@@ -1199,10 +1186,10 @@ export class Meeting {
         );
         // this.receivedPeerRq[meetingData.joinee] = true;
 
-        if (this.meeting.participants[meetingData.joinee]) {
+        if (this.participants[meetingData.joinee]) {
           console.log("resetting peer", userObj.userName || meetingData.joinee);
-          this.meeting.participants[meetingData.joinee].reset();
-          delete this.meeting.participants[meetingData.joinee];
+          this.participants[meetingData.joinee].reset();
+          delete this.participants[meetingData.joinee];
           delete this.appContext.peermanager.peers[meetingData.joinee];
         }
 
@@ -1238,8 +1225,8 @@ export class Meeting {
     const { userUUID: joinee } = userObj;
 
     return new Promise(async (res, rej) => {
-      if (this.meeting.participants[joinee]) {
-        res(this.meeting.participants[joinee]);
+      if (this.participants[joinee]) {
+        res(this.participants[joinee]);
         return;
       }
 
@@ -1255,7 +1242,7 @@ export class Meeting {
               this.inject,
               this
             );
-            this.meeting.participants[joinee] = participantObj;
+            this.participants[joinee] = participantObj;
 
             if (this.appContext.isServer) {
               this.meetingPeerObs.next(participantObj); // create card UI
@@ -1266,7 +1253,7 @@ export class Meeting {
               if (janus_isPublishing == "true" || janus_isPublishing == true) {
                 this.appContext.peermanager.attachVideoRoomAsSubscriber(
                   joinee,
-                  this.meeting.otum,
+                  this.meeting.meetingOTUM,
                   Number(janus_jUserPvtId),
                   Number(janus_jUserId)
                 );
@@ -1308,12 +1295,12 @@ export class Meeting {
   //   return new Promise(async (res, rej) => {
   //     const { userUUID } = userObj;
 
-  //     if (this.meeting.participants[userUUID]) {
+  //     if (this.participants[userUUID]) {
   //       console.log(
   //         "[debug] user already exists",
-  //         this.meeting.participants[userUUID]
+  //         this.participants[userUUID]
   //       );
-  //       res(this.meeting.participants[userUUID]);
+  //       res(this.participants[userUUID]);
   //       return;
   //     }
 
@@ -1324,7 +1311,7 @@ export class Meeting {
   //       this
   //     );
 
-  //     this.meeting.participants[userUUID] = participantObj;
+  //     this.participants[userUUID] = participantObj;
   //     console.log(
   //       "[debug] participant facade created",
   //       participantObj,
@@ -1370,19 +1357,19 @@ export class Meeting {
 
   getJSON() {
     let pdata = [];
-    for (var key in this.meeting.participants) {
-      let p = this.meeting.participants[key];
+    for (var key in this.participants) {
+      let p = this.participants[key];
       pdata[p.getUUID()] = p.getJSON();
     }
     return { meeting: this.meeting, participants: pdata };
   }
 
   getParticipant(user) {
-    return this.meeting.participants[user];
+    return this.participants[user];
   }
 
   getParticipants() {
-    return this.meeting.participants;
+    return this.participants;
   }
 
   getMeetingUUID() {
@@ -1393,7 +1380,7 @@ export class Meeting {
     if (userUUID == "self" || userUUID == this.selfUser.getUUID()) {
       this.selfUser.toggleAV(type);
     } else {
-      this.meeting.participants[userUUID]?.toggleAV(type);
+      this.participants[userUUID]?.toggleAV(type);
     }
   }
 
@@ -1850,9 +1837,9 @@ export class Meeting {
 
   // get participant.js object of user by janus ID.
   getPeerByAID(aID) {
-    for (let userUUID in this.meeting.participants) {
-      if (this.meeting.participants[userUUID].aID == aID) {
-        return this.meeting.participants[userUUID];
+    for (let userUUID in this.participants) {
+      if (this.participants[userUUID].aID == aID) {
+        return this.participants[userUUID];
       }
     }
 
@@ -1861,9 +1848,9 @@ export class Meeting {
 
   // get participant.js object of user by janus ID.
   getPeerByVID(vID) {
-    for (let userUUID in this.meeting.participants) {
-      if (this.meeting.participants[userUUID].vID == vID) {
-        return this.meeting.participants[userUUID];
+    for (let userUUID in this.participants) {
+      if (this.participants[userUUID].vID == vID) {
+        return this.participants[userUUID];
       }
     }
 
@@ -1872,6 +1859,6 @@ export class Meeting {
 
   // get participant.js object of user by UserUUID.
   getPeerByUserUUID(userUUID) {
-    return this.meeting.participants[userUUID] || null;
+    return this.participants[userUUID] || null;
   }
 }

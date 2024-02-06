@@ -78,7 +78,6 @@ export class ContextService {
   createJoinMeetingDialog = new BehaviorSubject({});
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");
-  getMeetingsTrigger = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
   groupDeleteTrigger = new BehaviorSubject("");
@@ -137,7 +136,6 @@ export class ContextService {
   showJoinButton = false;
   meetingDialogsContainer;
   meetingType;
-  participantsSpeakings = [];
   participantSpeakingTrigger;
   participantsSpeaking = Observable.create((observer) => {
     this.participantSpeakingTrigger = observer;
@@ -263,7 +261,7 @@ export class ContextService {
   doorBellSound: any;
   skippedTour = [];
   editScheduleMeetingObj = null;
-  isServer = true;
+  isServer = false;
   avSelected = { videoKind: "withoutVideo", audioKind: false };
   globalABAudio: any;
   globalSS: any;
@@ -371,11 +369,6 @@ export class ContextService {
       nzDuration: 0,
     }).messageId;
     this.joiningLogs[userName] = messagID;
-  }
-
-  removeJoiningLog(userName) {
-    if (this.joiningLogs[userName])
-      this.message.remove(this.joiningLogs[userName]);
   }
 
   sendRollbar(message, data) {

@@ -312,7 +312,6 @@ export class ScheduleConferenceComponent {
           .subscribe((tempD) => {
             this.showSchedule = false;
             this.showShare = true;
-            this.appContext.getMeetingsTrigger.next("get");
             this.disableButton = false;
             this.allMeetingDetails.push({
               ...meetingData,
@@ -380,7 +379,6 @@ export class ScheduleConferenceComponent {
           .subscribe((tempD) => {
             this.showSchedule = false;
             this.showShare = true;
-            this.appContext.getMeetingsTrigger.next("get");
             this.disableButton = false;
             this.allMeetingDetails.push({
               ...meetingData,

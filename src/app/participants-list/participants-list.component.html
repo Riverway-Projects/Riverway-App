@@ -5,14 +5,14 @@
     <div class="participants-title text-center">
       <span class="text-center" *ngIf="meetingFacade">
         Participants
-        ({{ Object.keys(meetingFacade.meeting.participants).length }})
+        ({{ Object.keys(meetingFacade.participants).length }})
       </span>
     </div>
   </p-header>
 
   <div class="participant-body">
     <div *ngIf="meetingFacade">
-      <div class="participant-list-row" *ngFor="let participant of meetingFacade.meeting.participants | keyvalue"
+      <div class="participant-list-row" *ngFor="let participant of meetingFacade.participants | keyvalue"
         title="{{participant.value.userUUID}}">
         <div class="participant-data">
 

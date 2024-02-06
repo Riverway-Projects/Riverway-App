@@ -8,7 +8,6 @@ import { Injector } from "@angular/core";
 import { Subject } from "rxjs";
 import { RtcService } from "../service/rtc.service";
 import { Meeting } from "./meeting";
-import { PeerConnection } from "./peerconnection";
 import { PeertoPeerManager } from "./peertopeermanager";
 
 export class Participant {
@@ -23,6 +22,10 @@ export class Participant {
   userName: any;
   media: any;
   userStateChangeObs = new Subject();
+  newMessageObs = new Subject();
+  onMeetingEnd = new Subject();
+  onMeetingLeave = new Subject();
+  onPeerStatus = new Subject();
   meetingUUID: any;
   subscribers = [];
   videoEl: HTMLElement;
@@ -34,9 +37,7 @@ export class Participant {
   signalingState: any = false;
   isSuperior = null;
   iceGatheringState: any = false;
-  newMessageObs = new Subject();
   fullView = false;
-  onMeetingEnd = new Subject();
   // leaveObservable = new Subject();
   stats: any = {};
   speech: any = {};
@@ -84,8 +85,6 @@ export class Participant {
       this
     );
 
-    if (this.participant.state == undefined) this.participant.state = {};
-
     this.subscribers.push(
       this.rtc.meetingICECandidateListener(this.userUUID).subscribe((data) => {
         this.peermanager.handleICE(this.userUUID, data);
@@ -117,10 +116,7 @@ export class Participant {
             (data) => {}
           );
 
-          this.appContext.removeJoiningLog(this.userUUID);
-
-          // this.leaveObservable.next("");
-          // this.reset(); 
+          this.onMeetingLeave.next(data)
           this.meetingFacade.removeUserAndCard(this.userUUID);
         })
     );
@@ -147,7 +143,6 @@ export class Participant {
       this.rtc
         .hostChangeListener(this.userUUID)
         .subscribe(async (data: any) => {
-          this.meetingFacade.meeting.createdby = this.userUUID;
           this.meetingFacade.meeting.createdby = this.userUUID;
           this.appContext.showSnackBar(
             "success",
@@ -177,9 +172,11 @@ export class Participant {
 
           if (waving) {
             const participantObj =
-              this.meetingFacade.meeting?.participants[this.userUUID] || {};
+              this.meetingFacade.participants[this.userUUID] || {};
             participantObj.hasRisenHand = waving;
           }
+
+          this.onPeerStatus.next(data);
         })
     );
 

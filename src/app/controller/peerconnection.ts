@@ -399,8 +399,6 @@ export class PeerConnection {
             { userUUID: this.userUUID, status: "connected" },
             (data) => {}
           );
-          this.appContext.removeJoiningLog(this.userUUID);
-
           // this.participantRef.currentConnectionState = "connected!";
           this.logger.info(
             "Facade",
