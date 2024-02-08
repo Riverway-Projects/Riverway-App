@@ -1153,69 +1153,326 @@ export class CustomerSettingsPopup implements OnInit {
       img: '../../assets/img/customer-destination.svg'
     }
   ];
-  selectMarkerData = [
+//seasons marker data start
+  selectSeasonsMarkerData = [
     {
       id:1,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "../../assets/img/custom-marker/Weather/Asset-102.svg",
       isSelected:true
     },
     {
       id:2,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "../../assets/img/custom-marker/Weather/Asset-103.svg",
       isSelected:false
     },
     {
       id:3,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "../../assets/img/custom-marker/Weather/Asset-104.svg",
       isSelected:false
     },
     {
       id:4,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-105.svg",
       isSelected:false
     },
     {
       id:5,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-106.svg",
       isSelected:false
     },
     {
       id:6,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-107.svg",
       isSelected:false
     },
     {
       id:7,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-108.svg",
       isSelected:false
     },
     {
       id:8,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-109.svg",
       isSelected:false
     },
     {
       id:9,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-110.svg",
       isSelected:false
     },
     {
       id:10,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-111.svg",
       isSelected:false
     },
     {
       id:11,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-112.svg",
       isSelected:false
     },
     {
       id:12,
-      imgUrl: "../../assets/img/you-pin.png",
+      imgUrl: "./../assets/img/custom-marker/Weather/Asset-113.svg",
       isSelected:false
-    },
+    }
     
   ];
+//seasons marker data end
+//food & drink data start
+selectFoodAndDrinkMarkerData = [
+  {
+    id:1,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-130.svg",
+    isSelected:true
+  },
+  {
+    id:2,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-131.svg",
+    isSelected:false
+  },
+  {
+    id:3,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-132.svg",
+    isSelected:false
+  },
+  {
+    id:4,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-133.svg",
+    isSelected:false
+  },
+  {
+    id:5,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-134.svg",
+    isSelected:false
+  },
+  {
+    id:6,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-135.svg",
+    isSelected:false
+  },
+  {
+    id:7,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-136.svg",
+    isSelected:false
+  },
+  {
+    id:8,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-137.svg",
+    isSelected:false
+  },
+  {
+    id:9,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-138.svg",
+    isSelected:false
+  },
+  {
+    id:10,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-139.svg",
+    isSelected:false
+  },
+  {
+    id:11,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-140.svg",
+    isSelected:false
+  },
+  {
+    id:12,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-141.svg",
+    isSelected:false
+  },  {
+    id:13,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-142.svg",
+    isSelected:false
+  },  {
+    id:14,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-143.svg",
+    isSelected:false
+  },  {
+    id:15,
+    imgUrl: "../../assets/img/custom-marker/Food/Asset-144.svg",
+    isSelected:false
+  }
+];
+//food & drink data end
+//travel & places data start
+selectTravelAndPlacesMarkerData = [
+  {
+    id:1,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-114.svg",
+    isSelected:true
+  },
+  {
+    id:2,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-115.svg",
+    isSelected:false
+  },
+  {
+    id:3,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-116.svg",
+    isSelected:false
+  },
+  {
+    id:4,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-117.svg",
+    isSelected:false
+  },
+  {
+    id:5,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-118.svg",
+    isSelected:false
+  },
+  {
+    id:6,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-119.svg",
+    isSelected:false
+  },
+  {
+    id:7,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-120.svg",
+    isSelected:false
+  },
+  {
+    id:8,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-121.svg",
+    isSelected:false
+  },
+  {
+    id:9,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-122.svg",
+    isSelected:false
+  },
+  {
+    id:10,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-123.svg",
+    isSelected:false
+  },
+  {
+    id:11,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-124.svg",
+    isSelected:false
+  },
+  {
+    id:12,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-125.svg",
+    isSelected:false
+  },  {
+    id:13,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-126.svg",
+    isSelected:false
+  },  {
+    id:14,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-127.svg",
+    isSelected:false
+  },  {
+    id:15,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-128.svg",
+    isSelected:false
+  },  {
+    id:16,
+    imgUrl: "../../assets/img/custom-marker/Travel/Asset-129.svg",
+    isSelected:false
+  }
+  
+];
+//travel & places data end
+//shopping data start
+selectShoppingMarkerData = [
+  {
+    id:1,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-147.svg",
+    isSelected:false
+  },
+  {
+    id:2,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-148.svg",
+    isSelected:false
+  },
+  {
+    id:3,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-149.svg",
+    isSelected:false
+  },
+  {
+    id:4,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-150.svg",
+    isSelected:false
+  },
+  {
+    id:5,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-151.svg",
+    isSelected:false
+  },
+  {
+    id:6,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-152.svg",
+    isSelected:false
+  },
+  {
+    id:7,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-153.svg",
+    isSelected:false
+  },
+  {
+    id:8,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-154.svg",
+    isSelected:false
+  },
+  {
+    id:9,
+    imgUrl: "../../assets/img/custom-marker/Shopping/Asset-155.svg",
+    isSelected:false
+  }
+];
+//shopping data end
+//delivery data start
+selectDeliveryMarkerData = [
+  {
+    id:1,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-165.png",
+    isSelected:false
+  },
+  {
+    id:2,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-166.png",
+    isSelected:false
+  },
+  {
+    id:3,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-167.png",
+    isSelected:false
+  },
+  {
+    id:4,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-168.png",
+    isSelected:false
+  },
+  {
+    id:5,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-169.png",
+    isSelected:false
+  },
+  {
+    id:6,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-170.png",
+    isSelected:false
+  },
+  {
+    id:7,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-171.png",
+    isSelected:false
+  },
+  {
+    id:8,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-172.png",
+    isSelected:false
+  },
+  {
+    id:9,
+    imgUrl: "../../assets/img/custom-marker/Delivery/Asset-173.png",
+    isSelected:false
+  }
+];
+//delivery data end
   allUsersData = [];
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder) { }
@@ -1257,16 +1514,61 @@ export class CustomerSettingsPopup implements OnInit {
   
       })
   }
+  //seasons marker selection function start
   selectMarkerFun(item){
-   for(let i = 0;i < this.selectMarkerData?.length;i++){
-    if(this.selectMarkerData[i].id === item?.id){
-      this.selectMarkerData[i].isSelected = true;
+   for(let i = 0;i < this.selectSeasonsMarkerData?.length;i++){
+    if(this.selectSeasonsMarkerData[i].id === item?.id){
+      this.selectSeasonsMarkerData[i].isSelected = true;
     }else{
-      this.selectMarkerData[i].isSelected = false;
+      this.selectSeasonsMarkerData[i].isSelected = false;
     }
    }
   }
-
+  //seasons marker selection function end
+  //food & drink marker selection function start
+  selectFoodMarkerFun(item){
+    for(let i = 0;i < this.selectFoodAndDrinkMarkerData?.length;i++){
+     if(this.selectFoodAndDrinkMarkerData[i].id === item?.id){
+       this.selectFoodAndDrinkMarkerData[i].isSelected = true;
+     }else{
+       this.selectFoodAndDrinkMarkerData[i].isSelected = false;
+     }
+    }
+   }
+   //food & drink marker selection function end  
+  //travel & places marker selection function start
+  selectTravelMarkerFun(item){
+    for(let i = 0;i < this.selectTravelAndPlacesMarkerData?.length;i++){
+     if(this.selectTravelAndPlacesMarkerData[i].id === item?.id){
+       this.selectTravelAndPlacesMarkerData[i].isSelected = true;
+     }else{
+       this.selectTravelAndPlacesMarkerData[i].isSelected = false;
+     }
+    }
+   }
+   //travel & places marker selection function end    
+  //shopping marker selection function start
+  selectShoppingMarkerFun(item){
+    for(let i = 0;i < this.selectShoppingMarkerData?.length;i++){
+     if(this.selectShoppingMarkerData[i].id === item?.id){
+       this.selectShoppingMarkerData[i].isSelected = true;
+     }else{
+       this.selectShoppingMarkerData[i].isSelected = false;
+     }
+    }
+   }
+  //shopping marker selection function  end
+  //Delivery marker selection function start
+  selectDeliveryMarkerFun(item){
+    for(let i = 0;i < this.selectDeliveryMarkerData?.length;i++){
+     if(this.selectDeliveryMarkerData[i].id === item?.id){
+       this.selectDeliveryMarkerData[i].isSelected = true;
+     }else{
+       this.selectDeliveryMarkerData[i].isSelected = false;
+     }
+    }
+   }
+  //Delivery marker selection function  end         
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';

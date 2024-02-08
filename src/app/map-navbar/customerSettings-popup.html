@@ -86,7 +86,7 @@
       <mat-tab label="Seasons">
         <!-- <p>Content for tab #2 goes here</p> -->
         <div class="row content-scroll">
-            <div *ngFor="let item of selectMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+            <div *ngFor="let item of selectSeasonsMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
                 <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectMarkerFun(item)" 
                     class="cursor-pointer marker-card text-center">
                     <img  class="marker-img" src="{{item?.imgUrl}}"/>
@@ -99,16 +99,60 @@
       </div>
       </mat-tab>
       <mat-tab label="Food & Drink">
-        <p>Content for tab #3 goes here</p>
+        <div class="row content-scroll">
+          <div *ngFor="let item of selectFoodAndDrinkMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+              <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectFoodMarkerFun(item)" 
+                  class="cursor-pointer marker-card text-center">
+                  <img  class="marker-img" src="{{item?.imgUrl}}"/>
+              </mat-card>
+          </div>
+      </div>
+    <div class="w-100 bg-white">
+      <button matDialogClose mat-button class="submit-btn cancel">Cancel</button>
+      <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
+    </div>
       </mat-tab>
       <mat-tab label="Travel & Places">
-        <p>Content for tab #4 goes here</p>
+        <div class="row content-scroll">
+          <div *ngFor="let item of selectTravelAndPlacesMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+              <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectTravelMarkerFun(item)" 
+                  class="cursor-pointer marker-card text-center">
+                  <img  class="marker-img" src="{{item?.imgUrl}}"/>
+              </mat-card>
+          </div>
+      </div>
+    <div class="w-100 bg-white">
+      <button matDialogClose mat-button class="submit-btn cancel">Cancel</button>
+      <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
+    </div>
       </mat-tab>
       <mat-tab label="Shopping">
-        <p>Content for tab #4 goes here</p>
+        <div class="row content-scroll">
+          <div *ngFor="let item of selectShoppingMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+              <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectShoppingMarkerFun(item)" 
+                  class="cursor-pointer marker-card text-center">
+                  <img  class="marker-img" src="{{item?.imgUrl}}"/>
+              </mat-card>
+          </div>
+      </div>
+    <div class="w-100 bg-white">
+      <button matDialogClose mat-button class="submit-btn cancel">Cancel</button>
+      <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
+    </div>
       </mat-tab>
       <mat-tab label="Delivery">
-        <p>Content for tab #4 goes here</p>
+        <div class="row content-scroll">
+          <div *ngFor="let item of selectDeliveryMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
+              <mat-card [ngClass]="item?.isSelected === true ? 'marker-selected':''" (click)="selectDeliveryMarkerFun(item)" 
+                  class="cursor-pointer marker-card text-center">
+                  <img  class="marker-img" src="{{item?.imgUrl}}"/>
+              </mat-card>
+          </div>
+      </div>
+    <div class="w-100 bg-white">
+      <button matDialogClose mat-button class="submit-btn cancel">Cancel</button>
+      <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
+    </div>
       </mat-tab>
     </mat-tab-group>
     <p class="select-rider-text" *ngIf="this.globalCustomMarker?.value?.selectUser == null">Please Select From Rider List</p>

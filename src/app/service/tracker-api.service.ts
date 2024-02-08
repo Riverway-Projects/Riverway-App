@@ -642,7 +642,7 @@ export class TrackerApiService {
   IOTMapDeviceToUser(deviceId, userId) {
     console.log(deviceId,userId,"service mapto user")
     var url = this.util.getIotUrl('mapdevicetouser');
-let data = { deviceId: deviceId, userId: userId };
+    let data = { deviceId: deviceId, userId: userId };
     return this._http.post(url, data, {
       withCredentials: true
     }).pipe(

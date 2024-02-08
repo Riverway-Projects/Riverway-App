@@ -768,6 +768,47 @@ display: block !important;
       overflow: auto;
     }
   }
+  .root-page{
+    .current-loc-pc{
+      display: none;
+    }
+    .current-loc-mbl{
+      display: block;
+    }
+    .mbl-order-details{
+      position: absolute;
+      width: 180px;
+      background: #ffffff;
+      text-align: left;
+      padding: 0px 5px;
+      top: 90px;
+      z-index: 2;
+      right: 0px;
+      border-radius: 2px;
+      box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.75);
+      transition: width 1.5s;
+      border-left: 10px solid #f68519;
+    }
+    .task-accept-div{
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      // height: 45px;
+      background: #ffffff;
+      text-align: left;
+      padding: 0px 5px;
+      top: 130px;
+      z-index: 2;
+      right: 20px;
+      border-radius: 50%;
+      // padding: 5px;
+      -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+      -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+      box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+      transition: width 1.5s;
+       border-left: 0px;
+    }
+  }
 }
 @media screen and (max-width: 400px){
   .custom-info-window{
@@ -5966,7 +6007,16 @@ display: block !important;
   // left: 50%;
   // transform: translate(-50%, -50%);
 }
-
+.current-loc-mbl{
+  display: none;
+}
+.current-loc-pc{
+  display: block;
+}
+.current-loc-icon{
+  top: 8px;
+  left: 4px;
+}
 .task-accept-div {
   position: absolute;
   width: 250px;

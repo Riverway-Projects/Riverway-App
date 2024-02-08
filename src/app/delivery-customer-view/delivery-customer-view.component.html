@@ -10,14 +10,42 @@
     <app-header></app-header>
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
-      <div class="task-accept-div" *ngIf="showContent">
-          <div class="rider-info text-center">
-            <p class="rider-name">{{showData}}</p>
-            <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
-              Marker center</button>
+      <div  *ngIf="showContent">
+   <!--marker center in desktop html start-->
+        <div class="current-loc-pc">
+          <div class="task-accept-div">
+            <div class="rider-info text-center current-loc-pc">
+              <p class="rider-name">{{showData}}</p>
+              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
+                Marker center</button>
+            </div>
+          <div class="divider-line current-loc-pc"></div>
           </div>
-        <div class="divider-line"></div>
+        </div>
+  <!--marker center in desktop html end-->
+  <!--marker center in mobile html start-->
+        <div class="current-loc-mbl">
+          <div class="mbl-order-details">
+            <p class="rider-name m-0">{{showData}}</p>
+          </div>
+          <div class="task-accept-div" *ngIf="mapmove">
+            <button *ngIf="mapmove" (click)="disableMapmove()" class="current-loc-mbl bg-transparent">
+            <mat-icon class="position-relative current-loc-icon"> my_location</mat-icon> 
+            </button>
+          </div>
        </div>
+       <!--marker center in mobile html end-->
+       </div>
+       
+       <!-- <div class=" current-loc-mbl" *ngIf="showContent">
+        <div class="rider-info text-center">
+          <p class="rider-name">{{showData}}</p>
+          <button *ngIf="mapmove" (click)="disableMapmove()" class="loc-icon">
+            <mat-icon> my_location</mat-icon></button>
+        </div>
+      <div class="divider-line"></div>
+     </div> -->
+
       <div class="tracker-handles full-width">
         <ng-container *ngIf="data?.length > 0">
         <agm-map [latitude]="lat" [longitude]="lng" 
