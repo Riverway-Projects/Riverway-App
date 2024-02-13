@@ -1917,14 +1917,25 @@ background: #fa2a2d;
 .close-btn{
   width: 40px;
   position: absolute;
-  right: -12px;
-  top: -15px;
+  // right: -12px;
+  // top: -15px;
+  right: 0px;
+  top: 0px;
 }
 .select-rider-text{
   text-align: center;
   /* padding: 1% 5%; */
   font-size: 16px;
   font-weight: bold;
-  margin: 6% 6%;
+  // margin: 6% 6%;
+  margin: 2% 0%;
 }
 //upload image end here
+.hr{
+  width: 98%;
+  margin: 0 auto !important;
+  height: 3px;
+  background-color: #d4d4d8;
+  border-radius: 1px;
+  margin: 0px 2px;
+}

@@ -305,7 +305,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
                 this.lat = lati;
                 this.lng = long;
-                users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
+                // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['usersData'][i];
                 if(this.currentUserDataMap?.trackFrom == undefined){
                   this.currentUserDataMap["trackFrom"] = "Web App";

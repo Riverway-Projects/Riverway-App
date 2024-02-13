@@ -405,7 +405,8 @@ vertical-align: middle;
 font-size: 18px;
 
 border: none;
-width: 150px;
+// width: 150px;
+width: 120px;
 background: transparent;
 text-transform: capitalize;
 margin-bottom: 0px;
@@ -3204,7 +3205,8 @@ text-align: center !important;
 .scnner-show{
   position: relative;
   // bottom: -91px;
-  height: 55vh;
+  // height: 55vh;
+  height: 100%;
   width: 100%;
   z-index: 10;
 }
@@ -4474,7 +4476,8 @@ margin-bottom: 10px;
   //   }
     .scnner-show {
       position: relative;
-      height: 79vh;
+      // height: 79vh;
+      height: 100%;
       width: 100%;
       z-index: 10;
     }
@@ -4598,6 +4601,7 @@ margin-bottom: 10px;
     right: -20px;
     width: 25px;
 }
+
 .scroller {
   height: 400px;
   overflow-y: scroll;
@@ -4862,8 +4866,8 @@ width: 50px;
   -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, .5);
   box-shadow: 0 0 10px rgba(0, 0, 0, .5);
   // -moz-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
-  -webkit-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
-  box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
+  // -webkit-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
+  // box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
   // bottom: 7px;
   // right: -40px;
   bottom: -46px;
@@ -5451,5 +5455,11 @@ p{
     font-weight: bold !important;
   }
 }
-
+.close-icon-pos{
+  float: right;
+  position: relative;
+  top: -30px;
+  right: -20px;
+  width: 25px;
+}
 //rider info-widow css end

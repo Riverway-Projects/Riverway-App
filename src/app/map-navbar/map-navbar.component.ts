@@ -1581,6 +1581,7 @@ imageChangedEvent: any = '';
 
   cropImage: boolean = false;
   selectImg(item){
+    console.log(this.globalCustomMarker?.value?.selectUser,"this.globalCustomMarker?.value?.selectUser")
     this.currentimg = item?.img;
   }
   fileChangeEvent(event: any): void {

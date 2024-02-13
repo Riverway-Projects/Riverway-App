@@ -82,7 +82,12 @@
   </div>
 
   <div class="scnner" [ngClass]="scannerShow ? 'scnner-show':'scnner'">
-    <ngx-scanner-qrcode #action="scanner" (data)="getResult($event,action)"></ngx-scanner-qrcode>
+    <div class="">
+      <mat-icon class="mat-icon  material-icons mat-icon-no-color" matDialogClose aria-hidden="true" type="button">
+        close </mat-icon>
+    </div>
+    <ngx-scanner-qrcode #action="scanner" (data)="getResult($event,action)">
+    </ngx-scanner-qrcode>
     <!-- <span>{{output}}</span> -->
   </div>
 
