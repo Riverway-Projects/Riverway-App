@@ -67,6 +67,7 @@ export class AppComponent implements OnInit {
         this.otum = otum;
 
         if (params.otu) {
+          console.log(params.otu,"params.otu")
           this.api.check(params.otu).subscribe((response: any) => {
             console.log(response,"respons")
             if (response['data']['eventData']) {
@@ -79,7 +80,12 @@ export class AppComponent implements OnInit {
             } else if (response["status"] == 2001) { // when there's event present, get event details and navigate to main page
 
             } else if (response["status"] == 2002) { // join after opening sharable link case.
-              this.router.navigate(['/meeting']);
+              // this.router.navigate(['/meeting']);
+              this.checkDataAvailable = true;
+              setTimeout(() => {
+                $("#track-btn").click();
+              }, 500)
+              // this.router.navigate([""]);
             } else if (response["status"] == 202) { // already joined and opens join link or refreshes page
 
 
@@ -93,17 +99,20 @@ export class AppComponent implements OnInit {
               this.api.getEvent().subscribe((data: any) => {
                 this.appContext.eventData = data['data']['eventData'];
                 this.appContext.eventToken = data['data']['token'];
-                this.trackerEvent.listeners(this.appContext.eventToken);
-                this.event.init(this.appContext.userToken);
-  
+                // this.trackerEvent.listeners(this.appContext.eventToken);
+                // this.event.init(this.appContext.userToken);
+              
+                // this.router.navigate([""]);
               });
               this.initializeData(response['data']['userData']);
             } else {
-
+              // setTimeout(() => {
+              //   $("#track-btn").click();
+              // }, 500)
+              // this.router.navigate([""]);
             }
-            setTimeout(() => {
-              $("#track-btn").click();
-            }, 500)
+           this.router.navigate(['tracker'])
+            
           });
         } else {
           this.api.meetingCheck(otum).subscribe((data: any) => {

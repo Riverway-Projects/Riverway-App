@@ -3201,6 +3201,7 @@ text-align: center !important;
 
 .scnner{
   height:0px;
+  display: none;
 }
 .scnner-show{
   position: relative;
@@ -3209,6 +3210,7 @@ text-align: center !important;
   height: 100%;
   width: 100%;
   z-index: 10;
+  display: block;
 }
 
 .track-location-heading{
@@ -3679,12 +3681,13 @@ input.example-right-align {
 }
 .privew-img1{
   height: 300px;
-  width: 450px;
+  // width: 450px;
   border: 3px solid #ccc;
   padding: 2rem;
   text-align: center;
   position: relative;
   margin: 0 auto;
+  margin-bottom: 15px;
 }
 
 .privew-div{
@@ -3772,7 +3775,9 @@ input.example-right-align {
   text-align: center !important;
 }
 .image-cropper-div{
-  height: 300px;
+  // height: 300px;
+  height: 250px;
+  border: 3px solid #ccc;
 }
 
 /* new design css start*/
@@ -3896,7 +3901,7 @@ input.example-right-align {
 }
 .my-container1 {
   height: 300px;
-  width: 450px;
+  // width: 450px;
   padding: 2rem;
   text-align: center;
   border: dashed 2px #979797;
@@ -4415,12 +4420,12 @@ margin-bottom: 10px;
   .privew-img1{
     height: 250px;
     // width: 400px;
-    width: 320px;
+    // width: 320px;
   }
   .my-container1{
     height: 250px;
     // width: 400px;
-    width: 250px;
+    // width: 250px;
   }
 
   .uploadheight{
@@ -4446,6 +4451,12 @@ margin-bottom: 10px;
 }
 
  @media only screen and (max-width: 560px) {
+  .image-edit-parent{
+    width: 100%;
+    display: grid;
+    grid-gap: 20px;
+    grid-template-columns: 1fr !important;
+}
   .btn_close_send-map-device {
     right: -5px;
   }
@@ -4455,7 +4466,7 @@ margin-bottom: 10px;
     height: 425px;
     margin-top: 4rem;
     overflow: revert;
-    width: 90% !important;
+    width: 100% !important;
     margin: 0 auto;
     // overflow-y: auto;
     overflow-y: hidden;
@@ -4551,12 +4562,12 @@ margin-bottom: 10px;
 }
   .privew-img1{
     height: 180px;
-    width: 180px;
+    // width: 180px;
     padding: 1rem;
   }
   .my-container1{
     height: 180px;
-    width: 180px;
+    // width: 180px;
     padding: 1rem;
     label {
   width:130px;
@@ -4580,19 +4591,19 @@ margin-bottom: 10px;
   }
   ::ng-deep .customcamerimagepopup  {
     mat-dialog-container {
-      height: 80vh;
+      // height: 80vh;
       margin-top: 4rem;
       overflow: revert;
       width: 90%;
       margin: 0 auto;
     }
-    .edit-picture-row{
-      height: 30px;
-    }
+    // .edit-picture-row{
+    //   height: 30px;
+    // }
    .Account_settingsbutton{
       border-left: 4px solid #4164e3;
       padding-left: 10px;
-      font-size: 18px;
+      font-size: 16px;
   }
   .close-icon{
     float: right;
@@ -4717,7 +4728,7 @@ and (max-device-width: 737px)
       // height:280px;
       margin-top: 4rem;
       overflow: revert;
-      width: 90%;
+      width: 100%;
       margin: 0 auto;
     }
   }
@@ -4735,7 +4746,7 @@ and (-webkit-min-device-pixel-ratio: 3) {
       // height:250px;
       margin-top: 5rem;
       overflow: revert;
-      width: 90%;
+      width: 100%;
       margin: 0 auto;
     }
   }
@@ -5462,4 +5473,28 @@ p{
   right: -20px;
   width: 25px;
 }
+.close-icon1{
+  float: right;
+  position: relative;
+  top: -60px;
+  right: -20px;
+  width: 25px;
+}
+::ng-deep .qr-code{
+  canvas{
+    width: 100%;
+    height: 96% !important;
+  }
+  .heading{
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
 //rider info-widow css end
+
+.image-edit-parent{
+  width: 100%;
+  display: grid;
+  grid-gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}

@@ -78,16 +78,18 @@
           </div>
         </div>
         <div class="geo-fence-table responsive-table">
-          <table class="table table-borderless table-fixed">
-            <thead>
+          <!-- <table class="table table-borderless table-fixed"> -->
+            <!-- <thead>
               <tr>
                 <th scope="col">GEO FENCE NAME</th>
                 <th class="text-center" scope="col" >SHOW/HIDE</th>
                 <th class="text-center" scope="col" >ACTIVE</th>
               </tr>
-            </thead>
+            </thead> -->
+
             <!-- | keyvalue | filter : searchText : '2'  || 'Geofence ' + (i + 1)-->
-            <tbody *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
+          
+            <!-- <tbody *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
               <tr>
                 <td data-label="GEO FENCE NAME">
                   <span class="titlename"
@@ -110,8 +112,45 @@
                 </div>
                 </td>
               </tr>
-            </tbody>
-          </table>
+            </tbody> -->
+          <!-- </table> -->
+<!--new table start-->
+<table class="responsive-card-table unstriped">
+  <thead>
+    <tr >
+      <th>GEO FENCE NAME</th>
+      <th>SHOW/HIDE</th>
+      <th>ACTIVE</th>
+    </tr>
+  </thead>
+  <tbody *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
+    <tr>
+      <td  data-label="GEO FENCE NAME">
+       <div  class="td-data">
+        <span class="titlename"
+        (click)="panToGF(item.key)">{{item.fenceName}}</span>
+       </div> 
+      </td>
+      <td  data-label="SHOW/HIDE">
+        <div class="text-right">
+        <a href="javascript:void(0);" class="geo-fency-icon">
+          <i (click)="showHideGF(item,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+        </a>
+      </div>
+      </td>
+      <td  data-label="ACTIVE">
+        <div class="text-right">
+        <div class="custom_checkbox geo-check">
+          <input type="checkbox" id="{{item.fenceId}}"  [checked]="getChecked(item)"
+            (change)="setCheck(item.fenceId, $event)" />
+          <label for="{{item.fenceId}}"></label>
+        </div>
+      </div>
+      </td>
+    </tr>  
+  </tbody>
+</table>  
+<!--new table end-->
         </div>
       </div>
     </div>

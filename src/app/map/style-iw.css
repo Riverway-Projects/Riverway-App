@@ -1492,10 +1492,27 @@
     padding-left: 18px;
   }
   .modal {
-    top: 60px !important;
+    /* top: 60px !important; */
+    top: -30px !important;
     z-index: 1050;
     height: 100%;
     overflow: hidden;
+  }
+  ::ng-deep .geo-fence > .modal {
+        top: 139px !important;
+        z-index: 1050;
+        height: auto;
+        overflow: hidden;
+        width: 94%;
+        margin-left: 3%;
+    }
+    ::ng-deep .geo-fence > .modal {
+      top: 139px !important;
+      z-index: 1050;
+      height: auto;
+      overflow: hidden;
+      width: 94%;
+      margin-left: 3%;
   }
   .modal_content .optional {
     display: block;
@@ -1505,7 +1522,8 @@
     font-size: 18px;
   }
   .modal.in {
-    top: 0 !important;
+    /* top: 0 !important; */
+    top: -30px;
   }
 }
 .email_error_message,
@@ -2277,7 +2295,8 @@ label {
   content: "";
   -webkit-appearance: none;
   background-color: transparent;
-  border: 2px solid #fb8417;
+  /* border: 2px solid #fb8417; */
+  border: 2px solid #0077b6;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05),
     inset 0px -15px 10px -12px rgba(0, 0, 0, 0.05);
   padding: 7px;
@@ -2462,7 +2481,7 @@ label {
     z-index: 2 !important;
   }
   .fade.in {
-    background: transparent;
+    /* background: transparent; */
     margin-top: 70px;
   }
   #start_screen_modal.fade.in,
