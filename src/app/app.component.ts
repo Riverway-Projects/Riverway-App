@@ -96,14 +96,14 @@ export class AppComponent implements OnInit {
             if (response['data']['userData']) {
               this.appContext.currentUser = response['data']['userData'];
               this.appContext.userToken = response['data']['userData']['token'];
-              this.api.getEvent().subscribe((data: any) => {
-                this.appContext.eventData = data['data']['eventData'];
-                this.appContext.eventToken = data['data']['token'];
-                // this.trackerEvent.listeners(this.appContext.eventToken);
-                // this.event.init(this.appContext.userToken);
+              // this.api.getEvent().subscribe((data: any) => {
+              //   this.appContext.eventData = data['data']['eventData'];
+              //   this.appContext.eventToken = data['data']['token'];
+              //   // this.trackerEvent.listeners(this.appContext.eventToken);
+              //   // this.event.init(this.appContext.userToken);
               
-                // this.router.navigate([""]);
-              });
+              //   // this.router.navigate([""]);
+              // });
               this.initializeData(response['data']['userData']);
             } else {
               // setTimeout(() => {
@@ -154,6 +154,7 @@ export class AppComponent implements OnInit {
     });
 
     this.common.setupPrereq.subscribe(data => {
+      // alert("getEvent")
       this.api.getEvent().subscribe((eventData: any) => {
         this.appContext.eventData = eventData['data']['eventData'];
         this.appContext.eventToken = eventData['data']['token'] 
