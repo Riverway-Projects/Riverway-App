@@ -548,6 +548,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   this._event.taskAddressUpdated().subscribe((res:any)=>{
    
     if(this.currentTaskData?.taskId === res?.taskId){
+      console.log(res,"addr checking")
       this.currentTaskData = res;
       this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon};
       for (let i = 0; i < this.userListData?.length;i++) {
