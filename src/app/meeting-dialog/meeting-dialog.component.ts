@@ -331,10 +331,9 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingFacade
       .addMeetingPeerListener()
       .subscribe(async (participantFacade: Participant) => {
-
         console.log("[debug] add meeting peer", participantFacade);
         await this.addParticipantUICard(participantFacade);
- 
+
         this.logger.info("UI", "Addmeetingpeer - added Participant UI card", {
           of: participantFacade.userUUID,
         });
@@ -452,6 +451,19 @@ export class MeetingDialogComponent implements OnInit {
 
     this.meetingFacade.removePartUI.subscribe((userUUID) => {
       this.removeParticipantCard(userUUID);
+    });
+
+    // mandatory subscription
+    this.meetingFacade.newJanusPublisherListener().subscribe((data) => {});
+
+    this.meetingFacade.newUserJoinedListener().subscribe((data: any) => {
+      const { userUUID, userObj } = data;
+      if (userObj) {
+        console.log("[debug] new user joiend", userObj);
+
+        // this inturn will trigger addMeetingPeer, where UI can be created.
+        this.meetingFacade.addParticipant(userObj);
+      }
     });
   }
 
@@ -725,29 +737,27 @@ export class MeetingDialogComponent implements OnInit {
       let isHost =
         this.appContext.currentUser.userUUID == this.meetingDetails.createdby;
 
-      this.meetingFacade
-        .approvalStatusListener()
-        .subscribe(async (data: any) => {
-          if (data.cstatus === "approved") {
-            this.logger.info("UI", "Approved to join meeting");
-            this.showconfirm = false;
-            this.display = true;
+      this.meetingFacade.approvalStatusObs.subscribe(async (data: any) => {
+        if (data.cstatus === "approved") {
+          this.logger.info("UI", "Approved to join meeting");
+          this.showconfirm = false;
+          this.display = true;
 
-            await this.addSelfUICard();
+          await this.addSelfUICard();
 
-            if (this.appContext.isServer) {
-              console.log("[debug] active users", data.activeUsers);
-              data.activeUsers.map((userObj) => {
-                if (userObj.userUUID != this.appContext.currentUser.userUUID) {
-                  console.log("[debug] adding user", userObj);
-                  this.meetingFacade.addParticipant(userObj);
-                }
-              });
-            }
-
-            this.meetingFacade.sendPeerStatus();
+          if (this.appContext.isServer) {
+            console.log("[debug] active users", data.activeUsers);
+            data.activeUsers.map((userObj) => {
+              if (userObj.userUUID != this.appContext.currentUser.userUUID) {
+                console.log("[debug] adding user", userObj);
+                this.meetingFacade.addParticipant(userObj, null, true);
+              }
+            });
           }
-        });
+
+          this.meetingFacade.sendPeerStatus();
+        }
+      });
 
       this.meetingFacade.makeJoinRequest(this.meetingDetails.meetingUUID);
     } catch (error) {

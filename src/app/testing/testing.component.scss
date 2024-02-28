@@ -1,0 +1,48 @@
+.testing-container {
+  padding: 10px;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.meeting-details {
+  p {
+    margin-bottom: 2px;
+  }
+}
+
+.participant-cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.otum-join {
+  input {
+    margin-right: 10px;
+  }
+}
+
+.approvals-list {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100px;
+  overflow-y: scroll;
+  border: 1px solid #333;
+
+  .request {
+    display: flex;
+    border-bottom: 1px solid #444;
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-left: 10px;
+    }
+  }
+}

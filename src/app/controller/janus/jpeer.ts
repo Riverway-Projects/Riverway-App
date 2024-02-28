@@ -12,6 +12,8 @@ export class JPeer {
   screenRoom: JScreenShare;
   audioRoom: JAudioBridge;
   videoRoom: JVideoRoom;
+
+  onVideoPublished = new Subject();
   appContext: ContextService;
   onScreenshareStream = new Subject();
   screenshareSubs = null;
@@ -26,6 +28,7 @@ export class JPeer {
   }
 
   async setup(videoKind) {
+    console.log("sfasfasf")
     await this.initJanus();
     await this.setupJanus();
 
@@ -133,7 +136,7 @@ export class JPeer {
         );
 
         if (videoKind == "withVideo") {
-          await this.videoRoom.attachVideoRoomPlugin();
+          await this.videoRoom.attachVideoRoomPlugin(this.onVideoPublished);
         }
 
         resolve("done");
@@ -225,7 +228,12 @@ export class JPeer {
   }
 
   onJanusJoined() {
-    return this.videoRoom?.onJanusJoined || null;
+    if (this.onVideoPublished) {
+      return this.onVideoPublished;
+    } else {
+      console.error("[debug] error sub to video publish.");
+      return null;
+    }
   }
 
   isVideoMuted() {
@@ -241,7 +249,7 @@ export class JPeer {
   }
 
   async attachVideoRoomAsPublisher() {
-    return this.videoRoom.attachVideoRoomPlugin();
+    return this.videoRoom.attachVideoRoomPlugin(this.onVideoPublished);
   }
 
   async attachVideoRoomAsSubscriber(userUUID, roomId, privateId, jUserId) {
@@ -277,7 +285,7 @@ export class JPeer {
   }
 
   hangupFull() {
-    if(this.jHandle) {
+    if (this.jHandle) {
       this.jHandle.destroy();
       this.jHandle = null;
     }

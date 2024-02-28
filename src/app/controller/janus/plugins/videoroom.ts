@@ -13,7 +13,6 @@ export class JVideoRoom {
   localVideoTracks = {};
   onLocalVideo = new Subject();
   onRemoteVideo = new Subject();
-  onJanusJoined = new Subject();
   opaqueId = "videoroom-" + Janus.randomString(12);
   roomId = null;
   remoteFeeds = {};
@@ -32,8 +31,8 @@ export class JVideoRoom {
   }
 
   // uses videoroom plugin
-  async attachVideoRoomPlugin() {
-    console.log("[janus][videoroom] Setting up videoroom");
+  async attachVideoRoomPlugin(onVideoPublished) {
+    console.log("[janus][videoroom] Setting up videoroom", onVideoPublished.observers?.length);
     return new Promise((resolve, reject) => {
       this.jHandle.attach({
         plugin: "janus.plugin.videoroom",
@@ -66,7 +65,8 @@ export class JVideoRoom {
           );
 
           if(on) { // janus started to receive our video.
-            this.onJanusJoined.next({ isPublishing: true, jUserId: this.myid, jUserPvtId: this.mypvtid });
+            console.log(`[debug] onVideoPublished`, onVideoPublished);
+            onVideoPublished.next({ isPublishing: true, jUserId: this.myid, jUserPvtId: this.mypvtid });
           }
         },
         webrtcState: (on) => {
@@ -149,7 +149,7 @@ export class JVideoRoom {
           this.mystream = null;
           this.localVideoTracks = {};
           if(this.videoHandle) {
-            this.onJanusJoined.next({ isPublishing: false, jUserId: null, jUserPvtId: null });
+            onVideoPublished.next({ isPublishing: false, jUserId: null, jUserPvtId: null });
           }
         },
       });

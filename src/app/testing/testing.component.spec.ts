@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
-import { TestingComponent } from './testing.component';
+import { TestingComponent } from "./TestingComponent";
 
 describe('TestingComponent', () => {
   let component: TestingComponent;

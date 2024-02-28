@@ -33,7 +33,6 @@ export class PeertoPeerManager {
           this.jPeer = new JPeer(this.appContext, this.logger);
           const { videoKind } = this.appContext.avSelected;
           await this.jPeer.setup(videoKind);
-          this.cWindow.jp = this.jPeer;
 
           this.setupServerSubscribers();
         } else {
@@ -381,6 +380,8 @@ export class PeertoPeerManager {
   onJanusJoined() {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.onJanusJoined();
+    } else {
+      console.error("[debug] error sub to video publish.")
     }
   }
 

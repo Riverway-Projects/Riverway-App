@@ -1,3 +1,90 @@
-<p>
-  testing works!
-</p>
+<div class="testing-container">
+  <div class="controls">
+    <button
+      class="btn btn-primary btn-sm"
+      (click)="createMeeting()"
+      [disabled]="meetingDetails"
+    >
+      Create test meeting
+    </button>
+    <button
+      class="btn btn-danger btn-sm"
+      (click)="createUser()"
+      [disabled]="!meetingDetails"
+    >
+      Add new user
+    </button>
+  </div>
+
+  <div class="otum-join">
+    <input
+      type="text"
+      placeholder="Enter OTUM"
+      [(ngModel)]="otum"
+    />
+    <button
+      class="btn btn-success btn-sm"
+      (click)="joinOtum()"
+    >
+      Join OTUM
+    </button>
+  </div>
+
+  <div *ngIf="meetingDetails" class="meeting-details">
+    <p>
+      Meeting: {{ meetingDetails.meetingName }} ({{
+        meetingDetails.meetingUUID
+      }})
+    </p>
+    <p>OTUM: {{ meetingDetails.meetingOTUM }}</p>
+  </div>
+
+  <div class="rtc-status">RTC server status: {{ rtc.connected }}</div>
+  <p *ngIf="meetingDetails" class="mic-icon">
+    <mat-icon (click)="toggleAV('audio')"
+    class="cursor-pointer"
+      [ngClass]="{'mic-active': !appContext.peermanager?.isAudioMuted(), 'mic-inactive': appContext.peermanager?.isAudioMuted()}">{{!appContext.peermanager?.isAudioMuted()
+      ? 'mic': 'mic_off'}}</mat-icon>
+  </p>
+  <div #participantCardsContainerRef class="participant-cards-container">
+    <ng-template #participantsContainer></ng-template>
+  </div>
+
+  <div>
+    <audio #globalABAudio autoplay [srcObject]="appContext.globalABAudio" class="hidden"></audio>
+  </div>
+
+  <div class="approvals-list" *ngIf="requestQueue.length">
+    <div *ngFor="let item of requestQueue" class="request">
+      <div class="username pl-2">
+        {{ item["userName"] }}
+      </div>
+      <div class="actions">
+        <!-- <div class="cohost">
+          <button
+            class="btn btn-success btn-sm"
+            (click)="meetingFacade.makeCohost(item['userUUID'])"
+          >
+            Make Co-Host
+          </button>
+        </div> -->
+        <div class="save">
+          <button
+            class="btn btn-success btn-sm"
+            (click)="meetingFacade.approveRequest(item['userUUID'], 'accepted')"
+          >
+            Approve
+          </button>
+        </div>
+        <div class="cancel">
+          <button
+            class="btn btn-danger btn-sm"
+            (click)="meetingFacade.approveRequest(item['userUUID'], 'rejected')"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

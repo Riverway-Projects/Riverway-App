@@ -1,0 +1,9 @@
+<div class="testing-user">
+  <p>{{ participantFacade.userName }} ({{ participantFacade.userUUID }})</p>
+  <video
+    autoplay
+    playsinline
+    [srcObject]="participantFacade.vStream"
+    class="participant-video"
+  ></video>
+</div>

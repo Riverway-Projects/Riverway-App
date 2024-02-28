@@ -65,6 +65,7 @@ export class Meeting {
   deleteMessageListener = new Subject();
   removePartUI = new Subject();
   stateChange = new Subject();
+  newJanusPublisherObs = new Subject();
 
   peermanager: PeertoPeerManager;
   selfUser: SelfUser;
@@ -416,48 +417,47 @@ export class Meeting {
     );
 
     this.subscribers.push(
-      this.rtc.userJoinedListener().subscribe(async (data) => {
-        if (!this.appContext.isServer) {
-          return;
-        }
-        const { userUUID, userObj } = data;
-        if (userObj) {
-          console.log("[debug] new user joiend", userObj);
-          this.addParticipant(userObj);
-          this.sendPeerStatus();
-        }
-      })
-    );
-
-    this.subscribers.push(
       this.rtc.requestQueueListListener().subscribe((data) => {
         if (this.meeting.meetingUUID == data["meetingUUID"]) {
           if (data.requestQueueWithNames?.length == 0) return;
+          this.approveList = data.requestQueueWithNames;
+          this.requestQueueListObs.next(data);
+          this.common.requestListObs.next(this.approveList);
           this.appContext.doorBellSound.play().catch((e) => {
             this.logger.error("Facade", "Error playing doorbell", {
               error: e.message,
             });
           });
-          this.approveList = data.requestQueueWithNames;
-          this.requestQueueListObs.next(data);
-          this.common.requestListObs.next(this.approveList);
         }
       })
     );
 
     this.subscribers.push(
-      this.rtc.newJanusPublisherListener().subscribe(async (data) => {
-        const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
-        if (isPublishing) {
-          this.appContext.peermanager.attachVideoRoomAsSubscriber(
-            userUUID,
-            this.meeting.meetingOTUM,
-            jUserPvtId,
-            jUserId
+      this.rtc.approvalStatusListener().subscribe((data) => {
+        this.logger.info(
+          "Facade",
+          `approval status - ${data.cstatus}`,
+          data,
+          this.meeting.meetingUUID
+        );
+
+        if (data.cstatus == "approved") {
+          this.rtc.getScreenShare();
+
+          const { videoKind } = this.appContext.avSelected;
+
+          // join Janus meeting
+          this.appContext.peermanager.joinJRoom(
+            videoKind == "withVideo" ? "av" : "ab",
+            this.meeting.meetingOTUM
           );
-        } else {
-          this.appContext.peermanager.detachVideoRoomAsSubscriber(userUUID);
+        } else if (data.cstatus == "not-approved") {
+          this.common.nextMessageAwait.next({
+            main: "Awaiting Confirmation",
+            sub: "Please wait while the host approves your request.",
+          });
         }
+        this.approvalStatusObs.next(data);
       })
     );
 
@@ -512,6 +512,40 @@ export class Meeting {
     }, 5000);
   }
 
+  newJanusPublisherListener() {
+    this.rtc.newJanusPublisherListener().subscribe(async (data) => {
+      console.log("+[debug] comes");
+      const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
+      if (isPublishing) {
+        this.appContext.peermanager.attachVideoRoomAsSubscriber(
+          userUUID,
+          this.meeting.meetingOTUM,
+          jUserPvtId,
+          jUserId
+        );
+      } else {
+        this.appContext.peermanager.detachVideoRoomAsSubscriber(userUUID);
+      }
+    });
+
+    return this.newJanusPublisherObs;
+  }
+
+  // only for server mode.
+  newUserJoinedListener() {
+    this.subscribers.push(
+      this.rtc.userJoinedListener().subscribe(async (data) => {
+        if (!this.appContext.isServer) {
+          return;
+        }
+
+        this.newUserJoinedObs.next(data);
+      })
+    );
+
+    return this.newUserJoinedObs;
+  }
+
   getConnectedUsers() {
     let connectedUsers = [];
     let connectingUsers = [];
@@ -549,6 +583,7 @@ export class Meeting {
   }
 
   sendPeerStatus() {
+    if (!this.selfUser) return;
     this.rtc.sendPeerStatus({
       micState: !this.appContext.peermanager?.isAudioMuted(),
       videoState: !this.appContext.peermanager?.isVideoMuted(),
@@ -698,7 +733,6 @@ export class Meeting {
     return new Promise(async (resolve, reject) => {
       await this.appContext.peermanager.createPeer();
       this.createJanusSubscribers();
-
       resolve("done");
     });
   }
@@ -723,9 +757,14 @@ export class Meeting {
       return;
     }
 
+    console.log(
+      "[debug] adding subs",
+      this.appContext.peermanager.onJanusJoined()
+    );
+    // triggers when the user has joined videoroom.
     this.appContext.peermanager.onJanusJoined().subscribe((data: any) => {
       let { isPublishing, jUserId, jUserPvtId } = data;
-
+      console.log("[debug] video publishing started.", jUserId);
       this.appContext.currentUser["janus_isPublishing"] = isPublishing;
       this.appContext.currentUser["janus_jUserId"] = jUserId;
       this.appContext.currentUser["janus_jUserPvtId"] = jUserPvtId;
@@ -1059,43 +1098,6 @@ export class Meeting {
     this.meeting.meetingOTUM;
   }
 
-  approvalStatusListener() {
-    if (this.subscribersObj["approvalStatusListener"]) {
-      this.subscribersObj["approvalStatusListener"].unsubscribe();
-    }
-
-    this.subscribersObj["approvalStatusListener"] = this.rtc
-      .approvalStatusListener()
-      .subscribe((data) => {
-        this.logger.info(
-          "Facade",
-          `approval status - ${data.cstatus}`,
-          data,
-          this.meeting.meetingUUID
-        );
-
-        if (data.cstatus == "approved") {
-          this.rtc.getScreenShare();
-
-          const { videoKind } = this.appContext.avSelected;
-
-          // join Janus meeting
-          this.appContext.peermanager.joinJRoom(
-            videoKind == "withVideo" ? "av" : "ab",
-            this.meeting.meetingOTUM
-          );
-        } else if (data.cstatus == "not-approved") {
-          this.common.nextMessageAwait.next({
-            main: "Awaiting Confirmation",
-            sub: "Please wait while the host approves your request.",
-          });
-        }
-        this.approvalStatusObs.next(data);
-      });
-
-    return this.approvalStatusObs;
-  }
-
   makeJoinRequest(meetingUUID) {
     this.logger.info("Facade", `Making join request to ${meetingUUID}`);
     this.rtc.makeJoinRequest(meetingUUID);
@@ -1221,7 +1223,7 @@ export class Meeting {
     return this.meetingPeerObs;
   }
 
-  addParticipant(userObj, meetingData?) {
+  addParticipant(userObj, meetingData?, isExisting = false) {
     const { userUUID: joinee } = userObj;
 
     return new Promise(async (res, rej) => {
@@ -1247,18 +1249,27 @@ export class Meeting {
             if (this.appContext.isServer) {
               this.meetingPeerObs.next(participantObj); // create card UI
 
-              const { janus_isPublishing, janus_jUserId, janus_jUserPvtId } =
-                userObj;
+              // existing user's jID will be up to date. for newly joining users there will be delay in publishing the video.
+              if (isExisting) {
+                // check if the user is publishing already, get users JID and private ID
+                const { janus_isPublishing, janus_jUserId, janus_jUserPvtId } =
+                  userObj;
 
-              if (janus_isPublishing == "true" || janus_isPublishing == true) {
-                this.appContext.peermanager.attachVideoRoomAsSubscriber(
-                  joinee,
-                  this.meeting.meetingOTUM,
-                  Number(janus_jUserPvtId),
-                  Number(janus_jUserId)
-                );
-              } else {
-                this.appContext.peermanager.detachVideoRoomAsSubscriber(joinee);
+                if (
+                  janus_isPublishing == "true" ||
+                  janus_isPublishing == true
+                ) {
+                  this.appContext.peermanager.attachVideoRoomAsSubscriber(
+                    joinee,
+                    this.meeting.meetingOTUM,
+                    Number(janus_jUserPvtId),
+                    Number(janus_jUserId)
+                  );
+                } else {
+                  this.appContext.peermanager.detachVideoRoomAsSubscriber(
+                    joinee
+                  );
+                }
               }
             } else {
               await participantObj.createPeer(meetingData);
@@ -1347,13 +1358,13 @@ export class Meeting {
   hostNotAvailableListner() {}
   newMeetingMessageListner() {}
 
-  newUserJoinedListener() {
-    this.rtc.userAdded().subscribe(async (userData) => {
-      console.log("userAdded.. ", userData);
-      this.newUserJoinedObs.next(userData);
-    });
-    return this.newUserJoinedObs;
-  }
+  // newUserJoinedListener() {
+  //   this.rtc.userAdded().subscribe(async (userData) => {
+  //     console.log("userAdded.. ", userData);
+  //     this.newUserJoinedObs.next(userData);
+  //   });
+  //   return this.newUserJoinedObs;
+  // }
 
   getJSON() {
     let pdata = [];
