@@ -549,22 +549,26 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
    
     if(this.currentTaskData?.taskId === res?.taskId){
       console.log(res,"addr checking")
-      this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
+      this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
       this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon};
-      for (let i = 0; i < this.userListData?.length;i++) {
-        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-          // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
-            
-            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
-              console.log(res," addr res checking")
-              console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j].taskerId")
-              this.userListData[i].taskAssignList[j]['custAddr'] = res.custAddr;
+     
+    }
+    for (let i = 0; i < this.userListData?.length;i++) {
+      // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+      // if(userUUID === res?.taskerId){
+      for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+        // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
+          
+          if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+            console.log(res," addr res checking")
+            console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j].taskerId")
+            this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
 
-            }
-          // }
-        }
-    }
-    }
+          }
+        // }
+      }
+    // }
+  }
   })
 
 // setInterval(()=>{
