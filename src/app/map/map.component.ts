@@ -550,7 +550,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     if(this.currentTaskData?.taskId === res?.taskId){
       console.log(res,"addr checking")
       this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
-      this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon};
+      this.destination = {
+        lat:res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat,
+        lng:res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon
+      };
      
     }
     for (let i = 0; i < this.userListData?.length;i++) {
