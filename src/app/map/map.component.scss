@@ -655,7 +655,7 @@ cursor: auto;
 
 
 .email_container, .phone_container,.email_container_o, .phone_container_o{
-margin-top: 15px;
+// margin-top: 15px;
 flex-grow: 1;
 width: 100%;
 text-align: center;
@@ -1601,7 +1601,7 @@ cursor: auto;
 .phone_container,
 .email_container_o,
 .phone_container_o {
-margin-top: 15px;
+// margin-top: 15px;
 flex-grow: 1;
 width: 100%;
 text-align: center;
@@ -4557,8 +4557,9 @@ margin-bottom: 10px;
   font-size: calc(0.7em + 1vmin);
   width: 100%;
   /* word-wrap: break-word; */
-  padding-right: 15%;
-  margin-left: 14%;
+  // padding-right: 15%;
+  // margin-left: 14%;
+  display: block;
 }
   .privew-img1{
     height: 180px;
@@ -4997,7 +4998,8 @@ width: 50px;
 //location issue msg css end
 @media only screen and (max-width: 600px) {
   ::ng-deep  .agm-info-window-close-icon{
-    top: 10px !important;
+    // top: 10px !important;
+    top: 15px !important;
   }
   ::ng-deep .delay-msg {
     top: 0px !important;
@@ -5011,6 +5013,11 @@ width: 50px;
     font-weight: 500;
 }
 
+}
+@media only screen and (min-width: 601px) {
+  .email_container{
+    margin-top: 15px !important;
+  }
 }
 //info window bottom arrow start
 // ::ng-deep  .gm-style .gm-style-iw-tc::after {
@@ -5497,4 +5504,7 @@ p{
   display: grid;
   grid-gap: 10px;
   grid-template-columns: 1fr 1fr;
+}
+::ng-deep .mat-radio-button ~ .mat-radio-button {
+  margin: 5px 0px 0px 10px !important;
 }
