@@ -20,6 +20,7 @@ export class JVideoRoom {
   details = null;
   mystream = null;
   subscribers = {};
+  subPvtIdUUIDMap = {};
 
   constructor(appContext, logger, jHandle) {
     this.appContext = appContext;
@@ -400,6 +401,8 @@ export class JVideoRoom {
         plugin: "janus.plugin.videoroom",
         opaqueId: this.opaqueId,
         success: (subHandle) => {
+          this.subPvtIdUUIDMap[jUserId] = userUUID;
+
           if (!this.subscribers[userUUID]) {
             this.subscribers[userUUID] = subHandle;
           }
@@ -637,12 +640,14 @@ export class JVideoRoom {
           console.log("[janus][videoroom] Got a list of participants:", list);
         } else if (msg["leaving"]) {
           let id = msg["leaving"];
+          let userUUID = null;
+          if (this.subPvtIdUUIDMap[id]) {
+            userUUID = this.subPvtIdUUIDMap[id];
+          }
 
-          console.log("+++ID", id, this.subscribers);
           Object.keys(this.subscribers).map((userUUID) => {
             let user = this.subscribers[userUUID];
-            if (user.jUserId == id) {
-              console.log("+++DESTROY", user);
+            if (user.userUUID == userUUID) {
               user.detach();
               delete this.subscribers[userUUID];
             }
