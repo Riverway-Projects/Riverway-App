@@ -31,6 +31,7 @@ export class TestingComponent implements OnInit {
   selfJoined = false; // testing only
   otum = "";
   requestQueue = [];
+  participantUIRefs = [];
 
   constructor(
     public appContext: ContextService,
@@ -144,7 +145,6 @@ export class TestingComponent implements OnInit {
       console.log("aprova sta", data);
 
       if (data.cstatus == "approved") {
-
         // existing users list
         data.activeUsers.map((userObj) => {
           if (userObj.userUUID != this.appContext.currentUser.userUUID) {
@@ -167,6 +167,12 @@ export class TestingComponent implements OnInit {
 
         // this inturn will trigger addMeetingPeer, where UI can be created.
         this.meetingFacade.addParticipant(userObj);
+      }
+    });
+
+    this.meetingFacade.removePartUI.subscribe((data: any) => {
+      if (this.participantUIRefs[data]) {
+        this.participantUIRefs[data].destroy();
       }
     });
   }
@@ -221,6 +227,7 @@ export class TestingComponent implements OnInit {
     );
 
     participantDyRef.instance.participantFacade = participantFacade;
+    this.participantUIRefs[participantFacade.userUUID] = participantDyRef;
     console.log(
       `[debug] created UI for ${participantFacade.userUUID}`,
       participantDyRef,

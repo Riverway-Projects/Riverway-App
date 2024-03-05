@@ -1,7 +1,8 @@
 <div class="testing-user">
-  <p>{{ participantFacade.userName }} ({{ participantFacade.userUUID }})</p>
+  <p>{{ participantFacade.userName }} ({{ participantFacade.userUUID }}) ({{participantFacade.isSelf() ? "Self": "Part"}})</p>
   <video
     autoplay
+    muted
     playsinline
     [srcObject]="participantFacade.vStream"
     class="participant-video"

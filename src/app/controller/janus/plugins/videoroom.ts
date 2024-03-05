@@ -32,7 +32,10 @@ export class JVideoRoom {
 
   // uses videoroom plugin
   async attachVideoRoomPlugin(onVideoPublished) {
-    console.log("[janus][videoroom] Setting up videoroom", onVideoPublished.observers?.length);
+    console.log(
+      "[janus][videoroom] Setting up videoroom",
+      onVideoPublished.observers?.length
+    );
     return new Promise((resolve, reject) => {
       this.jHandle.attach({
         plugin: "janus.plugin.videoroom",
@@ -64,9 +67,14 @@ export class JVideoRoom {
               ")"
           );
 
-          if(on) { // janus started to receive our video.
+          if (on) {
+            // janus started to receive our video.
             console.log(`[debug] onVideoPublished`, onVideoPublished);
-            onVideoPublished.next({ isPublishing: true, jUserId: this.myid, jUserPvtId: this.mypvtid });
+            onVideoPublished.next({
+              isPublishing: true,
+              jUserId: this.myid,
+              jUserPvtId: this.mypvtid,
+            });
           }
         },
         webrtcState: (on) => {
@@ -148,8 +156,12 @@ export class JVideoRoom {
           );
           this.mystream = null;
           this.localVideoTracks = {};
-          if(this.videoHandle) {
-            onVideoPublished.next({ isPublishing: false, jUserId: null, jUserPvtId: null });
+          if (this.videoHandle) {
+            onVideoPublished.next({
+              isPublishing: false,
+              jUserId: null,
+              jUserPvtId: null,
+            });
           }
         },
       });
@@ -174,7 +186,15 @@ export class JVideoRoom {
       customizeSdp: function (jsep) {},
       success: (jsep) => {
         let publish = { request: "configure", audio: false, video: true };
-        this.videoHandle.send({ message: publish, jsep: jsep });
+        this.videoHandle.send(
+          { message: publish, jsep: jsep },
+          () => {
+            console.log("[janus][videoroom] Offer sent fine.");
+          },
+          (e) => {
+            console.error("[janus][videoroom] Error sending offer", e);
+          }
+        );
         console.log("[janus][videoroom] Created and sent offer SDP", {
           message: publish,
           jsep: jsep,
@@ -386,44 +406,17 @@ export class JVideoRoom {
 
           subHandleRef = this.subscribers[userUUID];
           console.log("[janus][videoroom] Subscriber plugin added");
+          console.log(
+            "[janus][videoroom] Subscribing to " + jUserId + " video stream."
+          );
 
           subHandle.remoteTracks = {};
           subHandle.remoteVideos = 0;
           subHandle.simulcastStarted = false;
           subHandle.svcStarted = false;
-
-          // Prepare the streams to subscribe to, as an array: we have the list of
-          // streams the feed is publishing, so we can choose what to pick or skip
-
-          // for (let i in streams) {
-          //   let stream = streams[i];
-          //   console.log("[janus][videoroom] Remote stream", stream);
-          //   // If the publisher is VP8/VP9 and this is an older Safari, let's avoid video
-          //   if (
-          //     stream.type === "video" &&
-          //     Janus.webRTCAdapter.browserDetails.browser === "safari" &&
-          //     ((stream.codec === "vp9" && !Janus.safariVp9) ||
-          //       (stream.codec === "vp8" && !Janus.safariVp8))
-          //   ) {
-          //     console.error(
-          //       "[janus][videoroom] Publisher is using",
-          //       stream.codec.toUpperCase,
-          //       "but Safari doesn't support it: disabling video stream",
-          //       userUUID
-          //     );
-          //     continue;
-          //   }
-
-          //   subscription.push({
-          //     feed: stream.id, // This is mandatory
-          //     mid: stream.mid, // This is optional (all streams, if missing)
-          //   });
-
-          //   // FIXME Right now, this is always the same feed: in the future, it won't
-          //   remoteFeed.rfid = stream.id;
-          //   // remoteFeed.rfdisplay = escapeXmlTags(stream.display);
-          //   remoteFeed.rfdisplay = this.escapeXmlTags(stream.userUUID);
-          // }
+          subHandle.jUserId = jUserId;
+          subHandle.privateId = privateId;
+          subHandle.userUUID = userUUID;
 
           // We wait for the plugin to send us an offer
 
@@ -436,7 +429,15 @@ export class JVideoRoom {
             private_id: privateId,
           };
 
-          subHandle.send({ message: subscribe });
+          subHandle.send(
+            { message: subscribe },
+            () => {
+              console.log("[janus][videoroom] Join sent.");
+            },
+            (e) => {
+              console.error("[janus][videoroom] Error sending join", e);
+            }
+          );
           resolve(subHandleRef);
         },
         error: function (error) {
@@ -498,9 +499,17 @@ export class JVideoRoom {
               // as recvonly (since we won't capture anything ourselves)
               tracks: [{ type: "data" }],
               success: (jsep) => {
-                console.log("[janus][videoroom] Got SDP!", jsep);
                 let body = { request: "start", room: this.roomId };
-                subHandleRef.send({ message: body, jsep: jsep });
+                console.log("[janus][videoroom] Got SDP!", jsep, this.roomId);
+                subHandleRef.send(
+                  { message: body, jsep: jsep },
+                  () => {
+                    console.log("[janus][videoroom] Answer sent fine.");
+                  },
+                  (e) => {
+                    console.error("[janus][videoroom] Error sending answer", e);
+                  }
+                );
               },
               error: function (error) {
                 console.error("WebRTC error:", error);
@@ -627,6 +636,17 @@ export class JVideoRoom {
           let list = msg["participants"];
           console.log("[janus][videoroom] Got a list of participants:", list);
         } else if (msg["leaving"]) {
+          let id = msg["leaving"];
+
+          console.log("+++ID", id, this.subscribers);
+          Object.keys(this.subscribers).map((userUUID) => {
+            let user = this.subscribers[userUUID];
+            if (user.jUserId == id) {
+              console.log("+++DESTROY", user);
+              user.detach();
+              delete this.subscribers[userUUID];
+            }
+          });
           // One of the publishers has gone away?
           // let vID = msg["leaving"];
           // const participantObj = this.appContext.currentMeetingFacade.getPeerByVID(vID);

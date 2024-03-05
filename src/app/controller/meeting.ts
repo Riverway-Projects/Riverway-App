@@ -514,7 +514,7 @@ export class Meeting {
 
   newJanusPublisherListener() {
     this.rtc.newJanusPublisherListener().subscribe(async (data) => {
-      console.log("+[debug] comes");
+      console.log("+[debug] comes", data); 
       const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
       if (isPublishing) {
         this.appContext.peermanager.attachVideoRoomAsSubscriber(
@@ -761,7 +761,7 @@ export class Meeting {
       "[debug] adding subs",
       this.appContext.peermanager.onJanusJoined()
     );
-    // triggers when the user has joined videoroom.
+    // triggers when the user has started publishing video.
     this.appContext.peermanager.onJanusJoined().subscribe((data: any) => {
       let { isPublishing, jUserId, jUserPvtId } = data;
       console.log("[debug] video publishing started.", jUserId);
@@ -1230,7 +1230,7 @@ export class Meeting {
       if (this.participants[joinee]) {
         res(this.participants[joinee]);
         return;
-      }
+      } 
 
       let participantObj: Participant;
       this.apiService
