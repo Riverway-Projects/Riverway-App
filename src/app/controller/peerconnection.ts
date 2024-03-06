@@ -411,7 +411,7 @@ export class PeerConnection {
           );
 
           if (
-            !this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled
+            !this.appContext.currentMeetingDialog?.isShowMeetingAdvisoryCalled
           ) {
             if (
               this.appContext.currentMeetingFacade.getPlatformDetails()

@@ -193,6 +193,8 @@ export class TestingComponent implements OnInit {
         this.appContext.userToken = data.meetingToken;
         this.meetingFacade = new Meeting(this.meetingDetails, this.inject);
 
+        this.appContext.currentMeeting.isOnlyScreen = 'false';
+        
         this.appContext.avSelected.videoKind = "withVideo";
 
         // setup meeting prerequisites

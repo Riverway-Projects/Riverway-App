@@ -12,7 +12,7 @@
           Resize window
         </div>
         <mat-icon (click)="toggleAV('audio')" (mouseover)="showTooltip(true)"
-          (mouseout)="showTooltip(false)">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+          (mouseout)="showTooltip(false)">{{!appContext.peermanager.isAudioMuted() ? 'mic': 'mic_off'}}</mat-icon>
         <div class="reqTooltip" *ngIf="isMute"
           style=" background: #99aa; height: 20px; width: 90px; position: absolute; top: -7px; right: 40px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
           mute/unmute

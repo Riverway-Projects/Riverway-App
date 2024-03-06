@@ -1,4 +1,9 @@
 <div class="testing-container">
+  <div class="meeting-list">
+    <div class="meeting" *ngFor="let item of appContext.meetingCheckData?.allMeetings">
+      <p>{{item.meetingOTUM}}</p>
+    </div>
+  </div>
   <div class="controls">
     <button
       class="btn btn-primary btn-sm"
