@@ -7,7 +7,6 @@ import {
   ViewContainerRef,
 } from "@angular/core";
 import { Meeting } from "../controller/meeting";
-import { SelfUser } from "../controller/selfuser";
 import { Participant } from "../controller/participant";
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
@@ -207,20 +206,6 @@ export class TestingComponent implements OnInit {
         this.meetingFacade.makeJoinRequest(this.meetingDetails.meetingUUID);
       }
     });
-  }
-
-  createUser() {
-    this.api
-      .createUser({ userName: "user", testing: true })
-      .subscribe(async (data) => {
-        const { userObj } = data.userObject;
-
-        // this also calls addMeetingPeerListener event.
-        const participantFacade = await this.meetingFacade.addParticipant(
-          userObj,
-          this.meetingDetails
-        );
-      });
   }
 
   createUICard(participantFacade) {
