@@ -972,8 +972,13 @@
   float: left;
 }
 .report-submit{
-  width: 30%;
   float: right;
   background: #fb8417;
   color: #ffffff;
+}
+.report-btn-full{
+  width: 100%;
+}
+.report-btn-sm{
+width: 30%;
 }

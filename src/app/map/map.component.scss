@@ -2242,6 +2242,7 @@ text-decoration: none;
 .teambox_edit_close {
 position: absolute;
 right: 0px;
+z-index: 2;
 }
 @media only screen and (max-width: 1199px) {
 /* .header_sub{padding: 15px 25px;}*/
@@ -4501,6 +4502,7 @@ margin-bottom: 10px;
   .overflow-y-scroll{
     // overflow-y: scroll;
     overflow-y: auto;
+    overflow-x: clip;
   }
   .btn.btn-secondary{
       color: #fff;
