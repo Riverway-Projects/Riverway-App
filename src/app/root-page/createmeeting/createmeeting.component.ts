@@ -86,9 +86,16 @@ export class CreatemeetingComponent implements OnInit {
             );
             this.logger.error("UI", `Error creating meeting.`, meetingData);
           } else {
-            const { meetingOTUM, meetingName, meetingUUID } =
-              meetingData.meetingData;
+            const { meetingOTUM, meetingName, meetingUUID } = meetingData;
 
+            if (!this.appContext.isServer) {
+              this.logger.info("UI", `Created a meeting`, {
+                meetingUUID: meetingData.meetingUUID,
+              });
+              this.createMeetingOutput.next(meetingData);
+              return;
+            }
+            
             try {
               let { data: abRoom } = await this.janusApi.createRoom(
                 "ab",

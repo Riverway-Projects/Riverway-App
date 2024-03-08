@@ -14,12 +14,7 @@ export class ApiService {
   util: any;
   cWindow: any = window;
 
-  constructor(
-    private _http: HttpClient,
-    public appContext: ContextService,
-    private event: EventService,
-    private router: Router
-  ) {
+  constructor(private _http: HttpClient, public appContext: ContextService) {
     this.util = new Utility();
   }
 
@@ -397,11 +392,10 @@ export class ApiService {
   }
 
   updateUserMeetingState(meetingUUID, userData) {
-
-    if(userData.profile) {
+    if (userData.profile) {
       delete userData.profile;
     }
-    
+
     // self user update for meeting state
     return this._http
       .post(
@@ -594,10 +588,10 @@ export class ApiService {
   }
 
   updateUserDetails(userData) {
-    if(userData.profile) {
+    if (userData.profile) {
       delete userData.profile;
     }
-    
+
     return this._http
       .post(
         `${this.util.getApiUrl("updateUserDetails")}`,
@@ -827,6 +821,27 @@ export class ApiService {
     return this._http
       .post(
         `${this.util.getMeetingUrl("getMeetingDetailsWithToken")}`,
+        { meetingUUID },
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
+          (error) => {
+            // this.appContext.showSnackBar("error", "getMeetingDetailsWithToken error: " + error.message, 5000);
+            console.error(error);
+          }
+        )
+      );
+  }
+
+  getMeetingDetails(meetingUUID) {
+    return this._http
+      .post(
+        `${this.util.getMeetingUrl("getMeetingDetails")}`,
         { meetingUUID },
         {
           withCredentials: true,
@@ -1095,6 +1110,7 @@ export class ApiService {
   }
 
   createDummyUser() {
+    return
     let randomKey = Math.floor(Math.random() * 1000 + 1);
     let userName = "user" + randomKey;
     let email = `user${randomKey}@test.com`;
@@ -1111,7 +1127,7 @@ export class ApiService {
             2000
           );
           // setTimeout(() => {
-            location.reload();
+          location.reload();
           // }, 2000);
         });
       });

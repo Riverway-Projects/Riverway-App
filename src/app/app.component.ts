@@ -27,7 +27,7 @@ export class AppComponent implements OnInit {
     private platform: Platform,
     public appContext: ContextService,
     private logger: LoggerService,
-    private rtc: RtcService,
+    private rtc: RtcService
   ) {
     this.appContext.sidebarActive = false;
   }
@@ -42,6 +42,12 @@ export class AppComponent implements OnInit {
       window.console.error = () => {};
     }
 
+    const token = localStorage.getItem("token");
+
+    if(token) {
+      this.appContext.userToken = token;
+    }
+    
     if (!sessionStorage.getItem("ulm_sid")) {
       sessionStorage.setItem("ulm_sid", uuidv4());
     }

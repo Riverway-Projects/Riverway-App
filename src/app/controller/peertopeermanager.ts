@@ -71,7 +71,7 @@ export class PeertoPeerManager {
       this.appContext.currentMeeting
     )) as MediaStream;
 
-    if (this.appContext.avSelected.videoKind == "withVideo") {
+    if (this.appContext.currentMeeting.isOnlyScreen == 'false' && this.appContext.avSelected.videoKind == "withVideo") {
       // attach only the video stream to local UI.
       this.appContext.selfUserRef.vStream = new MediaStream([
         this.appContext.localStream.getVideoTracks()[0],
@@ -381,7 +381,7 @@ export class PeertoPeerManager {
     if (this.appContext.isServer && this.jPeer) {
       return this.jPeer.onJanusJoined();
     } else {
-      console.error("[debug] error sub to video publish.")
+      console.error("[debug] error sub to video publish.");
     }
   }
 

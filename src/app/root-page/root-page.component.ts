@@ -197,8 +197,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
-
-    
   }
 
   ngAfterViewInit() {
@@ -238,7 +236,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.api.meetingCheck(otum).subscribe({
         next: (data: any) => {
           this.appContext.showGlobalLoader = false;
-          
+
           if (data.status == "failed") {
             if (data.code == 404) {
               this.appContext.showSnackBar(
@@ -261,6 +259,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           }
 
           let isRegistering = localStorage.getItem("isRegistering");
+
+          console.log("a=3qata", data);
 
           if (!data?.user?.userUUID) {
             this.appContext.noTokenLogger = this.logger.loggerinit(
@@ -368,7 +368,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               );
             }
 
-            if(otum) {
+            if (otum) {
               this.showjoinoptions = true;
             }
           } else {
@@ -487,7 +487,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   joinMeeting(meetingUUID: string) {
     this.appContext.isActiveInMeeting = true;
-    this.api.getMeetingDetailsWithToken(meetingUUID).subscribe((data: any) => {
+    this.api.getMeetingDetails(meetingUUID).subscribe((data: any) => {
       const {
         meetingData: { meetingEnded, createdby },
       } = data;
@@ -511,15 +511,17 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
   showJoinOptions(data: any) {
+    console.log("Join meeting", data);
+
     if (this.appContext.isMobile) {
       this.isAppFG = true;
       localStorage.setItem("isAppFG", "false");
     }
 
     this.showCreateMeetingDialog = false;
-    this.meetingDetails = data["meetingData"];
-    this.meetingToken = data["meetingToken"];
-    this.meetingDetails.meetingToken = this.meetingToken;
+    this.meetingDetails = data;
+    // this.meetingToken = data["meetingToken"];
+    // this.meetingDetails.meetingToken = this.meetingToken;
     this.newMeeting = true;
     this.showjoinoptions = true;
 
@@ -545,10 +547,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser
-    ) {
+    if (this.appContext.currentUser) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
       this.appContext.initTour("createMeet", true);

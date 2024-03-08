@@ -3,7 +3,7 @@
   <p-header class="meeting-dialog-header">
     <div class="dialog-header d-flex">
       <div class="elipse text-left">
-        &nbsp; {{meetingDetails['meetingName']}}
+        &nbsp; {{meetingDetails?.meetingName}}
       </div>
 
       <div class="dialog-controls d-flex">
@@ -16,13 +16,13 @@
 
   <div class="content">
     <mat-card-content class="w-100 px-3 text-center join-meeting">
-      <div class="meeting-topic">{{meetingDetails['meetingName']}}</div>
+      <div class="meeting-topic">{{meetingDetails?.meetingName}}</div>
       <div class="host-name"><i class="fa fa-user"></i>
-        Created By: <span>{{meetingDetails['createbyName']}}</span>
+        Created By: <span>{{meetingDetails?.createbyName}}</span>
       </div> 
       <div class="created-on">
         <mat-icon>access_time</mat-icon>
-        {{meetingDetails['meetingCreatedTS'] | date: 'dd MMM yyyy, hh:mm aa'}}
+        {{meetingDetails?.meetingCreatedTS | date: 'dd MMM yyyy, hh:mm aa'}}
       </div>
     </mat-card-content>
     <mat-card-actions class="w-100">

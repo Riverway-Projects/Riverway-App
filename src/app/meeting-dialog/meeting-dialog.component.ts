@@ -250,7 +250,7 @@ export class MeetingDialogComponent implements OnInit {
         // join via link
         this.joinMeeting();
       }
-    } catch (error) {
+    } catch (error) { 
       this.logger.error(
         "UI",
         "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component",

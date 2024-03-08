@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
-import { io } from 'socket.io-client';
-import { Observable, Subject, of, BehaviorSubject } from 'rxjs';
-import { Utility } from 'src/assets/util';
-import { LoggerService } from './logger/logger.service'
+import { Injectable } from "@angular/core";
+import { io } from "socket.io-client";
+import { Observable, Subject, of, BehaviorSubject } from "rxjs";
+import { Utility } from "src/assets/util";
+import { LoggerService } from "./logger/logger.service";
 
 @Injectable()
 export class RtcService {
@@ -19,15 +19,19 @@ export class RtcService {
   disconnectedObs = new Subject();
   connection = new Subject();
 
-  constructor(private logger: LoggerService) {
-  }
+  constructor(private logger: LoggerService) {}
 
   init(token) {
     const utility = new Utility();
-    this.url = utility.getRTCSocketURL('rtc');
+    this.url = utility.getRTCSocketURL("rtc");
+    const usrToken = token ? token : localStorage.getItem("token");
 
     this.socket = io(this.url, {
-      query: { token, device: 'web', ulm_sid: sessionStorage.getItem('ulm_sid') },
+      query: {
+        token: usrToken,
+        device: "web",
+        ulm_sid: sessionStorage.getItem("ulm_sid"),
+      },
     });
 
     this.socket.iceCandidateObservers = {};
@@ -45,76 +49,66 @@ export class RtcService {
     this.socket.hostChangeObs = {};
     this.socket.wavingHandObs = {};
 
-    this.socket.on('disconnect', (msg) => {
-      console.log('RTC Socket disconnect called', msg, this.firstTimeConnect);
+    this.socket.on("disconnect", (msg) => {
+      console.log("RTC Socket disconnect called", msg, this.firstTimeConnect);
       // if(this.connected == true)
-      this.connection.next('disconnected');
+      this.connection.next("disconnected");
       this.disconnectedObs.next(true);
       this.connected = false;
-      this.logger.info(
-        "Service",
-        `RTC disconnect`,
-        { connected: this.connected  }
-      );
+      this.logger.info("Service", `RTC disconnect`, {
+        connected: this.connected,
+      });
     });
 
-    this.socket.on('reconnecting', () => {
-      console.log('RTC Socket Reconnecting .... ');
+    this.socket.on("reconnecting", () => {
+      console.log("RTC Socket Reconnecting .... ");
       this.disconnectedObs.next(true);
       this.connected = false;
-      this.logger.info(
-        "Service",
-        `RTC reconnecting`,
-        { connected: this.connected  }
-      );
+      this.logger.info("Service", `RTC reconnecting`, {
+        connected: this.connected,
+      });
     });
 
-    this.socket.on('reconnect_error', (e) => {
-      console.log('RTC Socket Reconnect ERROR !');
+    this.socket.on("reconnect_error", (e) => {
+      console.log("RTC Socket Reconnect ERROR !");
       this.connected = false;
-      this.logger.info(
-        "Service",
-        `RTC Socket Reconnect ERROR!`,
-        { connected: this.connected, error: e.message }
-      );
+      this.logger.info("Service", `RTC Socket Reconnect ERROR!`, {
+        connected: this.connected,
+        error: e.message,
+      });
     });
 
-    this.socket.on('reconnect_failed', (e) => {
+    this.socket.on("reconnect_failed", (e) => {
       this.connected = false;
-      console.log('RTC Socket Reconnect FAILED !!!!!');
-      this.logger.info(
-        "Service",
-        `RTC Socket Reconnect FAILED!`,
-        { connected: this.connected, error: e.message }
-      );
+      console.log("RTC Socket Reconnect FAILED !!!!!");
+      this.logger.info("Service", `RTC Socket Reconnect FAILED!`, {
+        connected: this.connected,
+        error: e.message,
+      });
     });
 
-    this.socket.on('connect', () => {
-      console.log('RTC Socket Connected');
+    this.socket.on("connect", () => {
+      console.log("RTC Socket Connected");
       this.connected = true;
       if (this.firstTimeConnect) {
-        this.connection.next('reconnected');
+        this.connection.next("reconnected");
         this.reconnectedObs.next(true);
       } else {
         this.firstTimeConnect = true;
-        this.connection.next('connected');
+        this.connection.next("connected");
         this.connectedObs.next(true);
       }
 
-      this.logger.info(
-        "Service",
-        `RTC Socket connected`,
-        { connected: this.connected }
-      );
+      this.logger.info("Service", `RTC Socket connected`, {
+        connected: this.connected,
+      });
     });
 
-    this.socket.on('error', (data) => {
-      console.log('RTC Socket error connection .... ', data);
-      this.logger.info(
-        "Service",
-        `RTC Socket error connection`,
-        { connected: this.connected }
-      );
+    this.socket.on("error", (data) => {
+      console.log("RTC Socket error connection .... ", data);
+      this.logger.info("Service", `RTC Socket error connection`, {
+        connected: this.connected,
+      });
     });
 
     // client-side
@@ -123,30 +117,30 @@ export class RtcService {
       this.connectedObs.next(false);
     });
 
-    this.socket.on('newConnectionOpened', (data) => {
-      this.logger.info(
-        "Service",
-        `New session detected in another window.`,
-        { connected: this.connected, data }
-      );
-      if (document.querySelector('.new-session')) {
-        document.querySelector('.new-session').classList.add('show');
+    this.socket.on("newConnectionOpened", (data) => {
+      this.logger.info("Service", `New session detected in another window.`, {
+        connected: this.connected,
+        data,
+      });
+      if (document.querySelector(".new-session")) {
+        document.querySelector(".new-session").classList.add("show");
       }
     });
-
   }
 
   waitUntilConnected() {
-    if (this.connected == true) { return of(); }
+    if (this.connected == true) {
+      return of();
+    }
     return this.connectedObs;
   }
 
   sendPeerStatus(data) {
-    this.socket.emit('peerStatus', data);
+    this.socket.emit("peerStatus", data);
   }
-  
+
   verifyConnections(data) {
-    this.socket.emit('verifyConnections', data);
+    this.socket.emit("verifyConnections", data);
   }
 
   peerStatusListener(userUUID) {
@@ -156,7 +150,7 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.peerStatus[userUUID] = sub;
-    this.socket.on('peerStatus', (data) => {
+    this.socket.on("peerStatus", (data) => {
       if (data.userUUID === userUUID && this.socket.peerStatus[data.userUUID]) {
         this.socket.peerStatus[data.userUUID].next(data);
       }
@@ -171,8 +165,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.iceCandidateObservers[userUUID] = sub;
-    this.socket.on('meetingIceCandidate', (data) => {
-      if (data.userUUID === userUUID && this.socket.iceCandidateObservers[data.userUUID]) {
+    this.socket.on("meetingIceCandidate", (data) => {
+      if (
+        data.userUUID === userUUID &&
+        this.socket.iceCandidateObservers[data.userUUID]
+      ) {
         this.socket.iceCandidateObservers[data.userUUID].next(data);
       }
     });
@@ -187,8 +184,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.sdpObservers[userUUID] = sub;
-    this.socket.on('meetingSDP', (data) => {
-      if (userUUID === data.userUUID && this.socket.sdpObservers[data.userUUID]) {
+    this.socket.on("meetingSDP", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.sdpObservers[data.userUUID]
+      ) {
         this.socket.sdpObservers[data.userUUID].next(data);
       }
     });
@@ -203,8 +203,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.screenshareiceCandidateObservers[userUUID] = sub;
-    this.socket.on('screenshareIceCandidate', (data) => {
-      if (data.userUUID === userUUID && this.socket.screenshareiceCandidateObservers[data.userUUID]) {
+    this.socket.on("screenshareIceCandidate", (data) => {
+      if (
+        data.userUUID === userUUID &&
+        this.socket.screenshareiceCandidateObservers[data.userUUID]
+      ) {
         this.socket.screenshareiceCandidateObservers[data.userUUID].next(data);
       }
     });
@@ -219,8 +222,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.screensharesdpObservers[userUUID] = sub;
-    this.socket.on('screenshareSDP', (data) => {
-      if (userUUID === data.userUUID && this.socket.screensharesdpObservers[data.userUUID]) {
+    this.socket.on("screenshareSDP", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.screensharesdpObservers[data.userUUID]
+      ) {
         this.socket.screensharesdpObservers[data.userUUID].next(data);
       }
     });
@@ -235,8 +241,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.leaveMeetingObs[userUUID] = sub;
-    this.socket.on('leaveMeeting', (data) => {
-      if (userUUID === data.userUUID && this.socket.leaveMeetingObs[data.userUUID]) {
+    this.socket.on("leaveMeeting", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.leaveMeetingObs[data.userUUID]
+      ) {
         this.socket.leaveMeetingObs[data.userUUID].next(data);
       }
     });
@@ -251,8 +260,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.endMeetingObs[userUUID] = sub;
-    this.socket.on('endMeeting', (data) => {
-      if (userUUID === data.userUUID && this.socket.endMeetingObs[data.userUUID]) {
+    this.socket.on("endMeeting", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.endMeetingObs[data.userUUID]
+      ) {
         this.socket.endMeetingObs[data.userUUID].next(data);
       }
     });
@@ -267,8 +279,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.hostChangeObs[userUUID] = sub;
-    this.socket.on('hostChange', (data) => {
-      if (userUUID === data.userUUID && this.socket.hostChangeObs[data.userUUID]) {
+    this.socket.on("hostChange", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.hostChangeObs[data.userUUID]
+      ) {
         this.socket.hostChangeObs[data.userUUID].next(data);
       }
     });
@@ -278,23 +293,23 @@ export class RtcService {
 
   waveHandListener() {
     return Observable.create((observer) => {
-      this.socket.on('wavingHand', (data) => {
+      this.socket.on("wavingHand", (data) => {
         observer.next(data);
       });
     });
   }
 
   waveHand(wave) {
-    this.socket.emit('waveHand', { wave });
+    this.socket.emit("waveHand", { wave });
   }
 
-  removeParticipant(userUUID, kind = 'block') {
-    this.socket.emit('removeParticipant', { userUUID, kind });
+  removeParticipant(userUUID, kind = "block") {
+    this.socket.emit("removeParticipant", { userUUID, kind });
   }
 
   removeParticipantListener() {
     return Observable.create((observer) => {
-      this.socket.on('removeParticipant', (data, cb) => {
+      this.socket.on("removeParticipant", (data, cb) => {
         observer.next(data);
       });
     });
@@ -302,7 +317,7 @@ export class RtcService {
 
   notAllowedToJoinListener() {
     return Observable.create((observer) => {
-      this.socket.on('notAllowedToJoin', (data, cb) => {
+      this.socket.on("notAllowedToJoin", (data, cb) => {
         observer.next(data);
       });
     });
@@ -311,7 +326,7 @@ export class RtcService {
   // No host
   noHostInMeetingListener() {
     return Observable.create((observer) => {
-      this.socket.on('noHostInMeeting', (data, cb) => {
+      this.socket.on("noHostInMeeting", (data, cb) => {
         observer.next(data);
       });
     });
@@ -319,52 +334,60 @@ export class RtcService {
 
   addMeetingPeerListener = () => {
     return Observable.create((observer) => {
-      this.socket.on('addMeetingPeer', (meetingData, cb) => {
+      this.socket.on("addMeetingPeer", (meetingData, cb) => {
         observer.next({ meetingData, cb });
       });
     });
-  }
+  };
 
   startConnectionListener = () => {
     return Observable.create((observer) => {
-      this.socket.on('startConnection', (meetingData, cb) => {
+      this.socket.on("startConnection", (meetingData, cb) => {
         observer.next(meetingData);
         cb();
       });
     });
-  }
+  };
 
   newConnectionOpened = () => {
     return Observable.create((observer) => {
-      this.socket.on('newConnectionOpened', (meetingData, cb) => {
+      this.socket.on("newConnectionOpened", (meetingData, cb) => {
         observer.next(meetingData);
       });
     });
-  }
+  };
 
   activeUsersListener = () => {
     return Observable.create((observer) => {
-      this.socket.on('activeUsers', (data, cb) => {
+      this.socket.on("activeUsers", (data, cb) => {
         observer.next(data);
       });
     });
-  }
+  };
 
   verifyMeetingToken = (meetingToken, cb) => {
-    this.socket.emit('verifyMeetingToken', {
-      meetingToken
-    }, cb);
-  }
+    this.socket.emit(
+      "verifyMeetingToken",
+      {
+        meetingToken,
+      },
+      cb
+    );
+  };
 
   retryConnection = (userUUID, cb) => {
-    this.socket.emit('retryConnection', {
-      userUUID
-    }, cb);
-  }
+    this.socket.emit(
+      "retryConnection",
+      {
+        userUUID,
+      },
+      cb
+    );
+  };
 
   sendConnectionStatus = (data, cb) => {
-    this.socket.emit('connectionStatus', data, cb);
-  }
+    this.socket.emit("connectionStatus", data, cb);
+  };
 
   userStateChangeObsListener(userUUID) {
     if (this.socket.userStateChangeObs[userUUID]) {
@@ -373,8 +396,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.userStateChangeObs[userUUID] = sub;
-    this.socket.on('userStateChange', (data) => {
-      if (userUUID === data.userUUID && this.socket.userStateChangeObs[data.userUUID]) {
+    this.socket.on("userStateChange", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.userStateChangeObs[data.userUUID]
+      ) {
         this.socket.userStateChangeObs[data.userUUID].next(data);
       }
     });
@@ -383,7 +409,7 @@ export class RtcService {
   }
 
   userStateChange(data, cb) {
-    this.socket.emit('userStateChange', data, cb);
+    this.socket.emit("userStateChange", data, cb);
   }
 
   hostChangeStateObsListener(userUUID) {
@@ -393,8 +419,11 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.hostChangeStateObs[userUUID] = sub;
-    this.socket.on('hostChangeState', (data) => {
-      if (userUUID === data.userUUID && this.socket.hostChangeStateObs[data.userUUID]) {
+    this.socket.on("hostChangeState", (data) => {
+      if (
+        userUUID === data.userUUID &&
+        this.socket.hostChangeStateObs[data.userUUID]
+      ) {
         this.socket.hostChangeStateObs[data.userUUID].next(data);
       }
     });
@@ -403,54 +432,57 @@ export class RtcService {
   }
 
   hostChangeState(data, cb) {
-    this.socket.emit('hostChangeState', data, cb);
+    this.socket.emit("hostChangeState", data, cb);
   }
 
   sendStateChangeToUser(data, cb) {
-    this.socket.emit('sendtouser', data, cb);
+    this.socket.emit("sendtouser", data, cb);
   }
 
   startTheMeeting = (meetingUUID, cb) => {
-    this.socket.emit('startTheMeeting', {
-      meetingUUID
-    }, cb);
-  }
+    this.socket.emit(
+      "startTheMeeting",
+      {
+        meetingUUID,
+      },
+      cb
+    );
+  };
 
   joinToMeeting = (meetingUUID) => {
-    this.socket.emit('joinToMeeting', {
-      meetingUUID
+    this.socket.emit("joinToMeeting", {
+      meetingUUID,
     });
-  }
+  };
 
   waitForConnection() {
     return Observable.create((observer) => {
       this.connection = observer;
 
       if (this.connected) {
-        observer.next('connected');
+        observer.next("connected");
       } else {
-        observer.next('disconnected');
+        observer.next("disconnected");
       }
     });
   }
 
-
   userAdded = () => {
-    return Observable.create(observer => {
-      this.socket.on('userAdded', message => {
+    return Observable.create((observer) => {
+      this.socket.on("userAdded", (message) => {
         observer.next(message);
       });
     });
-  }
+  };
 
   // CONFERENCE RELATED CODE
   // initiating Join meeting request
   makeJoinRequest(meetingUUID, cb = null) {
-    this.socket.emit('makeJoinRequest', { meetingUUID }, cb);
+    this.socket.emit("makeJoinRequest", { meetingUUID }, cb);
   }
 
   checkIfApproved(eventUUID) {
-    this.socket.emit('checkIfApproved', {
+    this.socket.emit("checkIfApproved", {
       meetingUUID: eventUUID,
     });
   }
@@ -458,7 +490,7 @@ export class RtcService {
   // user listening
   approvalStatusListener() {
     return Observable.create((observer) => {
-      this.socket.on('approvalStatus', (data) => {
+      this.socket.on("approvalStatus", (data) => {
         observer.next(data);
       });
     });
@@ -467,49 +499,49 @@ export class RtcService {
   // host listening
   requestQueueListListener() {
     return Observable.create((observer) => {
-      this.socket.on('requestQueueList', (data) => {
+      this.socket.on("requestQueueList", (data) => {
         observer.next(data);
       });
     });
   }
 
   confirmJoinMeeting(data) {
-    this.socket.emit('confirmJoinMeeting', data);
+    this.socket.emit("confirmJoinMeeting", data);
   }
 
   initMeeting(data) {
-    this.socket.emit('initMeeting', data);
+    this.socket.emit("initMeeting", data);
   }
 
   meetingJoiningStatusListener = () => {
     return Observable.create((observer) => {
-      this.socket.on('meetingJoiningStatus', (data) => {
+      this.socket.on("meetingJoiningStatus", (data) => {
         observer.next(data);
       });
     });
-  }
+  };
 
   startMeeting(data) {
-    this.socket.emit('startMeeting', {
+    this.socket.emit("startMeeting", {
       callStatus: data.callStatus,
       meetingUUID: data.meetingUUID,
     });
   }
 
   sendmeetingRestart(meetingData) {
-    this.socket.emit('restartMeeting', meetingData);
+    this.socket.emit("restartMeeting", meetingData);
   }
 
   meetingRestartListener() {
     return Observable.create((observer) => {
-      this.socket.on('meetingRestarted', (message) => {
+      this.socket.on("meetingRestarted", (message) => {
         observer.next(message);
       });
     });
   }
 
-  sendMeetingICE(userUUID, event, data, type = 'media') {
-    this.socket.emit('sendMeetingICE', {
+  sendMeetingICE(userUUID, event, data, type = "media") {
+    this.socket.emit("sendMeetingICE", {
       userUUID,
       ice_candidate: {
         sdpMLineIndex: event.sdpMLineIndex,
@@ -519,15 +551,19 @@ export class RtcService {
   }
 
   sendMeetingSDP(userUUID, sdp, shouldNegotiate, cb) {
-    this.socket.emit('sendMeetingSDP', {
-      userUUID,
-      session_description: sdp,
-      shouldNegotiate
-    }, cb);
+    this.socket.emit(
+      "sendMeetingSDP",
+      {
+        userUUID,
+        session_description: sdp,
+        shouldNegotiate,
+      },
+      cb
+    );
   }
 
   sendScreenShareICE(userUUID, event) {
-    this.socket.emit('sendScreenShareICE', {
+    this.socket.emit("sendScreenShareICE", {
       userUUID,
       ice_candidate: {
         sdpMLineIndex: event.sdpMLineIndex,
@@ -537,14 +573,14 @@ export class RtcService {
   }
 
   sendScreenShareSDP(userUUID, sdp) {
-    this.socket.emit('sendScreenShareSDP', {
+    this.socket.emit("sendScreenShareSDP", {
       userUUID,
       session_description: sdp,
     });
   }
 
   requestForOffer() {
-    this.socket.emit('requestForOffer');
+    this.socket.emit("requestForOffer");
   }
 
   // leaveMeeting(data) {
@@ -561,7 +597,7 @@ export class RtcService {
 
   meetingRemovePeerListener() {
     return Observable.create((observer) => {
-      this.socket.on('meetingRemovePeer', (data) => {
+      this.socket.on("meetingRemovePeer", (data) => {
         observer.next(data);
       });
     });
@@ -569,12 +605,11 @@ export class RtcService {
 
   meetingRemovePeerDiscListener() {
     return Observable.create((observer) => {
-      this.socket.on('meetingRemovePeerDisc', (data) => {
+      this.socket.on("meetingRemovePeerDisc", (data) => {
         observer.next(data);
       });
     });
   }
-
 
   // endMeetingListener() {
   //   return Observable.create((observer) => {
@@ -586,26 +621,26 @@ export class RtcService {
 
   meetingSelfLeaveListener() {
     return Observable.create((observer) => {
-      this.socket.on('meetingSelfLeave', (data) => {
+      this.socket.on("meetingSelfLeave", (data) => {
         observer.next(data);
       });
     });
   }
 
   ringUser(userData) {
-    this.socket.emit('ringUser', userData);
+    this.socket.emit("ringUser", userData);
   }
 
   ringListner() {
     return Observable.create((observer) => {
-      this.socket.on('newRing', (data) => {
+      this.socket.on("newRing", (data) => {
         observer.next(data);
       });
     });
   }
 
   sendMeetingMessage(meetingData) {
-    this.socket.emit('sendMeetingMessage', meetingData);
+    this.socket.emit("sendMeetingMessage", meetingData);
   }
 
   // newMeetingMessageListner() {
@@ -623,7 +658,7 @@ export class RtcService {
 
     const sub = new Subject();
     this.socket.meetingMessageObs[userUUID] = sub;
-    this.socket.on('newMeetingMessage', (data) => {
+    this.socket.on("newMeetingMessage", (data) => {
       if (data.from === userUUID && this.socket.meetingMessageObs[data.from]) {
         this.socket.meetingMessageObs[data.from].next(data);
       }
@@ -632,34 +667,33 @@ export class RtcService {
     return sub;
   }
 
-
   newGlobalMessageListner() {
     return Observable.create((observer) => {
-      this.socket.on('newGlobalMessage', (data) => {
+      this.socket.on("newGlobalMessage", (data) => {
         observer.next(data);
       });
     });
   }
 
   deleteChatMessage(chatObj) {
-    this.socket.emit('delete_message', chatObj);
+    this.socket.emit("delete_message", chatObj);
   }
 
   deleteMessageListen = () => {
     return Observable.create((observer) => {
-      this.socket.on('delete_message', (data) => {
+      this.socket.on("delete_message", (data) => {
         observer.next(data);
       });
     });
-  }
+  };
 
   mutedAV(data) {
-    this.socket.emit('mutedAV', data);
+    this.socket.emit("mutedAV", data);
   }
 
   mutedAVListner() {
     return Observable.create((observer) => {
-      this.socket.on('mutedAV', (data) => {
+      this.socket.on("mutedAV", (data) => {
         observer.next(data);
       });
     });
@@ -667,23 +701,23 @@ export class RtcService {
 
   confirmUnmuteListener() {
     return Observable.create((observer) => {
-      this.socket.on('confirmUnmute', (data) => {
+      this.socket.on("confirmUnmute", (data) => {
         observer.next(data);
       });
     });
   }
 
   confirmUnmute(data) {
-    this.socket.emit('confirmUnmute', data);
+    this.socket.emit("confirmUnmute", data);
   }
 
   cancelJoinMeetingReq(meetingUUID) {
-    this.socket.emit('cancelJoinMeetingReq', { meetingUUID });
+    this.socket.emit("cancelJoinMeetingReq", { meetingUUID });
   }
 
   meetingNotAvailableListner() {
     return Observable.create((observer) => {
-      this.socket.on('meetingNotAvailable', (data) => {
+      this.socket.on("meetingNotAvailable", (data) => {
         observer.next(data);
       });
     });
@@ -691,7 +725,7 @@ export class RtcService {
 
   hostNotAvailableListner() {
     return Observable.create((observer) => {
-      this.socket.on('hostNotAvailable', (data) => {
+      this.socket.on("hostNotAvailable", (data) => {
         observer.next(data);
       });
     });
@@ -699,64 +733,64 @@ export class RtcService {
 
   userNotAvailableListner() {
     return Observable.create((observer) => {
-      this.socket.on('userNotAvailable', (data) => {
+      this.socket.on("userNotAvailable", (data) => {
         observer.next(data);
       });
     });
   }
 
   getStats() {
-    this.socket.emit('getStats');
+    this.socket.emit("getStats");
   }
 
   statusListener() {
     return Observable.create((observer) => {
-      this.socket.on('getStats', (data) => {
+      this.socket.on("getStats", (data) => {
         observer.next(data);
       });
     });
   }
 
   newJanusPublisher(data) {
-    this.socket.emit('newJanusPublisher', data);
+    this.socket.emit("newJanusPublisher", data);
   }
 
   newJanusPublisherListener() {
     return Observable.create((observer) => {
-      this.socket.on('newJanusPublisher', (data) => {
+      this.socket.on("newJanusPublisher", (data) => {
         observer.next(data);
       });
     });
   }
 
   retryAddingPeer(data) {
-    this.socket.emit('retryAddingPeer', data);
+    this.socket.emit("retryAddingPeer", data);
   }
 
   sendOnCall(data) {
-    this.socket.emit('onCall', data);
+    this.socket.emit("onCall", data);
   }
 
   removeOnCall(data) {
-    this.socket.emit('removeOnCall', data);
+    this.socket.emit("removeOnCall", data);
   }
 
   // SHARE Screen/ Board CODE
   initShare(data) {
-    this.socket.emit('initShare', data);
+    this.socket.emit("initShare", data);
   }
 
   sendShare(data) {
-    this.socket.emit('startShare', data);
+    this.socket.emit("startShare", data);
   }
 
   sendPing(data) {
-    this.socket.emit('ping-c', data);
+    this.socket.emit("ping-c", data);
   }
 
   pongListener() {
     return Observable.create((observer) => {
-      this.socket.on('pong-c', (data) => {
+      this.socket.on("pong-c", (data) => {
         observer.next(data);
       });
     });
@@ -764,33 +798,33 @@ export class RtcService {
 
   addSharePeerListener() {
     return Observable.create((observer) => {
-      this.socket.on('addSharePeer', (data) => {
+      this.socket.on("addSharePeer", (data) => {
         observer.next(data);
       });
     });
   }
 
   stopShare(data) {
-    this.socket.emit('stopShare', data);
+    this.socket.emit("stopShare", data);
   }
 
   stopSharerListener() {
     return Observable.create((observer) => {
-      this.socket.on('stopShare', (data) => {
+      this.socket.on("stopShare", (data) => {
         observer.next(data);
       });
     });
   }
 
   sendLogout(data) {
-    this.socket.emit('sendLogout', data);
-    console.log('++++ SENDING PING', data);
+    this.socket.emit("sendLogout", data);
+    console.log("++++ SENDING PING", data);
   }
 
   receivedLogout() {
     return Observable.create((observer) => {
-      this.socket.on('receivedLogout', (data) => {
-        console.log('++++ RECEIVED PING', data);
+      this.socket.on("receivedLogout", (data) => {
+        console.log("++++ RECEIVED PING", data);
         observer.next(data);
       });
     });
@@ -798,8 +832,8 @@ export class RtcService {
 
   logoutUserNotAvail() {
     return Observable.create((observer) => {
-      this.socket.on('logoutUserNotAvail', (data) => {
-        console.log('++++ logoutUserNotAvail', data);
+      this.socket.on("logoutUserNotAvail", (data) => {
+        console.log("++++ logoutUserNotAvail", data);
         observer.next(data);
       });
     });
@@ -811,72 +845,72 @@ export class RtcService {
 
   joinToMeetingListener() {
     return Observable.create((observer) => {
-      this.socket.on('joinToMeetingServ', (data) => {
+      this.socket.on("joinToMeetingServ", (data) => {
         observer.next(data);
       });
     });
   }
 
   newMessage(data) {
-    console.log('listening to sendNewMessage', data);
-    this.socket.emit('newMessage', data);
+    console.log("listening to sendNewMessage", data);
+    this.socket.emit("newMessage", data);
   }
 
   newMessageListener() {
     return Observable.create((observer) => {
-      this.socket.on('newMessage', (data) => {
+      this.socket.on("newMessage", (data) => {
         observer.next(data);
       });
     });
   }
 
   leaveMeeting() {
-    console.log('listening to Leave Meeting');
-    this.socket.emit('leaveMeeting');
+    console.log("listening to Leave Meeting");
+    this.socket.emit("leaveMeeting");
   }
 
   endMeeting() {
-    console.log('End Meeting');
-    this.socket.emit('endMeeting');
+    console.log("End Meeting");
+    this.socket.emit("endMeeting");
   }
 
   screenShare(data) {
-    console.log('screen share initated');
-    this.socket.emit('screenShare', data);
+    console.log("screen share initated");
+    this.socket.emit("screenShare", data);
   }
 
   screenShareListener() {
     return Observable.create((observer) => {
-      this.socket.on('screenShare', (data, cb) => {
+      this.socket.on("screenShare", (data, cb) => {
         observer.next({ data, cb });
       });
     });
   }
 
   getScreenShare() {
-    this.socket.emit('getScreenShare', { type: 'get' });
+    this.socket.emit("getScreenShare", { type: "get" });
   }
 
   notifyChangedHost(userUUID) {
-    this.socket.emit('hostChange', { userUUID });
+    this.socket.emit("hostChange", { userUUID });
   }
 
   personalChat(data) {
-    console.log('personal chat');
-    this.socket.emit('personalChat', data);
+    console.log("personal chat");
+    this.socket.emit("personalChat", data);
   }
 
   personalChatListener() {
     return Observable.create((observer) => {
-      this.socket.on('personalChat', (data) => {
+      this.socket.on("personalChat", (data) => {
         observer.next(data);
       });
     });
   }
-  
+
   userJoinedListener() {
     return Observable.create((observer) => {
-      this.socket.on('user_joined', (data) => {
+      this.socket.on("user_joined", (data) => {
         observer.next(data);
       });
     });
@@ -887,7 +921,7 @@ export class RtcService {
   }
 
   sendBlob(data) {
-    this.socket.emit('blobs', data);
+    this.socket.emit("blobs", data);
   }
 
   resetSubs(userUUID) {

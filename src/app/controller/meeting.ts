@@ -1236,7 +1236,7 @@ export class Meeting {
       this.apiService
         .getUserDetailsOf(joinee, this.meeting.meetingUUID)
         .subscribe(async (userData: any) => {
-          let userObj = userData.userDetails;
+          let userObj = userData.data;
           if (userObj != undefined && joinee) {
             participantObj = new Participant(
               userObj,

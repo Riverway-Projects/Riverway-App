@@ -94,8 +94,7 @@ export class TestingComponent implements OnInit {
       .subscribe(async (meetingData: any) => {
         if (meetingData.status == "failed") {
         } else {
-          const { meetingOTUM, meetingName, meetingUUID } =
-            meetingData.meetingData;
+          const { meetingOTUM, meetingName, meetingUUID } = meetingData;
 
           try {
             let { data: abRoom } = await this.janusApi.createRoom(
@@ -116,7 +115,7 @@ export class TestingComponent implements OnInit {
               vrRoom.response.videoroom == "created"
             ) {
               console.log("Janus rooms created.");
-              this.meetingDetails = meetingData.meetingData;
+              this.meetingDetails = meetingData;
             }
           } catch (e) {
             this.appContext.showSnackBar(
@@ -192,8 +191,8 @@ export class TestingComponent implements OnInit {
         this.appContext.userToken = data.meetingToken;
         this.meetingFacade = new Meeting(this.meetingDetails, this.inject);
 
-        this.appContext.currentMeeting.isOnlyScreen = 'false';
-        
+        this.appContext.currentMeeting.isOnlyScreen = "false";
+
         this.appContext.avSelected.videoKind = "withVideo";
 
         // setup meeting prerequisites
