@@ -261,7 +261,7 @@ export class ContextService {
   doorBellSound: any;
   skippedTour = [];
   editScheduleMeetingObj = null;
-  isServer = false;
+  isServer = true;
   avSelected = { videoKind: "withoutVideo", audioKind: false };
   globalABAudio: any;
   globalSS: any;

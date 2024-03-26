@@ -250,11 +250,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             }
 
             // this.checkDataAvailable = true;
-            this.appContext.showSnackBar(
-              "error",
-              "Something went wrong. Please try again",
-              2000
-            );
+            // this.appContext.showSnackBar(
+            //   "error",
+            //   "Something went wrong. Please try again",
+            //   2000
+            // );
             return;
           }
 
@@ -501,7 +501,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.logger.info("UI", "Clicked on join button in root.");
       }
 
-      this.showJoinOptions(data);
+      this.showJoinOptions(data.meetingData);
     });
   }
 

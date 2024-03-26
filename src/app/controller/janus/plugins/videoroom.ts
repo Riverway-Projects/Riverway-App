@@ -647,7 +647,7 @@ export class JVideoRoom {
 
           Object.keys(this.subscribers).map((userUUID) => {
             let user = this.subscribers[userUUID];
-            if (user.userUUID == userUUID) {
+            if (user?.userUUID == userUUID) {
               user.detach();
               delete this.subscribers[userUUID];
             }
