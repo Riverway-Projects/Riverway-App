@@ -72,7 +72,22 @@ export class TestingComponent implements OnInit {
           this.appContext.currentUser = data["user"];
           this.appContext.userToken = data.usrToken;
         } else {
-          this.api.createDummyUser();
+          console.error("User is not created.");
+          // initiate create user flow.
+
+          this.api
+            .createUser({ userName: "testuser" })
+            .subscribe((userData) => {
+              const {
+                userObj: { token },
+              } = userData;
+
+              if (token) {
+                localStorage.setItem("token", token);
+              }
+
+              location.reload();
+            });
         }
       },
       error: (e) => {
