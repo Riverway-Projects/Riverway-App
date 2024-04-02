@@ -44,10 +44,10 @@ export class AppComponent implements OnInit {
 
     const token = localStorage.getItem("token");
 
-    if(token) {
+    if (token) {
       this.appContext.userToken = token;
     }
-    
+
     if (!sessionStorage.getItem("ulm_sid")) {
       sessionStorage.setItem("ulm_sid", uuidv4());
     }

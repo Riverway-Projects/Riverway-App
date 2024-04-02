@@ -76,7 +76,7 @@ export class ScheduleConferenceComponent {
     this.meetingName = data.meetingName;
     this.meetingHost = data.meetingHost;
     this.allMeetingDetails =
-      this.appContext.meetingCheckData["allMeetings"] || [];
+      this.appContext.meetingCheckData?.allMeetings || [];
 
     window.moment = momentTZ;
     const currentTz = moment.tz.guess();

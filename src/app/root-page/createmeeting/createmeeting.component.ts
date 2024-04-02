@@ -41,6 +41,15 @@ export class CreatemeetingComponent implements OnInit {
           Validators.pattern(/^[0-9a-zA-Z ]/),
         ],
       ],
+      userName: [
+        "",
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(23),
+          Validators.pattern(/^[0-9a-zA-Z ]/),
+        ],
+      ],
     });
 
     this.appContext.isActiveInMeeting = true;
@@ -56,13 +65,39 @@ export class CreatemeetingComponent implements OnInit {
     return this.registerForm.controls;
   }
 
-  createMeeting() {
+  async createMeeting() {
     if (!this.isAgreed) {
       return;
     }
+
     this.isSubmitted = true;
     let regex = new RegExp(this.pattern);
     this.disableCreateButton = true;
+
+    if (!this.appContext.currentUser) {
+      let userData = await this.api
+        .createUser({ userName: this.registerForm.value.userName })
+        .toPromise();
+
+      if (userData.status !== "success") {
+        this.appContext.showSnackBar(
+          "error",
+          "Error creating user. Please try again.",
+          2000
+        );
+        return;
+      } else {
+        const {
+          userObj: { token },
+        } = userData;
+
+        this.appContext.currentUser = userData.userObj;
+
+        if (token) {
+          localStorage.setItem("token", token);
+        }
+      }
+    }
 
     if (
       this.registerForm.value.meetingName &&
@@ -95,7 +130,7 @@ export class CreatemeetingComponent implements OnInit {
               this.createMeetingOutput.next(meetingData);
               return;
             }
-            
+
             try {
               let { data: abRoom } = await this.janusApi.createRoom(
                 "ab",

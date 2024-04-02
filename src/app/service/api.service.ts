@@ -255,7 +255,7 @@ export class ApiService {
 
   createUser(data) {
     return this._http
-      .post(`${this.util.getApiUrl("createUser")}`, data, {
+      .post(`${this.util.getGroupUrl("createUser")}`, data, {
         withCredentials: true,
       })
       .pipe(
@@ -729,6 +729,30 @@ export class ApiService {
   }
 
   createMeeting(meetingObject) {
+    return this._http
+      .post(`${this.util.getMeetingUrl("createMeeting")}`, meetingObject, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
+          (error) => {
+            if (error.error) {
+              // this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
+              if (error.error.code == 40410) {
+                location.reload();
+              }
+            } else {
+              // this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
+            }
+            console.error(error);
+          }
+        )
+      );
+  }
+
+  createUserAndGroup(meetingObject) {
     return this._http
       .post(`${this.util.getMeetingUrl("createMeeting")}`, meetingObject, {
         withCredentials: true,

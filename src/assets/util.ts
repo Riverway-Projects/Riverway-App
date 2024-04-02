@@ -48,6 +48,10 @@ export class Utility {
     return this.apiURL + '/iot/' + apiName;
   }
 
+  getGroupUrl(apiName) {
+    return this.apiURL + '/group/' + apiName;
+  }
+
   getJanusAdminUrl() {
     return `${environment.janusAdminUrl}${environment.janusAdminPath}`;
   }

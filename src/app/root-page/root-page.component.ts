@@ -260,8 +260,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
           let isRegistering = localStorage.getItem("isRegistering");
 
-          console.log("a=3qata", data);
-
           if (!data?.user?.userUUID) {
             this.appContext.noTokenLogger = this.logger.loggerinit(
               "notoken",
@@ -372,7 +370,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
               this.showjoinoptions = true;
             }
           } else {
-            this.showjoinmeeting = true;
+            // this.showjoinmeeting = true;
           }
         },
         error: (e) => {
@@ -547,6 +545,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
+    this.showCreateMeetingDialog = true;
+    this.logger.info("UI", "Create meeting dialog opened");
+    this.appContext.initTour("createMeet", true);
+
+    return;
     if (this.appContext.currentUser) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
@@ -591,11 +594,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser ||
-      this.appContext.meetingCheckData["user"]["email"]
-    ) {
+    if (this.appContext.currentUser) {
       if (editMeeting) {
         this.appContext.editScheduleMeetingObj = editMeeting;
       } else {
@@ -604,13 +603,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
       this.showScheduleMeeting = true;
       this.appContext.checkAndEndTour("root");
-      this.logger.info(
-        "UI",
-        "Schedule-meeting dialog opened",
-        this.appContext.meetingCheckData["user"]
-          ? this.appContext.meetingCheckData["user"]
-          : this.appContext.currentUser
-      );
+      this.logger.info("UI", "Schedule-meeting dialog opened");
     } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
@@ -638,10 +631,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "Join meeting button clicked", {});
     }
 
-    if (
-      this.appContext.currentUser ||
-      Object.keys(this.appContext.meetingCheckData["user"]).length
-    ) {
+    if (this.appContext.currentUser) {
       this.showJoinOtumMeet = true;
       this.appContext.checkAndEndTour("root");
       this.logger.info("UI", "OTUM join dialog opened");
