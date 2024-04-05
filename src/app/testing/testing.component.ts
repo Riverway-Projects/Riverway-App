@@ -48,12 +48,21 @@ export class TestingComponent implements OnInit {
     this.api.meetingCheck(undefined).subscribe({
       next: (data: any) => {
         if (data.status == "failed") {
-          if (data.code == 404) {
+          // 4004 when the invalid code
+          if (data.code == 4004) {
             this.appContext.showSnackBar(
               "error",
               "Invalid Conference Code",
               2000
             );
+            return;
+          }
+
+          if (data.code == 404) {
+            this.appContext.showSnackBar("error", "User not found", 2000);
+
+            // initiate create user flow.
+            this.createUser();
             return;
           }
 
@@ -73,21 +82,9 @@ export class TestingComponent implements OnInit {
           this.appContext.userToken = data.usrToken;
         } else {
           console.error("User is not created.");
-          // initiate create user flow.
+          // initiate create user flow
 
-          this.api
-            .createUser({ userName: "testuser" })
-            .subscribe((userData) => {
-              const {
-                userObj: { token },
-              } = userData;
-
-              if (token) {
-                localStorage.setItem("token", token);
-              }
-
-              location.reload();
-            });
+          this.createUser();
         }
       },
       error: (e) => {
@@ -97,6 +94,20 @@ export class TestingComponent implements OnInit {
           "error"
         );
       },
+    });
+  }
+
+  createUser() {
+    this.api.createUser({ userName: "testuser" }).subscribe((userData) => {
+      const {
+        userObj: { token },
+      } = userData;
+
+      if (token) {
+        localStorage.setItem("token", token);
+      }
+
+      location.reload();
     });
   }
 
