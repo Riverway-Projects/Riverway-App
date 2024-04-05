@@ -59,3 +59,18 @@
     }
   }
 }
+
+.user-details {
+  margin-bottom: 10px;
+  p {
+    margin: 0;
+  }
+}
+
+.meeting-controls {
+  display: flex;
+  
+  p {
+    cursor: pointer;
+  }
+}
