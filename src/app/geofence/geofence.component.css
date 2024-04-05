@@ -380,6 +380,7 @@ span.activenew {
     padding: 10px;
     position: sticky;
     top: -2px;
+    z-index: 1;
 }
 
 .responsive-card-table tr,
