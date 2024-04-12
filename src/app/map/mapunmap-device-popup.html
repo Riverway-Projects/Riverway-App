@@ -83,9 +83,10 @@
 
   <div class="scnner qr-code" [ngClass]="scannerShow ? 'scnner-show':'scnner'">
       <span class="heading">Scan QR Code</span>
+      <!-- <mat-icon class="close-btn" matDialogClose >close </mat-icon> -->
       <mat-icon class="mat-icon  material-icons mat-icon-no-color float-end" matDialogClose aria-hidden="true" type="button">
         close </mat-icon>
-  
+        <div class="hr"></div>
     <ngx-scanner-qrcode class="mt-3" #action="scanner" (data)="getResult($event,action)">
     </ngx-scanner-qrcode>
     <!-- <span>{{output}}</span> -->
