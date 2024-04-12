@@ -844,6 +844,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             // for(let i = 0;i < this.userListData?.length;i++){
               if(this.currentUserDataMap?.userUUID == data?.userUUID){
                 this.currentUserDataMap = data;
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
                 this.mobileOtpForm.controls['otp'].setValue(null);   
               }
             // }
@@ -879,6 +880,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.emailEditField = false;
               if(this.currentUserDataMap?.userUUID == data?.userUUID){
                 this.currentUserDataMap = data;
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
                 this.otpForm.controls['otp'].setValue(null);   
               }
             this._logger.info("UI", "Self Marker InfoWindow changed E-Mail sucessfully", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
@@ -893,6 +895,7 @@ onFocusOutEventForUsername(ev,i){
     this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
       this.username = ev.target.value;
       this.currentUserDataMap = data; 
+      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
     })
   }else{
@@ -912,6 +915,7 @@ onFocusOutEventForUsername(ev,i){
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
               if(this.currentUserDataMap?.userUUID == data?.userUUID){
                 this.currentUserDataMap = data;
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
@@ -1607,7 +1611,7 @@ userInfoShowFun(i,ind){
       this.trackFromBrowser();
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data1) => {
-        
+        this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
         this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:this.currentUserDataMap.trackFrom });
         
         
