@@ -1,10 +1,14 @@
 <div class="basic-container">
+  <!--Custom marker Tabs HTML Start-->
     <form  [formGroup]="globalCustomMarker" class="close-icon-div row position-relative">
+  <!--Custom Marker Popup Header HTML start-->    
         <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             Custom marker
-        </div>
+        </div>       
         <div class="hr"></div>
         <mat-icon class="close-btn" matDialogClose >close </mat-icon>
+  <!--Custom Marker Popup Header HTML End--> 
+  <!--Choose Config HTML Start-->      
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
           <div class="row mt-2">
             <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4" >
@@ -13,16 +17,14 @@
                       <mat-option (click)="selectImg(item)" *ngFor="let item of currentMarker" [value]="item">{{item?.value}}</mat-option>
                   </mat-select>
                </mat-form-field>
-            </div>
-    
+            </div>   
             <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4" *ngIf="this.globalCustomMarker?.value?.selectUser?.value == 'Rider'">
               <mat-form-field class="example-form w-100">
                   <mat-select  placeholder="Rider List" formControlName="selectRider">
                       <mat-option *ngFor="let item of allUsersData" [value]="item">{{item?.userName}}</mat-option>
                   </mat-select>
                </mat-form-field>
-            </div>
-            
+            </div>      
             <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4" *ngIf="this.globalCustomMarker?.value?.selectUser != null">
             <div class="">
               <span>Current Marker:</span>
@@ -31,11 +33,14 @@
             </div>
           </div>
         </div>
-    
+  <!--Choose Config HTML End-->    
         <!-- <button (click)="submit()">submit</button> -->
       </form>
-    <!-- <mat-divider></mat-divider> -->
+  <!--Custom Marker Popup Heading html start marker Tabs HTML End-->    
+  <!-- <mat-divider></mat-divider> -->
+  <!--Custom Marker Tabs related Content HTML Start -->  
     <mat-tab-group mat-stretch-tabs *ngIf="this.globalCustomMarker?.value?.selectUser != null">
+  <!--Custom Marker Tab Related Content HTML Start-->    
       <mat-tab label="Custom Marker" class="custom-marker">
         <!-- <p>Custom Marker In-Progress</p> -->
             <div class="row scroller mt-3">
@@ -90,6 +95,8 @@
             <button  (click)="cancelUpload()" class="apply-btn cancel"
             color="primary">cancel</button>
       </mat-tab>
+  <!--Custom Marker Tab Related Content HTML Start-->   
+  <!--Seasons Marker Tab Related Content HTML Start-->   
       <mat-tab label="Seasons">
         <!-- <p>Content for tab #2 goes here</p> -->
         <div class="row content-scroll">
@@ -105,6 +112,8 @@
         <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
       </div>
       </mat-tab>
+  <!--Seasons Marker Tab Related Content HTML End-->     
+  <!--Food & Drink Marker Tab Related Content HTML Start-->      
       <mat-tab label="Food & Drink">
         <div class="row content-scroll">
           <div *ngFor="let item of selectFoodAndDrinkMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
@@ -119,6 +128,8 @@
       <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
     </div>
       </mat-tab>
+  <!--Food & Drink Marker Tab Related Content HTML End-->   
+  <!--Travel & Places Marker Tab Related Content HTML Start-->    
       <mat-tab label="Travel & Places">
         <div class="row content-scroll">
           <div *ngFor="let item of selectTravelAndPlacesMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
@@ -133,6 +144,8 @@
       <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
     </div>
       </mat-tab>
+  <!--Travel & Places Marker Tab Related Content HTML End-->     
+  <!--Shopping Marker Tab Related Content HTML Start-->  
       <mat-tab label="Shopping">
         <div class="row content-scroll">
           <div *ngFor="let item of selectShoppingMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
@@ -147,6 +160,8 @@
       <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
     </div>
       </mat-tab>
+  <!--Shopping Marker Tab Related Content HTML End-->   
+  <!--Delivery Marker Tab Related Content HTML Start--> 
       <mat-tab label="Delivery">
         <div class="row content-scroll">
           <div *ngFor="let item of selectDeliveryMarkerData" class="col-12 col-sm-4 col-md-3 col-lg-2 col-xl-2  mt-2 mb-2">
@@ -161,7 +176,9 @@
       <button matDialogClose mat-button class="submit-btn submit-btn-bg">Submit</button>
     </div>
       </mat-tab>
+  <!--Delivery Marker Tab Related Content HTML End-->      
     </mat-tab-group>
+  <!--Custom Marker Tabs related Content HTML Start End-->      
     <p class="select-rider-text" *ngIf="this.globalCustomMarker?.value?.selectUser == null">Configure Your Marker</p>
     <!-- <span class="version-info">Current build: {{version.full}}</span> -->
   </div>

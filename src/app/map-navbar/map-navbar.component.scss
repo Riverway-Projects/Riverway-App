@@ -1749,7 +1749,6 @@ ul#get_direction_content.newdid {
 }
 
 //upload image css start here
-// ::ng-deep .custom-marker{
   .edit-picture-row{
     height: 30px;
   }
@@ -1766,18 +1765,12 @@ ul#get_direction_content.newdid {
   width: 25px;
 }
 .scroller {
-// height: 400px;
-
-// min-height: 200px;
-// overflow-y: scroll;
     height: 250px;
     overflow: auto;
 }
-
 .apply-btn{
   width: 48%;
   margin: 1%;
-  // width: 100px;
   padding: 5px;
   border-radius: 5px;
   color: #ffffff;
@@ -1799,20 +1792,17 @@ background: #fa2a2d;
   text-align: center !important;
 }
 .profile_picture2{
-  // height: 270px;
   height: 100%;
   background-size: cover;
   border: 1px dashed #b2b2b2;   
   max-width: -webkit-fill-available;
   object-fit: scale-down;
-  // margin-top: -20px;
 }
 .image-cropper-div{
   height: 200px;
   border: 3px solid #ccc;
 }
 .uploadheight{
-  // margin-top: 50px;
   margin-top: 15px;
 }
 .add-device-btn{
@@ -1833,13 +1823,6 @@ background: #fa2a2d;
   background:#0077b6;
 }
 .submit-btn{
-    // font-size: 11px;
-    // width: 60px;
-    // background-color: #f98418;
-    // height: 32px;
-    // border-radius: 5px;
-    // color: #fff;
-    // background-color: #c3701b;
     color: #ffffff;
     font-weight: bold;
     width: 50%;
@@ -1853,15 +1836,12 @@ background: #fa2a2d;
     background-color: #ccc;
     height: 32px;
     border-radius: 5px;
-    // margin-top: 10px;
     margin-right: 20px;
     color: #000;
     cursor: not-allowed;
 }
-// }
 .my-container1 {
   height: 200px;
-  // width: 250px;
   width: 100%;
   padding: 2rem;
   text-align: center;
@@ -1902,7 +1882,6 @@ background: #fa2a2d;
 }
 .privew-img1{
   height: 200px;
-  // width: 250px;
   width: 100%;
   border: 3px solid #ccc;
   padding: 2rem;
@@ -1918,17 +1897,13 @@ background: #fa2a2d;
 .close-btn{
   width: 40px;
   position: absolute;
-  // right: -12px;
-  // top: -15px;
   right: 0px;
   top: 0px;
 }
 .select-rider-text{
   text-align: center;
-  /* padding: 1% 5%; */
   font-size: 16px;
   font-weight: bold;
-  // margin: 6% 6%;
   margin: 2% 0%;
 }
 //upload image end here
