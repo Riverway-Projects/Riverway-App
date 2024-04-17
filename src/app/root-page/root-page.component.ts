@@ -197,8 +197,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     });
 
-
-    
     // // Initialize Janus
     // const janus = new JanusJS.Janus({
     //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL
@@ -268,14 +266,14 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           "rtc-connect"
         );
 
-        if(this.appContext.currentMeetingFacade) {
+        if (this.appContext.currentMeetingFacade) {
           this.appContext.currentMeetingFacade.fireVerifyConnection();
         }
       }
     });
 
-    this.common.scheduleMeeting.subscribe(data => {
-      if(data == 'open') {
+    this.common.scheduleMeeting.subscribe((data) => {
+      if (data == "open") {
         this.showScheduleMeeting = true;
       }
     });
@@ -344,6 +342,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.cWindow.localStorage.removeItem("refresh_dialog");
     }
 
+    if (openOnRefreshDialog == "join_meeting") {
+      if (!this.appContext.currentUser) {
+        return;
+      }
+
+      let meetingUUID = this.cWindow.localStorage.getItem(
+        "refresh_create_meeting"
+      );
+      this.joinMeeting(meetingUUID);
+
+      this.cWindow.localStorage.removeItem("refresh_dialog");
+      this.cWindow.localStorage.removeItem("refresh_create_meeting");
+    }
+
     if (!this.appContext.isActiveInMeeting)
       this.appContext.initTour("root", true);
   }
@@ -357,7 +369,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
-    this.appContext.checkAndEndTour('root');
+    this.appContext.checkAndEndTour("root");
   }
 
   async meetingTopicInput(event) {
@@ -440,28 +452,27 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser
-    ) {
-      this.showCreateMeetingDialog = true;
-      this.logger.info("UI", "Create meeting dialog opened");
-      this.appContext.initTour("createMeet", true);
-    } else {
-      if (environment.enableRegistrationCheck) {
-        this.common.auth.next("login");
-        this.logger.info("UI", "Login dialog opened", {});
-      } else {
-        this.showCreateUser = true;
-        this.logger.info(
-          "UI",
-          "User not registered, Create User dialog opened - create meeting"
-        );
-        this.cWindow.localStorage.setItem("refresh_dialog", "create_meeting");
-      }
+    // if (
+    //   this.appContext.currentUser
+    // ) {
+    this.showCreateMeetingDialog = true;
+    this.logger.info("UI", "Create meeting dialog opened");
+    this.appContext.initTour("createMeet", true);
+    // } else {
+    // if (environment.enableRegistrationCheck) {
+    //   this.common.auth.next("login");
+    //   this.logger.info("UI", "Login dialog opened", {});
+    // } else {
+    // this.showCreateUser = true;
+    // this.logger.info(
+    //   "UI",
+    //   "User not registered, Create User dialog opened - create meeting"
+    // );
+    // this.cWindow.localStorage.setItem("refresh_dialog", "create_meeting");
+    //   }
 
-      this.appContext["nextDialog"] = "meeting";
-    }
+    //   this.appContext["nextDialog"] = "meeting";
+    // }
 
     this.appContext.isActiveInMeeting = true;
   }
@@ -492,7 +503,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.currentUser ||
       this.appContext.meetingCheckData["user"]["email"]
     ) {
-      if(editMeeting) {
+      if (editMeeting) {
         this.appContext.editScheduleMeetingObj = editMeeting;
       } else {
         this.appContext.editScheduleMeetingObj = null;
@@ -507,7 +518,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           ? this.appContext.meetingCheckData["user"]
           : this.appContext.currentUser
       );
-    } else { 
+    } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
       this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");
