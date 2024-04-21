@@ -18,6 +18,7 @@ export class CreatemeetingComponent implements OnInit {
   isSubmitted: Boolean = false;
   isOnlyScreen = "true";
   registerForm: FormGroup;
+  cWindow: any = window;
   disableCreateButton = false;
   isAgreed = this.appContext.currentUser?.isAgreed == "true" || false;
 
@@ -39,11 +40,19 @@ export class CreatemeetingComponent implements OnInit {
           Validators.pattern(/^[0-9a-zA-Z ]/),
         ],
       ],
+      userName: [
+        "",
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(23),
+          Validators.pattern(/^[0-9a-zA-Z ]/),
+        ],
+      ],
     });
 
     this.appContext.isActiveInMeeting = true;
-    this.appContext.checkAndEndTour('root');
-
+    this.appContext.checkAndEndTour("root");
   }
 
   close() {
@@ -55,13 +64,39 @@ export class CreatemeetingComponent implements OnInit {
     return this.registerForm.controls;
   }
 
-  createMeeting() {
+  async createMeeting() {
+    const userExists = !!this.appContext.currentUser;
     if (!this.isAgreed) {
       return;
     }
+
     this.isSubmitted = true;
     let regex = new RegExp(this.pattern);
     this.disableCreateButton = true;
+
+    if (!this.appContext.currentUser) {
+      let userData = await this.api
+        .createUser({ userName: this.registerForm.value.userName })
+        .toPromise();
+
+      if (userData.status !== "success") {
+        this.appContext.showSnackBar(
+          "error",
+          "Error creating user. Please try again.",
+          2000
+        );
+        return;
+      } else {
+        const {
+          userObject: {
+            userObj: { token },
+          },
+        } = userData;
+
+        this.appContext.currentUser = userData.userObject.userObj;
+        this.appContext.userToken = token;
+      }
+    }
 
     if (
       this.registerForm.value.meetingName &&
@@ -74,7 +109,7 @@ export class CreatemeetingComponent implements OnInit {
           meetingName: this.registerForm.value.meetingName,
           isOnlyScreen: this.isOnlyScreen.toString(),
         })
-        .subscribe((meetingData: any) => {
+        .subscribe(async (meetingData: any) => {
           if (meetingData.status == "failed") {
             this.disableCreateButton = false;
             this.isSubmitted = false;
@@ -85,7 +120,6 @@ export class CreatemeetingComponent implements OnInit {
             );
             this.logger.error("UI", `Error creating meeting.`, meetingData);
           } else {
-            this.createMeetingOutput.next(meetingData);
             this.disableCreateButton = false;
 
             this.logger.info("UI", `Created a meeting`, {
@@ -102,6 +136,21 @@ export class CreatemeetingComponent implements OnInit {
               })
               .subscribe((resp) => {
                 this.appContext.currentUser.isAgreed = this.isAgreed.toString();
+
+                if (!userExists) {
+                  this.cWindow.localStorage.setItem(
+                    "refresh_dialog",
+                    "join_meeting"
+                  );
+                  this.cWindow.localStorage.setItem(
+                    "refresh_create_meeting",
+                    meetingData.meetingData?.meetingUUID
+                  );
+
+                  location.reload();
+                } else {
+                  this.createMeetingOutput.next(meetingData);
+                }
               });
           }
         });
