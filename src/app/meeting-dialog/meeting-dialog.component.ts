@@ -547,7 +547,7 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
-    if (this.uploadImageType == "true") {
+    if (this.uploadImageType == "true" || this.croppedImgUrl) {
       this.meetingFacade.uploadImage(
         this.croppedImgUrl || this.imgURL,
         (err, data) => {

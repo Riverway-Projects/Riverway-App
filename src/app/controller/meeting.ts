@@ -489,13 +489,13 @@ export class Meeting {
 
             if (
               ["failed", "closed"].includes(connection.connectionState) &&
-              !this.participants[userUUID].isOnline
+              !this.meeting.participants[userUUID].isOnline
             ) {
               pc.reset();
-              // this.participants[userUUID]?.leaveObservable.next({
-              //   type: "cleanup",
-              //   message: "User is offline.",
-              // });
+              this.meeting.participants[userUUID]?.leaveObservable.next({
+                type: "cleanup",
+                message: "User is offline.",
+              });
             }
           });
         }
@@ -860,21 +860,16 @@ export class Meeting {
   deleteProfile(cb) {
     let userData = {
       ...this.selfUser.participant,
-      imageID: undefined,
-      imageType: undefined,
+      imageID: "",
+      imageType: "",
     };
-    this.apiService
-      .updateUserMeetingState(this.meeting.meetingUUID, userData)
-      .subscribe((data) => {
-        this.selfUser.participant.profile = "";
-        this.selfUser.sendProfilePicUpdate({ isDelete: true });
-        this.appContext.showSnackBar(
-          "error",
-          `Profile Picture Deleted!.`,
-          2000
-        );
-        cb();
-      });
+
+    this.apiService.updateUserDetails(userData).subscribe((data) => {
+      this.selfUser.participant.profile = "";
+      this.selfUser.sendProfilePicUpdate({ isDelete: true });
+      this.appContext.showSnackBar("error", `Profile Picture Deleted!.`, 2000);
+      cb();
+    });
   }
 
   makeHost(userUUID) {
