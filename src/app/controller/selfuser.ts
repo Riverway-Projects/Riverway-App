@@ -1,23 +1,19 @@
 import { Participant } from "./participant";
-import { ApiService } from '../service/api.service';
+import { ApiService } from "../service/api.service";
 import { ContextService } from "../service/context.service";
-import { LoggerService } from '../service/logger/logger.service';
-import { Injector } from '@angular/core';
-import { PeerConnection } from "./peerconnection";
-import { Subject, of } from 'rxjs';
-import { Peermanager } from './peermanager';
-import { CommonService } from '../service/common.service';
+import { LoggerService } from "../service/logger/logger.service";
+import { Injector } from "@angular/core";
+import { Subject, of } from "rxjs";
+import { CommonService } from "../service/common.service";
 
 export class SelfUser extends Participant {
-
   common: CommonService;
   approvalStatusObs = new Subject();
   cwindow: any = window;
 
   constructor(selfUser, meetingUUID, inject: Injector, meetingFacade) {
     super(selfUser, meetingUUID, inject, meetingFacade);
-    this.participant['isSelf'] = true;
-    this.participant['state'] = {};
+    this.participant["isSelf"] = true;
 
     this.apiService = inject.get(ApiService);
     this.appContext = inject.get(ContextService);
@@ -29,53 +25,48 @@ export class SelfUser extends Participant {
       if (data.stats && !data.fromRTC) {
         this.toggleAV(data.toggleType);
       }
-    })
+    });
   }
 
   onTrack() {
-    return of(this.appContext.localStream)
+    return of(this.appContext.localStream);
   }
 
   setasHost() {
-    this.participant['isHost'] = true;
+    this.participant["isHost"] = true;
   }
 
   async toggleAV(type) {
     this.appContext.toggleAVPending = true;
-    if (type == 'video' && this.appContext.localStream.getVideoTracks().length) {
-      this.appContext.localStream.getVideoTracks()[0].enabled = !this.appContext.localStream.getVideoTracks()[0]?.enabled;
-      this.participant.state.videoActive = !this.participant.state.videoActive;
+    await this.peermanager.toggleAV(type);
+    this.dispatchOutgoing(); 
+  }
 
-      if (this.appContext.peermanager && this.appContext.peermanager.peers) {
-        Object.keys(this.appContext.peermanager.peers).map(async userUUID => {
-          let pc = this.appContext.peermanager.peers[userUUID].connection;
-          if (pc) {
-            let sender = pc.getSenders().filter(sender => sender.track && sender.track.kind == 'video')[0]
-            if (sender) {
-              sender.track.enabled = this.participant.state.videoActive
-            }
-          }
-        })
-      }
-
-      this.logger.info("Facade", `Toggle Video ${this.participant.state.videoActive}`, { videoActive: this.participant.state.videoActive }, this.meetingUUID);
-      this.appContext.toggleAVPending = false;
-    } else if(type == 'audio' && this.appContext.localStream.getAudioTracks().length) {
-      this.appContext.localStream.getAudioTracks()[0].enabled = !this.appContext.localStream.getAudioTracks()[0].enabled;
-      this.participant.state.micActive = !this.participant.state.micActive;
-      this.logger.info("Facade", `Toggle Audio ${this.participant.state.micActive}`, { micActive: this.participant.state.micActive }, this.meetingUUID);
-      this.appContext.toggleAVPending = false;
-    }
-
-
-    this.dispatchOutgoing();
+  setSelfAVState() {
+    this.micState =
+      !this.peermanager.jPeer.audioRoom.audioHandle.isAudioMuted();
+    this.videoState =
+      !this.peermanager.jPeer.videoRoom.videoHandle.isVideoMuted();
   }
 
   dispatchOutgoing() {
-    this.rtc.userStateChange({ type: 'av-change', data: this.participant.state }, function () { })
+    this.rtc.userStateChange(
+      {
+        type: "av-change",
+        data: { videoState: this.videoState, micState: this.micState },
+        videoInfo: this.videoState
+          ? {
+              janus_isPublishing:
+                this.appContext.currentUser.janus_isPublishing,
+              janus_jUserId: this.appContext.currentUser.janus_jUserId,
+              janus_jUserPvtId: this.appContext.currentUser.janus_jUserPvtId,
+            }
+          : undefined,
+      },
+      function () {}
+    );
     this.userStateChangeObs.next(this.participant);
   }
-
 
   //work in progress
   sendApprovalRequest() {
@@ -88,14 +79,15 @@ export class SelfUser extends Participant {
   approvalStatusListener() {
     this.rtc.approvalStatusListener().subscribe((data) => {
       console.log("Approval Status received ..", data);
-      this.participant.state.approval = data['approval'];
+      this.participant.state.approval = data["approval"];
       this.approvalStatusObs.next(this.participant);
     });
   }
 
-  setAV(audioKind: Boolean, videoKind: Boolean) {
-    this.participant.state.micActive = audioKind;
-    this.participant.state.videoActive = videoKind;
+  setAV(audioKind: boolean, videoKind: boolean) {
+    alert(0);
+    this.micState = audioKind;
+    this.videoState = videoKind;
     this.dispatchOutgoing();
   }
 
@@ -104,20 +96,25 @@ export class SelfUser extends Participant {
   }
 
   renameUser(fname) {
-    let userData = { ...this.participant, userName: fname }
-    this.apiService.updateUserMeetingState(this.meetingUUID, userData).subscribe((data) => {
-      if (this.appContext.currentUser) {
-        this.appContext.currentUser.userName = fname
-      }
-      this.participant.userName = fname
-      this.rtc.userStateChange({ type: 'name-change', data: fname }, function () { })
-    });
+    let userData = { ...this.participant, userName: fname };
+    this.apiService
+      .updateUserMeetingState(this.meetingUUID, userData)
+      .subscribe((data) => {
+        if (this.appContext.currentUser) {
+          this.appContext.currentUser.userName = fname;
+        }
+        this.participant.userName = fname;
+        this.rtc.userStateChange(
+          { type: "name-change", data: fname },
+          function () {}
+        );
+      });
 
     return true;
   }
 
   sendProfilePicUpdate(data) {
-    this.rtc.userStateChange({ type: 'profile-change', data }, function () { })
-    return true; 
+    this.rtc.userStateChange({ type: "profile-change", data }, function () {});
+    return true;
   }
 }

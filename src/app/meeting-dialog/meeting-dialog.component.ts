@@ -7,12 +7,11 @@ import {
   ElementRef,
   Injector,
   ApplicationRef,
-  ChangeDetectorRef,
 } from "@angular/core";
 import { DomSanitizer } from "@angular/platform-browser";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Platform } from "@angular/cdk/platform";
-
+import { Router } from "@angular/router";
 import { ParticipantCardComponent } from "../participant-card/participant-card.component";
 import { ChatComponent } from "../chat/chat.component";
 // import { WhiteboardComponent } from '../whiteboard/whiteboard.component';
@@ -33,6 +32,7 @@ import { LocalmediaService } from "../service/localmedia.service";
 import * as _ from "lodash";
 import * as $ from "jquery";
 import * as moment from "moment";
+import { RtcService } from "../service/rtc.service";
 
 @Component({
   selector: "app-meeting-dialog",
@@ -86,7 +86,6 @@ export class MeetingDialogComponent implements OnInit {
   showRenameMeetingTitle: Boolean = false;
 
   otum: string;
-  token: string;
   audioKind: Boolean;
   videoKind: string;
   meetingDetails: any;
@@ -94,13 +93,9 @@ export class MeetingDialogComponent implements OnInit {
   meetingName: string;
   windowResize: string;
 
-  hostFacade: any;
-  approvalTimeout: any;
-
   notStarted: Boolean;
   display: Boolean = false;
   showconfirm: Boolean = true;
-  isLandscapeMobileView: Boolean = false;
   isToggleSS = false;
 
   isMaximized = false;
@@ -141,20 +136,22 @@ export class MeetingDialogComponent implements OnInit {
   twinImages = [];
   showScreenshareStarted = false;
   isSubmittingProfile = false;
+  isShowInviteContainer = true;
 
   constructor(
     public resolver: ComponentFactoryResolver,
     public appContext: ContextService,
     private error: ErrorService,
     private api: ApiService,
+    private rtc: RtcService,
     private common: CommonService,
     private app: ApplicationRef,
     private logger: LoggerService,
     private inject: Injector,
     public platform: Platform,
-    private cd: ChangeDetectorRef,
     private domSanitizer: DomSanitizer,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private router: Router
   ) {
     this.localMedia = inject.get(LocalmediaService);
     this.participantComponentFactory = this.resolver.resolveComponentFactory(
@@ -172,19 +169,20 @@ export class MeetingDialogComponent implements OnInit {
   ngOnInit() {
     try {
       if (screen?.orientation) {
-        screen.orientation
-          .lock("natural")
-          .then(() => { })
-          .catch((error) => { });
+        // screen.orientation.
+        //   .lock("natural")
+        //   .then(() => {})
+        //   .catch((error) => {});
       }
     } catch (e) {
       console.log(e);
     }
 
     this.meetingName = this.meetingDetails["meetingName"];
-    this.appContext.peermanager = new PeertoPeerManager(this.inject);
+    this.meetingFacade = new Meeting(this.meetingDetails, this.inject);
 
-    this.meetingFacade = new Meeting(this.inject);
+    this.createMeetingSubs();
+
     if (
       this.appContext.currentUser["userUUID"] ==
       this.meetingDetails["createdby"]
@@ -222,6 +220,253 @@ export class MeetingDialogComponent implements OnInit {
     // }, 1000)
   }
 
+  ngAfterViewInit() {
+    try {
+      this.currentUser["userUUID"] = this.appContext.currentUser["userUUID"];
+      this.chatComponentFactory =
+        this.resolver.resolveComponentFactory(ChatComponent);
+      this.chatComponentReference = this.chatContainer.createComponent(
+        this.chatComponentFactory
+      ).instance;
+      this.chatComponentReference.initializeChatHandler(this);
+
+      this.chatComponentReference.chatUser = "everyone";
+      this.chatComponentReference.chatUserselected = "everyone";
+      this.chatComponentReference.selectedChatUser = "Select User";
+      this.chatComponentReference.loadChatHistory();
+
+      if (window.innerWidth > 1090) {
+        setTimeout(() => {
+          let offset = $(".meeting-dialog-close-icon").offset();
+          // if (offset)
+          // this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
+        }, 1000);
+      }
+
+      if (this.newMeeting == true) {
+        // join click, new meeting
+        this.startMeeting();
+      } else {
+        // join via link
+        this.joinMeeting();
+      }
+    } catch (error) { 
+      this.logger.error(
+        "UI",
+        "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component",
+        error,
+        this.meetingDetails.meetingUUID
+      );
+    }
+
+    this.common.requestListObs.subscribe((data: any) => {
+      if (data && data.length > 0) {
+        setTimeout(() => {
+          if (this.tooltip) this.tooltip.show();
+        }, 0);
+      }
+    });
+
+    // const resizeObserver = new ResizeObserver((entries) => {
+    //   const entry = entries[0];
+    //   console.log("+++ENTRY", entries);
+
+    //   if (entry) {
+    //   }
+    // });
+
+    // setTimeout(() => {
+    //   resizeObserver.observe(
+    //     document.querySelector(".meeting-dialog .participant-cards-container")
+    //   );
+    // }, 200);
+  }
+
+  async startMeeting() {
+    try {
+      let isInitiated: any = await this.meetingFacade.joinMeeting();
+
+      if (isInitiated) {
+        this.meetingOperation("started");
+      }
+    } catch (error) {
+      this.logger.error(
+        "UI",
+        "Angular exception handler inside startMeeting() in meeting-dialog.component",
+        error,
+        this.meetingDetails.meetingUUID
+      );
+    }
+  }
+
+  async joinMeeting() {
+    if (
+      this.meetingDetails.meetingEnded == "true" &&
+      this.meetingDetails.createdby !== this.appContext.currentUser.userUUID
+    ) {
+      this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: "Meeting Has Ended!",
+        sub: "Meeting you are trying to join has ended.",
+      });
+      return;
+    } else {
+      try {
+        let isJoinedMeeting = await this.meetingFacade.joinMeeting();
+
+        if (isJoinedMeeting) {
+          this.meetingOperation("joined");
+        }
+      } catch (error) {
+        this.logger.error(
+          "UI",
+          "Angular exception handler inside joinMeeting() in meeting-dialog.component",
+          error
+        );
+      }
+    }
+  }
+
+  createMeetingSubs() {
+    this.meetingFacade
+      .addMeetingPeerListener()
+      .subscribe(async (participantFacade: Participant) => {
+        console.log("[debug] add meeting peer", participantFacade);
+        await this.addParticipantUICard(participantFacade);
+
+        this.logger.info("UI", "Addmeetingpeer - added Participant UI card", {
+          of: participantFacade.userUUID,
+        });
+
+        // participantFacade.subscribers.push(
+        //   participantFacade.onConnect().subscribe((data: any) => {
+        //     console.log(
+        //       `[peerConnection][${participantFacade.userUUID}][Mdialog] ${participantFacade.userName} connected`,
+        //       participantFacade
+        //     );
+        //     if (this.myTime[participantFacade.userUUID]) {
+        //       clearTimeout(this.myTime[participantFacade.userUUID]);
+        //     }
+        //   })
+        // );
+
+        // participantFacade.subscribers.push(
+        //   participantFacade.leaveObservable.subscribe((data: any) => {
+        //     // data.type: disconnect, leave, p2pClosed
+        //     // disconnect: socket.io generated when connection is broken/refreshed/network issue
+        //     // leave: when uuser leaves explicitly
+        //     // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+
+        //     if (
+        //       this.appContext.screenshareStream &&
+        //       this.appContext.screenshareStream.user
+        //     ) {
+        //       if (
+        //         this.appContext.screenshareStream.user.userUUID ==
+        //         participantFacade.userUUID
+        //       ) {
+        //         this.appContext.screenshareStream = null;
+        //       }
+        //     }
+
+        //     if (this.participantCards[participantFacade.userUUID]) {
+        //       this.error.showErrorMessage(
+        //         `${participantFacade.participant.userName} left!`
+        //       );
+
+        //       this.logger.info(
+        //         "UI",
+        //         `${participantFacade.participant.userName} disconnected from Meeting`,
+        //         {
+        //           of: participantFacade.participant.userUUID,
+        //           reason: data
+        //         }
+        //       );
+
+        // this.removeParticipantCard(participantFacade.userUUID);
+        //       this.meetingFacade.cleanUp(participantFacade.userUUID);
+        //       this.chatMembers = _.filter(
+        //         this.chatMembers,
+        //         function (participant, index) {
+        //           return (
+        //             participant.userUUID != participantFacade.userUUID
+        //           );
+        //         }
+        //       );
+        //     }
+        //   })
+        // );
+
+        // participantFacade.subscribers.push(
+        //   participantFacade.onMeetingEndObs().subscribe((data: any) => {
+        //     // data.type: disconnect, leave, p2pClosed
+        //     // disconnect: socket.io generated when connection is broken/refreshed/network issue
+        //     // leave: when uuser leaves explicitly
+        //     // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
+
+        //     if (
+        //       this.meetingFacade?.meetingData?.meetingUUID ==
+        //       data.meetingUUID
+        //     ) {
+        //       this.error.showErrorMessage(
+        //         `${participantFacade.participant.userName} ended meeting !`
+        //       );
+
+        //       if (
+        //         this.appContext.screenshareStream &&
+        //         this.appContext.screenshareStream.user
+        //       ) {
+        //         if (
+        //           this.appContext.screenshareStream.user.userUUID ==
+        //           participantFacade.userUUID
+        //         ) {
+        //           this.appContext.screenshareStream = null;
+        //         }
+        //       }
+
+        //       this.logger.info(
+        //         "UI",
+        //         `User=>"${participantFacade.participant.userName}" ended the Meeting=>"${this.meetingDetails.meetingName}"`,
+        //         {
+        //           meetingData: this.meetingDetails,
+        //           participantData: participantFacade.participant,
+        //           currentUser: this.appContext.currentUser,
+        //         },
+        //         this.meetingDetails["meetingUUID"]
+        //       );
+
+        //       Object.keys(this.participantDynRefs).map((userUUID) => {
+        //         this.participantDynRefs[userUUID].destroy();
+        //         delete this.participantDynRefs[userUUID];
+        //         delete this.participantCards[userUUID];
+        //       });
+
+        //       delete this.appContext.currentMeeting;
+        //       this.meetingFacade.fullCleanUp();
+        //       this.display = false;
+        //     }
+        //   })
+        // );
+      });
+
+    this.meetingFacade.removePartUI.subscribe((userUUID) => {
+      this.removeParticipantCard(userUUID);
+    });
+
+    // mandatory subscription
+    this.meetingFacade.newJanusPublisherListener().subscribe((data) => {});
+
+    this.meetingFacade.newUserJoinedListener().subscribe((data: any) => {
+      const { userUUID, userObj } = data;
+      if (userObj) {
+        console.log("[debug] new user joiend", userObj);
+
+        // this inturn will trigger addMeetingPeer, where UI can be created.
+        this.meetingFacade.addParticipant(userObj);
+      }
+    });
+  }
+
   parseGenerateImages(data) {
     if (data.allImages.length > 0) {
       this.previousGenImages = data.allImages;
@@ -254,74 +499,12 @@ export class MeetingDialogComponent implements OnInit {
 
     if (Object.keys(this.participantCards).length <= 4) {
       return {
-        "grid-template-columns": `repeat(${numUsers == 2 ? 1 : numColumns
-          }, 1fr)`,
+        "grid-template-columns": `repeat(${
+          numUsers == 2 ? 1 : numColumns
+        }, 1fr)`,
         "grid-template-rows": `repeat(${numUsers == 2 ? 2 : numRows}, 1fr)`,
       };
     }
-  }
-
-  ngAfterViewInit() {
-    try {
-      this.currentUser["userUUID"] = this.appContext.currentUser["userUUID"];
-      this.chatComponentFactory =
-        this.resolver.resolveComponentFactory(ChatComponent);
-      this.chatComponentReference = this.chatContainer.createComponent(
-        this.chatComponentFactory
-      ).instance;
-      this.chatComponentReference.initializeChatHandler(this);
-
-      this.chatComponentReference.chatUser = "everyone";
-      this.chatComponentReference.chatUserselected = "everyone";
-      this.chatComponentReference.selectedChatUser = "Select User";
-      this.chatComponentReference.loadChatHistory();
-
-      if (window.innerWidth > 1090) {
-        setTimeout(() => {
-          let offset = $(".meeting-dialog-close-icon").offset();
-          // if (offset)
-          // this.chatComponentReference.chatWindow.nativeElement.style.transform = `translate3d(${offset.left + 65}px, 10%, 0px)`;
-        }, 1000);
-      }
-
-      this.appContext.peermanager = new PeertoPeerManager(this.inject);
-      if (this.newMeeting == true) {
-        // join click, new meeting
-        this.startMeeting();
-      } else {
-        // join via link
-        this.joinMeeting();
-      }
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside ngAfterViewInit() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
-
-    this.common.requestListObs.subscribe((data: any) => {
-      if (data && data.length > 0) {
-        setTimeout(() => {
-          if (this.tooltip) this.tooltip.show();
-        }, 0);
-      }
-    });
-
-    // const resizeObserver = new ResizeObserver((entries) => {
-    //   const entry = entries[0];
-    //   console.log("+++ENTRY", entries);
-
-    //   if (entry) {
-    //   }
-    // });
-
-    // setTimeout(() => {
-    //   resizeObserver.observe(
-    //     document.querySelector(".meeting-dialog .participant-cards-container")
-    //   );
-    // }, 200);
   }
 
   allowHost(type) {
@@ -417,7 +600,8 @@ export class MeetingDialogComponent implements OnInit {
 
           this.logger.info(
             "UI",
-            `Profile pic change of ${this.currentUser["userName"] || this.currentUser.userUUID
+            `Profile pic change of ${
+              this.currentUser["userName"] || this.currentUser.userUUID
             } success `,
             { imageAI: this.selectedAIType },
             this.meetingDetails["meetingUUID"]
@@ -455,7 +639,8 @@ export class MeetingDialogComponent implements OnInit {
     this.meetingFacade.deleteProfile(() => {
       this.logger.info(
         "UI",
-        `Profile picture deletion of ${this.currentUser["userName"] || this.currentUser.userUUID
+        `Profile picture deletion of ${
+          this.currentUser["userName"] || this.currentUser.userUUID
         } is success `,
         {},
         this.meetingDetails["meetingUUID"]
@@ -464,41 +649,15 @@ export class MeetingDialogComponent implements OnInit {
     return false;
   }
 
-  async startMeeting() {
-    try {
-      this.hostFacade = this.meetingFacade.getHost();
-
-      let isInitiated: any = await this.meetingFacade.joinMeeting(
-        this.token,
-        this.appContext.currentUser,
-        this.meetingDetails
-      );
-
-      if (isInitiated) {
-        this.meetingOperation("started");
-      }
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside startMeeting() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
-  }
-
   addParticipantUICard(participantFacade: any) {
     return new Promise(async (resolve, reject) => {
       try {
-        let participantCardRef =
+        let participantCardRef: ParticipantCardComponent =
           this.participantCards[participantFacade.userUUID] || null;
+
         if (participantCardRef) {
           participantCardRef.participantFacade = participantFacade;
-          participantCardRef.participant = participantFacade.participant;
-
-          if (!participantFacade.isSelf()) {
-            participantCardRef.createObservers(this.meetingFacade);
-          }
+          participantFacade.uiCardRef = participantCardRef;
 
           resolve("done");
           return;
@@ -511,29 +670,20 @@ export class MeetingDialogComponent implements OnInit {
         let participantDyRef = this.participantsContainer.createComponent(
           this.participantComponentFactory
         );
-
         participantCardRef = participantDyRef.instance;
+        participantCardRef.meetingDialogRef = this;
         this.participantDynRefs[participantFacade.userUUID] = participantDyRef;
+
         participantCardRef.participantFacade = participantFacade;
+        participantFacade.uiCardRef = participantCardRef;
         this.participantCards[participantFacade.userUUID] = participantCardRef;
 
-        if (
-          participantFacade.participant.userUUID ==
-          this.appContext.currentUser.userUUID
-        ) {
-          participantCardRef.participant = this.currentUser;
-        } else {
+        if (!isSelf) {
           this.chatMembers.push(participantFacade);
         }
-        participantCardRef.initMeetingDialogHandler(this);
-
-        if (!participantFacade.isSelf())
-          participantCardRef.createObservers(this.meetingFacade);
 
         this.windowResize = "default";
-        if (participantFacade.isSelf()) {
-          this["selfFacade"] = participantFacade;
-        }
+
         this.logger.info(
           "UI",
           isSelf
@@ -541,10 +691,16 @@ export class MeetingDialogComponent implements OnInit {
             : `Participant '${participantFacade.participant.userName}' added to UI.`,
           { participantData: participantFacade.participant }
         );
-        this.appContext.initTour('meetingDialog', true);
+
+        this.appContext.initTour("meetingDialog", true);
+
+        console.log(
+          "[debug] UI card added: " + participantFacade.userName,
+          participantCardRef
+        );
+
         this.keyBoardShortcuts();
 
-        // console.log("+++SFthis.participantsContainer.nativeElement", this.participantCardContainerRef.nativeElement.scrollHeight)
         this.calculateScrollAndShowDown(
           this.participantCardContainerRef.nativeElement
         );
@@ -571,80 +727,39 @@ export class MeetingDialogComponent implements OnInit {
     return (
       this.participantCardContainerRef?.nativeElement?.scrollHeight >
       this.participantCardContainerRef?.nativeElement?.scrollTop +
-      this.participantCardContainerRef?.nativeElement?.clientHeight
+        this.participantCardContainerRef?.nativeElement?.clientHeight
     );
-  }
-
-  async joinMeeting() {
-    this.api
-      .getMeetingDetails(this.meetingDetails.meetingUUID)
-      .subscribe(async (newMeetingData: any) => {
-        let meetingDetails = newMeetingData.meetingData;
-        if (
-          meetingDetails.meetingEnded == "true" &&
-          meetingDetails.createdby !== this.appContext.currentUser.userUUID
-        ) {
-          this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
-          this.common.nextMessageAwait.next({
-            main: "Meeting Has Ended!",
-            sub: "Meeting you are trying to join has ended.",
-          });
-          return;
-        } else {
-          try {
-            let isJoinedMeeting = await this.meetingFacade.joinMeeting(
-              this.token,
-              this.appContext.currentUser,
-              this.meetingDetails
-            );
-            this.hostFacade = this.meetingFacade.getHost();
-
-            if (isJoinedMeeting) {
-              this.meetingOperation("joined");
-            }
-          } catch (error) {
-            this.logger.error(
-              "UI",
-              "Angular exception handler inside joinMeeting() in meeting-dialog.component",
-              error
-            );
-          }
-        }
-      });
   }
 
   async meetingOperation(type: string) {
     try {
       this.appContext["currentMeeting"] = this.meetingDetails;
       let isHost =
-        this.appContext.currentUser.userUUID == this.meetingDetails.createdby
-          ? "(Host)"
-          : "";
-      if ((type == "joined" || type == "started") && !isHost) {
-        this.meetingFacade.approvalStatusListener().subscribe((data: any) => {
-          if (data.cstatus === "approved") {
-            this.logger.info("UI", "Approved to join meeting", {});
-            this.showconfirm = false;
-            this.display = true;
-            clearTimeout(this.approvalTimeout);
+        this.appContext.currentUser.userUUID == this.meetingDetails.createdby;
 
-            this.addSelfUICard();
-            this.participantOperation();
+      this.meetingFacade.approvalStatusObs.subscribe(async (data: any) => {
+        if (data.cstatus === "approved") {
+          this.logger.info("UI", "Approved to join meeting");
+          this.showconfirm = false;
+          this.display = true;
+
+          await this.addSelfUICard();
+
+          if (this.appContext.isServer) {
+            console.log("[debug] active users", data.activeUsers);
+            data.activeUsers.map((userObj) => {
+              if (userObj.userUUID != this.appContext.currentUser.userUUID) {
+                console.log("[debug] adding user", userObj);
+                this.meetingFacade.addParticipant(userObj, null, true);
+              }
+            });
           }
-        });
 
-        this.meetingFacade.makeJoinRequest((data) => { },
-          this.meetingDetails["meetingUUID"]);
-      } else {
-        // Host case
-        this.showconfirm = false;
-        this.display = true;
-        clearTimeout(this.approvalTimeout);
-        this.addSelfUICard();
-        this.participantOperation();
-      }
+          this.meetingFacade.sendPeerStatus();
+        }
+      });
 
-      this.cd.detectChanges();
+      this.meetingFacade.makeJoinRequest(this.meetingDetails.meetingUUID);
     } catch (error) {
       this.logger.error(
         "UI",
@@ -655,179 +770,39 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   async addSelfUICard() {
-    try {
-      this.selfUserData = await this.meetingFacade.getSelfUser();
-      this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
-      this.selectedAIPrevImage = this.selfUserData?.participant?.profile;
-      this.meetingFacade.requestQueueListListener().subscribe(() => { });
+    return new Promise(async (resolve, reject) => {
+      try {
+        this.selfUserData = await this.meetingFacade.getSelfUser();
+        this.currentUser = this.selfUserData[Object.keys(this.selfUserData)[0]];
+        this.selectedAIPrevImage = this.selfUserData?.participant?.profile;
 
-      if (window.innerWidth < 992) {
-        setTimeout(() => {
-          if (this.platform.ANDROID || this.platform.IOS) {
-            this.appContext.isMobile = true;
-          }
-        }, 0);
+        if (window.innerWidth < 992) {
+          setTimeout(() => {
+            if (this.platform.ANDROID || this.platform.IOS) {
+              this.appContext.isMobile = true;
+            }
+          }, 0);
+        }
+
+        console.log("[debug] adding self card");
+        await this.addParticipantUICard(this.selfUserData);
+        resolve("done");
+      } catch (error) {
+        reject(error);
+        this.logger.error(
+          "UI",
+          "Angular exception handler inside addParticipantUICard() in meeting-dialog.component",
+          error,
+          this.meetingDetails.meetingUUID
+        );
       }
-
-      await this.addParticipantUICard(this.selfUserData);
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside addParticipantUICard() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
+    });
   }
 
-  participantOperation() {
-    try {
-      this.subscribers.map((s) => s && s.unsubscribe());
-      this.subscribers.push(
-        this.meetingFacade
-          .addMeetingPeerListener()
-          .subscribe(async (participantFacade: Participant) => {
-            console.log(
-              `[peerConnection][${participantFacade.userUUID}][Mdialog] Got new participantFacade of ${participantFacade.userName}`,
-              participantFacade
-            );
-            if (
-              this.meetingFacade?.meetingData?.meetingUUID ==
-              participantFacade.meetingUUID
-            ) {
-              await this.addParticipantUICard(participantFacade);
-
-              this.logger.info(
-                "UI",
-                "Addmeetingpeer - added Participant UI card",
-                { of: participantFacade.userUUID }
-              );
-
-              participantFacade.subscribers.push(
-                participantFacade.onConnect().subscribe((data: any) => {
-                  console.log(
-                    `[peerConnection][${participantFacade.userUUID}][Mdialog] ${participantFacade.userName} connected`,
-                    participantFacade
-                  );
-                  if (this.myTime[participantFacade.userUUID]) {
-                    clearTimeout(this.myTime[participantFacade.userUUID]);
-                  }
-                })
-              );
-
-              participantFacade.subscribers.push(
-                participantFacade.leaveObservable.subscribe((data: any) => {
-                  // data.type: disconnect, leave, p2pClosed
-                  // disconnect: socket.io generated when connection is broken/refreshed/network issue
-                  // leave: when uuser leaves explicitly
-                  // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
-
-                  if (
-                    this.appContext.screenshareStream &&
-                    this.appContext.screenshareStream.user
-                  ) {
-                    if (
-                      this.appContext.screenshareStream.user.userUUID ==
-                      participantFacade.userUUID
-                    ) {
-                      this.appContext.screenshareStream = null;
-                    }
-                  }
-
-                  if (this.participantCards[participantFacade.userUUID]) {
-                    this.error.showErrorMessage(
-                      `${participantFacade.participant.userName} left!`
-                    );
-
-                    this.logger.info(
-                      "UI",
-                      `${participantFacade.participant.userName} disconnected from Meeting`,
-                      {
-                        of: participantFacade.participant.userUUID,
-                        reason: data
-                      }
-                    );
-
-                    this.participantDynRefs[
-                      participantFacade.userUUID
-                    ].destroy();
-                    delete this.participantDynRefs[participantFacade.userUUID];
-                    delete this.participantCards[participantFacade.userUUID];
-
-                    this.meetingFacade.cleanUp(participantFacade.userUUID);
-                    this.chatMembers = _.filter(
-                      this.chatMembers,
-                      function (participant, index) {
-                        return (
-                          participant.userUUID != participantFacade.userUUID
-                        );
-                      }
-                    );
-                  }
-                })
-              );
-
-              participantFacade.subscribers.push(
-                participantFacade.onMeetingEndObs().subscribe((data: any) => {
-                  // data.type: disconnect, leave, p2pClosed
-                  // disconnect: socket.io generated when connection is broken/refreshed/network issue
-                  // leave: when uuser leaves explicitly
-                  // p2pClosed: generated by peerConnection object when p2p connection failed or disconnected.
-
-                  if (
-                    this.meetingFacade?.meetingData?.meetingUUID ==
-                    data.meetingUUID
-                  ) {
-                    this.error.showErrorMessage(
-                      `${participantFacade.participant.userName} ended meeting !`
-                    );
-
-                    if (
-                      this.appContext.screenshareStream &&
-                      this.appContext.screenshareStream.user
-                    ) {
-                      if (
-                        this.appContext.screenshareStream.user.userUUID ==
-                        participantFacade.userUUID
-                      ) {
-                        this.appContext.screenshareStream = null;
-                      }
-                    }
-
-                    this.logger.info(
-                      "UI",
-                      `User=>"${participantFacade.participant.userName}" ended the Meeting=>"${this.meetingDetails.meetingName}"`,
-                      {
-                        meetingData: this.meetingDetails,
-                        participantData: participantFacade.participant,
-                        currentUser: this.appContext.currentUser,
-                      },
-                      this.meetingDetails["meetingUUID"]
-                    );
-
-                    Object.keys(this.participantDynRefs).map((userUUID) => {
-                      this.participantDynRefs[userUUID].destroy();
-                      delete this.participantDynRefs[userUUID];
-                      delete this.participantCards[userUUID];
-                    });
-
-                    delete this.appContext.currentMeeting;
-                    this.meetingFacade.fullCleanUp();
-                    this.display = false;
-                  }
-                })
-              );
-            }
-          })
-      );
-    } catch (error) {
-      this.logger.error(
-        "UI",
-        "Angular exception handler inside participantOperation() in meeting-dialog.component",
-        error,
-        this.meetingDetails.meetingUUID
-      );
-    }
+  removeParticipantCard(userUUID) {
+    this.participantDynRefs[userUUID].destroy();
+    delete this.participantDynRefs[userUUID];
+    delete this.participantCards[userUUID];
   }
 
   calculateScrollAndShowDown(target) {
@@ -917,7 +892,7 @@ export class MeetingDialogComponent implements OnInit {
         if (data.status === "failed") {
           this.aiError = true;
           this.aiErrorMsg = data.message;
-          if(data.error) {
+          if (data.error) {
             this.aiErrorMsg = this.aiErrorMsg + "\n" + data.error.message;
           }
           return;
@@ -945,7 +920,7 @@ export class MeetingDialogComponent implements OnInit {
         this.logger.info("UI", `Generated AI image`, {
           prompt: this.aiPrompt,
           images: [...this.twinImages].map((e) => {
-            return { type: e.type, imageID: e.imageID }
+            return { type: e.type, imageID: e.imageID };
           }),
         });
       })
@@ -985,13 +960,11 @@ export class MeetingDialogComponent implements OnInit {
     if (this.meetingFacade.getPlatformDetails().platform_type == "desktop") {
       this.meetingFacade.logger.info(
         "UI",
-        `User=>'${this.appContext.currentUser["userName"]}' ${this.meetingFacade.screenShareStream ? "Stopped" : "Started"
-        } screenshare from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]
-        }'`,
-        {
-          currentUser: this.appContext.currentUser,
-          meetingDetails: this.meetingFacade.meetingData,
-        }
+        `User=>'${this.appContext.currentUser["userName"]}' ${
+          this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
+        } screenshare from meeting-control in meeting=>'${
+          this.meetingFacade.meeting["meetingName"]
+        }'`
       );
 
       this.meetingFacade.startScreenshare();
@@ -1044,7 +1017,7 @@ export class MeetingDialogComponent implements OnInit {
       if (document.querySelectorAll(".sharing-container").length) {
         let midPosition =
           document.querySelectorAll(".sharing-container")[0]["offsetHeight"] /
-          2 -
+            2 -
           40;
         let translateValue = `translate(0px, ${midPosition}px)`;
 
@@ -1063,6 +1036,7 @@ export class MeetingDialogComponent implements OnInit {
   }
 
   keyBoardShortcuts() {
+    return;
     try {
       let self = this,
         operation;
@@ -1215,6 +1189,7 @@ export class MeetingDialogComponent implements OnInit {
       } else {
         this.meetingFacade.leaveMeeting();
       }
+
       delete this.meetingFacade;
 
       // hide dialogs
@@ -1224,6 +1199,9 @@ export class MeetingDialogComponent implements OnInit {
       this.appContext.stopLocalStream();
       delete this.appContext.currentMeeting;
       delete this.appContext.currentMeetingDialog;
+
+      // this.router.navigate(['/']);
+      // location.reload();
       $("#meeting-dialog").remove();
       $(this.chatComponentReference.chatWindow.nativeElement).remove();
       $(window).off("keydown");

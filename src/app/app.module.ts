@@ -121,9 +121,7 @@ import { CreatemeetingComponent } from "./root-page/createmeeting/createmeeting.
 import { AwaitconfirmComponent } from "./root-page/awaitconfirm/awaitconfirm.component";
 import { JoinoptionsComponent } from "./root-page/joinoptions/joinoptions.component";
 import { HostApprovalComponent } from "./meeting-dialog/host-approval/host-approval.component";
-import { UserCardComponent } from "./portal/user-card/user-card.component";
 import { DebugWindowComponent } from "./portal/debug-window/debug-window.component";
-import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.component";
 import { AboutComponent } from "./about/about.component";
 import { ContactComponent } from "./contact/contact.component";
 import { TermsComponent } from "./terms/terms.component";
@@ -142,6 +140,8 @@ import { TipGeofenceComponent } from "./tip-geofence/tip-geofence.component";
 import { MyFilterPipe } from "./pipes/filter";
 import { Ng2TelInputModule } from "ng2-tel-input";
 import { OtuTransformPipe } from "./otu-transform.pipe";
+import { TestingComponent } from "./testing/testing.component";
+import { TestingUserComponent } from "./testing/testing-user/testing-user.component";
 
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
@@ -194,10 +194,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     CreatemeetingComponent,
     JoinoptionsComponent,
     HostApprovalComponent,
-    UserCardComponent,
     DebugWindowComponent,
-    ScreensharePortalComponent,
-
     MapComponent,
     TipComponent,
     TipGeofenceComponent,
@@ -208,6 +205,8 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ForgotPwdComponent,
     RecordingsComponent,
     OtuTransformPipe,
+    TestingComponent,
+    TestingUserComponent
   ],
   entryComponents: [],
   imports: [

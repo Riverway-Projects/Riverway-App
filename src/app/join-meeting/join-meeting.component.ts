@@ -1,17 +1,8 @@
 import { Component } from "@angular/core";
 import { Output, EventEmitter } from "@angular/core";
-import {
-  ActivatedRoute,
-  Event,
-  Router,
-  RoutesRecognized,
-} from "@angular/router";
+import { ActivatedRoute } from "@angular/router";
 import { ApiService } from "./../service/api.service";
 import { ContextService } from "../service/context.service";
-import { RtcService } from "./../service/rtc.service";
-import { LoggerService } from "./../service/logger/logger.service";
-
-import { environment } from "src/environments/environment";
 
 @Component({
   selector: "app-join-meeting",
@@ -28,9 +19,6 @@ export class JoinMeetingComponent {
   constructor(
     public appContext: ContextService,
     private api: ApiService,
-    private rtc: RtcService,
-    private logger: LoggerService,
-    private router: Router,
     private route: ActivatedRoute
   ) {}
 
@@ -38,14 +26,20 @@ export class JoinMeetingComponent {
     this.route.queryParams.subscribe((params) => {
       let otum = params.otum;
       this.api.meetingCheck(otum).subscribe((data: any) => {
-        if(data.status == 'failed') {
-          this.appContext.showSnackBar('error', 'Something went wrong. Please try again', 2000);
+        console.log("aasfasf2", data);
+
+        if (data.status == "failed") {
+          this.appContext.showSnackBar(
+            "error",
+            "Something went wrong. Please try again",
+            2000
+          );
           return;
         }
-        
+
         this.meetingData = data;
         this.appContext.meetingCheckData = data;
-        this.appContext.checkAndEndTour('root');
+        this.appContext.checkAndEndTour("root");
       });
     });
   }
@@ -66,6 +60,13 @@ export class JoinMeetingComponent {
     }
 
     this.api.createUser({ userName: this.username }).subscribe((userData) => {
+      const {
+        userObj: { token },
+      } = userData;
+      
+      if (token) {
+        localStorage.setItem("token", token);
+      }
       location.reload();
     });
   }

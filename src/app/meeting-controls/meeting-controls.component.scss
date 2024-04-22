@@ -19,6 +19,13 @@ label {
   margin-top: 10px;
 }
 
+.landscape-mode {
+  .bottom-control-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, 1fr);
+  }
+}
+
 .bottom-control-panel {
   width: 100%;
   height: 100%;

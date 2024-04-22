@@ -10,9 +10,9 @@ export class CommonService {
   approveRequestObs = new Subject();
   debugOpen = new Subject();
   hostWantsTounMuteObs = new Subject();
-  screenShareStream = new Subject();
   scheduleMeeting = new Subject();
   nextMessageAwait = new Subject();
+  screenShareStream = new Subject();
   createUser = new Subject();
   auth = new Subject();
   feedback = new Subject();

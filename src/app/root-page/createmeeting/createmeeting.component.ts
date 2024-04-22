@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { ApiService } from "../../service/api.service";
 import { LoggerService } from "../../service/logger/logger.service";
 import { ContextService } from "../../service/context.service";
+import { JanusService } from "../../service/janus.service";
 
 @Component({
   selector: "app-createmeeting",
@@ -25,7 +26,8 @@ export class CreatemeetingComponent implements OnInit {
     private api: ApiService,
     private appContext: ContextService,
     private formBuilder: FormBuilder,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private janusApi: JanusService
   ) {}
 
   ngOnInit() {
@@ -39,11 +41,19 @@ export class CreatemeetingComponent implements OnInit {
           Validators.pattern(/^[0-9a-zA-Z ]/),
         ],
       ],
+      userName: [
+        "",
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(23),
+          Validators.pattern(/^[0-9a-zA-Z ]/),
+        ],
+      ],
     });
 
     this.appContext.isActiveInMeeting = true;
-    this.appContext.checkAndEndTour('root');
-
+    this.appContext.checkAndEndTour("root");
   }
 
   close() {
@@ -55,13 +65,39 @@ export class CreatemeetingComponent implements OnInit {
     return this.registerForm.controls;
   }
 
-  createMeeting() {
+  async createMeeting() {
     if (!this.isAgreed) {
       return;
     }
+
     this.isSubmitted = true;
     let regex = new RegExp(this.pattern);
     this.disableCreateButton = true;
+
+    if (!this.appContext.currentUser) {
+      let userData = await this.api
+        .createUser({ userName: this.registerForm.value.userName })
+        .toPromise();
+
+      if (userData.status !== "success") {
+        this.appContext.showSnackBar(
+          "error",
+          "Error creating user. Please try again.",
+          2000
+        );
+        return;
+      } else {
+        const {
+          userObj: { token },
+        } = userData;
+
+        this.appContext.currentUser = userData.userObj;
+
+        if (token) {
+          localStorage.setItem("token", token);
+        }
+      }
+    }
 
     if (
       this.registerForm.value.meetingName &&
@@ -74,7 +110,7 @@ export class CreatemeetingComponent implements OnInit {
           meetingName: this.registerForm.value.meetingName,
           isOnlyScreen: this.isOnlyScreen.toString(),
         })
-        .subscribe((meetingData: any) => {
+        .subscribe(async (meetingData: any) => {
           if (meetingData.status == "failed") {
             this.disableCreateButton = false;
             this.isSubmitted = false;
@@ -85,14 +121,48 @@ export class CreatemeetingComponent implements OnInit {
             );
             this.logger.error("UI", `Error creating meeting.`, meetingData);
           } else {
-            this.createMeetingOutput.next(meetingData);
-            this.disableCreateButton = false;
+            const { meetingOTUM, meetingName, meetingUUID } = meetingData;
 
-            this.logger.info("UI", `Created a meeting`, {
-              ...this.appContext.removeTokenFromMeetingData(
-                meetingData.meetingData
-              ),
-            });
+            if (!this.appContext.isServer) {
+              this.logger.info("UI", `Created a meeting`, {
+                meetingUUID: meetingData.meetingUUID,
+              });
+              this.createMeetingOutput.next(meetingData);
+              return;
+            }
+
+            try {
+              let { data: abRoom } = await this.janusApi.createRoom(
+                "ab",
+                Number(meetingOTUM),
+                meetingName,
+                meetingUUID
+              );
+              let { data: vrRoom } = await this.janusApi.createRoom(
+                "vr",
+                Number(meetingOTUM),
+                meetingName,
+                meetingUUID
+              );
+
+              if (
+                abRoom.response.audiobridge == "created" &&
+                vrRoom.response.videoroom == "created"
+              ) {
+                this.logger.info("UI", `Created a meeting`, {
+                  meetingUUID: meetingData.meetingUUID,
+                });
+                this.createMeetingOutput.next(meetingData);
+              }
+            } catch (e) {
+              this.appContext.showSnackBar(
+                "error",
+                "Error creating meeting. Please try again.",
+                2000
+              );
+            } finally {
+              this.disableCreateButton = false;
+            }
 
             this.api
               .updateUserDetails({

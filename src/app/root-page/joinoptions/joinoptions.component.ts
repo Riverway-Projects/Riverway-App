@@ -17,12 +17,12 @@ import * as moment from "moment";
 })
 export class JoinoptionsComponent implements OnInit {
   @Input() meetingDetails: any;
-  @Output() userInput = new EventEmitter<any>();
+  @Output() createMeetingDialog = new EventEmitter<any>();
   @Output() hide = new EventEmitter<any>();
 
   moment = moment;
   display: Boolean = true;
-  muteAudio: Boolean = false;
+  isAudioOn: boolean = false;
   isDisabledCreateMeetBtn: Boolean = false;
   isOnlyScreen = "false";
   disableJoinButton = false;
@@ -39,12 +39,12 @@ export class JoinoptionsComponent implements OnInit {
   ngOnInit() {
     this.appContext.isActiveInMeeting = true;
     this.isOnlyScreen = this.meetingDetails.isOnlyScreen;
-    this.appContext.checkAndEndTour('root');
+    this.appContext.checkAndEndTour("root");
   }
 
   // ngAfterViewInit() {
   //   setTimeout(() => {
-  //     this.joinMeeting("withVideo");
+  //     this.joinMeeting("withoutVideo");
   //   }, 0);
   // }
 
@@ -57,38 +57,33 @@ export class JoinoptionsComponent implements OnInit {
 
     this.disableJoinButton = true;
     this.logger.setMeeting(this.meetingDetails);
-    this.api
-      .getMeetingDetails(this.meetingDetails.meetingUUID)
-      .subscribe((newMeetingData: any) => {
-        let meetingDetails = newMeetingData.meetingData;
 
-        if (
-          meetingDetails.meetingEnded == "true" &&
-          meetingDetails.createdby !== this.appContext.currentUser.userUUID
-        ) {
-          this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
-          this.common.nextMessageAwait.next({
-            main: "Meeting Has Ended!",
-            sub: "Meeting you are trying to join has ended.",
-          });
-
-          this.disableJoinButton = false;
-          return;
-        }
-
-        this.userInput.next({
-          audioKind: this.muteAudio,
-          videoKind: kind,
-          cb: () => {
-            this.disableJoinButton = false;
-          },
-        });
-        this.logger.info("UI", `Join button click in join window.`, {
-          audio: this.muteAudio,
-          video: kind,
-          meetingName: this.meetingDetails.meetingName,
-        });
+    if (
+      this.meetingDetails.meetingEnded == "true" &&
+      this.meetingDetails.createdby !== this.appContext.currentUser.userUUID
+    ) {
+      this.appContext.showSnackBar("error", `Meeting has ended.`, 5000);
+      this.common.nextMessageAwait.next({
+        main: "Meeting Has Ended!",
+        sub: "Meeting you are trying to join has ended.",
       });
+
+      this.disableJoinButton = false;
+      return;
+    }
+
+    this.appContext.avSelected.videoKind = kind;
+    this.appContext.avSelected.audioKind = this.isAudioOn;
+
+    this.logger.info("UI", `Join button click in join window.`, {
+      audio: this.isAudioOn,
+      video: kind,
+      meetingName: this.meetingDetails.meetingName,
+    });
+
+    // call createMeetingDialog in root-page.
+    this.createMeetingDialog.next(true);
+    this.disableJoinButton = false;
   }
 
   close() {

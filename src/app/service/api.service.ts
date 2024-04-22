@@ -14,12 +14,7 @@ export class ApiService {
   util: any;
   cWindow: any = window;
 
-  constructor(
-    private _http: HttpClient,
-    public appContext: ContextService,
-    private event: EventService,
-    private router: Router
-  ) {
+  constructor(private _http: HttpClient, public appContext: ContextService) {
     this.util = new Utility();
   }
 
@@ -260,7 +255,7 @@ export class ApiService {
 
   createUser(data) {
     return this._http
-      .post(`${this.util.getApiUrl("createUser")}`, data, {
+      .post(`${this.util.getGroupUrl("createUser")}`, data, {
         withCredentials: true,
       })
       .pipe(
@@ -397,11 +392,10 @@ export class ApiService {
   }
 
   updateUserMeetingState(meetingUUID, userData) {
-
-    if(userData.profile) {
+    if (userData.profile) {
       delete userData.profile;
     }
-    
+
     // self user update for meeting state
     return this._http
       .post(
@@ -594,10 +588,10 @@ export class ApiService {
   }
 
   updateUserDetails(userData) {
-    if(userData.profile) {
+    if (userData.profile) {
       delete userData.profile;
     }
-    
+
     return this._http
       .post(
         `${this.util.getApiUrl("updateUserDetails")}`,
@@ -758,6 +752,30 @@ export class ApiService {
       );
   }
 
+  createUserAndGroup(meetingObject) {
+    return this._http
+      .post(`${this.util.getMeetingUrl("createMeeting")}`, meetingObject, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
+          (error) => {
+            if (error.error) {
+              // this.appContext.showSnackBar("error", "createMeeting error: " + error?.error?.error, 5000);
+              if (error.error.code == 40410) {
+                location.reload();
+              }
+            } else {
+              // this.appContext.showSnackBar("error", "createMeeting error: " + error?.message, 5000);
+            }
+            console.error(error);
+          }
+        )
+      );
+  }
+
   getAllMeetings() {
     return this._http
       .get(`${this.util.getMeetingUrl("getAllMeetings")}`, {
@@ -823,6 +841,27 @@ export class ApiService {
       );
   }
 
+  getMeetingDetailsWithToken(meetingUUID) {
+    return this._http
+      .post(
+        `${this.util.getMeetingUrl("getMeetingDetailsWithToken")}`,
+        { meetingUUID },
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(
+          // Log the result or error
+          (data) => {},
+          (error) => {
+            // this.appContext.showSnackBar("error", "getMeetingDetailsWithToken error: " + error.message, 5000);
+            console.error(error);
+          }
+        )
+      );
+  }
+
   getMeetingDetails(meetingUUID) {
     return this._http
       .post(
@@ -837,7 +876,7 @@ export class ApiService {
           // Log the result or error
           (data) => {},
           (error) => {
-            // this.appContext.showSnackBar("error", "getMeetingDetails error: " + error.message, 5000);
+            // this.appContext.showSnackBar("error", "getMeetingDetailsWithToken error: " + error.message, 5000);
             console.error(error);
           }
         )
@@ -1095,7 +1134,7 @@ export class ApiService {
   }
 
   createDummyUser() {
-    return;
+    return
     let randomKey = Math.floor(Math.random() * 1000 + 1);
     let userName = "user" + randomKey;
     let email = `user${randomKey}@test.com`;
@@ -1111,9 +1150,9 @@ export class ApiService {
             `dummy user ${userName} created`,
             2000
           );
-          setTimeout(() => {
-            location.reload();
-          }, 2000);
+          // setTimeout(() => {
+          location.reload();
+          // }, 2000);
         });
       });
     });

@@ -101,85 +101,85 @@ export class DebugWindowComponent implements OnInit {
     return htmlStr;
   }
   
-  async ngAfterViewInit() {
-    for (let userUUID in this.appContext.peermanager?.peers) {
-      let pco = this.appContext.peermanager.peers[userUUID];
-      let pc = pco.connection;
+  // async ngAfterViewInit() {
+  //   for (let userUUID in this.appContext.peermanager?.peers) {
+  //     let pco = this.appContext.peermanager.peers[userUUID];
+  //     let pc = pco.connection;
 
-      this.strIntervals[userUUID] = setInterval(async () => {
-        let stats = await pc.getStats(null);
-        let statsOutput = "";
-        this.relayCandidates[userUUID] = [];
+  //     this.strIntervals[userUUID] = setInterval(async () => {
+  //       let stats = await pc.getStats(null);
+  //       let statsOutput = "";
+  //       this.relayCandidates[userUUID] = [];
 
-        stats.forEach((report) => {
-          statsOutput +=
-            `<h2>Report: ${report.type}</h2>\n<strong>ID:</strong> ${report.id}<br>\n` +
-            `<strong>Timestamp:</strong> ${report.timestamp}<br>\n`;
+  //       stats.forEach((report) => {
+  //         statsOutput +=
+  //           `<h2>Report: ${report.type}</h2>\n<strong>ID:</strong> ${report.id}<br>\n` +
+  //           `<strong>Timestamp:</strong> ${report.timestamp}<br>\n`;
     
-          // Now the statistics for this report; we intentionally drop the ones we
-          // sorted to the top above
+  //         // Now the statistics for this report; we intentionally drop the ones we
+  //         // sorted to the top above
     
-          Object.keys(report).forEach((statName) => {
-            if (
-              statName !== "id" &&
-              statName !== "timestamp" &&
-              statName !== "type"
-            ) {
-              statsOutput += `<strong>${statName}:</strong> ${report[statName]}<br>\n`;
-            }
-          });
+  //         Object.keys(report).forEach((statName) => {
+  //           if (
+  //             statName !== "id" &&
+  //             statName !== "timestamp" &&
+  //             statName !== "type"
+  //           ) {
+  //             statsOutput += `<strong>${statName}:</strong> ${report[statName]}<br>\n`;
+  //           }
+  //         });
 
-          if(report.type == 'local-candidate') {
-            Object.keys(report).forEach((statName) => {
-              if(statName == 'candidateType' && report[statName] == 'relay') {
-                this.relayCandidates[userUUID].push({
-                  url: report.url,
-                  ip: report.ip,
-                  address: report.address,
-                  isRemote: report.isRemote,
-                  networkType: report.networkType,
-                  protocol: report.protocol,
-                  relayProtocol: report.relayProtocol
-                })
-              }
-            });
-          }
+  //         if(report.type == 'local-candidate') {
+  //           Object.keys(report).forEach((statName) => {
+  //             if(statName == 'candidateType' && report[statName] == 'relay') {
+  //               this.relayCandidates[userUUID].push({
+  //                 url: report.url,
+  //                 ip: report.ip,
+  //                 address: report.address,
+  //                 isRemote: report.isRemote,
+  //                 networkType: report.networkType,
+  //                 protocol: report.protocol,
+  //                 relayProtocol: report.relayProtocol
+  //               })
+  //             }
+  //           });
+  //         }
 
-          this.debugDataStr[userUUID] = statsOutput;
-        });
-      }, 1000)
+  //         this.debugDataStr[userUUID] = statsOutput;
+  //       });
+  //     }, 1000)
 
-      if(pc) {
-        getStats(
-          pc,
-          async (result) => {
-            if (this.isDestoryed) {
-              result.nomore();
-            }
+  //     if(pc) {
+  //       getStats(
+  //         pc,
+  //         async (result) => {
+  //           if (this.isDestoryed) {
+  //             result.nomore();
+  //           }
   
-            result.connectionType.remote.ipAddress;
-            result.connectionType.remote.candidateType;
-            result.connectionType.transport;
-            result.bandwidth.speed; // bandwidth download speed (bytes per second)
+  //           result.connectionType.remote.ipAddress;
+  //           result.connectionType.remote.candidateType;
+  //           result.connectionType.transport;
+  //           result.bandwidth.speed; // bandwidth download speed (bytes per second)
   
-            result.user = pco
-            result.connection = pc
-            result.custom = {}
-            if(pc) {
-              result.custom.config = pc.getConfiguration()
-              result.custom.localStream = pc.getLocalStreams()
-              result.custom.localStreamTracks = pc.getLocalStreams()[0]?.getTracks()
-              result.custom.remoteStream = pc.getRemoteStreams()
-              result.custom.remoteStreamTracks = pc.getRemoteStreams()[0]?.getTracks()
-              result.custom.senders = pc.getSenders()
-              result.custom.receivers = pc.getReceivers()
-              result.custom.transivers = pc.getTransceivers()
-            }
-            this.debugData[userUUID] = result;
-          },
-          1000
-        );
-      }
-    }
-  }
+  //           result.user = pco
+  //           result.connection = pc
+  //           result.custom = {}
+  //           if(pc) {
+  //             result.custom.config = pc.getConfiguration()
+  //             result.custom.localStream = pc.getLocalStreams()
+  //             result.custom.localStreamTracks = pc.getLocalStreams()[0]?.getTracks()
+  //             result.custom.remoteStream = pc.getRemoteStreams()
+  //             result.custom.remoteStreamTracks = pc.getRemoteStreams()[0]?.getTracks()
+  //             result.custom.senders = pc.getSenders()
+  //             result.custom.receivers = pc.getReceivers()
+  //             result.custom.transivers = pc.getTransceivers()
+  //           }
+  //           this.debugData[userUUID] = result;
+  //         },
+  //         1000
+  //       );
+  //     }
+  //   }
+  // }
 }

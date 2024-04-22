@@ -1,13 +1,12 @@
 <!-- <ion-app>
   <ion-router-outlet *ngIf="checkDataAvailable == true"></ion-router-outlet>
 </ion-app> -->
-<router-outlet *ngIf="checkDataAvailable == true"></router-outlet>
+<router-outlet></router-outlet>
 <div class="new-session">
   <h2>New Session Detected</h2>
   <h4>Only one session is allowed at a time.</h4>
   <p>Please close this tab</p>
 </div>
-
 <div class="global-info" *ngIf="appContext.showGlobalLoader">
   <img class="loading-p" src="assets/img/2.webp" alt="Riverway Logo" />
   <div

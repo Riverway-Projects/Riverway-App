@@ -23,11 +23,18 @@ export const environment = {
   version: config(),
   enableLocalLog: false,
   enableRegistrationCheck: false,
+  serverUrl: "https://sfu.riverway.in",
+  serverWsUrl: "ws://sfu.riverway.in:8188",
   iceServers: [
     "turn:turn.riverway.in:3478",
     "turn:turn.riverway.in:5349",
     "stun:stun.riverway.in:3478",
     "stun:stun.riverway.in:5349",
   ],
-  enableTour: false
+  iceUser: "riverway",
+  icePassword: "Apollo13",
+  enableTour: false,
+  janusAdminUrl: "https://sfu.riverway.in",
+  janusAdminPath: "/admin",
+  janusAdminPassword: "River$wayJanus##"
 };

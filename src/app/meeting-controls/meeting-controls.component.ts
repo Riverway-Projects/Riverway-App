@@ -22,7 +22,6 @@ import RecordRTC from "recordrtc";
 export class MeetingControlsComponent implements OnInit {
   @Input("selfUserData") selfUserData: SelfUser;
   @Input("meetingFacade") meetingFacade: Meeting;
-  @Input("isLandscapeMobileView") isLandscapeMobileView: Meeting;
   @Input("participantCards") participantCards: any;
   @Output() toggleWhiteBoard = new EventEmitter<boolean>();
   @Output() toggleScreenshareMobile = new EventEmitter<boolean>();
@@ -58,12 +57,7 @@ export class MeetingControlsComponent implements OnInit {
   showParticipantListWindow() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]}'`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meetingData,
-      },
-      this.meetingFacade.meetingData["meetingUUID"]
+      `User=>'${this.appContext.currentUser["userName"]}' opened participants-list window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`
     );
 
     this.appContext.showParticipantWindow.next("show");
@@ -72,12 +66,7 @@ export class MeetingControlsComponent implements OnInit {
   showInvite() {
     this.meetingFacade.logger.info(
       "UI",
-      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meetingData["meetingName"]}'`,
-      {
-        currentUser: this.appContext.currentUser,
-        meetingDetails: this.meetingFacade.meetingData,
-      },
-      this.meetingFacade.meetingData["meetingUUID"]
+      `User=>'${this.appContext.currentUser["userName"]}' opened invite window from meeting-control in meeting=>'${this.meetingFacade.meeting["meetingName"]}'`
     );
 
     this.appContext.showMeetingInvite = true;
@@ -131,14 +120,10 @@ export class MeetingControlsComponent implements OnInit {
       this.meetingFacade.logger.info(
         "UI",
         `User=>'${this.appContext.currentUser["userName"]}' ${
-          this.meetingFacade.screenShareStream ? "Stopped" : "Started"
+          this.meetingFacade.screenShareStarted ? "Stopped" : "Started"
         } screenshare from meeting-control in meeting=>'${
-          this.meetingFacade.meetingData["meetingName"]
-        }'`,
-        {
-          currentUser: this.appContext.currentUser,
-          meetingDetails: this.meetingFacade.meetingData,
-        }
+          this.meetingFacade.meeting["meetingName"]
+        }'`
       );
 
       this.meetingFacade.startScreenshare();
@@ -248,7 +233,7 @@ export class MeetingControlsComponent implements OnInit {
       document.body.appendChild(a);
       a.style = "display: none";
       a.href = url;
-      a.download = `${this.meetingFacade.meetingData["meetingName"]}.webm`;
+      a.download = `${this.meetingFacade.meeting["meetingName"]}.webm`;
       a.click();
       window.URL.revokeObjectURL(url);
 
@@ -261,7 +246,7 @@ export class MeetingControlsComponent implements OnInit {
         if (!timeout) {
           this.cWindow.open(
             `${location.origin}/recordings/${btoa(
-              this.meetingFacade.meetingData["meetingUUID"]
+              this.meetingFacade.meeting["meetingUUID"]
             )}`
           );
         }

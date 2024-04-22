@@ -17,6 +17,9 @@ import { Meeting } from "../controller/meeting";
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 import { TourService } from "ngx-ui-tour-ngx-bootstrap";
 import { tour } from "../tour";
+import { JPeer } from "../controller/janus/jpeer";
+import { PeertoPeerManager } from "../controller/peertopeermanager";
+import { SelfUser } from "../controller/selfuser";
 
 @Injectable({
   providedIn: "root",
@@ -24,7 +27,7 @@ import { tour } from "../tour";
 export class ContextService {
   rtcServerConnected = false;
   joinNotify = new Audio();
-  peermanager: any;
+  peermanager: PeertoPeerManager;
   meetingCheckData: any;
   servers: any = {
     iceTransportPolicy: "all",
@@ -32,8 +35,8 @@ export class ContextService {
     iceServers: [
       {
         urls: environment.iceServers,
-        username: "riverway",
-        credential: "Apollo13",
+        username: environment.iceUser,
+        credential: environment.icePassword,
       },
     ],
   };
@@ -54,6 +57,7 @@ export class ContextService {
   userToken = "";
   socketToken = null;
   displayPicture = null;
+  jpeer: JPeer = null;
 
   showLoader = false;
   isOnline = false;
@@ -74,7 +78,6 @@ export class ContextService {
   createJoinMeetingDialog = new BehaviorSubject({});
   createMeetingDialogTrigger = new BehaviorSubject("");
   getUsersTrigger = new BehaviorSubject("");
-  getMeetingsTrigger = new BehaviorSubject("");
   restartMeetingTrigger = new BehaviorSubject("");
   groupEditTrigger = new BehaviorSubject("");
   groupDeleteTrigger = new BehaviorSubject("");
@@ -117,7 +120,7 @@ export class ContextService {
     drawingBoardPeers: {},
   };
 
-  screenshareStream = null;
+  screenshareStream: null | any = {};
   screensharePeerObj: any = {};
   screenshareEl = null;
 
@@ -133,7 +136,6 @@ export class ContextService {
   showJoinButton = false;
   meetingDialogsContainer;
   meetingType;
-  participantsSpeakings = [];
   participantSpeakingTrigger;
   participantsSpeaking = Observable.create((observer) => {
     this.participantSpeakingTrigger = observer;
@@ -159,7 +161,7 @@ export class ContextService {
   connectionClient: any;
   videos: any;
   localVideo: any;
-  localStream: any;
+  localStream: MediaStream | null;
   userIDTrackMap: any;
   areUsersSpeaking: Boolean = false;
   // selectedSpeakerType= "Active";
@@ -182,7 +184,7 @@ export class ContextService {
   allDeviceStreams: any = {};
   soundMeterObjs: any = {};
 
-  selfUserRef: any = {};
+  selfUserRef: SelfUser;
   isShowScreenShare: Boolean = false;
   debugWindowRef = null;
   isActiveInMeeting = false;
@@ -259,6 +261,10 @@ export class ContextService {
   doorBellSound: any;
   skippedTour = [];
   editScheduleMeetingObj = null;
+  isServer = true;
+  avSelected = { videoKind: "withoutVideo", audioKind: false };
+  globalABAudio: any;
+  globalSS: any;
 
   constructor(
     private rtc: RtcService,
@@ -363,11 +369,6 @@ export class ContextService {
       nzDuration: 0,
     }).messageId;
     this.joiningLogs[userName] = messagID;
-  }
-
-  removeJoiningLog(userName) {
-    if (this.joiningLogs[userName])
-      this.message.remove(this.joiningLogs[userName]);
   }
 
   sendRollbar(message, data) {
@@ -668,9 +669,9 @@ export class ContextService {
   }
 
   initTour(page, start = false) {
-    if(!environment.enableTour) {
-      return
-    };
+    if (!environment.enableTour) {
+      return;
+    }
 
     if (this.skippedTour.includes(page)) {
       return;
@@ -687,9 +688,9 @@ export class ContextService {
   }
 
   skipTour(page = null) {
-    if(!environment.enableTour) {
-      return
-    };
+    if (!environment.enableTour) {
+      return;
+    }
 
     let currentStep: any = this.tourService.currentStep;
     if (!this.skippedTour.includes(page || currentStep.page)) {
@@ -700,10 +701,10 @@ export class ContextService {
   }
 
   checkAndEndTour(page_i = null) {
-    if(!environment.enableTour) {
-      return
-    };
-    
+    if (!environment.enableTour) {
+      return;
+    }
+
     if (this.tourService.currentStep) {
       const currentStep: any = this.tourService.currentStep;
       const { page } = currentStep;

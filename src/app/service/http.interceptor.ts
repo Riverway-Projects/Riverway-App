@@ -14,10 +14,17 @@ export class APIInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     let ulmId = sessionStorage.getItem("ulm_sid");
+    const token = localStorage.getItem("token");
+    let headers = {
+      ulmId,
+    };
+
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
     const reqCopy = httpRequest.clone({
-      setHeaders: {
-        ulmId,
-      },
+      setHeaders: headers,
     });
     //can set new header
     //any alteration in httpRequest can be done here

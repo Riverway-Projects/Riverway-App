@@ -104,7 +104,7 @@
           [nzOkLoading]="isOkLoading" (nzOnCancel)="otmuJoinCancel()">
           <ng-container *nzModalContent>
             <form [formGroup]="registerForm">
-              <input numbersOnly autofocus nz-input placeholder="Enter Meeting Code" nzSize="large"
+              <input numbersOnly nz-input placeholder="Enter Meeting Code" nzSize="large"
                 formControlName="otum" maxlength="10" (keyup.enter)="otmuJoin()" #inputConferenceCode />
               <label style="color: red; font-size: 12px;" *ngIf="otumEntered && form.otum.errors">
                 Enter Valid Meeting Code</label>
@@ -151,11 +151,11 @@
   <p>You logged in from a different device. Please close this window.</p>
 </div>
 
-<app-createmeeting *ngIf="showCreateMeetingDialog" (createMeetingOutput)="createMeetingInput($event)"
+<app-createmeeting *ngIf="showCreateMeetingDialog" (createMeetingOutput)="showJoinOptions($event)"
   (hide)="hideCreateMeeting($event)"> </app-createmeeting>
 
 <app-joinoptions *ngIf="showjoinoptions" [meetingDetails]="meetingDetails"
-  (userInput)="createMeetingDialogAVInput($event)" (hide)="hideJoinMeeting()">
+  (createMeetingDialog)="createMeetingDialog()" (hide)="hideJoinMeeting()">
 </app-joinoptions>
 
 <!-- create user -->
@@ -168,7 +168,7 @@
 
 <app-join-meeting *ngIf="showjoinmeeting" (hide)="hideJoinMeetingDialog()"></app-join-meeting>
 
-<app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream"></app-screenshare>
+<app-screenshare *ngIf="appContext.isShowScreenShare && appContext.screenshareStream?.stream"></app-screenshare>
 <!-- (meetingData)="scheduledMeetingData()" -->
 
 <app-google-map *ngIf="showTrackerDialog" (hide)="hideTrackerDialog()"></app-google-map>
@@ -193,7 +193,7 @@
   Feedback
 </button>
 
-<div class="keepAppForeground" *ngIf="isAppFG"> The OS of the smartphone can close this one if you start another app.
+<!-- <div class="keepAppForeground" *ngIf="isAppFG"> The OS of the smartphone can close this one if you start another app.
   Reopen this app or click the join link in your invitation if you can no longer hear the other meeting participants.
 
   <div class="fg-buttons">
@@ -203,4 +203,4 @@
       <span class="mat-button-focus-overlay"></span>
     </button>
   </div>
-</div>
+</div> -->

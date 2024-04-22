@@ -1,239 +1,107 @@
 import {
   Component,
   AfterViewInit,
-  ViewChild,
-  ChangeDetectorRef,
 } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { ContextService } from "../service/context.service";
 import { RtcService } from "../service/rtc.service";
 // import { SoundMeter } from "./../portal/soundmeter";
-import { CommonService } from "../service/common.service";
-import { LoggerService } from "../service/logger/logger.service";
+import { Participant } from "../controller/participant";
 @Component({
   selector: "app-participant-card",
   templateUrl: "./participant-card.component.html",
   styleUrls: ["./participant-card.component.scss"],
 })
 export class ParticipantCardComponent implements AfterViewInit {
-  @ViewChild("participantVideo") participantVideo;
-
   listenForView = new BehaviorSubject(HTMLElement);
-  meetingHandler: any;
-  participantFacade: any;
-  participant: any = {};
+  meetingDialogRef: any;
+  participantFacade: Participant;
   localStream = null;
   showLogs = false;
   resize = false;
   audioLevel = null;
-
+  isFullscreen = false;
   Object = Object;
+  constructor(public appContext: ContextService, public rtc: RtcService) {}
 
-  constructor(
-    public appContext: ContextService,
-    public rtc: RtcService,
-    private cd: ChangeDetectorRef,
-    private common: CommonService,
-    private logger: LoggerService
-  ) {}
-
-  ngOnInit() {
-    this.participant = this.participantFacade?.participant || {};
-    this.participantFacade.cardRef = this;
-  }
-
-  initMeetingDialogHandler(meetingHandler) {
-    this.meetingHandler = meetingHandler;
-  }
+  ngOnInit() {}
 
   ngAfterViewInit() {
-    if (
-      this.participantFacade.isSelf() == true &&
-      this.appContext.localStream
-    ) {
-      this.participantVideo.nativeElement.muted = true;
-      this.participantVideo.nativeElement.srcObject =
-        this.appContext.localStream;
-      this.participantFacade.createAudioMeter(this.appContext.localStream);
-    }
-
-    setTimeout(() => {
-      this.cd.detectChanges();
-    }, 0);
+    // this.participantFacade.createAudioMeter(this.appContext.localStream);
   }
 
   async adjustBandwidth(bandwidth) {
-    if (bandwidth == "custom") {
-      this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
-      return;
-    }
-    let newRes = this.appContext.bandwidths[bandwidth];
-    await this.appContext.currentMeetingFacade.handleIO(
-      "videoinput",
-      this.appContext.currentSelectedDevice.video.deviceId,
-      newRes
-    );
+  //   if (bandwidth == "custom") {
+  //     this.appContext.currentMeetingDialog.showCustomVideoQuality = true;
+  //     return;
+  //   }
+  //   let newRes = this.appContext.bandwidths[bandwidth];
+  //   await this.appContext.currentMeetingFacade.handleIO(
+  //     "videoinput",
+  //     this.appContext.currentSelectedDevice.video.deviceId,
+  //     newRes
+  //   );
 
-    for (let userUUID in this.appContext.peermanager.peers) {
-      let pco = this.appContext.peermanager.peers[userUUID];
-      pco.setBandwidthNew(bandwidth);
-    }
+  //   for (let userUUID in this.appContext.peermanager.peers) {
+  //     let pco = this.appContext.peermanager.peers[userUUID];
+  //     pco.setBandwidthNew(bandwidth);
+  //   }
 
-    this.appContext.currentBandwidth = bandwidth;
+  //   this.appContext.currentBandwidth = bandwidth;
   }
 
-  createObservers(meetingFacade) {
-    try {
-      this.participantFacade.subscribers.push(
-        this.participantFacade
-          .onTrack()
-          .subscribe((trackEvent: RTCTrackEvent) => {
-            try {
-              let stream: MediaStream = trackEvent.streams[0];
+  // retryJoining() {
+  //   this.participantFacade.currentConnectionState = "retrying...";
+  //   this.participantFacade.retry((response) => {
+  //     if (!response.status && response.msg == "usernotfound") {
+  //       this.appContext.showSnackBar("error", "User not found!", 2000);
+  //       // this.participantFacade.peermanager.handleLeave(
+  //       //   this.participantFacade.userUUID,
+  //       //   this.meetingDialogRef.meetingDetails
+  //       // );
+  //     }
+  //     console.log(response);
+  //   }, true);
 
-              if (stream) {
-                // setTimeout(() => {
-                if (this.participantVideo?.nativeElement) {
-                  this.participantFacade.createAudioMeter(stream);
-                  this.participantVideo.nativeElement.srcObject = stream;
-                  try {
-                    this.participantVideo.nativeElement.play();
-                  } catch (e) {}
-                  this.meetingHandler.logger.info(
-                    "UI",
-                    "Ontrack event - Stream attached to video element.",
-                    {
-                      stream,
-                      of: this.participantFacade.userUUID,
-                      isPlaying: !this.participantVideo.nativeElement.paused,
-                    }
-                  );
-                  if (this.appContext.audioCtx) {
-                    this.appContext.audioCtxNodes[
-                      this.participantFacade["userUUID"]
-                    ] = this.appContext.audioCtx
-                      .createMediaStreamSource(stream)
-                      .connect(this.appContext.recorderDestination);
-                  }
-
-                  this.rtc.userStateChange(
-                    {
-                      type: "av-change",
-                      data: meetingFacade.selfUser.participant.state,
-                    },
-                    function () {}
-                  );
-                } else {
-                  this.meetingHandler.logger.info(
-                    "UI",
-                    "Ontrack event - Participant video element not rendered.",
-                    { stream, of: this.participantFacade.userUUID }
-                  );
-                }
-                // }, 500);
-              } else {
-                this.meetingHandler.logger.info(
-                  "UI",
-                  "Ontrack event - stream is not available.",
-                  { stream, of: this.participantFacade.userUUID }
-                );
-              }
-            } catch (error) {
-              this.meetingHandler.logger.error(
-                "UI",
-                "Angular exception handler inside createObservers() in participant-card.component",
-                { error: error.message }
-              );
-            }
-          })
-      );
-
-      this.participantFacade.subscribers.push(
-        this.participantFacade.onScreenShare().subscribe((stream: any) => {
-          if (stream) {
-            this.appContext.screenshareStream = {
-              stream: stream[0],
-              user: this.participant,
-            };
-            console.log("got screen", this.appContext.screenshareStream);
-          } else {
-            // this.screenEl.nativeElement.srcObject = null;
-            // this.isDisableScreenShare = false;
-            this.appContext.screenshareStream = null;
-          }
-        })
-      );
-
-      this.participantFacade.subscribers.push(
-        this.participantFacade.onConnect().subscribe((data: any) => {
-          meetingFacade.attachScreen(this.participant);
-        })
-      );
-    } catch (error) {
-      this.meetingHandler.logger.error(
-        "UI",
-        "Angular exception handler inside createObservers() in participant-card.component",
-        { error: error, participant: this.participantFacade.participant },
-        this.meetingHandler.meetingDetails.meetingUUID
-      );
-    }
-  }
-
-  retryJoining() {
-    this.participantFacade.currentConnectionState = "retrying...";
-    this.participantFacade.retry((response) => {
-      if (!response.status && response.msg == "usernotfound") {
-        this.appContext.showSnackBar("error", "User not found!", 2000);
-        // this.participantFacade.peermanager.handleLeave(
-        //   this.participantFacade.userUUID,
-        //   this.meetingHandler.meetingDetails
-        // );
-      }
-      console.log(response);
-    }, true);
-
-    this.meetingHandler.logger.info(
-      "UI",
-      `Clicked on retry-icon in participant-card`
-    );
-  }
+  //   this.meetingDialogRef.logger.info(
+  //     "UI",
+  //     `Clicked on retry-icon in participant-card`
+  //   );
+  // }
 
   openPrivateChat() {
-    this.participant["chatCount"] = 0;
-    this.meetingHandler.privateChat(this.participantFacade["userUUID"]);
+    this.participantFacade.chatCount = 0;
+    this.meetingDialogRef.privateChat(this.participantFacade.userUUID);
   }
 
   rename() {
     if (this.participantFacade.isSelf()) {
-      this.meetingHandler.showRenameBox = true;
-      this.meetingHandler.rename = this.participant.userName;
-      this.meetingHandler.renameUUID = this.participant.userUUID;
+      this.meetingDialogRef.showRenameBox = true;
+      this.meetingDialogRef.rename = this.participantFacade.userName;
+      this.meetingDialogRef.renameUUID = this.participantFacade.userUUID;
     }
   }
 
   updateDisplayPicture() {
-    this.meetingHandler.logger.info(
-      "UI",
-      `Clicked on edit profile picture.`
-    );
+    this.meetingDialogRef.logger.info("UI", `Clicked on edit profile picture.`);
 
-    this.meetingHandler.showProfileChange = true;
-    this.meetingHandler.selectedAIPrevImage =
+    this.meetingDialogRef.showProfileChange = true;
+    this.meetingDialogRef.selectedAIPrevImage =
       this.appContext.currentMeetingFacade.selfUser?.participant?.profile;
   }
 
   participantFullView() {
-    this.participant.fullView = !this.participant.fullView;
-    console.log(this.participant.fullView);
+    this.participantFacade.fullView = !this.participantFacade.fullView;
+    console.log(this.participantFacade.fullView);
   }
 
   fullscreen() {
-    this.participant.fullscreen = !this.participant.fullscreen;
+    this.isFullscreen = !this.isFullscreen;
 
-    if (this.participant.fullscreen) {
-      this.participant.fullView = true;
+    if (this.isFullscreen) {
+      this.participantFacade.fullView = true;
     } else {
-      this.participant.fullView = false;
+      this.participantFacade.fullView = false;
     }
 
     $("#meeting-dialog .p-dialog-header-maximize-icon").click();

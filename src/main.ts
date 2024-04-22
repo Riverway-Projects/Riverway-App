@@ -3,7 +3,6 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
 import { AppModule } from './app/app.module';
 import { environment } from './environments/environment';
-import "webrtc-adapter";
 import 'zone.js/dist/webapis-rtc-peer-connection';
 import 'zone.js/dist/zone-patch-user-media';
 

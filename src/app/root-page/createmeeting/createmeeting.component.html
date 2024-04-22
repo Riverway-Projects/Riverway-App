@@ -21,10 +21,11 @@
 
           <mat-card-header>
             <mat-card-title>Enter Meeting Title</mat-card-title>
-            <mat-card-subtitle><b>Choose to have meeting with Screen sharing OR Video</b></mat-card-subtitle>
+            <mat-card-subtitle *ngIf="!appContext.isServer"><b>Choose to have meeting with Screen sharing OR Video</b></mat-card-subtitle>
+            <!-- <mat-card-subtitle><b>Lorem ipsum dolor sit, amet consectetur adipisicing elit.</b></mat-card-subtitle> -->
           </mat-card-header>
 
-          <div class="choose-video-screenshare mt-2 mb-2">
+          <div *ngIf="!appContext.isServer" class="choose-video-screenshare mt-2 mb-2">
             <mat-radio-group aria-label="Select an option" [(ngModel)]="isOnlyScreen">
               <mat-radio-button tourAnchor="createmeet.ssonly.tour" value="true" style="margin-right: 15px;">
                 Screen Share Only
@@ -33,18 +34,25 @@
                 Video Only
               </mat-radio-button>
             </mat-radio-group>
-          </div>
+          </div> 
           <mat-card-content>
             <form [formGroup]="registerForm" class="example-form">
               <div class="room-form row">
                 <div class="username col-12">
                   <mat-form-field class="username w-100">
                     <input style="height: 25px;" (keydown.enter)="createMeeting()" matInput
-                      placeholder="Enter Meeting Title" formControlName="meetingName" autofocus>
+                      placeholder="Meeting Title" formControlName="meetingName" autofocus>
                   </mat-form-field>
                   <label style="color: red; font-size: 12px;" *ngIf="isSubmitted && form.meetingName.errors">Enter Valid
                     Meeting
                     Topic</label>
+                </div>
+                <div *ngIf="!appContext.currentUser" class="username col-12">
+                  <mat-form-field class="username w-100">
+                    <input style="height: 25px;" (keydown.enter)="createMeeting()" matInput
+                      placeholder="Enter User Name" formControlName="userName" autofocus>
+                  </mat-form-field>
+                  <label style="color: red; font-size: 12px;" *ngIf="isSubmitted && form.userName.errors">Enter valid user name</label>
                 </div>
               </div>
             </form>

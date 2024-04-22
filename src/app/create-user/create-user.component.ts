@@ -41,14 +41,22 @@ export class CreateUserComponent implements OnInit {
     this.api
       .createUser({ userName: this.createUserName })
       .subscribe((userData) => {
-        this.logger.info("UI", "Guest user created", { userName: this.createUserName });
+        const {
+          userObj: { token },
+        } = userData;
+
+        if (token) {
+          localStorage.setItem("token", token);
+        }
+
+        this.logger.info("UI", "Guest user created", {
+          userName: this.createUserName,
+        });
         location.reload();
       });
   }
 
-
   close() {
     this.hide.next(true);
   }
-
 }

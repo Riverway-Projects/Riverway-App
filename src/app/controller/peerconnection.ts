@@ -10,14 +10,12 @@ import { environment } from "src/environments/environment";
 const cWindow: any = window;
 
 export class PeerConnection {
-  private connection: any;
+  connection: RTCPeerConnection;
   apiService: ApiService;
   appContext: ContextService;
   error: ErrorService;
   rtc: RtcService;
   logger: LoggerService;
-  connectObservable: any = null;
-  retryObservable: any = null;
   trackObservable: any = null;
   screenshareObservable: any = null;
   iceObservable: any;
@@ -182,8 +180,6 @@ export class PeerConnection {
 
   createObservers() {
     this.trackObservable = new Subject();
-    this.connectObservable = new Subject();
-    this.retryObservable = new Subject();
     this.screenshareObservable = new Subject();
 
     console.log(
@@ -204,12 +200,8 @@ export class PeerConnection {
       this.makeSuperior = makeSuperior;
       this.connection = new RTCPeerConnection(this.appContext.servers);
       this.participantRef.isUnmuteCalled = false;
-      this.connection.connectionID =
-        Math.floor(Math.random() * (100 - 0 + 1)) + 0;
       this.participantRef.connectionLogs = [];
-      this.participantRef.connectionLogs.push(
-        "Connection ID: " + this.connection.connectionID
-      );
+      
       console.log(
         `[peerConnection][${this.userUUID}] Created new RTCPeerConnection for ${this.userName}, superior: ${makeSuperior}`,
         this.connection,
@@ -296,7 +288,7 @@ export class PeerConnection {
       this.participantRef.signalingState = this.connection.signalingState;
 
       if (this.connection.sctp && this.connection.sctp.onstatechange == null) {
-        this.connection.sctp.onstatechange = (event) => {
+        this.connection.sctp.onstatechange = (event: any) => {
           if (event.target.state == "connected") {
             this.logger.info(
               "Facade",
@@ -381,7 +373,7 @@ export class PeerConnection {
     };
 
     // ICE candidate error
-    this.connection.onicecandidateerror = (event) => {
+    this.connection.onicecandidateerror = (event: any) => {
       this.participantRef.connectionLogs.push("ice error - " + event.errorText);
 
       if (environment.environment !== "local") {
@@ -421,15 +413,10 @@ export class PeerConnection {
       );
       switch (this.connection.connectionState) {
         case "connected":
-          if (this.connectObservable && !this.connectObservable.closed) {
-            this.connectObservable.next("connected");
-          }
           this.rtc.sendConnectionStatus(
             { userUUID: this.userUUID, status: "connected" },
             (data) => {}
           );
-          this.appContext.removeJoiningLog(this.userUUID);
-
           // this.participantRef.currentConnectionState = "connected!";
           this.logger.info(
             "Facade",
@@ -442,7 +429,7 @@ export class PeerConnection {
           );
 
           if (
-            !this.appContext.currentMeetingDialog.isShowMeetingAdvisoryCalled
+            !this.appContext.currentMeetingDialog?.isShowMeetingAdvisoryCalled
           ) {
             if (
               this.appContext.currentMeetingFacade.getPlatformDetails()
@@ -505,11 +492,8 @@ export class PeerConnection {
             }
           }
 
-          // this.setBandwidth(cWindow.bandwidth);
-          // cWindow.setBandwidth = this.setBandwidth.bind(this);
           cWindow.setBandwidthNew = this.setBandwidthNew.bind(this);
           this.setBandwidthNew(this.appContext.currentBandwidth);
-          this.participantRef.resetRetry();
           delete this.appContext.retryPeers[this.userUUID];
           break;
         case "failed":
@@ -562,18 +546,20 @@ export class PeerConnection {
     };
 
     // On track
-    this.connection.ontrack = (event: any) => {
+    this.connection.ontrack = (event: RTCTrackEvent) => {
       console.log(
         `[peerConnection][${this.userUUID}] ontrack - ${this.userName}`,
         event
       );
       this.participantRef.connectionLogs.push("ontrack - " + event.track.kind);
 
+      // can have both audio and video.
+      this.participantRef.vStream = event.streams[0];
+
       this.logger.info("Facade", `On track`, {
         ...this.getConnectionStates(),
         kind: event.track.kind,
         track: {
-          contentHint: event.track.contentHint,
           enabled: event.track.enabled,
           id: event.track.id,
           kind: event.track.kind,
@@ -592,33 +578,12 @@ export class PeerConnection {
       //   console.log(e);
       // };
 
-      event.streams[0].onactive = (e) => {
-        console.log(e);
-      };
-      event.streams[0].onaddtrack = (e) => {
-        console.log(e);
-      };
-      event.streams[0].oninactive = (e) => {
-        this.logger.info("Facade", `Stream is inactive of ${this.userName}`, {
-          ...this.getConnectionStates(),
-          kind: e.target.kind,
-          track: {
-            contentHint: e.target.contentHint,
-            enabled: e.target.enabled,
-            id: e.target.id,
-            kind: e.target.kind,
-            label: e.target.label,
-            muted: e.target.muted,
-            readyState: e.target.readyState,
-          },
-        });
-      };
       event.streams[0].onremovetrack = (e) => {
         alert("onremovetrack");
         console.log(e);
       };
 
-      event.track.onended = (e) => {
+      event.track.onended = (e: any) => {
         console.log(
           `[peerConnection][${this.userUUID}] ${e.target.kind} of ${this.userName} ended`,
           event
@@ -648,7 +613,7 @@ export class PeerConnection {
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
-      event.track.onmute = (e) => {
+      event.track.onmute = (e: any) => {
         this.participantRef.isUnmuteCalled = false;
         console.log(
           `[peerConnection][${this.userUUID}] ${e.target.kind} of ${this.userName} Stopped flowing`,
@@ -679,7 +644,7 @@ export class PeerConnection {
         // this.appContext.showSnackBar('error', `Track Ended - ${this.userUUID} - ${e.target.kind}`, 4000);
       };
 
-      event.track.onunmute = (e) => {
+      event.track.onunmute = (e: any) => {
         this.participantRef.isUnmuteCalled = true;
         console.log(
           `[peerConnection][${this.userUUID}] ${e.target.kind} of ${this.userName} Started flowing`,
@@ -954,8 +919,6 @@ export class PeerConnection {
         );
 
         this.trackObservable.unsubscribe();
-        this.connectObservable.unsubscribe();
-        this.retryObservable.unsubscribe();
         this.screenshareObservable.unsubscribe();
         this.subscribers.map((sub) => sub.unsubscribe());
       }
@@ -988,7 +951,6 @@ export class PeerConnection {
         superior: this.makeSuperior,
         component: "peerconnection",
         rtcConnected: this.rtc.connected,
-        connectionID: this.connection?.connectionID,
       };
     }
 
@@ -1002,7 +964,6 @@ export class PeerConnection {
       superior: this.makeSuperior,
       component: "peerconnection",
       rtcConnected: this.rtc.connected,
-      connectionID: this.connection.connectionID,
     };
   }
 

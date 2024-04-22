@@ -8,8 +8,13 @@ import {
   ViewContainerRef,
   NgZone,
 } from "@angular/core";
+import {
+  ActivatedRoute,
+  Event,
+  Router,
+  RoutesRecognized,
+} from "@angular/router";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
 import { Platform } from "@angular/cdk/platform";
 import { ContextService } from "./../service/context.service";
 import { RtcService } from "./../service/rtc.service";
@@ -25,8 +30,6 @@ import { LoginComponent } from "./../auth/login/login.component";
 // import { MessageService } from 'primeng/api';
 import { MeetingDialogComponent } from "../meeting-dialog/meeting-dialog.component";
 
-import * as _ from "lodash";
-import * as $ from "jquery";
 import * as moment from "moment";
 import { FeedbackComponent } from "../feedback/feedback.component";
 import { ForgotPwdComponent } from "../auth/forgot-pwd/forgot-pwd.component";
@@ -85,8 +88,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   meetingDetails: any;
   hostrefreshmeeting;
 
-  videoKind: string;
-  audioKind: Boolean;
   meetingToken: string;
   newMeeting: Boolean = false;
   otumEntered: Boolean = false;
@@ -196,20 +197,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.showCreateUser = true;
       }
     });
-
-
-    
-    // // Initialize Janus
-    // const janus = new JanusJS.Janus({
-    //   server: 'wss://your.janus.server/ws', // Replace with your Janus server URL
-    //   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], // Add your STUN/TURN servers if needed
-    //   success: () => {
-    //     // Janus is initialized, do additional setup here if needed
-    //   },
-    //   error: (error) => {
-    //     console.error('Error initializing Janus:', error);
-    //   },
-    // });
   }
 
   ngAfterViewInit() {
@@ -233,49 +220,171 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
 
     this.route.queryParams.subscribe((params) => {
-      if (params.otum) {
-        //no user case otum case
-        if (this.appContext.meetingCheckData?.user?.userUUID == undefined) {
+      // console.log("==s=gsg", this.route.snapshot.queryParams)
+      // Access query parameters here
+      const otum = params["otum"];
+      const p2p = params["p2p"];
+      this.otum = otum;
+
+      if (p2p == "true") {
+        this.appContext.isServer = false;
+      }
+
+      this.appContext.showGlobalLoader = true;
+      this.appContext.addGlobalMsg("Establishing connection...", "", "info");
+
+      this.api.meetingCheck(otum).subscribe({
+        next: (data: any) => {
+          this.appContext.showGlobalLoader = false;
+
+          if (data.status == "failed") {
+            if (data.code == 404) {
+              this.appContext.showSnackBar(
+                "error",
+                "Invalid Conference Code",
+                2000
+              );
+              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
+              this.router.navigate([""]);
+              return;
+            }
+
+            // this.checkDataAvailable = true;
+            // this.appContext.showSnackBar(
+            //   "error",
+            //   "Something went wrong. Please try again",
+            //   2000
+            // );
+            return;
+          }
+
+          let isRegistering = localStorage.getItem("isRegistering");
+
+          if (!data?.user?.userUUID) {
+            this.appContext.noTokenLogger = this.logger.loggerinit(
+              "notoken",
+              {}
+            );
+
+            // cookies or third-party cookies are blocked
+
+            if (isRegistering && isRegistering == "2") {
+              this.appContext.showNotification({
+                title: "Enable Cookie to complete registeration ",
+                body: `It appears that your previous attempt to register was unsuccessful.
+                  Please check your browser's settings to see if third-party cookies are blocked
+                  <b>Settings -> Privacy and Security -> Cookies and Other site data -> enable Allow all cookies</b>
+                  `,
+                duration: 50000,
+                type: "error",
+                placement: "bottomLeft",
+              });
+            }
+
+            if (environment.environment == "local") {
+              this.api.createDummyUser();
+            }
+          }
+
+          this.appContext.meetingCheckData = data;
           this.meetingDetails = this.appContext.meetingCheckData?.ongoing;
-          this.showjoinmeeting = true;
-        } else {
-          this.meetingDetails = this.appContext.meetingCheckData["ongoing"];
-          this.meetingToken = this.appContext.meetingCheckData["meetingToken"];
-          // this.showconfirm = true;
-          this.showjoinoptions = true;
-        }
-      }
+
+          if (data?.user?.userUUID) {
+            if (isRegistering && isRegistering == "2") {
+              localStorage.removeItem("isRegistering");
+            }
+
+            this.appContext.recentMeetings = data["allMeetings"].sort(
+              (a, b) => Number(b.meetingCreatedTS) - Number(a.meetingCreatedTS)
+            );
+            this.appContext.hostedMeetings =
+              this.appContext.recentMeetings.filter(
+                (obj) => obj.createdby == data["user"]["userUUID"]
+              );
+            this.appContext.ongoingMeetings =
+              this.appContext.recentMeetings.filter(
+                (obj) => obj.meetingEnded != "true"
+              );
+            this.appContext.scheduledMeetingsList = data["allMeetings"].filter(
+              (obj) => obj.type == "scheduled"
+            );
+
+            this.appContext.currentUser = data["user"];
+
+            if (!data["user"].hasOwnProperty("translate")) {
+              this.appContext.currentUser["translate"] = false;
+            } else {
+              this.appContext.currentUser["translate"] =
+                data["user"]["translate"] === "true";
+            }
+            if (!data["user"].hasOwnProperty("translateLanguage")) {
+              this.appContext.currentUser["translateLanguage"] = "en";
+            }
+            if (!data["user"].hasOwnProperty("autoPopup")) {
+              this.appContext.currentUser["autoPopup"] = true;
+            }
+            if (!data["user"].hasOwnProperty("autoPopupDelay")) {
+              this.appContext.currentUser["autoPopupDelay"] = "3";
+            }
+
+            if (data["usrToken"]) this.appContext.userToken = data["usrToken"];
+            else this.appContext.userToken = data["meetingToken"]; // temporary.. should be fixed.
+
+            this.appContext.showGlobalLoader = true;
+            this.appContext.addGlobalMsg("Connecting to server...", "", "info");
+
+            // get self image here
+            const { imageID, imageType } = data.user;
+            if (imageID) {
+              this.api.getImage({ imageID, imageType }).subscribe({
+                next: (data: any) => {
+                  try {
+                    const {
+                      image: { base64 },
+                    } = data;
+                    if (base64) {
+                      this.appContext.currentUser.profile = base64;
+                    }
+                  } catch (e) {}
+                },
+                error: (err) => {
+                  console.error("+++GETIM error", err);
+                },
+              });
+            }
+
+            if (
+              environment.enableLocalLog ||
+              environment.environment == "production" ||
+              environment.environment == "testing" ||
+              environment.environment == "development"
+            ) {
+              this.logger.loggerinit(
+                this.appContext.userToken,
+                data,
+                this.appContext.noTokenLogger
+              );
+            }
+
+            if (otum) {
+              this.showjoinoptions = true;
+            }
+          } else {
+            // this.showjoinmeeting = true;
+          }
+        },
+        error: (e) => {
+          this.appContext.addGlobalMsg(
+            "It looks like something went wrong",
+            "Please try again in a few minutes or refresh the page now.",
+            "error"
+          );
+        },
+      });
     });
 
-    this.rtc.waitForConnectionTrigger.subscribe((data) => {
-      if (this.appContext.currentMeetingFacade?.selfUser?.isOnline) {
-        this.appContext.currentMeetingFacade.selfUser.isOnline =
-          this.rtc.connected;
-      }
-
-      if (data === "disconnected") {
-        this.appContext.showSnackBar(
-          "warning",
-          `Lost connection with server. Please check your Internet/Router.`,
-          2000
-        );
-      }
-      if (data === "connected" || data === "reconnected") {
-        this.appContext.showSnackBar(
-          "success",
-          `Connected with server.`,
-          2000,
-          "rtc-connect"
-        );
-
-        if(this.appContext.currentMeetingFacade) {
-          this.appContext.currentMeetingFacade.fireVerifyConnection();
-        }
-      }
-    });
-
-    this.common.scheduleMeeting.subscribe(data => {
-      if(data == 'open') {
+    this.common.scheduleMeeting.subscribe((data) => {
+      if (data == "open") {
         this.showScheduleMeeting = true;
       }
     });
@@ -357,25 +466,18 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   openMeetingsListDialog() {
     this.appContext.sidebarEvents.next("open-list");
-    this.appContext.checkAndEndTour('root');
+    this.appContext.checkAndEndTour("root");
   }
 
   async meetingTopicInput(event) {
     console.log("event ...", event, event.videoKind);
     this.showCreateMeetingDialog = false;
-    this.appContext.localStream = await this.localMedia.getMedia(
-      event.audioKind,
-      event.videoKind,
-      this.meetingDetails
-    );
 
     let meetingDialogReference = this.meetingContainer.createComponent(
       this.meetingDialogFactory
     );
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = event.videoKind;
-    meetingDialogReferenceInstance.audioKind = event.audioKind;
-    meetingDialogReferenceInstance.meetingTopic = event.meetingTopic;
+    meetingDialogReferenceInstance.meetingName = event.meetingTopic;
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);
     return;
@@ -396,7 +498,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       } else {
         this.logger.info("UI", "Clicked on join button in root.");
       }
-      this.createMeetingInput(data);
+
+      this.showJoinOptions(data.meetingData);
     });
   }
 
@@ -405,20 +508,22 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.appContext.inviteMeetingDetails = meetingDetails;
   }
 
-  createMeetingInput(data: any) {
+  showJoinOptions(data: any) {
+    console.log("Join meeting", data);
+
     if (this.appContext.isMobile) {
       this.isAppFG = true;
       localStorage.setItem("isAppFG", "false");
     }
+
     this.showCreateMeetingDialog = false;
-    this.meetingDetails = data["meetingData"];
-    this.meetingToken = data["meetingToken"];
+    this.meetingDetails = data;
+    // this.meetingToken = data["meetingToken"];
+    // this.meetingDetails.meetingToken = this.meetingToken;
     this.newMeeting = true;
     this.showjoinoptions = true;
 
-    let meetingData = data["meetingData"];
-    meetingData["meetingToken"] = data["meetingToken"];
-    this.logger.setMeeting(meetingData);
+    this.logger.setMeeting(this.meetingDetails);
   }
 
   scheduledMeetingData() {}
@@ -440,10 +545,12 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser
-    ) {
+    this.showCreateMeetingDialog = true;
+    this.logger.info("UI", "Create meeting dialog opened");
+    this.appContext.initTour("createMeet", true);
+
+    return;
+    if (this.appContext.currentUser) {
       this.showCreateMeetingDialog = true;
       this.logger.info("UI", "Create meeting dialog opened");
       this.appContext.initTour("createMeet", true);
@@ -487,12 +594,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       }
     }
 
-    if (
-      this.appContext.meetingCheckData["user"]["userUUID"] ||
-      this.appContext.currentUser ||
-      this.appContext.meetingCheckData["user"]["email"]
-    ) {
-      if(editMeeting) {
+    if (this.appContext.currentUser) {
+      if (editMeeting) {
         this.appContext.editScheduleMeetingObj = editMeeting;
       } else {
         this.appContext.editScheduleMeetingObj = null;
@@ -500,14 +603,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
       this.showScheduleMeeting = true;
       this.appContext.checkAndEndTour("root");
-      this.logger.info(
-        "UI",
-        "Schedule-meeting dialog opened",
-        this.appContext.meetingCheckData["user"]
-          ? this.appContext.meetingCheckData["user"]
-          : this.appContext.currentUser
-      );
-    } else { 
+      this.logger.info("UI", "Schedule-meeting dialog opened");
+    } else {
       this.showCreateUser = true;
       this.appContext["nextDialog"] = "schedule-meeting";
       this.cWindow.localStorage.setItem("refresh_dialog", "schedule_meeting");
@@ -534,16 +631,13 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.logger.info("UI", "Join meeting button clicked", {});
     }
 
-    if (
-      this.appContext.currentUser ||
-      Object.keys(this.appContext.meetingCheckData["user"]).length
-    ) {
+    if (this.appContext.currentUser) {
       this.showJoinOtumMeet = true;
       this.appContext.checkAndEndTour("root");
       this.logger.info("UI", "OTUM join dialog opened");
-      setTimeout(() => {
-        this.inputConferenceCode.nativeElement.focus();
-      }, 300);
+      // setTimeout(() => {
+      //   this.inputConferenceCode.nativeElement.focus();
+      // }, 300);
     } else {
       this.showCreateUser = true;
       this.cWindow.localStorage.setItem("isRegistering", "1");
@@ -690,61 +784,15 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     }
   }
 
-  joinReqApproved($event) {
-    if ($event == "approved") {
-      this.showconfirm = false;
-      this.showJoinOtumMeet = false;
-      this.createMeetingDialog();
-    }
-  }
-
-  joinReqRejected($event) {
+  async createMeetingDialog() {
     this.showjoinoptions = false;
-  }
-
-  async createMeetingDialogOtum(event) {
-    this.showjoinoptions = false;
-    this.createMeetingDialog();
-  }
-
-  createMeetingDialogAVInput(event) {
-    this.audioKind = event.audioKind;
-    this.videoKind = event.videoKind;
-    this.createMeetingDialog(event.cb); // event not going to be used.
-  }
-
-  async createMeetingDialog(cb = null) {
-    this.appContext.localStream = await this.localMedia.getMedia(
-      this.audioKind,
-      this.videoKind,
-      this.meetingDetails
-    );
-    if (!this.meetingToken) {
-      this.api
-        .getMeetingToken(this.meetingDetails["meetingUUID"])
-        .subscribe((data) => {
-          this.meetingToken = data["meetingToken"];
-          this.createMeetingDialogComponent(cb);
-        });
-    } else {
-      this.createMeetingDialogComponent(cb);
-    }
-  }
-
-  createMeetingDialogComponent(cb = null) {
-    this.showjoinoptions = false;
-    if (typeof cb == "function") {
-      cb();
-    }
 
     let meetingDialogReference = this.meetingContainer.createComponent(
       this.meetingDialogFactory
     );
+
     let meetingDialogReferenceInstance = meetingDialogReference.instance;
-    meetingDialogReferenceInstance.videoKind = this.videoKind;
-    meetingDialogReferenceInstance.audioKind = this.audioKind;
     meetingDialogReferenceInstance.meetingDetails = this.meetingDetails; // should be already set somewhere.
-    meetingDialogReferenceInstance.token = this.meetingToken;
     meetingDialogReferenceInstance.newMeeting = this.newMeeting; // new Meeting .. joinMeeting false .. newMeeting true
 
     this.appContext.meetingDialogsArray.push(meetingDialogReference);

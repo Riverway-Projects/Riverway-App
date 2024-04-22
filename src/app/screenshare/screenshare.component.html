@@ -4,7 +4,7 @@
 
   <p-header class="sharing-dialog-header">
     <div class="dialog-header text-center">
-      <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName}}</span>
+      <span class="sharer">Screen shared by {{appContext.screenshareStream?.user?.userName || appContext.screenshareStream?.user?.userUUID}} - Bitrate ({{appContext.peermanager.jPeer?.screenRoom?.receiverHandler?.getBitrate()}})</span>
       <div>
         <mat-icon (click)="minimizeScreen()">close</mat-icon>
         <div class="reqTooltip" *ngIf="resize"
@@ -12,7 +12,7 @@
           Resize window
         </div>
         <mat-icon (click)="toggleAV('audio')" (mouseover)="showTooltip(true)"
-          (mouseout)="showTooltip(false)">{{selfUser.participant.state.micActive ? 'mic': 'mic_off'}}</mat-icon>
+          (mouseout)="showTooltip(false)">{{!appContext.peermanager.isAudioMuted() ? 'mic': 'mic_off'}}</mat-icon>
         <div class="reqTooltip" *ngIf="isMute"
           style=" background: #99aa; height: 20px; width: 90px; position: absolute; top: -7px; right: 40px; z-index: 1000; font-size: 12px; text-align: center; border-radius: 5px; color: #fff; cursor: pointer;">
           mute/unmute
@@ -36,7 +36,7 @@
     appContext.screensharePeerObj?.connection?.iceGatheringState != 'complete')">Screenshare loading...</div>
     <pinch-zoom style="min-height: 240px; min-width: 320px;" limitPan="true" disableZoomControl="disable"
       backgroundColor="#38686a33" #screenSharePinch>
-      <video playsinline style="min-height: 240px; min-width: 320px;" #screenShare autoplay class="screenshare-video"
+      <video autoplay [srcObject]="appContext.screenshareStream?.stream" playsinline style="min-height: 240px; min-width: 320px;" #screenShare class="screenshare-video"
         [class.rotate]="isRotate"></video>
     </pinch-zoom>
   </div>
