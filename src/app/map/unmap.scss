@@ -65,7 +65,8 @@
       }
       ::ng-deep .feature-coming-popup{
         .mat-dialog-container{
-            width: 400px !important;
+            // width: 400px !important;
+            width: 340px !important;
             height: 200px !important;
             padding: 15px 0px;
             overflow-x: clip;
@@ -74,6 +75,9 @@
       }
       ::ng-deep .pad-30{
         padding: 0px 30px !important;
+      }
+      .content-pad{
+        padding: 0px 5px !important;
       }
       @media screen and (min-width: 992px){
       ::ng-deep  .feature-coming-popup {

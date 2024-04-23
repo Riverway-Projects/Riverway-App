@@ -828,10 +828,14 @@ bottom: 0px;
 right: 0px;
 }
 .btn_close_send-map-device{
+  // float: right;
+  //   position: relative;
+  //   bottom: 35px;
+  //   right: -13px;
   float: right;
-    position: relative;
-    bottom: 35px;
-    right: -13px;
+  position: relative;
+  bottom: 36px;
+  right: 0px;
 }
 .email_edit_field .form-control {
 // width: 75% !important;
@@ -2212,7 +2216,7 @@ display: inline-block;
 vertical-align: middle;
 }
 
-.teambox_edit_close {
+// .teambox_edit_close {
 /* position: absolute;
 top: 0;
 right: 0;
@@ -2222,7 +2226,7 @@ border-radius: 0 10px 0 24px;
 height: 32px;
 text-align: center;
 line-height: 30px; */
-}
+// }
 
 .teambox_edit_close .btn_close {
 position: relative;
@@ -3470,7 +3474,8 @@ max-height: 400px !important;
   padding: 0 !important;
 }
 .un-map-btn{
-  width: 82px !important;
+  // width: 82px !important;
+  width: 100px;
 }
 .maticoncam-div {
   // position: relative;
@@ -3825,10 +3830,10 @@ input.example-right-align {
     margin-bottom: 10px;
   }
 }
-.dialogsize{
-  width: '800px';
-  height: '500px';
-}
+// .dialogsize{
+//   width: '800px';
+//   height: '500px';
+// }
 .fileover {
   animation: shake 1s;
   animation-iteration-count: infinite;
@@ -4108,10 +4113,10 @@ th:nth-child(5) {
 
 //delete popup css start from here
 .custom-scroll{
-  height: 35vh;
+  // height: 35vh;
   // height: 50vh;
   overflow-x: hidden;
-  overflow-y: auto;
+  // overflow-y: auto;
 }
 .delete-popup-close-icon{
   float: right;
@@ -4453,6 +4458,10 @@ margin-bottom: 10px;
 }
 
  @media only screen and (max-width: 560px) {
+  .device-succesfully{
+    position: absolute;
+    right: 0px;
+  }
   .image-edit-parent{
     width: 100%;
     display: grid;
@@ -4794,7 +4803,8 @@ and (-webkit-min-device-pixel-ratio: 3) {
 
 }
 ::ng-deep .mapUnmapPopup .email_edit_field1 .form-control{
-  width: 78% !important;
+  // width: 78% !important;
+  max-width: calc(100% - 170px);
 }
 .map-device-btn{
   width: 100%;
@@ -4871,15 +4881,13 @@ and (-webkit-min-device-pixel-ratio: 3) {
 .profile-pic{
 //   width: 100%;
 // border-radius: 50%;
-
-width: 50px;
-    height: 50px;
-    margin: 6px 5px 7px 5px;
-
+  width: 50px;
+  height: 50px;
+  margin: 6px 5px 7px 5px;
   background: #ffffff;
   position: absolute;
   border-radius: 50%;
-    -moz-box-shadow: 0 0 10px rgba(0, 0, 0, .5);
+  -moz-box-shadow: 0 0 10px rgba(0, 0, 0, .5);
   -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, .5);
   box-shadow: 0 0 10px rgba(0, 0, 0, .5);
   // -moz-box-shadow: inset -2px 2px 4px hsla(0, 0, 0, .5);
@@ -4906,9 +4914,9 @@ width: 50px;
   border-radius: 50%;
 }
 //second marker
-.custom-marker{
+// .custom-marker{
 
-}
+// }
 .marker-parent-div{
   position: relative;
   z-index: 1;
@@ -5528,4 +5536,22 @@ p{
 .header-parent-div{
   position: relative;
   bottom: 10px;
+}
+.popup-header{
+  position: sticky;
+  top: -1px;
+  background: #ffffff;
+}
+
+@media (max-width: 576px) {
+  .container-sm, .container {
+      height: 100%;
+      overflow-y: scroll;
+  }
+}
+@media (min-width: 576px) {
+  .container-sm, .container {
+      height: 100%;
+      overflow-y: scroll;
+  }
 }

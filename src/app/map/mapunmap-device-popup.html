@@ -1,6 +1,6 @@
 
 <div *ngIf="!scannerShow"  class="container dialogsize position-relative">
-    <div class="row">
+    <div class="row popup-header">
       <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div>
           <h2 class="Account_settingsbutton">Map Device</h2>
@@ -42,7 +42,7 @@
            <input type="text" autocomplete="off" name="device" (keypress)="deviceIdEnter($event)" [readonly]="mapBtnEnable ? true:false" class="form-control device-input" [(ngModel)]="deviceId" placeholder="Enter Device ID" />
          </div>
          <div class="btn_close_send-map-device">
-        <button *ngIf="!mapBtnEnable" [disabled]="qrScanMessage.title == 'QR code scanned sucessfully' ? false:true" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
+        <button *ngIf="!mapBtnEnable" [disabled]="deviceId ? false:true" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
         <button *ngIf="mapBtnEnable" class="submit-btn un-map-btn"  [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
          </div>
          <div *ngIf="qrshow" class="email_error_message" >
