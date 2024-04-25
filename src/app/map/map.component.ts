@@ -260,6 +260,9 @@ distance:any;
 
 
   ngOnInit() {
+    console.log(this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,
+      this._appContext.eventData,"this.eventObj?.eventCreator")
+      console.log(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator,"condition")
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
@@ -507,6 +510,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   });
 
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
+    console.log(res,"adminTaskAssignToDelivery")
     for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this.userListData[i]?.userUUID.split(':')[1];
       if(res?.taskerId == userUUID){
@@ -531,18 +535,45 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     }
    
   })
-
   this._event.taskStatusUpdated().subscribe((res:any)=>{
+    console.log(res,"task address")
+   let taskdata:any = {}
     for (let i = 0; i < this.userListData?.length;i++) {
+     
         for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-          if(this.userListData[i]?.taskAssignList[j].taskerId ==  this._appContext.currentUser.userUUID){
-            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
-              this.userListData[i].taskAssignList[j]['taskStatus'] = res.taskStatus
-              this.currentTaskData = res;
-            }
+          let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+          if(this.userListData[i]?.taskAssignList[j].taskerId ==  userUUID && 
+            this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+              taskdata = this.userListData[i];
+            // if(){
+            //  this.userListData[i].taskAssignList.splice(j,1);
+             console.log(this.userListData[i],"this.userListData[i]")
+              this.currentTaskData = this.userListData[i]?.taskAssignList[j];
+              
+             
+            // }
           }
         }
     }
+
+    setTimeout(()=>{
+      console.log(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator,taskdata,
+        this.currentTaskData,"this.eventObj?.eventCreator")
+      if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
+        console.log(taskdata,"taskdata")
+        if(res?.taskStatus == 1){
+          this.toastr.success(`${taskdata?.userName}- task accepted`)
+        }else if(res?.taskStatus == -1){
+          this.toastr.success(`${taskdata?.userName}- task rejected`)
+        }else if(res?.taskStatus == 2){
+          this.toastr.success(`${taskdata?.userName}- task ended`)
+        }else{
+
+        }
+        
+      }
+    },2000)
+
 
   })
 
@@ -1316,6 +1347,12 @@ getTaskassignData(i,status,ind){
   this.loading = true;
   this.currentuserUUID = i.userUUID.split(':')[1];
   this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
+console.log(res,"task list assign")
+    let evTaskId = {
+      taskId:res?.taskList[0]?.taskId
+    }
+    this._event.taskSubscribe(evTaskId);
+      this.locservice.taskSubscribe(evTaskId);
     this.userListData[ind]['taskAssignList']=res?.taskList;
     this.loading = false;
 
@@ -1531,6 +1568,7 @@ addTaskAssign(item,ind){
       "description" : this.assignTaskForm.value.description
   }
   }
+  
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     this.toastr.info(res?.message);
     this.loading = false;
