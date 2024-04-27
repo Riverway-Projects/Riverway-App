@@ -24,7 +24,7 @@ export class CreatemeetingComponent implements OnInit {
 
   constructor(
     private api: ApiService,
-    private appContext: ContextService,
+    public appContext: ContextService,
     private formBuilder: FormBuilder,
     private logger: LoggerService,
     private janusApi: JanusService

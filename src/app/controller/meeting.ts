@@ -30,6 +30,7 @@ class MeetingIF {
   isOnlyScreen;
   meetingToken;
   restartedTime;
+  participants;
 }
 
 export class Meeting {
