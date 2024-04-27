@@ -34,7 +34,7 @@ export class TestingComponent implements OnInit {
 
   constructor(
     public appContext: ContextService,
-    private rtc: RtcService,
+    public rtc: RtcService,
     private api: ApiService,
     private janusApi: JanusService,
     public resolver: ComponentFactoryResolver,
