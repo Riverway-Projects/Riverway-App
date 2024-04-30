@@ -1061,6 +1061,7 @@ onFocusOutEventForUsername(ev,i){
       data.start();
   }
   getResult(ev,data,user){
+    console.log(ev,data,user,"get result")
     if(ev != '' && ev != null){
       let sp = ev.split('$');
       if(sp[0] === "#riverway"){
@@ -2288,6 +2289,7 @@ export class MapUnmapDevicePopup implements OnInit {
     this._logger.info("UI","QR code scanned sucessfully",{userUUID:this.currentUserDataMap?.userUUID})
   }
   getResult(ev,data){
+    console.log(ev,data,"ev,data")
     if(ev != '' && ev != null){
       let sp = ev.split('$');
       if(sp[0] === "#riverway"){

@@ -604,9 +604,10 @@ export class ApiService {
     );
   }
 
-  createMeeting(meetingTopic) {
+  createMeeting(meetingTopic:any) {
+    console.log(meetingTopic,"meetingTopic")
     return this._http.post(
-      `${this.util.getMeetingUrl('createMeeting')}`, { meetingName: meetingTopic }, { withCredentials: true }
+      `${this.util.getMeetingUrl('createMeeting')}`, meetingTopic , { withCredentials: true }
     ).pipe(
       tap( // Log the result or error
         data => {

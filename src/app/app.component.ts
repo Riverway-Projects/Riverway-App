@@ -95,7 +95,11 @@ export class AppComponent implements OnInit {
 
             if (response['data']['userData']) {
               this.appContext.currentUser = response['data']['userData'];
-              this.appContext.userToken = response['data']['userData']['token'];
+              // this.appContext.userToken = response['data']['userData']['token'];
+              //conference start
+              this.appContext.userToken = localStorage.getItem("token");
+              //conference end 
+
               // this.api.getEvent().subscribe((data: any) => {
               //   this.appContext.eventData = data['data']['eventData'];
               //   this.appContext.eventToken = data['data']['token'];
@@ -138,11 +142,11 @@ export class AppComponent implements OnInit {
 
               delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
               this.appContext.currentUser = data['user'];
-
-              if (data['usrToken'])
-                this.appContext.userToken = data['usrToken'];
-              else
-                this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+              //commented conference start 
+              // if (data['usrToken'])
+              //   this.appContext.userToken = data['usrToken'];
+              // else
+              //   this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
 
               this.initializeData(data['user']);
             } else {

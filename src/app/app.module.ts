@@ -1,6 +1,6 @@
 import { NgModule, ErrorHandler, Injectable, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
-import { HttpClientModule } from "@angular/common/http";
+import { HTTP_INTERCEPTORS,HttpClientModule } from "@angular/common/http";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, RouteReuseStrategy } from '@angular/router';
 // import { ServiceWorkerModule } from '@angular/service-worker';
@@ -153,6 +153,7 @@ import { PaginationComponent } from './pagination/pagination.component';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxStarRatingModule } from 'ngx-star-rating';
 import {MatDividerModule} from '@angular/material/divider';
+import { APIInterceptor } from './service/http.interceptor';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -347,6 +348,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     { provide: MAT_DIALOG_DATA, useValue: [] },
     { provide: MatDialogRef, useValue: [] },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    { provide: HTTP_INTERCEPTORS, useClass: APIInterceptor, multi: true },
     GoogleMapsAPIWrapper
   ],
   bootstrap: [AppComponent],

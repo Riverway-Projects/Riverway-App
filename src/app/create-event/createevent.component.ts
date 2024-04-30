@@ -103,18 +103,52 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopup'] = false;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = "Web App";
-            // this.rtc.init(data['data']['userData']['token']);
+            localStorage.setItem("token", data['data']['userData']['token']);
+
+
+            //join event
+
+            this.api?.joinEvent(data?.data?.eventData?.eventUUID).subscribe((jres:any)=>{
+              console.log(jres,"cureent details");
+              
+              // this.appContext.eventData = res['eventData'];
+              // this.appContext.eventToken = res['token'] 
+              // this.appContext.currentUser = res['userData'];
+              // console.log(this.appContext,"this.appContext")
+              // this.trackerEventLocation.listeners(this.appContext.eventToken);
+              // this.event.init(this.appContext.userToken);
+              // this.appContext["nextDialog"] = "tracker";
+              // this.showTrackerDialog = true;
+            })
+
+
+            this.rtc.init(data['data']['userData']['token']);
             console.log(data,"listeners create")
-            this.event.init(data['data']['userData']['token']);
-            this.locationService.listeners(data['data']['token']); 
+            // data['data']['userData']['token']
+            this.event.init(data['data']['eventData']['token']);
+            this.locationService.listeners(data['data']['eventData']['token']); 
             this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
               // console.log(data,"wait until")
-              this.appContext["nextDialog"] = "tracker"
+              this.appContext["nextDialog"] = "tracker" 
               this.hide.next(true);
               this.nextDialog.next(true);
             // });
+           
+              //create meeting from conference start
+              let obj = {
+                meetingName: data?.data?.eventData?.eventName,
+                src: "tracker"
+              }
+              this.api
+              .createMeeting(obj).subscribe(res=>{
+                console.log(res,"create meeting res")
+              })
+
+              //create meeting from conference end
+
+
 
             this.api.generateOneTimeURL().subscribe((otu) => {
               this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
