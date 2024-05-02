@@ -177,12 +177,13 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
+        localStorage.setItem("token", data['data']['userData']['token']);
         // this.rtc.init(data['data']['userData']['token']);
         console.log(data,"listeners join group")
         // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token']);
         this.trackerEventService.eventInit(data['data']['userData']['token']);
         this.event.init(data['data']['userData']['token']);
-        this.locationService.listeners(data['data']['token']); 
+        this.locationService.listeners(data['data']['eventData']['token']); 
         // this.locationService.locationInit();
         // this.api.joinEvent(data['data']['eventData']['eventUUID']).subscribe(res=>{
         //   alert("call")
