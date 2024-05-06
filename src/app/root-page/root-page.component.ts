@@ -245,8 +245,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.eventToken = res['token'] 
       this.appContext.currentUser = res['userData'];
       console.log(this.appContext,"this.appContext")
-      this.trackerEventLocation.listeners(this.appContext.eventToken);
-      this.event.init(this.appContext.userToken);
+      this.trackerEventLocation.listeners(this.appContext.eventData?.token);
+      this.event.init(this.appContext.currentUser?.token);
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
     })
@@ -433,6 +433,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
 showNextDialog() {
+  alert("showNextDialog")
     // if (this.appContext["nextDialog"] == "meeting") {
     //   this.showCreateMeetingTopic = true;
     // } else if (this.appContext["nextDialog"] == "schedule-meeting") {

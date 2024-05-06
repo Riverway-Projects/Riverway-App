@@ -585,6 +585,29 @@ export class ApiService {
     );
   }
 
+  groupCreateuser(name) {
+    let obj: any = this.appContext.newEvent;
+    return this._http.post(
+      `${this.util.getGroupUrl('createUser')}`,
+      {
+        userName: name
+      },
+      {
+        withCredentials: true
+      }
+    ).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log(data)
+        },
+        error => {
+          this.error("createEventWU",error)
+          console.log(error)
+        }
+      )
+    );
+  }
+
   getAllEvents() {
     return this._http.get(
       `${this.util.getApiUrl('getAllEvents')}`,

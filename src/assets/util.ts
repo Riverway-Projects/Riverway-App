@@ -27,6 +27,9 @@ export class Utility {
   getApiUrl(apiName) {
     return this.apiURL + '/api/tracker/' + apiName;
   }
+  getGroupUrl(apiName) {
+    return this.apiURL + '/group/' + apiName;
+  }
   getTaskUrl(apiName){
     return this.apiURL + '/api/task/' + apiName;
   }

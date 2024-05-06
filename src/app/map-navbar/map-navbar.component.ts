@@ -612,17 +612,17 @@ customerSeetingsPopupFun(){
 
       this._logger.info("UI", 'Show Share Modal - Sending OTU Request.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
       if (!this.SHARE_URL) {
-        this._api.generateOneTimeURL().subscribe((otu) => {
+        // this._api.generateOneTimeURL().subscribe((otu) => {
           $('.screen_loder_wrapper').css('display', 'none');
-          this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: otu['OneTimeURL'], component: "Navbar" });
-          this.SHARE_URL = window.origin + '/app?' + otu['OneTimeURL'].split('?')[1];
+          this._logger.info("UI", 'OTU Received.', { eventObj: this.eventObj, userObj: this.userObj, otu: this.appContext.eventData['otuUrl'], component: "Navbar" });
+          this.SHARE_URL = window.origin + '/app?' + this.appContext.eventData['otuUrl'].split('?')[1];
           if (this.userObj['userName'] && this.eventObj['eventName']) {
             $('#share_media_modal').css('display', 'block');
           }
           else {
             console.log("No username or event name entered");
           }
-        });
+        // });
       } else {
         $('#share_media_modal').css('display', 'block');
       }
