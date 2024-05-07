@@ -433,7 +433,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
   }
 
 showNextDialog() {
-  alert("showNextDialog")
     // if (this.appContext["nextDialog"] == "meeting") {
     //   this.showCreateMeetingTopic = true;
     // } else if (this.appContext["nextDialog"] == "schedule-meeting") {
