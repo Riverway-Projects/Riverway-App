@@ -11,7 +11,8 @@ export const environment = {
   loggerSocketURL: 'https://logger.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
   trackerEventSocketURL: 'https://socket.riverway.in',
-
+  locationSocketURL: 'https://location.riverway.in',
+  
   translatorCharLimit: 5000,
   translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
   googleMapKey: 'QUl6YVN5Q3c4Qmd4MWdqYjU5bEFvNWhoY3owS2YzSG1UZHFNNG5R', //Encoded key
