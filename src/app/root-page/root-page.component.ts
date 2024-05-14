@@ -371,6 +371,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
             }
           } else {
             // this.showjoinmeeting = true;
+            this.showCreateUser = true;
           }
         },
         error: (e) => {
