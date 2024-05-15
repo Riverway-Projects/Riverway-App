@@ -1920,3 +1920,9 @@ background: #fa2a2d;
   width: 170px; 
   background: transparent;
 }
+::ng-deep .agm-map-container-inner{
+  width: 100vw !important;
+  height: 100vh !important;
+  position: relative !important;
+  top: 50px !important;
+}
