@@ -925,8 +925,8 @@ onFocusOutEventForUsername(ev,i){
     this.userObj = this._appContext.currentUser;
     this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
       this.username = ev.target.value;
-      this.currentUserDataMap = data; 
-      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+      this.currentUserDataMap['userName'] = data['userName']; 
+      // this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: data });
     })
   }else{
