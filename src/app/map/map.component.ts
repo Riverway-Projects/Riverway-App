@@ -1128,7 +1128,7 @@ onFocusOutEventForUsername(ev,i){
             }
           }
          
-      }else if(res.status == 501){
+      }else{
         this.toastr.error(res?.message);
       }
       
