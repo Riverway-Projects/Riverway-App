@@ -1458,6 +1458,7 @@ let task = {
         avoidTolls: false,
       }
       service.getDistanceMatrix(req).then((response) => {
+        console.log(response,"distance response")
         this.distanceData = response?.rows[0]?.elements[0];
         let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData}
         this.locservice.directionsUpdatedEmit(dir);
