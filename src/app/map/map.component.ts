@@ -976,30 +976,33 @@ onFocusOutEventForUsername(ev,i){
   }
   mapNavUserListDropdown(ev){
     // this.zoom = null;
+    this.lat = null;
+    this.lng = null;
     console.log(ev,"ev checking")
    
-    // for(let i = 0;i < this.userListData?.length;i++){
-      // if(this.userListData[i].userUUID == ev?.key){
+    for(let i = 0;i < this.userListData?.length;i++){
+      if(this.userListData[i].userUUID == ev?.key){
         if(ev?.value?.lastLoc != undefined){
         let lastLoc = JSON.parse(ev?.value?.lastLoc);
-      //  let data = this.userListData[i];
-      //  this.userListData.splice(i,1);
-      //  let len = this.userListData?.length;
-      //  this.userListData[len] = data;
-      //  let final = this.userListData;
-      //  this.userListData = [];
-      //  setTimeout(()=>{
+       let data = this.userListData[i];
+       this.userListData.splice(i,1);
+       let len = this.userListData?.length;
+       this.userListData.push(data);
+       let final = this.userListData;
+       this.userListData = [];
+       setTimeout(()=>{
 
-      //  this.userListData = final;
-      // },0);
-        this.lat = lastLoc?.lat;
+       this.userListData = final;
+       this.lat = lastLoc?.lat;
         this.lng = lastLoc?.lng; 
-        this.zoom = 24;
+      },0);
+        
+        // this.zoom = 24;
         }else{
           this.toastr.error("No location")
         }
-      // }
-    // }
+      }
+    }
   }
   ngAfterContentChecked() {
     this.cdref.detectChanges();

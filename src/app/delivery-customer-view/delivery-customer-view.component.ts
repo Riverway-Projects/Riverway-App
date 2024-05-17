@@ -92,8 +92,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
       let socketTaskId = {
         taskId:res?.roomId
       }
+      localStorage.setItem("token",res?.token)
       this._event?.init(res?.token);
       this.locservice?.listeners(res?.token);
+
       // this._event.taskSubscribe(socketTaskId);
       // this._eent.taskSubscribe(socketTaskId);
             // console.log(res,"res checking customer");
