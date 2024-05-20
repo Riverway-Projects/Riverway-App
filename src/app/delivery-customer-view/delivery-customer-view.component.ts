@@ -224,9 +224,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.locservice.directionsOn().subscribe((res:any) =>{
                     console.log(res,"res from socket directions customer view")
                       if(this.customerDetails.taskId === res?.taskId){
+                        alert("true")
                        let obj = this.deliveryloc;
                        if(this.mapmove === false) {
+                        alert("origin")
+                        
                         this.origin =  obj;
+                        console.log(this.deliveryloc,obj,this.origin,"this.origin")
                         setTimeout(()=>{
                           this.mapmove = false;
                         },500);
@@ -369,6 +373,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
      user['lng'] = loc?.lng;
     user.currentTS = location?.currentTS;
     this.deliveryloc = loc;
+    console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
  }
   getGeoLocation(latlng: any): Observable<any> {
     // console.log('Getting address: ', latlng);

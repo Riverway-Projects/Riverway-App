@@ -987,14 +987,14 @@ onFocusOutEventForUsername(ev,i){
        let data = this.userListData[i];
        this.userListData.splice(i,1);
        let len = this.userListData?.length;
-       this.userListData.push(data);
+       this.userListData[len] = data;
        let final = this.userListData;
        this.userListData = [];
        setTimeout(()=>{
-
+        let last = JSON.parse(data?.lastLoc)
        this.userListData = final;
-       this.lat = lastLoc?.lat;
-        this.lng = lastLoc?.lng; 
+       this.lat = last?.lat;
+        this.lng = last?.lng; 
       },0);
         
         // this.zoom = 24;
