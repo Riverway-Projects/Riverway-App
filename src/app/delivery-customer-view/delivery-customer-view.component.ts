@@ -224,11 +224,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.locservice.directionsOn().subscribe((res:any) =>{
                     console.log(res,"res from socket directions customer view")
                       if(this.customerDetails.taskId === res?.taskId){
-                        alert("true")
                        let obj = this.deliveryloc;
                        if(this.mapmove === false) {
-                        alert("origin")
-                        
                         this.origin =  obj;
                         console.log(this.deliveryloc,obj,this.origin,"this.origin")
                         setTimeout(()=>{

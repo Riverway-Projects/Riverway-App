@@ -987,7 +987,8 @@ onFocusOutEventForUsername(ev,i){
        let data = this.userListData[i];
        this.userListData.splice(i,1);
        let len = this.userListData?.length;
-       this.userListData[len] = data;
+      //  this.userListData[len] = data;
+      this.userListData.push(data);
        let final = this.userListData;
        this.userListData = [];
        setTimeout(()=>{
