@@ -985,18 +985,18 @@ onFocusOutEventForUsername(ev,i){
     for(let i = 0;i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == ev?.key){
         if(ev?.value?.lastLoc != undefined){
-        let lastLoc = JSON.parse(ev?.value?.lastLoc);
-       let data = users[i];
-       users.splice(i,1);
-       let len = users?.length;
-       users[len] = data;
-      // this.userListData.push(data);
-      //  let final = users;
-       this.userListData = [];
+      //   let lastLoc = JSON.parse(ev?.value?.lastLoc);
+      //  let data = users[i];
+      //  users.splice(i,1);
+      //  let len = users?.length;
+      //  users[len] = data;
+      // // this.userListData.push(data);
+      // //  let final = users;
+      //  this.userListData = [];
        setTimeout(()=>{
         
-       this.userListData = users;
-       let last = JSON.parse(data?.lastLoc);
+      //  this.userListData = users;
+       let last = JSON.parse(this.userListData[i]?.lastLoc);
        console.log(last,"map navlist lastloc")
        this.lat = last?.lat;
        this.lng = last?.lng; 
