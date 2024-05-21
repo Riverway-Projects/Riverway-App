@@ -71,7 +71,10 @@ export class PeertoPeerManager {
       this.appContext.currentMeeting
     )) as MediaStream;
 
-    if (this.appContext.currentMeeting.isOnlyScreen == 'false' && this.appContext.avSelected.videoKind == "withVideo") {
+    if (
+      this.appContext.currentMeeting.isOnlyScreen == "false" &&
+      this.appContext.avSelected.videoKind == "withVideo"
+    ) {
       // attach only the video stream to local UI.
       this.appContext.selfUserRef.vStream = new MediaStream([
         this.appContext.localStream.getVideoTracks()[0],
@@ -134,9 +137,10 @@ export class PeertoPeerManager {
     if (onScreenshare) {
       onScreenshare.subscribe((data: any) => {
         const { stream, userUUID } = data;
+        let [userName, userId] = userUUID.split(" ");
 
         this.appContext.screenshareStream.stream = stream;
-        this.appContext.screenshareStream.user = { userUUID };
+        this.appContext.screenshareStream.user = { userName, userUUID: userId };
 
         this.appContext.currentMeetingDialog.showScreenshareStarted = true;
         console.log("[janus][p2pm] onScreenshare", stream);
