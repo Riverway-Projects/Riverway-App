@@ -975,6 +975,8 @@ onFocusOutEventForUsername(ev,i){
     this.zoom = ev;
   }
   mapNavUserListDropdown(ev){
+    let users = this.userListData;
+
     // this.zoom = null;
     this.lat = null;
     this.lng = null;
@@ -984,21 +986,25 @@ onFocusOutEventForUsername(ev,i){
       if(this.userListData[i].userUUID == ev?.key){
         if(ev?.value?.lastLoc != undefined){
         let lastLoc = JSON.parse(ev?.value?.lastLoc);
-       let data = this.userListData[i];
-       this.userListData.splice(i,1);
-       let len = this.userListData?.length;
-      //  this.userListData[len] = data;
-      this.userListData.push(data);
-       let final = this.userListData;
+       let data = users[i];
+       users.splice(i,1);
+       let len = users?.length;
+       users[len] = data;
+      // this.userListData.push(data);
+      //  let final = users;
        this.userListData = [];
        setTimeout(()=>{
-        let last = JSON.parse(data?.lastLoc)
-       this.userListData = final;
-       this.lat = last?.lat;
-        this.lng = last?.lng; 
-      },0);
         
-        // this.zoom = 24;
+       this.userListData = users;
+       let last = JSON.parse(data?.lastLoc);
+       console.log(last,"map navlist lastloc")
+       this.lat = last?.lat;
+       this.lng = last?.lng; 
+         
+         this.zoom = 20;
+      
+      },0);
+     
         }else{
           this.toastr.error("No location")
         }
