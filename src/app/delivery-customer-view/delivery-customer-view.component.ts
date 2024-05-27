@@ -92,7 +92,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       let socketTaskId = {
         taskId:res?.roomId
       }
-      localStorage.setItem("token",res?.token)
+      localStorage.setItem("trackertoken",res?.token)
       this._event?.init(res?.token);
       this.locservice?.listeners(res?.token);
 
@@ -336,6 +336,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 console.log(error,"error")
               }
               )
+          },error1=>{
+            console.log(error1?.error?.message,"error1");
+
           })
          
 

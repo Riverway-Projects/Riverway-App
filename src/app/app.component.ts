@@ -153,19 +153,19 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.common.setupPrereq.subscribe(data => {
-      // alert("getEvent")
-      this.api.getEvent().subscribe((eventData: any) => {
-        this.appContext.eventData = eventData['data']['eventData'];
-        this.appContext.eventToken = eventData['data']['token'] 
-        this.appContext.currentUser = eventData['data']['userData'];
-        this.appContext.userToken = eventData['data']['userData']['token'];
-      });
-    })
+    // this.common.setupPrereq.subscribe(data => {
+    //   // alert("getEvent")
+    //   this.api.getEvent().subscribe((eventData: any) => {
+    //     this.appContext.eventData = eventData['data']['eventData'];
+    //     this.appContext.eventToken = eventData['data']['token'] 
+    //     this.appContext.currentUser = eventData['data']['userData'];
+    //     this.appContext.userToken = eventData['data']['userData']['token'];
+    //   });
+    // })
 
-    this.appContext.getMeetingsTrigger.subscribe(e => {
-      this.updateMeetingsList();
-    })
+    // this.appContext.getMeetingsTrigger.subscribe(e => {
+    //   this.updateMeetingsList();
+    // })
 
   }
 

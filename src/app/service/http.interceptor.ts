@@ -14,7 +14,7 @@ export class APIInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     // let ulmId = sessionStorage.getItem("ulm_sid");
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("trackertoken");
     let headers = {
     //   ulmId,
     };
