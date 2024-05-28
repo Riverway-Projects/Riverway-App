@@ -189,6 +189,7 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
         console.log(this.appContext,"this.appContext")
+        localStorage.setItem("trackertoken", res['userData']['token']);
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
         this.trackerEventService.eventInit(res['userData']['token']);
@@ -220,7 +221,7 @@ adminSubmitShow:boolean = true;
       this.appContext.currentUser['autoPopup'] = false;
       this.appContext.currentUser['autoPopupDelay'] = "5";
       this.appContext.currentUser['trackFrom'] = "Web App";
-      this.appContext.currentUser['token'] = localStorage.getItem("token");
+      this.appContext.currentUser['token'] = localStorage.getItem("trackertoken");
       this.trackerEventService.eventInit(this.appContext.currentUser['token']);
       this.event.init(this.appContext.currentUser['token']);
       this.locationService.listeners(this.appContext.eventData['token']); 
