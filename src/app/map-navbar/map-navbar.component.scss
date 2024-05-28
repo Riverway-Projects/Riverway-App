@@ -1926,3 +1926,13 @@ background: #fa2a2d;
 ::ng-deep .gm-fullscreen-control{
   display: none !important;
 }
+// ::ng-deep .agm-map-container-inner{
+//   width: 100vw !important;
+//   height: 100vh !important;
+//   position: relative !important;
+//   top: 50px !important;
+// }
+::ng-deep .gmnoprint.gm-bundled-control.gm-bundled-control-on-bottom {
+  position: fixed !important;
+  bottom: 160px !important;
+}
