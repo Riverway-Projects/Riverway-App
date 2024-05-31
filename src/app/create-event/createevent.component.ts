@@ -140,7 +140,7 @@ adminSubmitShow:boolean = true;
     this.api.groupCreateuser(this.appContext.newEvent.username).subscribe(data => {
       console.log(data,"join group data");
       console.log(this.appContext?.eventData,"this.appContext?.eventData")
-      localStorage.setItem("token", data['userObj']['token']);
+      localStorage.setItem("trackertoken", data['userObj']['token']);
       // if (data['status'] == 202) {
       //   this.appContext.currentUser = data['data']['userData'];
       //   this.appContext.currentUser['translate'] = false;
@@ -181,29 +181,28 @@ adminSubmitShow:boolean = true;
         console.log(res,"cureent details");
         
         this.appContext.eventData = res['eventData'];
-        this.appContext.eventToken = res['eventData']['token'] 
-        this.appContext.currentUser = res['userObj'];
+        this.appContext.eventToken = res['eventData']['token']; 
+        this.appContext.currentUser = res['userData'];
         this.appContext.currentUser['translate'] = false;
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
         this.appContext.currentUser['trackFrom'] = "Web App";
-        console.log(this.appContext,"this.appContext")
-        localStorage.setItem("trackertoken", res['userObj']['token']);
+        console.log(this.appContext,"this.appContext");
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
-        this.trackerEventService.eventInit(res['userObj']['token']);
-        this.event.init(res['userObj']['token']);
+        this.trackerEventService.eventInit(res['userData']['token']);
+        this.event.init(res['userData']['token']);
         this.locationService.listeners(res['eventData']['token']); 
         this.appContext["nextDialog"] = "tracker"
         this.hide.next(true);
         this.nextDialog.next(true);
 
         if (environment.environment == 'production' || environment.environment == 'testing'){
-          this.logger.loggerinit(res['userObj']['token'], { user: res['userObj'] });
+          this.logger.loggerinit(res['userData']['token'], { user: res['userData'] });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
-          this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['userObj']});
+          this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['userData']});
         }
        
       })
