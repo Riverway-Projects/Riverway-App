@@ -302,7 +302,7 @@
      </div>
    </div>
    <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
-     <p>{{getErrorEmail()}}</p>
+     <p class="mb-0">{{getErrorEmail()}}</p>
    </div>
  </div>
  
@@ -345,7 +345,7 @@
      </div>
    </div>
    <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched" class="mobile_error_message" style="color: red">
-     <p>{{getErrorMobile()}}</p>
+     <p class="mb-0">{{getErrorMobile()}}</p>
    </div>
    <!-- <button class="mobile_submit">save</button> -->
  </div>
@@ -371,7 +371,7 @@
 </div>
 <!-- phone number otp end -->
 <!--track location html start-->
-<div class="email_container team_info_edit_wrapper mr-0-mbl ">
+<div class="email_container team_info_edit_wrapper mr-0-mbl mt-0">
  <div class="email_holder_new form_group" >
    <span class="email_label re_edit_email">
    </span>
@@ -431,7 +431,7 @@
 </div>
 <!--track location html end-->
 <!--map device to user html start -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'" class="">
+<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'" style="height: 50px; overflow: auto;">
 <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
  Note: locations will not be sent if you switch away from this browser, or when the 
  phone is locked. Using our mobile app will send locations data uninterrupted. 
@@ -498,7 +498,7 @@
                
                   <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields">
                   <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
-                    <p class="validation-text">{{getErrorEmail()}}</p>
+                    <p class="validation-text mb-0">{{getErrorEmail()}}</p>
                   </div>
                </div>
           </div>

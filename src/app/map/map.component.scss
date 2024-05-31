@@ -486,6 +486,9 @@ position: relative;
 padding: 0px !important;
    box-shadow: none !important;
    top: 7px !important;
+   max-height: 450px !important;
+  // display: none;
+
 }
 ::ng-deep .gm-ui-hover-effect{
 position: absolute !important; 
@@ -4332,6 +4335,14 @@ margin-bottom: 10px;
   }
 
   @media screen and (max-width: 1024px) {
+    // .track-location-heading {
+    //   font-size: calc(0.7em + 1vmin);
+    //   width: 100%;
+    //   /* word-wrap: break-word; */
+    //   // padding-right: 15%;
+    //   // margin-left: 14%;
+    //   display: block;
+    // }
     table {
       border: 0;
     }
@@ -4407,6 +4418,14 @@ margin-bottom: 10px;
   .cardpad{
   padding: 0;
   margin-top: 15px;
+  }
+  .track-location-heading {
+    font-size: calc(0.7em + 1vmin);
+    width: 100%;
+    /* word-wrap: break-word; */
+    // padding-right: 15%;
+    // margin-left: 14%;
+    display: block;
   }
 }
 
@@ -4553,8 +4572,8 @@ margin-bottom: 10px;
   .web-radio-content {
     font-size: 10px;
     padding: 0px 10px;
-    overflow-y: scroll;
-    height: 60px;
+    // overflow-y: scroll;
+    // height: 60px;
     width: 100% !important;
 }
   .chat_box .title_top_chat .profile_name {
@@ -4817,6 +4836,7 @@ and (-webkit-min-device-pixel-ratio: 3) {
     font-size: 0 auto;
     margin: 0 auto;
     font-size: 10px;
+    padding: 5px 10px;
 }
 
 //map device popup css end
@@ -5555,4 +5575,8 @@ p{
       height: 100%;
       overflow-y: scroll;
   }
+}
+.note-text-div{
+  height: 50px;
+  overflow: auto;
 }
