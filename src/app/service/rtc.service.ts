@@ -28,6 +28,7 @@ export class RtcService {
 
     this.socket = io(this.url, {
       query: { token, device: 'web', ulm_sid: sessionStorage.getItem('ulm_sid') },
+      transports: ['websocket']
     });
 
     this.socket.iceCandidateObservers = {};
