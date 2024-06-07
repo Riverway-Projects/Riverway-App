@@ -6,7 +6,7 @@ export const environment = {
   environment: 'local',
   // apiURL: 'https://api.riverway.in',
     // apiURL: 'http://localhost:3000',
-    apiURL: 'https://apiqa.riverway.in',
+    apiURL: 'https://apitrk.riverway.in',
   iotURL: 'https://iot.riverway.in', 
   // rtcSocketURL: 'https://rtc.riverway.in',
    rtcSocketURL: 'http://localhost:3100',

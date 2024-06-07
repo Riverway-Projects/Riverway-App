@@ -424,7 +424,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       }
       
     }
-    this.zoom =15;
+    this.zoom =14;
 
   })
             this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
@@ -1001,7 +1001,7 @@ onFocusOutEventForUsername(ev,i){
        this.lat = last?.lat;
        this.lng = last?.lng; 
          
-         this.zoom = 20;
+         this.zoom = 15;
       
       },0);
      
