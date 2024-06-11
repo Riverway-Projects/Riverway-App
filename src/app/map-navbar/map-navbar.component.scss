@@ -1922,7 +1922,12 @@ background: #fa2a2d;
 }
 ::ng-deep .gm-style{
   top: 70px !important;
+  // position: relative !important;
 }
+// ::ng-deep .gm-style > div:first-child{
+//   top: 70px !important;
+//   // position: relative !important;
+// }
 ::ng-deep .gm-fullscreen-control{
   display: none !important;
 }

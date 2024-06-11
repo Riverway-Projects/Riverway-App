@@ -301,6 +301,12 @@
                     <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
                   </a>
                 </li>
+                <li class="list-inline-item">
+                  <a id="shareInviteEmail" href="javascript:void(0);" target="_blank"
+                    >
+                    <img src="assets/img/share_icon8.png" alt="mail icon" />
+                  </a>
+                </li>
                 <li class="list-inline-item" *ngIf="platform.ANDROID || platform.IOS">
                   <a id="shareInviteSMS" href="javascript:void(0);" target="_blank"
                     (click)="shareLinkMedia('sms'); showTipScreen()">
@@ -319,6 +325,18 @@
                   <a id="shareInviteSMSLink" href="javascript:void(0);"
                     (click)="copyURL(1); showTipScreen(); closeModalWithComponent('isCloseSocialShare')">
                     <img src="assets/img/copyiconfin.png" alt="copy icon" /></a>
+                </li>
+                <li class="list-inline-item">
+                  <a id="shareInviteWhatsapp" href="javascript:void(0);" target="_blank"
+                    >
+                    <img src="assets/img/whatsapp.svg" alt="whatsapp icon" />
+                  </a>
+                </li>
+                <li class="list-inline-item">
+                  <a id="shareInviteEmail" href="javascript:void(0);" target="_blank"
+                    >
+                    <img src="assets/img/share_icon8.png" alt="mail icon" />
+                  </a>
                 </li>
               </ul>
 
