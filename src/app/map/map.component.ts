@@ -610,7 +610,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   })
 
   this.locservice.disconnectSocket().subscribe((res:any)=>{
-    alert("disconnect")
     console.log(res,"disconnect response checking");
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID === res?.userId){
@@ -628,11 +627,10 @@ for(let i = 0;i < this.userListData?.length;i++){
   let t2 = new Date(this.userListData[i].utcTime);
   let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
   console.log(dif,this.userListData[i],"diff")
-  if(dif > 6){
+  if(dif > 15){
     this.userListData[i]['isStatus'] = true;
    
   }else{
-    // alert("false")
     this.userListData[i]['isStatus'] = false;
     this.userListData[i]['errorSelected'] = false;
     // this.userListData[i]['isGreyOut'] = false;
