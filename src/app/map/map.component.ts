@@ -260,6 +260,8 @@ distance:any;
 
 
   ngOnInit() {
+    let ti =  new Date().toISOString();
+    console.log(ti,"global time")
     console.log(this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,
       this._appContext.eventData,"this.eventObj?.eventCreator")
       console.log(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator,"condition")
@@ -328,7 +330,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "userUUID": users['usersData'][i].userUUID,
                   "eventId": this.eventObj['eventUUID'],
                   "trackFrom": users['usersData'][i]?.trackFrom,
-                  "currentTS": new Date().getTime()
+                  "currentTS": new Date().getTime(),
+                  "utcTime" : new Date().toISOString()
                 }
                 if(this.currentUserDataMap["trackFrom"] == "Web App"){
                 this.locservice.updateSocketLocation(obj);
@@ -606,21 +609,37 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   }
   })
 
-// setInterval(()=>{
-// let d = new Date();
-// for(let i = 0;i < this.userListData?.length;i++){
-//   var t1 = new Date();
-//   var t2 = this.userListData[i].currentTS;
-//   var dif = Math.abs(t1.getTime() - t2) / 1000;
-//   if(dif > 6){
-//     this.userListData[i]['isStatus'] = true;
-//   }else{
-//     this.userListData[i]['isStatus'] = false;
-//     this.userListData[i]['errorSelected'] = false;
-//    // this.statusShowClose();
-//   }
-// }
-// },6000)
+  this.locservice.disconnectSocket().subscribe((res:any)=>{
+    alert("disconnect")
+    console.log(res,"disconnect response checking");
+    for(let i=0;i < this.userListData?.length;i++){
+        if(this.userListData[i]?.userUUID === res?.userId){
+          this.userListData[i]['isStatus'] = false;
+          this.userListData[i]['isGreyOut'] = true;
+        }
+    }
+
+  })
+
+setInterval(()=>{
+for(let i = 0;i < this.userListData?.length;i++){
+  let d =  new Date().toISOString();
+  let t1 = new Date(d);
+  let t2 = new Date(this.userListData[i].utcTime);
+  let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
+  console.log(dif,this.userListData[i],"diff")
+  if(dif > 6){
+    this.userListData[i]['isStatus'] = true;
+   
+  }else{
+    // alert("false")
+    this.userListData[i]['isStatus'] = false;
+    this.userListData[i]['errorSelected'] = false;
+    // this.userListData[i]['isGreyOut'] = false;
+   // this.statusShowClose();
+  }
+}
+},6000)
 
 
   setInterval(()=>{
@@ -657,8 +676,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   updateUserLocation(user:any,location:any){
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
+   user.utcTime = location?.utcTime;
    user['isStatus'] = false;
   user['errorSelected'] = false;
+  user['isGreyOut'] = false;
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
@@ -738,6 +759,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                           "userUUID": this._appContext.currentUser.userUUID,
                           "eventId": this.eventObj['eventUUID'],
                           "currentTS": new Date().getTime(),
+                          "utcTime" : new Date().toISOString(),
                           "taskId":this.currentTaskData?.taskId
                         }
                       }else{
@@ -752,7 +774,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                           "userName": this._appContext.currentUser.userName,
                           "userUUID": this._appContext.currentUser.userUUID,
                           "eventId": this.eventObj['eventUUID'],
-                          "currentTS": new Date().getTime()
+                          "currentTS": new Date().getTime(),
+                          "utcTime" : new Date().toISOString()
                         }
                       }
                     if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
@@ -1229,26 +1252,28 @@ getLat(data){
     dirInfoClose(){
       this.dirInfo = false;
     }
-    statusShowFun(data,i){
+    statusShowFun(data:any,i:any){
      this.userListData[i]['errorSelected'] = true;
-      let t1 = new Date();
-      let t2 = data?.currentTS;
-     let gap =  Math.abs(t1.getTime() - t2) / 1000;
+     let utctime =  new Date().toISOString();
+      let t1 = new Date(utctime);
+      let t2 = new Date(data?.utcTime);
+     let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
      if(gap < 60){
-       this.timeGap = Math.floor(gap) + 'secs';
+      this.userListData[i]['timeGap'] = Math.floor(gap) + 'secs';
+      console.log(this.userListData[i]['timeGap'],"this.userListData[i]['timeGap']")
      }
      if(gap >= 60 && gap < 3600){
        let hour = Math.floor(gap / 60);
       
-       this.timeGap = hour + 'mins'
+       this.userListData[i]['timeGap'] = hour + 'mins'
      }
      if(gap >= 3600 && gap < 86400){
       let day = Math.floor(gap / 3600);
-      this.timeGap = day + 'hours'
+      this.userListData[i]['timeGap'] = day + 'hours'
     }
     if(gap >= 86400){
       let day = Math.floor(gap / 86400);
-      this.timeGap = day + 'days'
+      this.userListData[i]['timeGap'] = day + 'days'
     }
       // this.timeGap
     }

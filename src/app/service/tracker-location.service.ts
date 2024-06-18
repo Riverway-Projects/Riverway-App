@@ -193,4 +193,11 @@ directionsOn(){
     })
   });
 }
+disconnectSocket(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('disconnected',(data:any)=>{
+      Subscriber.next(data)
+    })
+  });
+}
 }
