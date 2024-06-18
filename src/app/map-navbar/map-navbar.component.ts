@@ -716,6 +716,70 @@ customerSeetingsPopupFun(){
     $('#share_media_modal').css('display', 'none');
   }
 
+
+  shareLink(kind: string) {
+    try {
+      // let meetingLink = document.location.origin + "/joinconference?otum=" + this.otum;
+      // let conferenceTopic = _.capitalize(this.meetingName);
+      // let shareLinkTemplate = `*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*.\n\nJoin through web browser: \n${meetingLink}\n\nJoin through QuickMeet iOS App: \n${meetingLink.replace(/http(s)?/g, "QuickMeet")}\n\nJoin using Conference Code: *${this.otum}*`;
+
+      if (kind == "copy-clipboard" || kind == "iOS") {
+        // let $temp = $("<textarea></textarea>");
+        // $("body").append($temp);
+        // $temp.val(shareLinkTemplate).select();
+        // document.execCommand("copy");
+        // $temp.remove();
+
+        // this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
+      }
+      else if (kind == "whatsapp") {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(this.SHARE_URL)}`);
+      }
+      else if (kind == "twitter") {
+        window.open(
+          `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+            this.SHARE_URL
+          )}`
+        );
+      } else if (kind == "gmail") {
+        if (!this.platform.ANDROID && !this.platform.IOS) {
+          window.open(`https://mail.google.com/mail/u/0/?fs=1
+          &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+          // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+        } else if (this.platform.ANDROID || this.platform.IOS) {
+          window.open(`mailto:?subject=&body=${encodeURIComponent(
+            this.SHARE_URL
+          )}`);
+        }
+      }
+      else if (kind == "sms") {
+        window.open(`sms:?=&body=${encodeURIComponent(
+          this.SHARE_URL
+        )}`);
+      } else if (kind == "copy-link") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val( this.SHARE_URL).select(); 
+        document.execCommand("copy");
+        $temp.remove();
+        this.appContext.showSnackBar('success', `Invite Copied To Clipboard`, 2000);
+      } else if (kind == "copy-code") {
+        var $temp = $("<textarea></textarea>");
+        $("body").append($temp);
+        $temp.val(this.SHARE_URL).select();
+        document.execCommand("copy");
+        $temp.remove();
+        this.appContext.showSnackBar('success', `Conference Code Copied To Clipboard`, 2000);
+      }
+
+      this.logger.info("UI", `User=>'${this.appContext.currentUser.userName}' Shared a invite through ${kind} in the meeting => '${this.SHARE_URL}'`,
+        { meetingData: this.appContext.currentMeeting, currentUser: this.appContext.currentUser, shareLinkTemplate:  this.SHARE_URL },
+        this.appContext.currentMeeting['meetingUUID']);
+    } catch (error) {
+      this.logger.error("UI", "Angular exception handler inside shareLink() in meeting-dialog.component", error);
+    }
+  }
+
   androidCheck() {
     if (!this.checkChrome()) {
       setTimeout(() => {
