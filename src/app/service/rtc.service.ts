@@ -924,6 +924,10 @@ export class RtcService {
     this.socket.emit("blobs", data);
   }
 
+  joinSocketRoom(meetingUUID) {
+    this.socket.emit("joinSocketRoom", { meetingUUID });
+  }
+
   resetSubs(userUUID) {
     // debugger
     if (this.socket.iceCandidateObservers[userUUID]) {

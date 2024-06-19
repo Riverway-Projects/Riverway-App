@@ -113,6 +113,7 @@ export class Meeting {
         );
 
         this.fireVerifyConnection();
+        this.rtc.joinSocketRoom(meetingData.meetingUUID);
       }
     });
 
