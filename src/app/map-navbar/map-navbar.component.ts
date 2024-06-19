@@ -712,6 +712,16 @@ customerSeetingsPopupFun(){
         url = "sms:?&body=" + encodeURIComponent(this.EVENTNAME + " - " + "let's stay in sync: " + this.SHARE_URL);
       // $("#share_modal_id").toggleClass('active');
       window.location.href = url;
+    }else if(media == 'mail'){
+      if (!this.platform.ANDROID && !this.platform.IOS) {
+        window.open(`https://mail.google.com/mail/u/0/?fs=1
+        &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+        // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+      } else if (this.platform.ANDROID || this.platform.IOS) {
+        window.open(`mailto:?subject=&body=${encodeURIComponent(
+          this.SHARE_URL
+        )}`);
+      }
     }
     $('#share_media_modal').css('display', 'none');
   }

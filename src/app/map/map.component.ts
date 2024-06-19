@@ -339,6 +339,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               }else{
                 users['usersData'][i]['taskAssignList'] = [];
               }
+              users['usersData'][i]['utcTime'] = new Date().toDateString();
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
               users['usersData'][i]['infoSelected'] = false;
@@ -359,6 +360,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
             }
             this.userListData = users['usersData'];
+            console.log(this.userListData,"this.userListData checking")
             this.trackFromBrowser();
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
     this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
@@ -468,20 +470,22 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       if(result?.length > 0){
       }else{
         let useradded = res?.userObject;
+        useradded['utcTime'] = new Date().toISOString();
         useradded['isStatus'] = false;
         useradded['isGreyOut'] = false;
         useradded['infoSelected'] = false;
         useradded['errorSelected'] = false;
         useradded['locationDelaySelected'] = false;
         useradded['userInfoShow'] = true;
-        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'], source: "web" }
+        this.userListData.push(useradded);
+        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTime:useradded['utcTime'], source: "web" }
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
-          this.updateUserLocation(sdata,loc)
+          this.updateUserLocation(useradded,loc)
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
-       this.userListData.push(useradded);
+       
          console.log(this.userListData,"this.userListData new user"); 
       }
       console.log(this.userListData,"after user added this.userListData"); 
@@ -622,7 +626,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
-  if(this.userListData[i]?.utcTime != ""){
+  console.log(this.userListData[i]?.utcTime,typeof this.userListData[i]?.utcTime,"utc time type checking")
+  if(this.userListData[i]?.utcTime != undefined){
     let d =  new Date().toISOString();
     let t1 = new Date(d);
     let t2 = new Date(this.userListData[i].utcTime);
@@ -677,10 +682,11 @@ for(let i = 0;i < this.userListData?.length;i++){
   updateUserLocation(user:any,location:any){
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
-   user.utcTime = location?.utcTime;
+   user['utcTime'] = location?.utcTime;
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
+  console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
