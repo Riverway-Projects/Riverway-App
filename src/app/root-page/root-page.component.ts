@@ -239,23 +239,20 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
           if (data.status == "failed") {
             if (data.code == 404) {
-              this.appContext.showSnackBar(
-                "error",
-                "Invalid Conference Code",
-                2000
-              );
-              this.logger.info("UI", `Invalid Conference Code - ${otum}`, {});
-              this.router.navigate([""]);
+              this.showCreateUser = true;
               return;
             }
 
-            // this.checkDataAvailable = true;
-            // this.appContext.showSnackBar(
-            //   "error",
-            //   "Something went wrong. Please try again",
-            //   2000
-            // );
-            return;
+            if (data.code == 4004) {
+              this.appContext.showSnackBar(
+                "error",
+                "Invalid conference code",
+                2000
+              );
+              this.logger.info("UI", `Invalid conference code - ${otum}`, {});
+              this.router.navigate([""]);
+              return;
+            }
           }
 
           let isRegistering = localStorage.getItem("isRegistering");
