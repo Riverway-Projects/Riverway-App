@@ -113,6 +113,7 @@ export class Meeting {
         );
 
         this.fireVerifyConnection();
+        this.rtc.joinSocketRoom(meetingData.meetingUUID);
       }
     });
 
@@ -1044,6 +1045,16 @@ export class Meeting {
 
     if (userUUID && this.appContext.peermanager.peers[userUUID]) {
       delete this.appContext.peermanager.peers[userUUID];
+    }
+
+    // check if screenshare is shared by this user.
+    if(this.appContext.screenshareStream?.stream) {
+      let sSharerID = this.appContext.screenshareStream?.user?.userUUID;
+      if(sSharerID.indexOf(userUUID) > -1) {
+        this.appContext.screenshareStream = {};
+        this.appContext.currentMeetingDialog.showScreenshareStarted = false;
+        this.appContext.peermanager.stopSubscriberScreenshare();
+      }
     }
 
     this.removePartUI.next(userUUID);
