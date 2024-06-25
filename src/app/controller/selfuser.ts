@@ -96,19 +96,21 @@ export class SelfUser extends Participant {
   }
 
   renameUser(fname) {
-    let userData = { ...this.participant, userName: fname };
-    this.apiService
-      .updateUserMeetingState(this.meetingUUID, userData)
-      .subscribe((data) => {
-        if (this.appContext.currentUser) {
-          this.appContext.currentUser.userName = fname;
-        }
-        this.participant.userName = fname;
-        this.rtc.userStateChange(
-          { type: "name-change", data: fname },
-          function () {}
-        );
-      });
+    // let userData = { ...this.participant, userName: fname };
+    // this.apiService
+    //   .updateUserMeetingState(this.meetingUUID, userData)
+    //   .subscribe((data) => {
+    //     if (this.appContext.currentUser) {
+    //       this.appContext.currentUser.userName = fname;
+    //     }
+
+    //   });
+
+    this.participant.userName = fname;
+    this.rtc.userStateChange(
+      { type: "name-change", data: fname },
+      function () {}
+    );
 
     return true;
   }
