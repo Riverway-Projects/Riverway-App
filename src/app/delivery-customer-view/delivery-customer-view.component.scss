@@ -5878,7 +5878,8 @@ display: block !important;
 
   @media only screen and (max-width: 600px) {
     .mbl-view {
-      margin-top: 15px;
+      // margin-top: 15px;
+      margin-top: 0px;
     }
   }
   //task assign css end 
@@ -6073,6 +6074,12 @@ p{
 }
 
 
+}
+.destination-marker{
+  top: -12px !important;
+}
+.rider-marker{
+  top: 0px !important;
 }
 
   // ::ng-deep .mat-dialog-container{
