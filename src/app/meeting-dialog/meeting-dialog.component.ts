@@ -584,37 +584,37 @@ export class MeetingDialogComponent implements OnInit {
       };
       delete userData.profile;
 
-      this.api
-        .updateUserMeetingState(this.meetingDetails["meetingUUID"], userData)
-        .subscribe((data) => {
-          this.meetingFacade.selfUser.participant.profile = this.imgURL;
-          this.meetingFacade.selfUser.sendProfilePicUpdate({
-            imageID: userData.imageID,
-            imageType: userData.imageType,
-          });
-          this.appContext.showSnackBar(
-            "success",
-            `Profile Picture Updated!.`,
-            2000
-          );
+      // this.api
+      //   .updateUserMeetingState(this.meetingDetails["meetingUUID"], userData)
+      //   .subscribe((data) => {
+      //     this.meetingFacade.selfUser.participant.profile = this.imgURL;
+      //     this.meetingFacade.selfUser.sendProfilePicUpdate({
+      //       imageID: userData.imageID,
+      //       imageType: userData.imageType,
+      //     });
+      //     this.appContext.showSnackBar(
+      //       "success",
+      //       `Profile Picture Updated!.`,
+      //       2000
+      //     );
 
-          this.logger.info(
-            "UI",
-            `Profile pic change of ${
-              this.currentUser["userName"] || this.currentUser.userUUID
-            } success `,
-            { imageAI: this.selectedAIType },
-            this.meetingDetails["meetingUUID"]
-          );
+      //     this.logger.info(
+      //       "UI",
+      //       `Profile pic change of ${
+      //         this.currentUser["userName"] || this.currentUser.userUUID
+      //       } success `,
+      //       { imageAI: this.selectedAIType },
+      //       this.meetingDetails["meetingUUID"]
+      //     );
 
-          this.showProfileChange = false;
-          this.aiErrorMsg = "";
-          this.aiPrompt = "";
-          this.imgURL = null;
-          this.croppedImgUrl = null;
-          this.aiError = false;
-          this.isSubmittingProfile = false;
-        });
+      //     this.showProfileChange = false;
+      //     this.aiErrorMsg = "";
+      //     this.aiPrompt = "";
+      //     this.imgURL = null;
+      //     this.croppedImgUrl = null;
+      //     this.aiError = false;
+      //     this.isSubmittingProfile = false;
+      //   });
     }
   }
 

@@ -210,16 +210,16 @@ export class Meeting {
       this.rtc.removeParticipantListener().subscribe(async (data1) => {
         if (data1.leave) {
           let userData = { ...this.selfUser.participant, isBlocked: true };
-          this.apiService
-            .updateUserMeetingState(this.meeting.meetingUUID, userData)
-            .subscribe((data) => {
-              this.appContext.showSnackBar(
-                "error",
-                `Host banned you from the Conference.`,
-                5000
-              );
-              // this.common.leaveMeetingObs.next(data1);
-            });
+          // this.apiService
+          //   .updateUserMeetingState(this.meeting.meetingUUID, userData)
+          //   .subscribe((data) => {
+          //     this.appContext.showSnackBar(
+          //       "error",
+          //       `Host banned you from the Conference.`,
+          //       5000
+          //     );
+          //     // this.common.leaveMeetingObs.next(data1);
+          //   });
         }
       })
     );
@@ -833,21 +833,21 @@ export class Meeting {
             };
 
             delete userData.profile;
-            this.apiService
-              .updateUserMeetingState(this.meeting.meetingUUID, userData)
-              .subscribe((udata) => {
-                this.selfUser.participant.profile = imageUrl;
-                this.selfUser.sendProfilePicUpdate({
-                  imageID: userData.imageID,
-                  imageType: userData.imageType,
-                });
-                this.appContext.showSnackBar(
-                  "success",
-                  `Profile Picture Updated!.`,
-                  2000
-                );
-                cb(null, data);
-              });
+            // this.apiService
+            //   .updateUserMeetingState(this.meeting.meetingUUID, userData)
+            //   .subscribe((udata) => {
+            //     this.selfUser.participant.profile = imageUrl;
+            //     this.selfUser.sendProfilePicUpdate({
+            //       imageID: userData.imageID,
+            //       imageType: userData.imageType,
+            //     });
+            //     this.appContext.showSnackBar(
+            //       "success",
+            //       `Profile Picture Updated!.`,
+            //       2000
+            //     );
+            //     cb(null, data);
+            //   });
           } else {
             cb(data);
           }
