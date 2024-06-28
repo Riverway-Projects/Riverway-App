@@ -615,6 +615,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
   this.locservice.disconnectSocket().subscribe((res:any)=>{
     console.log(res,"disconnect response checking");
+    this._logger.error("UI","location socket disconnected",res)
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID === res?.userId){
           this.userListData[i]['isStatus'] = false;
@@ -1617,12 +1618,14 @@ addTaskAssign(item,ind){
     this.loading = false;
     this.assignTaskForm.reset();
     this.getTaskassignData(item,0,ind);
+    this._logger.info("UI","create task assign",res)
   },
   err=>{
     console.log(err,"eror");
     this.assignTaskForm.reset();
     this.loading = false;
     this.toastr.error(err?.error?.message);
+    this._logger.error("UI",err?.error?.message,item.userUUID);
   }
   )
   // })
