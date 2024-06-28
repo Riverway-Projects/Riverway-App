@@ -11,6 +11,7 @@ import { LocationEventService } from '../service/tracker-location.service';
 import { environment } from 'src/environments/environment';
 import { TrackerEventService } from "../service/tracker-event.service";
 import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
+import { env } from "process";
 
 @Component({
   selector: "app-createevent",
@@ -108,7 +109,7 @@ adminSubmitShow:boolean = true;
             console.log(data,"listeners create")
             this.event.init(data['data']['userData']['token']);
             this.locationService.listeners(data['data']['eventData']['token']); 
-            this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
+            // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
               // console.log(data,"wait until")
@@ -121,12 +122,13 @@ adminSubmitShow:boolean = true;
             //   this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
             // });
 
-            if (environment.environment == 'production' || environment.environment == 'testing')
+            if (environment.environment == 'production' || environment.environment == 'testing' || environment.environment == 'development'){
               this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
 
             this.logger.connectionObserver.subscribe(mydata => {
               this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
             });
+          }
           }
 
           this.disableSubmit = false;
@@ -191,14 +193,14 @@ adminSubmitShow:boolean = true;
         console.log(this.appContext,"this.appContext");
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
-        this.trackerEventService.eventInit(res['userData']['token']);
+        // this.trackerEventService.eventInit(res['userData']['token']);
         this.event.init(res['userData']['token']);
         this.locationService.listeners(res['eventData']['token']); 
         this.appContext["nextDialog"] = "tracker"
         this.hide.next(true);
         this.nextDialog.next(true);
 
-        if (environment.environment == 'production' || environment.environment == 'testing'){
+        if (environment.environment == 'production' || environment.environment == 'testing'|| environment.environment == 'development'){
           this.logger.loggerinit(res['userData']['token'], { user: res['userData'] });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
