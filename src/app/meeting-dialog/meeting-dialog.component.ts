@@ -116,7 +116,7 @@ export class MeetingDialogComponent implements OnInit {
   columns = 0;
   gridStyle = {};
   generatingImage = false;
-  uploadImageType = "false";
+  uploadImageType = "true";
   aiPrompt = "";
   aiErrorMsg = "";
   aiError = false;
@@ -203,9 +203,9 @@ export class MeetingDialogComponent implements OnInit {
 
     this.cWindow.testSelfCard = this.testAddSelfCardUI.bind(this);
 
-    this.api.getAIGeneratedImages().subscribe((data: any) => {
-      this.parseGenerateImages(data);
-    });
+    // this.api.getAIGeneratedImages().subscribe((data: any) => {
+    //   this.parseGenerateImages(data);
+    // });
 
     // let max = 7;
     // let i = 1;
@@ -547,7 +547,8 @@ export class MeetingDialogComponent implements OnInit {
       return;
     }
 
-    if (this.uploadImageType == "true" || this.croppedImgUrl) {
+    // local image process
+    if (this.uploadImageType == "true") {
       this.meetingFacade.uploadImage(
         this.croppedImgUrl || this.imgURL,
         (err, data) => {
@@ -556,7 +557,7 @@ export class MeetingDialogComponent implements OnInit {
             return;
           }
 
-          if (data && data.status == "success") {
+          if (data && data.imageID) {
             this.showProfileChange = false;
             this.aiErrorMsg = "";
             this.aiPrompt = "";
@@ -576,7 +577,7 @@ export class MeetingDialogComponent implements OnInit {
           }
         }
       );
-    } else {
+    } else { // ai generated image
       let userData = {
         ...this.appContext.currentUser,
         imageID: this.selectedAI,
@@ -946,14 +947,7 @@ export class MeetingDialogComponent implements OnInit {
 
   imageCropped(event: any) {
     this.croppedImgUrl = event.base64;
-  }
-
-  imageLoaded() {
-    // show cropper
-  }
-
-  cropperReady() {
-    // cropper ready
+    // this.imgURL = event.base64
   }
 
   screenshare() {
@@ -1295,7 +1289,7 @@ export class MeetingDialogComponent implements OnInit {
     }
 
     this.api
-      .updateUserDetails({ userName: this.rename, userUUID: this.renameUUID })
+      .updateUserDetails({ userName: this.rename })
       .subscribe((resp) => {
         this.appContext.showSnackBar("success", `Name updated`, 2000);
         this.meetingFacade.renameUser(this.rename);

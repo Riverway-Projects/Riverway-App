@@ -592,6 +592,10 @@ export class ApiService {
       delete userData.profile;
     }
 
+    if(userData.userUUID) {
+      delete userData.userUUID;
+    }
+
     return this._http
       .post(
         `${this.util.getApiUrl("updateUserDetails")}`,

@@ -293,7 +293,6 @@ export class ChatComponent implements OnInit {
           this.appContext.currentUser.translate = true;
         }
       }
-      this.chatSettings["userUUID"] = this.appContext.currentUser.userUUID;
       this.chatSettings["userName"] = this.appContext.currentUser.userName;
 
       // if (this.eventUUID) {

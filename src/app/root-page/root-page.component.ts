@@ -842,9 +842,6 @@ export class RootPageComponent implements OnInit, AfterViewInit {
         this.appContext.showSnackBar("info", "OTP Verify Success", 2000);
         this.api
           .updateUserDetails({
-            ...this.appContext.allUsersObj[
-              this.appContext.currentUser.userUUID
-            ],
             verifiedemail: this.emailAddress,
           })
           .subscribe((e) => {

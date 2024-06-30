@@ -516,7 +516,7 @@ export class Meeting {
 
   newJanusPublisherListener() {
     this.rtc.newJanusPublisherListener().subscribe(async (data) => {
-      console.log("+[debug] comes", data); 
+      console.log("+[debug] comes", data);
       const { userUUID, isPublishing, jUserId, jUserPvtId } = data;
       if (isPublishing) {
         this.appContext.peermanager.attachVideoRoomAsSubscriber(
@@ -781,7 +781,6 @@ export class Meeting {
       this.apiService
         .updateUserDetails({
           ...this.appContext.currentUser,
-          userUUID: this.appContext.currentUser.userUUID,
         })
         .subscribe((resp) => {});
     });
@@ -827,27 +826,23 @@ export class Meeting {
         next: (data: any) => {
           if (data.status == "success") {
             let userData = {
-              ...this.selfUser.participant,
               imageID: data.imageID,
               imageType: "upload",
             };
 
-            delete userData.profile;
-            // this.apiService
-            //   .updateUserMeetingState(this.meeting.meetingUUID, userData)
-            //   .subscribe((udata) => {
-            //     this.selfUser.participant.profile = imageUrl;
-            //     this.selfUser.sendProfilePicUpdate({
-            //       imageID: userData.imageID,
-            //       imageType: userData.imageType,
-            //     });
-            //     this.appContext.showSnackBar(
-            //       "success",
-            //       `Profile Picture Updated!.`,
-            //       2000
-            //     );
-            //     cb(null, data);
-            //   });
+            this.apiService.updateUserDetails(userData).subscribe((data) => {
+              this.selfUser.participant.profile = imageUrl;
+              this.selfUser.sendProfilePicUpdate({
+                imageID: userData.imageID,
+                imageType: userData.imageType,
+              });
+              this.appContext.showSnackBar(
+                "success",
+                `Profile Picture Updated!.`,
+                2000
+              );
+              cb(null, data);
+            });
           } else {
             cb(data);
           }
@@ -861,7 +856,6 @@ export class Meeting {
 
   deleteProfile(cb) {
     let userData = {
-      ...this.selfUser.participant,
       imageID: "",
       imageType: "",
     };
@@ -1048,9 +1042,9 @@ export class Meeting {
     }
 
     // check if screenshare is shared by this user.
-    if(this.appContext.screenshareStream?.stream) {
+    if (this.appContext.screenshareStream?.stream) {
       let sSharerID = this.appContext.screenshareStream?.user?.userUUID;
-      if(sSharerID.indexOf(userUUID) > -1) {
+      if (sSharerID.indexOf(userUUID) > -1) {
         this.appContext.screenshareStream = {};
         this.appContext.currentMeetingDialog.showScreenshareStarted = false;
         this.appContext.peermanager.stopSubscriberScreenshare();
@@ -1237,7 +1231,7 @@ export class Meeting {
       if (this.participants[joinee]) {
         res(this.participants[joinee]);
         return;
-      } 
+      }
 
       let participantObj: Participant;
       this.apiService

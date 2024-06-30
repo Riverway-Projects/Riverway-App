@@ -188,7 +188,7 @@ export class HeaderComponent implements OnInit {
     this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
       if (e.status) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
-        this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailAddress })
+        this.api.updateUserDetails({ verifiedemail: this.emailAddress })
           .subscribe(e => {
             this.isConfirmLoading = false;
             this.appContext.currentUser.verifiedemail = this.emailAddress;

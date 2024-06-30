@@ -282,8 +282,8 @@
 <p-dialog *ngIf="showProfileChange" [(visible)]="showProfileChange" class="profile-dialog"
   [baseZIndex]="12000">
   <p-header> Profile </p-header>
-  <div class="change-profile-text">Change Profile Pic</div>
-  <div class="choose-video-screenshare text-center mt-1 mb-1">
+  <div class="change-profile-text" style=" margin-bottom: 10px; margin-top: 20px;">Change Profile Pic</div>
+  <!-- <div class="choose-video-screenshare text-center mt-1 mb-1">
     <mat-radio-group aria-label="Select an option" [(ngModel)]="uploadImageType">
       <mat-radio-button value="false" class="mr-1">
         Use AI to generate
@@ -292,12 +292,11 @@
         Select picture
       </mat-radio-button>
     </mat-radio-group>
-  </div>
+  </div> -->
   <div *ngIf="uploadImageType == 'true'" class="text-center">
     <div class="profile-dummy">
       <image-cropper [maintainAspectRatio]="false" [imageBase64]="imgURL || selfUserData.participant?.profile"
-        format="png" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
-        (cropperReady)="cropperReady()" *ngIf="imgURL || selfUserData.participant?.profile"></image-cropper>
+        format="png" (imageCropped)="imageCropped($event)" *ngIf="imgURL || selfUserData.participant?.profile"></image-cropper>
     </div>
     <label for="chooseImage" id="photo-select-new">Choose new</label>
     <input #file type="file" class="d-none" id="chooseImage" (change)="readURL(file.files)" />

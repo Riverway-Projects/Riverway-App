@@ -166,8 +166,6 @@ export class CreatemeetingComponent implements OnInit {
 
             this.api
               .updateUserDetails({
-                ...this.appContext.currentUser,
-                userUUID: this.appContext.currentUser.userUUID,
                 isAgreed: this.isAgreed,
               })
               .subscribe((resp) => {
