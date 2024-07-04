@@ -236,6 +236,18 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         this.distanceData = res?.distance;
                       }
                     })
+
+                    this.locservice.disconnectSocket().subscribe((res:any)=>{
+                      console.log(res,"disconnect response checking");
+                      this._logger.error("UI","location socket disconnected",res)
+                      for(let i=0;i < this.data?.length;i++){
+                          if(this.data[i]?.userUUID === res?.userId){
+                            this.data[i]['isStatus'] = false;
+                            this.data[i]['isGreyOut'] = true;
+                          }
+                      }
+                  
+                    })
               let userid = 'User:'+task?.task?.taskerId
               this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
                 console.log(user,"delivery user data:IOTGetUserDetails")
@@ -340,7 +352,29 @@ export class DeliveryCustomerViewComponent implements OnInit {
             console.log(error1?.error?.message,"error1");
 
           })
-         
+          setInterval(()=>{
+           
+            for(let i = 0;i < this.data?.length;i++){
+              console.log(this.data[i]?.utcTime,typeof this.data[i]?.utcTime,"utc time type checking")
+              if(this.data[i]?.utcTime != undefined){
+                let d =  new Date().toISOString();
+                let t1 = new Date(d);
+                let t2 = new Date(this.data[i].utcTime);
+                let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
+                console.log(dif,this.data[i],"diff")
+                if(dif > 15){
+                  this.data[i]['isStatus'] = true;
+                 
+                }else{
+                  this.data[i]['isStatus'] = false;
+                  this.data[i]['errorSelected'] = false;
+                  // this.userListData[i]['isGreyOut'] = false;
+                 // this.statusShowClose();
+                }
+              }
+              
+            }
+            },6000)    
 
 // setInterval(()=>{
 //   if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
@@ -368,11 +402,15 @@ export class DeliveryCustomerViewComponent implements OnInit {
   updateUserLocation(user:any,location:any){
     console.log(user,location,"checking")
   
-     let loc = JSON.parse(location?.lastLoc);
-     user['lat'] = loc?.lat;
-     user['lng'] = loc?.lng;
+    let loc = JSON.parse(location?.lastLoc);
+    user['lat'] = loc?.lat;
+    user['lng'] = loc?.lng;
     user.currentTS = location?.currentTS;
     this.deliveryloc = loc;
+    user['utcTime'] = location?.utcTime;
+    user['isStatus'] = false;
+    user['errorSelected'] = false;
+    user['isGreyOut'] = false;
     console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
  }
   getGeoLocation(latlng: any): Observable<any> {
@@ -392,6 +430,36 @@ export class DeliveryCustomerViewComponent implements OnInit {
         });
     });
 }
+
+statusShowFun(data:any,i:any){
+  this.data[i]['errorSelected'] = true;
+  let utctime =  new Date().toISOString();
+   let t1 = new Date(utctime);
+   let t2 = new Date(data?.utcTime);
+  let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
+  if(gap < 60){
+   this.data[i]['timeGap'] = Math.floor(gap) + 'secs';
+   console.log(this.data[i]['timeGap'],"this.data[i]['timeGap']")
+  }
+  if(gap >= 60 && gap < 3600){
+    let hour = Math.floor(gap / 60);
+   
+    this.data[i]['timeGap'] = hour + 'mins'
+  }
+  if(gap >= 3600 && gap < 86400){
+   let day = Math.floor(gap / 3600);
+   this.data[i]['timeGap'] = day + 'hours'
+ }
+ if(gap >= 86400){
+   let day = Math.floor(gap / 86400);
+   this.data[i]['timeGap'] = day + 'days'
+ }
+   // this.timeGap
+ }
+ statusShowClose(i){
+   this.data[i]['errorSelected'] = false;
+ }
+
 feedbackPopup(){
   this.dialog.open(CustomerReviewPopup,
     {
@@ -548,8 +616,10 @@ getIconUrl(i){
  
 }
 getcolor(i){ 
-  if(i?.userName !== 'target destination'){
+  if(i?.userName !== 'target destination' && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
     return 'green';
+  }else if(i?.isGreyOut == true){
+    return 'red';
   }
   // else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
   //  return 'blue';
