@@ -133,7 +133,7 @@ export class Meeting {
     this.cwindow.meet = this;
 
     this.meeting = this.meetingData;
-    this.meeting.meetingOTUM = Number(this.meetingData.meetingOTUM);
+    this.meeting.meetingOTUM = this.meetingData.meetingOTUM;
     this.logger.setMeeting(this.meetingData);
     this.appContext.currentMeeting = this.meetingData;
 
