@@ -471,10 +471,10 @@ float: left;
 }
 ::ng-deep .gm-style-iw-d{
 overflow: unset !important; 
-max-height: 384px !important;
+// max-height: 384px !important;
+// min-height: 250px;
 // height: 384px !important; 
 // height: 280px !important; 
-min-height: 250px;
 // top: -15px;
 top: -32px;
 position: relative;
@@ -488,7 +488,14 @@ padding: 0px !important;
    top: 7px !important;
    max-height: 450px !important;
   // display: none;
-
+  background-color: transparent !important;
+}
+::ng-deep .gm-style-iw-chr{
+  opacity: 0;
+}
+::ng-deep .agm-info-window-content{
+  background-color: #ffffff !important;
+  padding-bottom: 25px !important;
 }
 ::ng-deep .gm-ui-hover-effect{
 position: absolute !important; 
