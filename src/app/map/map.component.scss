@@ -5348,6 +5348,11 @@ padding: 0px 10px;
 .content-height{
   // height: 230px !important;
   height: 270px !important;
+  background: #ffffff;
+  padding-bottom: 100px;
+}
+::ng-deep .gm-style .gm-style-iw-d {
+background: #ffffff;
 }
 .info-window-user-name{
   position: relative;
