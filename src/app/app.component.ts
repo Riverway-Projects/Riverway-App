@@ -115,12 +115,19 @@ export class AppComponent implements OnInit {
             
           });
         } else {
+          if(params?.ots){
+            localStorage.clear();
+          }
+          else{
+         
+        }
           this.api.meetingCheck(otum).subscribe((data: any) => {
             console.log("meetingcheck ...", data);
             this.appContext.meetingCheckData = data;
 
             if (data.status != 'success') {
-              this.appContext.showSnackBar("error", "Invalid Conference Code", 2000);
+              localStorage.clear();
+              this.appContext.showSnackBar("error", "Invalid event Code", 2000);
               this.router.navigate([""]);
             }
 
@@ -196,8 +203,9 @@ export class AppComponent implements OnInit {
       console.log("connect to rtc ..existing user")
       this.checkDataAvailable = true;
     // })
-    if (environment.environment == 'production' || environment.environment == 'testing')
-      this.logger.loggerinit(this.appContext.userToken, data);
+    if (environment.environment == 'production' || environment.environment == 'testing'  || environment.environment == 'development'){
+      this.logger.loggerinit(localStorage.getItem("trackertoken"), data);
+    }
   }
 
 
