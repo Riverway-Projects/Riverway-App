@@ -123,7 +123,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { CameraImagePopup, MapComponent,MapUnmapDevicePopup, UnmapDevicePopup } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
-import { CustomerSettingsPopup, MapNavbarComponent } from './map-navbar/map-navbar.component';
+import { CompanySettingsPopup,CustomerSettingsPopup, MapNavbarComponent } from './map-navbar/map-navbar.component';
 import { MarkeriwComponent } from './markeriw/markeriw.component';
 import { createGroupService } from './map/map.component';
 
@@ -224,9 +224,10 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PaginationComponent,
     UnmapDevicePopup,
     CustomerReviewPopup,
-    CustomerSettingsPopup
+    CustomerSettingsPopup,
+    CompanySettingsPopup
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,CompanySettingsPopup],
   imports: [
     MatDividerModule,
     FormsModule,
