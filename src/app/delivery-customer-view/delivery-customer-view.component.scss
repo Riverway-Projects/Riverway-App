@@ -1605,8 +1605,8 @@ display: block !important;
   
   .teambox_edit_close {
   position: absolute;
-  // top: 0;
-  top: 15px;
+  top: 0;
+  // top: 15px;
   right: 0;
   background: rgba(0,0,0,0.35);
   width: 30px;
@@ -5705,10 +5705,8 @@ display: block !important;
     background-color: #f00;
     position: absolute;
     z-index: 1;
-    // left: 0px;
-    // bottom: 100px;
-    left: 2px;
-    bottom: 74px;
+    left: 45%;
+    top: -28px;
     color: #fffdfd;
     text-align: center;
   }
@@ -5717,10 +5715,10 @@ display: block !important;
     height: 25px;
     border-radius: 50%;
     background-color: #f00;
-    position: absolute;
+    position: ABSOLUTE;
     z-index: 1;
-    left: 0px;
-    bottom: 100px;
+    left: 45%;
+    top: -28px;
     color: #fffdfd;
     text-align: center;
   }
@@ -5742,8 +5740,8 @@ display: block !important;
     padding: 15px;
     position: absolute;
     z-index: 1;
-    bottom: 104px;
-    left: 7px;
+    bottom: 94px;
+    left: 17px;
     margin-left: -120px;
     -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
     -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
