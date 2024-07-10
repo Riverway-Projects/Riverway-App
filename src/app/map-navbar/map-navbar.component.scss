@@ -1768,6 +1768,10 @@ ul#get_direction_content.newdid {
     height: 250px;
     overflow: auto;
 }
+.company-settings-scroller{
+  height: 370px;
+  overflow: auto;
+}
 .apply-btn{
   width: 48%;
   margin: 1%;
@@ -1940,4 +1944,15 @@ background: #fa2a2d;
 ::ng-deep .gmnoprint.gm-bundled-control.gm-bundled-control-on-bottom {
   position: fixed !important;
   bottom: 160px !important;
+}
+.sub-menu-icons{
+    color: black;
+    top: 5px;
+    position: relative;
+    font-size: 20px;
+}
+::ng-deep .company-settings-popup{
+  .mat-dialog-container{
+    height: 60vh !important;
+  }
 }

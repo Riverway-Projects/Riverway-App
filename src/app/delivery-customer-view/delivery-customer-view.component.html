@@ -70,7 +70,37 @@
           [draggable]="item?.markermove"
             [markerClickable]="false"
             [latitude]="item?.lat" [longitude]="item?.lng" [label]="item?.userName">
+          
               <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
+                <div class="tooltiptextlocation" *ngIf="item?.errorSelected">
+                  <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(i)">
+                    <a href="javascript:void(0)" >
+                      <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
+                    </a>
+                  </div>
+                  <div class="last-location-not-sent">
+                    <p>User Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
+                    <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
+                    <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)">user location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but user is still active</p>
+                    <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
+                  </div>
+                <!-- <div class="user-inactive">
+                  <p>User has become inactive</p>
+                  <p>Last Location Details:</p>
+                  <p>:{{timeGap}}</p>
+                </div> -->
+             
+                </div>
+                <div (click)="statusShowFun(item,i)" *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="last-location-delay-icon">
+                  <mat-icon>error_outline</mat-icon>
+                  <!-- <mat-icon>close</mat-icon> -->
+                </div>
+                <div (click)="statusShowFun(item,i)" *ngIf="item?.isGreyOut == true" class="last-location-delay-icon">
+                  <!-- <mat-icon>error_outline</mat-icon> -->
+                  <mat-icon>close</mat-icon>
+                </div>
+
+
               <span class="tooltiptext ">
                 <span class="d-block">{{item?.userName}}</span>
                 <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>

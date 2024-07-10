@@ -1,4 +1,4 @@
-import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
 import { Component, ComponentFactoryResolver, EventEmitter, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -254,6 +254,18 @@ customerSeetingsPopupFun(){
 }
 
 //customer seetings popup function end
+//Company Settings Popup Function Start
+
+companySettingsPopupFun(){
+  this.dialog.open(CompanySettingsPopup,
+    {
+      width:'600px',
+      height:'500px',
+      panelClass: 'customer-settings-popup', 
+    });
+
+}
+//Company Settings Popup Function End
   ngOnInit() {
 
     // promt user to install app.
@@ -1725,3 +1737,175 @@ cancelUpload(){
 }
 
 //customer settings popup end
+
+//Company Settings Popup Start
+@Component({
+  selector: 'company-settings',
+  templateUrl: './companySettings-popup.html',
+  styleUrls: ['./map-navbar.component.scss', '../map/style-iw.css']
+})
+
+export class CompanySettingsPopup implements OnInit {
+  companySettingsForm: FormGroup;
+  IsNonEditableCompany = false;
+  editButton = false;
+
+  allUsersData = [];
+  constructor(private _api: TrackerApiService,public _appContext: ContextService,
+    private formBuilder: FormBuilder) { }
+
+  ngOnInit() {
+    this.companySettingsFormVal();
+    // this.getAllusersBasedOnEventId();
+  }
+  companySettingsFormVal(){
+    let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.companySettingsForm = this.formBuilder.group({
+      'companyName': [null, Validators.required],
+      'companyDescription':[null, Validators.required],
+      'companyPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+      'email': [null, [Validators.required, Validators.pattern(emailregex)]],
+      'companyAddress': [null, Validators.required]
+   });
+   console.log(this.companySettingsForm.value,"Company Settings Form Value")
+  }
+  get companyName() {
+    return this.companySettingsForm.get('companyName') as FormControl
+  }
+  get companyDescription() {
+    return this.companySettingsForm.get('companyDescription') as FormControl
+  }
+  get companyPhone() {
+    return this.companySettingsForm.get('companyPhone') as FormControl
+  }
+  get email() {
+    return this.companySettingsForm.get('email') as FormControl
+  }
+  get companyAddress() {
+    return this.companySettingsForm.get('companyAddress') as FormControl
+  }
+  getErrorEmail() {
+    return this.companySettingsForm.get('email').hasError('required') ? 'Email is required' :
+      this.companySettingsForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+        this.companySettingsForm.get('email').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
+  }
+  companySubmit(){
+      this.IsNonEditableCompany = true;
+    this.editButton = true;
+  }
+  editCompanyDeatils() {
+    this.IsNonEditableCompany = false;
+    this.editButton = false;
+  }
+  submit(){
+    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
+  }
+  // getAllusersBasedOnEventId(){
+  //   this.allUsersData = [];
+  //   this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
+  //     let user = users['usersData'];
+  //     for(let i = 0; i < user?.length;i++){
+  //       console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
+  //       if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
+          
+  //       }else{
+          
+  //         user[i]['selected'] = false;
+  //         this.allUsersData.push(user[i]);
+  //         console.log(user[i],"user[i]")
+  //         // this.allUsersData['selected'] = false;
+
+  //       }
+  //     console.log(this.allUsersData,"report all users");
+      
+  //     }
+      
+  
+  //     })
+  // }   
+//upload image start here
+imageChangedEvent: any = '';
+  croppedImage: any = '';
+  AccountOlddata: any;
+  base64profilephoto: any;
+  imageFormat: string = '';
+
+  profilephotoobj: {  userPhoto: string };
+ 
+
+  cropImage: boolean = false;
+  // selectImg(item){
+  //   console.log(this.companySettingsForm?.value?.selectUser,"this.globalCustomMarker?.value?.selectUser")
+  //   // this.currentimg = item?.img;
+  // }
+  fileChangeEvent(event: any): void {
+    this.imageChangedEvent = event;
+    this.cropImage = true;
+    const file: File = event.target.files[0];
+    var pattern = "image/*";
+    var reader = new FileReader();
+    const fileType = file.type;
+    if (!file.type.match(pattern)) {
+      this.cropImage = false;
+      return;
+    }
+    this.imageFormat = fileType.substr(fileType.lastIndexOf('/') + 1);
+  }
+
+  onFileDropped($event) {
+    // this.prepareFilesList($event);
+    this.cropImage = true;
+  }
+
+  imageCropped(event: ImageCroppedEvent) {
+    // console.debug("*****************");
+
+    // console.debug(file);
+
+    this.croppedImage = event.base64;
+    console.debug(this.croppedImage);
+    // this.base64profilephoto= this.croppedImage.split(',')[1];
+    // console.debug(this.base64profilephoto);    
+    // console.debug(event, "image check");
+  }
+
+
+  imageLoaded() {
+    // show cropper
+
+  }
+  cropperReady() {
+    // cropper ready
+  }
+  loadImageFailed() {
+    // show message
+  }
+  apply() {
+    if (this.croppedImage != "") {
+     
+
+      this.profilephotoobj = {
+        userPhoto: this.croppedImage
+      }
+      console.log(this.croppedImage, "cropped image")
+      // this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
+
+    }
+
+    else {
+      // this.dialogRef.close();
+    }
+    this.cropImage = false;
+    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit Checking")
+  }
+//upload image end here
+cancelUpload(){
+  this.croppedImage = '';
+  this.cropImage = false;
+}
+
+}
+
+
+//Company Settings Popup End
