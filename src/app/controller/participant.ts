@@ -117,7 +117,12 @@ export class Participant {
           );
 
           this.onMeetingLeave.next(data)
-          this.meetingFacade.removeUserAndCard(this.userUUID);
+
+          // in server mode we will use audiobridge leave event to remove card.
+          if(!this.appContext.isServer) {
+            this.meetingFacade.removeUserAndCard(this.userUUID);
+          }
+          
         })
     );
 

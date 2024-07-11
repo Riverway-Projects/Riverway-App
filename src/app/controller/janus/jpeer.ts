@@ -8,7 +8,7 @@ import { JScreenShare } from "./plugins/screenshare";
 import { JAudioBridge } from "./plugins/audiobridge";
 import { JVideoRoom } from "./plugins/videoroom";
 
-export class JPeer {
+export class JPeer { 
   screenRoom: JScreenShare;
   audioRoom: JAudioBridge;
   videoRoom: JVideoRoom;
@@ -28,7 +28,6 @@ export class JPeer {
   }
 
   async setup(videoKind) {
-    console.log("sfasfasf")
     await this.initJanus();
     await this.setupJanus();
 
@@ -219,6 +218,10 @@ export class JPeer {
     return this.audioRoom?.onLocalAudio || null;
   }
 
+  onICEState() {
+    return this.audioRoom?.onICEState || null;
+  }
+
   onLeave() {
     return this.audioRoom?.onLeave || null;
   }
@@ -304,5 +307,14 @@ export class JPeer {
       this.screenRoom.screenHandle.session.destroy();
       this.screenRoom.screenHandle = null;
     }
+  }
+
+  hangupAudio() {
+    if (this.audioRoom?.audioHandle) {
+      this.audioRoom.audioHandle.session.destroy();
+      this.audioRoom.audioHandle = null;
+    }
+
+    this.audioRoom = null;
   }
 }

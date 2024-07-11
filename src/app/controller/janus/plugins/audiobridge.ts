@@ -13,6 +13,7 @@ export class JAudioBridge {
   onRemoteAudio = new Subject();
   onNewUser = new Subject();
   onLeave = new Subject();
+  onICEState = new Subject();
   opaqueId = "audiobridge-" + Janus.randomString(12);
   meeting: any = {};
   details = null;
@@ -55,8 +56,11 @@ export class JAudioBridge {
             error
           );
         },
-        iceState: function (state) {
+        iceState: (state) => {
           console.log("[janus][audiobridge] ICE state changed to " + state);
+          if(state == 'disconnected') {
+            this.onICEState.next('disconnected');
+          }
         },
         mediaState: function (medium, on, mid) {
           console.log(

@@ -101,12 +101,12 @@
     <span>✋</span>
   </div>
 
-  <div class="not-connected" *ngIf="!participantFacade.isSelf() && !appContext.peermanager.isConnected(participantFacade.userUUID)">
-    <p>Establishing connection...</p>
+  <div class="not-connected" *ngIf="participantFacade.isSelf() && !appContext.peermanager.isConnected(participantFacade.userUUID)">
+    <p>Audio is not connected</p>
   </div>
 
   <!-- show tint when not connected -->
-  <div class="not-connected-tint" *ngIf="!participantFacade.isSelf() && !appContext.peermanager.isConnected(participantFacade.userUUID)">
+  <div class="not-connected-tint" *ngIf="participantFacade.isSelf() && !appContext.peermanager.isConnected(participantFacade.userUUID)">
   </div>
 
   <div class="d-flex justify-content-center align-items-center h-100">

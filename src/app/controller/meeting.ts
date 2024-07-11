@@ -112,7 +112,10 @@ export class Meeting {
           "rtc-connect"
         );
 
-        this.fireVerifyConnection();
+        // this.fireVerifyConnection((janusData) => {
+        //   console.log("Janus: ", janusData);
+        // });
+        this.retryJanus();
         this.rtc.joinSocketRoom(meetingData.meetingUUID);
       }
     });
@@ -484,6 +487,8 @@ export class Meeting {
 
         // check failed connections every 10 seconds
         if (this.peerStatusSentCount % 2 === 0) {
+          this.fireVerifyConnection(this.janusResponseHandle.bind(this));
+
           // clean up
           Object.keys(peers).map(async (userUUID) => {
             let pc = this.appContext.peermanager.peers[userUUID];
@@ -512,6 +517,25 @@ export class Meeting {
 
       this.peerStatusSentCount++;
     }, 5000);
+  }
+
+  async retryJanus() {
+    if (this.appContext.isServer) {
+      if (!this.appContext.peermanager.jPeer?.jHandle?.isConnected()) {
+        console.log("[debug] retry, session disconnected, retrying");
+        await this.appContext.peermanager.jPeer.setupJanus();
+        await this.appContext.peermanager.jPeer.setupAudioBridge();
+        this.appContext.peermanager.jPeer.joinRoom(
+          "ab",
+          Number(this.meeting.meetingOTUM)
+        );
+      } else {
+        console.log(
+          "[debug] retry, session connected",
+          this.appContext.peermanager.jPeer?.jHandle.getSessionId()
+        );
+      }
+    }
   }
 
   newJanusPublisherListener() {
@@ -553,6 +577,10 @@ export class Meeting {
     let connectingUsers = [];
     let failedOrClosed = [];
 
+    if (this.appContext.isServer) {
+      return { isServer: true };
+    }
+
     if (this.appContext.peermanager && this.appContext.peermanager.peers) {
       Object.keys(this.appContext.peermanager.peers).map(async (userUUID) => {
         let pc = this.appContext.peermanager.peers[userUUID];
@@ -576,12 +604,39 @@ export class Meeting {
         }
       });
 
-      return { connectedUsers, connectingUsers, failedOrClosed };
+      return {
+        connectedUsers,
+        connectingUsers,
+        failedOrClosed,
+        isServer: false,
+      };
     }
   }
 
-  fireVerifyConnection() {
-    this.rtc.verifyConnections({ ...this.getConnectedUsers() });
+  fireVerifyConnection(cb = null) {
+    this.rtc.verifyConnections(
+      { ...this.getConnectedUsers(), meetingOTUM: this.meeting.meetingOTUM },
+      cb
+    );
+  }
+
+  janusResponseHandle(roomDetails) {
+    const {
+      response: { room, participants },
+    } = roomDetails;
+    if (room == this.meeting.meetingOTUM) {
+      if (participants.length > 0) {
+        participants.map(async (janusParticipant) => {
+          const userUUID = janusParticipant.display;
+          if (!this.participants[userUUID]) {
+            await this.addParticipant({ userUUID }); // create WebRTC peer connection object and setup.
+            console.log("+++ creating card", userUUID);
+            // this.meetingPeerObs.next(participantObj); // create card UI
+          }
+        });
+      }
+      console.log("+++PAROER", participants);
+    }
   }
 
   sendPeerStatus() {
@@ -1027,6 +1082,13 @@ export class Meeting {
         "received user state change ... reemitting as meeting data changed"
       );
       this.stateChange.next(this.getJSON());
+    });
+  }
+
+  removeUserAndCardAll() {
+    Object.keys(this.participants).map((userUUID) => {
+      if (this.appContext.currentUser.userUUID != userUUID)
+        this.removeUserAndCard(userUUID);
     });
   }
 

@@ -139,8 +139,8 @@ export class RtcService {
     this.socket.emit("peerStatus", data);
   }
 
-  verifyConnections(data) {
-    this.socket.emit("verifyConnections", data);
+  verifyConnections(data, cb) {
+    this.socket.emit("verifyConnections", data, cb);
   }
 
   peerStatusListener(userUUID) {

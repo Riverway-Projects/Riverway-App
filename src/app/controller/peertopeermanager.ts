@@ -33,6 +33,7 @@ export class PeertoPeerManager {
           this.jPeer = new JPeer(this.appContext, this.logger);
           const { videoKind } = this.appContext.avSelected;
           await this.jPeer.setup(videoKind);
+          this.cWindow.jPeer = this.jPeer;
 
           this.setupServerSubscribers();
         } else {
@@ -88,6 +89,7 @@ export class PeertoPeerManager {
     let onLocalAudio = this.jPeer.onLocalAudio();
     let onScreenshare = this.jPeer.onScreenshare();
     let onLeave = this.jPeer.onLeave();
+    let onICEState = this.jPeer.onICEState();
 
     if (onRemoteVideo) {
       onRemoteVideo.subscribe((data: any) => {
@@ -160,6 +162,28 @@ export class PeertoPeerManager {
           this.appContext.currentMeetingFacade.removeUserAndCard(
             participantObj.userUUID
           );
+        }
+      });
+    }
+
+    if (onICEState) {
+      onICEState.subscribe((state: any) => {
+        // const participantObj: Participant =
+        //   this.appContext.currentMeetingFacade.getPeerByAID(aID);
+
+        // if (participantObj) {
+        //   if (this.jPeer.videoRoom.remoteFeeds[participantObj.userUUID]) {
+        //     delete this.jPeer.videoRoom.remoteFeeds[participantObj.userUUID];
+        //   }
+
+        //   this.appContext.currentMeetingFacade.removeUserAndCard(
+        //     participantObj.userUUID
+        //   );
+        // }
+
+        if(state == 'disconnected') {
+          this.appContext.currentMeetingFacade.removeUserAndCardAll();
+          this.jPeer.hangupAudio();
         }
       });
     }
@@ -391,7 +415,7 @@ export class PeertoPeerManager {
 
   isConnected(userUUID?) {
     if (this.appContext.isServer && this.jPeer) {
-      return this.jPeer.audioRoom?.audioHandle?.session?.isConnected() ?? false;
+      return this.jPeer.audioRoom?.audioHandle?.webrtcStuff?.pc?.connectionState == "connected";
     } else {
       return this.peers[userUUID]?.connection?.connectionState == "connected";
     }

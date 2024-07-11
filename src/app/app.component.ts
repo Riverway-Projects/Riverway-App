@@ -78,6 +78,8 @@ export class AppComponent implements OnInit {
               // this.rtc.getScreenShare();
             }, 0);
           }
+
+          this.appContext.currentMeetingFacade.retryJanus();
         } else {
           this.logger.info("UI", `The network connection got back`);
         }
@@ -164,6 +166,7 @@ export class AppComponent implements OnInit {
       }
     });
   }
+  
 
   detectOrientation() {
     // const viewportWidth = window.innerWidth;
