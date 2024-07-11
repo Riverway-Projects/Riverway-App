@@ -754,7 +754,8 @@ for(let i = 0;i < this.userListData?.length;i++){
                         //   currentTS: new Date().getTime()
                         // };
                         let obj;
-                        if(this.currentTaskData != undefined && this.currentTaskData !=null){
+            
+                        if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator && this.currentTaskData != undefined && this.currentTaskData !=null){
                         obj = {
                           "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
                           "accuracy": position.coords.accuracy,
@@ -1391,12 +1392,15 @@ getTaskassignData(i,status,ind){
   this.currentuserUUID = i.userUUID.split(':')[1];
   this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
 console.log(res,"task list assign")
+if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
     let evTaskId = {
       taskId:res?.taskList[0]?.taskId
     }
     this._event.taskSubscribe(evTaskId);
       this.locservice.taskSubscribe(evTaskId);
+    }
     this.userListData[ind]['taskAssignList']=res?.taskList;
+ 
     this.loading = false;
 
   },
