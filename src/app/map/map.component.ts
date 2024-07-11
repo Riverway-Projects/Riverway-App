@@ -1392,13 +1392,13 @@ getTaskassignData(i,status,ind){
   this.currentuserUUID = i.userUUID.split(':')[1];
   this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
 console.log(res,"task list assign")
-if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-    let evTaskId = {
-      taskId:res?.taskList[0]?.taskId
-    }
-    this._event.taskSubscribe(evTaskId);
-      this.locservice.taskSubscribe(evTaskId);
-    }
+// if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+//     let evTaskId = {
+//       taskId:res?.taskList[0]?.taskId
+//     }
+//     this._event.taskSubscribe(evTaskId);
+//       this.locservice.taskSubscribe(evTaskId);
+//     }
     this.userListData[ind]['taskAssignList']=res?.taskList;
  
     this.loading = false;
