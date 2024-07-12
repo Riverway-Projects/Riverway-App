@@ -115,7 +115,7 @@ export class Meeting {
         // this.fireVerifyConnection((janusData) => {
         //   console.log("Janus: ", janusData);
         // });
-        this.retryJanus();
+        // this.retryJanus();
         this.rtc.joinSocketRoom(meetingData.meetingUUID);
       }
     });
