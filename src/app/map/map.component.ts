@@ -1036,6 +1036,10 @@ onFocusOutEventForUsername(ev,i){
          this.zoom = 15;
       
       },0);
+      setTimeout(()=>{
+        this.lat = null;
+        this.lng = null;
+      },10);
      
         }else{
           this.toastr.error("No location")
