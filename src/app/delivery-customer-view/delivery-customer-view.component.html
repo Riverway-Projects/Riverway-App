@@ -7,7 +7,7 @@
     <app-sidebar></app-sidebar>
   </div>
   <div class="main-container-holder">
-    <app-header></app-header>
+    <app-header [type]="'deliverycomp'"></app-header>
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
       <div  *ngIf="showContent">
@@ -168,7 +168,7 @@
                    </div>
             
                    <!-- other user image start here -->
-                   <div *ngIf="infoShow === 'profile'" class="sub_bottom_bx user_profile_bot">
+                   <div *ngIf="infoShow === 'profile'" class="sub_bottom_bx user_profile_bot bg-white">
                      <div class="profile_user">
                        <img class="profile_picture" [src]="item?.userProfile ? item?.userProfile : 'assets/img/default-user.png'" />
                       

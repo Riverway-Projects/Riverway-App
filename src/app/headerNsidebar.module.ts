@@ -29,7 +29,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 
 import { SidebarComponent } from './sidebar/sidebar.component';
-import { HeaderComponent } from './header/header.component';
+import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
 
 @NgModule({
   imports: [
@@ -58,8 +58,8 @@ import { HeaderComponent } from './header/header.component';
     NzButtonModule,
     NzModalModule,
   ],
-  declarations: [HeaderComponent, SidebarComponent],
-  exports: [HeaderComponent, SidebarComponent],
+  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
+  exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
 })
 export class HeaderNsidebarModule {
 }

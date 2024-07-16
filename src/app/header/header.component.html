@@ -1,11 +1,26 @@
 <div class="header-nav">
-  <div class="menu-container">
-    <div class="menu-icon" *ngIf="!appContext.sidebarActive" (click)="toggle()">
+  <div *ngIf="type != 'deliverycomp'" class="menu-container">
+    <div  class="menu-icon" *ngIf="!appContext.sidebarActive" (click)="toggle()">
       <i class="fa fa-bars"></i>
     </div>
-    <!-- <span>where Is My Delivery</span> -->
   </div>
-  <span class="where-is-my-delivery">Where Is My Delivery</span>
+<!-- Below HTML render only in customer view start-->
+<div *ngIf="type === 'deliverycomp'" class="menu-container w-100">
+  <div class="row company-details-div">
+    <div class="col-12 col-sm-6 col-md-5 col-lg-5 col-xl-5">
+      <img class="company-logo" src="../../assets/img/apple-logo.png">
+      <span class="company-name mt-1 support-icon"> Apple Technologies</span>
+      <!-- <div  class="company-logo-div">
+        <img class="company-logo" src="../../assets/img/elpis-logo.png">
+    </div> -->
+    </div>
+    <div class="col-12 col-sm-6 col-md-7 col-lg-7 col-xl-7">
+      <span class="where-is-my-delivery float-start" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
+      <span (click)="companyDetailsPopup()" class="company-name contact-us mt-1 float-end">Support 	<mat-icon class="support-icon">contact_support</mat-icon></span>
+    </div>
+  </div>
+</div>
+  <!--  HTML render only in customer view end-->
   <div class="meeting-title-container">
     <div class="text-white" style="cursor: pointer;" (click)="renameMeetingTitle()"
       *ngIf="(appContext.currentMeeting && isMobileDevice) || (appContext.currentMeeting && appContext.isMobile)">
@@ -37,7 +52,7 @@
       <mat-icon (click)="appContext.isShowScreenShare = true">screen_share</mat-icon>
     </div>
 
-    <div class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
+    <div *ngIf="type != 'deliverycomp'" class="video" [hidden]="appContext.isMobile === true && appContext.areUsersSpeaking"
       [matMenuTriggerFor]="appMenu">
       <i class="fa fa-user"></i>
     </div>
@@ -45,7 +60,7 @@
   </div>
 </div>
 
-<mat-menu #appMenu="matMenu">
+<mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
     <span>Version - {{appContext['version']}}test222</span>  

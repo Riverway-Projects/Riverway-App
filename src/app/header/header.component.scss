@@ -208,13 +208,135 @@
    font-size: 22px;
     font-weight: bold;
     color: #ffffff;
-    display: none;
+    // display: none;
     width: 300px;
     margin: 0 auto;
 }
-
+.support-icon{
+    position: relative;
+    top: 6px;
+}
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
     display: flex !important;
   }
 }
+
+//company details css start
+::ng-deep .company-details-div{
+
+  .company-logo-div{
+    // width: 150px;
+    /* height: 50px; */
+    padding-left: 15px;
+    float: left;
+  }
+  .company-logo{
+    // width: 70%;
+    // width: inherit;
+    // width: 120px;
+    max-height: 40px;
+    -o-object-fit: scale-down;
+    object-fit: scale-down;
+    margin-left: 15px;
+  }
+  .company-name{
+      font-size: 18px;
+      font-weight: 600;
+      // padding: 20px 10px;
+      color: #ffffff;
+  }
+  .contact-us{
+    text-decoration: underline;
+    margin-right: 15px;
+    margin-top: 5px;
+    cursor: pointer;
+  }
+  .mat-dialog-container{
+    margin: 15px;
+    resize: none !important;
+    width: 600px !important;
+    /* height: 450px; */
+   }
+   .mat-dialog-container {
+    min-width: fit-content !important;
+}
+.close-btn{
+  width: 40px;
+  position: absolute;
+  right: 0px;
+  top: 0px;
+}
+.hr{
+  width: 98%;
+  margin: 0 auto !important;
+  height: 3px;
+  background-color: #d4d4d8;
+  border-radius: 1px;
+  margin: 0px 2px;
+}
+.cdk-overlay-pane {
+  width: fit-content  !important;
+}
+   .popup-heading{
+    font-size: 22px;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 5px;
+   }
+
+  .content-scroll{
+    height: 250px;
+    overflow-y: scroll;
+  }
+  .cancel-btn{
+    background: #0768ab !important;
+  }
+  .marker-img{
+    height: 90px;
+  }
+  .bg-white{
+    background-color: #ffffff !important;
+  }
+  .apply-btn{
+    width: 100%;
+    // margin: 1%;
+    padding: 5px;
+    border-radius: 5px;
+    color: #ffffff;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    float: right;
+    font-weight: 500;
+    margin-top: 10px;
+  }
+  .apply-bg{
+    border: 1px solid #0077b6;
+    background-color: #0077b6;
+  }
+  .lable-text{
+    font-size: 12px;
+    color: #000;
+    opacity: .6;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .lable-content{
+    font-size: 14px;
+    color: #000;
+    opacity: .8;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .popup-logo-div{
+    // width: 150px;
+    width: 50%;
+    // background-color: #000000;
+    text-align: center;
+    border-radius: 8px;
+    min-height: 50px;
+    max-height: 100px;
+    margin: 0 auto;
+  }
+}
+//company details css end
