@@ -91,21 +91,19 @@
                 </div> -->
              
                 </div>
-                <div (click)="statusShowFun(item,i)" *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="last-location-delay-icon">
-                  <mat-icon>error_outline</mat-icon>
-                  <!-- <mat-icon>close</mat-icon> -->
-                </div>
-                <div (click)="statusShowFun(item,i)" *ngIf="item?.isGreyOut == true" class="last-location-delay-icon">
-                  <!-- <mat-icon>error_outline</mat-icon> -->
-                  <mat-icon>close</mat-icon>
-                </div>
-
-
-              <span class="tooltiptext ">
-                <span class="d-block">{{item?.userName}}</span>
-                <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
-                <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
-              </span>
+                <span class="tooltiptext ">
+                  <div (click)="statusShowFun(item,i)" *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="last-location-delay-icon">
+                    <mat-icon>error_outline</mat-icon>
+                    <!-- <mat-icon>close</mat-icon> -->
+                  </div>
+                  <div (click)="statusShowFun(item,i)" *ngIf="item?.isGreyOut == true" class="last-location-delay-icon">
+                    <!-- <mat-icon>error_outline</mat-icon> -->
+                    <mat-icon>close</mat-icon>
+                  </div>
+                    <span class="d-block">{{item?.userName}}</span>
+                    <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
+                    <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
+                </span>
               <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
               <!-- <img class="profile-pic"   src="{{item?.url}}"/> -->
               <!-- <div class="marker" [style.background]="getcolor(item)"> -->
