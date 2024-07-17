@@ -324,7 +324,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "altitude": position.coords.altitude,
                   "altitudeAccuracy": position.coords.altitudeAccuracy,
                   "heading": position.coords.heading,
-                  "speed": position.coords.speed,
+                 "speed": position.coords.speed,
                   "loctimestamp": position.timestamp,
                   "userName": users['usersData'][i].userName,
                   "userUUID": users['usersData'][i].userUUID,
@@ -483,12 +483,14 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
           this.updateUserLocation(useradded,loc)
+          this.showAllMarkers
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
        
          console.log(this.userListData,"this.userListData new user"); 
       }
       console.log(this.userListData,"after user added this.userListData"); 
+
      
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
