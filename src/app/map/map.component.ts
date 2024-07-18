@@ -32,6 +32,7 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
 import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
+import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -220,6 +221,7 @@ distance:any;
   distanceData:any = [];
   currentTaskData;
   endShow:boolean = false;
+  useraddedfitboundshow:boolean = false;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -482,8 +484,17 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTime:useradded['utcTime'], source: "web" }
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
+        this.useraddedfitboundshow = true;
         useradded.locationHandler =  (loc)=>{
+         
           this.updateUserLocation(useradded,loc)
+          if(loc && this.useraddedfitboundshow == true){
+            setTimeout(()=>{
+              this.showAllMarkers();
+            },1000)
+            
+            this.useraddedfitboundshow = false;
+          }
           
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
@@ -833,12 +844,22 @@ for(let i = 0;i < this.userListData?.length;i++){
     
   }
   showAllMarkers(){
+    this.fitboundShow = false;
     this.fitboundShow = true;
     setTimeout(()=>{
+      // this.fitboundShow = true;
       this.fitboundShow = false;
-    },100)
+    },1000)
     
   }
+   // Function to fit bounds based on overlay coordinates
+  //  showAllMarkers1() {
+  //   const bounds: LatLngBounds = new google.maps.LatLngBounds();
+  //   this.userListData.forEach(overlay => {
+  //     bounds.extend(new google.maps.LatLng(overlay.lat, overlay.lng));
+  //   });
+  //   this.agmMap.fitBounds = true;
+  // }
   changeMapZoom(e: any): any {
     // this.zoom = e;
   }
@@ -1260,16 +1281,12 @@ getLat(data){
     clickedMarker(m,infowindow, i){
      for(let i = 0; i < this.userListData?.length;i++){
        if(this.userListData[i].userUUID == m?.userUUID){
+        this.userListData[i].visible = false;
         this.userListData[i].infoSelected = true;
         let loc = JSON.parse(m.lastLoc);
-        this.fitboundShow = false;
-        
-        // setTimeout(()=>{
-        //   this.fitboundShow = false;
-        //   this.userListData[i].visible = false;
-        //   // this.userListData[i].visible = true;
-        // },0)
-       
+        setTimeout(() => {
+          this.userListData[i].visible = true;
+        },0);
 
        }
      }

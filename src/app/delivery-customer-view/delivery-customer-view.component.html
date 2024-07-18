@@ -63,10 +63,10 @@
       }
     }"   
     (markerClick)="clickedMarker(item,i)" [latitude]="item?.lat" [longitude]="item?.lng"
-    [markerDraggable]="item?.markermove" (dragEnd)="markerDragEnd(item, $event)">
+    [markerDraggable]="item?.markermove" (dragEnd)="markerDragEnd(item, $event)" [visible]="true">
     <!-- [maxZoom]="15" item?.markermove
      -->
-          <agm-overlay  class="marker_pic"  [animation]="an" 
+          <agm-overlay  class="marker_pic" [visible]="true"  [animation]="an" 
           [draggable]="item?.markermove"
             [markerClickable]="false"
             [latitude]="item?.lat" [longitude]="item?.lng" [label]="item?.userName">
@@ -115,7 +115,7 @@
             </agm-overlay>
             <!-- [ngClass]="item?.userName !== 'target destination' ? 'chat_box':''" -->
             <!-- [ngClass]="infoShow === 'profile' ? 'info-show-tabs':''" -->
-            <agm-info-window   class="chat_box">
+            <agm-info-window [disableAutoPan]="item?.visible" class="chat_box" [isOpen]="item?.info">
               <div *ngIf="item?.info">
               <div class="overflow-y-scroll" *ngIf="item?.userName !== 'target destination'">
                 
