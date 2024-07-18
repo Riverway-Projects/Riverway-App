@@ -324,7 +324,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "altitude": position.coords.altitude,
                   "altitudeAccuracy": position.coords.altitudeAccuracy,
                   "heading": position.coords.heading,
-                  "speed": position.coords.speed,
+                 "speed": position.coords.speed,
                   "loctimestamp": position.timestamp,
                   "userName": users['usersData'][i].userName,
                   "userUUID": users['usersData'][i].userUUID,
@@ -349,6 +349,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               users['usersData'][i]['taskApprovalData'] = null;
               users['usersData'][i]['taskAssignShow'] = false;
               users['usersData'][i]['userInfoShow'] = true;
+              users['usersData'][i]['visible'] = true;
             
               let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'],
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
@@ -483,12 +484,14 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this.locservice.userEventsSubscribe(sdata);
         useradded.locationHandler =  (loc)=>{
           this.updateUserLocation(useradded,loc)
+          
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
        
          console.log(this.userListData,"this.userListData new user"); 
       }
       console.log(this.userListData,"after user added this.userListData"); 
+
      
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
@@ -687,6 +690,11 @@ for(let i = 0;i < this.userListData?.length;i++){
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
+  setTimeout(()=>{
+    this.lat = null;
+    this.lng = null;
+  },0)
+  
   console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
@@ -1004,8 +1012,16 @@ onFocusOutEventForUsername(ev,i){
       })
   }
   zoomChange(ev){
+    console.log(ev,"ev") 
     this.zoom = ev;
   }
+  centerChanged(ev){
+    console.log(ev,"ev checking");
+    this.lat = null;
+    this.lng = null;
+    this.fitboundShow = false;
+  
+    }
   mapNavUserListDropdown(ev){
     let users = this.userListData;
 
@@ -1036,10 +1052,10 @@ onFocusOutEventForUsername(ev,i){
          this.zoom = 15;
       
       },0);
-      setTimeout(()=>{
-        this.lat = null;
-        this.lng = null;
-      },10);
+      // setTimeout(()=>{
+      //   this.lat = null;
+      //   this.lng = null;
+      // },10);
      
         }else{
           this.toastr.error("No location")
@@ -1047,10 +1063,7 @@ onFocusOutEventForUsername(ev,i){
       }
     }
   }
-  ngAfterContentChecked() {
-    this.cdref.detectChanges();
-    
-     }
+  
   private setCurrentLocation() { 
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition((position) => {
@@ -1238,10 +1251,26 @@ getLat(data){
     }
     markerDragEnd(m, event){
     }
+    onMarkerDragEnd(marker, event) {
+      marker.lat = event.coords.lat;
+      marker.lng = event.coords.lng;
+      console.log('Marker dragged to:', event.coords);
+      // Do not change map center or zoom here
+    }
     clickedMarker(m,infowindow, i){
      for(let i = 0; i < this.userListData?.length;i++){
        if(this.userListData[i].userUUID == m?.userUUID){
         this.userListData[i].infoSelected = true;
+        let loc = JSON.parse(m.lastLoc);
+        this.fitboundShow = false;
+        
+        // setTimeout(()=>{
+        //   this.fitboundShow = false;
+        //   this.userListData[i].visible = false;
+        //   // this.userListData[i].visible = true;
+        // },0)
+       
+
        }
      }
       this.markerCurrentUser = m;
@@ -1977,22 +2006,22 @@ userInfoShowFun(i,ind){
   // }
 
 
-  panAllUsersInMap() {
-    this._logger.debug("UI", "panAllUserInMap function", { component: "Map", clientFunction: "panAllUsersInMap" })
-    console.log('Pan All Users In Map Called');
-    var bounds = new google.maps.LatLngBounds();
-    let offset = 0.1;
-    for (var key in this._appContext.hmark) {
-      if (this._appContext.hmark[key].latLng_ != undefined) {
-        bounds.extend(this._appContext.hmark[key].latLng_);
-      }
-    }
-    var center = bounds.getCenter();
-    bounds.extend(new google.maps.LatLng(center.lat() + offset, center.lng() + offset));
-    bounds.extend(new google.maps.LatLng(center.lat() - offset, center.lng() - offset));
-    this.bounds = bounds;
-    this.map.fitBounds(bounds);
-  }
+  // panAllUsersInMap() {
+  //   this._logger.debug("UI", "panAllUserInMap function", { component: "Map", clientFunction: "panAllUsersInMap" })
+  //   console.log('Pan All Users In Map Called');
+  //   var bounds = new google.maps.LatLngBounds();
+  //   let offset = 0.1;
+  //   for (var key in this._appContext.hmark) {
+  //     if (this._appContext.hmark[key].latLng_ != undefined) {
+  //       bounds.extend(this._appContext.hmark[key].latLng_);
+  //     }
+  //   }
+  //   var center = bounds.getCenter();
+  //   bounds.extend(new google.maps.LatLng(center.lat() + offset, center.lng() + offset));
+  //   bounds.extend(new google.maps.LatLng(center.lat() - offset, center.lng() - offset));
+  //   this.bounds = bounds;
+  //   this.map.fitBounds(bounds);
+  // }
 
 
   // initMap() {
@@ -2058,9 +2087,9 @@ userInfoShowFun(i,ind){
       "currentTS": new Date().getTime()
     }
    
-    this.locservice.updateSocketLocation(obj)
+    // this.locservice.updateSocketLocation(obj)
     
-    this.map.setCenter(latLng);
+    // this.map.setCenter(latLng);
 
     // let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     // this._appContext.hmark[this.userObj['userUUID']] = marker;
@@ -2153,8 +2182,8 @@ userInfoShowFun(i,ind){
         this._api.getLocFromIP(data['ip']).subscribe(data => {
           // let latLng1 = { latLng: { lat: location.coords.latitude, lng: location.coords.longitude }, userUUID: this.userObj['userUUID'] };
           let latLng = new google.maps.LatLng(data['lat'], data['lon']);
-          this.map.setCenter(latLng);
-          this.map.setZoom(12);
+          // this.map.setCenter(latLng);
+          // this.map.setZoom(12);
         });
       });
       this.errorFlag = false;
