@@ -134,8 +134,8 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map   [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
-[fitBounds]="fitboundShow"
+<agm-map   [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
+ (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"
 >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
@@ -158,7 +158,7 @@
       }
     }" 
     (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
-      [animation]="an"  [agmFitBounds]="fitboundShow" [clickable]="true"  [visible]="true">
+      [animation]="an" [agmFitBounds]="fitboundShow"   [clickable]="true"  [visible]="true">
       <!-- [agmFitBounds]="fitboundShow" -->
     <agm-info-window [disableAutoPan]="i?.visible"  class="chat_box " [isOpen]="i?.infoSelected">
       <div class="overflow-y-scroll" >

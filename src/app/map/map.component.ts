@@ -92,7 +92,7 @@ export class MapComponent {
   showCreate: Boolean = false;
   androidloc: Boolean = false;
 
-  public map: google.maps.Map;
+  // public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
 
@@ -222,6 +222,7 @@ distance:any;
   currentTaskData;
   endShow:boolean = false;
   useraddedfitboundshow:boolean = false;
+  private map1: google.maps.Map;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -847,19 +848,43 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.fitboundShow = false;
     this.fitboundShow = true;
     setTimeout(()=>{
-      // this.fitboundShow = true;
       this.fitboundShow = false;
+      // this.fitboundShow = false;
     },1000)
     
   }
+  onMapReady(map: google.maps.Map) {
+    this.map1 = map;
+    
+  }
    // Function to fit bounds based on overlay coordinates
-  //  showAllMarkers1() {
-  //   const bounds: LatLngBounds = new google.maps.LatLngBounds();
-  //   this.userListData.forEach(overlay => {
-  //     bounds.extend(new google.maps.LatLng(overlay.lat, overlay.lng));
-  //   });
-  //   this.agmMap.fitBounds = true;
-  // }
+   showAllMarkers1() {
+  
+    const bounds: LatLngBounds = new google.maps.LatLngBounds();
+    this.userListData.forEach(overlay => {
+      console.log(overlay,"overlay")
+      let loc = JSON.parse(overlay.lastLoc);
+     console.log(loc,"loc")
+      bounds.extend(new google.maps.LatLng(loc.lat, loc.lng));
+    });
+    
+    setTimeout(()=>{
+      alert("set")
+      console.log(bounds,"bounds")
+      const padding = {
+        top: 500000,
+        bottom: 500000,
+        left: 500000,
+        right: 500000
+      };
+  
+      console.log('Fitting bounds with padding:', padding);
+      this.map1.fitBounds(bounds,padding);
+  
+    
+    },1000)
+    
+  }
   changeMapZoom(e: any): any {
     // this.zoom = e;
   }
@@ -2268,7 +2293,7 @@ userInfoShowFun(i,ind){
     this.infowindow.setContent(placeinfo + '<br>' + this.eventObj['geventtime']);
 
     marker.addListener('click', function () {
-      this.infowindow.open(this.map, marker);
+      // this.infowindow.open(this.map, marker);
     }.bind(this));
     this.infowindow.close();
 
@@ -2293,7 +2318,7 @@ userInfoShowFun(i,ind){
     this.marker = new google.maps.Marker({
       position: myLatLng,
       label: label,
-      map: this.map,
+      map: this.map1,
       icon: icon
     });
   }
