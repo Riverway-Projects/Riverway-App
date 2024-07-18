@@ -271,6 +271,14 @@ export class HeaderComponent implements OnInit {
     this.showLogin = false;
     this.loginFlow = 0;
   }
+  //rider details slide start
+  gridMenu() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(0px)";
+  }
+  closeGrid() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(350px)";
+  }
+  //rider details slide end
 }
 
 //Company Details Popup Start
