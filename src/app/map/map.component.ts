@@ -222,7 +222,6 @@ distance:any;
   currentTaskData;
   endShow:boolean = false;
   useraddedfitboundshow:boolean = false;
-  fitboundUseradded;
   private map1: google.maps.Map;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
@@ -473,8 +472,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       const result = this.userListData?.filter((val:any) => val.userUUID == res?.userObject?.userUUID);
       console.log(result,"result filter")
       if(result?.length > 0){
-        this.useraddedfitboundshow = true;
-        this.fitboundUseradded = result[0];
       }else{
         let useradded = res?.userObject;
         useradded['utcTime'] = new Date().toISOString();
@@ -492,6 +489,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded.locationHandler =  (loc)=>{
          
           this.updateUserLocation(useradded,loc)
+          if(loc && this.useraddedfitboundshow == true){
+            setTimeout(()=>{
+              this.showAllMarkers();
+            },1000)
+            
+            this.useraddedfitboundshow = false;
+          }
           
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
@@ -698,16 +702,6 @@ for(let i = 0;i < this.userListData?.length;i++){
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
-  if(this.useraddedfitboundshow == true && this.fitboundUseradded?.useuserUUID == user?.useuserUUID){
-    // setTimeout(()=>{
-      this.showAllMarkers();
-      this.useraddedfitboundshow = false;
-      this.fitboundUseradded = null;
-    // },1000)
-    
-   
-  }
-  
   console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
