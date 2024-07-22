@@ -490,9 +490,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
          
           this.updateUserLocation(useradded,loc)
           if(loc && this.useraddedfitboundshow == true){
-            setTimeout(()=>{
+            // setTimeout(()=>{
               this.showAllMarkers();
-            },1000)
+            // },1000)
             
             this.useraddedfitboundshow = false;
           }
