@@ -117,45 +117,46 @@ export class AppComponent implements OnInit {
         } else {
           if(params?.ots){
             localStorage.clear();
+            this.checkDataAvailable = true;
           }
           else{
-         
+            this.api.meetingCheck(otum).subscribe((data: any) => {
+              console.log("meetingcheck ...", data);
+              this.appContext.meetingCheckData = data;
+  
+              if (data.status != 'success') {
+                localStorage.clear();
+                this.appContext.showSnackBar("error", "Invalid event Code", 2000);
+                this.router.navigate([""]);
+              }
+  
+              if (data['user']['userUUID']) { // user exist case..
+  
+                // this.api.getEvent().subscribe((data: any) => {
+                //   this.appContext.eventData = data['data']['eventData'];
+                //   this.appContext.eventToken = data['data']['token']
+                //   this.trackerEvent.listeners(this.appContext.eventToken);
+                // });
+  
+                this.appContext.recentMeetings = data['allMeetings'];
+                this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+                this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+  
+                delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
+                this.appContext.currentUser = data['user'];
+  
+                if (data['usrToken'])
+                  this.appContext.userToken = data['usrToken'];
+                else
+                  this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+  
+                this.initializeData(data['user']);
+              } else {
+                this.checkDataAvailable = true;
+              }
+            });
         }
-          this.api.meetingCheck(otum).subscribe((data: any) => {
-            console.log("meetingcheck ...", data);
-            this.appContext.meetingCheckData = data;
-
-            if (data.status != 'success') {
-              localStorage.clear();
-              this.appContext.showSnackBar("error", "Invalid event Code", 2000);
-              this.router.navigate([""]);
-            }
-
-            if (data['user']['userUUID']) { // user exist case..
-
-              // this.api.getEvent().subscribe((data: any) => {
-              //   this.appContext.eventData = data['data']['eventData'];
-              //   this.appContext.eventToken = data['data']['token']
-              //   this.trackerEvent.listeners(this.appContext.eventToken);
-              // });
-
-              this.appContext.recentMeetings = data['allMeetings'];
-              this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
-              this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
-
-              delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
-              this.appContext.currentUser = data['user'];
-
-              if (data['usrToken'])
-                this.appContext.userToken = data['usrToken'];
-              else
-                this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
-
-              this.initializeData(data['user']);
-            } else {
-              this.checkDataAvailable = true;
-            }
-          });
+         
         }
       }
     });
