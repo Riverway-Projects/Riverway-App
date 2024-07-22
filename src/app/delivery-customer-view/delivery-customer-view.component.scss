@@ -3,9 +3,9 @@ agm-map {
     height: 100vh;
     width: 99%;
 }
-::ng-deep .where-is-my-delivery{
-display: block !important;
-}
+// ::ng-deep .where-is-my-delivery{
+// display: block !important;
+// }
 ::ng-deep .meetings{
     display: none !important;
 }
@@ -782,7 +782,7 @@ display: block !important;
       text-align: left;
       padding: 0px 5px;
       top: 90px;
-      z-index: 2;
+      z-index: 1;
       right: 0px;
       border-radius: 2px;
       box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.75);
@@ -798,7 +798,7 @@ display: block !important;
       text-align: left;
       padding: 0px 5px;
       top: 130px;
-      z-index: 2;
+      z-index: 1;
       right: 20px;
       border-radius: 50%;
       // padding: 5px;
@@ -1271,9 +1271,12 @@ display: block !important;
   width: 100%;
   float: left;
   }
+  ::ng-deep .gm-style-iw-chr{
+    opacity: 0 !important;
+  }
   ::ng-deep .gm-style-iw-d{
   overflow: unset !important; 
-  max-height: 384px !important;
+  // max-height: 384px !important;
   // height: 384px !important; 
   // height: 280px !important; 
   min-height: 250px;
@@ -1283,7 +1286,9 @@ display: block !important;
   position: relative;
   // min-width: 280px;
   width: auto;
+  background-color: transparent !important;
   }
+
   .info-show-tabs{
     position: relative;
     top: -15px;
@@ -1291,10 +1296,16 @@ display: block !important;
   // ::ng-deep .gm-style-iw .gm-style-iw-c{
   // padding: 0px !important;
   // }
+  ::ng-deep .agm-info-window-content{
+    background-color: #ffffff !important;
+    padding-bottom: 50px !important;
+  }
   ::ng-deep .gm-style .gm-style-iw-c {
-  padding: 0px !important;
+     padding: 0px !important;
      box-shadow: none !important;
      top: 7px !important;
+     max-height: 450px !important;
+     background-color: transparent !important;
   }
   ::ng-deep .gm-ui-hover-effect{
   position: absolute !important; 
@@ -3049,7 +3060,9 @@ display: block !important;
   }
   .teambox_edit_close {
   position: absolute;
-  right: 0px;
+  // right: 0px;
+  right: -1px;
+  top: -2px;
   }
   @media only screen and (max-width: 1199px) {
   /* .header_sub{padding: 15px 25px;}*/
@@ -5921,7 +5934,8 @@ display: block !important;
   color: #ffffff;
   cursor: pointer;
   position: absolute;
-  bottom: -20px;
+  // bottom: -20px;
+  bottom: 0px;
   margin: 0 auto;
   font-weight: bold;
   font-size: 12px;
@@ -6025,7 +6039,7 @@ display: block !important;
   text-align: left;
   padding: 5px;
   top: 130px;
-  z-index: 2;
+  z-index: 1;
   right: 0px;
   border-radius: 5px;
   // padding: 5px;

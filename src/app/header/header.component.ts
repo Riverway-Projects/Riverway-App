@@ -1,5 +1,5 @@
 import { Router } from "@angular/router";
-import { Component, OnInit, ElementRef, ViewChild } from "@angular/core";
+import { Component, OnInit, ElementRef, ViewChild, Input } from "@angular/core";
 
 import QRCode from 'qrcode';
 // import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
@@ -8,7 +8,7 @@ import { ApiService } from "./../service/api.service";
 import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
-
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -17,7 +17,7 @@ import { environment } from './../../environments/environment'
 
 export class HeaderComponent implements OnInit {
   @ViewChild('qrCanvasss', { read: ElementRef }) qrCanvasss: ElementRef<HTMLCanvasElement>;
-
+@Input() type; 
   promptEvent: any;
 
   isMobileDevice = false;
@@ -49,14 +49,23 @@ export class HeaderComponent implements OnInit {
     private route: Router,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
     private api: ApiService,
-    private common: CommonService
+    private common: CommonService,
+    public dialog: MatDialog,
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
 
     console.log("+++APPCONTEXT", this.appContext)
   }
-
+  companyDetailsPopup(){
+    this.dialog.open(CompanyDetailsPopup,
+      {
+        width:'600px',
+        height:'350px',
+        panelClass: 'company-details-div',
+  
+      }); 
+  }
   showqr() {
     this.showRegister = true;
     this.registerFlow = 2;
@@ -262,4 +271,33 @@ export class HeaderComponent implements OnInit {
     this.showLogin = false;
     this.loginFlow = 0;
   }
+  //rider details slide start
+  gridMenu() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(0px)";
+  }
+  closeGrid() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(350px)";
+  }
+  //rider details slide end
 }
+
+//Company Details Popup Start
+@Component({
+  selector: 'company-details',
+  templateUrl: './companyDetails-popup.html',
+  styleUrls: ['./header.component.scss', '../map/style-iw.css']
+})
+
+export class CompanyDetailsPopup implements OnInit {
+
+  constructor() { }
+
+  ngOnInit() {
+
+  }
+
+
+}
+
+
+//Company Details Popup End

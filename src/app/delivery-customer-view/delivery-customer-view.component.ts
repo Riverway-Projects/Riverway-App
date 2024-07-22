@@ -256,14 +256,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 
                 this.lat = parseFloat(task?.task?.custAddrLat);
                 this.lng = parseFloat(task?.task?.custAddrLon);
-                let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg'}
+                let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg',visible:true}
                 this.destination = {lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon)}
                 this.data.push(obj);
 
               let userid = 'User:'+task?.task?.taskerId
                 this.currentuser = user?.userDetails;
                 let del = { lat:null, lng: null,userUUID:this.currentuser?.userUUID,userName:this.currentuser?.userName,
-                  info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
+                  info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
                 this.customerDetails = task?.task;
                 this.customerAddressModel = this.customerDetails?.custAddr;
                 this.data.push(del);
@@ -685,7 +685,11 @@ markerDragEnd(m, event){
   clickedMarker(m,i){
     for(let i = 0; i < this.data?.length;i++){
       if(this.data[i].userUUID == m?.userUUID){
-       this.data[i].info = true;
+        this.data[i].info = false;
+        this.data[i].info = true;
+        setTimeout(()=>{
+          this.data[i].info = true;
+        },0)
       }
     }
    
