@@ -726,6 +726,13 @@
    //rider details slide css end
    }
  //media query header start
+ @media screen and (max-width:768px), (max-height:500px){
+  .company-details-div{
+    .support-bottom {
+      top: 50vh !important;
+    }
+  } 
+  }
  @media only screen and (max-width: 480px){
   .company-details-div {
     .know-more{
@@ -824,7 +831,16 @@
     .where-is-my-delivery-div {
       text-align: right;
     }
+    .where-is-my-delivery{
+      font-size: 16px;
+    }
+    .company-name {
+    font-size: 16px;
+   }
+   .company-logo {
+    max-height: 30px;
   }   
+}
 }
 
  //media query header css end
