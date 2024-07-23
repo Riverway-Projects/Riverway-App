@@ -99,10 +99,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
       // this._event.taskSubscribe(socketTaskId);
       // this._eent.taskSubscribe(socketTaskId);
             // console.log(res,"res checking customer");
-            this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
-                console.log(task,"task data");
+            // this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
+                console.log(res,"task data");
                 let evTaskId = {
-                  taskId:task?.task?.taskId
+                  taskId:res?.task?.taskId
                 }
                 // let locTaskId = {
                 //   roomId:task?.task?.taskId
@@ -248,23 +248,26 @@ export class DeliveryCustomerViewComponent implements OnInit {
                       }
                   
                     })
-              let userid = 'User:'+task?.task?.taskerId
-              this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
-                console.log(user,"delivery user data:IOTGetUserDetails")
+              let userid = 'User:'+res?.task?.taskerId
+              // this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
+                // console.log(user,"delivery user data:IOTGetUserDetails")
                 // userDetails?.token
-                console.log(task,"task data");
+                console.log(res?.task,"task data");
                 
-                this.lat = parseFloat(task?.task?.custAddrLat);
-                this.lng = parseFloat(task?.task?.custAddrLon);
-                let obj =  { lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg'}
-                this.destination = {lat:parseFloat(task?.task?.custAddrLat), lng: parseFloat(task?.task?.custAddrLon)}
+                this.lat = parseFloat(res?.task?.custAddrLat);
+                this.lng = parseFloat(res?.task?.custAddrLon);
+                let obj =  { lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon),userUUID:"",userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg',visible:true}
+                this.destination = {lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon)}
                 this.data.push(obj);
 
-              let userid = 'User:'+task?.task?.taskerId
-                this.currentuser = user?.userDetails;
+              // let userid = 'User:'+res?.task?.taskerId
+                this.currentuser = {
+                  userUUID:'User:'+res?.task?.taskerId,
+                  userName:res?.tasker?.userName
+                };
                 let del = { lat:null, lng: null,userUUID:this.currentuser?.userUUID,userName:this.currentuser?.userName,
-                  info:false ,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
-                this.customerDetails = task?.task;
+                  info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
+                this.customerDetails = res?.task;
                 this.customerAddressModel = this.customerDetails?.custAddr;
                 this.data.push(del);
                 // alert("test")
@@ -295,7 +298,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
                 
                     // console.log(this.lat,this.lng,this.data,"final");
-              this.destination = {lat:parseFloat(task?.task?.custAddrLat),lng:parseFloat(task?.task?.custAddrLon)}
+              this.destination = {lat:parseFloat(res?.task?.custAddrLat),lng:parseFloat(res?.task?.custAddrLon)}
                 // let service:any = new google.maps.DistanceMatrixService();
                 // // console.log(service,"service")
                 // let req =  {
@@ -339,19 +342,21 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  
                  }
               // }
-            }
-              })
+                }
+              // })
              
               
               
-              },error=>{
-                console.log(error,"error")
-              }
-              )
-          },error1=>{
-            console.log(error1?.error?.message,"error1");
+              // },error=>{
+              //   console.log(error,"error")
+              // }
+          //     )
+          // },error1=>{
+          //   console.log(error1?.error?.message,"error1");
 
-          })
+          // })
+
+        })
           setInterval(()=>{
            
             for(let i = 0;i < this.data?.length;i++){
@@ -396,7 +401,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 //     })
 //   } 
 // },30000)
-
+    
  
   }
   updateUserLocation(user:any,location:any){
@@ -685,7 +690,11 @@ markerDragEnd(m, event){
   clickedMarker(m,i){
     for(let i = 0; i < this.data?.length;i++){
       if(this.data[i].userUUID == m?.userUUID){
-       this.data[i].info = true;
+        this.data[i].visible = false;
+        this.data[i].info = true;
+        setTimeout(()=>{
+          this.data[i].visible = true;
+        },0)
       }
     }
    
@@ -707,11 +716,11 @@ markerDragEnd(m, event){
     //   this.markerApproachData[i].checked = false;
     // }
     const ca =   {
-      taskId: this.customerDetails.taskId,
+      // taskId: this.customerDetails.taskId,
       custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
    };
    // console.log(addr,"address input delivery")
-       this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
+       this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
          // alert("api updated")
        
         

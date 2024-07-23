@@ -60,6 +60,7 @@ import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
   ],
   declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
   exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class HeaderNsidebarModule {
 }

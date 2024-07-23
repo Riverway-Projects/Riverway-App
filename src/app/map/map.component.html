@@ -134,8 +134,8 @@
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map   [zoom]="zoom"  #AgmMap [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
-[fitBounds]="fitboundShow"
+<agm-map   [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
+ (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"
 >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
@@ -158,9 +158,9 @@
       }
     }" 
     (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
-      [animation]="an"  [agmFitBounds]="fitboundShow" [clickable]="true"  [visible]="true">
+      [animation]="an" [agmFitBounds]="fitboundShow"   [clickable]="true"  [visible]="true">
       <!-- [agmFitBounds]="fitboundShow" -->
-    <agm-info-window [disableAutoPan]="true"  class="chat_box " [isOpen]="i?.infoSelected">
+    <agm-info-window [disableAutoPan]="i?.visible"  class="chat_box " [isOpen]="i?.infoSelected">
       <div class="overflow-y-scroll" >
         
        <div class="chat_box teambox user_profile" id="team_user_profile">
@@ -679,7 +679,7 @@
                </div>
            </div>
        </div> -->
- <div class="marker-parent-div " (click)="clickedMarker(i,infoWindow,ind)">
+ <div class="marker-parent-div ">
    <span *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="tooltiptext">{{currentUserDataMap?.userName}}</span>
    <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
 

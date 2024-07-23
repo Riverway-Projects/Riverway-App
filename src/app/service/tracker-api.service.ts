@@ -1104,6 +1104,17 @@ updateTaskCustAddress(data){
     )
   );
 }
+updateTaskCustSideAddress(data){
+  let url = this.util.getCustomerUrl('updateAddress');
+  return this._http.put(url,data, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('update task desc', data),
+      error => this.error('update task desc', error)
+    )
+  );
+}
 updateTaskCustMobile(data){
   let url = this.util.getTaskUrl('updateCustMob');
   return this._http.put(url,data, {
@@ -1128,10 +1139,9 @@ updateTaskStatus(data){
 }
 
 getTaskOtsDetailsForCustomer(data:any){
-  let url = this.util.getTaskUrl(`track?ots=${data}`);
-    return this._http.get(url, {
-      // withCredentials: true
-    }).pipe(tap( // Log the result or error
+  // let url = this.util.getTaskUrl(`track?ots=${data}`);
+  let url = this.util.getCustomerUrl(`taskInfo?ots=${data}`);
+    return this._http.get(url).pipe(tap( // Log the result or error
       data => this.log('created task assign sucessfully!', data),
       error => this.error('created task assign unsucessfully!', error)
     ))

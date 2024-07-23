@@ -32,6 +32,7 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
 import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
+import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -91,7 +92,7 @@ export class MapComponent {
   showCreate: Boolean = false;
   androidloc: Boolean = false;
 
-  public map: google.maps.Map;
+  // public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
 
@@ -220,6 +221,8 @@ distance:any;
   distanceData:any = [];
   currentTaskData;
   endShow:boolean = false;
+  useraddedfitboundshow:boolean = false;
+  private map1: google.maps.Map;
   constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -482,8 +485,17 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTime:useradded['utcTime'], source: "web" }
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
+        this.useraddedfitboundshow = true;
         useradded.locationHandler =  (loc)=>{
+         
           this.updateUserLocation(useradded,loc)
+          if(loc && this.useraddedfitboundshow == true){
+            // setTimeout(()=>{
+              this.showAllMarkers();
+            // },1000)
+            
+            this.useraddedfitboundshow = false;
+          }
           
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
@@ -690,11 +702,6 @@ for(let i = 0;i < this.userListData?.length;i++){
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
-  setTimeout(()=>{
-    this.lat = null;
-    this.lng = null;
-  },0)
-  
   console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
@@ -833,10 +840,44 @@ for(let i = 0;i < this.userListData?.length;i++){
     
   }
   showAllMarkers(){
+    this.fitboundShow = false;
     this.fitboundShow = true;
     setTimeout(()=>{
       this.fitboundShow = false;
-    },100)
+      // this.fitboundShow = false;
+    },1000)
+    
+  }
+  onMapReady(map: google.maps.Map) {
+    this.map1 = map;
+    
+  }
+   // Function to fit bounds based on overlay coordinates
+   showAllMarkers1() {
+  
+    const bounds: LatLngBounds = new google.maps.LatLngBounds();
+    this.userListData.forEach(overlay => {
+      console.log(overlay,"overlay")
+      let loc = JSON.parse(overlay.lastLoc);
+     console.log(loc,"loc")
+      bounds.extend(new google.maps.LatLng(loc.lat, loc.lng));
+    });
+    
+    setTimeout(()=>{
+      alert("set")
+      console.log(bounds,"bounds")
+      const padding = {
+        top: 500000,
+        bottom: 500000,
+        left: 500000,
+        right: 500000
+      };
+  
+      console.log('Fitting bounds with padding:', padding);
+      this.map1.fitBounds(bounds,padding);
+  
+    
+    },1000)
     
   }
   changeMapZoom(e: any): any {
@@ -1260,16 +1301,12 @@ getLat(data){
     clickedMarker(m,infowindow, i){
      for(let i = 0; i < this.userListData?.length;i++){
        if(this.userListData[i].userUUID == m?.userUUID){
+        this.userListData[i].visible = false;
         this.userListData[i].infoSelected = true;
         let loc = JSON.parse(m.lastLoc);
-        this.fitboundShow = false;
-        
-        // setTimeout(()=>{
-        //   this.fitboundShow = false;
-        //   this.userListData[i].visible = false;
-        //   // this.userListData[i].visible = true;
-        // },0)
-       
+        setTimeout(() => {
+          this.userListData[i].visible = true;
+        },0);
 
        }
      }
@@ -2251,7 +2288,7 @@ userInfoShowFun(i,ind){
     this.infowindow.setContent(placeinfo + '<br>' + this.eventObj['geventtime']);
 
     marker.addListener('click', function () {
-      this.infowindow.open(this.map, marker);
+      // this.infowindow.open(this.map, marker);
     }.bind(this));
     this.infowindow.close();
 
@@ -2276,7 +2313,7 @@ userInfoShowFun(i,ind){
     this.marker = new google.maps.Marker({
       position: myLatLng,
       label: label,
-      map: this.map,
+      map: this.map1,
       icon: icon
     });
   }
