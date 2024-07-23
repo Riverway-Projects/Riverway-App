@@ -32,8 +32,10 @@ export class Utility {
   }
   getTaskUrl(apiName){
     return this.apiURL + '/api/task/' + apiName;
+  }customer
+  getCustomerUrl(apiName){
+    return this.apiURL + '/customer/' + apiName;
   }
-
   getEventSocketURL(socketNameSpace) {
     return this.eventSocketURL + '/' + socketNameSpace;
   }

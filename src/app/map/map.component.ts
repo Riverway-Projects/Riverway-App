@@ -490,9 +490,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
          
           this.updateUserLocation(useradded,loc)
           if(loc && this.useraddedfitboundshow == true){
-            setTimeout(()=>{
+            // setTimeout(()=>{
               this.showAllMarkers();
-            },1000)
+            // },1000)
             
             this.useraddedfitboundshow = false;
           }
@@ -702,11 +702,6 @@ for(let i = 0;i < this.userListData?.length;i++){
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
-  setTimeout(()=>{
-    this.lat = null;
-    this.lng = null;
-  },0)
-  
   console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
@@ -1539,6 +1534,10 @@ let mobile = {
       this.toastr.error(err?.error?.message);
     }
     )
+    setTimeout(()=>{
+      this.assignTaskForm.reset();
+      this.taskAssignupdateShow = false;
+    },1000)
     this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
