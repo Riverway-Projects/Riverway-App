@@ -212,7 +212,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                       console.log(res,"customer side addr")
                     this.customerDetails.custAddr = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
                    this.customerAddressModel = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
-                    this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon}
+                    this.destination = {lat:res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat,
+                      lng:res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon}
                     // let userUUID = this.currentuser?.userUUID.split(':')[1];
                     for(let i = 0;i < this.data?.length;i++){
                       if(this.currentuser?.userUUID != this.data[i]?.userUUID){
