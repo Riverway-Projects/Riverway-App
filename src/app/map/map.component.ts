@@ -1534,6 +1534,10 @@ let mobile = {
       this.toastr.error(err?.error?.message);
     }
     )
+    setTimeout(()=>{
+      this.assignTaskForm.reset();
+      this.taskAssignupdateShow = false;
+    },1000)
     this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
