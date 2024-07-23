@@ -764,9 +764,33 @@ agm-map {
     //   height: 405px;
     // }
     .popup-scroll{
-      height: 45vh;
+      // height: 45vh;
+      height: 200px;
       overflow: auto;
     }
+    .order-id {
+      font-size: 10px !important;
+      white-space: nowrap;
+      width: 70px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      text-align: left;
+    }
+    .order-heading{
+      font-size: 10px !important;
+      white-space: nowrap;
+      width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      text-align: left;
+    }
+    .update-location-btn{
+      width: 80px;
+      height: 25px;
+      bottom: -26px;
+  }
   }
   .root-page{
     .current-loc-pc{
@@ -799,7 +823,8 @@ agm-map {
       padding: 0px 5px;
       top: 130px;
       z-index: 1;
-      right: 20px;
+      // right: 20px;
+      right: 12px;
       border-radius: 50%;
       // padding: 5px;
       -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
@@ -808,6 +833,9 @@ agm-map {
       transition: width 1.5s;
        border-left: 0px;
     }
+  }
+  .destination-popup-head{
+    padding-top: 0px !important;
   }
 }
 @media screen and (max-width: 400px){
@@ -821,9 +849,9 @@ agm-map {
       min-height: 30px;
       max-height: 100px;
       overflow: auto;
-      padding: 10px 0px 3px 10px !important;
+      padding: 10px 10px 3px 10px !important;
       word-break: break-word;
-      margin-bottom: 30px;
+      margin-bottom: 10px;
     }
     .animation-icon-mbl{
       margin-left: 30%;
