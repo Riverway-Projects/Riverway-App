@@ -7,87 +7,88 @@
 <!-- Below HTML render only in customer view start-->
 <div *ngIf="type === 'deliverycomp'" class="menu-container w-100">
   <div class="row company-details-div">
-    <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8">
-      <div class="row">
-        <div class="col-12 col-sm-12 col-md-6 col-lg-8 col-xl-8">
-          <img class="company-logo" src="../../assets/img/apple-logo.png">
-          <span class="company-name mt-1 support-icon"> Apple Technologies</span>
-          <!-- <div  class="company-logo-div">
-            <img class="company-logo" src="../../assets/img/elpis-logo.png">
-        </div> -->
-        </div>
-        <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4 text-center">
-          <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
-         </div> 
+    <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 header-main-col mbl-view-hide">
+      <div class="logo-middle-text-div">
+      <div class="mbl-view-hide">
+        <img class="company-logo" src="../../assets/img/apple-logo.png">
+        <p class="company-name mt-1 support-icon company-name-mbl"> Apple Technologies</p>
+      </div>
+      <div class="where-is-my-delivery-div">
+        <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
       </div>
     </div>
+    </div>
       <!-- <span (click)="companyDetailsPopup()" class="company-name contact-us mt-1 float-end">Support 	<mat-icon class="support-icon">contact_support</mat-icon></span> -->
-      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+      <!-- <div class="col-12 col-sm-5 col-md-6 col-lg-4 col-xl-4 text-center">
+        <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
+      </div>  -->
+<div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
  <!--Support icon html start-->
-          <span (click)="companyDetailsPopup()" class="company-name contact-us mt-1 float-end support-bottom">
+          <span (click)="companyDetailsPopup()" class="contact-us mt-1 float-end support-bottom support-text">
             <mat-icon class="support-icon support-bottom-icon">contact_support</mat-icon>
             Support
           </span>
 <!--Support icon html end-->
 <!--rider details html start-->
-        <div>
-<!--Header rider profile details html start-->
-          <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
-            <img class="header-rider-img" src="../../assets/img/user_img2.png">
-          </div>
-          <p class="float-end mb-0 header-rider-name">Samee Shaik<br>
-            <span class="header-rider-tagline">I am a student doing a part-time job..</span><span (click)="gridMenu()" class="know-more" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Know more">&nbsp;Know more</span> <br>
-          </p>
-<!--Header rider profile details html end-->
-<!--Rider details slide html start-->
-          <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
-          <div id="sidebarMenu">
-              <div class="select-grid-heading-div">
-                <p class="select-grid-heading">Rider Details</p>
-                <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
-                  <mat-icon class="close-icon">close</mat-icon>
-                </label>
-              </div>
-            <ul class="sidebarMenuInner">
-              <perfect-scrollbar>
-                <div class="id-card-wrapper">
-                  <div class="id-card">
-                    <div class="profile-row">
-                      <div class="dp">
-                        <div class="dp-arc-outer"></div>
-                        <div class="dp-arc-inner"></div>
-                        <img src="../../assets/img/user_img2.png" width="100" height="100">
-                      </div>
-                      <div class="desc">
-                        <div class="text-center details-name-div">
-                          <p class="mb-0 details-name"><span></span>Samee Shaik</p>
-                          <p class="mb-0 details-tagline">I am a student doing a part-time job</p>
+<div>
+  <!--Header rider profile details html start-->
+  <span class="where-is-my-delivery mbl-view-show mbl-view-title">Where Is My Delivery</span>
+            <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
+              <img class="header-rider-img" src="../../assets/img/user_img2.png">
+            </div>
+            <p class="float-end mb-0 header-rider-name">Samee Shaik<br>
+              <span class="header-rider-tagline">I am a student doing a part-time job</span><span (click)="gridMenu()" class="know-more" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Know more">&nbsp;Know more</span> <br>
+            </p>
+  <!--Header rider profile details html end-->
+  <!--Rider details slide html start-->
+            <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
+            <div id="sidebarMenu">
+                <div class="select-grid-heading-div">
+                  <p class="select-grid-heading">Rider Details</p>
+                  <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+                    <mat-icon class="close-icon">close</mat-icon>
+                  </label>
+                </div>
+              <ul class="sidebarMenuInner">
+                <!-- <perfect-scrollbar> -->
+                  <div class="id-card-wrapper">
+                    <div class="id-card">
+                      <div class="profile-row">
+                        <div class="dp">
+                          <div class="dp-arc-outer"></div>
+                          <div class="dp-arc-inner"></div>
+                          <img src="../../assets/img/user_img2.png" width="100" height="100">
                         </div>
-                    <div class="details-company-div">
-                      <p class="mb-0 details-lable">Company Name</p>
-                      <p class="text-dark details-data">Elpis IT Solutions</p>
-                    </div>
-                    <div class="details-rider-bio">
-                        <p class="mb-0 details-lable">Rider BIO</p>
-                        <p class="text-dark details-data details-bio-scroll ">Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
-                          Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
-                          when an unknown printer took a galley of type and scrambled it to make a type
-                            specimen book. It has survived not only five centuries, but also the leap
-                            into electronic typesetting, remaining essentially unchanged. It was
-                              popularised in the 1960s with the release of Letraset sheets containing 
-                              Lorem Ipsum passages, and more recently with desktop publishing software 
-                              like Aldus PageMaker including versions of Lorem Ipsum.</p>
+                        <div class="desc">
+                          <div class="text-center details-name-div">
+                            <p class="mb-0 details-name"><span></span>Samee Shaik</p>
+                            <p class="mb-0 details-tagline">I am a student doing a part-time job</p>
+                          </div>
+                      <div class="details-company-div">
+                        <p class="mb-0 details-lable">Company Name</p>
+                        <p class="text-dark details-data">Elpis IT Solutions</p>
                       </div>
-                    </div>
+                      <div class="details-rider-bio">
+                          <p class="mb-0 details-lable">Rider BIO</p>
+                          <p class="text-dark details-data details-bio-scroll ">Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
+                            Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
+                            when an unknown printer took a galley of type and scrambled it to make a type
+                              specimen book. It has survived not only five centuries, but also the leap
+                              into electronic typesetting, remaining essentially unchanged. It was
+                                popularised in the 1960s with the release of Letraset sheets containing 
+                                Lorem Ipsum passages, and more recently with desktop publishing software 
+                                like Aldus PageMaker including versions of Lorem Ipsum.</p>
+                        </div>
+                      </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </perfect-scrollbar>
-            </ul>
-          </div>
-<!--Rider details slide html end-->          
-        </div>
-<!--rider details html end-->
+                <!-- </perfect-scrollbar> -->
+              </ul>
+            </div>
+  <!--Rider details slide html end-->          
+</div>
+  <!--rider details html end-->
     </div>
   </div>
 </div>
