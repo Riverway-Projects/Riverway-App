@@ -209,14 +209,15 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 //   })
                   this._event.taskAddressUpdated().subscribe((res:any)=>{
                     if(this.customerDetails?.taskId === res?.taskId){
+                      console.log(res,"customer side addr")
                     this.customerDetails.custAddr = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
                    this.customerAddressModel = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
                     this.destination = {lat:res?.custAddrLat,lng:res?.custAddrLon}
                     // let userUUID = this.currentuser?.userUUID.split(':')[1];
                     for(let i = 0;i < this.data?.length;i++){
                       if(this.currentuser?.userUUID != this.data[i]?.userUUID){
-                        this.data[i].lat = res?.custAddrLat;
-                        this.data[i].lng = res?.custAddrLon;
+                        this.data[i].lat = res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat;
+                        this.data[i].lng = res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon;
                       }
                     }
                     }
