@@ -103,7 +103,7 @@ export class LoggerService {
           eventName: this.eventName,
           userUUID: this.userUUID,
           userName: this.userName,
-          appName: "Riverway App",
+          appName: "TrackerApp",
           env: environment.environment,
         };
         console.log(this.data);
@@ -127,7 +127,7 @@ export class LoggerService {
   error(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
-      app: "Riverway App",
+      app: "TrackerApp",
       log: "FE-angular",
       logType: "error",
       module: module,
@@ -155,7 +155,7 @@ export class LoggerService {
       log: "FE-angular",
       logType: "debug",
       logCode: 300,
-      app: "Riverway App",
+      app: "TrackerApp",
       module: module,
       Appversion: environment.version,
       userUUID: this.userUUID,
@@ -179,7 +179,7 @@ export class LoggerService {
       logMessage: message,
       log: "FE-angular",
       logType: "info",
-      app: "Riverway App",
+      app: "TrackerApp",
       module: module,
       Appversion: "1.12",//environment.version,
       logCode: 100,
