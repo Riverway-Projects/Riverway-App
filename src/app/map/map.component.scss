@@ -5599,3 +5599,6 @@ p{
   border-radius: 0 5px 0 24px;
   top: 0px !important;
 }
+::ng-deep ul.call_action_ul {
+  list-style: none !important;
+}
