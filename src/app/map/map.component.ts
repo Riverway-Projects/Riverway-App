@@ -223,7 +223,7 @@ distance:any;
   endShow:boolean = false;
   useraddedfitboundshow:boolean = false;
   private map1: google.maps.Map;
-  constructor(private _api: TrackerApiService, public sanitizer: Sanitizer,
+  constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
@@ -263,11 +263,6 @@ distance:any;
 
 
   ngOnInit() {
-    let ti =  new Date().toISOString();
-    console.log(ti,"global time")
-    console.log(this._appContext.currentUser.userUUID,this.eventObj?.eventCreator,
-      this._appContext.eventData,"this.eventObj?.eventCreator")
-      console.log(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator,"condition")
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
@@ -364,7 +359,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
             }
             this.userListData = users['usersData'];
-            console.log(this.userListData,"this.userListData checking")
             this.trackFromBrowser();
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
     this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
@@ -433,7 +427,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       }
       
     }
+    console.log("zooming")
     this.zoom =14;
+    this._api.userControl = false;
+    // this._api.userControlObs.next(false);
+    
 
   })
             this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
@@ -447,7 +445,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     });
     
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      console.log(res,"useradded res")
       this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
       //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
@@ -470,7 +467,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       //     }
       //  }
       const result = this.userListData?.filter((val:any) => val.userUUID == res?.userObject?.userUUID);
-      console.log(result,"result filter")
       if(result?.length > 0){
       }else{
         let useradded = res?.userObject;
@@ -491,8 +487,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.updateUserLocation(useradded,loc)
           if(loc && this.useraddedfitboundshow == true){
             // setTimeout(()=>{
-              this.showAllMarkers();
+              this._api.useraddedfitboundshow = true;
+              if(this._api.userControl == false){
+                this.showAllMarkers();
+              }
+             
             // },1000)
+
             
             this.useraddedfitboundshow = false;
           }
@@ -500,9 +501,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         }
         this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
        
-         console.log(this.userListData,"this.userListData new user"); 
-      }
-      console.log(this.userListData,"after user added this.userListData"); 
+      } 
 
      
     })
@@ -532,7 +531,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   });
 
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
-    console.log(res,"adminTaskAssignToDelivery")
     for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this.userListData[i]?.userUUID.split(':')[1];
       if(res?.taskerId == userUUID){
@@ -558,7 +556,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
    
   })
   this._event.taskStatusUpdated().subscribe((res:any)=>{
-    console.log(res,"task address")
    let taskdata:any = {}
     for (let i = 0; i < this.userListData?.length;i++) {
      
@@ -569,7 +566,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               taskdata = this.userListData[i];
             // if(){
             //  this.userListData[i].taskAssignList.splice(j,1);
-             console.log(this.userListData[i],"this.userListData[i]")
               this.currentTaskData = this.userListData[i]?.taskAssignList[j];
               
              
@@ -579,10 +575,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     }
 
     setTimeout(()=>{
-      console.log(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator,taskdata,
-        this.currentTaskData,"this.eventObj?.eventCreator")
       if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
-        console.log(taskdata,"taskdata")
         if(res?.taskStatus == 1){
           this.toastr.success(`${taskdata?.userName}- task accepted`)
         }else if(res?.taskStatus == -1){
@@ -602,7 +595,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   this._event.taskAddressUpdated().subscribe((res:any)=>{
    
     if(this.currentTaskData?.taskId === res?.taskId){
-      console.log(res,"addr checking")
       this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
       this.destination = {
         lat:res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat,
@@ -617,8 +609,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
           
           if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
-            console.log(res," addr res checking")
-            console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j].taskerId")
             this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
 
           }
@@ -629,7 +619,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   })
 
   this.locservice.disconnectSocket().subscribe((res:any)=>{
-    console.log(res,"disconnect response checking");
     this._logger.error("UI","location socket disconnected",res)
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID === res?.userId){
@@ -640,15 +629,18 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
   })
 
+  // this._api.userControlObs.subscribe(res=>{
+  //   alert("map");
+  //   console.log(res,"user control map")
+  // })
+
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
-  console.log(this.userListData[i]?.utcTime,typeof this.userListData[i]?.utcTime,"utc time type checking")
   if(this.userListData[i]?.utcTime != undefined){
     let d =  new Date().toISOString();
     let t1 = new Date(d);
     let t2 = new Date(this.userListData[i].utcTime);
     let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
-    console.log(dif,this.userListData[i],"diff")
     if(dif > 15){
       this.userListData[i]['isStatus'] = true;
      
@@ -702,7 +694,6 @@ for(let i = 0;i < this.userListData?.length;i++){
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
-  console.log(user,"user data checking")
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
@@ -802,16 +793,18 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "utcTime" : new Date().toISOString()
                         }
                       }
-                    if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
-                      // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
-                    }else{
+                    // if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
+                    //   console.log("location from browser same",obj)
+                    //   // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
+                    // }else{
                       this._logger.info("UI", "sending location to socket from map component", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: obj});
                       // this._trackerUsers.browserlocationPublished(obj);
                       // this.locservice.updateLocation(latLng1);
+                      //sowmya is expecting the every 2 sec location sending
                       this.locservice.updateSocketLocation(obj)
 
                       
-                    }
+                    // }
                       
                     // }
                   // }
@@ -854,33 +847,27 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
    // Function to fit bounds based on overlay coordinates
    showAllMarkers1() {
-  
     const bounds: LatLngBounds = new google.maps.LatLngBounds();
     this.userListData.forEach(overlay => {
-      console.log(overlay,"overlay")
       let loc = JSON.parse(overlay.lastLoc);
-     console.log(loc,"loc")
       bounds.extend(new google.maps.LatLng(loc.lat, loc.lng));
     });
     
-    setTimeout(()=>{
-      alert("set")
-      console.log(bounds,"bounds")
+    // setTimeout(()=>{
       const padding = {
-        top: 500000,
-        bottom: 500000,
-        left: 500000,
-        right: 500000
+        top: 500,
+        bottom: 500,
+        left: 500,
+        right: 500
       };
-  
-      console.log('Fitting bounds with padding:', padding);
       this.map1.fitBounds(bounds,padding);
   
     
-    },1000)
+    // },1000)
     
   }
   changeMapZoom(e: any): any {
+    console.log(e,"map zooming")
     // this.zoom = e;
   }
 
@@ -1053,15 +1040,22 @@ onFocusOutEventForUsername(ev,i){
       })
   }
   zoomChange(ev){
-    console.log(ev,"ev") 
     this.zoom = ev;
   }
+  onBoundsChange(bounds: google.maps.LatLngBounds) {
+  }
+
   centerChanged(ev){
-    console.log(ev,"ev checking");
+    console.log(ev,"Map center changed:");
     this.lat = null;
     this.lng = null;
     this.fitboundShow = false;
+    this._api.userControl = true;
+  //  this._api.userControlObs.next(true);
   
+    }
+    normalMode(){
+      this._api.userControl = false;
     }
   mapNavUserListDropdown(ev){
     let users = this.userListData;
@@ -1069,8 +1063,6 @@ onFocusOutEventForUsername(ev,i){
     // this.zoom = null;
     this.lat = null;
     this.lng = null;
-    console.log(ev,"ev checking")
-   
     for(let i = 0;i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == ev?.key){
         if(ev?.value?.lastLoc != undefined){
@@ -1086,11 +1078,9 @@ onFocusOutEventForUsername(ev,i){
         
       //  this.userListData = users;
        let last = JSON.parse(this.userListData[i]?.lastLoc);
-       console.log(last,"map navlist lastloc")
        this.lat = last?.lat;
        this.lng = last?.lng; 
-         
-         this.zoom = 15;
+       this.zoom = 15;
       
       },0);
       // setTimeout(()=>{
@@ -1295,7 +1285,6 @@ getLat(data){
     onMarkerDragEnd(marker, event) {
       marker.lat = event.coords.lat;
       marker.lng = event.coords.lng;
-      console.log('Marker dragged to:', event.coords);
       // Do not change map center or zoom here
     }
     clickedMarker(m,infowindow, i){
@@ -1303,6 +1292,7 @@ getLat(data){
        if(this.userListData[i].userUUID == m?.userUUID){
         this.userListData[i].visible = false;
         this.userListData[i].infoSelected = true;
+        this._api.userControl = true;
         let loc = JSON.parse(m.lastLoc);
         setTimeout(() => {
           this.userListData[i].visible = true;
@@ -1339,7 +1329,6 @@ getLat(data){
      let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
      if(gap < 60){
       this.userListData[i]['timeGap'] = Math.floor(gap) + 'secs';
-      console.log(this.userListData[i]['timeGap'],"this.userListData[i]['timeGap']")
      }
      if(gap >= 60 && gap < 3600){
        let hour = Math.floor(gap / 60);
@@ -1360,7 +1349,18 @@ getLat(data){
       this.userListData[i]['errorSelected'] = false;
     }
     agmInfoCloseFun(i){
+      let closedata = [];
      this.userListData[i].infoSelected = false;
+     for(let i = 0;i < this.userListData?.length;i++){
+        if(this.userListData[i].infoSelected == true){
+          closedata.push(this.userListData[i]);
+        }
+     }
+     if(closedata?.length > 0){
+      this._api.userControl = true;
+     }else{
+      this._api.userControl = false;
+     }
     }
     getTimeGap(i){
       var t1 = new Date();
@@ -1461,7 +1461,6 @@ getTaskassignData(i,status,ind){
   this.loading = true;
   this.currentuserUUID = i.userUUID.split(':')[1];
   this._api.getTaskAssignData(this.currentuserUUID,status).subscribe((res:any)=>{
-console.log(res,"task list assign")
 // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
 //     let evTaskId = {
 //       taskId:res?.taskList[0]?.taskId

@@ -86,7 +86,7 @@
         height:60
   }
 }"     -->
-
+<button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Enable</button>
 <div *ngIf="endShow" class="task-accept-div">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
@@ -135,7 +135,8 @@
 
 <!--task ACCEPT/REJECT html end-->
 <agm-map   [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
- (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"
+ (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"  (boundsChange)="onBoundsChange($event)"
+ (centerChange)="centerChanged($event)"
 >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">

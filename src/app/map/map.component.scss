@@ -138,7 +138,18 @@
 .full-width{
   width: 100%;
 }
-
+.enable-btn{
+    width: 60px;
+    height: 30px;
+    background: #e74c3c!important;
+    color: white;
+    position: absolute;
+    right: 0px;
+    top: 130px;
+    z-index: 1;
+    font-size: 12px;
+    font-weight: bold
+}
 agm-map {
   height: 600px;
   width:60%;
