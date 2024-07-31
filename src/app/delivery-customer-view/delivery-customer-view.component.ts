@@ -169,6 +169,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.locservice.disconnect();
                     this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
                    }
+                   else if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                    this.showContent = true;
+                    this.showData = "Task accepted";
+                   }
                 }
                  }
                
