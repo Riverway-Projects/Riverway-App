@@ -1729,7 +1729,9 @@ let task = {
   
   
 }
-
+inprogressCancelTask(task,task1,ti,tj){
+  this.userListData[ti]?.taskInprogressData.splice(tj,1);
+}
 inProgressTask(user,data,i,j){
   this.loading = true;
 let task = {
