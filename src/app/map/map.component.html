@@ -86,7 +86,7 @@
         height:60
   }
 }"     -->
-
+<button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Fit</button>
 <div *ngIf="endShow" class="task-accept-div">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
@@ -130,12 +130,37 @@
 </ng-container>
 </ng-container>
 
- 
+<ng-container *ngFor="let task of userListData;let ti = index">
+  <ng-container *ngFor="let task1 of task?.taskInprogressPopup;let tj = index">
+ <div class="task-in-progress-div"  *ngIf="task1?.taskInprogressData && getUserUUId(task?.userUUID) === task1?.taskerId">
+  <!-- <div class="task-reject-div"> -->
+    <div class="rider-img-div">
+      <img class="rider-img" src="../../assets/img/user_img4.png"/>
+    </div>
+    <div class="rider-info mt-3">
+      <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
+      <p class="rider-dec">Task was assigned to you</p>
+    </div>
+    <div class="accept-decline-btn-div">
+      <button class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Inprogress</button>
+      <button class="reject-btn" (click)="inprogressCancelTask(task,task1,ti,tj)">Cancel</button>
+    </div>
+  <!-- </div> -->
+  <div class="divider-line"></div>
+  <audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
+    <source [src]="audioPath" type="audio/mp3">
+  </audio>
+ </div>
+
+</ng-container>
+</ng-container>
 
 
 <!--task ACCEPT/REJECT html end-->
-<agm-map   [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
- (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"
+
+<agm-map  #map [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
+ (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"  (boundsChange)="onBoundsChange($event)"
+ (centerChange)="centerChanged($event)"
 >
   <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
@@ -580,7 +605,7 @@
           </mat-form-field>
         </form>
           <div class="row task-details-card assign-task-scroll">
-            <mat-card *ngFor="let task of i?.taskAssignList;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
+            <mat-card *ngFor="let task of i?.taskAssignList;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
               <mat-card-content class="row">
                 <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10">
                   <div class="row">
@@ -611,11 +636,16 @@
                 </div>
                 </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl">
-                    <button class="edit-btn" (click)="taskAssignEdit(task,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
-               
-    <!-- <a id="shareInviteCopyLink" href="javascript:void(0);"
-      (click)="copyURL(1)">
-     copy </a> -->
+                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator" class="edit-btn" (click)="taskAssignEdit(task,in)"><mat-icon class="edit-icon">edit</mat-icon></button>
+                    <div *ngIf="task?.taskStatus == 0 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                        <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
+                    </div>
+                    <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                      <button (click)="inProgressTask(i,task,ind,in)" class="btn btn-primary">Start</button>
+                  </div>
+                  <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                    <button (click)="EndTask()" class="btn btn-primary">End</button>
+                </div>
                   </div>
 
               </mat-card-content>

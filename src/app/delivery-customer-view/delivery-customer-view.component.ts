@@ -119,7 +119,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     // console.log(res,this.data[i],"loop")
                   // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
                   // let userUUID = this.currentuser?.userUUID.split(':')[1];
-                   if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                   if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 3){
                     this.showContent = true;
                     this.showData = "Your order is on the way";
                     this.data[i].locationHandler =  (loc)=>{
@@ -168,6 +168,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this._event.disconnect();
                     this.locservice.disconnect();
                     this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
+                   }
+                   else if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                    this.showContent = true;
+                    this.showData = "Task accepted";
                    }
                 }
                  }
@@ -277,7 +281,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   // console.log(res,this.data[i],"loop")
                 // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
                 // let userUUID = this.currentuser?.userUUID.split(':')[1];
-                 if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                 if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 3){
                   this.showContent = true;
                   this.showData = "Your order is on the way";
                   // let udata = { eventId: this._appContext.eventData['eventUUID'],userId:this.currentuser?.userUUID, userUUID: this.currentuser?.userUUID,
@@ -329,6 +333,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  else if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 0){
                   this.showContent = true;
                   this.showData = "Waiting for the delivery person to accept the order";
+                 }
+                 else if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                  this.showContent = true;
+                  this.showData = "Task accepted";
                  }
                  else if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 2){
                   this.showContent = true;
