@@ -119,7 +119,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     // console.log(res,this.data[i],"loop")
                   // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
                   // let userUUID = this.currentuser?.userUUID.split(':')[1];
-                   if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 1){
+                   if(this.currentuser?.userUUID == this.data[i]?.userUUID && this.customerDetails.taskStatus == 3){
                     this.showContent = true;
                     this.showData = "Your order is on the way";
                     this.data[i].locationHandler =  (loc)=>{
