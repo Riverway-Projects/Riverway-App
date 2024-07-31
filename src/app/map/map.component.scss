@@ -138,10 +138,21 @@
 .full-width{
   width: 100%;
 }
-
+.enable-btn{
+    width: 60px;
+    height: 30px;
+    background: #e74c3c!important;
+    color: white;
+    position: absolute;
+    right: 0px;
+    top: 130px;
+    z-index: 1;
+    font-size: 12px;
+    font-weight: bold
+}
 agm-map {
   height: 600px;
-  width:60%;
+  width:80%;
 }
 // ::ng-deep .marker_pic{
 //   width: 40px !important;
@@ -5439,6 +5450,16 @@ p{
     margin: 5px;
     font-weight: bold;
 }
+.inprogress-btn{
+  width: 100px;
+  padding: 2px;
+  border-radius: 3px;
+  background-color: green;
+  color: #ffffff;
+  border: none;
+  margin: 5px;
+  font-weight: bold;
+}
 .reject-btn{
   width: 80px;
   padding: 0px;
@@ -5461,6 +5482,99 @@ p{
 //   border: 2px solid #2877b6;
 // }
 }
+.task-in-progress-div {
+  position: absolute;
+  // width: 0px;
+  width: 320px;
+  height: 100px;
+  background: #ffffff;
+  top: 240px;
+  z-index: 2;
+  right: 0px;
+  border-radius: 5px;
+  // padding: 5px;
+  -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
+  transition: width 1.5s;
+  border-left: 10px solid #f68519;
+p{
+  margin: 0px;
+}
+.rider-img-div{
+  width: 50px;
+  height: 50px;
+  float: left;
+  padding: 5px;
+
+}
+.rider-img{
+  border-radius: 50%;
+  border: 2px solid #f68619;
+}
+.rider-info{
+  width: 260px;
+  float: left;
+}
+.accept-decline-btn-div{
+  width: 100%;
+  float: left;
+  padding: 0px 20px;
+}
+.rider-name{
+  font-size: 14px;
+  font-weight: bold;
+  width: 100%;
+  line-height: 12px;
+  margin-bottom: 5px;
+}
+.rider-dec{
+  font-size: 12px;
+  line-height: 9px;
+}
+.accept-btn{
+    width: 80px;
+    padding: 2px;
+    border-radius: 3px;
+    background-color: green;
+    color: #ffffff;
+    border: none;
+    margin: 5px;
+    font-weight: bold;
+}
+.inprogress-btn{
+  width: 100px;
+  padding: 2px;
+  border-radius: 3px;
+  background-color: green;
+  color: #ffffff;
+  border: none;
+  margin: 5px;
+  font-weight: bold;
+}
+.reject-btn{
+  width: 80px;
+  padding: 0px;
+  border-radius: 3px;
+  color: #ffffff;
+  border: none;
+  margin: 5px;
+  border: 2px solid red;
+  background-color: red;
+  font-weight: bold;
+}
+// .reject-btn:hover{
+//   width: 80px;
+//   padding: 0px;
+//   border-radius: 3px;
+//   background-color: #2877b6;
+//   color: #ffffff;
+//   border: none;
+//   margin: 5px;
+//   border: 2px solid #2877b6;
+// }
+}
+
 //accept & reject popup css end
 @media only screen and (max-width: 600px) {
   .mbl-view {
@@ -5598,4 +5712,7 @@ p{
 .close-btn-div{
   border-radius: 0 5px 0 24px;
   top: 0px !important;
+}
+::ng-deep ul.call_action_ul {
+  list-style: none !important;
 }

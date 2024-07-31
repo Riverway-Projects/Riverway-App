@@ -1956,3 +1956,14 @@ background: #fa2a2d;
     height: 60vh !important;
   }
 }
+//show all markers icon animation css start
+
+.pulse {
+  animation: pulse 0.5s infinite ease-in-out alternate;
+}
+@keyframes pulse {
+  from { transform: scale(0.8); }
+  to { transform: scale(1.2); }
+}
+
+//show all markers icon animation css end

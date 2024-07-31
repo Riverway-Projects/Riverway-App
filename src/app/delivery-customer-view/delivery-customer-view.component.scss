@@ -752,6 +752,11 @@ agm-map {
 }
 @media only screen and (max-width: 600px) {
   .custom-info-window{
+    .close-icon-mbl{
+      font-size: 18px;
+      position: relative;
+      top: 5px;
+    }
     .address{
       .mat-radio-button{
         float: left !important;
@@ -789,7 +794,8 @@ agm-map {
     .update-location-btn{
       width: 80px;
       height: 25px;
-      bottom: -26px;
+      bottom: 0px;
+      // bottom: -26px;
   }
   }
   .root-page{
@@ -821,7 +827,8 @@ agm-map {
       background: #ffffff;
       text-align: left;
       padding: 0px 5px;
-      top: 130px;
+      // top: 130px;
+      top: 150px;
       z-index: 1;
       // right: 20px;
       right: 12px;
@@ -6126,6 +6133,30 @@ p{
   //   min-width: 0px !important;
   //   width: 0px !important;
   // }
+
+//   @media only screen and (max-width: 600px) {
+//     .custom-info-window .update-location-btn {
+//         width: 80px;
+//         height: 25px;
+//         bottom: -26px;
+//     }
+// }
+// @media only screen and (min-width: 601px) and (max-width: 1024px)  {
+//   .company-details-div {
+//     .where-is-my-delivery-div {
+//       text-align: right;
+//     }
+//   }   
+// }
+@media screen and (max-height:500px){
+  ::ng-deep .custom-info-window{
+    .update-location-btn {
+      width: 80px;
+      height: 25px;
+      bottom: -26px !important;
+     }
+   } 
+  }
 
 //map component css end
 

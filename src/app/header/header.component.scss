@@ -714,7 +714,7 @@
   font-weight: 600;
  }
  .details-bio-scroll{
-  height: 35vh;
+  // height: 35vh;
   overflow: auto;
   text-align: justify;
   font-weight: 500 !important;
@@ -723,6 +723,10 @@
 .mbl-view-show{
   display: none;
  }
+ .details-rider-bio{
+  margin-bottom: 140px;
+  overflow: auto;
+}
    //rider details slide css end
    }
  //media query header start
@@ -733,7 +737,7 @@
     }
   } 
   }
- @media only screen and (max-width: 480px){
+ @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
       width: 100%;
@@ -765,7 +769,9 @@
     float: left;
     margin-left: 15px;
   }
-
+  #sidebarMenu {
+    top: 62px !important;
+ } 
  }
  @media only screen and (max-width: 600px) {
   .logo-middle-text-div {
@@ -822,9 +828,16 @@
       text-overflow: ellipsis;
     }
   #sidebarMenu{
-    top: 72px;
+    top: 80px;
   }
   }
+}
+@media screen and (min-width: 601px) and (max-width:991px){
+  .company-details-div {
+    #sidebarMenu {
+    top: 88px;
+ } 
+}
 }
 @media only screen and (min-width: 601px) and (max-width: 1024px)  {
   .company-details-div {
@@ -841,6 +854,7 @@
     max-height: 30px;
   }   
 }
+
 }
 
  //media query header css end

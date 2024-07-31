@@ -69,12 +69,14 @@ export class MapNavbarComponent implements OnInit {
     translate: ""
   };
   newMeeting: Boolean;
+  userAddedToGroupShow:boolean = false;
+  useraddedfitboundshow: boolean;
   constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService,
     public resolver: ComponentFactoryResolver,private inject: Injector,
-    private logger: LoggerService,public dialog: MatDialog) {
+    private logger: LoggerService,public dialog: MatDialog,public _TrackerService: TrackerApiService) {
 
     this.notificationData = { caller: null, type: null, callType: null };
     this.userObj = appContext.currentUser;
@@ -109,6 +111,7 @@ export class MapNavbarComponent implements OnInit {
     //   // this.userAddedAudio();
     //  })
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+
         let userObj = res?.userObject;
         let userUUID = userObj['userUUID'];
         this.usersList[userUUID] = userObj;
@@ -116,7 +119,8 @@ export class MapNavbarComponent implements OnInit {
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
         console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
         this.usersList[userUUID].locationHandler =  (loc)=>{
-          console.log(loc,"location checking socket")
+          console.log(loc,"location checking socket");
+         
            this.updateUserLocation(this.usersList[userUUID],loc)
          }
          this._location.userRoomSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler)
@@ -149,6 +153,10 @@ export class MapNavbarComponent implements OnInit {
         this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
         
       })
+      // this._TrackerService.userControlObs.subscribe(res=>{
+      //   alert("map nav");
+      //   console.log(res,"user control map")
+      // })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });

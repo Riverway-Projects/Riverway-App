@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
 import { LoggerService } from './logger/logger.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -59,6 +60,9 @@ export class TrackerApiService {
   util: any;
   DeviceDetail: any;
   createTaskEndpoint:any;
+  userControl:boolean = false;
+  useraddedfitboundshow:boolean = false;
+  userControlObs = new BehaviorSubject(false);
 
 
   constructor(private _http: HttpClient, private _logger: LoggerService) {
