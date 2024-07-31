@@ -740,7 +740,8 @@
  @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
-      width: 100%;
+      // width: 100%;
+      width: auto;
     }
     .company-name-mbl{
       width: 120px !important;
