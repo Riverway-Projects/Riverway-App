@@ -196,7 +196,7 @@ export class LoggerService {
       },
     };
     if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
-    if (this.TRACE) console.log(item);
+    if (this.TRACE) 
     if (this.liveTrace == true && this.socket) this.socket.emit("log.info", JSON.stringify(item));
   }
 }
