@@ -1201,7 +1201,7 @@ exitGroup(data){
     );
   }
   sendCustomerFeedBack(data){
-    let url = this.util.getTaskUrl('feedback');
+    let url = this.util.getCustomerUrl('feedback');
     return this._http.post(url, data, {
       withCredentials: true
     }).pipe(tap( // Log the result or error

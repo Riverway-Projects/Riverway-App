@@ -692,11 +692,11 @@ markerDragEnd(m, event){
     this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
    
   const ca =   {
-     taskId: this.customerDetails.taskId,
+    //  taskId: this.customerDetails.taskId,
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
   };
   // console.log(addr,"address input delivery")
-      this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
+      this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
         console.log(res,"res check")
@@ -873,7 +873,7 @@ export class CustomerReviewPopup implements OnInit {
  submitRating(){
   console.log(this.data,this.feedbackForm.value,"submitRating()");
   let feedback = {
-    taskId: this.data?.taskId,
+    // taskId: this.data?.taskId,
     ratings: this.feedbackForm?.value?.rating,
     review:this.feedbackForm?.value?.feedbackComment
   }
