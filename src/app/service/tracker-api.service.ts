@@ -1160,6 +1160,15 @@ getTaskInfoDetailsForCustomer(data:any){
       error => this.error('created task assign unsucessfully!', error)
     ))
 }
+exitGroup(data){
+  let url = this.util.getApiUrl('exit');
+  return this._http.post(url, data, {
+    withCredentials: true
+  }).pipe(tap( // Log the result or error
+    data => this.log('exit group sucessfully', data),
+    error => this.error('exit group unsucessfully!', error)
+  ))
+}
   //create assign api end here
   getAllEvents() {
     return this._http.get(

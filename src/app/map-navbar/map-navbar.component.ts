@@ -127,6 +127,18 @@ export class MapNavbarComponent implements OnInit {
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
+    this._location.disconnectSocket().subscribe((res:any)=>{
+      this._logger.error("UI","location socket disconnected",res)
+        
+            if(res?.reason == "user left"){
+             delete this.usersList[res?.userUUID];
+             this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+            }
+           
+          
+      
+  
+    })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       let userObj = res;
       let userUUID = userObj['userUUID'];

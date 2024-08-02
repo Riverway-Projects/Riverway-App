@@ -154,7 +154,16 @@ export class AppComponent implements OnInit {
               } else {
                 this.checkDataAvailable = true;
               }
-            });
+            }, err=>{
+              console.log(err?.error?.message,"eror check")
+              // this.toastr.error(err?.error?.error?.message);
+              // this.loading = false;
+              if(err?.error?.message == "Invalid request."){
+                  localStorage.clear();
+                  this.router.navigate([""]);
+              }
+            }
+            );
         }
          
         }
@@ -204,7 +213,7 @@ export class AppComponent implements OnInit {
       console.log("connect to rtc ..existing user")
       this.checkDataAvailable = true;
     // })
-    if (environment.environment == 'production' || environment.environment == 'testing'  || environment.environment == 'development'){
+    if (environment.environment != 'local'){
       this.logger.loggerinit(localStorage.getItem("trackertoken"), data);
     }
   }

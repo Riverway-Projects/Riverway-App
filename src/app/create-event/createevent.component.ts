@@ -122,7 +122,7 @@ adminSubmitShow:boolean = true;
             //   this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
             // });
 
-            if (environment.environment == 'production' || environment.environment == 'testing' || environment.environment == 'development'){
+            if (environment.environment != 'local'){
               this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
 
             this.logger.connectionObserver.subscribe(mydata => {
@@ -200,7 +200,7 @@ adminSubmitShow:boolean = true;
         this.hide.next(true);
         this.nextDialog.next(true);
 
-        if (environment.environment == 'production' || environment.environment == 'testing'|| environment.environment == 'development'){
+        if (environment.environment != 'local'){
           this.logger.loggerinit(res['userData']['token'], { user: res['userData'] });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
