@@ -225,141 +225,119 @@
    
         
              </div>
-        
+<!--Destination Marker Start-->        
              <div class="width-300" *ngIf="item?.userName == 'target destination'">
-              <div class="custom-info-window customer-info-window" 
-            >
+              <div class="custom-info-window customer-info-window">
               <div class="close-btn">
-                <button class="close-icon destination-marker" (click)="closeInfo(item,i)"><mat-icon class="close-icon-mbl">close</mat-icon></button>
+                <button class="close-icon destination-marker" (click)="closeInfo(item,i)"><mat-icon class="close-icon-mbl close-icon-custom">close</mat-icon></button>
               </div>
                 <div class="address">
-                  <div   class="popup-main-div"> 
+                  <div class="popup-main-div"> 
+<!--Destination Marker Header html start-->                    
                     <div class="destination-popup-head pb-2">
-                  <p class="pt-2 mb-0"><span class="order-id">{{customerDetails?.custName}}</span> <span class="order-heading"><code class="color-white">(</code>Order ID: {{customerDetails?.orderId}}<code class="color-white">)</code></span></p>
-                  <!-- <p class="mb-0 pt-2 customer-mobile">Mobile: <span>{{customerDetails?.custMob}}</span></p>
-                  <p class="mb-0 customer-email">Email: <span>{{customerDetails?.custEmail}}</span></p> -->
+                        <p class="pt-2 mb-0 destination-heading">Destination</p>
+                  </div>
+<!--Destination Marker Header html start-->                 
+<!--Destination marker body content html start-->                
+                   <div class="icon-parent-div">
+                        <div class="icon-content-div">
+                            <div class="icon-div-custom">
+                              <mat-icon class="icon">person</mat-icon>
+                            </div>
+                            <div class="content-div">
+                              <p class="content">{{customerDetails?.custName}}</p>
+                            </div>
+                        </div>
+                        <div class="icon-content-div">
+                          <div class="icon-div-custom">
+                            <mat-icon class="icon">receipt</mat-icon>
+                          </div>
+                          <div class="content-div">
+                            <p class="content">{{customerDetails?.orderId}}</p>
+                          </div>
+                      </div>
+                      <div class="icon-content-div">
+                        <div class="icon-div-custom">
+                          <mat-icon class="icon">phone</mat-icon>
+                        </div>
+                        <div class="content-div">
+                          <p class="content"> {{customerDetails?.custMob}}</p>
+                        </div>
+                    </div>
+                    <div class="icon-content-div">
+                      <div class="icon-div-custom">
+                        <mat-icon class="icon"> email</mat-icon>
+                      </div>
+                      <div class="content-div">
+                        <p class="content">{{customerDetails?.custEmail}}</p>
+                      </div>
+                  </div>
+                  <div class="icon-content-div">
+                      <div class="icon-div-custom">
+                        <mat-icon class="icon"> location_on</mat-icon>
+                      </div>
+                      <div class="content-div">
+                        <p class="content">{{customerDetails?.custAddr}}</p>
+                      </div>
+                  </div>
+<!--editable address and move marker html start-->                  
+                <div class="icon-content-div mt-2" *ngIf="showUpdateLocation">
+                  <div class="content-div custom-content-div">
+                    <div class="form-group address-input-div">
+                      <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
+                      <div class="btn_close_send">
+                        <button (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+                        <button class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>
+                      </div>
+                    </div>
+                    <!-- <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
+                      <p>{{getErrorEmail()}}</p>
+                    </div> -->
+                  </div>
                 </div>
-                <div class="popup-scroll">
-                  <!-- <p class="address-heading">Address:</p> -->
-                  <div class="parent-address mt-2">
-                    <div class="icon-div">
-                      <mat-icon> phone</mat-icon>
-                    </div>
-                    <div class="icon-content-div"> 
-                      <p  class="address-text address-content">
-                        {{customerDetails?.custMob}}</p>
-                     </div>
-                    </div>
-                  <div class="parent-address mt-2">
-                    <div class="icon-div">
-                      <mat-icon> email</mat-icon>
-                    </div>
-                    <div class="icon-content-div"> 
-                      <p  class="address-text address-content">
-                        {{customerDetails?.custEmail}}</p>
-                     </div>
-                    </div>
-                  <div class="parent-address mt-2" >
-                  <div class="icon-div">
-                    <mat-icon> location_on</mat-icon>
-                    <!-- <img class="icon-animation" src="../../assets/img/customer-destination.svg">
-                    <div class="shadow"></div> -->
+                <div class="icon-content-div" *ngIf="showUpdateLocation">
+                  <div class="content-div custom-content-div">
+                    <p class="move-marker" (click)="AddressChangeSel(i)">Click here to move marker</p>
                   </div>
-                  <div class="icon-content-div"> 
-                    <p  class="address-text address-content address-scroll">
-                      {{customerDetails?.custAddr}}</p>
-                   </div>
-                  </div>
- <!--editable address and move marker html start-->
-                <div class="email_edit_field mt-3" *ngIf="showUpdateLocation">
-                  <div class="form-group">
-                    <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
-                    <div class="btn_close_send">
-                      <button (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
-                      <button class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>
-                    </div>
-                  </div>
-                  <!-- <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
-                    <p>{{getErrorEmail()}}</p>
-                  </div> -->
                 </div>
-                <div *ngIf="showUpdateLocation" class="mbl-grid">
-                  <div class="icon-animation-div animation-icon-mbl">
-                    <img class="icon-animation" src="../../assets/img/customer-destination.svg">
-                    <div class="shadow"></div>
-                  </div>
-                  <p class="float-start move-marker" (click)="AddressChangeSel(i)">Click here to move marker</p>
-                 </div>
- <!--editable address and move marker html end-->
-                  <div class="w-100">
-                    <button (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" 
-                    class="update-location-btn">
-                  Update 
-                  </button>
-                  </div>
-                  </div>
-                  </div>
-                  <!-- [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  -->
-                  <div class="example-form width-300" *ngIf="addressShow">
-                    <div class="destination-popup-head1">
-
+<!--editable address and move marker html end-->
+              <div class="icon-content-div mt-3">
+                <div class="content-div custom-content-div">
+                  <button (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" class="update-location-btn">
+                   Update   
+                 </button>
+                </div>
+              </div>
+                <div class="icon-content-div mt-3"  *ngIf="addressShow">
+                    <div class="content-div custom-content-div">
+                      <div class="destination-popup-head1">
+                      </div>
+                        <button (click)="submitUpdateLocation(item,i)" *ngIf="showSubmitUpdateLocation" class="address-submit-btn">Submit</button>
                     </div>
-                    <!-- <mat-form-field class="example-full-width"> -->
-                      <!-- <mat-label>Address</mat-label> -->
-                      <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
-                     
-                      <!-- <input placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
-                        class="assign-task-input-fields address-input"> -->
-
-                        
-                      <!-- <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
-                        <p class="validation-text">Please Enter Address</p>
-                      </div> [value]="section" [(ngModel)]="section?.checked"-->
-                      <button (click)="submitUpdateLocation(item,i)" *ngIf="showSubmitUpdateLocation" class="address-submit-btn">Submit</button>
                   </div>
-           
-
-
-
-
-                  <!-- <div *ngIf="showUpdateLocation" class="mb-2 full-width checkbox-div">
-                    <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
-                      <mat-radio-button *ngFor="let section of markerApproachData;let mai = index" [checked]="section?.checked" class="example-radio-button "   
-                      (change)="AddressChangeSel($event,section,mai,i)" [value]="section" 
-                        >{{section.title}}</mat-radio-button>
-                    </mat-radio-group>
                   </div>
-    -->
+<!--Destination marker body content html end-->                       
+                  </div>
 
-                 <!--    <button *ngIf="addressShow" mat-raised-button class="update-location-btn">
-                    <mat-icon> edit_location</mat-icon>Update Location</button> -->
                 </div>
               </div>
               </div>
+<!--Destination Marker End-->                 
             </div>
              </agm-info-window>
        </agm-marker>  
-
     </ng-container>
- 
         <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
         </agm-direction>
         </agm-map>
       </ng-container>
       </div>
-
     </div>
 
    
 
   </div>
 </div>
-
-
-
-
-
-
 
 
 

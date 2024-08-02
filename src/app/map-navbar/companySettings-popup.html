@@ -33,7 +33,7 @@
                     [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
                       (cropperReady)="cropperReady()" (loadImageFailed)="loadImageFailed()"></image-cropper>
                   </div>
-                  <div class="prvw"> Maximum allowed size is 8kb. </div>
+                  <!-- <div class="prvw"> Maximum allowed size is 8kb. </div> -->
                 </div>
 <!--Logo Upload HTML Start -->   
 <!--Company Details Form HTML Start-->    
@@ -104,7 +104,7 @@
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button matDialogClose [ngClass]="croppedImage !='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn " color="primary">Submit</button>
+<button matDialogClose [disabled]="!companySettingsForm.valid" [ngClass]="croppedImage !='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn " color="primary">Submit</button>
 <button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary">Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
 </div>

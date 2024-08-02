@@ -1776,7 +1776,7 @@ export class CompanySettingsPopup implements OnInit {
       'email': [null, [Validators.required, Validators.pattern(emailregex)]],
       'companyAddress': [null, Validators.required]
    });
-   console.log(this.companySettingsForm.value,"Company Settings Form Value")
+  //  console.log(this.companySettingsForm.value,"Company Settings Form Value")
   }
   get companyName() {
     return this.companySettingsForm.get('companyName') as FormControl
@@ -1806,9 +1806,9 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  submit(){
-    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
-  }
+  // submit(){
+  //   console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
+  // }
   // getAllusersBasedOnEventId(){
   //   this.allUsersData = [];
   //   this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
@@ -1891,14 +1891,11 @@ imageChangedEvent: any = '';
   }
   apply() {
     if (this.croppedImage != "") {
-     
-
       this.profilephotoobj = {
         userPhoto: this.croppedImage
       }
       console.log(this.croppedImage, "cropped image")
       // this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
-
     }
 
     else {
