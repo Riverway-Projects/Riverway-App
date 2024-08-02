@@ -667,7 +667,7 @@ agm-map {
         width: auto;
     }
     .move-marker{
-      margin: 25px 10px 10px 10px;
+      margin: 10px 10px 0px 10px;
       font-weight: bold;
       cursor: pointer;
       text-decoration: underline;
@@ -707,6 +707,18 @@ agm-map {
       width: 20px;
 
     }
+    .destination-heading{
+      color: white;
+      font-weight: 600;
+      text-align: left;
+      padding-left: 15px;
+    }
+    .close-icon-custom{
+      font-size: 20px;
+      position: relative;
+      top: 3px;
+  
+    }
     .shadow {
       background-color: #000000;
       width: 45px;
@@ -732,7 +744,84 @@ agm-map {
         transform: translateY(0px);
       }
   }
-  
+//latest structure for destination marker css start
+.icon-parent-div{
+    width: 98%;
+    margin: 0 auto;
+    // background: gray;
+    // height: 35vh;
+    // height: 38vh;
+    // height: calc(35vh - 220px);
+    min-height: 33vh;
+    max-height: 38vh;
+    overflow-y: scroll;
+    // padding-bottom: 2%;
+    padding-bottom: 20%;
+    .icon-content-div{
+      width: 100%;
+      display: flex;
+      // margin-bottom: 5px;
+     }
+     .icon-div-custom{
+       width: 50px;
+      // background-color: red;
+      color: black;
+      // padding: 8px;
+      padding: 4px 8px;
+     }
+     .content-div{
+      width: calc(100% - 50px);
+      // background-color: black;
+      color: #000000;
+     }
+     .custom-content-div{
+      width: calc(100% - 0px) !important;
+     }
+     .content{
+      margin: 0px;
+      // padding: 15px 0px;
+      // padding: 15px 5px 0px 0px;
+      padding: 10px 5px 0px 0px;
+      text-align: left;
+     }
+     .icon{
+        font-size: 24px;
+        padding: 12px 5px;
+        transition: 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+     }
+     .address-input-div{
+      padding: 0px 5px 0px 5px;
+     }
+ }
+@media screen and(max-width:1120px) and (max-height:990px){
+  .icon-parent-div{
+    min-height: 30vh;
+    max-height: 38vh;
+  }
+}
+ @media screen and (max-height:600px){
+  .icon-parent-div{
+    // padding-bottom: 2%;
+    padding-bottom: 20%;
+}
+ }
+ @media screen and  (min-height:1120px){
+  .icon-parent-div{
+      height: 20vh;
+      padding-bottom: 70px;
+   } 
+  }
+  @media screen and  (min-height:2000px) and (max-height:3000px){
+    .icon-parent-div{
+        height: 16vh;
+        padding-bottom: 0px;
+     } 
+    }
+//latest structure for destination marker css end
 }
 @keyframes shadow {
   0%   {
@@ -797,7 +886,29 @@ agm-map {
       bottom: 0px;
       // bottom: -26px;
   }
+  .icon-parent-div{
+    margin-top: 8px;
+    .content{
+      // padding: 8px 0px;
+      padding: 8px 5px 0px 0px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .icon-div-custom{
+      width: 40px;
+      padding: 0px 8px;
+   }
+   .content-div{
+    width: calc(100% - 40px);
+   }
+   .icon{
+    font-size: 20px;
+   }
+   .icon-content-div{
+    margin-bottom: 0px; 
+   }
   }
+}
   .root-page{
     .current-loc-pc{
       display: none;
@@ -1317,7 +1428,9 @@ agm-map {
   min-height: 250px;
     //  min-height: fit-content;
 //   top: 0px;
-  top: -16px;
+
+  // top: -16px;
+  top: 55px;
   position: relative;
   // min-width: 280px;
   width: auto;
@@ -1333,7 +1446,7 @@ agm-map {
   // }
   ::ng-deep .agm-info-window-content{
     background-color: #ffffff !important;
-    padding-bottom: 50px !important;
+    padding-bottom: 10px !important;
   }
   ::ng-deep .gm-style .gm-style-iw-c {
      padding: 0px !important;
@@ -5968,15 +6081,15 @@ agm-map {
   border-radius: 5px;
   color: #ffffff;
   cursor: pointer;
-  position: absolute;
+  // position: absolute;
   // bottom: -20px;
   bottom: 0px;
   margin: 0 auto;
   font-weight: bold;
   font-size: 12px;
   display: block;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  // left: 50%;
+  // transform: translate(-50%, -50%);
 }
 .address-input{
   width: 90%;
@@ -6000,7 +6113,7 @@ agm-map {
 }
 .destination-popup-head {
   background: #2877b6;
-  padding-top: 20px;
+  // padding-top: 20px;
 }
 .customer-mobile{
   text-align: left;

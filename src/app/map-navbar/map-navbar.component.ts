@@ -1782,33 +1782,33 @@ export class CompanySettingsPopup implements OnInit {
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.companySettingsForm = this.formBuilder.group({
-      'companyName': [null, Validators.required],
-      'companyDescription':[null, Validators.required],
-      'companyPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
-      'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      'companyAddress': [null, Validators.required]
+      'comName': [null, Validators.required],
+      'comDesc':[null, Validators.required],
+      'comPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+      'comEmail': [null, [Validators.required, Validators.pattern(emailregex)]],
+      'comAddr': [null, Validators.required]
    });
-   console.log(this.companySettingsForm.value,"Company Settings Form Value")
+  //  console.log(this.companySettingsForm.value,"Company Settings Form Value")
   }
-  get companyName() {
-    return this.companySettingsForm.get('companyName') as FormControl
+  get comName() {
+    return this.companySettingsForm.get('comName') as FormControl
   }
-  get companyDescription() {
-    return this.companySettingsForm.get('companyDescription') as FormControl
+  get comDesc() {
+    return this.companySettingsForm.get('comDesc') as FormControl
   }
-  get companyPhone() {
-    return this.companySettingsForm.get('companyPhone') as FormControl
+  get comPhone() {
+    return this.companySettingsForm.get('comPhone') as FormControl
   }
-  get email() {
-    return this.companySettingsForm.get('email') as FormControl
+  get comEmail() {
+    return this.companySettingsForm.get('comEmail') as FormControl
   }
-  get companyAddress() {
-    return this.companySettingsForm.get('companyAddress') as FormControl
+  get comAddr() {
+    return this.companySettingsForm.get('comAddr') as FormControl
   }
   getErrorEmail() {
-    return this.companySettingsForm.get('email').hasError('required') ? 'Email is required' :
-      this.companySettingsForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
-        this.companySettingsForm.get('email').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
+    return this.companySettingsForm.get('comEmail').hasError('required') ? 'Email is required' :
+      this.companySettingsForm.get('comEmail').hasError('pattern') ? 'Not a valid emailaddress' :
+        this.companySettingsForm.get('comEmail').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
   }
   companySubmit(){
       this.IsNonEditableCompany = true;
@@ -1818,9 +1818,9 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  submit(){
-    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
-  }
+  // submit(){
+  //   console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
+  // }
   // getAllusersBasedOnEventId(){
   //   this.allUsersData = [];
   //   this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
@@ -1903,14 +1903,11 @@ imageChangedEvent: any = '';
   }
   apply() {
     if (this.croppedImage != "") {
-     
-
       this.profilephotoobj = {
         userPhoto: this.croppedImage
       }
       console.log(this.croppedImage, "cropped image")
       // this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
-
     }
 
     else {
