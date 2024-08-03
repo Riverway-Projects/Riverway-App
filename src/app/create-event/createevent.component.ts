@@ -105,6 +105,7 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = "Web App";
             localStorage.setItem("trackertoken", data['data']['userData']['token']);
+            localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
             // this.rtc.init(data['data']['userData']['token']);
             console.log(data,"listeners create")
             this.event.init(data['data']['userData']['token']);
@@ -181,7 +182,7 @@ adminSubmitShow:boolean = true;
       this.api?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
      
         console.log(res,"cureent details");
-        
+        localStorage.setItem("trackereventtoken",res['eventData']['token']);
         this.appContext.eventData = res['eventData'];
         this.appContext.eventToken = res['eventData']['token']; 
         this.appContext.currentUser = res['userData'];
@@ -223,6 +224,7 @@ adminSubmitShow:boolean = true;
       this.appContext.currentUser['autoPopupDelay'] = "5";
       this.appContext.currentUser['trackFrom'] = "Web App";
       this.appContext.currentUser['token'] = localStorage.getItem("trackertoken");
+      localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
       this.trackerEventService.eventInit(this.appContext.currentUser['token']);
       this.event.init(this.appContext.currentUser['token']);
       this.locationService.listeners(this.appContext.eventData['token']); 

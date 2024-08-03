@@ -245,6 +245,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.eventToken = res['token'] 
       this.appContext.currentUser = res['userData'];
       // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
+      localStorage.setItem("trackereventtoken",res['eventData']['token']);
       console.log(this.appContext,"this.appContext")
       this.trackerEventLocation.listeners(this.appContext.eventData?.token);
       this.event.init(this.appContext.currentUser?.token);
