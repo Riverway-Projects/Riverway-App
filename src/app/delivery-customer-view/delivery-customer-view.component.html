@@ -51,7 +51,7 @@
         <agm-map [latitude]="lat" [longitude]="lng" 
         (centerChange)="centerChanged($event)"
         
-    [disableDefaultUI]="false">
+    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
     
     <ng-container *ngFor="let item of data;let i = index">
     <agm-marker  class="custom-marker" [iconUrl]="
@@ -327,7 +327,9 @@
              </agm-info-window>
        </agm-marker>  
     </ng-container>
-        <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
+ 
+        <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
+        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
         </agm-direction>
         </agm-map>
       </ng-container>

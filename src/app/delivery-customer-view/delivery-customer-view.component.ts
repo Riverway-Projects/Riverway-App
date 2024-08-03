@@ -19,6 +19,7 @@ import { Router, RoutesRecognized,Event } from '@angular/router';
 import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
 import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-delivery-customer-view',
   templateUrl: './delivery-customer-view.component.html',
@@ -87,15 +88,19 @@ export class DeliveryCustomerViewComponent implements OnInit {
     // console.log(url,ots,"url")
     this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
       console.log(res,"res ots")
-
+     
       this.customerRoomid = res;
       let socketTaskId = {
         taskId:res?.roomId
       }
-      localStorage.setItem("trackertoken",res?.token)
+      localStorage.setItem("trackertoken",res?.token);
       this._event?.init(res?.token);
       this.locservice?.listeners(res?.token);
-
+      if (environment.environment != 'local'){
+        this._logger.loggerinit(localStorage.getItem("trackertoken"), res);
+        this._logger.info("UI","customer side getTaskOtsDetailsForCustomer",res);
+      }
+    
       // this._event.taskSubscribe(socketTaskId);
       // this._eent.taskSubscribe(socketTaskId);
             // console.log(res,"res checking customer");
@@ -111,6 +116,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 this._event.taskSubscribe(evTaskId);
                 this.locservice.taskSubscribe(evTaskId);
                 this._event.taskStatusUpdated().subscribe((res:any)=>{
+                  this._logger.info("UI","customer side taskStatusUpdated",res);
                   // alert("taskstatus updated");
                   // console.log(res,this.customerDetails,"reciving res task update delivery");
                  if(this.customerDetails?.taskId == res?.taskId){
@@ -212,6 +218,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 //   }
                 //   })
                   this._event.taskAddressUpdated().subscribe((res:any)=>{
+                    this._logger.info("UI","customer side taskAddressUpdated",res);
                     if(this.customerDetails?.taskId === res?.taskId){
                       console.log(res,"customer side addr")
                     this.customerDetails.custAddr = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
@@ -228,24 +235,26 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     }
                   })
                   this.locservice.directionsOn().subscribe((res:any) =>{
-                    console.log(res,"res from socket directions customer view")
+                    console.log(res,"res from socket directions customer view");
+                    this._logger.info("UI","customer side directionsOn",res);
                       if(this.customerDetails.taskId === res?.taskId){
                        let obj = this.deliveryloc;
-                       if(this.mapmove === false) {
-                        this.origin =  obj;
-                        console.log(this.deliveryloc,obj,this.origin,"this.origin")
-                        setTimeout(()=>{
-                          this.mapmove = false;
-                        },500);
+                       this.origin =  obj;
+                      //  if(this.mapmove === false) {
                         
-                       }
+                      //   console.log(this.deliveryloc,obj,this.origin,"this.origin")
+                      //   setTimeout(()=>{
+                      //     this.mapmove = false;
+                      //   },500);
+                        
+                      //  }
                         this.distanceData = res?.distance;
                       }
                     })
 
                     this.locservice.disconnectSocket().subscribe((res:any)=>{
                       console.log(res,"disconnect response checking");
-                      this._logger.error("UI","location socket disconnected",res)
+                      this._logger.error("UI","customer side location socket disconnected",res)
                       for(let i=0;i < this.data?.length;i++){
                           if(this.data[i]?.userUUID === res?.userId){
                             this.data[i]['isStatus'] = false;
@@ -366,7 +375,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
           // })
 
-        })
+        },error1=>{
+            console.log(error1?.error?.message,"error1");
+          this.toastr.error(error1?.error?.message);
+          this._logger.error("UI","customer side getotsdetails",error1?.error)
+          })
           setInterval(()=>{
            
             for(let i = 0;i < this.data?.length;i++){
@@ -422,10 +435,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
     user['lng'] = loc?.lng;
     user.currentTS = location?.currentTS;
     this.deliveryloc = loc;
+    this.origin = this.deliveryloc;
     user['utcTime'] = location?.utcTime;
     user['isStatus'] = false;
     user['errorSelected'] = false;
     user['isGreyOut'] = false;
+    this._logger.info("UI","customer side Reciving LOc",user);
     console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
  }
   getGeoLocation(latlng: any): Observable<any> {
@@ -496,18 +511,22 @@ feedbackPopup(){
   }
   disableMapmove(){
     console.log(this.destination,"this.destination")
-    // this.lat = null;
-    // this.lng = null;
+    this.lat = null;
+    this.lng = null;
     setTimeout(()=>{
-      // this.lat = this.destination?.lat;
-      // this.lng = this.destination?.lng;
-      this.origin = this.deliveryloc;
-      
+      if(this.deliveryloc != undefined){
+        this.lat = this.deliveryloc?.lat;
+        this.lng = this.deliveryloc?.lng;
+      }else{
+        this.lat = this.destination?.lat;
+        this.lng = this.destination?.lng; 
+      }
+      setTimeout(()=>{
+        this.mapmove = false;
+      },500)
    
   },100);
-  setTimeout(()=>{
-    this.mapmove = false;
-  },500)
+ 
 
 
   }
@@ -549,9 +568,27 @@ feedbackPopup(){
     // console.log("SHARE LINK: ", this.SHARE_URL);
     window.location.href = "whatsapp://send?text=" + encodeURIComponent( " - " + "let's stay in sync: " + this.SHARE_URL);
   }
+  map: any;
+  private bounds: any;
+  handleMapReady(map: any) {
+    this.map = map;
+  }
   zoom = 10;
   public renderOptions = {
     suppressMarkers: true,
+    preserveViewport: true
+}
+handleDirectionsResponse(event: any) {
+  if (!this.bounds) {
+    const directions = event.routes[0].legs[0];
+    this.bounds = new google.maps.LatLngBounds();
+    directions.steps.forEach((step: any) => {
+      this.bounds.extend(step.start_location);
+      this.bounds.extend(step.end_location);
+    });
+    this.map.fitBounds(this.bounds);
+  
+}
 }
 public markerOptions = {
   origin: {
@@ -655,22 +692,21 @@ markerDragEnd(m, event){
     this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
    
   const ca =   {
-     taskId: this.customerDetails.taskId,
+    //  taskId: this.customerDetails.taskId,
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
   };
   // console.log(addr,"address input delivery")
-      this._api.updateTaskCustAddress(ca).subscribe((res1:any)=>{
+      this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
         console.log(res,"res check")
-       
-        
-       
         this.toastr.info(res1?.message);
+        this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
       },
       err=>{
         console.log(err,"eror")
         this.toastr.error(err?.error?.message);
+        this._logger.error("UI","customer side update address",this.customerDetails.taskId)
       }
       )
       setTimeout(()=>{
@@ -732,7 +768,7 @@ markerDragEnd(m, event){
    // console.log(addr,"address input delivery")
        this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
          // alert("api updated")
-       
+       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
         
          // console.log(this.destination,"this.destination")
          // console.log(this.customerDetails,"this.customerDetails")
@@ -780,6 +816,7 @@ markerDragEnd(m, event){
        err=>{
          console.log(err,"eror")
          this.toastr.error(err?.error?.message);
+         this._logger.info("UI","customer side not update address",{taskId:this.customerDetails.taskId})
        }
        )
       //  
@@ -800,7 +837,8 @@ export class CustomerReviewPopup implements OnInit {
   submitted: boolean = false;
   constructor(private _api: TrackerApiService,
     private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<CustomerReviewPopup>,
-    @Inject(MAT_DIALOG_DATA) public data: any,private toastr?: ToastrService) { }
+    @Inject(MAT_DIALOG_DATA) public data: any,private toastr?: ToastrService,
+    private _logger?: LoggerService,) { }
     ngOnInit() {
 
       //Form
@@ -835,19 +873,21 @@ export class CustomerReviewPopup implements OnInit {
  submitRating(){
   console.log(this.data,this.feedbackForm.value,"submitRating()");
   let feedback = {
-    taskId: this.data?.taskId,
+    // taskId: this.data?.taskId,
     ratings: this.feedbackForm?.value?.rating,
     review:this.feedbackForm?.value?.feedbackComment
   }
   this._api.sendCustomerFeedBack(feedback).subscribe((res:any)=>{
     console.log(res,"feedback res");
     this.toastr.success(res?.message);
+    this._logger.info("UI","customer side feedback",{taskId:this.data?.taskId})
     this.dialogRef.close();
   },
   err=>{
     console.log(err,"eror");
     this.dialogRef.close();
     this.toastr.error(err?.error?.message);
+    this._logger.error("UI","customer side feedback",{taskId:this.data?.taskId})
   })
  }
 //  getRating(val){
