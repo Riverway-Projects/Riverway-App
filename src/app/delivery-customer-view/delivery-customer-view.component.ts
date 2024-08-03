@@ -20,6 +20,7 @@ import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.compone
 import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { environment } from 'src/environments/environment';
+import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 @Component({
   selector: 'app-delivery-customer-view',
   templateUrl: './delivery-customer-view.component.html',
@@ -499,6 +500,15 @@ feedbackPopup(){
       data:this.customerDetails
     });
 
+}
+comingSoonPopup(){
+  this.dialog.open(FeatureComingSoonComponent,
+    {
+      width:'400px',
+      height:'300px',
+      panelClass: 'feature-coming-popup',
+     
+    }); 
 }
 
   infotabsShow(data){

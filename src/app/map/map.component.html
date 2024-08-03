@@ -522,7 +522,7 @@
              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
               <div class="example-form">
                
-                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields">
+                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields" autocomplete="off">
                   <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
                     <p class="validation-text mb-0">{{getErrorEmail()}}</p>
                   </div>
@@ -532,7 +532,7 @@
           <div class="example-form">
               <!-- <mat-form-field class="example-full-width"> -->
                 <!-- <mat-label>Phone</mat-label> -->
-                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields">
+                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields" autocomplete="off">
                 <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
                   <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
                 </div>
@@ -552,7 +552,7 @@
        </div>
        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
-            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields">
+            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields" autocomplete="off">
             <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Order ID</p>
             </div>
@@ -560,7 +560,7 @@
       </div>
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
-            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields">
+            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields" autocomplete="off">
             <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Customer Name</p>
             </div>
@@ -569,7 +569,7 @@
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
          
-            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields">
+            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields" autocomplete="off">
             <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Description</p>
             </div>
@@ -771,14 +771,14 @@
              </div>
            </div>
            <!--user image start here -->
-           <div class="sub_bottom_bx user_profile_bot">
+           <!-- <div class="sub_bottom_bx user_profile_bot"> -->
              <!-- <div class="profile_user">
                <img class="profile_picture" src="../../assets/img/cd.svg" />           
            </div> -->
              <!-- modified edit -->
-             <h4 class="last-seen"></h4>
-             <h4 class="profile-info"></h4>
-          </div>
+             <!-- <h4 class="last-seen"></h4>
+             <h4 class="profile-info"></h4> -->
+          <!-- </div> -->
            <!--user image start here -->
          </div>
 <!-- email and address etc user HTML end -->
@@ -789,7 +789,7 @@
          <div class="float-start w-100 text-left email-pad">
             <a class="editEmail" href="javascript:void(0)" >
               <mat-icon class="float-start info-icon"> email</mat-icon> 
-              <span class="details">{{currentTaskData?.custEmail}}</span></a>
+              <span class="details text-style">{{currentTaskData?.custEmail}}</span></a>
          </div>
         </div>
       </div>
@@ -798,7 +798,7 @@
             <div class="float-start w-100 text-left email-pad">
               <a class="editMobile" href="javascript:void(0)" >
                 <mat-icon class="float-start info-icon"> phone</mat-icon> 
-                <span class="details">{{currentTaskData?.custMob}}</span></a>
+                <span class="details text-style">{{currentTaskData?.custMob}}</span></a>
             </div>
          </div>
       </div>
@@ -810,7 +810,7 @@
               <div class="float-start address-icon">
                 <mat-icon class="float-start info-icon"> location_on</mat-icon>
               </div>
-              <div class="float-start address-content mt-2 address-text">
+              <div class="float-start address-content mt-2 address-text text-style">
                 {{currentTaskData?.custAddr}}
               </div>
             </a>

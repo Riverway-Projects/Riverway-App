@@ -798,6 +798,9 @@ agm-map {
         justify-content: center;
         align-items: center;
         margin: 0 auto;
+        color: #ffffff;
+        background: #2878b6eb;
+        border-radius: 3px;
      }
      .address-input-div{
       padding: 0px 5px 0px 5px;
@@ -6422,7 +6425,7 @@ p{
     top: -45px !important;
   }
  }
-@media screen and (min-height:401px) and (max-height:460px){
+@media screen and (min-height:401px) and (max-height:459px){
   ::ng-deep .gm-style-iw-d{
     top: -28px !important;
   }

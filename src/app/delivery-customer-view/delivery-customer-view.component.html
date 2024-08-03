@@ -146,17 +146,20 @@
                       
                     
                            <li>
-                             <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="infotabsShow('chat')"  href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('chat')" -->
+                             <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="comingSoonPopup()"   href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                                <i class="fa fa-comment fa-lg blue"></i>
                              </div>
                            </li>
                            <li>
-                             <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="infotabsShow('call')" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('call')" -->
+                             <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
                                <i class="fa fa-phone fa-lg blue"></i>
                              </div>
                            </li>
                            <li>
-                             <div [ngClass]="infoShow === 'video' ? 'active-class':''"  (click)="infotabsShow('video')" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('video')" -->
+                             <div [ngClass]="infoShow === 'video' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
                                <i class="fa fa-video-camera fa-lg blue"></i>
                              </div>
                            </li>

@@ -422,6 +422,9 @@ width: 120px;
 background: transparent;
 text-transform: capitalize;
 margin-bottom: 0px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .chat_box .title_top_chat .order-id{
     font-size: 12px !important;
@@ -452,6 +455,12 @@ font-size: 13px;
 }
 #team_info_list .info-icon{
   color: #0277b6 !important;
+  font-size: 18px;
+  padding: 8px 0px;
+}
+.team_info_list .text-style{
+  font-weight: bolder;
+  font-size: 14px;
 }
 #team_info_list .details{
   position: relative;

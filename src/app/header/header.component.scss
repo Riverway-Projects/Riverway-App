@@ -422,7 +422,8 @@
     // top: 95px;
     top: 62px;
     z-index: 99;
-    width: 300px;
+    // width: 300px;
+    width: 290px;
     margin-top: -10px;
      transform: translateX(350px);
     transition: transform 205ms ease-in-out;
@@ -629,7 +630,7 @@
   border-top-color: #e58201;
   border-radius: 82%;
   top: 0px;
-  left: 60px;
+  left: 50px;
   animation-duration: 3s;
   animation-name: rotate-clock;
   animation-iteration-count: infinite;
@@ -651,8 +652,8 @@
   border: 6px solid transparent;
   border-bottom-color: #0077b6;
   border-radius: 50%;
-  top: -1px;
-  left: 59px;
+  top: 0px;
+  left: 50px;
   // position: absolute;
   // width: calc(100% + 20px);
   // height: calc(100% + 20px);
