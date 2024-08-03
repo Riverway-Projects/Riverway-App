@@ -1757,8 +1757,9 @@ export class CompanySettingsPopup implements OnInit {
   companySettingsForm: FormGroup;
   IsNonEditableCompany = false;
   editButton = false;
-
   allUsersData = [];
+  selectedFile: File | null = null;
+  errorMessage: string | null = null;
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder) { }
 
@@ -1848,6 +1849,16 @@ imageChangedEvent: any = '';
   //   // this.currentimg = item?.img;
   // }
   fileChangeEvent(event: any): void {
+    const file1 = event.target.files[0];
+    if (file1) {
+      if (file1.size > 100 * 1024) { // 100 KB
+        this.errorMessage = 'Logo size should be less than 100 KB.';
+        this.selectedFile = null;
+      } else {
+        this.errorMessage = null;
+        this.selectedFile = file1;
+      }
+    }
     this.imageChangedEvent = event;
     this.cropImage = true;
     const file: File = event.target.files[0];

@@ -752,7 +752,8 @@ agm-map {
     // height: 35vh;
     // height: 38vh;
     // height: calc(35vh - 220px);
-    min-height: 33vh;
+    min-height: 30vh;
+    // min-height: 33vh;
     max-height: 38vh;
     overflow-y: scroll;
     // padding-bottom: 2%;
@@ -811,14 +812,18 @@ agm-map {
  }
  @media screen and  (min-height:1120px){
   .icon-parent-div{
-      height: 20vh;
+      // height: 20vh;
+      // min-height: 20vh;
+      min-height: 17vh;
+      max-height: 30vh;
       padding-bottom: 70px;
    } 
   }
   @media screen and  (min-height:2000px) and (max-height:3000px){
     .icon-parent-div{
-        height: 16vh;
-        padding-bottom: 0px;
+      min-height: 15vh;
+      max-height: 20vh;
+      padding-bottom: 0px;
      } 
     }
 //latest structure for destination marker css end
