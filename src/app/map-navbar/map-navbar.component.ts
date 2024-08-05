@@ -119,8 +119,6 @@ export class MapNavbarComponent implements OnInit {
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
         console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
         this.usersList[userUUID].locationHandler =  (loc)=>{
-          console.log(loc,"location checking socket");
-         
            this.updateUserLocation(this.usersList[userUUID],loc)
          }
          this._location.userRoomSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler)

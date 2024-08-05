@@ -17,7 +17,8 @@ export class APIInterceptor implements HttpInterceptor {
     console.log(httpRequest?.url.includes("task/createTask"),"matching")
     let token;
     // let ulmId = sessionStorage.getItem("ulm_sid");
-    if(httpRequest?.url.includes("task/createTask")){
+    if(httpRequest?.url.includes("task/createTask") || 
+      httpRequest?.url.includes("task/updateTaskStatus")){
       token = localStorage.getItem("trackereventtoken");
     }else{
       token = localStorage.getItem("trackertoken");

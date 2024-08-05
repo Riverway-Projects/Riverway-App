@@ -267,8 +267,8 @@ distance:any;
 
   ngOnInit() {
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
-           this._event.groupEventsSubscribe(edata);
-           this.locservice.groupEventsSubscribe(edata);
+          //  this._event.groupEventsSubscribe(edata);
+          //  this.locservice.groupEventsSubscribe(edata);
     this.emailField = true;
     this.mobileField = true;
     this. emailFormVal();
@@ -355,8 +355,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             
               let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'],
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
-              this._event.userEventsSubscribe(udata);
-              this.locservice.userEventsSubscribe(udata);
+              // this._event.userEventsSubscribe(udata);
+              // this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
                  this.updateUserLocation(users['usersData'][i],loc);
                }
@@ -1725,7 +1725,7 @@ let task = {
     this._logger.info("UI","event task subscribe",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:evTaskId});
     this._logger.info("UI","location task subscribe",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:evTaskId});
     this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = false;
-    this.userListData[i]?.taskInprogressPopup.push(this.userListData[i]['taskAssignPopup'][j]);
+    this.userListData[i]['taskInprogressPopup'].push(this.userListData[i]['taskAssignPopup'][j]);
     this.userListData[i]['taskInprogressPopup'][this.userListData[i]?.taskInprogressPopup?.length - 1]['taskInprogressData'] = true;
     this.userListData[i]['taskAssignPopup'].splice(j,1);
     console.log(this.userListData[i]['taskAssignPopup'],"this.userListData[i]['taskAssignPopup']")

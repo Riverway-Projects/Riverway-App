@@ -108,7 +108,7 @@ adminSubmitShow:boolean = true;
             localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
             // this.rtc.init(data['data']['userData']['token']);
             console.log(data,"listeners create")
-            this.event.init(data['data']['userData']['token']);
+            this.event.init(data['data']['eventData']['token']);
             this.locationService.listeners(data['data']['eventData']['token']); 
             // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
@@ -195,7 +195,7 @@ adminSubmitShow:boolean = true;
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
         // this.trackerEventService.eventInit(res['userData']['token']);
-        this.event.init(res['userData']['token']);
+        this.event.init(res['eventData']['token']);
         this.locationService.listeners(res['eventData']['token']); 
         this.appContext["nextDialog"] = "tracker"
         this.hide.next(true);
@@ -226,7 +226,7 @@ adminSubmitShow:boolean = true;
       this.appContext.currentUser['token'] = localStorage.getItem("trackertoken");
       localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
       this.trackerEventService.eventInit(this.appContext.currentUser['token']);
-      this.event.init(this.appContext.currentUser['token']);
+      this.event.init(this.appContext.eventData['token']);
       this.locationService.listeners(this.appContext.eventData['token']); 
       this.hide.next(true);
       this.nextDialog.next(true);

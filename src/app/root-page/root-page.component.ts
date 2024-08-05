@@ -248,7 +248,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       localStorage.setItem("trackereventtoken",res['eventData']['token']);
       console.log(this.appContext,"this.appContext")
       this.trackerEventLocation.listeners(this.appContext.eventData?.token);
-      this.event.init(this.appContext.currentUser?.token);
+      this.event.init(this.appContext.eventData?.token);
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
     })
