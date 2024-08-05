@@ -34,6 +34,6 @@
 <div class="close-btn-div" >
 <!-- <p matDialogClose class="close-text" >Close</p>    -->
 <!-- <button type="button" class="close-text" disabled aria-label="Close"></button> -->
-<button (click)="submitRating()"  [ngClass]="feedbackForm.valid !=''  ? 'close-popup-btn-enable':'close-popup-btn-disabled'"  class="btn  close-popup-btn" type="button">submit</button>
+<button (click)="submitRating()"  [ngClass]="feedbackForm.valid   ? 'close-popup-btn-enable':'close-popup-btn-disabled'"  class="btn  close-popup-btn" type="button">submit</button>
 </div>
 </div>

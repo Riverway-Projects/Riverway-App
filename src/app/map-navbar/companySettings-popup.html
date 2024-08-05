@@ -107,7 +107,7 @@
 
 <!--Company Settings Popup Footer HTML Start-->            
 <button matDialogClose [disabled]="!companySettingsForm.valid" 
-[ngClass]="croppedImage !='' && companySettingsForm.valid !='' && errorMessage =='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn " color="primary">Submit</button>
+[ngClass]="croppedImage !='' && companySettingsForm.valid  && errorMessage =='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn " color="primary">Submit</button>
 <button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary">Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
 </div>
