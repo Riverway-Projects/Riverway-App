@@ -7,6 +7,7 @@ import { PortalComponent } from './portal/portal.component';
 import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery-customer-view.component';
 import { TaskManagementComponent } from './task-management/task-management.component';
 import { ReportsComponent } from './reports/reports.component';
+import { AfterDeliverdOrderComponent } from './after-deliverd-order/after-deliverd-order.component';
 
 const routes: Routes = [
   {
@@ -21,8 +22,10 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
+  {path: 'orderDeliverd', component:AfterDeliverdOrderComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
- { path: '**', redirectTo: '', pathMatch: 'full' }
+ { path: '**', redirectTo: '', pathMatch: 'full' },
+
 ];
 @NgModule({
   imports: [

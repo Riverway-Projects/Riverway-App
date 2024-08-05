@@ -220,6 +220,11 @@
     position: relative;
     top: 6px;
 }
+.support-icon-head{
+  // top: 25%;
+  top: 30%;
+  position: relative;
+}
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
     display: flex !important;
@@ -244,6 +249,7 @@
     object-fit: scale-down;
     margin-left: 15px;
     float: left;
+    padding: 5px 5px 0px 0px;
   }
   .company-name{
       font-size: 18px;
@@ -395,9 +401,11 @@
     width: 75%;
   }
   .support-bottom{
-    position: absolute;
+    // position: absolute;
+    position: fixed;
     right: -7px;
-    top: 70vh;
+    // top: 70vh;
+    bottom: 200px;
     display: block;
     width: 45px;
     height: 45px;
@@ -422,7 +430,8 @@
     // top: 95px;
     top: 62px;
     z-index: 99;
-    width: 300px;
+    // width: 300px;
+    width: 290px;
     margin-top: -10px;
      transform: translateX(350px);
     transition: transform 205ms ease-in-out;
@@ -629,7 +638,7 @@
   border-top-color: #e58201;
   border-radius: 82%;
   top: 0px;
-  left: 60px;
+  left: 50px;
   animation-duration: 3s;
   animation-name: rotate-clock;
   animation-iteration-count: infinite;
@@ -651,8 +660,8 @@
   border: 6px solid transparent;
   border-bottom-color: #0077b6;
   border-radius: 50%;
-  top: -1px;
-  left: 59px;
+  top: 0px;
+  left: 50px;
   // position: absolute;
   // width: calc(100% + 20px);
   // height: calc(100% + 20px);
@@ -730,13 +739,13 @@
    //rider details slide css end
    }
  //media query header start
- @media screen and (max-width:768px), (max-height:500px){
-  .company-details-div{
-    .support-bottom {
-      top: 50vh !important;
-    }
-  } 
-  }
+//  @media screen and (max-width:768px), (max-height:500px){
+//   .company-details-div{
+//     .support-bottom {
+//       top: 50vh !important;
+//     }
+//   } 
+//   }
  @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
@@ -754,13 +763,13 @@
    }
   }
   .mbl-view-show{
-    display: block;
+    display: block !important;
   }
   .mbl-view-hide{
     display: none;
   }
   .header-rider-tagline{
-    display: none;
+    display: none !important;
   }
   .company-logo-popup{
    width: 100%;
@@ -786,13 +795,14 @@
   }
   .where-is-my-delivery{
     font-size: 12px;
-    top: 8px;
+    // top: 8px;
+    top: 4px;
   }
   .company-details-div {
     .company-logo{
       margin-left: 0px;
       max-height: 30px;
-      margin: 5px 0px 0px 5px;
+      margin: 0px 0px 0px 5px;
     }
     .where-is-my-delivery-div {
       text-align: right;
@@ -846,10 +856,10 @@
       text-align: right;
     }
     .where-is-my-delivery{
-      font-size: 16px;
+      font-size: 14px;
     }
     .company-name {
-    font-size: 16px;
+    font-size: 14px;
    }
    .company-logo {
     max-height: 30px;

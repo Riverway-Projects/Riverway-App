@@ -20,6 +20,7 @@ import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.compone
 import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { environment } from 'src/environments/environment';
+import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component'
 @Component({
   selector: 'app-delivery-customer-view',
   templateUrl: './delivery-customer-view.component.html',
@@ -500,7 +501,20 @@ feedbackPopup(){
     });
 
 }
-
+comingSoonPopup(){
+  this.dialog.open(FeatureComingSoonComponent,
+    {
+      width:'400px',
+      height:'300px',
+      panelClass: 'feature-coming-popup',
+     
+    }); 
+}
+//after click on submite render below component code start
+// afterDeliverdOrderRoute(){
+//   this.router.navigate(['/orderDeliverd'])
+// }
+//after click on submite render below component code end
   infotabsShow(data){
     this.infoShow = data;
   }
@@ -838,7 +852,7 @@ export class CustomerReviewPopup implements OnInit {
   constructor(private _api: TrackerApiService,
     private _appContext: ContextService, private formBuilder: FormBuilder,public dialogRef: MatDialogRef<CustomerReviewPopup>,
     @Inject(MAT_DIALOG_DATA) public data: any,private toastr?: ToastrService,
-    private _logger?: LoggerService,) { }
+    private _logger?: LoggerService,public router?:Router) { }
     ngOnInit() {
 
       //Form
@@ -882,6 +896,7 @@ export class CustomerReviewPopup implements OnInit {
     this.toastr.success(res?.message);
     this._logger.info("UI","customer side feedback",{taskId:this.data?.taskId})
     this.dialogRef.close();
+    this.router.navigate(["orderDeliverd"])
   },
   err=>{
     console.log(err,"eror");

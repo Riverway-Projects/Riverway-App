@@ -1,6 +1,6 @@
 <div class="content-container custom-feedback-container">   
-  <div class="row">
-      <div class="col-12 pad-30">
+  <div class="">
+      <div class="col-12 modal-header">
         <h2 class="popup-title">Feedback</h2>   
            <div class="delete-popup-close-icon" id="close-icon">
               <mat-icon matDialogClose >close </mat-icon>
@@ -10,23 +10,23 @@
     </div>
     <p class="divider"></p>
 
-<div class="popup-content-div pad-30"> 
+<div class="popup-content-div"> 
   <form [formGroup]="feedbackForm">
   <div class="form-group">
-      <label>Comment</label>
-      <textarea id="feedbackComment" class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+      <label class="fw-normal mt-1 mb-1">Comment</label>
+      <textarea id="feedbackComment" class="form-control text-area" rows="4" cols="50" placeholder="Please enter your comments here"
         formControlName="feedbackComment"
        ></textarea>
       <div *ngIf="!feedbackForm.controls['feedbackComment'].valid && feedbackForm.controls['feedbackComment'].touched" class="invalid-feedback">
         <div >Enter your Comment.</div>
       </div>
     </div>
-    <div class="form-group">
+    <div class="form-group w-100 float-start">
       <div>
-        <label>Rate us</label>
+        <label class="fw-normal mt-1">Rate us</label>
       </div>
       <div class="rating-container">
-          <ngx-star-rating formControlName="rating"></ngx-star-rating>
+          <ngx-star-rating class="text-left" formControlName="rating"></ngx-star-rating>
       </div>
     </div>
   </form>
@@ -34,6 +34,6 @@
 <div class="close-btn-div" >
 <!-- <p matDialogClose class="close-text" >Close</p>    -->
 <!-- <button type="button" class="close-text" disabled aria-label="Close"></button> -->
-<button (click)="submitRating()"  class="btn  close-popup-btn" type="button" [disabled]="!feedbackForm.valid">submit</button>
+<button (click)="submitRating()"  [ngClass]="feedbackForm.valid !=''  ? 'close-popup-btn-enable':'close-popup-btn-disabled'"  class="btn  close-popup-btn" type="button">submit</button>
 </div>
 </div>

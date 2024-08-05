@@ -54,6 +54,7 @@
     [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
     
     <ng-container *ngFor="let item of data;let i = index">
+
     <agm-marker  class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(item),
@@ -146,17 +147,20 @@
                       
                     
                            <li>
-                             <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="infotabsShow('chat')"  href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('chat')" -->
+                             <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="comingSoonPopup()"   href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                                <i class="fa fa-comment fa-lg blue"></i>
                              </div>
                            </li>
                            <li>
-                             <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="infotabsShow('call')" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('call')" -->
+                             <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
                                <i class="fa fa-phone fa-lg blue"></i>
                              </div>
                            </li>
                            <li>
-                             <div [ngClass]="infoShow === 'video' ? 'active-class':''"  (click)="infotabsShow('video')" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                            <!-- (click)="infotabsShow('video')" -->
+                             <div [ngClass]="infoShow === 'video' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
                                <i class="fa fa-video-camera fa-lg blue"></i>
                              </div>
                            </li>
@@ -236,6 +240,7 @@
 <!--Destination Marker Header html start-->                    
                     <div class="destination-popup-head pb-2">
                         <p class="pt-2 mb-0 destination-heading">Destination</p>
+                        <!-- <p (click)="feedbackPopup()">feedback</p> -->
                   </div>
 <!--Destination Marker Header html start-->                 
 <!--Destination marker body content html start-->                
@@ -326,6 +331,7 @@
             </div>
              </agm-info-window>
        </agm-marker>  
+       
     </ng-container>
  
         <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
