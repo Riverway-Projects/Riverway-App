@@ -154,6 +154,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxStarRatingModule } from 'ngx-star-rating';
 import {MatDividerModule} from '@angular/material/divider';
 import { APIInterceptor } from './service/http.interceptor';
+import { AfterDeliverdOrderComponent } from './after-deliverd-order/after-deliverd-order.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -201,6 +202,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
 
     MapComponent,
     DeliveryCustomerViewComponent,
+    AfterDeliverdOrderComponent,
     TaskManagementComponent,
     ReportsComponent,
     DonutChartComponent,

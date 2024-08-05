@@ -911,7 +911,8 @@ agm-map {
     }
     .icon-div-custom{
       width: 40px;
-      padding: 0px 8px;
+      // padding: 0px 8px;
+      padding: 2px 8px;
    }
    .content-div{
     width: calc(100% - 40px);
@@ -5121,10 +5122,10 @@ agm-map {
   border: 1.5px solid #3B86FF;
   font-weight: bold;
   }
-  .popup-content-div{
-  margin-bottom: 25px;
-    margin-top: 25px;
-  }
+  // .popup-content-div{
+  // margin-bottom: 25px;
+  //   margin-top: 25px;
+  // }
   .popup-content-txt{
   color: #3B86FF;
   }
@@ -6305,11 +6306,13 @@ p{
       width: 30px;
       position: relative;
       right: -10px;
+      padding-top: 15px;
   }
   .popup-title{
       color: #707070;
       float: left;
-      font-size: 24px;
+      font-size: 20px;
+      padding-top: 15px;
   }
   .delete-popup-cancel-btn{
       width: 50%;
@@ -6335,10 +6338,10 @@ p{
       border: 1.5px solid #3B86FF;
       font-weight: bold;
   }
-  .popup-content-div{
-      // margin-bottom: 25px;
-      margin-top: 28px;
-  }
+  // .popup-content-div{
+  //     // margin-bottom: 25px;
+  //     margin-top: 28px;
+  // }
   .popup-content-txt{
       color: #3B86FF;
       font-size: 22px;
@@ -6353,12 +6356,24 @@ p{
   }
   .close-popup-btn{
       position: relative;
-      top: 35px;
+      // top: 35px;
       height: 45px;
       width: 100%;
       font-weight: bold;
       color: #ffffff;
-      background-color: #fb8417 !important;
+  }
+  .close-popup-btn-enable{
+    background-color: #fb8417 !important;
+  }
+  .close-popup-btn-enable:hover{
+    color: #ffffff;
+  }
+  .close-popup-btn-disabled{
+    cursor: not-allowed !important;
+    background: gray !important;
+  }
+  .close-popup-btn-disabled:hover{
+    color: #ffffff;
   }
   .divider{
       width: 95%;
@@ -6435,3 +6450,55 @@ p{
     top: 5px !important;
   }
  }
+
+ //feedback popup css start
+ ::ng-deep .review-coming-popup{
+  .mat-dialog-container{
+    padding: 0px !important;
+    overflow: hidden !important;
+    margin: 15px !important;
+  }
+  .modal-header{
+    position: sticky;
+    padding: 0px 30px;
+    border-bottom: 0px !important;
+  }
+  .popup-content-div{
+      max-height: 350px;
+      overflow: auto;
+      padding: 0px 30px;
+      margin: 10px 0px 0px 0px;
+      min-height: 220px;
+  }
+  .text-area{
+      resize: none;
+  }
+  label.star{
+    float: left !important;
+    padding: 0px 5px !important;
+    font-size: 30px !important;
+}
+}
+@media screen and (max-width:768px) and (max-height:400px){
+  .custom-feedback-container{
+  .popup-title {
+    color: #707070;
+    float: left;
+    font-size: 18px;
+    padding-top: 15px;
+   }
+}
+}
+@media screen and (max-height:300px){
+  ::ng-deep .review-coming-popup{
+    .popup-content-div {
+      max-height: 180px !important;
+      overflow: auto;
+      padding: 0px 30px;
+      margin: 10px 0px 0px 0px;
+      min-height: 0px;
+      overflow-x: hidden;
+    }
+   } 
+  }
+ //feedback popup css end

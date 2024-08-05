@@ -12,12 +12,12 @@
           <i class="fa fa-close"></i>
         </button>
       </div>
-      <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
+      <form  class="row popup-body-scroll" [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
         <div class="modal-body body-content">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
             <div class="form-group">
               <label>Comment</label>
-              <textarea id="feedbackComment" class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+              <textarea id="feedbackComment" class="form-control text-area" rows="4" cols="50" placeholder="Please enter your comments here"
                 formControlName="feedbackComment"
                 [ngClass]="{ 'is-invalid': submitted && f.feedbackComment.errors }"></textarea>
               <div *ngIf="submitted && f.feedbackComment.errors" class="invalid-feedback">
@@ -65,10 +65,6 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
-          <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
-        </div>
       </form>
       <!-- <form [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
         <div class="form-group">
@@ -82,6 +78,10 @@
             <button class="btn btn-primary">Register</button>
         </div>
       </form> -->
+      <div class="modal-footer row">
+        <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
+        <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
+      </div>
     </div>
   </div>
 </div>

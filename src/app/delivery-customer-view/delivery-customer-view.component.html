@@ -54,6 +54,7 @@
     [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
     
     <ng-container *ngFor="let item of data;let i = index">
+
     <agm-marker  class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(item),
@@ -239,6 +240,7 @@
 <!--Destination Marker Header html start-->                    
                     <div class="destination-popup-head pb-2">
                         <p class="pt-2 mb-0 destination-heading">Destination</p>
+                        <p (click)="feedbackPopup()">feedback</p>
                   </div>
 <!--Destination Marker Header html start-->                 
 <!--Destination marker body content html start-->                
@@ -329,6 +331,7 @@
             </div>
              </agm-info-window>
        </agm-marker>  
+       
     </ng-container>
  
         <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
