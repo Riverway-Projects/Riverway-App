@@ -73,7 +73,7 @@ export class TaskManagementComponent implements OnInit {
       //   this._appContext.eventToken = res['token'] 
       //   this._appContext.currentUser = res['userData'];
       //   console.log(this._appContext,"this.appContext")
-        this.allTaskDetails(this.taskStatus[1]);
+        
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
             // alert("not")
@@ -81,6 +81,7 @@ export class TaskManagementComponent implements OnInit {
             this.allEventsData = res?.eventList;
             this.eventData = res?.eventList[0];
             this._appContext.eventData = res?.eventList[0];
+            this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(res?.eventList[0]);
             this.assignTaskForm.get('selectGroup').setValue(res?.eventList[0]);
           this.getAllusersBasedOnEventId(this.eventData)
@@ -89,6 +90,7 @@ export class TaskManagementComponent implements OnInit {
         }else{
           // alert("in")
           this.eventData = this._appContext.eventData;
+          this.allTaskDetails(this.taskStatus[1]);
           this.gloabalGroupControl.setValue(this.eventData);
           this.assignTaskForm.get('selectGroup').setValue(this.eventData);
           this.getAllusersBasedOnEventId(this.eventData)
@@ -127,18 +129,20 @@ export class TaskManagementComponent implements OnInit {
         startWith(''),
         map(value => this._filter2(value))
       );
-      this._event.taskStatusUpdated().subscribe((res:any)=>{
-        // console.log(res,"reciving res task update");
-        for (let i = 0; i < this.allTaskData?.length;i++) {
-            // console.log(res,this.userListData[i],"match data")
-              
-                if(this.allTaskData[i]?.taskId == res?.taskId){
-                  this.allTaskData[i]['taskStatus'] = res.taskStatus
-                  
-                }
-              }
-            })
+    
     });
+
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      // console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                this.allTaskData[i]['taskStatus'] = res.taskStatus
+                
+              }
+            }
+          })
     this._event.taskAddressUpdated().subscribe((res:any)=>{
       for (let i = 0; i < this.allTaskData?.length;i++) {
         // console.log(res,this.userListData[i],"match data")
@@ -192,7 +196,10 @@ export class TaskManagementComponent implements OnInit {
   }
 
   allTaskDetails(data){
-  this._api.getAllTaskData(data?.id).subscribe((res:any)=>{
+    // getTasksForEvent: function (req, res, next) {
+      // const { eventUUID, taskStatus } = req.query;
+  
+  this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
     this.allTaskData = res?.taskList;
   })
