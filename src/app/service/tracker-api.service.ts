@@ -1189,8 +1189,8 @@ exitGroup(data){
     );
   }
 
-  getAllTaskData(status) {
-    let url = this.util.getTaskUrl(`getEventTasks?taskStatus=${status}`);
+  getAllTaskData(eventId,status) {
+    let url = this.util.getTaskUrl(`getEventTasks?eventUUID=${eventId}&taskStatus=${status}`);
     return this._http.get(url, {
       withCredentials: true
     }).pipe(
@@ -1209,4 +1209,26 @@ exitGroup(data){
       error => this.error('created task assign unsucessfully!', error)
     ))
   }
+
+  sendCompanyDetails(data){
+    let url = this.util.getApiUrl('updateCompany');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
+  }
+  getCompanyDetails() {
+    let url = this.util.getApiUrl(`getEventDetails`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('get task assign data', data),
+        error => this.error('get task assign data', error)
+      )
+    );
+  }
+
 }

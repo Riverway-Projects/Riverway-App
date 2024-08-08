@@ -384,11 +384,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
           setInterval(()=>{
            
             for(let i = 0;i < this.data?.length;i++){
-              console.log(this.data[i]?.utcTime,typeof this.data[i]?.utcTime,"utc time type checking")
-              if(this.data[i]?.utcTime != undefined){
+              console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+              if(this.data[i]?.utcTS != undefined){
                 let d =  new Date().toISOString();
                 let t1 = new Date(d);
-                let t2 = new Date(this.data[i].utcTime);
+                let t2 = new Date(this.data[i].utcTS);
                 let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
                 console.log(dif,this.data[i],"diff")
                 if(dif > 15){
@@ -437,7 +437,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
     user.currentTS = location?.currentTS;
     this.deliveryloc = loc;
     this.origin = this.deliveryloc;
-    user['utcTime'] = location?.utcTime;
+    user['utcTS'] = location?.utcTS;
     user['isStatus'] = false;
     user['errorSelected'] = false;
     user['isGreyOut'] = false;
@@ -464,9 +464,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
 statusShowFun(data:any,i:any){
   this.data[i]['errorSelected'] = true;
-  let utctime =  new Date().toISOString();
-   let t1 = new Date(utctime);
-   let t2 = new Date(data?.utcTime);
+  let utcTS =  new Date().toISOString();
+   let t1 = new Date(utcTS);
+   let t2 = new Date(data?.utcTS);
   let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
   if(gap < 60){
    this.data[i]['timeGap'] = Math.floor(gap) + 'secs';

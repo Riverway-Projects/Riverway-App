@@ -267,8 +267,8 @@ distance:any;
 
   ngOnInit() {
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
-          //  this._event.groupEventsSubscribe(edata);
-          //  this.locservice.groupEventsSubscribe(edata);
+           this._event.groupEventsSubscribe(edata);
+           this.locservice.groupEventsSubscribe(edata);
     this.emailField = true;
     this.mobileField = true;
     this. emailFormVal();
@@ -325,22 +325,19 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "altitude": position.coords.altitude,
                   "altitudeAccuracy": position.coords.altitudeAccuracy,
                   "heading": position.coords.heading,
-                 "speed": position.coords.speed,
-                  "loctimestamp": position.timestamp,
-                  "userName": users['usersData'][i].userName,
-                  "userUUID": users['usersData'][i].userUUID,
-                  "eventId": this.eventObj['eventUUID'],
-                  "trackFrom": users['usersData'][i]?.trackFrom,
-                  "currentTS": new Date().getTime(),
-                  "utcTime" : new Date().toISOString()
+                  "speed": position.coords.speed,
+                  "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  "locTS": position.timestamp,
+                  "utcTS" : new Date().toISOString()
                 }
                 if(this.currentUserDataMap["trackFrom"] == "Web App"){
                 this.locservice.updateSocketLocation(obj);
                 }
               }else{
-                users['usersData'][i]['taskAssignList'] = [];
+                
               }
-              users['usersData'][i]['utcTime'] = new Date().toDateString();
+              users['usersData'][i]['taskAssignList'] = [];
+              users['usersData'][i]['utcTS'] = new Date().toDateString();
               users['usersData'][i]['isStatus'] = false;
               users['usersData'][i]['isGreyOut'] = false;
               users['usersData'][i]['infoSelected'] = false;
@@ -355,8 +352,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             
               let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['usersData'][i]['userUUID'], userUUID: users['usersData'][i]['userUUID'],
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
-              // this._event.userEventsSubscribe(udata);
-              // this.locservice.userEventsSubscribe(udata);
+              this._event.userEventsSubscribe(udata);
+              this.locservice.userEventsSubscribe(udata);
               users['usersData'][i].locationHandler =  (loc)=>{
                  this.updateUserLocation(users['usersData'][i],loc);
                }
@@ -532,7 +529,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       if(result?.length > 0){
       }else{
         let useradded = res?.userObject;
-        useradded['utcTime'] = new Date().toISOString();
+        useradded['utcTS'] = new Date().toISOString();
         useradded['isStatus'] = false;
         useradded['isGreyOut'] = false;
         useradded['infoSelected'] = false;
@@ -541,7 +538,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded['userInfoShow'] = true;
         useradded['selectedTask'] = 0;
         this.userListData.push(useradded);
-        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTime:useradded['utcTime'], source: "web" }
+        let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
         this.useraddedfitboundshow = true;
@@ -639,24 +636,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
             if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
               taskdata = this.userListData[i];
-              
               console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j]")
               this.currentTaskData = this.userListData[i]?.taskAssignList[j];
-              if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
-                if(res?.taskStatus == 1){
-                  this.toastr.success(`${this.userListData[i]?.userName}- task accepted`)
-                }else if(res?.taskStatus == -1){
-                  this.toastr.success(`${this.userListData[i]?.userName}- task rejected`)
-                }else if(res?.taskStatus == 2){
-                  this.toastr.success(`${this.userListData[i]?.userName}- task ended`)
-                }else if(res?.taskStatus == 2){
-                  this.toastr.success(`${this.userListData[i]?.userName}- task In-progress`)
-                }
-                else{
-        
-                }
-                
-              }
+             
               if(this.userListData[i]['selectedTask'] != res?.taskStatus){
                 this.userListData[i]?.taskAssignList.splice(j,1);
               }else{
@@ -664,6 +646,21 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               }
           }
          
+        }
+        if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
+          if(res?.taskStatus == 1){
+            this.toastr.success(`${this.userListData[i]?.userName}- task accepted`)
+          }else if(res?.taskStatus == -1){
+            this.toastr.success(`${this.userListData[i]?.userName}- task rejected`)
+          }else if(res?.taskStatus == 2){
+            this.toastr.success(`${this.userListData[i]?.userName}- task ended`)
+          }else if(res?.taskStatus == 3){
+            this.toastr.success(`${this.userListData[i]?.userName}- task In-progress`)
+          }
+          else{
+  
+          }
+          
         }
 
         if(this.userListData[i]['selectedTask'] == res?.taskStatus){
@@ -747,10 +744,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
-  if(this.userListData[i]?.utcTime != undefined){
+  if(this.userListData[i]?.utcTS != undefined){
     let d =  new Date().toISOString();
     let t1 = new Date(d);
-    let t2 = new Date(this.userListData[i].utcTime);
+    let t2 = new Date(this.userListData[i].utcTS);
     let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
     if(dif > 15){
       this.userListData[i]['isStatus'] = true;
@@ -802,7 +799,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   updateUserLocation(user:any,location:any){
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
-   user['utcTime'] = location?.utcTime;
+   user['utcTS'] = location?.utcTS;
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
@@ -873,7 +870,24 @@ for(let i = 0;i < this.userListData?.length;i++){
                         // };
                         let obj;
             
-                        if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator && this.currentTaskData != undefined && this.currentTaskData !=null){
+                      //   if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator && this.currentTaskData != undefined && this.currentTaskData !=null){
+                      //   obj = {
+                      //     "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
+                      //     "accuracy": position.coords.accuracy,
+                      //     "altitude": position.coords.altitude,
+                      //     "altitudeAccuracy": position.coords.altitudeAccuracy,
+                      //     "heading": position.coords.heading,
+                      //     "speed": position.coords.speed,
+                      //     "loctimestamp": position.timestamp,
+                      //     // "userName": this._appContext.currentUser.userName,
+                      //     // "userUUID": this._appContext.currentUser.userUUID,
+                      //     // "eventId": this.eventObj['eventUUID'],
+                      //     "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
+                      //     "locTS": position.timestamp,
+                      //     "utcTS" : new Date().toISOString(),
+                      //     "taskId":this.currentTaskData?.taskId
+                      //   }
+                      // }else{
                         obj = {
                           "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
                           "accuracy": position.coords.accuracy,
@@ -881,30 +895,11 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "altitudeAccuracy": position.coords.altitudeAccuracy,
                           "heading": position.coords.heading,
                           "speed": position.coords.speed,
-                          "loctimestamp": position.timestamp,
-                          "userName": this._appContext.currentUser.userName,
-                          "userUUID": this._appContext.currentUser.userUUID,
-                          "eventId": this.eventObj['eventUUID'],
-                          "currentTS": new Date().getTime(),
-                          "utcTime" : new Date().toISOString(),
-                          "taskId":this.currentTaskData?.taskId
+                          "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
+                          "locTS": position.timestamp,
+                          "utcTS" : new Date().toISOString()
                         }
-                      }else{
-                        obj = {
-                          "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                          "accuracy": position.coords.accuracy,
-                          "altitude": position.coords.altitude,
-                          "altitudeAccuracy": position.coords.altitudeAccuracy,
-                          "heading": position.coords.heading,
-                          "speed": position.coords.speed,
-                          "loctimestamp": position.timestamp,
-                          "userName": this._appContext.currentUser.userName,
-                          "userUUID": this._appContext.currentUser.userUUID,
-                          "eventId": this.eventObj['eventUUID'],
-                          "currentTS": new Date().getTime(),
-                          "utcTime" : new Date().toISOString()
-                        }
-                      }
+                      // }
                     // if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
                     //   console.log("location from browser same",obj)
                     //   // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
@@ -1478,9 +1473,9 @@ getLat(data){
     }
     statusShowFun(data:any,i:any){
      this.userListData[i]['errorSelected'] = true;
-     let utctime =  new Date().toISOString();
-      let t1 = new Date(utctime);
-      let t2 = new Date(data?.utcTime);
+     let utcTS =  new Date().toISOString();
+      let t1 = new Date(utcTS);
+      let t2 = new Date(data?.utcTS);
      let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
      if(gap < 60){
       this.userListData[i]['timeGap'] = Math.floor(gap) + 'secs';
@@ -1724,9 +1719,15 @@ let task = {
     this._logger.info("UI","update Task Status",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
     this._logger.info("UI","event task subscribe",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:evTaskId});
     this._logger.info("UI","location task subscribe",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:evTaskId});
-    this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = false;
-    this.userListData[i]['taskInprogressPopup'].push(this.userListData[i]['taskAssignPopup'][j]);
-    this.userListData[i]['taskInprogressPopup'][this.userListData[i]?.taskInprogressPopup?.length - 1]['taskInprogressData'] = true;
+    console.log(this.userListData[i],"this.userListData[i]['taskAssignPopup']")
+    console.log(this.userListData[i]?.taskInprogressPopup,"this.userListData[i]?.taskInprogressPopup")
+    let inTask = data;
+    console.log(data,"data checking")
+    // inTask = this.userListData[i].taskAssignPopup[j];
+    inTask!.taskInprogressData = true;
+    // Object.assign(data, { taskInprogressData: true });
+    this.userListData[i]?.taskInprogressPopup.push(inTask);
+   // this.userListData[i]!.taskInprogressPopup[this.userListData[i]?.taskInprogressPopup?.length - 1]!.taskInprogressData = true;
     this.userListData[i]['taskAssignPopup'].splice(j,1);
     console.log(this.userListData[i]['taskAssignPopup'],"this.userListData[i]['taskAssignPopup']")
     console.log(this.userListData[i]?.taskInprogressPopup,"this.userListData[i]?.taskInprogressPopup")
@@ -1751,7 +1752,7 @@ let task = {
       this.userListData[i]?.taskAssignList.push(taskdataStore);
       console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
     }
-        this.audio.nativeElement?.stop();
+       this.audio.nativeElement?.stop();
     
     // for(let i = 0; i < this.userListData?.length;i++){
     //   if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -1791,7 +1792,8 @@ let task = {
   
 }
 inprogressCancelTask(task,task1,ti,tj){
-  this.userListData[ti]?.taskInprogressData.splice(tj,1);
+  console.log(this.userListData[ti],"this.userListData[ti]")
+  this.userListData[ti]?.taskInprogressPopup.splice(tj,1);
 }
 inProgressTask(user,data,i,j){
   this.loading = true;

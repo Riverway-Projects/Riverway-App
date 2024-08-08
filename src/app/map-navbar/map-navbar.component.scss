@@ -1785,7 +1785,7 @@ ul#get_direction_content.newdid {
   margin-top: 10px;
 }
 .cancel{
-background: #fa2a2d;
+background: #fa2a2d !important;
 }
 .choose-img{
   font-size: 16px;
@@ -1816,6 +1816,7 @@ background: #fa2a2d;
 .apply-bg{
   border: 1px solid #0077b6;
   background-color: #0077b6 !important;
+  cursor: pointer;
 }
 .apply-btn-disable{
   background-color: gray !important;

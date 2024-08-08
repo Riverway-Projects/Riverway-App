@@ -37,7 +37,7 @@ export class LocationEventService {
     let utility = new Utility();
     this.url = utility.getLocationUrl('');
     this.socket = io(this.url, {
-      query: { token: token },
+      query: { token: token,source:"web" },
       transports: ['websocket'],
       upgrade: false
       // reconnection: true,
