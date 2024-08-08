@@ -83,13 +83,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
   currentuser;
   customerAddressModel = "";
   mapmove:boolean = false;
+  headerCompanyData;
   ngOnInit() {
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
     // console.log(url,ots,"url")
     this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
       console.log(res,"res ots")
-     
+     this.headerCompanyData = res;
       this.customerRoomid = res;
       let socketTaskId = {
         taskId:res?.roomId

@@ -1,5 +1,5 @@
 import { Router } from "@angular/router";
-import { Component, OnInit, ElementRef, ViewChild, Input } from "@angular/core";
+import { Component, OnInit, ElementRef, ViewChild, Input, Inject } from "@angular/core";
 
 import QRCode from 'qrcode';
 // import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
@@ -18,6 +18,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 export class HeaderComponent implements OnInit {
   @ViewChild('qrCanvasss', { read: ElementRef }) qrCanvasss: ElementRef<HTMLCanvasElement>;
 @Input() type; 
+@Input()headerCompanyData;
   promptEvent: any;
 
   isMobileDevice = false;
@@ -63,6 +64,7 @@ export class HeaderComponent implements OnInit {
         width:'600px',
         height:'350px',
         panelClass: 'company-details-div',
+        data: this.headerCompanyData,
   
       }); 
   }
@@ -289,11 +291,10 @@ export class HeaderComponent implements OnInit {
 })
 
 export class CompanyDetailsPopup implements OnInit {
-
-  constructor() { }
+  constructor(@Inject(MAT_DIALOG_DATA) public data: any) { }
 
   ngOnInit() {
-
+    console.log(this.data, "Customer data checking")
   }
 
 

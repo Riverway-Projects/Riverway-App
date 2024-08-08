@@ -5,13 +5,16 @@
     </div>
   </div>
 <!-- Below HTML render only in customer view start-->
-<div *ngIf="type === 'deliverycomp'" class="menu-container w-100">
+<div *ngIf="type === 'deliverycomp'"  class="menu-container w-100">
   <div class="row company-details-div">
     <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 header-main-col mbl-view-hide">
       <div class="logo-middle-text-div">
       <div class="mbl-view-hide">
-        <img class="company-logo" src="../../assets/img/apple-logo.png">
-        <p class="company-name  support-icon-head company-name-mbl"> Apple Technologies</p>
+        <!-- <p>{{headerCompanyData | json}}</p> -->
+        <img class="company-logo" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
+        <p class="company-name  support-icon-head company-name-mbl"> 
+          {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
+        </p>
       </div>
       <div class="where-is-my-delivery-div">
         <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
@@ -34,10 +37,12 @@
   <!--Header rider profile details html start-->
   <span class="where-is-my-delivery mbl-view-show mbl-view-title">Where Is My Delivery</span>
             <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
-              <img class="header-rider-img" src="../../assets/img/user_img2.png">
+              <img class="header-rider-img" src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}">
             </div>
-            <p class="float-end mb-0 header-rider-name">Samee Shaik<br>
-              <span class="header-rider-tagline">I am a student doing a part-time job</span><span (click)="gridMenu()" class="know-more" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Know more">&nbsp;Know more</span> <br>
+            <p class="float-end mb-0 header-rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}<br>
+              <span class="header-rider-tagline">{{headerCompanyData?.tasker?.riderTag ? headerCompanyData?.tasker?.riderTag:'At your service'}}</span>
+              <span (click)="gridMenu()" class="know-more" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Know more">&nbsp;Know more</span> 
+              <br>
             </p>
   <!--Header rider profile details html end-->
   <!--Rider details slide html start-->
@@ -57,27 +62,25 @@
                         <div class="dp">
                           <div class="dp-arc-outer"></div>
                           <div class="dp-arc-inner"></div>
-                          <img src="../../assets/img/user_img2.png" width="100" height="100">
+                          <img src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}" width="100" height="100">
                         </div>
                         <div class="desc">
                           <div class="text-center details-name-div">
-                            <p class="mb-0 details-name"><span></span>Samee Shaik</p>
-                            <p class="mb-0 details-tagline">I am a student doing a part-time job</p>
+                            <p class="mb-0 details-name">
+                              <!-- <span></span> -->
+                              {{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}
+                            </p>
+                            <p class="mb-0 details-tagline">{{headerCompanyData?.tasker?.riderTag ? headerCompanyData?.tasker?.riderTag:'At your service'}}</p>
                           </div>
                       <div class="details-company-div">
                         <p class="mb-0 details-lable">Company Name</p>
-                        <p class="text-dark details-data">Elpis IT Solutions</p>
+                        <p class="text-dark details-data">
+                          {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
+                        </p>
                       </div>
                       <div class="details-rider-bio">
                           <p class="mb-0 details-lable">Rider BIO</p>
-                          <p class="text-dark details-data details-bio-scroll ">Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
-                            Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
-                            when an unknown printer took a galley of type and scrambled it to make a type
-                              specimen book. It has survived not only five centuries, but also the leap
-                              into electronic typesetting, remaining essentially unchanged. It was
-                                popularised in the 1960s with the release of Letraset sheets containing 
-                                Lorem Ipsum passages, and more recently with desktop publishing software 
-                                like Aldus PageMaker including versions of Lorem Ipsum.</p>
+                          <p class="text-dark details-data details-bio-scroll ">{{headerCompanyData?.tasker?.riderBio ? headerCompanyData?.tasker?.riderBio:'No further description available for this user'}}</p>
                         </div>
                       </div>
                       </div>
