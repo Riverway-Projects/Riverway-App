@@ -1,15 +1,15 @@
 import config from "../config/config";
 
 export const environment = {
-  app: process.env.FE_APP,
-  production: process.env.IS_PROD,
-  environment: process.env.ENVIRONMENT,
-  apiURL: process.env.API_SERVER_URL,
-  eventSocketURL: process.env.EVENT_SOCKET_URL,
-  loggerSocketURL: process.env.LOGGER_URL,
-  trackerEventSocketURL: process.env.EVENT_SOCKET_URL,
-  locationSocketURL: process.env.LOCATION_SOCKET_URL,
-  
+  app: "rw-tracker-stg",
+  production: false,
+  environment: "tracker-stg",
+  apiURL: "https://tracker-stg-api.riverway.in",
+  eventSocketURL: "https://tracker-stg-event.riverway.in",
+  loggerSocketURL: "https://tracker-stg-log.riverway.in",
+  trackerEventSocketURL: "https://tracker-stg-event.riverway.in",
+  locationSocketURL: "https://tracker-stg-loc.riverway.in",
+
   iotURL: "https://iot.riverway.in",
   rtcSocketURL: "https://rtctrk.riverway.in",
   conferenceServer: "https://mediat.riverway.in",
