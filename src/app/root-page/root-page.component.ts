@@ -210,6 +210,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
           this.appContext.allEvents = res?.eventList;
         });
       }
+      this.showTrackerDialog = false;
     });
 
     this.rtc.waitForConnectionTrigger.subscribe((data) => {
@@ -244,10 +245,11 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       this.appContext.eventData = res['eventData'];
       this.appContext.eventToken = res['token'] 
       this.appContext.currentUser = res['userData'];
+      this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App"
       // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
       localStorage.setItem("trackereventtoken",res['eventData']['token']);
       console.log(this.appContext,"this.appContext")
-      this.trackerEventLocation.listeners(this.appContext.eventData?.token);
+      this.trackerEventLocation.listeners(this.appContext.eventData?.token,this.appContext.currentUser?.trackFrom);
       this.event.init(this.appContext.eventData?.token);
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
