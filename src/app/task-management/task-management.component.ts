@@ -544,6 +544,8 @@ export class TaskManagementComponent implements OnInit {
     if(st === '0'){
       res = 'Assigned';
     }else if(st === '1'){
+      res = "Accepted";
+    }else if(st === '3'){
       res = "In Progress";
     }else if(st === '2'){
       res = "Completed";
