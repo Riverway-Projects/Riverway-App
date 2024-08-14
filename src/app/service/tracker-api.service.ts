@@ -1160,6 +1160,15 @@ getTaskInfoDetailsForCustomer(data:any){
       error => this.error('created task assign unsucessfully!', error)
     ))
 }
+exitGroup(data){
+  let url = this.util.getApiUrl('exit');
+  return this._http.post(url, data, {
+    withCredentials: true
+  }).pipe(tap( // Log the result or error
+    data => this.log('exit group sucessfully', data),
+    error => this.error('exit group unsucessfully!', error)
+  ))
+}
   //create assign api end here
   getAllEvents() {
     return this._http.get(
@@ -1180,8 +1189,8 @@ getTaskInfoDetailsForCustomer(data:any){
     );
   }
 
-  getAllTaskData(status) {
-    let url = this.util.getTaskUrl(`getEventTasks?taskStatus=${status}`);
+  getAllTaskData(eventId,status) {
+    let url = this.util.getTaskUrl(`getEventTasks?eventUUID=${eventId}&taskStatus=${status}`);
     return this._http.get(url, {
       withCredentials: true
     }).pipe(
@@ -1192,12 +1201,42 @@ getTaskInfoDetailsForCustomer(data:any){
     );
   }
   sendCustomerFeedBack(data){
-    let url = this.util.getTaskUrl('feedback');
+    let url = this.util.getCustomerUrl('feedback');
     return this._http.post(url, data, {
       withCredentials: true
     }).pipe(tap( // Log the result or error
       data => this.log('created task assign sucessfully!', data),
       error => this.error('created task assign unsucessfully!', error)
+    ))
+  }
+
+  sendCompanyDetails(data){
+    let url = this.util.getApiUrl('updateCompany');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('created task assign sucessfully!', data),
+      error => this.error('created task assign unsucessfully!', error)
+    ))
+  }
+  getCompanyDetails() {
+    let url = this.util.getApiUrl(`getEventDetails`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('get task assign data', data),
+        error => this.error('get task assign data', error)
+      )
+    );
+  }
+  sendRiderInfoMore(data){
+    let url = this.util.getApiUrl('updateRider');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('rider info added sucessfully!', data),
+      error => this.error('rider info added unsucessfully!', error)
     ))
   }
 }

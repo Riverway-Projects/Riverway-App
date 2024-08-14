@@ -174,14 +174,16 @@
             <div *ngIf="filterStatusInMobileShow" class="filter-dropdown-div">
             <button (click)="filterByStatusMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
-            <mat-form-field class="example-form">
-              <mat-select   placeholder="Filter By Status">
+              <form [formGroup]="selectedTaskForm">
+              <mat-form-field class="example-form">
+              <mat-select   placeholder="Filter By Status" formControlName="selectedStatus">
                 <!-- <mat-option value="All">All </mat-option> -->
                 <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item?.title}}</mat-option>
                   <!-- <mat-option value="Rejected">Rejected </mat-option>
                   <mat-option value="Delivered">Delivered</mat-option> -->
-              </mat-select>
-          </mat-form-field>
+                </mat-select>
+                </mat-form-field>
+              </form>
              </div>
             </div>
            <!--Filter by status mobile dropdown html end-->
@@ -305,14 +307,16 @@
             </mat-form-field>
           </div>
           <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 desktop-edit">
+            <form [formGroup]="selectedTaskForm">
             <mat-form-field class="example-form">
-              <mat-select   placeholder="Filter By Status">
+              <mat-select   placeholder="Filter By Status" formControlName="selectedStatus">
                 <!-- <mat-option value="All">All </mat-option> -->
                 <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item.title}}</mat-option>
                   <!-- <mat-option value="Rejected">Rejected </mat-option>
                   <mat-option value="Delivered">Delivered</mat-option> -->
               </mat-select>
           </mat-form-field>
+        </form>
           </div>
         </div>
         <div class="row">

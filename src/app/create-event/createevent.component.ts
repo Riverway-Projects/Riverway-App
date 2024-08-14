@@ -103,12 +103,13 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['translateLanguage'] = "en";
             this.appContext.currentUser['autoPopup'] = false;
             this.appContext.currentUser['autoPopupDelay'] = "5";
-            this.appContext.currentUser['trackFrom'] = "Web App";
+            this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App";
             localStorage.setItem("trackertoken", data['data']['userData']['token']);
+            localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
             // this.rtc.init(data['data']['userData']['token']);
             console.log(data,"listeners create")
-            this.event.init(data['data']['userData']['token']);
-            this.locationService.listeners(data['data']['eventData']['token']); 
+            this.event.init(data['data']['eventData']['token']);
+            this.locationService.listeners(data['data']['eventData']['token'],this.appContext.currentUser['trackFrom']); 
             // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
@@ -122,7 +123,7 @@ adminSubmitShow:boolean = true;
             //   this.appContext['joinEventLink'] = otu['OneTimeURL'].replace(/\/app\?/, "/join-group?").replace(/staging3/g, "falcon").replace(/mutrack/g, "meet");
             // });
 
-            if (environment.environment == 'production' || environment.environment == 'testing' || environment.environment == 'development'){
+            if (environment.environment != 'local'){
               this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
 
             this.logger.connectionObserver.subscribe(mydata => {
@@ -181,7 +182,7 @@ adminSubmitShow:boolean = true;
       this.api?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
      
         console.log(res,"cureent details");
-        
+        localStorage.setItem("trackereventtoken",res['eventData']['token']);
         this.appContext.eventData = res['eventData'];
         this.appContext.eventToken = res['eventData']['token']; 
         this.appContext.currentUser = res['userData'];
@@ -189,18 +190,18 @@ adminSubmitShow:boolean = true;
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
         this.appContext.currentUser['autoPopupDelay'] = "5";
-        this.appContext.currentUser['trackFrom'] = "Web App";
+        this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App";
         console.log(this.appContext,"this.appContext");
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
         // this.trackerEventService.eventInit(res['userData']['token']);
-        this.event.init(res['userData']['token']);
-        this.locationService.listeners(res['eventData']['token']); 
+        this.event.init(res['eventData']['token']);
+        this.locationService.listeners(res['eventData']['token'],this.appContext.currentUser['trackFrom']); 
         this.appContext["nextDialog"] = "tracker"
         this.hide.next(true);
         this.nextDialog.next(true);
 
-        if (environment.environment == 'production' || environment.environment == 'testing'|| environment.environment == 'development'){
+        if (environment.environment != 'local'){
           this.logger.loggerinit(res['userData']['token'], { user: res['userData'] });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
@@ -221,11 +222,12 @@ adminSubmitShow:boolean = true;
       this.appContext.currentUser['translateLanguage'] = "en";
       this.appContext.currentUser['autoPopup'] = false;
       this.appContext.currentUser['autoPopupDelay'] = "5";
-      this.appContext.currentUser['trackFrom'] = "Web App";
+      this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App";
       this.appContext.currentUser['token'] = localStorage.getItem("trackertoken");
+      localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
       this.trackerEventService.eventInit(this.appContext.currentUser['token']);
-      this.event.init(this.appContext.currentUser['token']);
-      this.locationService.listeners(this.appContext.eventData['token']); 
+      this.event.init(this.appContext.eventData['token']);
+      this.locationService.listeners(this.appContext.eventData['token'],this.appContext.currentUser['trackFrom']); 
       this.hide.next(true);
       this.nextDialog.next(true);
     })

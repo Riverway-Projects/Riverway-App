@@ -422,6 +422,9 @@ width: 120px;
 background: transparent;
 text-transform: capitalize;
 margin-bottom: 0px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .chat_box .title_top_chat .order-id{
     font-size: 12px !important;
@@ -452,6 +455,12 @@ font-size: 13px;
 }
 #team_info_list .info-icon{
   color: #0277b6 !important;
+  font-size: 18px;
+  padding: 8px 0px;
+}
+.team_info_list .text-style{
+  font-weight: bolder;
+  font-size: 14px;
 }
 #team_info_list .details{
   position: relative;
@@ -5715,4 +5724,171 @@ p{
 }
 ::ng-deep ul.call_action_ul {
   list-style: none !important;
+}
+
+::ng-deep .riderInfoMore{
+  display: flex;
+  width: 100%;
+  .more-info{
+    position: absolute;
+    left: 0px;
+    top: 125px;
+    background-color: #fb8417;
+    z-index: 99;
+    font-size: 12px;
+    line-height: 0px;
+    /* width: 60px; */
+    /* height: 30px; */
+    padding: 3px 5px;
+    color: white;
+    font-weight: bold;
+  }
+  .info-icon{
+    position: relative;
+    top: 3px;
+    font-size: 16px;
+  }
+ #sidebarMenu {
+    // height: 400px;
+    height: 250px;
+    position: fixed;
+    left: 0px;
+    // top: 95px;
+    top: 135px;
+    z-index: 99;
+    // width: 300px;
+    width: 290px;
+    margin-top: -10px;
+     transform: translateX(-350px);
+    transition: transform 205ms ease-in-out;
+    background:#ffffff;
+    box-shadow: -5px 0px 8px 0px rgba(0,0,0,0.35);
+    -webkit-box-shadow: -5px 0px 8px 0px rgba(0,0,0,0.35);
+    -moz-box-shadow: -5px 0px 8px 0px rgba(0,0,0,0.35);
+    }
+    .sidebarMenuInner{
+    margin:0;
+    // padding:0;
+    padding: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    // height: 320px;
+    height: 195px;
+    }
+    input[type=checkbox] {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    display: none;
+    }
+    .sidebarIconToggle {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    cursor: pointer;
+    position: absolute;
+    z-index: 99;
+    height: 100%;
+    width: 100%;
+    top: 13px;
+    right: 4px;
+    height: 45px;
+    width: 30px;
+    }
+    .spinner {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    position: absolute;
+    height: 3px;
+    width: 100%;
+    background-color: #3B86FF;
+    }
+    .horizontal {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    position: relative;
+    float: left;
+    margin-top: 3px;
+    }
+    .diagonal.part-1 {
+    position: relative;
+    transition: all 0.3s;
+    box-sizing: border-box;
+    float: left;
+    }
+    .diagonal.part-2 {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    position: relative;
+    float: left;
+    margin-top: 3px;
+    }
+    input[type=checkbox]:checked ~ .sidebarIconToggle > .horizontal {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    opacity: 0;
+    }
+    input[type=checkbox]:checked ~ .sidebarIconToggle > .diagonal.part-1 {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    transform: rotate(135deg);
+    margin-top: 8px;
+    }
+    input[type=checkbox]:checked ~ .sidebarIconToggle > .diagonal.part-2 {
+    transition: all 0.3s;
+    box-sizing: border-box;
+    transform: rotate(-135deg);
+    margin-top: -9px;
+    }
+    .close-icon{
+    font-size: 18px;
+    font-weight: bold;
+    color: #43425D;
+    position: relative;
+    top: 0px;
+    right: 4px;
+    height: 28px;
+    }
+    .select-grid-heading{
+    color: #000000b3 !important;
+    font-size: 18px;
+    width: 80%;
+    float: left;
+    margin-bottom: 0px;
+    position: relative;
+    top: 10px;
+    left: 8%;
+    text-align: center;
+    font-weight: bold;
+    }
+    .select-grid-heading-div{
+      height: 50px;
+      border-bottom: 2px solid #0000004a;
+    }
+    .grid-text{
+    margin-bottom: 0px;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 10px 15px;
+    }
+    .sidebarMenuInner .ps__rail-y.ps--clicking .ps__thumb-y, .ps__rail-y:focus>.ps__thumb-y, .ps__rail-y:hover>.ps__thumb-y {
+    background-color: #999;
+    width: 14px !important;
+    }
+    .sidebarMenuInner .ps__thumb-y {
+    -webkit-transition: background-color .2s linear,width .2s ease-in-out;
+    right: 7px !important;
+    transition: background-color .2s linear,width .2s ease-in-out;
+    width: 6px;
+    }
+    .submit-btn{
+      background: #fb8416;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .mat-raised-button.mat-button-disabled {
+      box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0.2), 
+      0px 0px 0px 0px rgba(0, 0, 0, 0.14), 
+      0px 0px 0px 0px rgba(0, 0, 0, 0.12);
+  }
 }

@@ -13,8 +13,19 @@ export class APIInterceptor implements HttpInterceptor {
     httpRequest: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
+    console.log(httpRequest,"httpRequest")
+    console.log(httpRequest?.url.includes("task/createTask"),"matching")
+    let token;
     // let ulmId = sessionStorage.getItem("ulm_sid");
-    const token = localStorage.getItem("trackertoken");
+    if(httpRequest?.url.includes("task/createTask") || 
+      httpRequest?.url.includes("task/updateTaskStatus") ||
+      httpRequest?.url.includes("tracker/updateCompany") ||
+      httpRequest?.url.includes("tracker/getEventDetails")){
+      token = localStorage.getItem("trackereventtoken");
+    }else{
+      token = localStorage.getItem("trackertoken");
+    }
+   
     let headers = {
     //   ulmId,
     };

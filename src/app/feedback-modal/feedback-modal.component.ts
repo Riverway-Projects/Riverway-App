@@ -8,7 +8,7 @@ import { MatDialogRef,MAT_DIALOG_DATA } from '@angular/material/dialog';
 @Component({
   selector: 'app-feedback-modal',
   templateUrl: './feedback-modal.component.html',
-  styleUrls: ['./feedback-modal.component.css','../../assets/css/style-iw.css']
+  styleUrls: ['./feedback-modal.component.scss','../../assets/css/style-iw.css']
 })
 export class FeedbackModalComponent implements OnInit {
   rating:any;

@@ -32,12 +32,12 @@ export class LocationEventService {
     // this.listeners();
   }
 
-  listeners(token) {
+  listeners(token,source) {
     // alert("location socket")
     let utility = new Utility();
     this.url = utility.getLocationUrl('');
     this.socket = io(this.url, {
-      query: { token: token },
+      query: { token: token,source:source },
       transports: ['websocket'],
       upgrade: false
       // reconnection: true,
@@ -195,6 +195,14 @@ directionsOn(){
 disconnectSocket(){
   return new Observable((Subscriber)=>{
     this.socket.on('disconnected',(data:any)=>{
+      Subscriber.next(data)
+    })
+  });
+}
+riderLocForCustomer(){
+  // this.socket.emit('userIdReceived',);
+  return new Observable((Subscriber)=>{
+    this.socket.on('riderLoc',(data:any)=>{
       Subscriber.next(data)
     })
   });

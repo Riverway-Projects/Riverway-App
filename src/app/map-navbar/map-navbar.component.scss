@@ -1785,7 +1785,7 @@ ul#get_direction_content.newdid {
   margin-top: 10px;
 }
 .cancel{
-background: #fa2a2d;
+background: #fa2a2d !important;
 }
 .choose-img{
   font-size: 16px;
@@ -1816,12 +1816,14 @@ background: #fa2a2d;
 .apply-bg{
   border: 1px solid #0077b6;
   background-color: #0077b6 !important;
+  cursor: pointer;
 }
 .apply-btn-disable{
   background-color: gray !important;
   border: 1px solid gray;
   cursor: none;
-  pointer-events: none;
+  // pointer-events: none;
+  cursor: not-allowed !important;
 }
 .submit-btn-bg{
   background:#0077b6;
@@ -1895,8 +1897,8 @@ background: #fa2a2d;
 }
 .prvw{
   text-align: center;
-  font-size: 16px;
-  margin-top: 15px;
+  font-size: 14px;
+  margin-top: 10px;
 }
 .close-btn{
   width: 40px;

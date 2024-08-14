@@ -220,6 +220,11 @@
     position: relative;
     top: 6px;
 }
+.support-icon-head{
+  // top: 25%;
+  top: 30%;
+  position: relative;
+}
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
     display: flex !important;
@@ -243,7 +248,11 @@
     -o-object-fit: scale-down;
     object-fit: scale-down;
     margin-left: 15px;
-    float: left;
+    // float: left;
+    // padding: 5px 5px 0px 0px;
+    padding: 12px 5px 0px 0px;
+    // width: 80px;
+    max-width: 80px;
   }
   .company-name{
       font-size: 18px;
@@ -253,7 +262,8 @@
       float: left;
       margin: 0px;
       white-space: nowrap;
-      width: 80%;
+      // width: 80%;
+      width: 180px;
       overflow: hidden;
       text-overflow: ellipsis;
   }
@@ -261,9 +271,10 @@
     font-size: 18px;
     font-weight: 600;
     color: #ffffff;
-    float: left;
+    // float: left;
     margin: 0px;
     line-height: 1;
+    padding: 0px 0px 0px 5px;
   }
 
   .contact-us{
@@ -299,7 +310,8 @@
   width: fit-content  !important;
 }
    .popup-heading{
-    font-size: 22px;
+    // font-size: 22px;
+    font-size: 18px;
     font-weight: 600;
     color: #333333;
     margin-bottom: 5px;
@@ -350,7 +362,8 @@
   }
   .popup-logo-div{
     // width: 150px;
-    width: 50%;
+    // width: 50%;
+    width: 100%;
     // background-color: #000000;
     text-align: center;
     border-radius: 8px;
@@ -363,7 +376,8 @@
     height: 35px;
     border-radius: 50%;
     position: relative;
-    top: 1px;
+    // top: 1px;
+    top: 5px;
     cursor: pointer;
   }
   .header-rider-img{
@@ -376,11 +390,20 @@
     font-size: 14px;
     font-weight: 600;
     padding: 0px 5px;
-    line-height: 1;
+    line-height: 1.1;
     position: relative;
-    top: 8px;
+    // top: 8px;
+    top: 10px;
     text-align: right;
     padding-bottom: 20px;
+
+    // width: calc(100% - 50px);
+    float: left;
+    text-align: right;
+    white-space: nowrap;
+    width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
    }
    .header-rider-tagline{
     opacity: 0.8;
@@ -392,12 +415,16 @@
     text-overflow: ellipsis;
     display: block;
     float: left;
-    width: 75%;
+    // width: 75%;
+    // width: 200px;
+    width: 130px;
   }
   .support-bottom{
-    position: absolute;
+    // position: absolute;
+    position: fixed;
     right: -7px;
-    top: 70vh;
+    // top: 70vh;
+    bottom: 200px;
     display: block;
     width: 45px;
     height: 45px;
@@ -422,7 +449,8 @@
     // top: 95px;
     top: 62px;
     z-index: 99;
-    width: 300px;
+    // width: 300px;
+    width: 280px;
     margin-top: -10px;
      transform: translateX(350px);
     transition: transform 205ms ease-in-out;
@@ -555,7 +583,8 @@
       font-size: 10px;
       cursor: pointer;
       text-decoration: underline;
-      width: 25%;
+      // width: 25%;
+      width: 60px;
       float: left;
       display: block;
     }
@@ -629,7 +658,7 @@
   border-top-color: #e58201;
   border-radius: 82%;
   top: 0px;
-  left: 60px;
+  left: 50px;
   animation-duration: 3s;
   animation-name: rotate-clock;
   animation-iteration-count: infinite;
@@ -651,8 +680,8 @@
   border: 6px solid transparent;
   border-bottom-color: #0077b6;
   border-radius: 50%;
-  top: -1px;
-  left: 59px;
+  top: 0px;
+  left: 50px;
   // position: absolute;
   // width: calc(100% + 20px);
   // height: calc(100% + 20px);
@@ -730,17 +759,19 @@
    //rider details slide css end
    }
  //media query header start
- @media screen and (max-width:768px), (max-height:500px){
-  .company-details-div{
-    .support-bottom {
-      top: 50vh !important;
-    }
-  } 
-  }
+//  @media screen and (max-width:768px), (max-height:500px){
+//   .company-details-div{
+//     .support-bottom {
+//       top: 50vh !important;
+//     }
+//   } 
+//   }
  @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
-      width: 100%;
+      // width: 100%;
+      width: auto;
+      float: right;
     }
     .company-name-mbl{
       width: 120px !important;
@@ -750,19 +781,20 @@
   }
    .header-rider-name{
     top: 5px !important;
+    width: 120px;
    }
   }
   .mbl-view-show{
-    display: block;
+    display: block !important;
   }
   .mbl-view-hide{
     display: none;
   }
   .header-rider-tagline{
-    display: none;
+    display: none !important;
   }
   .company-logo-popup{
-   width: 100%;
+  //  width: 100%;
    margin: 0 auto !important;
   }
   .mbl-view-title{
@@ -772,6 +804,13 @@
   #sidebarMenu {
     top: 62px !important;
  } 
+ }
+ @media only screen and (max-width:480px){
+  ::ng-deep .company-details-div{
+  .company-name-popup{
+    float: none !important;
+   }
+  }
  }
  @media only screen and (max-width: 600px) {
   .logo-middle-text-div {
@@ -785,13 +824,28 @@
   }
   .where-is-my-delivery{
     font-size: 12px;
-    top: 8px;
+    // top: 8px;
+    top: 4px;
   }
   .company-details-div {
+    .mbl-view-hide{
+      display: none;
+    }
+    .mbl-view-show{
+      display: block !important;
+    }
+    .where-is-my-delivery{
+      font-size: 12px;
+      top: 4px;
+   }
+   .mbl-view-title{
+    float: left;
+    margin-left: 15px;
+    }
     .company-logo{
       margin-left: 0px;
       max-height: 30px;
-      margin: 5px 0px 0px 5px;
+      margin: 0px 0px 0px 5px;
     }
     .where-is-my-delivery-div {
       text-align: right;
@@ -807,7 +861,8 @@
       height: 35px;
       border-radius: 50%;
       position: relative;
-      top: -7px;
+      // top: -7px;
+      top: 0px;
       cursor: pointer;
   }
     .header-rider-name {
@@ -817,7 +872,8 @@
       padding: 0px 5px;
       line-height: 1;
       position: relative;
-      top: -3px;
+      // top: -3px;
+      top: 5px;
       text-align: right;
       padding-bottom: 8px;
     }
@@ -828,7 +884,8 @@
       text-overflow: ellipsis;
     }
   #sidebarMenu{
-    top: 80px;
+    // top: 80px;
+    top: 62px;
   }
   }
 }
@@ -845,10 +902,10 @@
       text-align: right;
     }
     .where-is-my-delivery{
-      font-size: 16px;
+      font-size: 14px;
     }
     .company-name {
-    font-size: 16px;
+    font-size: 14px;
    }
    .company-logo {
     max-height: 30px;

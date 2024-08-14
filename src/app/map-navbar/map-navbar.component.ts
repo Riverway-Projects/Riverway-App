@@ -22,6 +22,7 @@ import { ChatComponent } from '../chat/chat.component';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { TrackerApiService } from '../service/tracker-api.service';
+import { ToastrService } from 'ngx-toastr';
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -119,13 +120,23 @@ export class MapNavbarComponent implements OnInit {
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
         console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
         this.usersList[userUUID].locationHandler =  (loc)=>{
-          console.log(loc,"location checking socket");
-         
            this.updateUserLocation(this.usersList[userUUID],loc)
          }
          this._location.userRoomSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler)
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
+    })
+    this._location.disconnectSocket().subscribe((res:any)=>{
+      this._logger.error("UI","location socket disconnected",res)
+        
+            if(res?.reason == "user left"){
+             delete this.usersList[res?.userUUID];
+             this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+            }
+           
+          
+      
+  
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       let userObj = res;
@@ -1757,46 +1768,74 @@ export class CompanySettingsPopup implements OnInit {
   companySettingsForm: FormGroup;
   IsNonEditableCompany = false;
   editButton = false;
-
   allUsersData = [];
+  selectedFile: File | null = null;
+  errorMessage: string  = '';
+  companyDetailsData;
+  off = "off";
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
-    private formBuilder: FormBuilder) { }
+    private formBuilder: FormBuilder,private toastr: ToastrService,
+    private logger: LoggerService) { }
 
   ngOnInit() {
     this.companySettingsFormVal();
-    // this.getAllusersBasedOnEventId();
+    this.getcompanyDetails();
+  }
+  getcompanyDetails(){
+    this._api.getCompanyDetails().subscribe((res:any)=>{
+      console.log(res,"company res");
+      this.logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+      this.companyDetailsData = res?.eventDetails;
+      this.companySettingsForm.controls['comName']?.setValue(this.companyDetailsData?.comName ? this.companyDetailsData?.comName : null);
+      this.companySettingsForm.controls['comDesc']?.setValue(this.companyDetailsData?.comDesc ? this.companyDetailsData?.comDesc : null);
+      this.companySettingsForm.controls['comPhone']?.setValue(this.companyDetailsData?.comPhone ? this.companyDetailsData?.comPhone : null);
+      this.companySettingsForm.controls['comEmail']?.setValue(this.companyDetailsData?.comEmail ? this.companyDetailsData?.comEmail : null);
+      this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null);
+      this.croppedImage = this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : "";
+      // this.companySettingsForm.controls['comLogo']?.setValue(this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : null);
+
+    },
+    err=>{
+      console.log(err,"get company error");
+      this.logger.error("UI","getTaskAssignData API error",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    }
+    )
   }
   companySettingsFormVal(){
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
     this.companySettingsForm = this.formBuilder.group({
-      'companyName': [null, Validators.required],
-      'companyDescription':[null, Validators.required],
-      'companyPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
-      'email': [null, [Validators.required, Validators.pattern(emailregex)]],
-      'companyAddress': [null, Validators.required]
+      'comName': [null, Validators.required],
+      'comDesc':[null, Validators.required],
+      'comPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
+      'comEmail': [null, [Validators.required, Validators.pattern(emailregex)]],
+      'comAddr': [null, Validators.required],
+      // 'comLogo':[null,Validators.required]
    });
-   console.log(this.companySettingsForm.value,"Company Settings Form Value")
+  //  console.log(this.companySettingsForm.value,"Company Settings Form Value")
   }
-  get companyName() {
-    return this.companySettingsForm.get('companyName') as FormControl
+  // get comLogo() {
+  //   return this.companySettingsForm.get('comLogo') as FormControl
+  // }
+  get comName() {
+    return this.companySettingsForm.get('comName') as FormControl
   }
-  get companyDescription() {
-    return this.companySettingsForm.get('companyDescription') as FormControl
+  get comDesc() {
+    return this.companySettingsForm.get('comDesc') as FormControl
   }
-  get companyPhone() {
-    return this.companySettingsForm.get('companyPhone') as FormControl
+  get comPhone() {
+    return this.companySettingsForm.get('comPhone') as FormControl
   }
-  get email() {
-    return this.companySettingsForm.get('email') as FormControl
+  get comEmail() {
+    return this.companySettingsForm.get('comEmail') as FormControl
   }
-  get companyAddress() {
-    return this.companySettingsForm.get('companyAddress') as FormControl
+  get comAddr() {
+    return this.companySettingsForm.get('comAddr') as FormControl
   }
   getErrorEmail() {
-    return this.companySettingsForm.get('email').hasError('required') ? 'Email is required' :
-      this.companySettingsForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
-        this.companySettingsForm.get('email').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
+    return this.companySettingsForm.get('comEmail').hasError('required') ? 'Email is required' :
+      this.companySettingsForm.get('comEmail').hasError('pattern') ? 'Not a valid emailaddress' :
+        this.companySettingsForm.get('comEmail').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
   }
   companySubmit(){
       this.IsNonEditableCompany = true;
@@ -1806,32 +1845,7 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  submit(){
-    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit CShecking")
-  }
-  // getAllusersBasedOnEventId(){
-  //   this.allUsersData = [];
-  //   this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
-  //     let user = users['usersData'];
-  //     for(let i = 0; i < user?.length;i++){
-  //       console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
-  //       if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
-          
-  //       }else{
-          
-  //         user[i]['selected'] = false;
-  //         this.allUsersData.push(user[i]);
-  //         console.log(user[i],"user[i]")
-  //         // this.allUsersData['selected'] = false;
-
-  //       }
-  //     console.log(this.allUsersData,"report all users");
-      
-  //     }
-      
   
-  //     })
-  // }   
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';
@@ -1848,6 +1862,17 @@ imageChangedEvent: any = '';
   //   // this.currentimg = item?.img;
   // }
   fileChangeEvent(event: any): void {
+    const file1 = event.target.files[0];
+    if (file1) {
+      if (file1.size > 100 * 1024) { // 100 KB
+        this.errorMessage = 'Logo size should be less than 100 KB.';
+        this.selectedFile = null;
+
+      } else {
+        this.errorMessage = '';
+        this.selectedFile = file1;
+      }
+    }
     this.imageChangedEvent = event;
     this.cropImage = true;
     const file: File = event.target.files[0];
@@ -1872,6 +1897,7 @@ imageChangedEvent: any = '';
     // console.debug(file);
 
     this.croppedImage = event.base64;
+    // this.companySettingsForm.controls['comLogo']?.setValue(this.croppedImage ? this.croppedImage : null);
     console.debug(this.croppedImage);
     // this.base64profilephoto= this.croppedImage.split(',')[1];
     // console.debug(this.base64profilephoto);    
@@ -1890,22 +1916,17 @@ imageChangedEvent: any = '';
     // show message
   }
   apply() {
-    if (this.croppedImage != "") {
-     
-
-      this.profilephotoobj = {
-        userPhoto: this.croppedImage
-      }
-      console.log(this.croppedImage, "cropped image")
-      // this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
-
-    }
-
-    else {
-      // this.dialogRef.close();
-    }
-    this.cropImage = false;
-    console.log(this.companySettingsForm.value,"Company Settings Form Value Submit Checking")
+    console.log(this.companySettingsForm.value,"this.companySettingsForm")
+    let addCompanyData = this.companySettingsForm.value;
+    addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
+    this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
+      this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+      console.log(res,"company setting res")
+      this.toastr.info(res?.message)
+    }, err=>{
+      console.log(err,"get company error");
+      this.logger.error("UI","sending the company details",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    })
   }
 //upload image end here
 cancelUpload(){

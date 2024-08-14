@@ -48,9 +48,11 @@ export class TaskManagementComponent implements OnInit {
   allUsersData = [];
   allTaskData = [];
   loading:boolean = false;
+  filterTaskStatusSelected;
   taskStatus = [
     {id:0, title:"Assigned" },
-    {id:1, title:"Inprogress" },
+    {id:1, title:"Accepted" },
+    {id:3, title:"Inprogress" },
     {id:2, title:"Delivered" },
     {id:-1, title:"Rejected"}
   ]
@@ -66,32 +68,49 @@ export class TaskManagementComponent implements OnInit {
   ngOnInit() {
     
     this.paramsSubscription = this.activatedRoute.params.subscribe( params => {
+      this.taskAssignForm();
       console.log(this._appContext.eventData,"this._appContext.eventData")
-      // this._api?.joinEvent(this._appContext.eventData?.eventUUID).subscribe((res:any)=>{
-      //   console.log(res,"cureent details");
-      //   this._appContext.eventData = res['eventData'];
-      //   this._appContext.eventToken = res['token'] 
-      //   this._appContext.currentUser = res['userData'];
-      //   console.log(this._appContext,"this.appContext")
-        this.allTaskDetails(this.taskStatus[1]);
+        
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
-            // alert("not")
             console.log(res,"res all events check")
             this.allEventsData = res?.eventList;
             this.eventData = res?.eventList[0];
             this._appContext.eventData = res?.eventList[0];
+            this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(res?.eventList[0]);
             this.assignTaskForm.get('selectGroup').setValue(res?.eventList[0]);
-          this.getAllusersBasedOnEventId(this.eventData)
+            this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[1]);
+            this.getAllusersBasedOnEventId(this.eventData);
+            // this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
+            //   console.log(res,"cureent details");
+            //   this._appContext.eventData.eventData = res['eventData'];
+            //   this._appContext.eventData.eventToken = res['token'] 
+            //   localStorage.setItem("trackereventtoken",res['eventData']['token']);
+            // })
            
           });
         }else{
-          // alert("in")
-          this.eventData = this._appContext.eventData;
-          this.gloabalGroupControl.setValue(this.eventData);
-          this.assignTaskForm.get('selectGroup').setValue(this.eventData);
-          this.getAllusersBasedOnEventId(this.eventData)
+          this._api.getAllEvents().subscribe((res:any)=>{
+            this.allEventsData = res?.eventList;
+            const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+            this.eventData = res?.eventList[index];
+            // this._appContext.eventData = res?.eventList;
+            this.allTaskDetails(this.taskStatus[1]);
+            this.gloabalGroupControl.setValue(this.eventData);
+            this.assignTaskForm.get('selectGroup').setValue(this.eventData);
+            this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[1]);
+            this.getAllusersBasedOnEventId(this.eventData)
+            // this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
+            //   console.log(res,"cureent details");
+            //   this._appContext.eventData.eventData = res['eventData'];
+            //   this._appContext.eventData.eventToken = res['token'] 
+            //   localStorage.setItem("trackereventtoken",res['eventData']['token']);
+            // })
+           
+          });
+          
+         
         }
      
       // })
@@ -111,7 +130,7 @@ export class TaskManagementComponent implements OnInit {
       
   
       // })
-      this.taskAssignForm();
+    
       this.filteredOptions = this.myControl.valueChanges
       .pipe(
         startWith(''),
@@ -127,18 +146,20 @@ export class TaskManagementComponent implements OnInit {
         startWith(''),
         map(value => this._filter2(value))
       );
-      this._event.taskStatusUpdated().subscribe((res:any)=>{
-        // console.log(res,"reciving res task update");
-        for (let i = 0; i < this.allTaskData?.length;i++) {
-            // console.log(res,this.userListData[i],"match data")
-              
-                if(this.allTaskData[i]?.taskId == res?.taskId){
-                  this.allTaskData[i]['taskStatus'] = res.taskStatus
-                  
-                }
-              }
-            })
+    
     });
+
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      // console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                this.allTaskData[i]['taskStatus'] = res.taskStatus
+                
+              }
+            }
+          })
     this._event.taskAddressUpdated().subscribe((res:any)=>{
       for (let i = 0; i < this.allTaskData?.length;i++) {
         // console.log(res,this.userListData[i],"match data")
@@ -158,6 +179,8 @@ export class TaskManagementComponent implements OnInit {
   }
   getAllusersBasedOnEventId(data){
     this.allUsersData = [];
+    this.gloabalGroupControl.setValue(data);
+    this.assignTaskForm.get('selectGroup').setValue(data);
     this._api.getAllUsersForEvent(data?.eventUUID).subscribe((users) => {
       let user = users['usersData'];
       for(let i = 0; i < user?.length;i++){
@@ -175,8 +198,13 @@ export class TaskManagementComponent implements OnInit {
       console.log(this.allUsersData,"report all users");
       
       }
-      
-  
+      })
+      this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
+        console.log(res,"cureent details");
+        this.eventData = res['eventData'];
+        this._appContext.eventData = res['eventData'];
+        // this._appContext.eventData['eventToken'] = res['token'] 
+        localStorage.setItem("trackereventtoken",res['eventData']['token']);
       })
   }
   uniques(array,key) {
@@ -192,7 +220,10 @@ export class TaskManagementComponent implements OnInit {
   }
 
   allTaskDetails(data){
-  this._api.getAllTaskData(data?.id).subscribe((res:any)=>{
+    // getTasksForEvent: function (req, res, next) {
+      // const { eventUUID, taskStatus } = req.query;
+  
+  this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
     this.allTaskData = res?.taskList;
   })
@@ -203,6 +234,7 @@ export class TaskManagementComponent implements OnInit {
   taskAssignEdit(task,index){
     this.createTaskShow = true;
     this.taskAssignForm();
+    console.log(this.eventData,"this.eventData")
     console.log( this.allUsersData,task,index,"task edit");
     let data;
     for(let i = 0;i < this.allUsersData?.length;i++){
@@ -219,10 +251,14 @@ export class TaskManagementComponent implements OnInit {
         mobile:task?.custMob,
         address:task?.custAddr,
         assignToRider:data,
-        description:task?.description
+        description:task?.description,
+        // selectGroup:this._appContext.eventData.eventData
   
       }
     );
+    const index1 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+    this.gloabalGroupControl.setValue(this.allEventsData[index1]);
+    this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index1]);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
     this.currentIndex = index;
@@ -363,7 +399,6 @@ export class TaskManagementComponent implements OnInit {
      '';
   }
   addTaskAssign(){
-    console.log(this.assignTaskForm.value,"task data");
     let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
@@ -391,7 +426,7 @@ export class TaskManagementComponent implements OnInit {
     )
 
     // })
-  
+    this.assignTaskForm.reset();
   
   }
   getErrorEmail() {
@@ -430,9 +465,15 @@ export class TaskManagementComponent implements OnInit {
   //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;
+    const index2 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+    this.gloabalGroupControl.setValue(this.allEventsData[index2]);
+    this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index2]);
+    console.log(this.assignTaskForm.value,"task data");
   }
   createTaskSubmit(){
     this.createTaskShow = false;
+    this.taskAssignupdateShow = false;
+    this.assignTaskForm.reset();
   }
     //Create Task show & Hide funcation end//
   //mobile header features filter,select rider, more options funcation start//
@@ -503,6 +544,8 @@ export class TaskManagementComponent implements OnInit {
     if(st === '0'){
       res = 'Assigned';
     }else if(st === '1'){
+      res = "Accepted";
+    }else if(st === '3'){
       res = "In Progress";
     }else if(st === '2'){
       res = "Completed";
@@ -512,8 +555,6 @@ export class TaskManagementComponent implements OnInit {
     return res;
   }
   getUsername(item){
-    console.log(item,"item")
-    console.log(this.allUsersData,"this.allUsersData")
     let id = "User:"+ item?.taskerId;
     const ind = this.allUsersData.findIndex(item => item.userUUID === id);
     return this.allUsersData[ind]?.userName;

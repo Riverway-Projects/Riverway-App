@@ -9,17 +9,23 @@
 <!--Company Settings Popup Header HTML End-->  
 
 <!--Company Settings Popup Body HTML Start -->  
-<div  class="row company-settings-scroller mt-3">
+<div  class="row company-settings-scroller mt-3" (ngSubmit)="companySubmit()">
     <!-- <button (click)="editCompanyDeatils()">Edit</button> -->
-<!--Logo Upload HTML Start -->               
-                <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+<!--Logo Upload HTML Start -->  
+<!-- comLogo  
+            -->
+<form [formGroup]="companySettingsForm"  class="col-12 col-sm-12 col-md-12 col-lg-12">
+  <div class="row">
+     <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                   <div class="privew-img1">
-                    <p class="choose-img" *ngIf="croppedImage === ''">Choose an image privew will load</p>
-                    <img *ngIf="croppedImage !== ''" class="profile_picture2" [src]="croppedImage" />
+                    <p class="choose-img" *ngIf="croppedImage == ''">Choose an image privew will load</p>
+                    <ng-container *ngIf="croppedImage != ''">
+                    <img  class="profile_picture2" [src]="croppedImage" />
+                  </ng-container>
                   </div>
                   <h3 class="prvw">Logo Preview</h3>
-                </div>
-                <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+      </div>
+      <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                   <div *ngIf="!cropImage" class="my-container1" appDnd (fileDropped)="onFileDropped($event)" >
                     <input type="file" #fileDropRef id="fileDropRef" (change)="fileChangeEvent($event)" accept="image/*" />
                     <h3 class="uploadheight">Drop file here</h3>
@@ -33,20 +39,23 @@
                     [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
                       (cropperReady)="cropperReady()" (loadImageFailed)="loadImageFailed()"></image-cropper>
                   </div>
-                  <div class="prvw"> Maximum allowed size is 8kb. </div>
-                </div>
+                  <p class="prvw text-danger">{{ errorMessage }}</p>
+                  <div *ngIf="!errorMessage" class="prvw"> Maximum allowed size is below 100kb. </div>
+      </div>
+    </div>
 <!--Logo Upload HTML Start -->   
-<!--Company Details Form HTML Start-->    
-<form [formGroup]="companySettingsForm" (ngSubmit)="companySubmit()" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+<!--Company Details Form HTML Start-->   
+<div class="row">
+<div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
     <div class="row">
         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
             <mat-form-field class="w-100">
                 <mat-label>Company name</mat-label>
-                <input matInput placeholder="Company name" formControlName="companyName"
-                    [readonly]="IsNonEditableCompany">
+                <input matInput placeholder="Company name" formControlName="comName"
+                    [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>business</mat-icon>
                 <mat-error
-                    *ngIf="!companyName.valid && companyName.touched && !IsNonEditableCompany">
+                    *ngIf="!comName.valid && comName.touched && !IsNonEditableCompany">
                     Company name is required
                 </mat-error>
             </mat-form-field>
@@ -54,11 +63,11 @@
         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
             <mat-form-field class="w-100">
                 <mat-label>Company Description</mat-label>
-                <input matInput placeholder="Company Description" formControlName="companyDescription"
-                    [readonly]="IsNonEditableCompany">
+                <input matInput placeholder="Company Description" formControlName="comDesc"
+                    [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>receipt</mat-icon>
                 <mat-error
-                    *ngIf="!companyDescription.valid && companyDescription.touched && !IsNonEditableCompany">
+                    *ngIf="!comDesc.valid && comDesc.touched && !IsNonEditableCompany">
                     Company Description is required
                 </mat-error>
             </mat-form-field>
@@ -68,9 +77,9 @@
                     <mat-label>Mobile number</mat-label>
                     <!-- <span matPrefix>+91 &nbsp;</span> -->
                     <input type="tel" matInput placeholder="Enter Mobile Number"
-                    formControlName="companyPhone"  [readonly]="IsNonEditableCompany">
+                    formControlName="comPhone"  [readonly]="IsNonEditableCompany" autocomplete="off">
                     <mat-icon matSuffix>phone</mat-icon>
-                    <mat-error *ngIf="!companyPhone.valid && companyPhone.touched && !IsNonEditableCompany">
+                    <mat-error *ngIf="!comPhone.valid && comPhone.touched && !IsNonEditableCompany">
                     Company mobile is required
                     </mat-error>
                 </mat-form-field>
@@ -78,10 +87,10 @@
          <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
                 <mat-form-field class="w-100">
                     <mat-label>Email</mat-label>
-                    <input matInput placeholder="Email" formControlName="email"
-                    [readonly]="IsNonEditableCompany">
-                    <mat-icon matSuffix>email</mat-icon>
-                    <mat-error *ngIf="!companySettingsForm.controls['email'].valid && companySettingsForm.controls['email'].touched && !IsNonEditableCompany">
+                    <input matInput placeholder="Email" formControlName="comEmail"
+                    [readonly]="IsNonEditableCompany" autocomplete="off">
+                    <mat-icon matSuffix>mail</mat-icon>
+                    <mat-error *ngIf="!companySettingsForm.controls['comEmail'].valid && companySettingsForm.controls['comEmail'].touched && !IsNonEditableCompany">
                             {{ getErrorEmail() }}
                     </mat-error>
                 </mat-form-field>
@@ -90,22 +99,27 @@
                 <mat-form-field class="w-100">
                     <mat-label>Address</mat-label>
                         <input matInput placeholder="Please enter company address"
-                         formControlName="companyAddress" [readonly]="IsNonEditableCompany">
+                         formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off">
                           <mat-icon matSuffix>location_on</mat-icon>
-                         <mat-error *ngIf="!companyAddress.valid && companyAddress.touched && !IsNonEditableCompany">
+                         <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
                           Company address is required
                         </mat-error>
                 </mat-form-field>
           </div>
     </div>
+  </div>
+ </div> 
 </form>
 <!--Company Details Form HTML End-->  
 </div>
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button matDialogClose [ngClass]="croppedImage !='' ? 'apply-bg':'apply-btn-disable'" (click)="apply()" class="apply-btn " color="primary">Submit</button>
-<button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary">Cancel</button>
+<button matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+(click)="apply()" class="apply-btn " color="primary"
+>Submit</button>
+<!-- [ngClass]="croppedImage !='' && !companySettingsForm.valid  && errorMessage =='' ? 'apply-bg':'apply-btn-disable'"  -->
+<button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
 </div>
 <!--Company Settings Popup Container HTML End-->  

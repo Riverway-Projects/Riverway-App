@@ -13,8 +13,9 @@
     <!--Logo  HTML Start -->               
     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">    
         <div class="popup-logo-div">        
-            <img class="company-logo company-logo-popup m-0" src="../../assets/img/apple-logo.png">
-            <p class="company-name-popup text-dark mt-1"> Apple Technologies</p>
+            <img class="company-logo company-logo-popup m-0 p-0" src="{{data?.company?.comLogo ? data?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
+            <p class="company-name-popup text-dark">{{data?.company?.comName ? data?.company?.comName:'Company Name Will Be Here Soon'}}</p>
+                <!-- {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}} -->
         </div>  
 
       </div>
@@ -27,21 +28,23 @@
         <div class="row">
             <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <p class="lable-text">Mobile number</p>
-                <p class="lable-content">9938746598</p>    
+                <p class="lable-content">{{data?.company?.comPhone ? data?.company?.comPhone:'We will provide a mobile number shortly'}} 
+                  <!-- {{data?.company?.comPhone ? data?.company?.comPhone:'We will provide an mobile number shortly'}} -->
+                </p>    
              </div>
              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <p class="lable-text">Email</p>
-                <p class="lable-content">help@apple.com</p>
+                <p class="lable-content">{{data?.company?.comEmail ? data?.company?.comEmail:'We will provide a email ID shortly'}}</p>
               </div>
               <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 mt-2">
                 <p class="lable-text">Company Description</p>
-                <p class="lable-content">"Think Different”, which led to the huge success of the company as we can see now</p>
+                <p class="lable-content">{{data?.company?.comDesc ? data?.company?.comDesc:'We will provide a description shortly'}}</p>
             </div>
               <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 mt-2">
                 <p class="lable-text">Address</p>
-                <p class="lable-content">Apple Corporate Office, Prestige Minsk Square, Vasanth Nagar, Bengaluru, Karnataka 560001</p>
-             </div>
-        </div>
+                <p class="lable-content">{{data?.company?.comAddr ? data?.company?.comAddr:'We will provide a address shortly'}}</p>
+             </div>                      
+        </div>                            
     </div>
     <!--Company Details Form HTML End-->  
     </div>

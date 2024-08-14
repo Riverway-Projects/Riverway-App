@@ -86,7 +86,7 @@
         height:60
   }
 }"     -->
-<button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Fit</button>
+<!-- <button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Fit</button> -->
 <div *ngIf="endShow" class="task-accept-div">
   <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
@@ -154,7 +154,66 @@
 
 </ng-container>
 </ng-container>
+<ng-container *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator && moreRiderInfo" class="riderInfoMore">
+  <div class="riderInfoMore">
 
+
+  <button *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="gridMenu()" class="more-info" mat-raised-button>
+    More info
+    <!-- <mat-icon class="info-icon">keyboard_arrow_right</mat-icon> -->
+    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+    <!-- <mat-icon class="info-icon">info</mat-icon> -->
+  </button>
+  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
+  <div id="sidebarMenu">
+      <div class="select-grid-heading-div">
+        <p class="select-grid-heading">Add more info</p>
+        <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+          <mat-icon class="close-icon">close</mat-icon>
+        </label>
+      </div>
+    <ul class="sidebarMenuInner">
+      <!-- <perfect-scrollbar> -->
+        <div class="id-card-wrapper">
+          <div class="id-card">
+            <div class="profile-row">
+              <form [formGroup]="knowMoreRiderForm" class="row">
+                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <mat-form-field class="w-100">
+                      <mat-label>Rider Tagline</mat-label>
+                      <input matInput placeholder="Rider Tagline" formControlName="riderTag"
+                          autocomplete="off">
+                          <!-- <mat-icon matSuffix>business</mat-icon> -->
+                      <mat-error
+                          *ngIf="!riderTag.valid && riderTag.touched">
+                          Rider Tagline is required
+                      </mat-error>
+                  </mat-form-field>
+             </div>
+             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                <mat-form-field class="w-100">
+                    <mat-label>Rider Bio</mat-label>
+                    <input matInput placeholder="Rider Bio" formControlName="riderBio"
+                        autocomplete="off">
+                        <!-- <mat-icon matSuffix>receipt</mat-icon> -->
+                    <mat-error
+                        *ngIf="!riderBio.valid && riderBio.touched">
+                        Rider Bio is required
+                    </mat-error>
+                </mat-form-field>
+               </div>
+               <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                <button [disabled]="!knowMoreRiderForm.valid" class="submit-btn" mat-raised-button (click)="sendRiderMoreInfo()">Submit</button>
+               </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      <!-- </perfect-scrollbar> -->
+    </ul>
+  </div>
+</div>
+</ng-container>
 
 <!--task ACCEPT/REJECT html end-->
 
@@ -309,7 +368,7 @@
 <!-- current user HTML end -->
 <div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
 <div class="email_container team_info_edit_wrapper" *ngIf="emailField">
- <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()" >
+ <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()"  >
  <div class="email_holder_new form_group" >
    <span class="email_label re_edit_email">
    </span>
@@ -321,7 +380,7 @@
 
  <div class="email_edit_field" *ngIf="emailEditField">
    <div class="form-group">
-     <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email" />
+     <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email" autocomplete="off" />
      <div class="btn_close_send">
        <button [disabled]="!emailForm.valid" class="email_submit btn btn-secondary" (click)="emailSubmit()"><i class="fa fa-check"></i></button>
        <button class="email_cancel btn btn-secondary" (click)="checkfieds('email',ind)"><i class="fa fa-times"></i></button>
@@ -336,10 +395,10 @@
 </div>
 
 <div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="otpField">
- <form [formGroup]="otpForm" (ngSubmit)="otpngSubmit()">
+ <form [formGroup]="otpForm" (ngSubmit)="otpngSubmit()" >
  <div class="otp_edit_field" >
    <div class="form-group">
-     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" />
+     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" autocomplete="off" />
      <div class="btn_close_send">
        <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid" (click)="otpSubmit()"><i class="fa fa-check" ></i></button>
        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i class="fa fa-times"></i></button>
@@ -364,7 +423,7 @@
  <div class="mobile_edit_field"  *ngIf="mobileEditField">
    <div class="form-group">
      <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no" class="mobile-input-email-otp form-control mobile_edit_input"
-       placeholder="Enter your mobile" />
+       placeholder="Enter your mobile" autocomplete="off" />
      <div class="btn_close_send">
        <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid" (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
        <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i class="fa fa-times"></i></button>
@@ -383,7 +442,7 @@
  <form [formGroup]="mobileOtpForm" (ngSubmit)="mobileotpngSubmit()">
  <div class="otp_edit_field" >
    <div class="form-group">
-     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" />
+     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" autocomplete="off" />
      <div class="btn_close_send">
        <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid" (click)="mobileOtpSubmit()"><i class="fa fa-check" ></i></button>
        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i class="fa fa-times"></i></button>
@@ -522,7 +581,7 @@
              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
               <div class="example-form">
                
-                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields">
+                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields" autocomplete="off" />
                   <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
                     <p class="validation-text mb-0">{{getErrorEmail()}}</p>
                   </div>
@@ -532,7 +591,7 @@
           <div class="example-form">
               <!-- <mat-form-field class="example-full-width"> -->
                 <!-- <mat-label>Phone</mat-label> -->
-                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields">
+                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields" autocomplete="off" />
                 <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
                   <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
                 </div>
@@ -552,7 +611,7 @@
        </div>
        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
-            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields">
+            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields" autocomplete="off" />
             <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Order ID</p>
             </div>
@@ -560,7 +619,7 @@
       </div>
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
-            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields">
+            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields" autocomplete="off" />
             <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Customer Name</p>
             </div>
@@ -569,7 +628,7 @@
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
          
-            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields">
+            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields" autocomplete="off" />
             <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
               <p class="validation-text">Please Enter Description</p>
             </div>
@@ -771,14 +830,14 @@
              </div>
            </div>
            <!--user image start here -->
-           <div class="sub_bottom_bx user_profile_bot">
-             <div class="profile_user">
+           <!-- <div class="sub_bottom_bx user_profile_bot"> -->
+             <!-- <div class="profile_user">
                <img class="profile_picture" src="../../assets/img/cd.svg" />           
-           </div>
+           </div> -->
              <!-- modified edit -->
-             <h4 class="last-seen"></h4>
-             <h4 class="profile-info"></h4>
-          </div>
+             <!-- <h4 class="last-seen"></h4>
+             <h4 class="profile-info"></h4> -->
+          <!-- </div> -->
            <!--user image start here -->
          </div>
 <!-- email and address etc user HTML end -->
@@ -789,7 +848,7 @@
          <div class="float-start w-100 text-left email-pad">
             <a class="editEmail" href="javascript:void(0)" >
               <mat-icon class="float-start info-icon"> email</mat-icon> 
-              <span class="details">{{currentTaskData?.custEmail}}</span></a>
+              <span class="details text-style">{{currentTaskData?.custEmail}}</span></a>
          </div>
         </div>
       </div>
@@ -798,7 +857,7 @@
             <div class="float-start w-100 text-left email-pad">
               <a class="editMobile" href="javascript:void(0)" >
                 <mat-icon class="float-start info-icon"> phone</mat-icon> 
-                <span class="details">{{currentTaskData?.custMob}}</span></a>
+                <span class="details text-style">{{currentTaskData?.custMob}}</span></a>
             </div>
          </div>
       </div>
@@ -810,7 +869,7 @@
               <div class="float-start address-icon">
                 <mat-icon class="float-start info-icon"> location_on</mat-icon>
               </div>
-              <div class="float-start address-content mt-2 address-text">
+              <div class="float-start address-content mt-2 address-text text-style">
                 {{currentTaskData?.custAddr}}
               </div>
             </a>
