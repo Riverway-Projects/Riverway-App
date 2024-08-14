@@ -22,7 +22,7 @@ import { MarkerComponent } from '../marker/marker.component';
 import { environment } from '../../environments/environment';
 import { MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -91,7 +91,7 @@ export class MapComponent {
   showMarker: Boolean = false;
   showCreate: Boolean = false;
   androidloc: Boolean = false;
-
+  moreRiderInfo: Boolean = false;
   // public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
@@ -226,6 +226,7 @@ distance:any;
   endShow:boolean = false;
   useraddedfitboundshow:boolean = false;
   public map: google.maps.Map;
+  knowMoreRiderForm:FormGroup
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -266,15 +267,19 @@ distance:any;
 
 
   ngOnInit() {
+    setTimeout(() => {
+      this.moreRiderInfo = true;
+    }, 2000);
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
     this.emailField = true;
     this.mobileField = true;
-    this. emailFormVal();
+    this.emailFormVal();
     this.mobileFormVal();
     this.otpFormVal();
     this.mobileOtpFormVal();
+    this.riderMoreInfoFormVal();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
@@ -796,6 +801,14 @@ for(let i = 0;i < this.userListData?.length;i++){
 
   
   }
+  //rider details slide start
+  gridMenu() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(0px)";
+  }
+  closeGrid() {
+    document.getElementById('sidebarMenu').style.transform = "translateX(-350px)";
+  }
+  //rider details slide end
   updateUserLocation(user:any,location:any){
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
@@ -2113,6 +2126,42 @@ userInfoShowFun(i,ind){
   
 
   location: Object = { lat: 13.0827, lng: 80.2707 };
+
+
+//rider tagline and bio form start
+riderMoreInfoFormVal(){
+  this.knowMoreRiderForm = this.formBuilder.group({
+    'riderTag': [null, Validators.required],
+    'riderBio':[null, Validators.required],
+ });
+//  console.log(this.knowMoreRiderForm.value,"rider info Form Value")
+}
+get riderTag() {
+  return this.knowMoreRiderForm.get('riderTag') as FormControl
+}
+get riderBio() {
+  return this.knowMoreRiderForm.get('riderBio') as FormControl
+}
+sendRiderMoreInfo(){
+  document.getElementById('sidebarMenu').style.transform = "translateX(-350px)";
+  console.log(this.knowMoreRiderForm.value,"Rider More Info Checking")
+  let updateRider = this.knowMoreRiderForm.value;
+  this._api.sendRiderInfoMore(updateRider).subscribe((res:any)=>{
+    this._logger.info("UI","sending the Rider Info to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+    console.log(res,"Rider Update res")
+    this.toastr.info(res?.message)
+  }, err=>{
+    console.log(err,"Rider Update error");
+    this._logger.error("UI","sending the Rider Info",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+  })
+}
+//rider tagline and bio form end
+
+
+
+
+
+
 
   // ngAfterViewInit() {
   //   // setTimeout(() => {
