@@ -730,7 +730,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this._logger.error("UI","location socket disconnected location socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID == res?.userUUID){
-          console.log(this.userListData[i]?.userUUID,res?.userId,"checking")
+          console.log(this.userListData[i]?.userUUID,res,"checking")
           if(res?.reason == "user left"){
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
             this.userListData.splice(i,1);
