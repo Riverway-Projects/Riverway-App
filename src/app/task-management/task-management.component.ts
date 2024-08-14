@@ -232,7 +232,6 @@ export class TaskManagementComponent implements OnInit {
  //edit and update the task details start
 
   taskAssignEdit(task,index){
-    alert("edit")
     this.createTaskShow = true;
     this.taskAssignForm();
     console.log(this.eventData,"this.eventData")
@@ -400,7 +399,6 @@ export class TaskManagementComponent implements OnInit {
      '';
   }
   addTaskAssign(){
-    console.log(this.assignTaskForm.value,"task data");
     let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
@@ -467,9 +465,15 @@ export class TaskManagementComponent implements OnInit {
   //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;
+    const index2 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+    this.gloabalGroupControl.setValue(this.allEventsData[index2]);
+    this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index2]);
+    console.log(this.assignTaskForm.value,"task data");
   }
   createTaskSubmit(){
     this.createTaskShow = false;
+    this.taskAssignupdateShow = false;
+    this.assignTaskForm.reset();
   }
     //Create Task show & Hide funcation end//
   //mobile header features filter,select rider, more options funcation start//
