@@ -732,6 +732,16 @@ markerDragEnd(m, event){
         this.customerDetails.custAddrLon = event?.latLng?.lng();
         console.log(this.customerDetails,"customer details")
         this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        for (let i = 0; i < this.data?.length;i++) {
+          // console.log(res,this.data[i],"loop")
+        // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+        // console.log(this.data[i],"this.data[i]")
+         if(this.data[i]?.userName == 'target destination'){
+          this.data[i]['lat'] = this.changeAddress?.lat;
+          this.data[i]['lng'] = this.changeAddress?.lon;
+         }
+        }
+        
       },100)
   })
  
@@ -802,7 +812,7 @@ markerDragEnd(m, event){
            // console.log(res,this.data[i],"loop")
          // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
          // console.log(this.data[i],"this.data[i]")
-          if(this.data[i]?.userName != 'target destination'){
+          if(this.data[i]?.userName == 'target destination'){
            this.data[i]['lat'] = this.changeAddress?.lat;
            this.data[i]['lng'] = this.changeAddress?.lon;
           }else{
