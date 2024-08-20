@@ -92,7 +92,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       let socketTaskId = {
         taskId:res?.roomId
       }
-      localStorage.setItem("trackertoken",res?.token);
+      // localStorage.setItem("trackertoken",res?.token);
       this._event?.init(res?.token);
       this.locservice?.listeners(res?.token,"");
       if (environment.environment != 'local'){
@@ -118,7 +118,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this._logger.info("UI","customer side taskStatusUpdated",res);
                   // alert("taskstatus updated");
                   // console.log(res,this.customerDetails,"reciving res task update delivery");
-                 if(this.customerDetails?.taskId == res?.taskId){
+                //  if(this.customerDetails?.taskId == res?.taskId){
                   this.customerDetails.taskStatus = res?.taskStatus;
                   for (let i = 0; i < this.data?.length;i++) {
                    if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
@@ -176,7 +176,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.showData = "Task accepted";
                    }
                 }
-                 }
+                //  }
                
                 })
                
@@ -234,7 +234,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 //   })
                   this._event.taskAddressUpdated().subscribe((res:any)=>{
                     this._logger.info("UI","customer side taskAddressUpdated",res);
-                    if(this.customerDetails?.taskId === res?.taskId){
+                    // if(this.customerDetails?.taskId === res?.taskId){
                       console.log(res,"customer side addr")
                     this.customerDetails.custAddr = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
                    this.customerAddressModel = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
@@ -247,14 +247,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         this.data[i].lng = res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon;
                       }
                     }
-                    }
+                    // }
                   })
                   this.locservice.directionsOn().subscribe((res:any) =>{
                     console.log(res,"res from socket directions customer view");
                     this._logger.info("UI","customer side directionsOn",res);
-                      if(this.customerDetails.taskId === res?.taskId){
-                       let obj = this.deliveryloc;
-                       this.origin =  obj;
+                      // if(this.customerDetails.taskId === res?.taskId){
+                      //  let obj = this.deliveryloc;
+                       this.origin =  this.deliveryloc;
                       //  if(this.mapmove === false) {
                         
                       //   console.log(this.deliveryloc,obj,this.origin,"this.origin")
@@ -264,7 +264,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         
                       //  }
                         this.distanceData = res?.distance;
-                      }
+                      // }
                     })
 
                     this.locservice.disconnectSocket().subscribe((res:any)=>{
@@ -500,7 +500,7 @@ feedbackPopup(){
       width:'500px',
       height:'500px',
       panelClass: 'review-coming-popup',
-      data:this.customerDetails
+      data:[this.customerDetails,this.headerCompanyData]
     });
 
 }
@@ -713,7 +713,7 @@ markerDragEnd(m, event){
      custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
   };
   // console.log(addr,"address input delivery")
-      this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
+      this._api.updateTaskCustSideAddress(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
         console.log(res,"res check")
@@ -793,7 +793,7 @@ markerDragEnd(m, event){
       custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
    };
    // console.log(addr,"address input delivery")
-       this._api.updateTaskCustSideAddress(ca).subscribe((res1:any)=>{
+       this._api.updateTaskCustSideAddress(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
          // alert("api updated")
        this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
         
@@ -904,10 +904,10 @@ export class CustomerReviewPopup implements OnInit {
     ratings: this.feedbackForm?.value?.rating,
     review:this.feedbackForm?.value?.feedbackComment
   }
-  this._api.sendCustomerFeedBack(feedback).subscribe((res:any)=>{
+  this._api.sendCustomerFeedBack(feedback,this.data[1]?.token).subscribe((res:any)=>{
     console.log(res,"feedback res");
     this.toastr.success(res?.message);
-    this._logger.info("UI","customer side feedback",{taskId:this.data?.taskId})
+    this._logger.info("UI","customer side feedback",{taskId:this.data[0]?.taskId})
     this.dialogRef.close();
     this.router.navigate(["orderDeliverd"])
   },
@@ -915,7 +915,7 @@ export class CustomerReviewPopup implements OnInit {
     console.log(err,"eror");
     this.dialogRef.close();
     this.toastr.error(err?.error?.message);
-    this._logger.error("UI","customer side feedback",{taskId:this.data?.taskId})
+    this._logger.error("UI","customer side feedback",{taskId:this.data[0]?.taskId})
   })
  }
 //  getRating(val){
