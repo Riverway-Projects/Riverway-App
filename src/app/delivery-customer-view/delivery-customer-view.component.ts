@@ -21,6 +21,7 @@ import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { environment } from 'src/environments/environment';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component'
+
 @Component({
   selector: 'app-delivery-customer-view',
   templateUrl: './delivery-customer-view.component.html',
@@ -81,6 +82,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   customerAddressModel = "";
   mapmove:boolean = false;
   headerCompanyData;
+  showCustomerView:boolean = true;
   ngOnInit() {
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
@@ -164,6 +166,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.showData = "You order is delivered";
                     this.origin = {lat:null,lng:null};
                     this.destination = {lat:null,lng:null};
+                    this.showCustomerView = false;
                   this.feedbackPopup();
                     // this.data.splice(i,1);
                     this.data = [];
@@ -367,6 +370,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.showData = "Your order is delivered";
                   this._event.disconnect();
                     this.locservice.disconnect();
+                    this.showCustomerView = false;
                     // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
                  }
                  else if(this.customerDetails.taskStatus == -1){
