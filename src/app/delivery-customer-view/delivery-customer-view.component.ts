@@ -913,7 +913,7 @@ export class CustomerReviewPopup implements OnInit {
     this.toastr.success(res?.message);
     this._logger.info("UI","customer side feedback",{taskId:this.data[0]?.taskId})
     this.dialogRef.close();
-    this.router.navigate(["orderDeliverd"])
+    // this.router.navigate(["orderDeliverd"])
   },
   err=>{
     console.log(err,"eror");
