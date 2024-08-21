@@ -292,7 +292,7 @@ companySettingsPopupFun(){
       this.appPromptEvent = event;
       this.showInstallButton = true;
     });
-    this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
+    this._api.getAllUsers().subscribe((users) => {
       let userList = users['usersData'];
       console.log(users,"user map-nav")
       this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
@@ -1598,7 +1598,7 @@ selectDeliveryMarkerData = [
   }
   getAllusersBasedOnEventId(){
     this.allUsersData = [];
-    this._api.getAllUsers(this._appContext?.eventData?.eventUUID).subscribe((users) => {
+    this._api.getAllUsers().subscribe((users) => {
       let user = users['usersData'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")

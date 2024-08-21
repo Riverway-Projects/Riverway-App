@@ -6,7 +6,7 @@
   <div class="sidebar-holder" [class.home-fixed]="_appContext.isMobile">
     <app-sidebar></app-sidebar>
   </div>
-  <div class="main-container-holder">
+  <div class="main-container-holder" *ngIf="showCustomerView">
     <app-header [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"></app-header>
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
@@ -370,6 +370,9 @@
 
    
 
+  </div>
+  <div class="main-container-holder" *ngIf="!showCustomerView">
+    <app-after-deliverd-order [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"></app-after-deliverd-order>
   </div>
 </div>
 

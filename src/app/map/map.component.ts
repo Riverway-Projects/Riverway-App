@@ -226,7 +226,8 @@ distance:any;
   endShow:boolean = false;
   useraddedfitboundshow:boolean = false;
   public map: google.maps.Map;
-  knowMoreRiderForm:FormGroup
+  knowMoreRiderForm:FormGroup;
+
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -293,7 +294,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           this.currentPosition = position;
           this._logger.info("UI","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
-          this._api.getAllUsersForEvent(this._appContext.eventData['eventUUID']).subscribe((users) => {
+          this._api.getAllUsersForEvent().subscribe((users) => {
             let userList = users['usersData'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
             // for (let user in userList) {
@@ -1248,7 +1249,7 @@ onFocusOutEventForUsername(ev,i){
       navigator.geolocation.getCurrentPosition((position) => {
         this.currentPosition = position;
         if(this.currentPosition){
-        this._api.getAllUsers(this._appContext.eventData?.eventUUID).subscribe((users) => {
+        this._api.getAllUsers().subscribe((users) => {
           this._logger.info("UI","getAllUsers API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:users});
           let lati:any = this.currentPosition?.coords?.latitude
           let long:any = this.currentPosition?.coords?.longitude
@@ -1936,6 +1937,16 @@ rejectTask(user,data,i,j){
     )
     this.audioPath = "";
     this.audio?.nativeElement?.stop();
+  }
+  EndPopup(){
+    // alert("popup")
+    let dialogRef = this.dialog.open(OtpPopup,
+      {
+        width:'300px',
+        height:'500px',
+        panelClass: 'otp-popup',
+       
+      }); 
   }
   EndTask(){
     this.loading = true;
@@ -2894,3 +2905,31 @@ export class UnmapDevicePopup implements OnInit {
   }
 }
 //un map device popup end
+
+//OTP Popup Start
+@Component({
+  selector: 'otp-popup',
+  templateUrl: './otp-popup.html',
+  styleUrls: ['./unmap.scss']
+})
+
+export class OtpPopup implements OnInit {
+  riderOtpForm:FormGroup;
+  constructor(public dialogRef: MatDialogRef<OtpPopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
+  private _logger:LoggerService,private formBuilder: FormBuilder) { }
+
+  ngOnInit(): void {
+    this.riderOtpFormVal();
+  }
+  riderOtpFormVal(){
+    this.riderOtpForm = this.formBuilder.group({
+      'riderOtp': [null, Validators.required],
+   });
+  //  console.log(this.knowMoreRiderForm.value,"rider info Form Value")
+  }
+  get riderOtp() {
+    return this.riderOtpForm.get('riderOtp') as FormControl
+  }
+}
+
+//OTP Popup End

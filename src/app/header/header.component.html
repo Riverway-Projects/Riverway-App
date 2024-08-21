@@ -12,7 +12,7 @@
       <div class="mbl-view-hide">
         <!-- <p>{{headerCompanyData | json}}</p> -->
         <img class="company-logo float-start" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
-        <p class="company-name  support-icon-head company-name-mbl"> 
+        <p class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
           {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
         </p>
       </div>
@@ -39,7 +39,7 @@
             <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
               <img class="header-rider-img" src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}">
             </div>
-            <p class="float-end mb-0 header-rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}<br>
+            <p class="float-end mb-0 header-rider-name" data-bs-toggle="tooltip" title="{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}<br>
               <span class="header-rider-tagline">{{headerCompanyData?.tasker?.riderTag ? headerCompanyData?.tasker?.riderTag:'At your service'}}</span>
               <span (click)="gridMenu()" class="know-more" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Know more">&nbsp;Know more</span> 
               <br>
@@ -138,7 +138,7 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test256</span>  
+    <span>Version - {{appContext['version']}}test259</span>  
   </button>
   <button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>

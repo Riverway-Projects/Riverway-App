@@ -181,7 +181,7 @@ export class TaskManagementComponent implements OnInit {
     this.allUsersData = [];
     this.gloabalGroupControl.setValue(data);
     this.assignTaskForm.get('selectGroup').setValue(data);
-    this._api.getAllUsersForEvent(data?.eventUUID).subscribe((users) => {
+    this._api.getAllUsersForEvent().subscribe((users) => {
       let user = users['usersData'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")

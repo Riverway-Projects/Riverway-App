@@ -14,26 +14,30 @@ export class APIInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     console.log(httpRequest,"httpRequest")
-    console.log(httpRequest?.url.includes("task/createTask"),"matching")
+    console.log(httpRequest?.url.includes("customer/taskInfo?ots"),"customer matching")
     let token;
+    let headers = {
+      //   ulmId,
+      };
     // let ulmId = sessionStorage.getItem("ulm_sid");
+    if(httpRequest?.url.includes("customer/taskInfo?ots") || 
+      httpRequest?.url.includes("customer/updateAddress") ||
+      httpRequest?.url.includes("customer/feedback")){
+    }else{
     if(httpRequest?.url.includes("task/createTask") || 
       httpRequest?.url.includes("task/updateTaskStatus") ||
       httpRequest?.url.includes("tracker/updateCompany") ||
-      httpRequest?.url.includes("tracker/getEventDetails")){
+      httpRequest?.url.includes("tracker/getEventDetails") ||
+      httpRequest?.url.includes("tracker/getAllUsersForEvent")){
       token = localStorage.getItem("trackereventtoken");
     }else{
       token = localStorage.getItem("trackertoken");
     }
    
-    let headers = {
-    //   ulmId,
-    };
-
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
-
+    }
     const reqCopy = httpRequest.clone({
       setHeaders: headers,
     });
@@ -41,4 +45,5 @@ export class APIInterceptor implements HttpInterceptor {
     //any alteration in httpRequest can be done here
     return next.handle(reqCopy);
   }
+
 }

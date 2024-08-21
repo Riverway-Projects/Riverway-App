@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
 import { LoggerService } from './logger/logger.service';
@@ -223,8 +223,8 @@ export class TrackerApiService {
   }
 
 
-  getAllUsers(eventId = '') {
-    console.log(eventId,"eventId")
+  getAllUsers() {
+    // console.log(eventId,"eventId")
     // TODO: Should return list of user objects from Redis by Event ID
     // if (eventId == '') {
       return this._http.get(this.GET_ALL_USERS_END_POINT, {
@@ -247,11 +247,11 @@ export class TrackerApiService {
     //   );
     // }
   }
-  getAllUsersForEvent(eventUUID) {
+  getAllUsersForEvent() {
     return this._http
-      .post(
+      .get(
         `${this.util.getApiUrl('getAllUsersForEvent')}`,
-        { eventId: eventUUID },
+        // { eventId: eventUUID },
         {
           withCredentials: true
         }
@@ -1108,9 +1108,13 @@ updateTaskCustAddress(data){
     )
   );
 }
-updateTaskCustSideAddress(data){
+updateTaskCustSideAddress(data,token){
+  const headers = new HttpHeaders({
+    'Authorization': `Bearer ${token}`
+  });
   let url = this.util.getCustomerUrl('updateAddress');
   return this._http.put(url,data, {
+    headers,
     withCredentials: true
   }).pipe(
     tap( // Log the result or error
@@ -1200,9 +1204,13 @@ exitGroup(data){
       )
     );
   }
-  sendCustomerFeedBack(data){
+  sendCustomerFeedBack(data,token){
     let url = this.util.getCustomerUrl('feedback');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
     return this._http.post(url, data, {
+      headers,
       withCredentials: true
     }).pipe(tap( // Log the result or error
       data => this.log('created task assign sucessfully!', data),

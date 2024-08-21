@@ -494,7 +494,7 @@ eventData;
   }
   getAllusersBasedOnEventId(data){
     this.ridersList = [];
-    this.trackerApi.getAllUsers(data?.eventUUID).subscribe((users) => {
+    this.trackerApi.getAllUsers().subscribe((users) => {
       let user = users['usersData'];
       for(let i = 0; i < user?.length;i++){
         if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
