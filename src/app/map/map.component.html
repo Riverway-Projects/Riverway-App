@@ -97,7 +97,7 @@
       <p class="rider-dec">Lorem ipsum dolor sit amet, consectetur</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="end-task-btn" (click)="EndTask()">End Task</button>
+      <button class="end-task-btn" (click)="EndPopup()">End Task</button>
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
@@ -703,7 +703,7 @@
                       <button (click)="inProgressTask(i,task,ind,in)" class="btn btn-primary">Start</button>
                   </div>
                   <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                    <button (click)="EndTask()" class="btn btn-primary">End</button>
+                    <button (click)="EndPopup()" class="btn btn-primary">End</button>
                 </div>
                   </div>
 
