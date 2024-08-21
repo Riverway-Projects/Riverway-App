@@ -404,11 +404,11 @@ export class ApiService {
     );
   }
 
-  getAllUsers(eventUUID) {
+  getAllUsers() {
     return this._http
-      .post(
+      .get(
         `${this.util.getApiUrl('getAllUsersForEvent')}`,
-        { eventId: eventUUID },
+        // { eventId: eventUUID },
         {
           withCredentials: true
         }

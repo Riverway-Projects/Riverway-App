@@ -223,8 +223,8 @@ export class TrackerApiService {
   }
 
 
-  getAllUsers(eventId = '') {
-    console.log(eventId,"eventId")
+  getAllUsers() {
+    // console.log(eventId,"eventId")
     // TODO: Should return list of user objects from Redis by Event ID
     // if (eventId == '') {
       return this._http.get(this.GET_ALL_USERS_END_POINT, {
@@ -247,11 +247,11 @@ export class TrackerApiService {
     //   );
     // }
   }
-  getAllUsersForEvent(eventUUID) {
+  getAllUsersForEvent() {
     return this._http
-      .post(
+      .get(
         `${this.util.getApiUrl('getAllUsersForEvent')}`,
-        { eventId: eventUUID },
+        // { eventId: eventUUID },
         {
           withCredentials: true
         }
