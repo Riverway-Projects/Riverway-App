@@ -98,7 +98,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
       this._event?.init(res?.token);
       this.locservice?.listeners(res?.token,"");
       if (environment.environment != 'local'){
-        this._logger.loggerinit(localStorage.getItem("trackertoken"), res);
+        this._logger.loggerinit(res?.token, res);
         this._logger.info("UI","customer side getTaskOtsDetailsForCustomer",res);
       }
     
