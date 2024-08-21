@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
 import { LoggerService } from './logger/logger.service';
@@ -1108,9 +1108,13 @@ updateTaskCustAddress(data){
     )
   );
 }
-updateTaskCustSideAddress(data){
+updateTaskCustSideAddress(data,token){
+  const headers = new HttpHeaders({
+    'Authorization': `Bearer ${token}`
+  });
   let url = this.util.getCustomerUrl('updateAddress');
   return this._http.put(url,data, {
+    headers,
     withCredentials: true
   }).pipe(
     tap( // Log the result or error
@@ -1200,9 +1204,13 @@ exitGroup(data){
       )
     );
   }
-  sendCustomerFeedBack(data){
+  sendCustomerFeedBack(data,token){
     let url = this.util.getCustomerUrl('feedback');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
     return this._http.post(url, data, {
+      headers,
       withCredentials: true
     }).pipe(tap( // Log the result or error
       data => this.log('created task assign sucessfully!', data),
