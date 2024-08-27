@@ -47,7 +47,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
 
   moment = moment;
   Number = Number;
-
+  loading = false;
   otp: number;
   subs = [];
   promptEvent: any;
@@ -239,8 +239,10 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
   }
   startTeamTrack(data:any){
+    this.loading = true;
     this.appContext.eventData = data;
     this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
+      this.loading = false;
       console.log(res,"cureent details");
       this.appContext.eventData = res['eventData'];
       this.appContext.eventToken = res['token'] 
