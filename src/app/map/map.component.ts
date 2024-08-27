@@ -353,6 +353,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               users['usersData'][i]['taskApprovalData'] = null;
               users['usersData'][i]['taskAssignShow'] = false;
               users['usersData'][i]['userInfoShow'] = true;
+              users['usersData'][i]['markerShow'] = false;
               users['usersData'][i]['visible'] = true;
               users['usersData'][i]['selectedTask'] = 0;
             
@@ -544,6 +545,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded['errorSelected'] = false;
         useradded['locationDelaySelected'] = false;
         useradded['userInfoShow'] = true;
+        useradded['markerShow'] = false;
         useradded['selectedTask'] = 0;
         this.userListData.push(useradded);
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
@@ -738,7 +740,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
             setTimeout(()=>{
-              this.userListData.splice(i,1);
+              this.userListData[i]['markerShow'] = true;
               if(this._api.userControl == false){
                 this.showAllMarkers();
               }
@@ -817,12 +819,14 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   //rider details slide end
   updateUserLocation(user:any,location:any){
+   
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
    user['utcTS'] = location?.utcTS;
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
+  user['markerShow'] = false;
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
