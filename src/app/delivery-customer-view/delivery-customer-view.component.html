@@ -129,7 +129,7 @@
                        <!-- <span *ngIf="infoShow !== 'profile'" >
                         <img class="small-profile-pic" src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
                        </span> -->
-                       <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">Rider</span>
+                       <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
                        </div>
                        <div class="close-btn">
                         <button class="close-icon" (click)="closeInfo(item,i)">
@@ -192,7 +192,7 @@
                       <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
                       </div> -->
                       <div class="icon-parent">
-                        <p class="riderName-info">{{item?.userName}}</p>
+                        <!-- <p class="riderName-info">{{item?.userName}}</p> -->
                         <div  class="icon-flex-div">
                            <div (click)="comingSoonPopup()"   href="javascript:void(0)" class="flex-icon-div" style="display:block;">
                                <i class="fa fa-comment fa-lg "></i>
