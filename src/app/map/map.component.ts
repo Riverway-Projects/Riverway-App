@@ -353,6 +353,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               users['usersData'][i]['taskApprovalData'] = null;
               users['usersData'][i]['taskAssignShow'] = false;
               users['usersData'][i]['userInfoShow'] = true;
+              users['usersData'][i]['markerShow'] = false;
               users['usersData'][i]['visible'] = true;
               users['usersData'][i]['selectedTask'] = 0;
             
@@ -393,6 +394,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
     this._logger.info("UI","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     for(let i = 0; i < this.userListData?.length;i++){
+      this.userListData['selectedTask'] = 1;
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       // this.userListData[i]['taskAssignList'] = res?.taskList;
       this.userListData[i]['taskInprogressPopup'] = res?.taskList;
@@ -422,8 +424,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   //its related to task inprogress data
   this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
     this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-    for(let i = 0; i < this.userListData?.length;i++){
-      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+    // for(let i = 0; i < this.userListData?.length;i++){
+      // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       // this.userListData[i]['taskAssignList'] = res?.taskList;
       // this.userListData[i]['taskInprogressPopup'] = res?.taskList;
         // for(let j = 0;j < this.userListData[i]['taskInprogressPopup']?.length;j++){
@@ -434,27 +436,28 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             
         //   }
         // }
-      }
+      // }
       
-    }
+    // }
     
-    let userData = this.userListData;
-    for(let i = 0; i < userData?.length;i++){
-      if(userData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-      userData[i]['taskAssignList'] = res?.taskList;
+    // let userData = this.userListData;
+    for(let i = 0; i < this.userListData?.length;i++){
+      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+        this.userListData[i]['selectedTask'] = 3;
+      this.userListData[i]['taskAssignList'] = res?.taskList;
       this.currentTaskData = res?.taskList[0];
-        for(let j = 0;j < userData[i]['taskAssignList']?.length;j++){
-          this.customerDetails.push(userData[i]['taskAssignList'][j]);
+        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+          this.customerDetails.push(this.userListData[i]['taskAssignList'][j]);
           let evTaskId = {
-            taskId:userData[i]['taskAssignList'][j].taskId
+            taskId:this.userListData[i]['taskAssignList'][j].taskId
           }
           this._event.taskSubscribe(evTaskId);
           this.locservice.taskSubscribe(evTaskId);
-          let comp = JSON.parse(userData[i].lastLoc);
+          let comp = JSON.parse(this.userListData[i].lastLoc);
           this.origin = comp;
           this.deliveryloc = comp;
-          this.destination = {lat:parseFloat(userData[i]['taskAssignList'][j]['custAddrLat']),
-          lng:parseFloat(userData[i]['taskAssignList'][j]['custAddrLon'])};
+          this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
+          lng:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLon'])};
             let service:any = new google.maps.DistanceMatrixService();
             let req =  {
               origins: [this.deliveryloc],
@@ -466,7 +469,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             }
             service.getDistanceMatrix(req).then((response) => {
               this.distanceData = response?.rows[0]?.elements[0];
-              let taskId = userData[i]['taskAssignList'][j].taskId;
+              let taskId = this.userListData[i]['taskAssignList'][j].taskId;
               let dir = {taskId :taskId, distance: this.distanceData}
               this.locservice.directionsUpdatedEmit(dir);
               if(this.distanceData?.distance?.value < 100){
@@ -542,6 +545,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         useradded['errorSelected'] = false;
         useradded['locationDelaySelected'] = false;
         useradded['userInfoShow'] = true;
+        useradded['markerShow'] = false;
         useradded['selectedTask'] = 0;
         this.userListData.push(useradded);
         let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
@@ -733,11 +737,15 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         if(this.userListData[i]?.userUUID == res?.userUUID){
           console.log(this.userListData[i]?.userUUID,res,"checking")
           if(res?.reason == "user left"){
+            this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
-            this.userListData.splice(i,1);
-            if(this._api.userControl == false){
-              this.showAllMarkers();
-            }
+            setTimeout(()=>{
+              this.userListData[i]['markerShow'] = true;
+              if(this._api.userControl == false){
+                this.showAllMarkers();
+              }
+            },100)
+            
           }else{
             this.userListData[i]['isStatus'] = false;
             this.userListData[i]['isGreyOut'] = true;
@@ -811,12 +819,14 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   //rider details slide end
   updateUserLocation(user:any,location:any){
+   
     user.lastLoc = location?.lastLoc;
    user.currentTS = location?.currentTS;
    user['utcTS'] = location?.utcTS;
    user['isStatus'] = false;
   user['errorSelected'] = false;
   user['isGreyOut'] = false;
+  user['markerShow'] = false;
    if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
      let loc = JSON.parse(location.lastLoc);
    this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
@@ -1619,7 +1629,7 @@ taskAssign(i,index){
   // if(this.eventObj?.eventCreator == this._appContext.currentUser.userUUID){
   this.taskAssignForm();
   // }
-  this.getTaskassignData(i,0,index);
+  // this.getTaskassignData(i,0,index);
 }
 getTaskassignData(i,status,ind){
   this.loading = true;
@@ -1939,7 +1949,6 @@ rejectTask(user,data,i,j){
     this.audio?.nativeElement?.stop();
   }
   EndPopup(){
-    // alert("popup")
     let dialogRef = this.dialog.open(OtpPopup,
       {
         width:'300px',
@@ -1947,46 +1956,55 @@ rejectTask(user,data,i,j){
         panelClass: 'otp-popup',
        
       }); 
+      dialogRef.afterClosed().subscribe((result:any) => {
+        console.log(result,"result");
+        if(result?.type === 'rider-otp'){
+          this.EndTask(result)
+        }
+      });
   }
-  EndTask(){
+  EndTask(result){
     this.loading = true;
     let task = {
       "taskId": this.currentTaskData?.taskId,
-      "taskStatus" : 2
+      "taskStatus" : 2,
+      "otp":result?.data
       }
      
       this._api.updateTaskStatus(task).subscribe((res:any)=>{
+        console.log(res,"end task status")
         this.toastr.info(res?.message);
         this._logger.info("UI","update Task Status API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-        let userindex;
-        for(let i = 0;i < this.userListData?.length;i++){
-          for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-            if(this.userListData[i]?.taskAssignList[j]?.taskId == this.currentTaskData?.taskId){
-              userindex = i;
-              // let val = this.selectedTaskForm.value.selectedStatus;
-              if(this.userListData[i]['selectedTask'] == 3){
-                this.userListData[i]?.taskAssignList.splice(j,1);
-              }
-            }
-          }
-        }
-        if(this.userListData[userindex]['selectedTask'] == 2){
-          let taskdataStore = this.currentTaskData;
-          taskdataStore.taskStatus = 2;
-          this.userListData[userindex]?.taskAssignList.push(taskdataStore);
-          console.log(this.userListData[userindex]?.taskAssignList,"this.userListData[i]?.taskAssignList")
-        }
         this.loading = false;
         this.origin = {lat:null,lng:null};
         this.destination = {lat:null,lng:null};
         this.endShow = false;
         this._event.disconnect();
         this.locservice.disconnect();
+        let userindex;
+        for(let i = 0;i < this.userListData?.length;i++){
+          for(let j = 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+            if(this.userListData[i]?.taskAssignList[j]?.taskId == this.currentTaskData?.taskId){
+              userindex = i;
+              // let val = this.selectedTaskForm.value.selectedStatus;
+              if(this.userListData[i]?.selectedTask == 3){
+                this.userListData[i]?.taskAssignList.splice(j,1);
+              }
+              if(this.userListData[i]?.selectedTask == 2){
+                let taskdataStore = this.currentTaskData;
+                taskdataStore.taskStatus = 2;
+                this.userListData[userindex]?.taskAssignList.push(taskdataStore);
+                console.log(this.userListData[userindex]?.taskAssignList,"this.userListData[i]?.taskAssignList")
+              }
+            }
+          }
+        }
+       
+       
       },
       err=>{
-        console.log(err,"eror");
         this.loading = false;
-        this.toastr.error(err?.error?.message);
+        this.toastr.error(err?.error?.error?.message);
         this._logger.error("UI","update Task Status API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:task});
       }
       )
@@ -2923,12 +2941,20 @@ export class OtpPopup implements OnInit {
   }
   riderOtpFormVal(){
     this.riderOtpForm = this.formBuilder.group({
-      'riderOtp': [null, Validators.required],
+      'riderOtp': [null,[Validators.required,Validators.pattern('^[0-9]*$')]],
    });
   //  console.log(this.knowMoreRiderForm.value,"rider info Form Value")
   }
   get riderOtp() {
     return this.riderOtpForm.get('riderOtp') as FormControl
+  }
+  getErrorotp() {
+    return this.riderOtpForm.get('riderOtp').hasError('required') ? 'OTP is required' :
+      this.riderOtpForm.get('riderOtp').hasError('pattern') ? 'Enter OTP only numbers' :
+     '';
+  }
+  submitTaskOTP(){
+    this.dialogRef.close({type:'rider-otp',data:this.riderOtpForm.value?.riderOtp})
   }
 }
 

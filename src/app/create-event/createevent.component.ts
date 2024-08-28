@@ -124,10 +124,10 @@ adminSubmitShow:boolean = true;
             // });
 
             if (environment.environment != 'local'){
-              this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'] });
+              this.logger.loggerinit(data['data']['userData']['token'], { user: data['data']['userData'], eventData: data.data.eventData });
 
             this.logger.connectionObserver.subscribe(mydata => {
-              this.logger.info("UI", "New User & Group Created", { userDetails: data['data']['userData'], eventData: data.data.eventData });
+              this.logger.info("UI", "New User & Group Created", {});
             });
           }
           }

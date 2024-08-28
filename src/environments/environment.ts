@@ -6,17 +6,17 @@ export const environment = {
   environment: 'local',
   // apiURL: 'https://api.riverway.in',
     // apiURL: 'http://localhost:3000',
-    apiURL: 'https://apitrk.riverway.in',
+    apiURL: 'https://tracker-dev-api.riverway.in',
   iotURL: 'https://iot.riverway.in', 
   // rtcSocketURL: 'https://rtc.riverway.in',
    rtcSocketURL: 'http://localhost:3100',
-  eventSocketURL: 'https://socket.riverway.in', //'//localhost:9899',
+  eventSocketURL: 'https://tracker-dev-event.riverway.in', //'//localhost:9899',
   // eventSocketURL: 'http://localhost:9899',
-  loggerSocketURL: 'https://logger.riverway.in',
+  loggerSocketURL: 'https://tracker-dev-log.riverway.in',
   conferenceServer:'https://mediat.riverway.in',
   // locationSocketURL:  'http://localhost:11000',//  '//localhost:11000',
-  locationSocketURL:  'https://location.riverway.in',
-  trackerEventSocketURL: 'https://socket.riverway.in',
+  locationSocketURL:  'https://tracker-dev-loc.riverway.in',
+  trackerEventSocketURL: 'https://tracker-dev-event.riverway.in',
 
 
   translatorCharLimit: 5000,  // ==>  chars/user/session
