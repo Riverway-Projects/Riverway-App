@@ -50,7 +50,7 @@ export class JoinMeetingComponent {
         this.logger.loggerinit(userData['userObject']['userObj']['token'], { user: userData['userObject']['userObj'] });
 
       this.logger.connectionObserver.subscribe(data => {
-        this.logger.info("UI", `New user=>'${this.username.trim()}' created`, userData['userObject']['userObj']);
+        this.logger.info("UI", `New user=>'${this.username.trim()}' created`, {});
       });
     });
   }

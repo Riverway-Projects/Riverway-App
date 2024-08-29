@@ -20,7 +20,7 @@
 
               <mat-error
                   *ngIf="!riderOtp.valid && riderOtp.touched">
-                 OTP is required
+                 {{getErrorotp()}}
               </mat-error>
           </mat-form-field>
      </div>
@@ -33,6 +33,6 @@
 <div class="close-btn-div" >
   <!-- <p matDialogClose class="close-text" >Close</p>    -->
   <button matDialogClose type="button" class="delete-popup-cancel-btn" aria-label="Close">Cancel</button>
-  <button [disabled]="!riderOtpForm.valid" class="btn  close-popup-btn" type="button">Submit</button>
+  <button [disabled]="!riderOtpForm.valid" (click)="submitTaskOTP()" class="btn  close-popup-btn" type="button">Submit</button>
 </div>
 </div>  
