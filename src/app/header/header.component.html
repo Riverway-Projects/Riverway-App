@@ -35,7 +35,14 @@
 <!--rider details html start-->
 <div>
   <!--Header rider profile details html start-->
-  <span class="where-is-my-delivery mbl-view-show mbl-view-title">Where Is My Delivery</span>
+  <div class="mbl-view-show mobile-view-logo-div">
+    <img class="company-logo float-start mbl-view-show mobile-view-logo" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
+    <!-- <span class="mbl-view-show mbl-view-title" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
+      {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
+    </span> -->
+    <span class="where-is-my-delivery mbl-view-show mbl-view-title mobile-view-whereismydelivery">Where Is My Delivery</span>
+
+  </div>
             <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
               <img class="header-rider-img" src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}">
             </div>

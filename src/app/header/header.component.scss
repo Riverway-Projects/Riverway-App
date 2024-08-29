@@ -250,7 +250,9 @@
     margin-left: 15px;
     // float: left;
     // padding: 5px 5px 0px 0px;
-    padding: 12px 5px 0px 0px;
+
+    padding: 5px 5px 0px 0px;
+    // padding: 12px 5px 0px 0px;
     // width: 80px;
     max-width: 80px;
   }
@@ -777,10 +779,12 @@
       width: 120px !important;
     }
     .header-riderimage-div {
-      top: 0px !important;
+      // top: 0px !important;
+      top: 10px !important;
   }
    .header-rider-name{
-    top: 5px !important;
+    // top: 5px !important;
+    top: 22px !important;
     width: 120px;
    }
   }
@@ -836,7 +840,8 @@
     }
     .where-is-my-delivery{
       font-size: 12px;
-      top: 4px;
+      // top: 4px;
+      top: 0px;
    }
    .mbl-view-title{
     float: left;
@@ -861,8 +866,8 @@
       height: 35px;
       border-radius: 50%;
       position: relative;
-      // top: -7px;
-      top: 0px;
+      // top: 0px;
+      top: 10px;
       cursor: pointer;
   }
     .header-rider-name {
@@ -872,8 +877,8 @@
       padding: 0px 5px;
       line-height: 1;
       position: relative;
-      // top: -3px;
-      top: 5px;
+      // top: 5px;
+      top: 22px;
       text-align: right;
       padding-bottom: 8px;
     }
@@ -887,6 +892,20 @@
     // top: 80px;
     top: 62px;
   }
+  .mobile-view-logo{
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    margin: 0 auto;
+  }
+  .mobile-view-whereismydelivery{
+    width: 100%;
+    float: left;
+   }
+   .mobile-view-logo-div{
+    width: 50%;
+    float: left;
+   }
   }
 }
 @media screen and (min-width: 601px) and (max-width:991px){
