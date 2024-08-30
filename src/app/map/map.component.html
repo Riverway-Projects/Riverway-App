@@ -232,7 +232,7 @@
             height:88
       }
     }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
-    <agm-marker *ngIf="i?.lastLoc != undefined && !i?.markerShow" class="custom-marker" 
+    <agm-marker *ngIf="i?.lastLoc != undefined" class="custom-marker" 
     [iconUrl]="
     {
       url: getIconUrl(i),

@@ -361,10 +361,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
               this._event.userEventsSubscribe(udata);
               this.locservice.userEventsSubscribe(udata);
-              users['usersData'][i].locationHandler =  (loc)=>{
-                 this.updateUserLocation(users['usersData'][i],loc);
-               }
-               this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
+               this.locservice.userRoomSubscribe(users['usersData'][i].userUUID).
+               subscribe(this.updateUserLocation.bind(this))
             }
             this.userListData = users['usersData'];
             this.trackFromBrowser();
@@ -552,28 +550,23 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
         this.useraddedfitboundshow = true;
-        useradded.locationHandler =  (loc)=>{
-         
-          this.updateUserLocation(useradded,loc)
-          if(loc && this.useraddedfitboundshow == true){
-            // setTimeout(()=>{
-              this._api.useraddedfitboundshow = true;
-              if(this._api.userControl == false){
-                this.showAllMarkers();
-              }
-             
-            // },1000)
+        // useradded.locationHandler =  (loc)=>{
+        //   this.updateUserLocation(useradded,loc)
+        //   if(loc && this.useraddedfitboundshow == true){
+        //     // setTimeout(()=>{
+        //       this._api.useraddedfitboundshow = true;
+        //       if(this._api.userControl == false){
+        //         this.showAllMarkers();
+        //       }
+        //     // },1000)
+        //     this.useraddedfitboundshow = false;
+        //     setTimeout(()=>{
+        //       this._api.useraddedfitboundshow = false;
+        //     },10000)
+        //   }
+        // }
 
-            
-            this.useraddedfitboundshow = false;
-            setTimeout(()=>{
-              this._api.useraddedfitboundshow = false;
-            },10000)
-          }
-          
-        }
-        this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
-       
+        this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(this.updateUserLocation.bind(this))
       } 
 
      
@@ -740,8 +733,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
             setTimeout(()=>{
-              // this.userListData.splice(i,1);
-              this.userListData[i]['markerShow'] = true;
+              this.userListData.splice(i,1);
               if(this._api.userControl == false){
                 this.showAllMarkers();
               }
@@ -819,20 +811,23 @@ for(let i = 0;i < this.userListData?.length;i++){
     document.getElementById('sidebarMenu').style.transform = "translateX(-350px)";
   }
   //rider details slide end
-  updateUserLocation(user:any,location:any){
-   
-    user.lastLoc = location?.lastLoc;
-   user.currentTS = location?.currentTS;
-   user['utcTS'] = location?.utcTS;
-   user['isStatus'] = false;
-  user['errorSelected'] = false;
-  user['isGreyOut'] = false;
-  user['markerShow'] = false;
-   if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-     let loc = JSON.parse(location.lastLoc);
-   this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
-   
-     } 
+  updateUserLocation(location:any){
+    this.userListData.map((user)=>{
+      if(user.userUUID == location.userUUID) {
+        user.lastLoc = location?.lastLoc;
+        user.currentTS = location?.currentTS;
+        user['utcTS'] = location?.utcTS;
+        user['isStatus'] = false;
+        user['errorSelected'] = false;
+        user['isGreyOut'] = false;
+        user['markerShow'] = false;
+        if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+          let loc = JSON.parse(location.lastLoc);
+          this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
+         }
+      }
+    });
+     
 }
   getUserUUId(id){
     let userUUID = id?.split(':')[1];
