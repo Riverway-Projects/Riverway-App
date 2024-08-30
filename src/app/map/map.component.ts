@@ -740,6 +740,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
             setTimeout(()=>{
+              // this.userListData.splice(i,1);
               this.userListData[i]['markerShow'] = true;
               if(this._api.userControl == false){
                 this.showAllMarkers();
@@ -1254,36 +1255,36 @@ onFocusOutEventForUsername(ev,i){
     }
   }
   
-  private setCurrentLocation() { 
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition((position) => {
-        this.currentPosition = position;
-        if(this.currentPosition){
-        this._api.getAllUsers().subscribe((users) => {
-          this._logger.info("UI","getAllUsers API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:users});
-          let lati:any = this.currentPosition?.coords?.latitude
-          let long:any = this.currentPosition?.coords?.longitude
-        let lastLoc = {lat:lati,lng:long};
-          for(let i = 0;i< users['usersData']?.length;i++){
-            if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
-              users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
-              this.currentUserDataMap = users['usersData'][i];
-              if(this.currentUserDataMap?.trackFrom == undefined){
-                this.currentUserDataMap["trackFrom"] = "Web App";
-              }
-              this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
-              this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
+  // private setCurrentLocation() { 
+  //   if ('geolocation' in navigator) {
+  //     navigator.geolocation.getCurrentPosition((position) => {
+  //       this.currentPosition = position;
+  //       if(this.currentPosition){
+  //       this._api.getAllUsers().subscribe((users) => {
+  //         this._logger.info("UI","getAllUsers API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:users});
+  //         let lati:any = this.currentPosition?.coords?.latitude
+  //         let long:any = this.currentPosition?.coords?.longitude
+  //       let lastLoc = {lat:lati,lng:long};
+  //         for(let i = 0;i< users['usersData']?.length;i++){
+  //           if(users['usersData'][i].userUUID == this._appContext.currentUser.userUUID){
+  //             users['usersData'][i].lastLoc = JSON.stringify(lastLoc);
+  //             this.currentUserDataMap = users['usersData'][i];
+  //             if(this.currentUserDataMap?.trackFrom == undefined){
+  //               this.currentUserDataMap["trackFrom"] = "Web App";
+  //             }
+  //             this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
+  //             this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
              
-            }
-          }
-          this.userListData = users['usersData']
-        },err=>{
-          this._logger.error("UI","getAllUsers API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-        })
-      }
-      });
-    }
-  }
+  //           }
+  //         }
+  //         this.userListData = users['usersData']
+  //       },err=>{
+  //         this._logger.error("UI","getAllUsers API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+  //       })
+  //     }
+  //     });
+  //   }
+  // }
   getAllGFlist(){
     this._api.getAllGFDetails().subscribe(data => {
       this._logger.info("UI","getAllGFDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
@@ -1303,25 +1304,26 @@ onFocusOutEventForUsername(ev,i){
       this._logger.error("UI","getAllGFDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
     })
   }
-   public updateMarkers(msg:any){
-    this.agmMarkers = [];
-     for (let i = 0; i < this.userListData?.length;i++) {
-      if(this.userListData[i]?.trackFrom != "Web App" && msg[0].DeviceId == this.userListData[i].deviceId){
-        let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
-        this.userListData[i].lastLoc = JSON.stringify(lastLoc)
-      }
+  
+  //  public updateMarkers(msg:any){
+  //   this.agmMarkers = [];
+  //    for (let i = 0; i < this.userListData?.length;i++) {
+  //     if(this.userListData[i]?.trackFrom != "Web App" && msg[0].DeviceId == this.userListData[i].deviceId){
+  //       let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
+  //       this.userListData[i].lastLoc = JSON.stringify(lastLoc)
+  //     }
      
-     } 
-    if(msg[0].FenceResult != ""){
-      for(let gi = 0; gi < this.gfListData?.length;gi++){
-        if(msg[0].FenceId === this.gfListData[gi].geofence?.fenceDetails?.fenceId){
-          // ${this.userListData[i].UserName}
-          this.toastr.success(` ${this.gfListData[gi].geofence?.fenceDetails?.fenceName} ${msg[0].FenceResult}`);
-        }
-      }
+  //    } 
+  //   if(msg[0].FenceResult != ""){
+  //     for(let gi = 0; gi < this.gfListData?.length;gi++){
+  //       if(msg[0].FenceId === this.gfListData[gi].geofence?.fenceDetails?.fenceId){
+  //         // ${this.userListData[i].UserName}
+  //         this.toastr.success(` ${this.gfListData[gi].geofence?.fenceDetails?.fenceName} ${msg[0].FenceResult}`);
+  //       }
+  //     }
      
-    }
-    }
+  //   }
+  //   }
     getRadius(data){
       if(typeof data == 'string'){
        return Number(data);

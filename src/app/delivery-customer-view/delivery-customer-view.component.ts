@@ -724,7 +724,7 @@ markerDragEnd(m, event){
         // alert("api updated")
         console.log(res1,"Address updated sucessfully")
         console.log(res,"res check")
-        this.toastr.info(res1?.message);
+        this.toastr.info("Customer destination address updated successfully");
         this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
       },
       err=>{
@@ -799,13 +799,9 @@ markerDragEnd(m, event){
       // taskId: this.customerDetails.taskId,
       custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
    };
-   // console.log(addr,"address input delivery")
        this._api.updateTaskCustSideAddress(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
-         // alert("api updated")
+         this.toastr.info("Customer destination address updated successfully");
        this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
-        
-         // console.log(this.destination,"this.destination")
-         // console.log(this.customerDetails,"this.customerDetails")
          setTimeout(()=>{
           this.destination = {lat:this.changeAddress?.lat,lng:this.changeAddress?.lon}
          this.customerDetails.custAddr = this.changeAddress?.addr;
@@ -845,7 +841,6 @@ markerDragEnd(m, event){
            }
          
         
-         this.toastr.info(res1?.message);
        },
        err=>{
          console.log(err,"eror")
@@ -913,7 +908,7 @@ export class CustomerReviewPopup implements OnInit {
   }
   this._api.sendCustomerFeedBack(feedback,this.data[1]?.token).subscribe((res:any)=>{
     console.log(res,"feedback res");
-    this.toastr.success(res?.message);
+    this.toastr.success("customer feedback updated successfully");
     this._logger.info("UI","customer side feedback",{taskId:this.data[0]?.taskId})
     this.dialogRef.close();
     // this.router.navigate(["orderDeliverd"])
