@@ -354,7 +354,7 @@
            <!-- other user image start here -->
            <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
              <div class="profile_user">
-               <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
+               <img class="profile_picture" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile) : 'assets/img/default-user.png'" />
               
            </div>
              <!-- modified edit -->
@@ -773,8 +773,8 @@
    <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
 
    <!-- ../../assets/img/Default_dark_grey.svg -->
-   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  src="{{currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
-   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
+   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
    <div class="marker" [style.background]="getcolor(i)"> 
   
   
