@@ -717,7 +717,7 @@ agm-map {
       font-size: 20px;
       position: relative;
       top: 3px;
-  
+      color: #ffffff;
     }
     .shadow {
       background-color: #000000;
@@ -4735,6 +4735,12 @@ agm-map {
     width: 25px;
     background: #02121c00;
   }
+  .close-icon-rider{
+    font-size: 20px;
+    position: relative;
+    top: 3px;
+    color: #ffffff;
+  }
   .compny{
     margin-top: 5%;
   }
@@ -6045,6 +6051,12 @@ agm-map {
     overflow: hidden;
     text-overflow: ellipsis;
 
+  }
+  .header-rider-name{
+    margin-top: 0px; 
+    color:#ffff;
+    font-size: 14px; 
+    text-align: center;
   }
   .riderName-info{
     color: #000000;
