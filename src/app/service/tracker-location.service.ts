@@ -150,16 +150,12 @@ export class LocationEventService {
     });
   }
  
-  userRoomSubscribe(userUUID,locationHandler){
-    console.log(userUUID,"userUUID")
-    // return new Observable((Subscriber)=>{
-  this.socket.on
-      ('userLoc:'+userUUID,(data:any)=>{
-        locationHandler(data)
-        // callback(data);
-      //  process.nextTick(locationHandler,data)
-      // Subscriber.next(data)
-   
+  userRoomSubscribe(userUUID) {
+    return new Observable((Subscriber) => {
+      this.socket.on("userLoc:" + userUUID, (data: any) => {
+        data.userUUID = userUUID
+        Subscriber.next(data);
+      });
     });
   }
   userRoomUnSubscribe(userUUID,locationHandler){

@@ -92,7 +92,7 @@
                 </div> -->
              
                 </div>
-                <span class="tooltiptext ">
+                <span class="tooltiptext " *ngIf="item?.lat">
                   <div (click)="statusShowFun(item,i)" *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="last-location-delay-icon">
                     <mat-icon>error_outline</mat-icon>
                     <!-- <mat-icon>close</mat-icon> -->

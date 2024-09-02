@@ -67,6 +67,7 @@ export class MapComponent {
   @ViewChild('map1') mapRef: ElementRef;
   // @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
   browserInterval;
+  distanceInterval;
   userListData:any = [];
   marker: any;
   zoom = 5;
@@ -238,7 +239,8 @@ distance:any;
     private trackerEventService: EventService, private _event: EventService,
      private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
-    private trackerApiSocketService: TrackerApiSocketService
+    private trackerApiSocketService: TrackerApiSocketService,
+    private domsanitizer: DomSanitizer
   ) {
 
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -361,10 +363,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                eventName: this._appContext.eventData['eventName'], userName: users['usersData'][i]['userName'], source: "web" };
               this._event.userEventsSubscribe(udata);
               this.locservice.userEventsSubscribe(udata);
-              users['usersData'][i].locationHandler =  (loc)=>{
-                 this.updateUserLocation(users['usersData'][i],loc);
-               }
-               this.locservice.userRoomSubscribe(users['usersData'][i].userUUID,users['usersData'][i].locationHandler);
+               this.locservice.userRoomSubscribe(users['usersData'][i].userUUID).
+               subscribe(this.updateUserLocation.bind(this))
             }
             this.userListData = users['usersData'];
             this.trackFromBrowser();
@@ -495,6 +495,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     console.log("zooming")
     this.zoom =14;
     this._api.userControl = false;
+    this.distanceIntervalFun();
     // this._api.userControlObs.next(false);
     
 
@@ -552,28 +553,23 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this._event.userEventsSubscribe(sdata);
         this.locservice.userEventsSubscribe(sdata);
         this.useraddedfitboundshow = true;
-        useradded.locationHandler =  (loc)=>{
-         
-          this.updateUserLocation(useradded,loc)
-          if(loc && this.useraddedfitboundshow == true){
-            // setTimeout(()=>{
-              this._api.useraddedfitboundshow = true;
-              if(this._api.userControl == false){
-                this.showAllMarkers();
-              }
-             
-            // },1000)
+        // useradded.locationHandler =  (loc)=>{
+        //   this.updateUserLocation(useradded,loc)
+        //   if(loc && this.useraddedfitboundshow == true){
+        //     // setTimeout(()=>{
+        //       this._api.useraddedfitboundshow = true;
+        //       if(this._api.userControl == false){
+        //         this.showAllMarkers();
+        //       }
+        //     // },1000)
+        //     this.useraddedfitboundshow = false;
+        //     setTimeout(()=>{
+        //       this._api.useraddedfitboundshow = false;
+        //     },10000)
+        //   }
+        // }
 
-            
-            this.useraddedfitboundshow = false;
-            setTimeout(()=>{
-              this._api.useraddedfitboundshow = false;
-            },10000)
-          }
-          
-        }
-        this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
-       
+        this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(this.updateUserLocation.bind(this))
       } 
 
      
@@ -605,14 +601,14 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
     this._logger.info("UI","adminTaskAssignToDelivery event socket",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-    for(let i = 0; i < this.userListData?.length;i++){
-      let userUUID = this.userListData[i]?.userUUID.split(':')[1];
+    // for(let i = 0; i < this.userListData?.length;i++){
+      let userUUID = this._appContext.currentUser.userUUID.split(':')[1];
       if(res?.taskerId == userUUID){
-       
+        for(let i = 0; i < this.userListData?.length;i++){
+          if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
         this._api.getTaskAssignData(res?.taskerId,0).subscribe((res1:any)=>{
           this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
-          for(let i = 0; i < this.userListData?.length;i++){
-            if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+        
             this.userListData[i]['taskAssignPopup'] = res1?.taskList;
             if(this.userListData[i]['selectedTask'] == 0){
               this.userListData[i]['taskAssignList'] = res1?.taskList;
@@ -625,16 +621,18 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   this.audio?.nativeElement?.play();
                 }
               }
-            }
-            
-          }
+           
           
       
         },err=>{
           this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
         })
       }
+            
     }
+
+      }
+    // }
    
   })
   this._event.taskStatusUpdated().subscribe((res:any)=>{
@@ -740,8 +738,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
             this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
             setTimeout(()=>{
-              // this.userListData.splice(i,1);
-              this.userListData[i]['markerShow'] = true;
+              this.userListData.splice(i,1);
               if(this._api.userControl == false){
                 this.showAllMarkers();
               }
@@ -778,38 +775,38 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
 
-
-  setInterval(()=>{
-    if(this.deliveryloc?.lat != null && this.destination?.lat != null){
-      this.origin = this.deliveryloc;
-      // this.zoom = 20;
-      let service:any = new google.maps.DistanceMatrixService();
-      let req =  {
-        origins: [this.deliveryloc],
-        destinations: [this.destination],
-        travelMode: google.maps.TravelMode.DRIVING,
-        unitSystem: google.maps.UnitSystem.METRIC,
-        avoidHighways: false,
-        avoidTolls: false,
-      }
-      service.getDistanceMatrix(req).then((response) => {
-        this.distanceData = response?.rows[0]?.elements[0];
-        let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData}
-        this.locservice.directionsUpdatedEmit(dir); 
-        this._logger.info("UI","get Distance",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:dir});
-        if(this.distanceData?.distance?.value < 100){
-          let data = 'User:'+this.currentTaskData?.taskerId;
-          if(this._appContext.currentUser.userUUID == data){
-              this.endShow = true;
-          }else{
-            
-          }
+  }
+  distanceIntervalFun(){
+   this.distanceInterval = setInterval(()=>{
+      if(this.deliveryloc?.lat != null && this.destination?.lat != null){
+        console.log(this.deliveryloc,this.destination,"destination")
+        this.origin = this.deliveryloc;
+        // this.zoom = 20;
+        let service:any = new google.maps.DistanceMatrixService();
+        let req =  {
+          origins: [this.deliveryloc],
+          destinations: [this.destination],
+          travelMode: google.maps.TravelMode.DRIVING,
+          unitSystem: google.maps.UnitSystem.METRIC,
+          avoidHighways: false,
+          avoidTolls: false,
         }
-      })
-    }
-  },30000)
-
-  
+        service.getDistanceMatrix(req).then((response) => {
+          this.distanceData = response?.rows[0]?.elements[0];
+          let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData}
+          this.locservice.directionsUpdatedEmit(dir); 
+          this._logger.info("UI","get Distance",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:dir});
+          if(this.distanceData?.distance?.value < 100){
+            let data = 'User:'+this.currentTaskData?.taskerId;
+            if(this._appContext.currentUser.userUUID == data){
+                this.endShow = true;
+            }else{
+              
+            }
+          }
+        })
+      }
+    },30000)
   }
   //rider details slide start
   gridMenu() {
@@ -819,20 +816,23 @@ for(let i = 0;i < this.userListData?.length;i++){
     document.getElementById('sidebarMenu').style.transform = "translateX(-350px)";
   }
   //rider details slide end
-  updateUserLocation(user:any,location:any){
-   
-    user.lastLoc = location?.lastLoc;
-   user.currentTS = location?.currentTS;
-   user['utcTS'] = location?.utcTS;
-   user['isStatus'] = false;
-  user['errorSelected'] = false;
-  user['isGreyOut'] = false;
-  user['markerShow'] = false;
-   if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-     let loc = JSON.parse(location.lastLoc);
-   this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
-   
-     } 
+  updateUserLocation(location:any){
+    this.userListData.map((user)=>{
+      if(user.userUUID == location.userUUID) {
+        user.lastLoc = location?.lastLoc;
+        user.currentTS = location?.currentTS;
+        user['utcTS'] = location?.utcTS;
+        user['isStatus'] = false;
+        user['errorSelected'] = false;
+        user['isGreyOut'] = false;
+        user['markerShow'] = false;
+        if(user.userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+          let loc = JSON.parse(location.lastLoc);
+          this.deliveryloc = {lat:loc?.lat,lng:loc?.lng}
+         }
+      }
+    });
+     
 }
   getUserUUId(id){
     let userUUID = id?.split(':')[1];
@@ -956,7 +956,9 @@ for(let i = 0;i < this.userListData?.length;i++){
     this._logger.info("UI","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
   }
   }
-  
+  getsanitizeprofileurl(data){
+    return this.domsanitizer.bypassSecurityTrustUrl(data);
+  }
   getImageUr(data){
     
     if(data?.userUUID == this.currentUserDataMap?.userUUID){
@@ -1725,6 +1727,7 @@ let mobile = {
     this.getTaskassignData(i,0,ind);
 }
 acceptTask(user,data,i,j){
+  alert("update")
   this.loading = true;
 let task = {
   "taskId": data?.taskId,
@@ -1732,6 +1735,8 @@ let task = {
   }
   
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
+    console.log(res,"res")
+    if(res?.status ==  "success"){
     this.loading = false;
     let evTaskId = {
       taskId:data?.taskId
@@ -1761,7 +1766,7 @@ let task = {
     console.log(val,"val from")
     for(let i = 0; i < this.userListData?.length;i++){
        //removing or adding assignlist data
-       for(let jnd =0;this.userListData[i]?.taskAssignList?.length;jnd++){
+       for(let jnd =0;jnd < this.userListData[i]?.taskAssignList?.length;jnd++){
         if(this.userListData[i]?.taskAssignList[jnd]?.taskId == data?.taskId){
           if(this.userListData[i]['selectedTask'] == 0){
             this.userListData[i]?.taskAssignList.splice(jnd,1);
@@ -1806,6 +1811,7 @@ let task = {
     //   }
       
     // }
+  }
   },
   err=>{
     console.log(err,"eror")
@@ -1890,8 +1896,7 @@ let task = {
       this.userListData[i]?.taskAssignList.push(taskdataStore);
       console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
     }
-
-   
+    this.distanceIntervalFun();
   },
   err=>{
     console.log(err?.error?.error,"eror")
@@ -2685,6 +2690,7 @@ sendRiderMoreInfo(){
     //   clearInterval(this.locationupdateid);
     // }
     clearInterval(this.browserInterval);
+   
   }
 
   afterShare() {

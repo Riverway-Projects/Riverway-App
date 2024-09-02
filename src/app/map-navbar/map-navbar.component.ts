@@ -119,10 +119,7 @@ export class MapNavbarComponent implements OnInit {
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
         console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
-        this.usersList[userUUID].locationHandler =  (loc)=>{
-           this.updateUserLocation(this.usersList[userUUID],loc)
-         }
-         this._location.userRoomSubscribe(this.usersList[userUUID].userUUID,this.usersList[userUUID].locationHandler)
+         this._location.userRoomSubscribe(this.updateUserLocation)
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
@@ -300,10 +297,7 @@ companySettingsPopupFun(){
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
-        this.usersList[userList[user]['userUUID']].locationHandler =  (loc)=>{
-           this.updateUserLocation(this.usersList[userList[user]['userUUID']],loc)
-         }
-         this._location.userRoomSubscribe(this.usersList[userList[user]['userUUID']].userUUID,this.usersList[userList[user]['userUUID']].locationHandler)
+        this._location.userRoomSubscribe(this.updateUserLocation)
       }
       this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
      
@@ -588,10 +582,9 @@ companySettingsPopupFun(){
     //   window['urlstring'] = this.SHARE_URL;
     // });
   }
-  updateUserLocation(user:any,location:any){
-     user!.lastLoc = location?.lastLoc;
-    user!.currentTS = location?.currentTS;
-   
+  updateUserLocation(location:any){
+    this.usersList[location.userUUID].lastLoc = location?.lastLoc;
+    this.usersList[location.userUUID].currentTS = location?.currentTS;
  }
   userAddedAudio() {
     // let audio = new Audio();
