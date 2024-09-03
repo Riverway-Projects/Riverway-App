@@ -118,8 +118,7 @@ export class MapNavbarComponent implements OnInit {
         this.usersList[userUUID] = userObj;
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
         this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-        console.log(this.usersList, this.MEMBERSCOUNT," this.MEMBERSCOUNT");
-         this._location.userRoomSubscribe(this.updateUserLocation)
+        this._location.userRoomSubscribe(userUUID).subscribe(this.updateUserLocation.bind(this));
         this._logger.info("UI", 'User Added Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
 
     })
@@ -297,7 +296,7 @@ companySettingsPopupFun(){
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
-        this._location.userRoomSubscribe(this.updateUserLocation)
+        this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
       }
       this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
      
