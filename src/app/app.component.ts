@@ -116,7 +116,6 @@ export class AppComponent implements OnInit {
           });
         } else {
           if(params?.ots){
-            localStorage.clear();
             this.checkDataAvailable = true;
           }
           else{

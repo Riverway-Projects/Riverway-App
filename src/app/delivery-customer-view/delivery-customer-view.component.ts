@@ -394,7 +394,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           setInterval(()=>{
            
             for(let i = 0;i < this.data?.length;i++){
-              console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+              // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
               if(this.data[i]?.utcTS != undefined){
                 let d =  new Date().toISOString();
                 let t1 = new Date(d);
