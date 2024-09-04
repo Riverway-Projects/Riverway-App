@@ -173,7 +173,7 @@
             </button>
             <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
 #where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
-                <button *ngIf="allEventsData?.length > 0  && appContext.currentUser.userUUID == appContext?.eventData?.eventCreator" (click)="taskManagementRoute()"
+                <button *ngIf="appContext?.currentUser?.userUUID == appContext?.eventData?.eventCreator" (click)="taskManagementRoute()"
                 matTooltipPosition="above" class="custom-button small" 
                 id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
                 Assign task

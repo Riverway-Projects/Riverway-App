@@ -1087,8 +1087,8 @@ for(let i = 0;i < this.userListData?.length;i++){
             this.mobileField = true;
             this.mobileEditField = false;
             // for(let i = 0;i < this.userListData?.length;i++){
-              if(this.currentUserDataMap?.userUUID == data?.userUUID){
-                this.currentUserDataMap = data;
+              if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
+                this.currentUserDataMap = data?.data;
                 this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
                 this.mobileOtpForm.controls['otp'].setValue(null);   
               }
@@ -1130,8 +1130,8 @@ for(let i = 0;i < this.userListData?.length;i++){
             this.otpField = false;
             this.emailField = true;
             this.emailEditField = false;
-              if(this.currentUserDataMap?.userUUID == data?.userUUID){
-                this.currentUserDataMap = data;
+              if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
+                this.currentUserDataMap = data?.data;
                 this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
                 this.otpForm.controls['otp'].setValue(null);   
               }
@@ -1148,9 +1148,9 @@ onFocusOutEventForUsername(ev,i){
   if(ev.target.value != ""){
     this._appContext.currentUser['userName'] = ev.target.value;
     this.userObj = this._appContext.currentUser;
-    this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data) => {
+    this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
       this.username = ev.target.value;
-      this.currentUserDataMap['userName'] = data['userName']; 
+      this.currentUserDataMap['userName'] = data?.data['userName']; 
       // this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
       this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
     },err=>{
@@ -1172,8 +1172,8 @@ onFocusOutEventForUsername(ev,i){
           this.currentUserDataMap['userProfile'] = result?.data?.userPhoto;
           this.apiService.updateUserDetails(this._appContext.currentUser).subscribe((data:any) => {
             this._logger.info("UI","updateUserDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
-              if(this.currentUserDataMap?.userUUID == data?.userUUID){
-                this.currentUserDataMap = data;
+              if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
+                this.currentUserDataMap = data?.data;
                 this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
               }
             // }
