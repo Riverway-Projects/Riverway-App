@@ -32,12 +32,12 @@ export class LocationEventService {
     // this.listeners();
   }
 
-  listeners(token) {
+  listeners(token,source) {
     // alert("location socket")
     let utility = new Utility();
     this.url = utility.getLocationUrl('');
     this.socket = io(this.url, {
-      query: { token: token,source:"web" },
+      query: { token: token,source:source },
       transports: ['websocket'],
       upgrade: false
       // reconnection: true,
@@ -150,16 +150,12 @@ export class LocationEventService {
     });
   }
  
-  userRoomSubscribe(userUUID,locationHandler){
-    console.log(userUUID,"userUUID")
-    // return new Observable((Subscriber)=>{
-  this.socket.on
-      ('userLoc:'+userUUID,(data:any)=>{
-        locationHandler(data)
-        // callback(data);
-      //  process.nextTick(locationHandler,data)
-      // Subscriber.next(data)
-   
+  userRoomSubscribe(userUUID) {
+    return new Observable((Subscriber) => {
+      this.socket.on("userLoc:" + userUUID, (data: any) => {
+        data.userUUID = userUUID
+        Subscriber.next(data);
+      });
     });
   }
   userRoomUnSubscribe(userUUID,locationHandler){
@@ -195,6 +191,14 @@ directionsOn(){
 disconnectSocket(){
   return new Observable((Subscriber)=>{
     this.socket.on('disconnected',(data:any)=>{
+      Subscriber.next(data)
+    })
+  });
+}
+riderLocForCustomer(){
+  // this.socket.emit('userIdReceived',);
+  return new Observable((Subscriber)=>{
+    this.socket.on('riderLoc',(data:any)=>{
       Subscriber.next(data)
     })
   });

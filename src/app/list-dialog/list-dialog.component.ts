@@ -58,7 +58,7 @@ export class ListDialogComponent implements OnInit {
       if (data == "show") {
         this.showGroupMembers = true;
 
-        this.api.getAllUsers(this.appContext.eventData['eventUUID']).subscribe((users) => {
+        this.api.getAllUsers().subscribe((users) => {
           this.groupMembers = users['usersData'];
         });
       }

@@ -1,17 +1,158 @@
-#banner {
-    position: relative;
-     width: auto;
-    // background: #333; color: #fff;
-    text-align :center;
-    }
-.responsive-img{
-        max-width: 30%;
-        height: auto;
-        // margin-left:25%;
+// #banner {
+//     position: relative;
+//      width: auto;
+//     // background: #333; color: #fff;
+//     text-align :center;
+//     }
+// .responsive-img{
+//         max-width: 30%;
+//         height: auto;
+//         // margin-left:25%;
+// }
+// .heading{
+//         margin-top: 0.5em;
+//         margin-bottom: 0.5em;
+//         color: rgba(0, 0, 0, 0.85);
+//         font-weight: 500;
+// }
+.header-div{
+        width: 100%;
+        float: left;
+        background-color: #0077b6;
+        height: 30px;
 }
-.heading{
-        margin-top: 0.5em;
-        margin-bottom: 0.5em;
-        color: rgba(0, 0, 0, 0.85);
+::ng-deep .ion-page {
+        display: block !important;
+    }
+.delivered-parent{
+        overflow: auto;
+        // height: 100vh;
+        height: 90vh;
+        padding-bottom: 50px;
+//  .delivered-img{
+//         background: url(../../assets/img/order-deliverd.jpg);
+//         background-position: center;
+//         background-size: cover;
+//         height: 225px;
+//         width: 100%;
+//  }       
+ .check-parent{
+        align-content: center;
+        background-color: green;
+        border-radius: 50%;
+        display: inline-block;
+        width: 25px;
+        height: 25px;
+        position: relative;
+        top: 6px;
+ }
+ .check-icon{
+        color: #ffffff;
+        text-align: center;
+        position: relative;
+        top: -6px;
+        font-weight: bold;
+        font-size: 18px;
+ }
+ .delvered-title{
+        text-align: center;
+        font-size: 22px;
         font-weight: 500;
+        color: #000000b0;
+ }
+ .img-responsive {
+        // width: 100%;
+        width: 70%;
+        height: auto;
+        // background-position: center;
+        // background-size: cover;
+ }
+ .order-label{
+        font-size: 16px;
+        font-weight: 500;
+        padding: 0px 5px;
+        color: #000000b0;
+ }
+ .delvered-text{
+        font-size: 14px;
+        padding: 0px 5px;
+ }
+ .date-pos{
+        position: relative;
+        top: 5px;
+ }
+ .date-time{
+        font-size: 14px;
+        font-weight: bold;
+        color: #000000;
+ }
+ .data-label{
+        font-weight: 600;
+        text-align: justify;
+        font-size: 14px;
+        color: #0000007a;
+ }
+ .data-content{
+        font-weight: bold;
+        text-align: justify;
+        font-size: 14px;
+        padding: 0px 5px;    
+ }
+ .redirect-text{
+        font-size: 20px;
+        font-weight: 500;
+        padding: 0px 5px;
+
+ }
+ .redirect-div{
+        margin-top: 100px;
+ }
+ .circle-div{
+        width: 275px;
+        height: 275px;
+        background-color: #0077b6;
+        position: fixed;
+        border-radius: 50%;
+        right: -150px;
+        bottom: -150px;
+        opacity: 0.8;
+ }
+ .order-details-pad{
+        padding: 5px 15px;
+ }
+ .delivered-span{
+        float: right;
+ }
+//  .referal-div{
+//         position: absolute;
+//         bottom: 20%;
+//  }
+@media only screen and (max-width: 400px) {
+        .delivered-span {
+          float: none;
+        }
+        .date-pos{
+                position: relative;
+                top: 0px;
+         }
+         .redirect-div{
+                margin-top: 25px;
+         }
+        //  .redirect-text{
+        //         line-height: 1.2;
+        //         text-align: left;
+        //     }
+      }
+      @media only screen and (max-width: 600px) {
+        .redirect-text{
+                line-height: 1.5;
+                text-align: justify;
+                font-size: 16px;
+            }
+      }      
+@media only screen and (max-width: 768px) {
+        .redirect-div{
+                margin-top: 40px;
+         }
+}
 }

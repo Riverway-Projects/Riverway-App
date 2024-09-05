@@ -717,7 +717,7 @@ agm-map {
       font-size: 20px;
       position: relative;
       top: 3px;
-  
+      color: #ffffff;
     }
     .shadow {
       background-color: #000000;
@@ -1386,6 +1386,7 @@ agm-map {
   left: -17px;
   position: absolute;
   width: 0;
+  display: none;
   }
   .chat_box .title_top_chat {
   background-color: #59d690 !important;
@@ -4728,10 +4729,17 @@ agm-map {
     // position: relative;
     position: absolute;
     // top: -60px;
-    top: 10px;
+    // top: 10px;
+    top: 4px;
     // right: -20px;
     width: 25px;
     background: #02121c00;
+  }
+  .close-icon-rider{
+    font-size: 20px;
+    position: relative;
+    top: 3px;
+    color: #ffffff;
   }
   .compny{
     margin-top: 5%;
@@ -5922,7 +5930,8 @@ agm-map {
     padding: 15px;
     position: absolute;
     z-index: 1;
-    bottom: 94px;
+    // bottom: 94px;
+    bottom: 110px;
     left: 17px;
     margin-left: -120px;
     -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.75);
@@ -6033,11 +6042,34 @@ agm-map {
   }
   .info-window-user-name{
     position: relative;
-    bottom: 5px;
+    bottom: 0px;
     word-wrap: break-word;
     width: 150px;
     display: inline-block;
+    white-space: nowrap;
+    /* width: 50px; */
+    overflow: hidden;
+    text-overflow: ellipsis;
 
+  }
+  .header-rider-name{
+    margin-top: 0px; 
+    color:#ffff;
+    font-size: 14px; 
+    text-align: center;
+  }
+  .riderName-info{
+    color: #000000;
+    font-weight: 400;
+    padding: 10px 10px;
+    text-align: center;
+    font-size: 14px;
+    white-space: nowrap;
+    width: 175px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0 auto;
+    margin-bottom: 5px;
   }
 //   ::ng-deep .view-link{
 //     display: none !important;
@@ -6262,7 +6294,49 @@ p{
 .rider-marker{
   top: 0px !important;
 }
+.rider-info-window{
+  width: 100%;
+  height: 50px;
+  padding: 10px;
+}
+.info-window-header{
+  background-color: #0077b6;
+  // color: #ffffff;
+  font-weight: 600;
+  padding: 8px 5px;
+}
+.icon-flex-div{
+  // width: 80%;
+  // display: grid;
+  // grid-template-columns: 1fr 1fr 1fr;
+  // grid-gap: 5px;
+  // margin: 0 auto;
+  // text-align: center;
 
+  width: 100%;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-gap: 5px;
+  text-align: center;
+  /* float: left; */
+  margin: 0 auto;
+}
+.flex-icon-div{
+  display: block;
+  width: 35px;
+  height: 35px;
+  background: #ff7500;
+  align-content: center;
+  border-radius: 50%;
+  color: #ffffff;
+  margin: 0 auto;
+  cursor: pointer;
+  float: left;
+  margin: 0px 14px;
+  -webkit-box-shadow:0px 0px 2px 0px rgb(0 0 0 / 70%);
+  -moz-box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 70%);
+  box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 70%);
+
+}
   // ::ng-deep .mat-dialog-container{
   //   min-width: 0px !important;
   //   width: 0px !important;
@@ -6475,7 +6549,7 @@ p{
       resize: none;
   }
   label.star{
-    float: left !important;
+    // float: left !important;
     padding: 0px 5px !important;
     font-size: 30px !important;
 }

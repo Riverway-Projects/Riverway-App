@@ -173,7 +173,7 @@
             </button>
             <!-- (click)="where_Im_tooltip.show()"#track_deliveries_tooltip="matTooltip" matTooltip="This feature is under contruction!"
 #where_Im_tooltip="matTooltip" matTooltip="This feature is under contruction!" -->
-                <button *ngIf="allEventsData?.length > 0  && appContext.currentUser.userUUID == appContext?.eventData?.eventCreator" (click)="taskManagementRoute()"
+                <button *ngIf="appContext?.currentUser != undefined && appContext.currentUser?.userUUID == appContext?.eventData?.eventCreator" (click)="taskManagementRoute()"
                 matTooltipPosition="above" class="custom-button small" 
                 id="letOthersKnowWhereUR" style="font-size: 1em; background-color: brown;">
                 Assign task
@@ -318,4 +318,5 @@
   <button mat-menu-item (click)="shareLink('copy-link')">Copy Conference Link</button>
   <button mat-menu-item (click)="shareLink('copy-code')">Copy Conference Code</button>
 </mat-menu>
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading> 
 

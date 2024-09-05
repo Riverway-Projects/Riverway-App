@@ -248,8 +248,13 @@
     -o-object-fit: scale-down;
     object-fit: scale-down;
     margin-left: 15px;
-    float: left;
+    // float: left;
+    // padding: 5px 5px 0px 0px;
+
     padding: 5px 5px 0px 0px;
+    // padding: 12px 5px 0px 0px;
+    // width: 80px;
+    max-width: 80px;
   }
   .company-name{
       font-size: 18px;
@@ -259,7 +264,8 @@
       float: left;
       margin: 0px;
       white-space: nowrap;
-      width: 80%;
+      // width: 80%;
+      width: 180px;
       overflow: hidden;
       text-overflow: ellipsis;
   }
@@ -267,7 +273,7 @@
     font-size: 18px;
     font-weight: 600;
     color: #ffffff;
-    float: left;
+    // float: left;
     margin: 0px;
     line-height: 1;
     padding: 0px 0px 0px 5px;
@@ -306,7 +312,8 @@
   width: fit-content  !important;
 }
    .popup-heading{
-    font-size: 22px;
+    // font-size: 22px;
+    font-size: 18px;
     font-weight: 600;
     color: #333333;
     margin-bottom: 5px;
@@ -357,7 +364,8 @@
   }
   .popup-logo-div{
     // width: 150px;
-    width: 50%;
+    // width: 50%;
+    width: 100%;
     // background-color: #000000;
     text-align: center;
     border-radius: 8px;
@@ -370,7 +378,8 @@
     height: 35px;
     border-radius: 50%;
     position: relative;
-    top: 1px;
+    // top: 1px;
+    top: 5px;
     cursor: pointer;
   }
   .header-rider-img{
@@ -383,9 +392,10 @@
     font-size: 14px;
     font-weight: 600;
     padding: 0px 5px;
-    line-height: 1;
+    line-height: 1.1;
     position: relative;
-    top: 8px;
+    // top: 8px;
+    top: 10px;
     text-align: right;
     padding-bottom: 20px;
 
@@ -442,7 +452,7 @@
     top: 62px;
     z-index: 99;
     // width: 300px;
-    width: 290px;
+    width: 280px;
     margin-top: -10px;
      transform: translateX(350px);
     transition: transform 205ms ease-in-out;
@@ -769,10 +779,12 @@
       width: 120px !important;
     }
     .header-riderimage-div {
-      top: 0px !important;
+      // top: 0px !important;
+      top: 10px !important;
   }
    .header-rider-name{
-    top: 5px !important;
+    // top: 5px !important;
+    top: 22px !important;
     width: 120px;
    }
   }
@@ -786,7 +798,7 @@
     display: none !important;
   }
   .company-logo-popup{
-   width: 100%;
+  //  width: 100%;
    margin: 0 auto !important;
   }
   .mbl-view-title{
@@ -820,6 +832,21 @@
     top: 4px;
   }
   .company-details-div {
+    .mbl-view-hide{
+      display: none;
+    }
+    .mbl-view-show{
+      display: block !important;
+    }
+    .where-is-my-delivery{
+      font-size: 12px;
+      // top: 4px;
+      top: 0px;
+   }
+   .mbl-view-title{
+    float: left;
+    margin-left: 15px;
+    }
     .company-logo{
       margin-left: 0px;
       max-height: 30px;
@@ -839,7 +866,8 @@
       height: 35px;
       border-radius: 50%;
       position: relative;
-      top: -7px;
+      // top: 0px;
+      top: 10px;
       cursor: pointer;
   }
     .header-rider-name {
@@ -849,7 +877,8 @@
       padding: 0px 5px;
       line-height: 1;
       position: relative;
-      top: -3px;
+      // top: 5px;
+      top: 22px;
       text-align: right;
       padding-bottom: 8px;
     }
@@ -860,8 +889,23 @@
       text-overflow: ellipsis;
     }
   #sidebarMenu{
-    top: 80px;
+    // top: 80px;
+    top: 62px;
   }
+  .mobile-view-logo{
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    margin: 0 auto;
+  }
+  .mobile-view-whereismydelivery{
+    width: 100%;
+    float: left;
+   }
+   .mobile-view-logo-div{
+    width: 50%;
+    float: left;
+   }
   }
 }
 @media screen and (min-width: 601px) and (max-width:991px){

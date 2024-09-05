@@ -22,7 +22,7 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
-  {path: 'orderDeliverd', component:AfterDeliverdOrderComponent},
+  // {path: 'orderDeliverd', component:AfterDeliverdOrderComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
  { path: '**', redirectTo: '', pathMatch: 'full' },
 

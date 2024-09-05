@@ -116,7 +116,6 @@ export class AppComponent implements OnInit {
           });
         } else {
           if(params?.ots){
-            localStorage.clear();
             this.checkDataAvailable = true;
           }
           else{
@@ -214,7 +213,7 @@ export class AppComponent implements OnInit {
       this.checkDataAvailable = true;
     // })
     if (environment.environment != 'local'){
-      this.logger.loggerinit(localStorage.getItem("trackertoken"), data);
+      this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
     }
   }
 

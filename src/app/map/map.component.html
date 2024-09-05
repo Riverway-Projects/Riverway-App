@@ -97,7 +97,7 @@
       <p class="rider-dec">Lorem ipsum dolor sit amet, consectetur</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="end-task-btn" (click)="EndTask()">End Task</button>
+      <button class="end-task-btn" (click)="EndPopup()">End Task</button>
     </div>
   <!-- </div> -->
   <div class="divider-line"></div>
@@ -154,7 +154,66 @@
 
 </ng-container>
 </ng-container>
+<ng-container *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator && moreRiderInfo" class="riderInfoMore">
+  <div class="riderInfoMore">
 
+
+  <button *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="gridMenu()" class="more-info" mat-raised-button>
+    More info
+    <!-- <mat-icon class="info-icon">keyboard_arrow_right</mat-icon> -->
+    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+    <!-- <mat-icon class="info-icon">info</mat-icon> -->
+  </button>
+  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
+  <div id="sidebarMenu">
+      <div class="select-grid-heading-div">
+        <p class="select-grid-heading">Add more info</p>
+        <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+          <mat-icon class="close-icon">close</mat-icon>
+        </label>
+      </div>
+    <ul class="sidebarMenuInner">
+      <!-- <perfect-scrollbar> -->
+        <div class="id-card-wrapper">
+          <div class="id-card">
+            <div class="profile-row">
+              <form [formGroup]="knowMoreRiderForm" class="row">
+                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <mat-form-field class="w-100">
+                      <mat-label>Rider Tagline</mat-label>
+                      <input matInput placeholder="Rider Tagline" formControlName="riderTag"
+                          autocomplete="off">
+                          <!-- <mat-icon matSuffix>business</mat-icon> -->
+                      <mat-error
+                          *ngIf="!riderTag.valid && riderTag.touched">
+                          Rider Tagline is required
+                      </mat-error>
+                  </mat-form-field>
+             </div>
+             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                <mat-form-field class="w-100">
+                    <mat-label>Rider Bio</mat-label>
+                    <input matInput placeholder="Rider Bio" formControlName="riderBio"
+                        autocomplete="off">
+                        <!-- <mat-icon matSuffix>receipt</mat-icon> -->
+                    <mat-error
+                        *ngIf="!riderBio.valid && riderBio.touched">
+                        Rider Bio is required
+                    </mat-error>
+                </mat-form-field>
+               </div>
+               <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                <button [disabled]="!knowMoreRiderForm.valid" class="submit-btn" mat-raised-button (click)="sendRiderMoreInfo()">Submit</button>
+               </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      <!-- </perfect-scrollbar> -->
+    </ul>
+  </div>
+</div>
+</ng-container>
 
 <!--task ACCEPT/REJECT html end-->
 
@@ -198,7 +257,7 @@
                
                 <span>
                  <!-- <mat-icon>person</mat-icon> -->
-                 <img class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+                 <img class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
                </span><span class="info-window-user-name">{{i?.userName}}</span>
                 </div>
                <!-- {{currentUserDataMap?.userUUID}}-{{eventObj?.eventCreator}} -->
@@ -219,7 +278,7 @@
                
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
-                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
               </span><span class="" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
                </div>
            
@@ -272,7 +331,7 @@
                <img src="assets/img/default-user.png" alt="user_icon" />
              </div> -->
              <div class="profile_user">
-               <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile : 'assets/img/default-user.png'" />
+               <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile) : 'assets/img/default-user.png'" />
                <div class="maticoncam-div">
                    <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
                </div>
@@ -295,7 +354,7 @@
            <!-- other user image start here -->
            <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
              <div class="profile_user">
-               <img class="profile_picture" [src]="i?.userProfile ? i?.userProfile : 'assets/img/default-user.png'" />
+               <img class="profile_picture" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile) : 'assets/img/default-user.png'" />
               
            </div>
              <!-- modified edit -->
@@ -644,7 +703,7 @@
                       <button (click)="inProgressTask(i,task,ind,in)" class="btn btn-primary">Start</button>
                   </div>
                   <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                    <button (click)="EndTask()" class="btn btn-primary">End</button>
+                    <button (click)="EndPopup()" class="btn btn-primary">End</button>
                 </div>
                   </div>
 
@@ -714,8 +773,8 @@
    <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
 
    <!-- ../../assets/img/Default_dark_grey.svg -->
-   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  src="{{currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
-   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}" />
+   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
    <div class="marker" [style.background]="getcolor(i)"> 
   
   

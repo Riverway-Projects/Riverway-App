@@ -6,7 +6,7 @@
   <div class="sidebar-holder" [class.home-fixed]="_appContext.isMobile">
     <app-sidebar></app-sidebar>
   </div>
-  <div class="main-container-holder">
+  <div class="main-container-holder" *ngIf="showCustomerView">
     <app-header [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"></app-header>
     <div class="root-page align-items-center">
       <!-- [zoom]="zoom" [fitBounds]="true" -->
@@ -92,7 +92,7 @@
                 </div> -->
              
                 </div>
-                <span class="tooltiptext ">
+                <span class="tooltiptext " *ngIf="item?.lat">
                   <div (click)="statusShowFun(item,i)" *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="last-location-delay-icon">
                     <mat-icon>error_outline</mat-icon>
                     <!-- <mat-icon>close</mat-icon> -->
@@ -121,24 +121,28 @@
               <div class="overflow-y-scroll" *ngIf="item?.userName !== 'target destination'">
                 
                <div class="chat_box teambox user_profile" id="team_user_profile">
-                   <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
-                     <div class="chat_profile_top_inner">
+                   <div  class="info-window-header mbl-view">
+                     <div class="">
                       
-                       <div (click)="infotabsShow('profile')"  class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+                       <div  class="header-rider-name">
                        
-                       <span *ngIf="infoShow !== 'profile'" >
+                       <!-- <span *ngIf="infoShow !== 'profile'" >
                         <img class="small-profile-pic" src="{{item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
-                       </span>
+                       </span> -->
                        <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
                        </div>
-                       <div class="teambox_edit_close agm-info-window-close-icon rider-marker" (click)="closeInfo(item,i)">
+                       <div class="close-btn">
+                        <button class="close-icon" (click)="closeInfo(item,i)">
+                          <mat-icon class="close-icon-mbl close-icon-custom close-icon-rider">close</mat-icon>
+                        </button>
+                      </div>
+                       <!-- <div class="teambox_edit_close agm-info-window-close-icon rider-marker" (click)="closeInfo(item,i)">
                          <a href="javascript:void(0)">
                            <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
                          </a>
-                       </div>
-                       <div  class="call_action icons-pos" style="padding-right: 25px; margin-top:0px" >
-                         <!-- style="margin-top:20px;padding-right: 15px;" -->
-                         <ul class="call_action_ul">
+                       </div> -->
+                       <!-- <div  class="call_action icons-pos" style="padding-right: 25px; margin-top:0px" > -->
+                         <!-- <ul class="call_action_ul">
                            <li>
                              <div  href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
                                <i class="fa fa-tasks fa-lg blue"></i>
@@ -146,41 +150,63 @@
                            </li>
                       
                     
-                           <li>
+                           <li> -->
                             <!-- (click)="infotabsShow('chat')" -->
-                             <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="comingSoonPopup()"   href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
+                             <!-- <div [ngClass]="infoShow === 'chat' ? 'active-class':''" (click)="comingSoonPopup()"   href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                                <i class="fa fa-comment fa-lg blue"></i>
                              </div>
                            </li>
-                           <li>
+                           <li> -->
                             <!-- (click)="infotabsShow('call')" -->
-                             <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
+                             <!-- <div [ngClass]="infoShow === 'call' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
                                <i class="fa fa-phone fa-lg blue"></i>
                              </div>
                            </li>
-                           <li>
+                           <li> -->
                             <!-- (click)="infotabsShow('video')" -->
-                             <div [ngClass]="infoShow === 'video' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
+                             <!-- <div [ngClass]="infoShow === 'video' ? 'active-class':''" (click)="comingSoonPopup()"  href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
                                <i class="fa fa-video-camera fa-lg blue"></i>
                              </div>
                            </li>
                          </ul>
-                       </div>
+                       </div> -->
                      </div>
                    </div>
             
                    <!-- other user image start here -->
-                   <div *ngIf="infoShow === 'profile'" class="sub_bottom_bx user_profile_bot bg-white">
+                   <!-- <div *ngIf="infoShow === 'profile'" class="sub_bottom_bx user_profile_bot bg-white">
                      <div class="profile_user">
                        <img class="profile_picture" [src]="item?.userProfile ? item?.userProfile : 'assets/img/default-user.png'" />
                       
-                   </div>
+                   </div> -->
                      <!-- modified edit -->
-                     <h4 class="last-seen"></h4>
+                     <!-- <h4 class="last-seen"></h4>
                      <h4 class="profile-info"></h4>
                     
-                  </div>
+                  </div> -->
                    <!-- other user image start here -->
+
+                   <div class="rider-info-window">
+                    <!-- <div (click)="infotabsShow('profile')"  class="profile_head user-name" style="margin-top: 0px;width:100px;color:#000000;font-size: 14px;">
+                      
+                      <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
+                      </div> -->
+                      <div class="icon-parent">
+                        <!-- <p class="riderName-info">{{item?.userName}}</p> -->
+                        <div  class="icon-flex-div">
+                           <div (click)="comingSoonPopup()"   href="javascript:void(0)" class="flex-icon-div" style="display:block;">
+                               <i class="fa fa-comment fa-lg "></i>
+                            </div>
+                            <div (click)="comingSoonPopup()"  href="javascript:void(0)" class="flex-icon-div" style="display:block;">
+                              <i class="fa fa-phone fa-lg "></i>
+                            </div>
+                          <div (click)="comingSoonPopup()"  href="javascript:void(0)" class="flex-icon-div" style="display:block;">
+                            <i class="fa fa-video-camera fa-lg "></i>
+                          </div>
+                          
+                        </div>
+                      </div>
+                   </div>
                  </div>
                   <!-- self user edit fields --> 
      
@@ -344,6 +370,9 @@
 
    
 
+  </div>
+  <div class="main-container-holder" *ngIf="!showCustomerView">
+    <app-after-deliverd-order [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"></app-after-deliverd-order>
   </div>
 </div>
 

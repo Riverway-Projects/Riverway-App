@@ -1,7 +1,72 @@
-<div id="banner">
-  <div id="banner_wrap mt-3">
-  <img class="responsive-img" src="../../assets/img/order-deliverd.jpg"/>
-  <div id="heading-div">
-    <h1 class="heading">Thank you for selecting the tracker</h1>
+<div>
+  <app-header [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"></app-header>
+</div>
+<!-- <div class="header-div">
+
+</div> -->
+<div class="container-fluid delivered-parent">
+  <div class="row">
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+      <!-- <p>{{headerCompanyData | json}}</p> -->
+      <p class="delvered-title mt-3">Your Order is Delivered <span class="check-parent"><mat-icon class="check-icon">check</mat-icon></span></p>
     </div>
   </div>
+  <div class="row px-2">
+    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 p-0 text-center">
+      <img src="../../assets/img/after_delivery.png" class="img-responsive " width="600" height="400"/>
+       <!-- <div class="delivered-img"></div> -->
+  </div>
+  <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 bg-light p-0">
+    <!--Order details html start-->
+    <div class="p-2">
+      <span class="order-label">Order Details</span>
+      <span class="date-pos delivered-span">
+        <span class="delvered-text">Delivered on:</span>
+        <!-- <span class="date-time">{{headerCompanyData?.task?.taskCompletedTime | date:'fullDate' ? headerCompanyData?.task?.taskCompletedTime:'Not available'}}</span> -->
+         <span class="date-time">{{headerCompanyData?.task?.taskCompletedTime | date:'yyyy-MM-dd HH:mm:ss'}}</span>
+      </span>
+      </div>
+      <hr class="m-0">
+   <div class="order-details-pad">
+    <span class="data-label">Order ID :</span>
+    <span class="data-content">{{headerCompanyData?.task?.orderId ? headerCompanyData?.task?.orderId:'Order ID Not available'}}</span>
+   </div>
+   <div class="order-details-pad">
+      <span class="data-label">Description: </span>
+      <span class="data-content">{{headerCompanyData?.task?.description ? headerCompanyData?.task?.description:'Description Not available'}}</span>
+   </div>
+   <div class="order-details-pad">
+      <span class="data-label">Customer Name :</span>
+      <span class="data-content">{{headerCompanyData?.task?.custName ? headerCompanyData?.task?.custName:'Customer Name Not available'}}</span>
+   </div>
+   <div class="order-details-pad">
+    <span class="data-label">Contact Number:</span>
+    <span class="data-content">{{headerCompanyData?.task?.custMob ? headerCompanyData?.task?.custMob:'Contact Number Not available'}}</span>
+ </div>
+ <div class="order-details-pad">
+  <span class="data-label">Email:</span>
+  <span class="data-content">{{headerCompanyData?.task?.custEmail ? headerCompanyData?.task?.custEmail:'Email Not available'}}</span>
+</div>
+   <div class="order-details-pad">
+    <span class="data-label">Address :</span>
+    <span class="data-content">{{headerCompanyData?.task?.custAddr ? headerCompanyData?.task?.custAddr:'Address Not available'}}</span>
+   </div>
+  <!--Order details html end-->
+  <!--refer html start-->
+  <!-- <div>
+   <p class="redirect-text mt-4 mb-0">Did you kike the experience of tracking in realtime your delivery? </p>
+   <p class="redirect-text mb-0">You can offer the same to your clients with few simple clicks.</p>
+   <p class="redirect-text mb-0"><a href="https://falcont.trackert.riverway.in/tracker" class="text-primary text-decoration-underline">https://falcont.trackert.riverway.in/tracker</a> <span class="ps-2">Go.</span></p>
+  </div> -->
+   <!--refer html end-->
+  </div>
+  </div>
+  <div class="row mt-2">
+    <div class="text-center  redirect-div">
+    <p class="redirect-text mb-0 sm-mb-2">Did you kike the experience of tracking in realtime your delivery? </p>
+    <p class="redirect-text mb-0">You can offer the same to your clients with few simple clicks.</p>
+    <p class="redirect-text mb-0"><a href="https://falcont.trackert.riverway.in/tracker" target="_blank" class="text-primary text-decoration-underline">https://falcont.trackert.riverway.in/tracker</a> <span class="ps-2">Go.</span></p>
+    </div>
+  </div>
+  <!-- <div class="circle-div"></div> -->
+</div>
