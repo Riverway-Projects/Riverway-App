@@ -22,9 +22,9 @@ export class ApiService {
     console.log('Api Events Error:' + dataname, error);
     this.logger.error("UI","Tracker Api Events Error",{data:dataname,error:error})
   }
-  check(otu?: string) {
+  bootstrap(otu?: string) {
     return this._http.post(
-      `${this.util.getApiUrl('check')}`,
+      `${this.util.getApiUrl('bootstrap')}`,
       { otu: otu },
       {
         withCredentials: true
@@ -37,7 +37,7 @@ export class ApiService {
         error => {
           // this.appContext.showSnackBar("error", "check error: " + error.message, 5000);
           console.error(error)
-          this.error("check api",error)
+          this.error("bootstrap api",error)
         }
       )
     );
@@ -184,7 +184,7 @@ export class ApiService {
     let obj: any = this.appContext.newEvent;
     return this._http.post(
       // `${this.util.getApiUrl(list > 0 ? 'createEventWU' : 'createeum')}`,
-      `${this.util.getApiUrl('createeum')}`,
+      `${this.util.getApiUrl('createEventWithUser')}`,
       {
         userName: obj.username,
         eventName: obj.roomname
@@ -198,7 +198,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.error("createeum",error)
+          this.error("createEventWithUser",error)
           console.log(error)
         }
       )
@@ -208,7 +208,7 @@ export class ApiService {
     let obj: any = this.appContext.newEvent;
     return this._http.post(
       // `${this.util.getApiUrl(list > 0 ? 'createEventWU' : 'createeum')}`,
-      `${this.util.getApiUrl('createEventWU')}`,
+      `${this.util.getApiUrl('createEvent')}`,
       {
         eventName: obj.roomname
       },
@@ -221,7 +221,7 @@ export class ApiService {
           console.log(data)
         },
         error => {
-          this.error("createEventWU",error)
+          this.error("createEvent",error)
           console.log(error)
         }
       )
@@ -230,7 +230,7 @@ export class ApiService {
 
   updateEventDetails(eventData) {
     // TODO: Create and return Event & Person Objects with UUID, Store in Redis & in local storage,
-    return this._http.post(`${this.util.getApiUrl('updateEventDetails')}`, { eventData: eventData }, {
+    return this._http.post(`${this.util.getApiUrl('updateEventDetails')}`,eventData, {
       withCredentials: true
     })
   }
@@ -407,7 +407,7 @@ export class ApiService {
   getAllUsers() {
     return this._http
       .get(
-        `${this.util.getApiUrl('getAllUsersForEvent')}`,
+        `${this.util.getApiUrl('getAllUsers')}`,
         // { eventId: eventUUID },
         {
           withCredentials: true
@@ -418,7 +418,7 @@ export class ApiService {
             console.log(data)
           },
           error => {
-            this.error("getAllUsersForEvent",error)
+            this.error("getAllUsers",error)
             // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
             console.error(error)
           }
@@ -465,7 +465,8 @@ export class ApiService {
   }
 
   updateUserDetails(userData) {
-    return this._http.post(`${this.util.getApiUrl('updateUserDetails')}`, { userData }, {
+    console.log(userData,"userData")
+    return this._http.post(`${this.util.getApiUrl('updateUserDetails')}`,userData ,{
       withCredentials: true
     }).pipe(
       tap( // Log the result or error

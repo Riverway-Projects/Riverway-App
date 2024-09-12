@@ -257,7 +257,7 @@
                
                 <span>
                  <!-- <mat-icon>person</mat-icon> -->
-                 <img class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+                 <img class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
                </span><span class="info-window-user-name">{{i?.userName}}</span>
                 </div>
                <!-- {{currentUserDataMap?.userUUID}}-{{eventObj?.eventCreator}} -->
@@ -278,7 +278,7 @@
                
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
-                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" src="{{i?.userProfile ? i?.userProfile:'../../assets/img/Default_dark_grey.svg'}}"/>
+                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
               </span><span class="" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
                </div>
            
@@ -331,7 +331,7 @@
                <img src="assets/img/default-user.png" alt="user_icon" />
              </div> -->
              <div class="profile_user">
-               <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? currentUserDataMap?.userProfile : 'assets/img/default-user.png'" />
+               <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile) : 'assets/img/default-user.png'" />
                <div class="maticoncam-div">
                    <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
                </div>

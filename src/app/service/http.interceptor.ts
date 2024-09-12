@@ -24,11 +24,18 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("customer/updateAddress") ||
       httpRequest?.url.includes("customer/feedback")){
     }else{
-    if(httpRequest?.url.includes("task/createTask") || 
+    if(
+      httpRequest?.url.includes("task/updateTaskDesc") ||
+      httpRequest?.url.includes("task/updateCustMob") || 
+      httpRequest?.url.includes("task/updateCustAddr") || 
+      httpRequest?.url.includes("task/createTask") || 
       httpRequest?.url.includes("task/updateTaskStatus") ||
       httpRequest?.url.includes("tracker/updateCompany") ||
       httpRequest?.url.includes("tracker/getEventDetails") ||
-      httpRequest?.url.includes("tracker/getAllUsersForEvent")){
+      httpRequest?.url.includes("tracker/updateUserDetails") ||
+      httpRequest?.url.includes("tracker/updateRider") ||
+      httpRequest?.url.includes("tracker/updateEventDetails") ||
+      httpRequest?.url.includes("tracker/getAllUsers")){
       token = localStorage.getItem("trackereventtoken");
     }else{
       token = localStorage.getItem("trackertoken");

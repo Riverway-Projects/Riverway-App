@@ -233,7 +233,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         this.data[i]['errorSelected'] = false;
                         this.data[i]['isGreyOut'] = false;
                         this._logger.info("UI","customer side Reciving LOc",this.data[i]);
-                        console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
                       }
                     }
                 })
@@ -290,6 +289,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         
                       //  }
                         this.distanceData = res?.distance;
+                        for(let i=0;i < this.data?.length;i++){
+                          if(this.data[i]?.userName != 'target destination'){
+                            this.data[i]['isDistance'] = false;
+                            this.data[i]['distanceUTCTS'] = res?.utcTS;
+                           
+                          }
+                      }
                       // }
                     })
 
@@ -414,7 +420,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
           setInterval(()=>{
            
             for(let i = 0;i < this.data?.length;i++){
-              console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+              // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
               if(this.data[i]?.utcTS != undefined){
                 let d =  new Date().toISOString();
                 let t1 = new Date(d);
@@ -459,8 +465,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
  
   }
   updateUserLocation(user:any,location:any){
-    console.log(user,location,"checking")
-  
     let loc = JSON.parse(location?.lastLoc);
     user['lat'] = loc?.lat;
     user['lng'] = loc?.lng;
@@ -472,7 +476,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
     user['errorSelected'] = false;
     user['isGreyOut'] = false;
     this._logger.info("UI","customer side Reciving LOc",user);
-    console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
  }
   getGeoLocation(latlng: any): Observable<any> {
     // console.log('Getting address: ', latlng);
