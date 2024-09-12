@@ -95,8 +95,8 @@ adminSubmitShow:boolean = true;
             this.adminSubmitShow = false;
             if (!data.data.eventData.eventName) { alert("Event Name is empty from the API response."); return; }
             this.appContext.showLoader = false;
-            this.appContext.eventData = data.data.eventData;
-            this.appContext.socketToken = data.data.token;
+            this.appContext.eventData = data?.data?.eventData;
+            this.appContext.socketToken = data?.data?.userData?.token;
 
             this.appContext.currentUser = data['data']['userData'];
             this.appContext.currentUser['translate'] = false;
@@ -105,11 +105,11 @@ adminSubmitShow:boolean = true;
             this.appContext.currentUser['autoPopupDelay'] = "5";
             this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App";
             localStorage.setItem("trackertoken", data['data']['userData']['token']);
-            localStorage.setItem("trackereventtoken",data['data']['eventData']['token']);
+            localStorage.setItem("trackereventtoken",data['data']['eventToken']);
             // this.rtc.init(data['data']['userData']['token']);
             console.log(data,"listeners create")
-            this.event.init(data['data']['eventData']['token']);
-            this.locationService.listeners(data['data']['eventData']['token'],this.appContext.currentUser['trackFrom']); 
+            this.event.init(data['data']['eventToken']);
+            this.locationService.listeners(data['data']['eventToken'],this.appContext.currentUser['trackFrom']); 
             // this.trackerApiSocketService.trackerApiSocketServiceinit(data['data']['userData']['token'])
             //udhay sir said remove it no need rtc socket in tracker
           // this.rtc.waitUntilConnected().subscribe((data) => {
@@ -143,7 +143,7 @@ adminSubmitShow:boolean = true;
     this.api.groupCreateuser(this.appContext.newEvent.username).subscribe(data => {
       console.log(data,"join group data");
       console.log(this.appContext?.eventData,"this.appContext?.eventData")
-      localStorage.setItem("trackertoken", data['userObj']['token']);
+      localStorage.setItem("trackertoken", data['data']['token']);
       // if (data['status'] == 202) {
       //   this.appContext.currentUser = data['data']['userData'];
       //   this.appContext.currentUser['translate'] = false;
@@ -182,10 +182,10 @@ adminSubmitShow:boolean = true;
       this.api?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
      
         console.log(res,"cureent details");
-        localStorage.setItem("trackereventtoken",res['eventData']['token']);
-        this.appContext.eventData = res['eventData'];
-        this.appContext.eventToken = res['eventData']['token']; 
-        this.appContext.currentUser = res['userData'];
+        localStorage.setItem("trackereventtoken",res['data']['eventToken']);
+        this.appContext.eventData = res['data']['eventData'];
+        this.appContext.eventToken = res['data']['eventToken']; 
+        this.appContext.currentUser = res['data']['userData'];
         this.appContext.currentUser['translate'] = false;
         this.appContext.currentUser['translateLanguage'] = "en";
         this.appContext.currentUser['autoPopup'] = false;
@@ -195,17 +195,17 @@ adminSubmitShow:boolean = true;
         // this.trackerEventLocation.listeners(this.appContext.eventData?.token);
         // this.event.init(this.appContext.currentUser?.token);
         // this.trackerEventService.eventInit(res['userData']['token']);
-        this.event.init(res['eventData']['token']);
-        this.locationService.listeners(res['eventData']['token'],this.appContext.currentUser['trackFrom']); 
+        this.event.init(res['data']['eventToken']);
+        this.locationService.listeners(res['data']['eventToken'],this.appContext.currentUser['trackFrom']); 
         this.appContext["nextDialog"] = "tracker"
         this.hide.next(true);
         this.nextDialog.next(true);
 
         if (environment.environment != 'local'){
-          this.logger.loggerinit(res['userData']['token'], { user: res['userData'] });
+          this.logger.loggerinit(res['data']['userData']['token'], { user: res['data']['userData'] });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
-          this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['userData']});
+          this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['data']['userData']});
         }
        
       })

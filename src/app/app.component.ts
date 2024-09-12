@@ -62,34 +62,33 @@ export class AppComponent implements OnInit {
       if (!!event && event instanceof RoutesRecognized) {
         const params = event.state.root.firstChild.queryParams;
         console.log("Inside routes recognized ... ", params);
-
         let otum = params.otum ? params.otum : params.otu;
         this.otum = otum;
-
         if (params.otu) {
-          console.log(params.otu,"params.otu")
-          this.api.check(params.otu).subscribe((response: any) => {
+          let otumSp = otum.split(":")[1]; 
+          console.log(otumSp,"params.otu")
+          this.api.bootstrap(otumSp).subscribe((response: any) => {
             console.log(response,"respons")
             if (response['data']['eventData']) {
               this.appContext.eventData = response['data']['eventData'];
               console.log(this.appContext.eventData,"this.appContext.eventData checking")
             }
 
-            if (response["status"] == 2000) { // when there's no event present, so create one
+            if (response["statusCode"] == 2000) { // when there's no event present, so create one
 
-            } else if (response["status"] == 2001) { // when there's event present, get event details and navigate to main page
+            } else if (response["statusCode"] == 2001) { // when there's event present, get event details and navigate to main page
 
-            } else if (response["status"] == 2002) { // join after opening sharable link case.
+            } else if (response["statusCode"] == 2002) { // join after opening sharable link case.
               // this.router.navigate(['/meeting']);
               this.checkDataAvailable = true;
               setTimeout(() => {
                 $("#track-btn").click();
               }, 500)
               // this.router.navigate([""]);
-            } else if (response["status"] == 202) { // already joined and opens join link or refreshes page
+            } else if (response["statusCode"] == 202) { // already joined and opens join link or refreshes page
 
 
-            } else if (response["status"] == 201) {  // already created event but logout, show list of event or create
+            } else if (response["statusCode"] == 201) {  // already created event but logout, show list of event or create
 
             }
 
@@ -119,8 +118,8 @@ export class AppComponent implements OnInit {
             this.checkDataAvailable = true;
           }
           else{
-            this.api.meetingCheck(otum).subscribe((data: any) => {
-              console.log("meetingcheck ...", data);
+            this.api.bootstrap(otum).subscribe((data: any) => {
+              console.log("bootstrap ...", data);
               this.appContext.meetingCheckData = data;
   
               if (data.status != 'success') {
@@ -129,27 +128,27 @@ export class AppComponent implements OnInit {
                 this.router.navigate([""]);
               }
   
-              if (data['user']['userUUID']) { // user exist case..
-  
+              if (data?.data?.userData?.userUUID) { // user exist case..
+                
                 // this.api.getEvent().subscribe((data: any) => {
                 //   this.appContext.eventData = data['data']['eventData'];
                 //   this.appContext.eventToken = data['data']['token']
                 //   this.trackerEvent.listeners(this.appContext.eventToken);
                 // });
   
-                this.appContext.recentMeetings = data['allMeetings'];
-                this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
-                this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
+                // this.appContext.recentMeetings = data['allMeetings'];
+                // this.appContext.hostedMeetings = this.appContext.recentMeetings.filter(obj => obj.createdby == data['user']['userUUID']);
+                // this.appContext.ongoingMeetings = this.appContext.recentMeetings.filter(obj => obj.meetingEnded != 'true');
   
-                delete data['user'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
-                this.appContext.currentUser = data['user'];
+                delete data?.data['userData'].state; // Temporarily removing state key because value is ==> "[object Object]"   but expected ==> { micActive: true, videoActive:false } from response     
+                this.appContext.currentUser = data?.data['userData'];
   
-                if (data['usrToken'])
-                  this.appContext.userToken = data['usrToken'];
-                else
-                  this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
+                // if (data['usrToken'])
+                //   this.appContext.userToken = data['usrToken'];
+                // else
+                //   this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
   
-                this.initializeData(data['user']);
+                this.initializeData(data?.data['userData']);
               } else {
                 this.checkDataAvailable = true;
               }
