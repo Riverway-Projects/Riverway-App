@@ -535,10 +535,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       //        console.log(this.userListData,"this.userListData new user"); 
       //     }
       //  }
-      const result = this.userListData?.filter((val:any) => val.userUUID == res?.userObject?.userUUID);
+      const result = this.userListData?.filter((val:any) => val.userUUID == res?.userUUID);
       if(result?.length > 0){
       }else{
-        let useradded = res?.userObject;
+        let useradded = res;
         useradded['utcTS'] = new Date().toISOString();
         useradded['isStatus'] = false;
         useradded['isGreyOut'] = false;

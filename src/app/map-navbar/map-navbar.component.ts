@@ -112,8 +112,7 @@ export class MapNavbarComponent implements OnInit {
     //   // this.userAddedAudio();
     //  })
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-
-        let userObj = res?.userObject;
+        let userObj = res;
         let userUUID = userObj['userUUID'];
         this.usersList[userUUID] = userObj;
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
@@ -129,10 +128,6 @@ export class MapNavbarComponent implements OnInit {
              delete this.usersList[res?.userUUID];
              this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
             }
-           
-          
-      
-  
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       let userObj = res;
