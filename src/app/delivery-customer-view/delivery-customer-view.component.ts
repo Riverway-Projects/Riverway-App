@@ -195,8 +195,28 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     if(this.data[i]?.userName != 'target destination'){
                       this.data[i].userName = res?.userName;
                       this.data[i].userProfile = res?.userProfile;
+                      //rider details start
+                      this.headerCompanyData = res?.tasker?.riderPic;
+                      this.headerCompanyData = res?.tasker?.userName;
+                      this.headerCompanyData = res?.tasker?.riderTag;
+                      this.headerCompanyData = res?.tasker?.riderBio;
+                      //rider details end 
                       } 
                      }
+                })
+
+                this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
+                  console.log(res,"res from socket user details customer view")
+                  this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})                  
+                      //company details start
+                      this.headerCompanyData = res?.company?.comLogo;
+                      this.headerCompanyData = res?.company?.comName;
+                      this.headerCompanyData = res?.company?.comPhone;
+                      this.headerCompanyData = res?.company?.comEmail;
+                      this.headerCompanyData = res?.company?.comDesc;
+                      this.headerCompanyData = res?.ompany?.comAddr;
+                      //company details end
+              
                 })
 
                 this.locservice.riderLocForCustomer().subscribe((res:any)=>{
