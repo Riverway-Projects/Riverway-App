@@ -579,10 +579,19 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
         if(res?.userUUID == this.userListData[i]?.userUUID){
-          this.userListData[i].userName = res?.userName;
-          this.userListData[i].userProfile = res?.userProfile;
-          this.userListData[i].usermobile = res?.usermobile;
-          this.userListData[i].useremail = res?.useremail;
+          if(res?.userName){
+            this.userListData[i].userName = res?.userName;
+          }
+          if(res?.userProfile){
+            this.userListData[i].userProfile = res?.userProfile;
+          }
+          if(res?.usermobile){
+            this.userListData[i].usermobile = res?.usermobile;
+          }
+          if(res?.useremail){
+            this.userListData[i].useremail = res?.useremail;
+          }
+          
           } 
          }
         }
