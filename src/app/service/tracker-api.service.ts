@@ -250,7 +250,7 @@ export class TrackerApiService {
   getAllUsersForEvent() {
     return this._http
       .get(
-        `${this.util.getApiUrl('getAllUsersForEvent')}`,
+        `${this.util.getApiUrl('getAllUsers')}`,
         // { eventId: eventUUID },
         {
           withCredentials: true
@@ -261,7 +261,7 @@ export class TrackerApiService {
             console.log(data)
           },
           error => {
-            this.error("getAllUsersForEvent",error)
+            this.error("getAllUsers",error)
             // this.appContext.showSnackBar("error", "getAllUsers error: " + error.message, 5000);
             console.error(error)
           }
@@ -320,7 +320,7 @@ export class TrackerApiService {
   updateEventDetails(eventData) {
     // TODO: Create and return Event & Person Objects with UUID, Store in Redis & in local storage,
     console.log(this.EVENT_DETAIL_UPDATE_END_POINT);
-    return this._http.post(this.EVENT_DETAIL_UPDATE_END_POINT, { eventData: eventData }, {
+    return this._http.post(this.EVENT_DETAIL_UPDATE_END_POINT,eventData, {
       withCredentials: true
     }).pipe(
       tap( // Log the result or error

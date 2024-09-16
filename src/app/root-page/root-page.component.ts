@@ -31,6 +31,7 @@ import { ListDialogComponent } from "../list-dialog/list-dialog.component";
 import { TrackerApiService } from "../service/tracker-api.service";
 import { LocationEventService } from "../service/tracker-location.service";
 import { EventService } from "../service/event.service";
+import { ToastrService } from "ngx-toastr";
 
 @Component({
   selector: "app-root-page",
@@ -114,6 +115,7 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     public trackerApi?:TrackerApiService,
     private dialog?: MatDialog,
     private listDialogRef?: MatDialogRef<ListDialogComponent>,
+    private toastr?: ToastrService
   ) {}
 
   installPwa(): void {
@@ -205,9 +207,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       if(this.appContext?.currentUser != undefined){
         this.trackerApi.getAllEvents().subscribe((res:any)=>{
           console.log(res,"res all events check")
-          this.allEventsData = res?.eventList;
-          this.appContext.eventData = res?.eventList[0];
-          this.appContext.allEvents = res?.eventList;
+          this.allEventsData = res?.data.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS);
+          this.appContext.eventData = this.allEventsData[0];
+          this.appContext.allEvents = this.allEventsData;
         });
       }
       this.showTrackerDialog = false;
@@ -244,17 +246,21 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
       this.loading = false;
       console.log(res,"cureent details");
-      this.appContext.eventData = res['eventData'];
-      this.appContext.eventToken = res['token'] 
-      this.appContext.currentUser = res['userData'];
+      this.appContext.eventData = res?.data?.eventData;
+      this.appContext.eventToken = res?.data?.eventToken; 
+      this.appContext.currentUser = res?.data?.userData;
       this.appContext.currentUser['trackFrom'] = this.appContext.currentUser['trackFrom'] ? this.appContext.currentUser['trackFrom']:"Web App"
       // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
-      localStorage.setItem("trackereventtoken",res['eventData']['token']);
+      localStorage.setItem("trackereventtoken",res?.data?.eventToken);
       console.log(this.appContext,"this.appContext")
-      this.trackerEventLocation.listeners(this.appContext.eventData?.token,this.appContext.currentUser?.trackFrom);
-      this.event.init(this.appContext.eventData?.token);
+      this.trackerEventLocation.listeners(this.appContext.eventToken,this.appContext.currentUser?.trackFrom);
+      this.event.init(this.appContext.eventToken);
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
+    },err=>{
+      console.log(err,"error")
+      this.loading = false;
+      this.toastr.error(err?.error?.message);
     })
     // this.showTrackTeamDialog();
    
@@ -448,8 +454,8 @@ showNextDialog() {
     // }
     this.trackerApi.getAllEvents().subscribe((res:any)=>{
       console.log(res,"res all events check")
-      this.allEventsData = res?.eventList;
-      this.appContext.allEvents = res?.eventList;
+      this.allEventsData = res?.data.sort((a, b) => b.eventCreatedTS - a.eventCreatedTS);
+      this.appContext.allEvents = this.allEventsData;
     })
     this.appContext["nextDialog"] = "tracker";
     this.showTrackerDialog = true;

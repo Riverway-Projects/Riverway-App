@@ -481,8 +481,8 @@ eventData;
       if(this._appContext?.currentUser != undefined){
         this.trackerApi.getAllEvents().subscribe((res:any)=>{
           console.log(res,"res all events check")
-          this.allEventsData = res?.eventList;
-          this.eventData = res?.eventList[0];
+          this.allEventsData = res?.data;
+          this.eventData = res?.data[0];
         this.getAllusersBasedOnEventId(this.eventData)
          
         });
