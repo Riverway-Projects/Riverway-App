@@ -569,7 +569,21 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         //   }
         // }
 
-        this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(this.updateUserLocation.bind(this))
+        this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(res=>{
+          this.updateUserLocation(res);
+          if(res && this.useraddedfitboundshow == true){
+            // setTimeout(()=>{
+              this._api.useraddedfitboundshow = true;
+              if(this._api.userControl == false){
+                this.showAllMarkers();
+              }
+            // },1000)
+            this.useraddedfitboundshow = false;
+            setTimeout(()=>{
+              this._api.useraddedfitboundshow = false;
+            },10000)
+          }
+        })
       } 
 
      
