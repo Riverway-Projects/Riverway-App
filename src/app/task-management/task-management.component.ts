@@ -201,8 +201,8 @@ export class TaskManagementComponent implements OnInit {
       })
       this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
         console.log(res,"cureent details");
-        this.eventData = res['eventData'];
-        this._appContext.eventData = res['eventData'];
+        this.eventData = res?.data['eventData'];
+        this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token'] 
         localStorage.setItem("trackereventtoken",res['eventData']['token']);
       })
