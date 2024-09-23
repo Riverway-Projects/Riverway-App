@@ -182,7 +182,7 @@ export class TaskManagementComponent implements OnInit {
     this.gloabalGroupControl.setValue(data);
     this.assignTaskForm.get('selectGroup').setValue(data);
     this._api.getAllUsersForEvent().subscribe((users) => {
-      let user = users['usersData'];
+      let user = users['data'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
         if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
