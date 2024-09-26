@@ -74,12 +74,12 @@ export class TaskManagementComponent implements OnInit {
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
             console.log(res,"res all events check")
-            this.allEventsData = res?.eventList;
-            this.eventData = res?.eventList[0];
-            this._appContext.eventData = res?.eventList[0];
+            this.allEventsData = res?.data;
+            this.eventData = res?.data[0];
+            this._appContext.eventData = res?.data[0];
             this.allTaskDetails(this.taskStatus[1]);
-            this.gloabalGroupControl.setValue(res?.eventList[0]);
-            this.assignTaskForm.get('selectGroup').setValue(res?.eventList[0]);
+            this.gloabalGroupControl.setValue(res?.data[0]);
+            this.assignTaskForm.get('selectGroup').setValue(res?.data[0]);
             this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[1]);
             this.getAllusersBasedOnEventId(this.eventData);
             // this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
@@ -92,9 +92,9 @@ export class TaskManagementComponent implements OnInit {
           });
         }else{
           this._api.getAllEvents().subscribe((res:any)=>{
-            this.allEventsData = res?.eventList;
+            this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
-            this.eventData = res?.eventList[index];
+            this.eventData = res?.data[index];
             // this._appContext.eventData = res?.eventList;
             this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(this.eventData);
@@ -182,7 +182,7 @@ export class TaskManagementComponent implements OnInit {
     this.gloabalGroupControl.setValue(data);
     this.assignTaskForm.get('selectGroup').setValue(data);
     this._api.getAllUsersForEvent().subscribe((users) => {
-      let user = users['usersData'];
+      let user = users['data'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
         if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
@@ -201,8 +201,8 @@ export class TaskManagementComponent implements OnInit {
       })
       this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
         console.log(res,"cureent details");
-        this.eventData = res['eventData'];
-        this._appContext.eventData = res['eventData'];
+        this.eventData = res?.data['eventData'];
+        this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token'] 
         localStorage.setItem("trackereventtoken",res['eventData']['token']);
       })

@@ -179,7 +179,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    }
                    else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                     this.showContent = true;
-                    this.showData = "Task accepted";
+                    this.showData =  "Your Delivery partner is";
                    }
                 }
                 //  }
@@ -195,8 +195,28 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     if(this.data[i]?.userName != 'target destination'){
                       this.data[i].userName = res?.userName;
                       this.data[i].userProfile = res?.userProfile;
+                      //rider details start
+                      this.headerCompanyData = res?.tasker?.riderPic;
+                      this.headerCompanyData = res?.tasker?.userName;
+                      this.headerCompanyData = res?.tasker?.riderTag;
+                      this.headerCompanyData = res?.tasker?.riderBio;
+                      //rider details end 
                       } 
                      }
+                })
+
+                this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
+                  console.log(res,"res from socket user details customer view")
+                  this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})                  
+                      //company details start
+                      this.headerCompanyData = res?.company?.comLogo;
+                      this.headerCompanyData = res?.company?.comName;
+                      this.headerCompanyData = res?.company?.comPhone;
+                      this.headerCompanyData = res?.company?.comEmail;
+                      this.headerCompanyData = res?.company?.comDesc;
+                      this.headerCompanyData = res?.ompany?.comAddr;
+                      //company details end
+              
                 })
 
                 this.locservice.riderLocForCustomer().subscribe((res:any)=>{
@@ -213,7 +233,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         this.data[i]['errorSelected'] = false;
                         this.data[i]['isGreyOut'] = false;
                         this._logger.info("UI","customer side Reciving LOc",this.data[i]);
-                        console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
                       }
                     }
                 })
@@ -270,6 +289,13 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         
                       //  }
                         this.distanceData = res?.distance;
+                        for(let i=0;i < this.data?.length;i++){
+                          if(this.data[i]?.userName != 'target destination'){
+                            this.data[i]['isDistance'] = false;
+                            this.data[i]['distanceUTCTS'] = res?.utcTS;
+                           
+                          }
+                      }
                       // }
                     })
 
@@ -362,11 +388,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(this.customerDetails.taskStatus == 0){
                   this.showContent = true;
-                  this.showData = "Waiting for the delivery person to accept the order";
+                  this.showData = "Assigned to a delivery partner";
                  }
                  else if(this.customerDetails.taskStatus == 1){
                   this.showContent = true;
-                  this.showData = "Task accepted";
+                  this.showData = "Your Delivery partner is";
+                  this.headerCompanyData?.tasker?.userName;
                  }
                  else if(this.customerDetails.taskStatus == 2){
                   this.showContent = true;
@@ -378,7 +405,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(this.customerDetails.taskStatus == -1){
                   this.showContent = true;
-                  this.showData = "Waiting for the delivery person to accept the order";
+                  this.showData = "Assigned to a delivery partner";
                  }else{
                  
                  }
@@ -439,8 +466,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
  
   }
   updateUserLocation(user:any,location:any){
-    console.log(user,location,"checking")
-  
     let loc = JSON.parse(location?.lastLoc);
     user['lat'] = loc?.lat;
     user['lng'] = loc?.lng;
@@ -452,7 +477,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
     user['errorSelected'] = false;
     user['isGreyOut'] = false;
     this._logger.info("UI","customer side Reciving LOc",user);
-    console.log(this.deliveryloc,"this.deliveryloc updateUserLocation")
  }
   getGeoLocation(latlng: any): Observable<any> {
     // console.log('Getting address: ', latlng);

@@ -15,7 +15,9 @@
         <div class="current-loc-pc">
           <div class="task-accept-div">
             <div class="rider-info text-center current-loc-pc">
-              <p class="rider-name">{{showData}}</p>
+              <p class="rider-name">{{showData}}
+                <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span>
+              </p>
               <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
                 Marker center</button>
             </div>
@@ -26,7 +28,9 @@
   <!--marker center in mobile html start-->
         <div class="current-loc-mbl">
           <div class="mbl-order-details">
-            <p class="rider-name m-0">{{showData}}</p>
+            <p class="rider-name m-0">{{showData}}
+              <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span>
+            </p>
           </div>
           <div class="task-accept-div" *ngIf="mapmove">
             <button *ngIf="mapmove" (click)="disableMapmove()" class="current-loc-mbl bg-transparent">

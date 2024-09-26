@@ -34,7 +34,8 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("tracker/getEventDetails") ||
       httpRequest?.url.includes("tracker/updateUserDetails") ||
       httpRequest?.url.includes("tracker/updateRider") ||
-      httpRequest?.url.includes("tracker/getAllUsersForEvent")){
+      httpRequest?.url.includes("tracker/updateEventDetails") ||
+      httpRequest?.url.includes("tracker/getAllUsers")){
       token = localStorage.getItem("trackereventtoken");
     }else{
       token = localStorage.getItem("trackertoken");

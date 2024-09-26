@@ -112,8 +112,7 @@ export class MapNavbarComponent implements OnInit {
     //   // this.userAddedAudio();
     //  })
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-
-        let userObj = res?.userObject;
+        let userObj = res;
         let userUUID = userObj['userUUID'];
         this.usersList[userUUID] = userObj;
         this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
@@ -129,10 +128,6 @@ export class MapNavbarComponent implements OnInit {
              delete this.usersList[res?.userUUID];
              this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
             }
-           
-          
-      
-  
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
       let userObj = res;
@@ -289,7 +284,7 @@ companySettingsPopupFun(){
       this.showInstallButton = true;
     });
     this._api.getAllUsers().subscribe((users) => {
-      let userList = users['usersData'];
+      let userList = users['data'];
       console.log(users,"user map-nav")
       this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
         this.usersList = {};
@@ -704,7 +699,9 @@ companySettingsPopupFun(){
     let eventObj = this.appContext.eventData;
     eventObj['eventName'] = eventName;
     console.log('Update event Details');
-    this._api.updateEventDetails(eventObj).subscribe(() => {
+    let eventdetailsReq = {eventName:eventName}
+    this._api.updateEventDetails(eventdetailsReq).subscribe(() => {
+      this.appContext.eventData['eventName'] = eventName;
       this._logger.info("UI", 'Event Name Updated Response Received.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
       $(".screen_loder_wrapper").css('display', 'none');
 
@@ -1591,7 +1588,7 @@ selectDeliveryMarkerData = [
   getAllusersBasedOnEventId(){
     this.allUsersData = [];
     this._api.getAllUsers().subscribe((users) => {
-      let user = users['usersData'];
+      let user = users['data'];
       for(let i = 0; i < user?.length;i++){
         console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
         if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
