@@ -225,6 +225,10 @@
   top: 30%;
   position: relative;
 }
+.logo-head{
+  top: 30%;
+  position: relative;
+}
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
     display: flex !important;
@@ -906,6 +910,11 @@
     width: 50%;
     float: left;
    }
+  }
+  .logo-head{
+    top: 0%;
+    position: relative;
+    left: 15px;
   }
 }
 @media screen and (min-width: 601px) and (max-width:991px){

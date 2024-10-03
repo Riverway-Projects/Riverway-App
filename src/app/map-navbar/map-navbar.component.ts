@@ -1774,7 +1774,7 @@ export class CompanySettingsPopup implements OnInit {
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
       this.logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
-      this.companyDetailsData = res?.eventDetails;
+      this.companyDetailsData = res?.data;
       this.companySettingsForm.controls['comName']?.setValue(this.companyDetailsData?.comName ? this.companyDetailsData?.comName : null);
       this.companySettingsForm.controls['comDesc']?.setValue(this.companyDetailsData?.comDesc ? this.companyDetailsData?.comDesc : null);
       this.companySettingsForm.controls['comPhone']?.setValue(this.companyDetailsData?.comPhone ? this.companyDetailsData?.comPhone : null);
