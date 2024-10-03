@@ -11,11 +11,7 @@
       <div class="logo-middle-text-div">
       <div class="mbl-view-hide">
         <!-- <p>{{headerCompanyData | json}}</p> -->
-<<<<<<< HEAD
-        <img class="company-logo float-start logo-head" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
-=======
-        <img class="company-logo float-start" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/Default_dark_grey.svg'" />
->>>>>>> 637e749dcf994266b5d4ae9185e26ce0967fb497
+        <img class="company-logo float-start logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/Default_dark_grey.svg'" />
         <p class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
           {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
         </p>
