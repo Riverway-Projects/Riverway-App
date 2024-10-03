@@ -158,6 +158,7 @@ mobileEditField:boolean = false;
   timeGap: any;
   taskAssignShow:boolean = false;
   userInfoShow:boolean = true;
+  riderListForm: FormGroup;
   TaskAssignData = [
     {id:1,email:"venu1@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
     {id:2,email:"venu2@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
@@ -178,6 +179,30 @@ mobileEditField:boolean = false;
     {title:"in progress",id:3},
     {title:"completed",id:2},
     {title:"rejected",id:-1}
+  ]
+  riderListData = [
+    'Rider 1',
+    'Rider 2',
+    'Rider 3',
+    'Rider 4'
+  ]
+  rejectTaskData = [
+    {
+      id: 1234567890,
+      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+      riderName: 'Samee Shaik'
+    },
+    {
+      id: 2345678901,
+      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+      riderName:'Venugopal'
+    },
+    {
+      id: 3456789012,
+      address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
+      riderName:'Shibin'
+    },
+
   ]
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
@@ -283,6 +308,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.otpFormVal();
     this.mobileOtpFormVal();
     this.riderMoreInfoFormVal();
+    this.riderListFormVal();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
@@ -855,6 +881,17 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
   closeGrid() {
     document.getElementById('sidebarMenu').style.transform = "translateX(-350px)";
+  }
+  rejectListOpen() {
+    document.getElementById('sidebarMenu1').style.transform = "translateX(0px)";
+  }
+  rejectListClose() {
+    document.getElementById('sidebarMenu1').style.transform = "translateX(-600px)";
+  }
+  riderListFormVal() {
+    this.riderListForm = this.formBuilder.group({
+       'selecteRider': [null]
+    });
   }
   //rider details slide end
   updateUserLocation(location:any){
