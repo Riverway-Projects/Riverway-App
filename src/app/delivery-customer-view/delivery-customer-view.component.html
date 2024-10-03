@@ -108,6 +108,7 @@
                     <span class="d-block">{{item?.userName}}</span>
                     <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
                     <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
+                    <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span>
                 </span>
               <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
               <!-- <img class="profile-pic"   src="{{item?.url}}"/> -->
