@@ -204,7 +204,7 @@ export class TaskManagementComponent implements OnInit {
         this.eventData = res?.data['eventData'];
         this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token'] 
-        localStorage.setItem("trackereventtoken",res['eventData']['token']);
+        localStorage.setItem("trackereventtoken",res?.data?.eventToken);
       })
   }
   uniques(array,key) {
@@ -281,7 +281,7 @@ export class TaskManagementComponent implements OnInit {
     // console.log(desc,"updated task assign")
      this._api.updateTaskDesc(desc).subscribe((res:any)=>{
         // console.log(res,"desc updated sucessfully")
-        this.toastr.info(res?.message);
+        // this.toastr.info(res?.message);
         this.allTaskData[this.currentIndex].description = this.assignTaskForm.value.description;
       },
       err=>{
@@ -290,6 +290,7 @@ export class TaskManagementComponent implements OnInit {
       }
       )
       this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+        console.log(this.currentAddres,"this.currentAddres del")
         // console.log(res,"Address updated sucessfully");
         this.allTaskData[this.currentIndex].custAddr = this.currentAddres?.addr;
         this._event.taskAddrUpdatedClientEmit(addr);
@@ -454,7 +455,7 @@ export class TaskManagementComponent implements OnInit {
   //    '';
   // }
   handleAddressChange(address: any) {
-    // console.log(address,"address")
+    console.log(address,"address")
     let addr = address?.name ? address?.name +',':'';
     let final = addr + address.formatted_address;
     this.currentAddres.addr = final;
