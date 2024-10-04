@@ -16,7 +16,7 @@
           <div class="task-accept-div">
             <div class="rider-info text-center current-loc-pc">
               <p class="rider-name">{{showData}}
-                <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span>
+                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
               </p>
               <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
                 Marker center</button>
@@ -29,7 +29,7 @@
         <div class="current-loc-mbl">
           <div class="mbl-order-details">
             <p class="rider-name m-0">{{showData}}
-              <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span>
+              <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
             </p>
           </div>
           <div class="task-accept-div" *ngIf="mapmove">
@@ -108,6 +108,7 @@
                     <span class="d-block">{{item?.userName}}</span>
                     <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
                     <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
+                    <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span>
                 </span>
               <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
               <!-- <img class="profile-pic"   src="{{item?.url}}"/> -->

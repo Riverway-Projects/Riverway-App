@@ -57,6 +57,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   changeAddress = {addr:null,lat:null,lon:null};
   timedata;
   distanceData:any = [];
+  distanceUTCTS = "";
   constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -179,7 +180,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    }
                    else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                     this.showContent = true;
-                    this.showData =  "Your Delivery partner is";
+                    this.showData =  "Delivery partner accepted";
                    }
                 }
                 //  }
@@ -293,6 +294,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                           if(this.data[i]?.userName != 'target destination'){
                             this.data[i]['isDistance'] = false;
                             this.data[i]['distanceUTCTS'] = res?.utcTS;
+                            this.distanceUTCTS = "";
                            
                           }
                       }
@@ -388,11 +390,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(this.customerDetails.taskStatus == 0){
                   this.showContent = true;
-                  this.showData = "Assigned to a delivery partner";
+                  this.showData = "We will assign a delivery partner shortly";
                  }
                  else if(this.customerDetails.taskStatus == 1){
                   this.showContent = true;
-                  this.showData = "Your Delivery partner is";
+                  this.showData = "Delivery partner accepted";
                   this.headerCompanyData?.tasker?.userName;
                  }
                  else if(this.customerDetails.taskStatus == 2){
@@ -405,7 +407,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(this.customerDetails.taskStatus == -1){
                   this.showContent = true;
-                  this.showData = "Assigned to a delivery partner";
+                  this.showData = "We will assign a delivery partner shortly";
                  }else{
                  
                  }
@@ -427,7 +429,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 let t1 = new Date(d);
                 let t2 = new Date(this.data[i].utcTS);
                 let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
-                console.log(dif,this.data[i],"diff")
+                // console.log(dif,this.data[i],"diff")
                 if(dif > 15){
                   this.data[i]['isStatus'] = true;
                  
@@ -441,6 +443,48 @@ export class DeliveryCustomerViewComponent implements OnInit {
               
             }
             },6000)    
+
+            setInterval(()=>{
+           
+              for(let i = 0;i < this.data?.length;i++){
+                // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+                if(this.data[i]?.distanceUTCTS != undefined){
+                  let di =  new Date().toISOString();
+                  let dt1 = new Date(di);
+                  let dt2 = new Date(this.data[i].distanceUTCTS);
+                  let dif = Math.abs(dt1.getTime() - dt2.getTime()) / 1000;
+                  console.log(dif,this.data[i],"distance diff")
+                  if(dif > 30){
+                    // this.data[i]['isStatus'] = true;
+                    
+                    if(dif < 60){
+                      this.distanceUTCTS = Math.floor(dif) + 'secs';
+                     }
+                     if(dif >= 60 && dif < 3600){
+                       let hour = Math.floor(dif / 60);
+                      
+                       this.distanceUTCTS = hour + 'mins';
+                     }
+                     if(dif >= 3600 && dif < 86400){
+                      let day = Math.floor(dif / 3600);
+                      this.distanceUTCTS = day + 'hours';
+                    }
+                    if(dif >= 86400){
+                      let day = Math.floor(dif / 86400);
+                      this.distanceUTCTS = day + 'days';
+                    }
+                   console.log(this.distanceUTCTS,"this.distanceUTCTS")
+                  }else{
+                    this.data[i]['isStatus'] = false;
+                    this.data[i]['errorSelected'] = false;
+                    this.distanceUTCTS = "";
+                    // this.userListData[i]['isGreyOut'] = false;
+                   // this.statusShowClose();
+                  }
+                }
+                
+              }
+              },30000)
 
 // setInterval(()=>{
 //   if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
@@ -689,7 +733,7 @@ handleAddressChange(address: any) {
   this.changeAddress.addr = final;
   this.changeAddress.lat = address.geometry.location.lat();
   this.changeAddress.lon = address.geometry.location.lng();
-  console.log(this.changeAddress,"this.changeAddress")
+  console.log(this.changeAddress,"this.changeAddress") 
 }
 isiOS() {
   return navigator.userAgent.match(/ipad|iphone/i);

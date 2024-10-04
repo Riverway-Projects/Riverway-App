@@ -214,8 +214,111 @@
   </div>
 </div>
 </ng-container>
-
 <!--task ACCEPT/REJECT html end-->
+
+<!--Task reject list html start-->
+<ng-container *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && moreRiderInfo" class="rejectRiderList">
+  <div class="rejectRiderList">
+
+  <button (click)="rejectListOpen()" class="more-info" mat-raised-button style="display: none;">
+    Task Reject List
+    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill count-icon">
+      <span class="count-text">99+</span>
+    </span>
+  </button>
+  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu1">
+  <div id="sidebarMenu1">
+      <div class="select-grid-heading-div">
+        <p class="select-grid-heading">Task Reject List</p>
+        <label (click)="rejectListClose()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+          <mat-icon class="close-icon">close</mat-icon>
+        </label>
+      </div>
+    <ul class="sidebarMenuInner">
+        <div class="id-card-wrapper">
+          <div class="id-card">
+            <div class="profile-row">
+              <table class="responsive-card-table unstriped">
+                <thead class="sticky-top">
+                  <tr>
+                    <th>ID</th>
+                    <th>Address</th>
+                    <th>Rider List</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of rejectTaskData">
+                    <td data-label="ID" > 
+                      <div class="td-data">{{item?.id}}</div>
+                    </td>
+                    <td data-label="Address">
+                      <div class="td-data">{{item?.address}}</div>
+                    </td>
+                    <td data-label="Rider List">
+                      <form class="td-data" [formGroup]="riderListForm" >
+                        <mat-form-field class="example-form">
+                          <mat-label>Select Riders</mat-label>
+                          <mat-select  formControlName="selecteRider">
+                            <mat-option  *ngFor="let rider of riderListData" [value]="rider">
+                              {{rider}}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </form>
+                    </td>
+                    <td data-label="Action">
+                      <div class="td-data">
+                        <button class="accept-btn" matTooltip="Accept">
+                          <mat-icon class="accept-icon">done</mat-icon>
+                        </button>
+                        <button class="reject-btn" matTooltip="Reject">
+                          <mat-icon class="accept-icon">clear</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- <mat-card class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
+                <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-1 float-start">
+                  <label>ID</label>
+                  <p>1</p>
+                </div>
+                <div class="col-12 col-sm-12 col-md-9 col-lg-9 col-xl-5 float-start">
+                  <label>Address</label>
+                  <p>3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar,
+                     B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 float-start">
+              <form [formGroup]="riderListForm" >
+                <mat-form-field class="example-form">
+                  <mat-label>Select Riders</mat-label>
+                  <mat-select  formControlName="selecteRider">
+                    <mat-option  *ngFor="let rider of riderListData" [value]="rider">
+                      {{rider}}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+                
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 float-start">
+                  <div>
+                    <button class="accept-btn" matTooltip="Accept"><mat-icon class="accept-icon">done</mat-icon></button>
+                    <button class="reject-btn" matTooltip="Reject"><mat-icon class="accept-icon">clear</mat-icon></button>
+                  </div>
+                </div>
+              </mat-card> -->
+            </div>
+          </div>
+        </div>
+    </ul>
+  </div>
+</div>
+</ng-container>
+<!--Task reject list html end-->
 
 <agm-map  #map [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
  (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"  (boundsChange)="onBoundsChange($event)"
@@ -279,7 +382,7 @@
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
                 <img *ngIf="!i?.userInfoShow" class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
-              </span><span class="" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
+              </span><span class="name-text" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
                </div>
            
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
@@ -516,7 +619,8 @@
 </div>
 <!--track location html end-->
 <!--map device to user html start -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'" style="height: 50px; overflow: auto;">
+<!-- style="height: 50px; overflow: auto;" -->
+<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'">
 <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
  Note: locations will not be sent if you switch away from this browser, or when the 
  phone is locked. Using our mobile app will send locations data uninterrupted. 

@@ -11,7 +11,7 @@
       <div class="logo-middle-text-div">
       <div class="mbl-view-hide">
         <!-- <p>{{headerCompanyData | json}}</p> -->
-        <img class="company-logo float-start" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
+        <img class="company-logo float-start logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/Default_dark_grey.svg'" />
         <p class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
           {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
         </p>
@@ -36,7 +36,7 @@
 <div>
   <!--Header rider profile details html start-->
   <div class="mbl-view-show mobile-view-logo-div">
-    <img class="company-logo float-start mbl-view-show mobile-view-logo" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
+    <img class="company-logo float-start mbl-view-show mobile-view-logo logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/Default_dark_grey.svg'" />
     <!-- <span class="mbl-view-show mbl-view-title" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
       {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
     </span> -->
@@ -44,7 +44,7 @@
 
   </div>
             <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
-              <img class="header-rider-img" src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}">
+              <img class="header-rider-img" [src]="headerCompanyData?.tasker?.riderPic ? getsanitizeprofileurl(headerCompanyData?.tasker?.riderPic):'../../assets/img/Default_dark_grey.svg'" />
             </div>
             <p class="float-end mb-0 header-rider-name" data-bs-toggle="tooltip" title="{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}<br>
               <span class="header-rider-tagline">{{headerCompanyData?.tasker?.riderTag ? headerCompanyData?.tasker?.riderTag:'At your service'}}</span>
@@ -69,7 +69,7 @@
                         <div class="dp">
                           <div class="dp-arc-outer"></div>
                           <div class="dp-arc-inner"></div>
-                          <img src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}" width="100" height="100">
+                          <img [src]="headerCompanyData?.tasker?.riderPic ? getsanitizeprofileurl(headerCompanyData?.tasker?.riderPic):'../../assets/img/Default_dark_grey.svg'" width="100" height="100" />
                         </div>
                         <div class="desc">
                           <div class="text-center details-name-div">
@@ -145,7 +145,7 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test274</span>  
+    <span>Version - {{appContext['version']}}test275</span>  
   </button>
   <button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>
@@ -159,14 +159,14 @@
   </button>
   <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
     *ngIf="appContext.currentUser?.verifiedemail">
-    <img src="assets/img/qr_code-24px.svg" alt="">
+    <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Start Session</span>
   </button>
 
   <button mat-menu-item (click)="showLogin = true"
     *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail"
     title="Continue the meeting on different device.">
-    <img src="assets/img/qr_code-24px.svg" alt="">
+    <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
 </mat-menu>
