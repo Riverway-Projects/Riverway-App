@@ -9,6 +9,7 @@ import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DomSanitizer } from "@angular/platform-browser";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -52,6 +53,7 @@ export class HeaderComponent implements OnInit {
     private api: ApiService,
     private common: CommonService,
     public dialog: MatDialog,
+    private domsanitizer: DomSanitizer
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -281,6 +283,9 @@ export class HeaderComponent implements OnInit {
     document.getElementById('sidebarMenu').style.transform = "translateX(350px)";
   }
   //rider details slide end
+  getsanitizeprofileurl(data){
+    return this.domsanitizer.bypassSecurityTrustUrl(data);
+  }
 }
 
 //Company Details Popup Start
