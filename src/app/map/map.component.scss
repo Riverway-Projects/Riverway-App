@@ -1509,8 +1509,12 @@ float: left;
 
 .user_profile_bot .profile_user {
 text-align: center;
-height: 94px;
-width: 94px;
+// height: 94px;
+// width: 94px;
+height: 75px;
+width: 75px;
+position: relative;
+top: 20px;
 border: 1px solid #fff;
 overflow: hidden;
 border-radius: 50%;
@@ -3525,7 +3529,7 @@ max-height: 400px !important;
   // cursor: pointer;
   position: relative;
   bottom: 30px;
-  left: 55px;
+  left: 40px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -4274,7 +4278,7 @@ margin-bottom: 10px;
 .maticoncam-div {
   position: relative;
   bottom: 40%;
-  left: 57%;
+  left: 50%;
   width: 50%;
   height: 50%;
   border-radius: 50%;

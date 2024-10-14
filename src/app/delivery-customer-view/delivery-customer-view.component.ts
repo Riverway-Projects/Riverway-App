@@ -180,7 +180,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    }
                    else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                     this.showContent = true;
-                    this.showData =  "Delivery partner accepted";
+                    this.showData =  "Delivery partner accepted the task";
                    }
                 }
                 //  }
@@ -394,7 +394,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  }
                  else if(this.customerDetails.taskStatus == 1){
                   this.showContent = true;
-                  this.showData = "Delivery partner accepted";
+                  this.showData = "Delivery partner accepted the task";
                   this.headerCompanyData?.tasker?.userName;
                  }
                  else if(this.customerDetails.taskStatus == 2){
