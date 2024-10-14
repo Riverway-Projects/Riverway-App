@@ -1,5 +1,5 @@
 import { Router } from "@angular/router";
-import { Component, OnInit, ElementRef, ViewChild, Input, Inject } from "@angular/core";
+import { Component, OnInit, ElementRef, ViewChild, Input, Inject, Output, EventEmitter } from "@angular/core";
 
 import QRCode from 'qrcode';
 // import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
@@ -44,7 +44,7 @@ export class HeaderComponent implements OnInit {
   isConfirmLoading = false;
   registerErrorMessage = '';
   registerError = false;
-
+  @Output() customerUpdateAddress = new EventEmitter<any>();
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
@@ -285,6 +285,10 @@ export class HeaderComponent implements OnInit {
   //rider details slide end
   getsanitizeprofileurl(data){
     return this.domsanitizer.bypassSecurityTrustUrl(data);
+  }
+
+  update(){
+    this.customerUpdateAddress.emit();
   }
 }
 
