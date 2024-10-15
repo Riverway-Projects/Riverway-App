@@ -287,7 +287,7 @@ export class HeaderComponent implements OnInit {
     return this.domsanitizer.bypassSecurityTrustUrl(data);
   }
 
-  update(){
+  updateAddress(){
     this.customerUpdateAddress.emit();
   }
 }
