@@ -57,7 +57,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   changeAddress = {addr:null,lat:null,lon:null};
   timedata;
   distanceData:any = [];
-  distanceUTCTS = "";
+  // distanceUTCTS = "";
   constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
      private formBuilder?: FormBuilder,
@@ -290,14 +290,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         
                       //  }
                         this.distanceData = res?.distance;
-                        for(let i=0;i < this.data?.length;i++){
-                          if(this.data[i]?.userName != 'target destination'){
-                            this.data[i]['isDistance'] = false;
-                            this.data[i]['distanceUTCTS'] = res?.utcTS;
-                            this.distanceUTCTS = "";
+                      //   for(let i=0;i < this.data?.length;i++){
+                      //     if(this.data[i]?.userName != 'target destination'){
+                      //       this.data[i]['isDistance'] = false;
+                      //       this.data[i]['distanceUTCTS'] = res?.utcTS;
+                      //       this.distanceUTCTS = "";
                            
-                          }
-                      }
+                      //     }
+                      // }
                       // }
                     })
 
@@ -351,19 +351,28 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   //    this.updateUserLocation(this.data[i],loc)
                   //  }
                   //  this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler)
-                  if(this.currentuser?.lastLoc != undefined){
-                  let locp = JSON.parse(this.currentuser?.lastLoc)
-                  if(locp?.lat !=null && locp?.lng !=null){
-                    this.data[i].lat = locp?.lat;
-                    this.data[i].lng = locp?.lng;
+                  
+
+                  if(res?.tasker?.lastLocation != undefined){
+                  if(res?.tasker?.lastLocation?.lat != undefined && res?.tasker?.lastLocation?.lng != undefined){
+                    this.data[i].lat = res?.tasker?.lastLocation?.lat;
+                    this.data[i].lng = res?.tasker?.lastLocation?.lng;
+                    let locp = {lat:parseFloat(res?.tasker?.lastLocation?.lat),lng:parseFloat(res?.tasker?.lastLocation?.lng)}
                     this.origin = locp;
                     this.deliveryloc = locp;
+                    this.data[i]['utcTS'] = res?.tasker?.lastDirection?.utcTS;
+
                   }
                 }
-                
                     // console.log(this.lat,this.lng,this.data,"final");
               this.destination = {lat:parseFloat(res?.task?.custAddrLat),lng:parseFloat(res?.task?.custAddrLon)}
-                // let service:any = new google.maps.DistanceMatrixService();
+                if(res?.tasker?.lastDirection != undefined){
+                   this.distanceData = res?.tasker?.lastDirection?.distance;
+                    //  this.data[i]['isDistance'] = false;
+                    //  this.data[i]['distanceUTCTS'] = res?.tasker?.lastDirection?.utcTS;
+                    //  this.distanceUTCTS = "";
+                   }
+              // let service:any = new google.maps.DistanceMatrixService();
                 // // console.log(service,"service")
                 // let req =  {
                 //   origins: [this.origin],
@@ -443,48 +452,48 @@ export class DeliveryCustomerViewComponent implements OnInit {
               
             }
             },6000)    
-
-            setInterval(()=>{
+//udhay sir told no need to show the last direction time 15-10-2024
+            // setInterval(()=>{
            
-              for(let i = 0;i < this.data?.length;i++){
-                // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
-                if(this.data[i]?.distanceUTCTS != undefined){
-                  let di =  new Date().toISOString();
-                  let dt1 = new Date(di);
-                  let dt2 = new Date(this.data[i].distanceUTCTS);
-                  let dif = Math.abs(dt1.getTime() - dt2.getTime()) / 1000;
-                  console.log(dif,this.data[i],"distance diff")
-                  if(dif > 30){
-                    // this.data[i]['isStatus'] = true;
+            //   for(let i = 0;i < this.data?.length;i++){
+            //     // console.log(this.data[i]?.utcTS,typeof this.data[i]?.utcTS,"utc time type checking")
+            //     if(this.data[i]?.distanceUTCTS != undefined){
+            //       let di =  new Date().toISOString();
+            //       let dt1 = new Date(di);
+            //       let dt2 = new Date(this.data[i].distanceUTCTS);
+            //       let dif = Math.abs(dt1.getTime() - dt2.getTime()) / 1000;
+            //       console.log(dif,this.data[i],"distance diff")
+            //       if(dif > 30){
+            //         // this.data[i]['isStatus'] = true;
                     
-                    if(dif < 60){
-                      this.distanceUTCTS = Math.floor(dif) + 'secs';
-                     }
-                     if(dif >= 60 && dif < 3600){
-                       let hour = Math.floor(dif / 60);
+            //         if(dif < 60){
+            //           this.distanceUTCTS = Math.floor(dif) + 'secs';
+            //          }
+            //          if(dif >= 60 && dif < 3600){
+            //            let hour = Math.floor(dif / 60);
                       
-                       this.distanceUTCTS = hour + 'mins';
-                     }
-                     if(dif >= 3600 && dif < 86400){
-                      let day = Math.floor(dif / 3600);
-                      this.distanceUTCTS = day + 'hours';
-                    }
-                    if(dif >= 86400){
-                      let day = Math.floor(dif / 86400);
-                      this.distanceUTCTS = day + 'days';
-                    }
-                   console.log(this.distanceUTCTS,"this.distanceUTCTS")
-                  }else{
-                    this.data[i]['isStatus'] = false;
-                    this.data[i]['errorSelected'] = false;
-                    this.distanceUTCTS = "";
-                    // this.userListData[i]['isGreyOut'] = false;
-                   // this.statusShowClose();
-                  }
-                }
+            //            this.distanceUTCTS = hour + 'mins';
+            //          }
+            //          if(dif >= 3600 && dif < 86400){
+            //           let day = Math.floor(dif / 3600);
+            //           this.distanceUTCTS = day + 'hours';
+            //         }
+            //         if(dif >= 86400){
+            //           let day = Math.floor(dif / 86400);
+            //           this.distanceUTCTS = day + 'days';
+            //         }
+            //        console.log(this.distanceUTCTS,"this.distanceUTCTS")
+            //       }else{
+            //         this.data[i]['isStatus'] = false;
+            //         this.data[i]['errorSelected'] = false;
+            //         this.distanceUTCTS = "";
+            //         // this.userListData[i]['isGreyOut'] = false;
+            //        // this.statusShowClose();
+            //       }
+            //     }
                 
-              }
-              },30000)
+            //   }
+            //   },30000)
 
 // setInterval(()=>{
 //   if(this.deliveryloc?.lat != null  && this.destination?.lat != null ){
