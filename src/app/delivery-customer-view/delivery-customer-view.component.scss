@@ -6296,8 +6296,37 @@ p{
 }
 .rider-info-window{
   width: 100%;
-  height: 50px;
+  // height: 50px;
+  height: 120px;
   padding: 10px;
+}
+.rider-profile-dev{
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  margin: 0 auto;
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
+.rider-profile-pic{
+  width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #c0bbbb;
+}
+.customer-mobile-edit{
+  width: 25px;
+  height: 25px;
+  border-radius: 3px;
+  background-color: #ff7500;
+  color: #ffffff;
+  position: relative;
+  bottom: 5px;
+}
+.customer-mobile-editIcon{
+  font-size: 18px;
+  position: relative;
+  top: 3px;
 }
 .info-window-header{
   background-color: #0077b6;

@@ -197,6 +197,10 @@
                       
                       <span class="info-window-user-name" [ngClass]="infoShow !== 'profile' ? 'un-line':''">{{item?.userName}}</span>
                       </div> -->
+                      <!-- <img class="small-profile-pic" src="{{item?.riderPic ? item?.riderPic:'../../assets/img/Default_dark_grey.svg'}}"/> -->
+                       <div class="rider-profile-dev">
+                        <img class="rider-profile-pic" [src]="headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'" />
+                       </div>
                       <div class="icon-parent">
                         <!-- <p class="riderName-info">{{item?.userName}}</p> -->
                         <div  class="icon-flex-div">
@@ -293,22 +297,79 @@
                             <p class="content">{{customerDetails?.orderId}}</p>
                           </div>
                       </div>
-                      <div class="icon-content-div">
+<!--Readable phone number html start-->                      
+              <div class="icon-content-div" *ngIf="showMobileInput">
                         <div class="icon-div-custom">
                           <mat-icon class="icon">phone</mat-icon>
                         </div>
                         <div class="content-div">
-                          <p class="content"> {{customerDetails?.custMob}}</p>
+                          <p class="content"> {{customerDetails?.custMob}} 
+                            <span class="float-end" style="display: none;">
+                              <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
+                                <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
+                              </button>
+                            </span>
+                          </p>
+                          
                         </div>
-                    </div>
-                    <div class="icon-content-div">
+              </div>
+<!--Readable phone number html end-->       
+<!--Editable phone number html start-->     
+<div class="icon-content-div mt-2" *ngIf="!showMobileInput">
+  <div class="content-div custom-content-div">
+    <form [formGroup]="mobileForm">
+      <div class="form-group address-input-div">
+        <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no" class="mobile-input-email-otp form-control mobile_edit_input"
+          placeholder="Enter your mobile" autocomplete="off" />
+        <div class="btn_close_send">
+          <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid" (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
+          <button class="mobile_cancel btn btn-secondary" (click)="checkfiedsMobile()"><i class="fa fa-times"></i></button>
+        </div>
+      </div>
+      <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched" class="mobile_error_message" style="color: red">
+        <p class="mb-0">{{getErrorMobile()}}</p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!--Editable phone number html end-->
+<!--Readable email html start-->  
+                  <div class="icon-content-div" *ngIf="showEmailInput">
                       <div class="icon-div-custom">
                         <mat-icon class="icon"> email</mat-icon>
                       </div>
                       <div class="content-div">
-                        <p class="content">{{customerDetails?.custEmail}}</p>
+                        <p class="content">{{customerDetails?.custEmail}}
+                          <span class="float-end" style="display: none;">
+                            <button class="customer-mobile-edit" (click)="showEmailEdit()" matTooltip="Edit Email">
+                              <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
+                            </button>
+                          </span>
+                        </p>
                       </div>
                   </div>
+<!--Readable email html end-->  
+<!--Editable email html start-->   
+<div class="icon-content-div mt-2" *ngIf="!showEmailInput">
+  <div class="content-div custom-content-div">
+    <form [formGroup]="emailForm">
+      <div class="form-group address-input-div">
+          <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control mobile_edit_input"
+           placeholder="Enter Your Email" autocomplete="off" />
+          <div class="btn_close_send">
+            <button class="mobile_submit btn btn-secondary" [disabled]="!emailForm.valid"  (click)="emailSubmit()"><i class="fa fa-check"></i></button>
+            <button class="mobile_cancel btn btn-secondary" (click)="checkfiedsEmail()"><i class="fa fa-times"></i></button>
+          </div>
+        </div>
+        <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
+          <p class="mb-0">{{getErrorEmail()}}</p>
+        </div>
+    </form>
+  </div>
+</div>
+
+<!--Editable email html end--> 
                   <div class="icon-content-div">
                       <div class="icon-div-custom">
                         <mat-icon class="icon"> location_on</mat-icon>
