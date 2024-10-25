@@ -57,6 +57,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
   changeAddress = {addr:null,lat:null,lon:null};
   timedata;
   distanceData:any = [];
+  mobileForm: FormGroup;
+  emailForm: FormGroup;
+  showMobileInput:boolean = true;
+  showEmailInput:boolean = true;
   // distanceUTCTS = "";
   constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
     private apiService?:ApiService,
@@ -85,6 +89,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
   headerCompanyData;
   showCustomerView:boolean = true;
   ngOnInit() {
+    this.mobileFormVal();
+    this.emailFormVal();
+    // this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
     let url = (this.pLocation as any).location.href;
     let ots = url.split('=')[1]
     // console.log(url,ots,"url")
@@ -942,6 +949,49 @@ markerDragEnd(m, event){
 
 
    }
+   mobileFormVal() {
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.mobileForm = this.formBuilder.group({
+       'mobile': [null, [Validators.required, Validators.pattern(mobNumberPattern)]]
+    });
+  }
+  getErrorMobile() {
+    return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
+      this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
+     '';
+  }
+  showMobileEdit(){
+    // alert("mobile input show fun")
+    this.showMobileInput = false;
+  }
+  mobileSubmit(){
+    this.showMobileInput = true;
+  }
+  checkfiedsMobile(){
+     this.showMobileInput = true;
+  }
+  emailFormVal() {
+    let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
+    this.emailForm = this.formBuilder.group({
+      'email': [null, [Validators.required, Validators.pattern(emailregex)]]
+    });
+  }
+  getErrorEmail() {
+    return this.emailForm.get('email').hasError('required') ? 'Email is required' :
+      this.emailForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
+     '';
+  }
+  showEmailEdit(){
+    // alert("mobile input show fun")
+    this.showEmailInput = false;
+  }
+  emailSubmit(){
+    this.showEmailInput = true;
+  }
+  checkfiedsEmail(){
+     this.showEmailInput = true;
+  }
 }
 
 

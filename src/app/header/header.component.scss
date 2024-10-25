@@ -253,7 +253,16 @@
 
 //company details css start
 ::ng-deep .company-details-div{
-
+// .logo-main-div{
+//   margin: 10px;
+// }
+.companyLogo{
+  max-height: 35px;
+  margin: 0px 5px;
+}
+// .CompanyName{
+  
+// }
   .company-logo-div{
     // width: 150px;
     /* height: 50px; */
@@ -271,7 +280,8 @@
     // float: left;
     // padding: 5px 5px 0px 0px;
 
-    padding: 5px 5px 0px 0px;
+    // padding: 5px 5px 0px 0px;
+
     // padding: 12px 5px 0px 0px;
     // width: 80px;
     max-width: 80px;
@@ -284,7 +294,8 @@
       // padding: 20px 10px;
       color: #ffffff;
       float: left;
-      margin: 0px;
+      margin: 0px 5px;
+      // margin: 0px;
       white-space: nowrap;
       // width: 80%;
       width: 180px;
@@ -864,6 +875,10 @@
     top: 4px;
   }
   .company-details-div {
+    .companyLogo {
+      // max-height: 18px;
+      margin: 0px 5px;
+     }
     .logoName{
       margin-top: 0px;
     }
@@ -978,6 +993,12 @@
     position: relative;
     left: 5px;
   }
+  .support-icon-head{
+
+    // top: 20%;
+    top: 5%;
+    position: relative;
+  }
 }
 @media only screen and (min-width: 884px) and (max-width: 991px){
   .company-details-div {
@@ -1023,16 +1044,31 @@
     }
     .company-name {
     font-size: 14px;
-    left: 10px;
-    top: 3px;
+    // left: 10px;
+    // top: 3px;
+    // top: 15px;
     position: relative;
    }
-   .company-logo {
-    max-height: 30px;
-  }   
+  //  .company-logo {
+  //   max-height: 30px;
+  // }   
 }
 
 }
-
+@media only screen and (min-width: 601px) and (max-width: 768px){
+  .company-details-div {
+    .companyLogo {
+      // max-height: 18px;
+      margin: 0px 5px;
+     }
+  }
+}
+// @media only screen and (min-width: 884px) and (max-width: 891px){
+//   .company-details-div {
+//     .logo-main-div {
+//       margin: 0px 5px;
+//    }
+//   }
+// }
  //media query header css end
 //company details css end
