@@ -556,7 +556,13 @@ agm-map {
     min-height: 300px;
     max-height: 100%;
     padding: 0px !important;
-
+.animated-drag{
+  width: 25px;
+  height: 25px;
+  position: absolute;
+  left: 46%;
+  bottom: -82px;
+}
     .custom-info-window-header{
         background-color: #59d690 !important;
         width: 100%;
