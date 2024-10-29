@@ -598,16 +598,22 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(res=>{
           this.updateUserLocation(res);
           if(res && this.useraddedfitboundshow == true){
-            // setTimeout(()=>{
               this._api.useraddedfitboundshow = true;
               if(this._api.userControl == false){
                 this.showAllMarkers();
-              }
-            // },1000)
+              }else{
+                  if(this._appContext?.currentUser?.userUUID == useradded?.userUUID){
+                    this._api.userControlObs.next(false);
+                  }else{
+                    this._api.userControlObs.next(true);
+                    this.toastr.info(`${useradded?.userName}- joined to group`);
+                  }
+               }
             this.useraddedfitboundshow = false;
             setTimeout(()=>{
               this._api.useraddedfitboundshow = false;
-            },10000)
+              this._api.userControlObs.next(false);
+            },5000)
           }
         })
       } 
@@ -808,6 +814,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               this.userListData.splice(i,1);
               if(this._api.userControl == false){
                 this.showAllMarkers();
+              }else{
+                this._api.userControlObs.next(true);
+                setTimeout(()=>{
+                  this._api.userControlObs.next(false);
+                },5000)
               }
             },100)
             

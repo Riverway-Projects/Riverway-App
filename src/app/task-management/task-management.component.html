@@ -328,7 +328,7 @@
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Order ID</label>
                 <p class="label-data">{{item?.orderId}}</p>
-                <button class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
+                <button *ngIf="item?.taskStatus != 2" class="edit-btn mbl-edit float-end" (click)="taskAssignEdit(item,i)"><mat-icon class="edit-icon">edit</mat-icon></button>
               </div>
               <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Assigned To</label>
@@ -350,7 +350,7 @@
               <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 desktop-edit">
                 <div class="edit-btn-div">
                   <!-- <label>Edit</label> -->
-                  <button (click)="taskAssignEdit(item,i)" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
+                  <button *ngIf="item?.taskStatus != 2" (click)="taskAssignEdit(item,i)" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
                 </div>
                 </div>
             </div>
