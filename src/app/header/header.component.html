@@ -9,12 +9,18 @@
   <div class="row company-details-div">
     <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
       <div class="logo-middle-text-div">
-      <div class="logoName">
+      <!-- <div class="logoName"> -->
         <!-- <p>{{headerCompanyData | json}}</p> -->
-        <img (click)="companyDetailsPopup()" class="company-logo float-start logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/Default_dark_grey.svg'" />
+        <!-- <img (click)="companyDetailsPopup()" class="company-logo float-start logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/default-companyLogo.png'" />
         <p (click)="companyDetailsPopup()" class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
           {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
         </p>
+      </div> -->
+         <div class="logo-main-div">
+          <img (click)="companyDetailsPopup()" class="companyLogo float-start" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/default-companyLogo.png'" />
+          <p (click)="companyDetailsPopup()" class="company-name  company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
+            {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
+          </p>
       </div>
     </div>
     </div>
@@ -141,7 +147,7 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test285</span>  
+    <span>Version - {{appContext['version']}}test287</span>  
   </button>
   <button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>
