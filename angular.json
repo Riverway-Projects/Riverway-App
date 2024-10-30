@@ -274,7 +274,7 @@
               {
                 "glob": "assetlinks.json",
                 "input": "src/.well-known",
-                "output": "/.well-known"
+                "output": "/app/.well-known"
               }
             ]
           },
