@@ -71,7 +71,7 @@ export class MapNavbarComponent implements OnInit {
   };
   newMeeting: Boolean;
   userAddedToGroupShow:boolean = false;
-  useraddedfitboundshow: boolean;
+  useraddedfitboundshow: boolean = false;
   constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
@@ -155,10 +155,13 @@ export class MapNavbarComponent implements OnInit {
         this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
         
       })
-      // this._TrackerService.userControlObs.subscribe(res=>{
-      //   alert("map nav");
-      //   console.log(res,"user control map")
-      // })
+      this._TrackerService.userControlObs.subscribe(res=>{
+        if(res === true){
+          this.useraddedfitboundshow = true;
+        }else{
+          this.useraddedfitboundshow = false;
+        }
+      })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });

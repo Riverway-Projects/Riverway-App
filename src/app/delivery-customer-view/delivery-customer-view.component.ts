@@ -189,7 +189,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   }
                   else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                    this.showContent = true;
-                   this.showData =  "Your order will be leaving in 10 minutes";
+                   this.showData =  "Your order will be leaving in few minutes";
                   }
                }
                //  }
@@ -413,7 +413,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
                 else if(this.customerDetails.taskStatus == 1){
                  this.showContent = true;
-                 this.showData = "Your order will be leaving in 10 minutes";
+                 this.showData = "Your order will be leaving in few minutes";
                  this.headerCompanyData?.tasker?.userName;
                 }
                 else if(this.customerDetails.taskStatus == 2){
