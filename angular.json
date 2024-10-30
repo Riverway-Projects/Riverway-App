@@ -32,6 +32,11 @@
                 "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
+              },
+              {
+                "glob": "assetlinks.json",
+                "input": "src/.well-known",
+                "output": "/.well-known"
               }
             ],
             "styles": [
@@ -267,9 +272,9 @@
                 "output": "/assets"
               },
               {
-                "glob": "**/*",
-                "input": "src/assetlinks.json",
-                "output": ".well-known/assetlinks.json"
+                "glob": "assetlinks.json",
+                "input": "src/.well-known",
+                "output": "/.well-known"
               }
             ]
           },
