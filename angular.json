@@ -265,6 +265,11 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assetlinks.json",
+                "output": ".well-known/assetlinks.json"
               }
             ]
           },

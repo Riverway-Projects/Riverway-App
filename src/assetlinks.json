@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.riverway.eztracker",
+      "sha256_cert_fingerprints": [
+        "0F:60:63:01:40:22:73:76:05:11:C6:1A:8C:95:A0:FC:E5:39:CC:E0:B8:CE:E1:C7:08:62:27:29:AC:AE:71:61"
+      ]
+    }
+  }
+]
