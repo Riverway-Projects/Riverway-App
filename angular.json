@@ -273,7 +273,7 @@
               },
               {
                 "glob": "**/*",
-                "input": "src/.well-known",
+                "input": "src/app/.well-known",
                 "output": "app/.well-known"
               }
             ]
