@@ -357,7 +357,7 @@
  <div class="content-div custom-content-div">
    <form [formGroup]="emailForm">
      <div class="form-group address-input-div">
-         <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control mobile_edit_input"
+         <input type="email" name="email" id="emailVal" formControlName="email" class="mobile-input-email-otp form-control mobile_edit_input"
           placeholder="Enter Your Email" autocomplete="off" />
          <div class="btn_close_send">
            <button class="mobile_submit btn btn-secondary" [disabled]="!emailForm.valid"  (click)="emailSubmit()"><i class="fa fa-check"></i></button>
