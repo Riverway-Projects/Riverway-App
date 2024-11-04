@@ -1108,11 +1108,11 @@ updateTaskCustAddress(data){
     )
   );
 }
-updateTaskCustSideAddress(data,token){
+updateTaskCustSideUpdateDetails(data,token){
   const headers = new HttpHeaders({
     'Authorization': `Bearer ${token}`
   });
-  let url = this.util.getCustomerUrl('updateAddress');
+  let url = this.util.getCustomerUrl('updateDetails');
   return this._http.put(url,data, {
     headers,
     withCredentials: true

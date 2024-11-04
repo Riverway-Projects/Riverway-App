@@ -804,7 +804,7 @@ markerDragEnd(m, event){
     custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
  };
  // console.log(addr,"address input delivery")
-     this._api.updateTaskCustSideAddress(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
+     this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
        // alert("api updated")
        console.log(res1,"Address updated sucessfully")
        console.log(res,"res check")
@@ -889,7 +889,7 @@ this.animatedDragShow = false;
      // taskId: this.customerDetails.taskId,
      custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
   };
-      this._api.updateTaskCustSideAddress(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
+      this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
         this.toastr.info("Customer destination address updated successfully");
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
         setTimeout(()=>{
@@ -971,6 +971,22 @@ this.animatedDragShow = false;
  }
  mobileSubmit(){
    this.showMobileInput = true;
+   let taskmobileupdate = {
+    custMob:this.mobileForm.value.mobile
+   }
+   console.log(this.emailForm.value,"forms");
+   this._api.updateTaskCustSideUpdateDetails(taskmobileupdate,this.headerCompanyData?.token).subscribe((res1:any)=>{
+    console.log(res1,"res1 checking")
+    this.toastr.info("Customer mobile updated successfully");
+    this._logger.info("UI","customer side update mobile",{taskId:this.customerDetails.taskId})
+    this.customerDetails.custMob = this.mobileForm.value.mobile;
+  },
+  err=>{
+    console.log(err,"eror")
+    this.toastr.error(err?.error?.message);
+    this._logger.info("UI","customer side not update mobile",{taskId:this.customerDetails.taskId})
+  }
+  )
  }
  checkfiedsMobile(){
     this.showMobileInput = true;
@@ -993,6 +1009,22 @@ this.animatedDragShow = false;
  }
  emailSubmit(){
    this.showEmailInput = true;
+   let taskemailupdate = {
+    custEmail:this.emailForm.value.email
+   }
+   console.log(this.emailForm.value,"forms");
+   this._api.updateTaskCustSideUpdateDetails(taskemailupdate,this.headerCompanyData?.token).subscribe((res1:any)=>{
+    console.log(res1,"res1 checking")
+    this.toastr.info("Customer email updated successfully");
+    this._logger.info("UI","customer side update email",{taskId:this.customerDetails.taskId})
+    this.customerDetails.custEmail = this.emailForm.value.email;
+  },
+  err=>{
+    console.log(err,"eror")
+    this.toastr.error(err?.error?.message);
+    this._logger.info("UI","customer side not update email",{taskId:this.customerDetails.taskId})
+  }
+  )
  }
  checkfiedsEmail(){
     this.showEmailInput = true;

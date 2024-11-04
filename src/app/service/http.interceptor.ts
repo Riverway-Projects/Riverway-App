@@ -21,7 +21,7 @@ export class APIInterceptor implements HttpInterceptor {
       };
     // let ulmId = sessionStorage.getItem("ulm_sid");
     if(httpRequest?.url.includes("customer/taskInfo?ots") || 
-      httpRequest?.url.includes("customer/updateAddress") ||
+      httpRequest?.url.includes("customer/updateDetails") ||
       httpRequest?.url.includes("customer/feedback")){
     }else{
     if(
