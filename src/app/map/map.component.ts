@@ -606,7 +606,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                     this._api.userControlObs.next(false);
                   }else{
                     this._api.userControlObs.next(true);
-                    this.toastr.info(`${useradded?.userName}- joined to group`);
+                    // this.toastr.info(`${useradded?.userName}- joined to group`);
+                    this.toastr.info(`${useradded?.userName}- joined to group`, 'Info', {
+                      timeOut: 5000, // Custom duration for this toast (10 seconds)
+                    });
                   }
                }
             this.useraddedfitboundshow = false;
@@ -760,27 +763,21 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
 
   this._event.taskAddressUpdated().subscribe((res:any)=>{
    this._logger.info("UI","taskAddressUpdated event socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-    if(this.currentTaskData?.taskId === res?.taskId && res?.room == "event"){
+    if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res?.room === "task")){
       this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
       this.destination = {
         lat:res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat,
         lng:res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon
       };
-     
+      
     }
     for (let i = 0; i < this.userListData?.length;i++) {
-      // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
-      // if(userUUID === res?.taskerId){
       for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-        // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
-          
           if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
             this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
 
           }
-        // }
       }
-    // }
   }
   })
   this._event.taskMobileUpdated().subscribe((res:any)=>{
@@ -792,7 +789,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
          // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
            
-           if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && res?.room == "event"){
+           if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "task")){
              this.userListData[i].taskAssignList[j]['custMob'] = res?.custMob;
  
            }
@@ -809,8 +806,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           console.log(this.userListData[i]?.userUUID,res,"checking")
           if(res?.reason == "user left"){
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
-            this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
-            setTimeout(()=>{
+           // this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
+           this.toastr.error(`${this.userListData[i]?.userName} user left from group`, 'Error', {
+            timeOut: 5000, // Custom duration for this toast (10 seconds)
+          });
+           setTimeout(()=>{
               this.userListData.splice(i,1);
               if(this._api.userControl == false){
                 this.showAllMarkers();
