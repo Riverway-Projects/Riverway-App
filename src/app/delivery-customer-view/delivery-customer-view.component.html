@@ -305,7 +305,10 @@
                          <mat-icon class="icon">phone</mat-icon>
                        </div>
                        <div class="content-div">
-                         <p class="content"> {{customerDetails?.custMob}} 
+                         <p class="content email-content"> 
+                          <span class="email-text">
+                            {{customerDetails?.custMob}} 
+                          </span>
                            <span class="float-end">
                              <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
                                <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
@@ -319,7 +322,7 @@
 <!--Editable phone number html start-->     
 <div class="icon-content-div mt-2" *ngIf="!showMobileInput">
  <div class="content-div custom-content-div">
-   <form [formGroup]="mobileForm">
+   <form [formGroup]="mobileForm" class="form-min-width">
      <div class="form-group address-input-div">
        <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no" class="mobile-input-email-otp form-control mobile_edit_input"
          placeholder="Enter your mobile" autocomplete="off" />
@@ -342,7 +345,8 @@
                        <mat-icon class="icon"> email</mat-icon>
                      </div>
                      <div class="content-div">
-                       <p class="content">{{customerDetails?.custEmail}}
+                       <p class="content email-content">
+                        <span class="email-text">{{customerDetails?.custEmail}}</span>
                          <span class="float-end">
                            <button class="customer-mobile-edit" (click)="showEmailEdit()" matTooltip="Edit Email">
                              <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
@@ -355,7 +359,7 @@
 <!--Editable email html start-->   
 <div class="icon-content-div mt-2" *ngIf="!showEmailInput">
  <div class="content-div custom-content-div">
-   <form [formGroup]="emailForm">
+   <form [formGroup]="emailForm" class="form-min-width">
      <div class="form-group address-input-div">
          <input type="email" name="email" id="emailVal" formControlName="email" class="mobile-input-email-otp form-control mobile_edit_input"
           placeholder="Enter Your Email" autocomplete="off" />
