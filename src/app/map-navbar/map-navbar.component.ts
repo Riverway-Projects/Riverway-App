@@ -1907,6 +1907,11 @@ imageChangedEvent: any = '';
   loadImageFailed() {
     // show message
   }
+  cancelImage(){
+    this.cropImage = false;
+    this.errorMessage = ""
+    this.croppedImage = ""
+  }
   apply() {
     console.log(this.companySettingsForm.value,"this.companySettingsForm")
     let addCompanyData = this.companySettingsForm.value;
