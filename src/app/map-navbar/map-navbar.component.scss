@@ -1805,6 +1805,7 @@ background: #fa2a2d !important;
 .image-cropper-div{
   height: 200px;
   border: 3px solid #ccc;
+  position: relative;
 }
 .uploadheight{
   margin-top: 15px;
@@ -1926,16 +1927,43 @@ background: #fa2a2d !important;
   width: 170px; 
   background: transparent;
 }
-::ng-deep .gm-style{
+// ::ng-deep .gm-style{
+//   top: 70px !important;
+//   //  position: relative !important;
+// }
+::ng-deep .gm-style > div:first-child{
   top: 70px !important;
   // position: relative !important;
 }
-// ::ng-deep .gm-style > div:first-child{
-//   top: 70px !important;
-//   // position: relative !important;
-// }
+
+::ng-deep .gm-iv-small-container {
+  top: 96px;
+  position: relative;
+}
+::ng-deep .gm-iv-address {
+  position: relative;
+  top: 96px;
+}
 ::ng-deep .gm-fullscreen-control{
   display: none !important;
+}
+::ng-deep .gm-iv-address-link {
+  position: absolute;
+  top: 35px;
+}
+::ng-deep .gm-iv-vertical-separator {
+  top: 0px;
+}
+::ng-deep .gm-iv-marker-icon {
+  position: relative;
+  bottom: 10px;
+}
+.company-logo-clear{
+  position: absolute;
+  z-index: 9;
+  right: 0px;
+  cursor: pointer;
+  color: #212121;
 }
 // ::ng-deep .agm-map-container-inner{
 //   width: 100vw !important;

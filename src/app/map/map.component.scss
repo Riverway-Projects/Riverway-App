@@ -5383,11 +5383,11 @@ padding: 0px 10px;
   background:#357adc;
   color: #ffffff;
 }
-.assign-task-scroll{
-  max-height: 150px;
-  min-height: 65px;
-  overflow: auto;
-}
+// .assign-task-scroll{
+//   max-height: 150px;
+//   min-height: 65px;
+//   overflow: auto;
+// }
 .margin-b-5{
   margin-bottom: 5px;
 }
@@ -5397,8 +5397,8 @@ padding: 0px 10px;
   top: 5px;
 }
 .content-height{
-  // height: 230px !important;
-  height: 270px !important;
+  // height: 270px !important;
+  height: auto !important;
   background: #ffffff;
   // padding-bottom: 100px;
   padding-bottom: 20px;
@@ -5646,7 +5646,8 @@ p{
       background-color: transparent;
     }
     ::ng-deep .content-height {
-      height: 190px !important;
+      // height: 190px !important;
+      height: auto !important;
   }
   ::ng-deep .mbl-task-list-heading{
     margin-top: 50px !important;

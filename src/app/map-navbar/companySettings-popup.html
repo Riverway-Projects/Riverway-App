@@ -34,6 +34,9 @@
                   </div>
             
                   <div class="image-cropper-div" *ngIf="cropImage">
+                    <span class="company-logo-clear" (click)="cancelImage()" matTooltip="Reset image">
+                      <mat-icon>close</mat-icon>
+                    </span>
                     <image-cropper class="bor1px privew-img" [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false"
                     [cropperMinWidth]="256" [resizeToWidth]="300"  [resizeToHeight]="128"   
                     [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
