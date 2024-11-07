@@ -1787,6 +1787,9 @@ let mobile = {
       this._logger.error("UI","update Task desc API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:desc})
     }
     )
+    // alert("address")
+    console.log(addr, "address update request input")
+    if(this.currentAddres?.addr != null){
     this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
       this._event.taskAddrUpdatedClientEmit(addr);
       this.toastr.info(res?.message);
@@ -1799,6 +1802,7 @@ let mobile = {
       this._logger.error("UI","update task cust address API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:addr})
     }
     )
+  }
     this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
       this.toastr.info(res?.message);
       this._logger.info("UI","task cust mobile update API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
@@ -2531,8 +2535,11 @@ sendRiderMoreInfo(){
   // }
 
   dialogMaximized(event) {
+    // alert("test")
+    console.log(event.maximized,"event.maximized")
     let isMaximized = event.maximized;
     $(".member_log").toggle();
+    this._api.headerDialogMin.next(event.maximized);
   }
   geofenceContinue(gfData){
     let lati:any = this.currentPosition?.coords?.latitude;

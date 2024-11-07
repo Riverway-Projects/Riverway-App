@@ -62,6 +62,8 @@ export class MapNavbarComponent implements OnInit {
   isDesktop;
   isChecked;
   notificationData: any;
+  // scrollMapSideNav:boolean = true;
+  scrollMapSideNav;
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
  
   chatComponentReference: any;
@@ -300,6 +302,11 @@ companySettingsPopupFun(){
      
     })
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    this._TrackerService.headerDialogMin.subscribe(res=>{
+      // alert("map-nav")
+      console.log(res,"check dailog res")
+      this.scrollMapSideNav = res;
+    })
     $(document).ready(function () {
       if ($(".p-dialog-maximized").length) {
         $(".member_log").toggle();
