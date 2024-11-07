@@ -63,7 +63,7 @@ export class TrackerApiService {
   userControl:boolean = false;
   useraddedfitboundshow:boolean = false;
   userControlObs = new BehaviorSubject(false);
-
+  headerDialogMin = new BehaviorSubject(false);
 
   constructor(private _http: HttpClient, private _logger: LoggerService) {
     this.util = new Utility();

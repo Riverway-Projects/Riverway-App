@@ -165,7 +165,17 @@ ul.show_menu {
   z-index: 998;
   background: #fff;
   padding-top: 55px;
-  overflow: scroll;
+  // overflow: scroll;
+}
+.sub-menu-holderMax{
+  min-height: 1vh;
+  max-height: 100vh;
+  overflow: auto;
+}
+.sub-menu-holderMin{
+  min-height: 1vh;
+  max-height: 62vh;
+  overflow: auto;
 }
 .display_title,
 .text {

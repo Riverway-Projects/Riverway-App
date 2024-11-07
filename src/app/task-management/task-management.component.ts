@@ -289,6 +289,7 @@ export class TaskManagementComponent implements OnInit {
         this.toastr.error(err?.error?.message);
       }
       )
+      if(this.currentAddres?.addr != null){
       this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
         console.log(this.currentAddres,"this.currentAddres del")
         // console.log(res,"Address updated sucessfully");
@@ -301,6 +302,7 @@ export class TaskManagementComponent implements OnInit {
         this.toastr.error(err?.error?.message);
       }
       )
+    }
       this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
         console.log(res,"mobile updated sucessfully");
         this.allTaskData[this.currentIndex].custMob = this.assignTaskForm.value.mobile;
