@@ -74,7 +74,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
    private _event?: EventService, private mapsAPILoader?: MapsAPILoader,
    private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
-   private router?: Router) {
+   private router?: Router,   private domsanitizer?: DomSanitizer) {
      
     }
  data = [
@@ -299,7 +299,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //   },500);
                        
                      //  }
+                     if(res?.distance?.status == 'OK'){
                        this.distanceData = res?.distance;
+                     }
                      //   for(let i=0;i < this.data?.length;i++){
                      //     if(this.data[i]?.userName != 'target destination'){
                      //       this.data[i]['isDistance'] = false;
@@ -527,6 +529,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
 // },30000)
    
  }
+ getsanitizeprofileurl(data){
+  return this.domsanitizer.bypassSecurityTrustUrl(data);
+}
  updateUserLocation(user:any,location:any){
    let loc = JSON.parse(location?.lastLoc);
    user['lat'] = loc?.lat;
