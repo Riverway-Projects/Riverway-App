@@ -200,7 +200,7 @@
                      </div> -->
                      <!-- <img class="small-profile-pic" src="{{item?.riderPic ? item?.riderPic:'../../assets/img/Default_dark_grey.svg'}}"/> -->
                       <div class="rider-profile-dev">
-                       <img class="rider-profile-pic" [src]="headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'" />
+                       <img class="rider-profile-pic" [src]="headerCompanyData?.tasker?.riderPic ? getsanitizeprofileurl(headerCompanyData?.tasker?.riderPic):'../../assets/img/Default_dark_grey.svg'" />
                       </div>
                      <div class="icon-parent">
                        <!-- <p class="riderName-info">{{item?.userName}}</p> -->

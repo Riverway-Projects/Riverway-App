@@ -245,6 +245,9 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.logo-main-div{
+  padding: 10px 0px;
+}
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
     display: flex !important;
@@ -259,6 +262,7 @@
 .companyLogo{
   max-height: 35px;
   margin: 0px 5px;
+  max-width: 90px;
 }
 // .CompanyName{
   
@@ -633,6 +637,12 @@
     }
     .where-is-my-delivery-div{
       text-align: center;
+      position: relative;
+      top: 5px;
+    }
+    .rider-content-div{
+      position: relative;
+      top: 5px;
     }
 //rider details slide css start    
   .id-card-wrapper{
@@ -800,13 +810,12 @@
    //rider details slide css end
    }
  //media query header start
-//  @media screen and (max-width:768px), (max-height:500px){
-//   .company-details-div{
-//     .support-bottom {
-//       top: 50vh !important;
-//     }
-//   } 
-//   }
+ @media screen and (max-width:400px){
+  .where-is-my-delivery-div{
+    position: relative;
+    top: 0px;
+   }
+  }
  @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
@@ -875,6 +884,9 @@
     top: 4px;
   }
   .company-details-div {
+    .logo-main-div {
+      padding: 5px 0px;
+     }
     .companyLogo {
       // max-height: 18px;
       margin: 0px 5px;
@@ -1061,14 +1073,17 @@
       // max-height: 18px;
       margin: 0px 5px;
      }
+     .logo-main-div {
+            padding: 5px 0px;
+    }
   }
 }
-// @media only screen and (min-width: 884px) and (max-width: 891px){
-//   .company-details-div {
-//     .logo-main-div {
-//       margin: 0px 5px;
-//    }
-//   }
-// }
+@media only screen and (min-width:797px) and (max-width: 1050px){
+  .company-details-div{
+    .company-name{
+      top: 5px !important; 
+   }
+  }
+}
  //media query header css end
 //company details css end
