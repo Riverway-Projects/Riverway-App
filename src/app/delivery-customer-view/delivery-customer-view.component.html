@@ -58,7 +58,6 @@
        (centerChange)="centerChanged($event)"
        
    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
-   
    <ng-container *ngFor="let item of data;let i = index">
 
    <agm-marker  class="custom-marker" [iconUrl]="
@@ -77,7 +76,6 @@
          [draggable]="item?.markermove"
            [markerClickable]="false"
            [latitude]="item?.lat" [longitude]="item?.lng" [label]="item?.userName">
-         
              <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
                <div class="tooltiptextlocation" *ngIf="item?.errorSelected">
                  <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(i)">
@@ -86,10 +84,10 @@
                    </a>
                  </div>
                  <div class="last-location-not-sent">
-                   <p>User Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
+                   <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
                    <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
-                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)">user location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but user is still active</p>
-                   <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
+                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)">Rider location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
+                   <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text">Rider has become inactive</p>
                  </div>
                <!-- <div class="user-inactive">
                  <p>User has become inactive</p>
