@@ -54,7 +54,7 @@
 
      <div class="tracker-handles full-width">
        <ng-container *ngIf="data?.length > 0">
-       <agm-map [latitude]="lat" [longitude]="lng" 
+       <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
        (centerChange)="centerChanged($event)"
        
    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
@@ -108,8 +108,8 @@
                    <mat-icon>close</mat-icon>
                  </div>
                    <span class="d-block">{{item?.userName}}</span>
-                   <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
-                   <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
+                   <span class="d-block">Distance:{{distanceData?.Distance}}</span>
+                   <span class="d-block">Arrival In: {{distanceData?.Duration}}</span>
                    <!-- <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span> -->
                </span>
              <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
@@ -433,9 +433,17 @@
       </agm-marker>  
       
    </ng-container>
-       <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
+       <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
-       </agm-direction>
+       </agm-direction> -->
+        <!-- [strokeColor]="'#FF0000'"       
+        [strokeOpacity]="1"
+        [strokeWeight]="5" -->
+       <agm-polyline
+      
+        >
+        <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
+      </agm-polyline>
        </agm-map>
      </ng-container>
      </div>
