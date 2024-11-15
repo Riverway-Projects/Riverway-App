@@ -77,7 +77,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
    private _event?: EventService, private mapsAPILoader?: MapsAPILoader,
    private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
-   private router?: Router) {
+   private router?: Router,   private domsanitizer?: DomSanitizer) {
      
     }
  data = [
@@ -334,6 +334,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //   },500);
                        
                      //  }
+                     if(res?.distance?.status == 'OK'){
                        this.distanceData = res?.distance;
                        this.distanceData = res?.tasker?.lastDirection?.distance;
                        this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
@@ -346,6 +347,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //     }
                      // }
                      // }
+                     }
                    })
 
                    this.locservice.disconnectSocket().subscribe((res:any)=>{
@@ -569,6 +571,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
 // },30000)
    
  }
+ getsanitizeprofileurl(data){
+  return this.domsanitizer.bypassSecurityTrustUrl(data);
+}
  updateUserLocation(user:any,location:any){
    let loc = JSON.parse(location?.lastLoc);
    user['lat'] = loc?.lat;
@@ -880,7 +885,7 @@ markerDragEnd(m, event){
  // setTimeout(()=>{
  this.getGeoLocation({lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}).subscribe(res=>{
    console.log(res,"get Address");
-   this.destination = {lat:event?.latLng?.lat(),lng:event?.latLng?.lng()}
+   
   
  const ca =   {
    //  taskId: this.customerDetails.taskId,
@@ -891,6 +896,27 @@ markerDragEnd(m, event){
        // alert("api updated")
        console.log(res1,"Address updated sucessfully")
        console.log(res,"res check")
+       setTimeout(()=>{
+        this.customerDetails.custAddr = res;
+        this.customerDetails.custAddrLat = event?.latLng?.lat();
+        this.customerDetails.custAddrLon = event?.latLng?.lng();
+        console.log(this.customerDetails,"customer details")
+        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        for (let i = 0; i < this.data?.length;i++) {
+          // console.log(res,this.data[i],"loop")
+        // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+        // console.log(this.data[i],"this.data[i]")
+         if(this.data[i]?.userName == 'target destination'){
+           alert("test")
+           console.log(this.customerDetails,"this.changeAddress")
+           this.destination = {lat:this.customerDetails?.custAddrLat,lng:this.customerDetails?.custAddrLon}
+          this.data[i]['lat'] = this.customerDetails?.custAddrLat;
+          this.data[i]['lng'] = this.customerDetails?.custAddrLon;
+          this.data[i].markermove = false;
+         }
+        }
+        
+      },100)
        this.toastr.info("Customer destination address updated successfully");
        this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
      },
@@ -900,27 +926,11 @@ markerDragEnd(m, event){
        this._logger.error("UI","customer side update address",this.customerDetails.taskId)
      }
      )
-     setTimeout(()=>{
-       this.customerDetails.custAddr = res;
-       this.customerDetails.custAddrLat = event?.latLng?.lat();
-       this.customerDetails.custAddrLon = event?.latLng?.lng();
-       console.log(this.customerDetails,"customer details")
-       this._event.taskAddrUpdatedClientEmit(this.customerDetails);
-       for (let i = 0; i < this.data?.length;i++) {
-         // console.log(res,this.data[i],"loop")
-       // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-       // console.log(this.data[i],"this.data[i]")
-        if(this.data[i]?.userName == 'target destination'){
-         this.data[i]['lat'] = this.changeAddress?.lat;
-         this.data[i]['lng'] = this.changeAddress?.lon;
-        }
-       }
-       
-     },100)
+     
  })
- for(let i = 0;i < this.data?.length;i++){
-   this.data[i].markermove = false;
- }
+//  for(let i = 0;i < this.data?.length;i++){
+//    this.data[i].markermove = false;
+//  }
 // },100)
 this.showUpdateLocation = false;
 this.animatedDragShow = false;
