@@ -66,6 +66,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  showMobileInput:boolean = true;
  showEmailInput:boolean = true;
  polylinePath: { lat: number; lng: number }[] = [];
+ dirLiveFit:boolean = true;
  // distanceUTCTS = "";
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
@@ -338,6 +339,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                        this.distanceData = res?.distance;
                       // this.distanceData = res?.tasker?.distance;
                        this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
+                       if(this.dirLiveFit == true){
+                        setTimeout(()=>{
+                          this.fitPolylineBounds();
+                          this.dirLiveFit = false;
+                        },1000)
+                       }
                      //   for(let i=0;i < this.data?.length;i++){
                      //     if(this.data[i]?.userName != 'target destination'){
                      //       this.data[i]['isDistance'] = false;
