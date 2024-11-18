@@ -336,7 +336,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //  }
                      if(res?.distance?.status == 'OK'){
                        this.distanceData = res?.distance;
-                       this.distanceData = res?.tasker?.lastDirection?.distance;
+                      // this.distanceData = res?.tasker?.distance;
                        this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
                      //   for(let i=0;i < this.data?.length;i++){
                      //     if(this.data[i]?.userName != 'target destination'){
