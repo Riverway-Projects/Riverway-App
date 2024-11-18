@@ -96,6 +96,7 @@ export class MapComponent {
   // public map: google.maps.Map;
   lobservable: any;
   infowindow: any;
+  // maximized: boolean = false;
 
   @HostBinding('class.is-open')
   isOpen = false;
@@ -1440,7 +1441,8 @@ onFocusOutEventForUsername(ev,i){
     },err=>{
       this._logger.error("UI","exitGroup API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
     })
-
+    // this.dialogMaximizedClose(event)
+    this._api.headerDialogMin.next(false);
   } 
   getScanner(data){
     this.scannerShow = true;
@@ -2541,6 +2543,10 @@ sendRiderMoreInfo(){
     $(".member_log").toggle();
     this._api.headerDialogMin.next(event.maximized);
   }
+  // dialogMaximizedClose(event){
+  //       alert("close popup")
+  //       this._api.headerDialogMin.next(event.maximized = false);
+  // }
   geofenceContinue(gfData){
     let lati:any = this.currentPosition?.coords?.latitude;
     let long:any = this.currentPosition?.coords?.longitude;
