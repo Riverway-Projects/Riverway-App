@@ -54,11 +54,10 @@
 
      <div class="tracker-handles full-width">
        <ng-container *ngIf="data?.length > 0">
-       <agm-map [latitude]="lat" [longitude]="lng" 
+       <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
        (centerChange)="centerChanged($event)"
        
    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
-   
    <ng-container *ngFor="let item of data;let i = index">
 
    <agm-marker  class="custom-marker" [iconUrl]="
@@ -77,7 +76,6 @@
          [draggable]="item?.markermove"
            [markerClickable]="false"
            [latitude]="item?.lat" [longitude]="item?.lng" [label]="item?.userName">
-         
              <div class="marker-parent-div" *ngIf="item?.userName !== 'target destination'">
                <div class="tooltiptextlocation" *ngIf="item?.errorSelected">
                  <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(i)">
@@ -86,10 +84,10 @@
                    </a>
                  </div>
                  <div class="last-location-not-sent">
-                   <p>User Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
+                   <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
                    <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
-                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)">user location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but user is still active</p>
-                   <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
+                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="mb-0">Rider location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
+                   <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text mb-0">Rider has become inactive</p>
                  </div>
                <!-- <div class="user-inactive">
                  <p>User has become inactive</p>
@@ -108,8 +106,8 @@
                    <mat-icon>close</mat-icon>
                  </div>
                    <span class="d-block">{{item?.userName}}</span>
-                   <span class="d-block">Distance:{{distanceData?.distance?.text}}</span>
-                   <span class="d-block">Arrival In: {{distanceData?.duration?.text}}</span>
+                   <span class="d-block">Distance:{{distanceData?.Distance}}</span>
+                   <span class="d-block">Arrival In: {{distanceData?.Duration}}</span>
                    <!-- <span *ngIf="distanceUTCTS != ''" class="d-block">last distance:{{distanceUTCTS}}</span> -->
                </span>
              <!-- item?.userProfile ? item?.userProfile:'../../assets/img/Default_dark_grey.svg' -->
@@ -433,9 +431,17 @@
       </agm-marker>  
       
    </ng-container>
-       <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
+       <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
-       </agm-direction>
+       </agm-direction> -->
+        <!-- [strokeColor]="'#FF0000'"       
+        [strokeOpacity]="1"
+        [strokeWeight]="5" -->
+       <agm-polyline
+      
+        >
+        <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
+      </agm-polyline>
        </agm-map>
      </ng-container>
      </div>

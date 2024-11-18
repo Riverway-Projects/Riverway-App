@@ -4,7 +4,7 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
 [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
-
+<!-- (onMaximize)="dialogMaximizedClose($event)" -->
 <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">
@@ -745,6 +745,7 @@
          
           <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)">Submit</button>
           <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
+          <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Cancel</button>
        </div>
        </div>
 
@@ -799,7 +800,7 @@
                 </div>
                 </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl text-center float-start">
-                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator && task?.taskStatus != 2" class="edit-btn" (click)="taskAssignEdit(task,in)"><mat-icon class="edit-icon">edit</mat-icon></button>
+                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator && task?.taskStatus != 2" class="edit-btn" (click)="taskAssignEdit(task,in,ind)"><mat-icon class="edit-icon">edit</mat-icon></button>
                     <div *ngIf="task?.taskStatus == 0 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                         <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
                     </div>
