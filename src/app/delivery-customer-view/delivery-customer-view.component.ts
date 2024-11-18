@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ComponentFactoryResolver, Injector, OnInit, Sanitizer } from '@angular/core';
+import { ChangeDetectorRef, Component, ComponentFactoryResolver, Injector, OnInit, Sanitizer, ViewChild } from '@angular/core';
 import { ContextService } from '../service/context.service';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { ApiService } from '../service/api.service';
@@ -9,7 +9,7 @@ import { LocationemitService } from '../service/locationemit.service';
 import { LocationService } from '../service/location.service';
 import { LocationEventService } from '../service/tracker-location.service';
 import { EventService } from '../service/event.service';
-import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
+import { AgmMap, GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
@@ -21,6 +21,7 @@ import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { environment } from 'src/environments/environment';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component'
+import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 
 @Component({
  selector: 'app-delivery-customer-view',
@@ -28,6 +29,7 @@ import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-comin
  styleUrls: ['./delivery-customer-view.component.scss'],
 })
 export class DeliveryCustomerViewComponent implements OnInit {
+  @ViewChild('agmMap') agmMap: AgmMap | undefined;
  an = "DROP";
  lat = null;
  lng = null;
@@ -63,6 +65,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
  emailForm: FormGroup;
  showMobileInput:boolean = true;
  showEmailInput:boolean = true;
+ polylinePath: { lat: number; lng: number }[] = [];
+ dirLiveFit:boolean = true;
  // distanceUTCTS = "";
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
@@ -267,6 +271,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                //   }
                //   }
                //   })
+
+
                  this._event.taskAddressUpdated().subscribe((res:any)=>{
                    this._logger.info("UI","customer side taskAddressUpdated",res);
                    // if(this.customerDetails?.taskId === res?.taskId){
@@ -285,6 +291,36 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    }
                    // }
                  })
+                 //new event for all task details reciving in one event
+                 this._event.taskDetailsUpdated().subscribe((res:any)=>{
+                  console.log(res,"task details updated event")
+                  this._logger.info("UI","reciving from task data from taskdetailsupdated event in customer side",res);
+                  // if(this.customerDetails?.taskId === res?.taskId){
+                  
+                  this.customerDetails!.custAddr = res?.custAddr ? res?.custAddr :this.customerDetails!.custAddr;
+                  this.customerDetails!.custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.customerDetails!.custAddrLat;
+                  this.customerDetails!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.customerDetails!.custAddrLon;
+                  this.customerDetails!.custEmail = res?.custEmail ? res?.custEmail :this.customerDetails!.custEmail;
+                  this.customerDetails!.custMob = res?.custMob ? res?.custMob :this.customerDetails!.custMob;
+                  this.customerDetails!.description = res?.description ? res?.description :this.customerDetails!.description;
+                  this.customerDetails!.updatedAt = res?.updatedAt ? res?.updatedAt :this.customerDetails!.updatedAt;
+                  this.lat = parseFloat(res?.custAddrLat);
+                  this.lng = parseFloat(res?.custAddrLon);
+                //  this.customerAddressModel = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
+                this.customerAddressModel = "";
+                this.destination = {
+                        lat:res?.custAddrLat ? res?.custAddrLat :this.customerDetails!.custAddrLat,
+                        lng:res?.custAddrLon ? res?.custAddrLon :this.customerDetails!.custAddrLon
+                  }
+                  // let userUUID = this.currentuser?.userUUID.split(':')[1];
+                  for(let i = 0;i < this.data?.length;i++){
+                    if(this.data[i]?.userName == 'target destination'){
+                      this.data[i].lat = res?.custAddrLat;
+                      this.data[i].lng = res?.custAddrLon;
+                    }
+                  }
+
+                 })
                  this.locservice.directionsOn().subscribe((res:any) =>{
                    console.log(res,"res from socket directions customer view");
                    this._logger.info("UI","customer side directionsOn",res);
@@ -301,7 +337,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //  }
                      if(res?.distance?.status == 'OK'){
                        this.distanceData = res?.distance;
-                     }
+                      // this.distanceData = res?.tasker?.distance;
+                       this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
+                       if(this.dirLiveFit == true){
+                        setTimeout(()=>{
+                          this.fitPolylineBounds();
+                          this.dirLiveFit = false;
+                        },1000)
+                       }
                      //   for(let i=0;i < this.data?.length;i++){
                      //     if(this.data[i]?.userName != 'target destination'){
                      //       this.data[i]['isDistance'] = false;
@@ -311,6 +354,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      //     }
                      // }
                      // }
+                     }
                    })
 
                    this.locservice.disconnectSocket().subscribe((res:any)=>{
@@ -380,6 +424,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
              this.destination = {lat:parseFloat(res?.task?.custAddrLat),lng:parseFloat(res?.task?.custAddrLon)}
                if(res?.tasker?.lastDirection != undefined){
                   this.distanceData = res?.tasker?.lastDirection?.distance;
+                  this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
+                  setTimeout(()=>{
+                    this.fitPolylineBounds();
+                  },1000)
+              
                    //  this.data[i]['isDistance'] = false;
                    //  this.data[i]['distanceUTCTS'] = res?.tasker?.lastDirection?.utcTS;
                    //  this.distanceUTCTS = "";
@@ -704,6 +753,18 @@ handleDirectionsResponse(event: any) {
  
 }
 }
+fitPolylineBounds() {
+  if (!this.bounds) {
+  this.bounds = new google.maps.LatLngBounds();
+  this.polylinePath.forEach(point => {
+    this.bounds.extend(new google.maps.LatLng(point.lat, point.lng));
+  });
+    this.map.fitBounds(this.bounds);
+  
+  // Set the map to fit the bounds
+  // this.agmMap.fitBounds(true);
+}
+}
 public markerOptions = {
  origin: {
      icon: '',
@@ -796,6 +857,35 @@ getcolor(i){
  //   return 'red';
  // }
 
+}
+decodePolyline(encoded: string) {
+  const poly: { lat: number; lng: number }[] = [];
+  let index = 0, len = encoded.length;
+  let lat = 0, lng = 0;
+
+  while (index < len) {
+    let b, shift = 0, result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlat = (result & 1) ? ~(result >> 1) : (result >> 1);
+    lat += dlat;
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlng = (result & 1) ? ~(result >> 1) : (result >> 1);
+    lng += dlng;
+
+    poly.push({ lat: lat / 1e5, lng: lng / 1e5 });
+  }
+  return poly;
 }
 markerDragEnd(m, event){
  console.log(m,event,event?.latLng?.lat(),"check drag");
@@ -909,7 +999,7 @@ this.animatedDragShow = false;
         this.customerDetails.custAddrLon = this.changeAddress?.lon;
         this.customerAddressModel = this.changeAddress?.addr;
         console.log(this.customerDetails,"customerDetails")
-        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        //this._event.taskAddrUpdatedClientEmit(this.customerDetails);
           },100)
         for (let i = 0; i < this.data?.length;i++) {
           // console.log(res,this.data[i],"loop")

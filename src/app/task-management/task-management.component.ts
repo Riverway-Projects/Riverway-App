@@ -45,7 +45,8 @@ export class TaskManagementComponent implements OnInit {
   filteredOptions2: Observable<string[]>;
   myControl2 = new FormControl();
   gloabalGroupControl = new FormControl();
-  allUsersData = [];
+  taskallUsersData = [];
+  globalallUsersData = [];
   allTaskData = [];
   loading:boolean = false;
   filterTaskStatusSelected;
@@ -61,6 +62,7 @@ export class TaskManagementComponent implements OnInit {
   allEventsData = [];
   eventData;
   paramsSubscription : Subscription;
+  updatetaskdata: any;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute) { }
@@ -77,11 +79,11 @@ export class TaskManagementComponent implements OnInit {
             this.allEventsData = res?.data;
             this.eventData = res?.data[0];
             this._appContext.eventData = res?.data[0];
-            this.allTaskDetails(this.taskStatus[1]);
+            // this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(res?.data[0]);
             this.assignTaskForm.get('selectGroup').setValue(res?.data[0]);
             this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[1]);
-            this.getAllusersBasedOnEventId(this.eventData);
+            this.getAllusersBasedOnEventId(this.eventData,'taskdata');
             // this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
             //   console.log(res,"cureent details");
             //   this._appContext.eventData.eventData = res['eventData'];
@@ -96,11 +98,11 @@ export class TaskManagementComponent implements OnInit {
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
             this.eventData = res?.data[index];
             // this._appContext.eventData = res?.eventList;
-            this.allTaskDetails(this.taskStatus[1]);
+            // this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(this.eventData);
             this.assignTaskForm.get('selectGroup').setValue(this.eventData);
             this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[1]);
-            this.getAllusersBasedOnEventId(this.eventData)
+            this.getAllusersBasedOnEventId(this.eventData,'taskdata')
             // this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
             //   console.log(res,"cureent details");
             //   this._appContext.eventData.eventData = res['eventData'];
@@ -177,34 +179,47 @@ export class TaskManagementComponent implements OnInit {
     console.log("Component will be destroyed");
     this.paramsSubscription.unsubscribe();
   }
-  getAllusersBasedOnEventId(data){
-    this.allUsersData = [];
-    this.gloabalGroupControl.setValue(data);
-    this.assignTaskForm.get('selectGroup').setValue(data);
-    this._api.getAllUsersForEvent().subscribe((users) => {
-      let user = users['data'];
-      for(let i = 0; i < user?.length;i++){
-        console.log(this._appContext?.eventData,user[i]?.userUUID,"match")
-        if(this._appContext?.eventData?.eventCreator === user[i]?.userUUID){
-          
-        }else{
-          
-          user[i]['selected'] = false;
-          this.allUsersData.push(user[i]);
-          console.log(user[i],"user[i]")
-          // this.allUsersData['selected'] = false;
-
-        }
-      console.log(this.allUsersData,"report all users");
-      
-      }
-      })
-      this._api?.joinEvent(this.eventData?.eventUUID).subscribe((res:any)=>{
+  getAllusersBasedOnEventId(data,type){
+    console.log(data,"event data checking")
+      this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
         console.log(res,"cureent details");
         this.eventData = res?.data['eventData'];
         this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token'] 
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
+        this._api.getAllUsersForEvent().subscribe((users:any) => {
+          let user = [];
+          for(let i = 0; i < users?.data?.length;i++){
+            console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
+            if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
+              
+            }else{
+              let taskri = users?.data[i];
+              taskri['selected'] = false;
+              user.push(taskri)
+             
+              // this.taskallUsersData.push(user[i]);
+              // console.log(user[i],"user[i]")
+              // this.allUsersData['selected'] = false;
+    
+            }
+          // console.log(this.taskallUsersData,"report all users");
+          
+          }
+          this.selectedTaskForm.get('selectedStatus').setValue(this.taskStatus[0]);
+          if(type === 'global'){
+            this.assignTaskForm.get('selectGroup').setValue(data);
+            this.globalallUsersData = user;
+          }else{
+            this.gloabalGroupControl.setValue(data);
+            this.taskallUsersData = user;
+            console.log(this.taskallUsersData,"taskallUsersData");
+            this.allTaskDetails(this.taskStatus[0]);
+           
+          }
+          
+          
+          })
       })
   }
   uniques(array,key) {
@@ -233,14 +248,15 @@ export class TaskManagementComponent implements OnInit {
 
   taskAssignEdit(task,index){
     this.createTaskShow = true;
+    this.updatetaskdata = task;
     this.taskAssignForm();
     console.log(this.eventData,"this.eventData")
-    console.log( this.allUsersData,task,index,"task edit");
+    console.log( this.globalallUsersData,task,index,"task edit");
     let data;
-    for(let i = 0;i < this.allUsersData?.length;i++){
-      let UUID = this.allUsersData[i].userUUID.split(':')[1];
+    for(let i = 0;i < this.globalallUsersData?.length;i++){
+      let UUID = this.globalallUsersData[i].userUUID.split(':')[1];
       if(UUID === task?.taskerId){
-        data = this.allUsersData[i]
+        data = this.globalallUsersData[i]
       }
     }
     this.assignTaskForm.patchValue(
@@ -256,9 +272,9 @@ export class TaskManagementComponent implements OnInit {
   
       }
     );
-    const index1 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
-    this.gloabalGroupControl.setValue(this.allEventsData[index1]);
-    this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index1]);
+    // const index1 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+    // this.gloabalGroupControl.setValue(this.allEventsData[index1]);
+    // this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index1]);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
     this.currentIndex = index;
@@ -315,6 +331,13 @@ export class TaskManagementComponent implements OnInit {
       }
       )
       // this.getTaskassignData(i,0,ind);
+      setTimeout(()=>{
+        this.loading = false;
+        this.gloabalGroupControl.setValue(this.eventData)
+        this.taskallUsersData = this.globalallUsersData;
+      this.allTaskDetails(this.updatetaskdata?.taskStatus);
+      },6000)
+      
   }
 
  //edit and update the task details end  
@@ -421,6 +444,10 @@ export class TaskManagementComponent implements OnInit {
     this._api.createTaskAssign(data).subscribe((res:any)=>{
       console.log(res,"task assign from api")
       this.toastr.info(res?.message);
+      this.createTaskShow = false;
+      this.gloabalGroupControl.setValue(this.eventData)
+      this.taskallUsersData = this.globalallUsersData;
+    this.allTaskDetails(this.updatetaskdata?.taskStatus);
     },
     err=>{
       console.log(err,"eror")
@@ -471,12 +498,16 @@ export class TaskManagementComponent implements OnInit {
     const index2 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
     this.gloabalGroupControl.setValue(this.allEventsData[index2]);
     this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index2]);
+    this.globalallUsersData = this.taskallUsersData;
     console.log(this.assignTaskForm.value,"task data");
   }
-  createTaskSubmit(){
+  cancelTask(){
     this.createTaskShow = false;
     this.taskAssignupdateShow = false;
     this.assignTaskForm.reset();
+    this.gloabalGroupControl.setValue(null);
+    this.assignTaskForm.get('selectGroup').setValue(null);
+    this.allTaskData = [];
   }
     //Create Task show & Hide funcation end//
   //mobile header features filter,select rider, more options funcation start//
@@ -559,7 +590,7 @@ export class TaskManagementComponent implements OnInit {
   }
   getUsername(item){
     let id = "User:"+ item?.taskerId;
-    const ind = this.allUsersData.findIndex(item => item.userUUID === id);
-    return this.allUsersData[ind]?.userName;
+    const ind = this.taskallUsersData.findIndex(item => item.userUUID === id);
+    return this.taskallUsersData[ind]?.userName;
   }
 }
