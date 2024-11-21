@@ -4,7 +4,7 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
 [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
-
+<!-- (onMaximize)="dialogMaximizedClose($event)" -->
 <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">

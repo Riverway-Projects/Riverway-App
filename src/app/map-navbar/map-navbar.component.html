@@ -1,9 +1,9 @@
 <div class="navclass">
   <div class="main_container">
-    <div class="alert" style="display:none">
+    <!-- <div class="alert" style="display:none">
       <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>
       LINK COPIED SUCCESSFULLY!
-    </div>
+    </div> -->
     <div class="header_sub">
       <div class="row">
         <div class="col-2 p-0 mobile2">
@@ -17,7 +17,7 @@
             </span>
             <div class="menu_holder_ul">
               <!-- [ngClass]="this.scrollMapSideNav === false  ? 'sub-menu-holderMin ':'sub-menu-holderMax'" -->
-              <div  class="sub-menu-holderMax">
+              <div class="">
               <div class="display_title">
                 <a><img src="assets/img/tracker-logo.png" alt="Tracker App logo" style="width:60px; height:60px"></a>
                 <span><strong>μTrack</strong></span>
@@ -27,7 +27,7 @@
                   Keep track of who is where when, and for only as long you and others in
                   your group choose to share their location and connect with them.</p>
               </div>
-              <ul class="clearfix">
+              <ul [ngClass]="this.scrollMapSideNav === false  ? 'sub-menu-holderMin ':'sub-menu-holderMax'"  class="clearfix">
                 <div class="myclass">
                   <li class="member_inf">
                     <a href="javascript:void(0)" title="">
@@ -87,6 +87,21 @@
             </div>
           </div>
         </div>
+        <!-- <div class="row">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <div class="row">
+              <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+
+              </div>
+              <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                
+              </div>
+              <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                
+              </div>
+            </div>
+          </div>
+        </div> -->
         <div class="col-10 p-0 mobile10">
           <div class="middleheadsec">
             <div class="heade_title">
