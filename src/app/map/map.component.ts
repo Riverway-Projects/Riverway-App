@@ -609,7 +609,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   }else{
                     this._api.userControlObs.next(true);
                     // this.toastr.info(`${useradded?.userName}- joined to group`);
-                    this.toastr.info(`${useradded?.userName}- joined to group`, 'Info', {
+                    this.toastr.info(`${useradded?.userName}- joined to group`, '', {
                       timeOut: 5000, // Custom duration for this toast (10 seconds)
                     });
                   }
@@ -630,18 +630,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
         if(res?.userUUID == this.userListData[i]?.userUUID){
-          if(res?.userName){
-            this.userListData[i].userName = res?.userName;
-          }
-          if(res?.userProfile){
-            this.userListData[i].userProfile = res?.userProfile;
-          }
-          if(res?.usermobile){
-            this.userListData[i].usermobile = res?.usermobile;
-          }
-          if(res?.useremail){
-            this.userListData[i].useremail = res?.useremail;
-          }
+            this.userListData[i].userName = res?.userName ? res?.userName:this.userListData[i].userName;
+            this.userListData[i].userProfile = res?.userProfile ? res?.userProfile:this.userListData[i].userProfile;
+            this.userListData[i].usermobile = res?.usermobile ? res?.usermobile:this.userListData[i].usermobile;
+            this.userListData[i].useremail = res?.useremail ? res?.useremail:this.userListData[i].useremail;
           
           } 
          }
@@ -844,7 +836,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
           if(res?.reason == "user left"){
             this.locservice.userRoomUnSubscribe(this.userListData[i].userUUID,this.userListData[i].locationHandler);
            // this.toastr.error(`${this.userListData[i]?.userName} user left from group`)
-           this.toastr.error(`${this.userListData[i]?.userName} user left from group`, 'Error', {
+           this.toastr.error(`${this.userListData[i]?.userName} user left from group`,'',{
             timeOut: 5000, // Custom duration for this toast (10 seconds)
           });
            setTimeout(()=>{
@@ -1832,7 +1824,7 @@ this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
         console.log(err,"eror")
         this.toastr.error(err?.error?.message);
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
-      })
+})
 
 //new single endpoint imp stop here
 //   let desc = {
