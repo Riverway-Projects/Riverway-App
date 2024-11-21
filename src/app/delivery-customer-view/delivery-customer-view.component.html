@@ -434,11 +434,11 @@
        <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
        </agm-direction> -->
-        <!-- [strokeColor]="'#FF0000'"       
-        [strokeOpacity]="1"
-        [strokeWeight]="5" -->
+        
        <agm-polyline
-      
+       [strokeColor]="'#00a8ff'"       
+       [strokeOpacity]="0.8"
+       [strokeWeight]="3"
         >
         <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
       </agm-polyline>

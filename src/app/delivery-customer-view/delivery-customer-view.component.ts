@@ -201,6 +201,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                })
               
                this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
+                console.log(this.headerCompanyData,"this.headerCompanyData")
                  console.log(res,"res from socket user details customer view")
                  this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})
                  // if(res?.userUUID != this._appContext.currentUser.userUUID){
@@ -210,27 +211,23 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      this.data[i].userName = res?.userName;
                      this.data[i].userProfile = res?.userProfile;
                      //rider details start
-                     this.headerCompanyData = res?.tasker?.riderPic;
-                     this.headerCompanyData = res?.tasker?.userName;
-                     this.headerCompanyData = res?.tasker?.riderTag;
-                     this.headerCompanyData = res?.tasker?.riderBio;
+                     this.headerCompanyData!.tasker!.riderBio = res?.riderBio ? res?.riderBio:this.headerCompanyData!.tasker!.riderBio;
+                     this.headerCompanyData!.tasker!.riderPic = res?.userProfile ? res?.userProfile:this.headerCompanyData!.tasker!.riderPic;
+                     this.headerCompanyData!.tasker!.riderTag = res?.riderTag ? res?.riderTag:this.headerCompanyData!.tasker!.riderTag;
+                     this.headerCompanyData!.tasker!.userName = res?.userName ? res?.userName:this.headerCompanyData!.tasker!.userName;
                      //rider details end 
                      } 
                     }
                })
 
                this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
+                console.log(this.headerCompanyData,"headerCompanyData")
                  console.log(res,"res from socket user details customer view")
                  this._logger.info("UI","user details updated Recived from socket in customer view",{data:res})                  
                      //company details start
-                     this.headerCompanyData = res?.company?.comLogo;
-                     this.headerCompanyData = res?.company?.comName;
-                     this.headerCompanyData = res?.company?.comPhone;
-                     this.headerCompanyData = res?.company?.comEmail;
-                     this.headerCompanyData = res?.company?.comDesc;
-                     this.headerCompanyData = res?.ompany?.comAddr;
+                     this.headerCompanyData!.company = res;
+                    
                      //company details end
-             
                })
 
                this.locservice.riderLocForCustomer().subscribe((res:any)=>{
@@ -390,7 +387,6 @@ export class DeliveryCustomerViewComponent implements OnInit {
                this.customerDetails = res?.task;
                this.customerAddressModel = this.customerDetails?.custAddr;
                this.data.push(del);
-               // alert("test")
                for (let i = 0; i < this.data?.length;i++) {
                  // console.log(res,this.data[i],"loop")
                // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
@@ -914,7 +910,6 @@ markerDragEnd(m, event){
         // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
         // console.log(this.data[i],"this.data[i]")
          if(this.data[i]?.userName == 'target destination'){
-           alert("test")
            console.log(this.customerDetails,"this.changeAddress")
            this.destination = {lat:this.customerDetails?.custAddrLat,lng:this.customerDetails?.custAddrLon}
           this.data[i]['lat'] = this.customerDetails?.custAddrLat;
@@ -966,7 +961,6 @@ this.animatedDragShow = false;
   }
 
   showLocation(){
-   // alert("change")
    this.customerAddressModel = "";
    this.showUpdateLocation = true;
    for(let i=0; i < this.markerApproachData?.length;i++){
@@ -1066,7 +1060,6 @@ this.animatedDragShow = false;
     '';
  }
  showMobileEdit(){
-   // alert("mobile input show fun")
    this.showMobileInput = false;
  }
  mobileSubmit(){
@@ -1104,7 +1097,6 @@ this.animatedDragShow = false;
     '';
  }
  showEmailEdit(){
-   // alert("mobile input show fun")
    this.showEmailInput = false;
  }
  emailSubmit(){

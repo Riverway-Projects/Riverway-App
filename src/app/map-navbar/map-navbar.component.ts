@@ -132,10 +132,11 @@ export class MapNavbarComponent implements OnInit {
             }
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-      let userObj = res;
-      let userUUID = userObj['userUUID'];
-      this.usersList[userUUID] = userObj;
-      this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
+        this.usersList[res?.userUUID].userName = res?.userName ? res?.userName:this.usersList[res?.userUUID].userName;
+        this.usersList[res?.userUUID].userProfile = res?.userProfile ? res?.userProfile:this.usersList[res?.userUUID].userProfile;
+        this.usersList[res?.userUUID].usermobile = res?.usermobile ? res?.usermobile:this.usersList[res?.userUUID].usermobile;
+        this.usersList[res?.userUUID].useremail = res?.useremail ? res?.useremail:this.usersList[res?.userUUID].useremail;
+      this.usersList[res?.userUUID].uniqName = res?.userUUID?.split('User:')[1];
     })
     this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
         if (res['eventUUID'] == this.eventObj['eventUUID']) {
