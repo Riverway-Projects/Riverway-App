@@ -235,9 +235,6 @@ export class TaskManagementComponent implements OnInit {
   }
 
   allTaskDetails(data){
-    // getTasksForEvent: function (req, res, next) {
-      // const { eventUUID, taskStatus } = req.query;
-  
   this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
     this.allTaskData = res?.taskList;

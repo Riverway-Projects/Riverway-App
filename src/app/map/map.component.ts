@@ -1800,7 +1800,7 @@ taskAssignEdit(task,index,gind){
   this.taskAssignupdateShow = true;
 }
 updateTaskAssign(i,ind){
-  //this.loading = true;
+  this.loading = true;
 //new single endpoint imp start here
 
 console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
@@ -1818,11 +1818,16 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
   }
 console.log(upadatetaskReq,"upadatetaskReq")
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
+  this.loading = false;
   console.log(res,"res checking for updating task details")
   this.toastr.info(res?.message);
  // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
   this.assignTaskForm.reset();
+  this.taskAssignupdateShow = false;
 }, err=>{
+        this.loading = false;
+        this.assignTaskForm.reset();
+        this.taskAssignupdateShow = false;
         console.log(err,"eror")
         this.toastr.error(err?.error?.message);
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
