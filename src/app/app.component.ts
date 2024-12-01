@@ -64,6 +64,16 @@ export class AppComponent implements OnInit {
         console.log("Inside routes recognized ... ", params);
         let otum = params.otum ? params.otum : params.otu;
         this.otum = otum;
+
+        // Override event and user token from query params
+        const { o, et, ut } = params;
+        if(o == 'true') {
+          localStorage.setItem("trackereventtoken", et);
+          localStorage.setItem("trackertoken", ut);
+          location.reload();
+          return;
+        }
+
         if (params.otu) {
           let otumSp = otum.split(":")[1]; 
           console.log(otumSp,"params.otu")
