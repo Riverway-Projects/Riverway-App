@@ -70,6 +70,7 @@ export class AppComponent implements OnInit {
         if(o == 'true') {
           localStorage.setItem("trackereventtoken", et);
           localStorage.setItem("trackertoken", ut);
+          this.router.navigate([""]);
           location.reload();
           return;
         }
