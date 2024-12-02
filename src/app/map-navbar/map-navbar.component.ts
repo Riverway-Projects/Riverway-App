@@ -1,6 +1,6 @@
 import { FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, ComponentFactoryResolver, EventEmitter, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, EventEmitter, Inject, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RtcService } from '../service/rtc.service';
@@ -23,6 +23,10 @@ import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-comin
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { ToastrService } from 'ngx-toastr';
+import { Observable } from 'rxjs';
+import { GoogleMapsAPIWrapper } from '@agm/core';
+import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
+
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -1772,11 +1776,11 @@ export class CompanySettingsPopup implements OnInit {
   selectedFile: File | null = null;
   errorMessage: string  = '';
   companyDetailsData;
+  currentAddres ={addr:null,lat:null,lon:null};
   off = "off";
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
-    private logger: LoggerService) { }
-
+    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, private gmapsApi?: GoogleMapsAPIWrapper) { }
   ngOnInit() {
     this.companySettingsFormVal();
     this.getcompanyDetails();
@@ -1845,7 +1849,17 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  handleAddressChange1(address: any) {
+    // alert("address change")
+    console.log(address,"address event received")
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    console.log(this.currentAddres, "current address")
+  }
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';
@@ -1924,6 +1938,8 @@ imageChangedEvent: any = '';
     console.log(this.companySettingsForm.value,"this.companySettingsForm")
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
+    addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
+    // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")

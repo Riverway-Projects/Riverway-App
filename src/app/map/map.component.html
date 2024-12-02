@@ -356,7 +356,7 @@
            <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
              <div class="chat_profile_top_inner">
                <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head " style="margin-top: 0px;width:100px;">
-                 <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+                 <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)" (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1" maxlength="20">
                </div>
                <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
                
