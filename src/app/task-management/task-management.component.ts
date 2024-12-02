@@ -235,9 +235,6 @@ export class TaskManagementComponent implements OnInit {
   }
 
   allTaskDetails(data){
-    // getTasksForEvent: function (req, res, next) {
-      // const { eventUUID, taskStatus } = req.query;
-  
   this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
     this.allTaskData = res?.taskList;
@@ -281,62 +278,87 @@ export class TaskManagementComponent implements OnInit {
   }
   updateTaskAssign(){
     this.loading = true;
-    let desc = {
-      taskId:this.currentTaskId,
-      description:this.assignTaskForm.value.description
-  }
-  let addr = {
-      taskId:this.currentTaskId,
-      custAddr:  this.currentAddres
-  }
-  let mobile = {
-    taskId: this.currentTaskId,
-    custMob: this.assignTaskForm.value.mobile
-  }
+    let upadatetaskReq = {
+      taskId:this.updatetaskdata?.taskData?.taskId,
+      custAddr:  this.currentAddres?.addr != null ? this.currentAddres:
+      {
+        addr:this.updatetaskdata?.taskData?.custAddr,
+        lat:this.updatetaskdata?.taskData?.custAddrLat,
+        lon:this.updatetaskdata?.taskData?.custAddrLon
+        }, 
+      custMob: this.assignTaskForm.value.mobile,
+      custEmail:this.assignTaskForm.value.email,
+      taskDesc:this.assignTaskForm.value.description
+    }
+  console.log(upadatetaskReq,"upadatetaskReq")
+  this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
+    this.loading = false;
+    console.log(res,"res checking for updating task details")
+    this.toastr.info(res?.message);
+   // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
+    this.assignTaskForm.reset();
+  }, err=>{
+          this.loading = false;
+          console.log(err,"eror")
+          this.toastr.error(err?.error?.message);
+          // this..error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+  })
+  //   let desc = {
+  //     taskId:this.currentTaskId,
+  //     description:this.assignTaskForm.value.description
+  // }
+  // let addr = {
+  //     taskId:this.currentTaskId,
+  //     custAddr:  this.currentAddres
+  // }
+  // let mobile = {
+  //   taskId: this.currentTaskId,
+  //   custMob: this.assignTaskForm.value.mobile
+  // }
   
     // console.log(desc,"updated task assign")
-     this._api.updateTaskDesc(desc).subscribe((res:any)=>{
-        // console.log(res,"desc updated sucessfully")
-        // this.toastr.info(res?.message);
-        this.allTaskData[this.currentIndex].description = this.assignTaskForm.value.description;
-      },
-      err=>{
-        console.log(err,"eror")
-        this.toastr.error(err?.error?.message);
-      }
-      )
-      if(this.currentAddres?.addr != null){
-      this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
-        console.log(this.currentAddres,"this.currentAddres del")
-        // console.log(res,"Address updated sucessfully");
-        this.allTaskData[this.currentIndex].custAddr = this.currentAddres?.addr;
-        this._event.taskAddrUpdatedClientEmit(addr);
-        this.toastr.info(res?.message);
-      },
-      err=>{
-        console.log(err,"eror")
-        this.toastr.error(err?.error?.message);
-      }
-      )
-    }
-      this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
-        console.log(res,"mobile updated sucessfully");
-        this.allTaskData[this.currentIndex].custMob = this.assignTaskForm.value.mobile;
-        this.toastr.info(res?.message);
+    //  this._api.updateTaskDesc(desc).subscribe((res:any)=>{
+    //     // console.log(res,"desc updated sucessfully")
+    //     // this.toastr.info(res?.message);
+    //     this.allTaskData[this.currentIndex].description = this.assignTaskForm.value.description;
+    //   },
+    //   err=>{
+    //     console.log(err,"eror")
+    //     this.toastr.error(err?.error?.message);
+    //   }
+    //   )
+    //   if(this.currentAddres?.addr != null){
+    //   this._api.updateTaskCustAddress(addr).subscribe((res:any)=>{
+    //     console.log(this.currentAddres,"this.currentAddres del")
+    //     // console.log(res,"Address updated sucessfully");
+    //     this.allTaskData[this.currentIndex].custAddr = this.currentAddres?.addr;
+    //     this._event.taskAddrUpdatedClientEmit(addr);
+    //     this.toastr.info(res?.message);
+    //   },
+    //   err=>{
+    //     console.log(err,"eror")
+    //     this.toastr.error(err?.error?.message);
+    //   }
+    //   )
+    // }
+      // this._api.updateTaskCustMobile(mobile).subscribe((res:any)=>{
+      //   console.log(res,"mobile updated sucessfully");
+      //   this.allTaskData[this.currentIndex].custMob = this.assignTaskForm.value.mobile;
+      //   this.toastr.info(res?.message);
         
-      },
-      err=>{
-        console.log(err,"eror")
-        this.toastr.error(err?.error?.message);
-      }
-      )
+      // },
+      // err=>{
+      //   console.log(err,"eror")
+      //   this.toastr.error(err?.error?.message);
+      // }
+      // )
       // this.getTaskassignData(i,0,ind);
-      setTimeout(()=>{
-        this.loading = false;
-        this.gloabalGroupControl.setValue(this.eventData)
-        this.taskallUsersData = this.globalallUsersData;
-      this.allTaskDetails(this.updatetaskdata?.taskStatus);
-      },6000)
+      // setTimeout(()=>{
+      //   this.loading = false;
+      //   this.gloabalGroupControl.setValue(this.eventData)
+      //   this.taskallUsersData = this.globalallUsersData;
+      // this.allTaskDetails(this.updatetaskdata?.taskStatus);
+      // },6000)
       
   }
 

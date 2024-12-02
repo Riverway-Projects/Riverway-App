@@ -142,7 +142,9 @@
       <p class="rider-dec">Task was assigned to you</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Inprogress</button>
+      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" 
+      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'"
+      [disabled]="currentTaskData?.taskStatus == 3" class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Start</button>
       <button class="reject-btn" (click)="inprogressCancelTask(task,task1,ti,tj)">Cancel</button>
     </div>
   <!-- </div> -->
@@ -805,7 +807,8 @@
                         <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
                     </div>
                     <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                      <button (click)="inProgressTask(i,task,ind,in)" class="btn btn-primary">Start</button>
+                      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn" 
+                      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'" (click)="inProgressTask(i,task,ind,in)">Start</button>
                   </div>
                   <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                     <button (click)="EndPopup()" class="btn btn-primary">End</button>

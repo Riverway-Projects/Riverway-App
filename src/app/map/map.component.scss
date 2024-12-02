@@ -5499,7 +5499,6 @@ p{
   width: 100px;
   padding: 2px;
   border-radius: 3px;
-  background-color: green;
   color: #ffffff;
   border: none;
   margin: 5px;
@@ -5591,7 +5590,6 @@ p{
   width: 100px;
   padding: 2px;
   border-radius: 3px;
-  background-color: green;
   color: #ffffff;
   border: none;
   margin: 5px;
@@ -5618,6 +5616,24 @@ p{
 //   margin: 5px;
 //   border: 2px solid #2877b6;
 // }
+}
+
+
+//map info start button
+.start-inprogress-btn{
+  width: 100px;
+  padding: 2px;
+  border-radius: 3px;
+  color: #ffffff;
+  border: none;
+  margin: 5px;
+  font-weight: bold;
+}
+.start-inprogress-btn-enabled{
+  background-color: green;
+}
+.start-inprogress-btn-disabled{
+  background-color: gray;
 }
 
 //accept & reject popup css end
