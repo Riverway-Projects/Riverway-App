@@ -5495,7 +5495,6 @@ p{
   width: 100px;
   padding: 2px;
   border-radius: 3px;
-  background-color: green;
   color: #ffffff;
   border: none;
   margin: 5px;
@@ -5587,7 +5586,6 @@ p{
   width: 100px;
   padding: 2px;
   border-radius: 3px;
-  background-color: green;
   color: #ffffff;
   border: none;
   margin: 5px;
@@ -5622,12 +5620,18 @@ p{
   width: 100px;
   padding: 2px;
   border-radius: 3px;
-  background-color: green;
   color: #ffffff;
   border: none;
   margin: 5px;
   font-weight: bold;
 }
+.start-inprogress-btn-enabled{
+  background-color: green;
+}
+.start-inprogress-btn-disabled{
+  background-color: gray;
+}
+
 //accept & reject popup css end
 // @media only screen and (max-width: 560px) {
 //   .mbl-view {
