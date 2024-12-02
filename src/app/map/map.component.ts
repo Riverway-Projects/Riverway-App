@@ -699,7 +699,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               taskdata = this.userListData[i];
               console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j]")
               this.currentTaskData = this.userListData[i]?.taskAssignList[j];
-             
+              this.currentTaskData['taskStatus'] = res?.taskStatus;
               if(this.userListData[i]['selectedTask'] != res?.taskStatus){
                 this.userListData[i]?.taskAssignList.splice(j,1);
               }else{
