@@ -387,7 +387,7 @@
                  <div class="content-div custom-content-div">
                    <!-- *ngIf="addressInputShow" -->
                    <div class="form-group address-input-div" >
-                     <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
+                     <input  ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
                      <div class="btn_close_send">
                        <button [disabled]="!customerAddressModel" (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
                        <button [disabled]="!customerAddressModel" (click)="closeAddress()" class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>

@@ -6438,6 +6438,11 @@ p{
   box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 70%);
 
 }
+@media only screen and (max-width:340px){
+  .flex-icon-div{
+    margin: 0px 8px;
+  }
+}
   // ::ng-deep .mat-dialog-container{
   //   min-width: 0px !important;
   //   width: 0px !important;
