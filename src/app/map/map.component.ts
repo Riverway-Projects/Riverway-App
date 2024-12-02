@@ -1647,6 +1647,8 @@ getLat(data){
       this.userListData[i]['errorSelected'] = false;
     }
     agmInfoCloseFun(i){
+      this.assignTaskForm.reset();
+      this.taskAssignupdateShow = false;
       let closedata = [];
      this.userListData[i].infoSelected = false;
      for(let i = 0;i < this.userListData?.length;i++){
@@ -2216,6 +2218,7 @@ getTaskAssignErrorMobile() {
 }
 cancelTaskAssign(item,ind){
   this.assignTaskForm.reset();
+  this.taskAssignupdateShow = false;
 }
 addTaskAssign(item,ind){
   this.loading = true;
