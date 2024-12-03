@@ -312,6 +312,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.mobileOtpFormVal();
     this.riderMoreInfoFormVal();
     this.riderListFormVal();
+    this.taskAssignForm();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
@@ -698,8 +699,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
               taskdata = this.userListData[i];
               console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j]")
-              this.currentTaskData = this.userListData[i]?.taskAssignList[j];
-              this.currentTaskData['taskStatus'] = res?.taskStatus;
+              //this.userListData[i]!.taskAssignList[j]['taskStatus'] = res['taskStatus']
+              // if(this.currentTaskData?.taskId == res?.taskId){
+              //   this.currentTaskData = this.userListData[i]?.taskAssignList[j];
+              //   this.currentTaskData['taskStatus'] = res['taskStatus'];
+              // }
+             
+             // this.currentTaskData['taskStatus'] = res?.taskStatus;
               if(this.userListData[i]['selectedTask'] != res?.taskStatus){
                 this.userListData[i]?.taskAssignList.splice(j,1);
               }else{
@@ -1906,7 +1912,7 @@ let task = {
     }
     let task:any = data;
     task.taskStatus = "1"
-    this.currentTaskData = task;
+    //this.currentTaskData = task;
     this._event.taskSubscribe(evTaskId);
     this.locservice.taskSubscribe(evTaskId);
     this.toastr.info(res?.message);
@@ -2001,6 +2007,8 @@ let task = {
   }
   
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
+    this.currentTaskData = data;
+    this.currentTaskData['taskStatus'] = 3;
     this.loading = false;
     let evTaskId = {
       taskId:data?.taskId
@@ -2021,7 +2029,7 @@ let task = {
        //removing or adding assignlist data
        for(let jnd =0;this.userListData[i]?.taskAssignList?.length;jnd++){
         if(this.userListData[i]?.taskAssignList[jnd]?.taskId == data?.taskId){
-          this.currentTaskData = this.userListData[i]?.taskAssignList[jnd];
+         
           if(this.userListData[i]['selectedTask'] == 1){
             this.userListData[i]?.taskAssignList.splice(jnd,1);
             console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
@@ -2610,7 +2618,6 @@ sendRiderMoreInfo(){
   // }
 
   dialogMaximized(event) {
-    // alert("test")
     console.log(event.maximized,"event.maximized")
     let isMaximized = event.maximized;
     $(".member_log").toggle();
