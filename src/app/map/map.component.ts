@@ -312,6 +312,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.mobileOtpFormVal();
     this.riderMoreInfoFormVal();
     this.riderListFormVal();
+    this.taskAssignForm();
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition((position) => {
@@ -698,8 +699,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
               taskdata = this.userListData[i];
               console.log(this.userListData[i]?.taskAssignList[j],"this.userListData[i]?.taskAssignList[j]")
-              this.currentTaskData = this.userListData[i]?.taskAssignList[j];
+              //this.userListData[i]!.taskAssignList[j]['taskStatus'] = res['taskStatus']
+              // if(this.currentTaskData?.taskId == res?.taskId){
+              //   this.currentTaskData = this.userListData[i]?.taskAssignList[j];
+              //   this.currentTaskData['taskStatus'] = res['taskStatus'];
+              // }
              
+             // this.currentTaskData['taskStatus'] = res?.taskStatus;
               if(this.userListData[i]['selectedTask'] != res?.taskStatus){
                 this.userListData[i]?.taskAssignList.splice(j,1);
               }else{
@@ -1647,6 +1653,8 @@ getLat(data){
       this.userListData[i]['errorSelected'] = false;
     }
     agmInfoCloseFun(i){
+      this.assignTaskForm.reset();
+      this.taskAssignupdateShow = false;
       let closedata = [];
      this.userListData[i].infoSelected = false;
      for(let i = 0;i < this.userListData?.length;i++){
@@ -1800,7 +1808,7 @@ taskAssignEdit(task,index,gind){
   this.taskAssignupdateShow = true;
 }
 updateTaskAssign(i,ind){
-  //this.loading = true;
+  this.loading = true;
 //new single endpoint imp start here
 
 console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
@@ -1818,11 +1826,16 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
   }
 console.log(upadatetaskReq,"upadatetaskReq")
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
+  this.loading = false;
   console.log(res,"res checking for updating task details")
   this.toastr.info(res?.message);
  // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
   this.assignTaskForm.reset();
+  this.taskAssignupdateShow = false;
 }, err=>{
+        this.loading = false;
+        this.assignTaskForm.reset();
+        this.taskAssignupdateShow = false;
         console.log(err,"eror")
         this.toastr.error(err?.error?.message);
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
@@ -1899,7 +1912,7 @@ let task = {
     }
     let task:any = data;
     task.taskStatus = "1"
-    this.currentTaskData = task;
+    //this.currentTaskData = task;
     this._event.taskSubscribe(evTaskId);
     this.locservice.taskSubscribe(evTaskId);
     this.toastr.info(res?.message);
@@ -1994,6 +2007,8 @@ let task = {
   }
   
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
+    this.currentTaskData = data;
+    this.currentTaskData['taskStatus'] = 3;
     this.loading = false;
     let evTaskId = {
       taskId:data?.taskId
@@ -2014,7 +2029,7 @@ let task = {
        //removing or adding assignlist data
        for(let jnd =0;this.userListData[i]?.taskAssignList?.length;jnd++){
         if(this.userListData[i]?.taskAssignList[jnd]?.taskId == data?.taskId){
-          this.currentTaskData = this.userListData[i]?.taskAssignList[jnd];
+         
           if(this.userListData[i]['selectedTask'] == 1){
             this.userListData[i]?.taskAssignList.splice(jnd,1);
             console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
@@ -2211,6 +2226,7 @@ getTaskAssignErrorMobile() {
 }
 cancelTaskAssign(item,ind){
   this.assignTaskForm.reset();
+  this.taskAssignupdateShow = false;
 }
 addTaskAssign(item,ind){
   this.loading = true;
@@ -2602,7 +2618,6 @@ sendRiderMoreInfo(){
   // }
 
   dialogMaximized(event) {
-    // alert("test")
     console.log(event.maximized,"event.maximized")
     let isMaximized = event.maximized;
     $(".member_log").toggle();

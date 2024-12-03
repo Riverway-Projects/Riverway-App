@@ -1,3 +1,4 @@
+@import "./../../variables";
 .header_dropdown img {
   z-index: 1;
 }
@@ -2028,3 +2029,17 @@ background: #fa2a2d !important;
 }
 
 //show all markers icon animation css end
+
+//ngx-auto-complete start
+
+/* Ensure the Google Places dropdown has a lower z-index */
+::ng-deep .pac-container {
+  z-index: 10001 !important; /* Set lower z-index */
+}
+
+/* Ensure the dialog has a higher z-index */
+::ng-deep .mat-dialog-container {
+  position: relative;
+  z-index: 2000 !important; /* Set a higher z-index for the dialog */
+}
+

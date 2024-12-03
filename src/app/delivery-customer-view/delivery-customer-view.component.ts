@@ -208,8 +208,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  for (let i = 0; i < this.data?.length;i++) {
                    // let userid = 'User:'+this.data[i]?.userUUID;
                    if(this.data[i]?.userName != 'target destination'){
-                     this.data[i].userName = res?.userName;
-                     this.data[i].userProfile = res?.userProfile;
+                     this.data[i].userName = res?.userName ? res?.userName:this.data[i].userName;
+                     this.data[i].userProfile = res?.userProfile ? res?.userProfile:this.data[i].userProfile;
                      //rider details start
                      this.headerCompanyData!.tasker!.riderBio = res?.riderBio ? res?.riderBio:this.headerCompanyData!.tasker!.riderBio;
                      this.headerCompanyData!.tasker!.riderPic = res?.userProfile ? res?.userProfile:this.headerCompanyData!.tasker!.riderPic;
