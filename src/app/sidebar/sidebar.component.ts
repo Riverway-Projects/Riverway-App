@@ -251,6 +251,22 @@ export class SidebarComponent implements OnInit {
     this.router.navigate(['/reports'])
     this.appContext.sidebarActive = false;
   }
+  contactRoute(){
+    this.router.navigate(['/contact'])
+    this.appContext.sidebarActive = false;
+  }
+  termsAndConditionsRoute(){
+    this.router.navigate(['/terms'])
+    this.appContext.sidebarActive = false;
+  }
+  privacyRoute(){
+    this.router.navigate(['/privacy'])
+    this.appContext.sidebarActive = false;
+  }
+  faqRoute(){
+    this.router.navigate(['/faq'])
+    this.appContext.sidebarActive = false;
+  }
   openMeetingsListDialogSidenav(){
     this.appContext.sidebarActive = false;
     const dialogConfig:any = new MatDialogConfig();

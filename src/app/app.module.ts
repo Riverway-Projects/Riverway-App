@@ -155,6 +155,10 @@ import { NgxStarRatingModule } from 'ngx-star-rating';
 import {MatDividerModule} from '@angular/material/divider';
 import { APIInterceptor } from './service/http.interceptor';
 import { AfterDeliverdOrderComponent } from './after-deliverd-order/after-deliverd-order.component';
+import { ContactComponent } from './contact/contact.component';
+import { TermsAndconditionsComponent } from './terms-andconditions/terms-andconditions.component';
+import { PrivacyComponent } from './privacy/privacy.component';
+import { FaqComponent } from './faq/faq.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -228,7 +232,11 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     CustomerReviewPopup,
     CustomerSettingsPopup,
     CompanySettingsPopup,
-    OtpPopup
+    OtpPopup,
+    ContactComponent,
+    TermsAndconditionsComponent,
+    PrivacyComponent,
+    FaqComponent
   ],
   entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,CompanySettingsPopup,OtpPopup],
   imports: [

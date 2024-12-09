@@ -1775,9 +1775,13 @@ export class CompanySettingsPopup implements OnInit {
   allUsersData = [];
   selectedFile: File | null = null;
   errorMessage: string  = '';
-  companyDetailsData;
+  companyDetailsData = null;
   currentAddres ={addr:null,lat:null,lon:null};
   off = "off";
+//   updateButtonShow:boolean;
+//   allEventsData = [];
+//   ridersList = [];
+// eventData;
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, private gmapsApi?: GoogleMapsAPIWrapper) { }
@@ -1797,7 +1801,6 @@ export class CompanySettingsPopup implements OnInit {
       this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null);
       this.croppedImage = this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : "";
       // this.companySettingsForm.controls['comLogo']?.setValue(this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : null);
-
     },
     err=>{
       console.log(err,"get company error");
