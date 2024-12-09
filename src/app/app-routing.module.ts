@@ -8,6 +8,11 @@ import { DeliveryCustomerViewComponent } from './delivery-customer-view/delivery
 import { TaskManagementComponent } from './task-management/task-management.component';
 import { ReportsComponent } from './reports/reports.component';
 import { AfterDeliverdOrderComponent } from './after-deliverd-order/after-deliverd-order.component';
+import { ContactComponent } from './contact/contact.component';
+import { TermsAndconditionsComponent } from './terms-andconditions/terms-andconditions.component';
+import { PrivacyComponent } from './privacy/privacy.component';
+import { FaqComponent } from './faq/faq.component';
+
 
 const routes: Routes = [
   {
@@ -22,6 +27,10 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
+  {path: 'contact', component:ContactComponent},
+  {path: 'terms', component:TermsAndconditionsComponent},
+  {path: 'privacy', component:PrivacyComponent},
+  {path: 'faq', component:FaqComponent},
   // {path: 'orderDeliverd', component:AfterDeliverdOrderComponent},
   { path: 'portal', component: PortalComponent }, // new portal component
  { path: '**', redirectTo: '', pathMatch: 'full' },

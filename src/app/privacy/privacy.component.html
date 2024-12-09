@@ -1,0 +1,135 @@
+<div class="homepage-container h-100 m-0 " [class.sidebar-active]="_appContext.sidebarActive"
+  [class.home-grid]="!_appContext.isMobile">
+  <div class="sidebar-backdrop" *ngIf="_appContext?.isMobile && _appContext?.sidebarActive"
+    (click)="_appContext.sidebarActive = false">
+  </div>
+  <!--Sidebar HTML START-->
+  <div class="sidebar-holder" [class.home-fixed]="_appContext?.isMobile"> 
+    <app-sidebar></app-sidebar>
+  </div>
+  <!--Sidebar HTML END-->
+  <div class="main-container-holder">
+    <!--Header HTML START-->
+    <app-header></app-header>
+     <!--Header HTML END-->
+    <div class="root-page align-items-center ">
+        <div class="terms-page">
+            <div id="page-container">
+              <div class="page-heading">PRIVACY POLICY</div>
+               <div class="content">
+                These terms and conditions (the "Privacy Policy") govern the use of <b>https://www.riverway.in </b>
+                  (the "Site"). This Site is owned and operated by Riverway, LLC. This Site is a service for creating, hosting, conducting, and participating in virtual meetings through audio/video calls, sharing content and screen, and chat.
+              </div>
+              <div class="content mt-3">
+                By using this Site, you indicate that you have read and understand these Terms and Conditions and agree to abide by them at all times
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Intellectual Property</p>
+              </div>
+              <div class="content mt-2">
+                All content published and made available on our Site is the property of Riverway, LLC and the Site's anything that contributes to the composition of our Site.
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Age Restrictions</p>
+              </div>
+              <div class="content mt-2">
+                The minimum age to use our Site is 16 years old. By using this Site, users agree that they are over 16 years old. We do not assume any legal responsibility for false statements about age.
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Acceptable Use</p>
+              </div>
+              <div class="content mt-2">
+                As a user of our Site, you agree to use our Site legally, not to use our Site for illegal purposes, and not to:
+                <ul class="mt-1 custom-ul">
+                  <li>-Harass or mistreat other users of our Site;</li>
+                  <li>-Violate the rights of other users of our Site;</li>
+                  <li>-Violate the intellectual property rights of the Site owners or any third party to the Site;</li>
+                  <li>-Hack into the account of another user of the Site;</li>
+                  <li>-Act in any way that could be considered fraudulent;</li>
+                  <li>-Post any material that may be deemed inappropriate or offensive;</li>
+                  <li>-Use this Site for any activities prohibited by applicable law(s), rule(s), and regulation(s);</li>
+                  <li>-Collect information about users of this Site, or the interactions between them or others; or</li>
+                  <li>-Excessively use this Site affecting other users of this Site.</li>
+                  <li>If we believe you are using our Site illegally or in a manner that violates these Terms and Conditions</li>
+                  <li>we reserve the right to limit, suspend or terminate your access to our Site. We also reserve the right to</li>
+                  <li>-Excessively use this Site affecting other users of this Site.</li>
+                  <li>take any legal steps necessary to prevent you from accessing our Site.</li>
+                </ul>
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Accounts</p>
+              </div>
+              <div class="content mt-2">
+                When you create an account on our Site, you agree to the following:
+                <ul class="mt-1 custom-ul">
+                  <li>You are solely responsible for your account and the security and privacy of your account, including passwords or sensitive information attached to that account; and</li>
+                  <li>All personal information you provide to us through your account is up to date, accurate, and truthful and that you will update your personal information if it changes.</li>
+                </ul>
+              </div>
+              <div class="content mt-2">
+                We reserve the right to suspend or terminate your account if you are using our Site illegally or if you
+              </div>
+              <div class="content mt-2">
+                violate these Terms and Conditions.
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Limitation of Liability</p>
+              </div>
+              <div class="content mt-2">
+                Riverway, LLC and our directors, officers, agents, employees, subsidiaries, and affiliates will not be liable for any actions, claims, losses, damages, liabilities and expenses including legal fees from your use of the Site.
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Indemnity</p>
+              </div>
+              <div class="content mt-2">
+                Except where prohibited by law, by using this Site you indemnify and hold harmless Riverway, LLC and our directors, officers, agents, employees, subsidiaries, and affiliates from any actions, claims, losses, damages, liabilities and expenses including legal fees arising out of your use of our Site or your violation of these Terms and Conditions.
+              </div>
+              <div class="content mt-3">
+                <p class="page-sub-headign mb-0">Applicable Law</p>
+              </div>
+              <div class="content mt-2">
+                These Terms and Conditions are governed by the laws of the State of New Jersey.
+              </div>
+            <div class="content mt-3">
+              <p class="page-sub-headign mb-0">Additional Terms</p>
+            </div>   
+            <div class="content mt-2">
+              -Individuals creating and conducting meetings (a.k.a. "hosts") using this Site are responsible to ensure that any and all participants joining such meetings read, understand, observe, and not violate these Terms and Conditions, and agree to abide by them at all times;
+            </div>
+            <div class="content mt-2">
+              -This Site is not intended for use by UK or EU citizens or residents, or by anyone under the age of 16; and
+            </div>
+            <div class="content mt-2">
+              -No specific checks are made to determine user location, and as such no specific privacy protections, or other provisions made for any users of this Site beyond stated explicitly in this Terms and Conditions document.
+            </div>
+            <div class="content mt-3">
+              <p class="page-sub-headign mb-0">Severability</p>
+            </div>
+            <div class="content mt-2">
+              If at any time any of the provisions set forth in these Terms and Conditions are found to be inconsistent or invalid under applicable laws, those provisions will be deemed void and will be removed from these Terms and Conditions. All other provisions will not be affected by the removal and the rest of these Terms and Conditions will still be considered valid.
+            </div>
+            <div class="content mt-3">
+              <p class="page-sub-headign mb-0">Changes</p>
+            </div>
+            <div class="content mt-2">
+              These Terms and Conditions may be amended from time to time in order to maintain compliance with the law and to reflect any changes to the way we operate our Site and the way we expect users to behave on our Site. We will notify users by email of changes to these Terms and Conditions or post a notice on our Site.
+            </div>
+            <div class="content mt-3">
+              <p class="page-sub-headign mb-0">Contact Details</p>
+            </div>
+            <div class="content mt-2">
+              Please contact us if you have any questions or concerns. Our contact details are as follows:
+            </div>
+            <div class="content mt-3">
+              <span class="float-start">
+                contact@riverway.in
+              </span>
+              <span class="custom-content">
+                Effective Date: 1st day of January, 2025
+              </span>
+            </div>
+          </div>
+            </div>
+        </div>
+    </div>
+</div>

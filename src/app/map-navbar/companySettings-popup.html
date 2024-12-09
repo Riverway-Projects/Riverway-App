@@ -34,8 +34,8 @@
                   </div>
             
                   <div class="image-cropper-div" *ngIf="cropImage">
-                    <span class="company-logo-clear" (click)="cancelImage()" matTooltip="Reset image">
-                      <mat-icon>close</mat-icon>
+                    <span class="company-logo-clear" (click)="cancelImage()" >
+                      <mat-icon matTooltip="Reset image">close</mat-icon>
                     </span>
                     <image-cropper class="bor1px privew-img" [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false"
                     [cropperMinWidth]="256" [resizeToWidth]="300"  [resizeToHeight]="128"   
@@ -121,9 +121,17 @@
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+<button  matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+(click)="apply()" class="apply-btn " color="primary"> 
+  {{this.companyDetailsData?.comAddr ? 'Update': 'Submit'}}
+</button>
+<!-- <button *ngIf="" matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+(click)="apply()" class="apply-btn " color="primary"> 
+Submit
+</button> -->
+<!-- <button *ngIf="this.companyDetailsData > 0" matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
 (click)="apply()" class="apply-btn " color="primary"
->Submit</button>
+>Submit</button> -->
 <!-- [ngClass]="croppedImage !='' && !companySettingsForm.valid  && errorMessage =='' ? 'apply-bg':'apply-btn-disable'"  -->
 <button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
