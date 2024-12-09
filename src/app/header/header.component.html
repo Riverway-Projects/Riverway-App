@@ -7,25 +7,35 @@
 <!-- Below HTML render only in customer view start-->
 <div *ngIf="type === 'deliverycomp'"  class="menu-container w-100">
   <div class="row company-details-div">
-    <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8 header-main-col mbl-view-hide">
+    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
       <div class="logo-middle-text-div">
-      <div class="mbl-view-hide">
+      <!-- <div class="logoName"> -->
         <!-- <p>{{headerCompanyData | json}}</p> -->
-        <img class="company-logo float-start" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
-        <p class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
+        <!-- <img (click)="companyDetailsPopup()" class="company-logo float-start logo-head" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/default-companyLogo.png'" />
+        <p (click)="companyDetailsPopup()" class="company-name  support-icon-head company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
           {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
         </p>
-      </div>
-      <div class="where-is-my-delivery-div">
-        <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
+      </div> -->
+         <div class="logo-main-div">
+          <img (click)="companyDetailsPopup()" class="companyLogo float-start" [src]="headerCompanyData?.company?.comLogo ? getsanitizeprofileurl(headerCompanyData?.company?.comLogo):'../../assets/img/default-companyLogo.png'" />
+          <p (click)="companyDetailsPopup()" class="company-name  company-name-mbl" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
+            {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
+          </p>
       </div>
     </div>
     </div>
-      <!-- <span (click)="companyDetailsPopup()" class="company-name contact-us mt-1 float-end">Support 	<mat-icon class="support-icon">contact_support</mat-icon></span> -->
-      <!-- <div class="col-12 col-sm-5 col-md-6 col-lg-4 col-xl-4 text-center">
-        <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">Where Is My Delivery</span>
-      </div>  -->
-<div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+      <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 p-0">
+        <div class="where-is-my-delivery-div">
+          <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">
+            <span class="desktop-whereIsMyDelvery-text">Where Is My Delivery</span> 
+           <div (click)="updateAddress()" class="know-order-details">Order Details
+            <!-- <span>{{headerCompanyData?.task?.orderId ? headerCompanyData?.task?.orderId:'NA'}}</span> -->
+            <!-- <span (click)="updateAddress()" class="click-here">Click here</span> -->
+          </div> 
+          </span>
+        </div>
+      </div>
+    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
  <!--Support icon html start-->
           <span (click)="companyDetailsPopup()" class="contact-us mt-1 float-end support-bottom support-text">
             <mat-icon class="support-icon support-bottom-icon">contact_support</mat-icon>
@@ -33,18 +43,10 @@
           </span>
 <!--Support icon html end-->
 <!--rider details html start-->
-<div>
+<div class="rider-content-div">
   <!--Header rider profile details html start-->
-  <div class="mbl-view-show mobile-view-logo-div">
-    <img class="company-logo float-start mbl-view-show mobile-view-logo" src="{{headerCompanyData?.company?.comLogo ? headerCompanyData?.company?.comLogo:'../../assets/img/Default_dark_grey.svg'}}">
-    <!-- <span class="mbl-view-show mbl-view-title" data-bs-toggle="tooltip" title="{{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}"> 
-      {{headerCompanyData?.company?.comName ? headerCompanyData?.company?.comName:'Company Name Will Be Here Soon'}}
-    </span> -->
-    <span class="where-is-my-delivery mbl-view-show mbl-view-title mobile-view-whereismydelivery">Where Is My Delivery</span>
-
-  </div>
             <div (click)="gridMenu()" for="openSidebarMenu" class="header-riderimage-div float-end">
-              <img class="header-rider-img" src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}">
+              <img class="header-rider-img" [src]="headerCompanyData?.tasker?.riderPic ? getsanitizeprofileurl(headerCompanyData?.tasker?.riderPic):'../../assets/img/Default_dark_grey.svg'" />
             </div>
             <p class="float-end mb-0 header-rider-name" data-bs-toggle="tooltip" title="{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}<br>
               <span class="header-rider-tagline">{{headerCompanyData?.tasker?.riderTag ? headerCompanyData?.tasker?.riderTag:'At your service'}}</span>
@@ -67,9 +69,9 @@
                     <div class="id-card">
                       <div class="profile-row">
                         <div class="dp">
-                          <div class="dp-arc-outer"></div>
-                          <div class="dp-arc-inner"></div>
-                          <img src="{{headerCompanyData?.tasker?.riderPic ? headerCompanyData?.tasker?.riderPic:'../../assets/img/Default_dark_grey.svg'}}" width="100" height="100">
+                          <!-- <div class="dp-arc-outer"></div>
+                          <div class="dp-arc-inner"></div> -->
+                          <img [src]="headerCompanyData?.tasker?.riderPic ? getsanitizeprofileurl(headerCompanyData?.tasker?.riderPic):'../../assets/img/Default_dark_grey.svg'" width="100" height="100" />
                         </div>
                         <div class="desc">
                           <div class="text-center details-name-div">
@@ -145,9 +147,9 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test274</span>  
+    <span>Version - {{appContext['version']}}test311</span>  
   </button>
-  <button mat-menu-item (click)="openDebug()">
+<button mat-menu-item (click)="openDebug()">
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
@@ -159,14 +161,14 @@
   </button>
   <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
     *ngIf="appContext.currentUser?.verifiedemail">
-    <img src="assets/img/qr_code-24px.svg" alt="">
+    <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Start Session</span>
   </button>
 
   <button mat-menu-item (click)="showLogin = true"
     *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail"
     title="Continue the meeting on different device.">
-    <img src="assets/img/qr_code-24px.svg" alt="">
+    <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
 </mat-menu>

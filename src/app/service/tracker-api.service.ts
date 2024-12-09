@@ -63,7 +63,7 @@ export class TrackerApiService {
   userControl:boolean = false;
   useraddedfitboundshow:boolean = false;
   userControlObs = new BehaviorSubject(false);
-
+  headerDialogMin = new BehaviorSubject(false);
 
   constructor(private _http: HttpClient, private _logger: LoggerService) {
     this.util = new Utility();
@@ -1085,6 +1085,17 @@ getTaskAssignData(id,status) {
     )
   );
 }
+updateTaskDetailsFromAdmin(data){
+  let url = this.util.getTaskUrl('updateDetails');
+  return this._http.put(url,data, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('update task desc', data),
+      error => this.error('update task desc', error)
+    )
+  );
+}
 updateTaskDesc(data){
   let url = this.util.getTaskUrl('updateTaskDesc');
   return this._http.put(url,data, {
@@ -1108,11 +1119,11 @@ updateTaskCustAddress(data){
     )
   );
 }
-updateTaskCustSideAddress(data,token){
+updateTaskCustSideUpdateDetails(data,token){
   const headers = new HttpHeaders({
     'Authorization': `Bearer ${token}`
   });
-  let url = this.util.getCustomerUrl('updateAddress');
+  let url = this.util.getCustomerUrl('updateDetails');
   return this._http.put(url,data, {
     headers,
     withCredentials: true

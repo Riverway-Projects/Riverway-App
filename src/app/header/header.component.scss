@@ -207,23 +207,46 @@
   display: none !important;
 }
 .where-is-my-delivery{
-   font-size: 22px;
+   font-size: 18px;
     font-weight: bold;
     color: #ffffff;
     position: relative;
-    top: 5px;
+    // top: 5px;
+    top: 0px;
     // display: none;
     // width: 300px;
     // margin: 0 auto;
 }
+// .desktop-whereIsMyDelvery-text{
+// font-size: 13px;
+// }
 .support-icon{
     position: relative;
     top: 6px;
 }
 .support-icon-head{
-  // top: 25%;
-  top: 30%;
+
+  // top: 20%;
+  top: 17%;
   position: relative;
+}
+.logo-head{
+  top: 10%;
+  position: relative;
+}
+.know-order-details{
+    font-size: 12px;
+    // opacity: 0.8;
+    color: #ffffff;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.click-here{
+  text-decoration: underline;
+  cursor: pointer;
+}
+.logo-main-div{
+  padding: 10px 0px;
 }
 @media screen and (max-width: 992px) {
   .leave-meeting-header {
@@ -233,7 +256,17 @@
 
 //company details css start
 ::ng-deep .company-details-div{
-
+// .logo-main-div{
+//   margin: 10px;
+// }
+.companyLogo{
+  max-height: 35px;
+  margin: 0px 5px;
+  max-width: 90px;
+}
+// .CompanyName{
+  
+// }
   .company-logo-div{
     // width: 150px;
     /* height: 50px; */
@@ -251,10 +284,13 @@
     // float: left;
     // padding: 5px 5px 0px 0px;
 
-    padding: 5px 5px 0px 0px;
+    // padding: 5px 5px 0px 0px;
+
     // padding: 12px 5px 0px 0px;
     // width: 80px;
     max-width: 80px;
+    // min-width: 70px;
+    cursor: pointer;
   }
   .company-name{
       font-size: 18px;
@@ -262,12 +298,15 @@
       // padding: 20px 10px;
       color: #ffffff;
       float: left;
-      margin: 0px;
+      margin: 0px 5px;
+      // margin: 0px;
       white-space: nowrap;
       // width: 80%;
       width: 180px;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-decoration: underline;
+      cursor: pointer;
   }
   .company-name-popup{
     font-size: 18px;
@@ -593,10 +632,17 @@
     .logo-middle-text-div{
       display: grid;
       grid-gap: 10px;
-      grid-template-columns: 1fr 1fr;
+      // margin-top: 7px;
+      // grid-template-columns: 1fr 1fr;
     }
     .where-is-my-delivery-div{
       text-align: center;
+      position: relative;
+      top: 5px;
+    }
+    .rider-content-div{
+      position: relative;
+      top: 5px;
     }
 //rider details slide css start    
   .id-card-wrapper{
@@ -758,16 +804,25 @@
   margin-bottom: 140px;
   overflow: auto;
 }
+// .logoName{
+//   margin-top: 8px;
+// }
    //rider details slide css end
    }
  //media query header start
-//  @media screen and (max-width:768px), (max-height:500px){
-//   .company-details-div{
-//     .support-bottom {
-//       top: 50vh !important;
-//     }
-//   } 
-//   }
+ @media screen and (max-width:400px){
+  .where-is-my-delivery-div{
+    position: relative;
+    top: 0px;
+   }
+  }
+  @media only screen and (min-width: 480px) and (max-width: 600px){
+    .company-details-div{
+      .header-riderimage-div {
+        top: 12px !important;
+     }
+    }
+  }
  @media only screen and (min-width: 200px) and (max-width: 480px){
   .company-details-div {
     .know-more{
@@ -779,12 +834,11 @@
       width: 120px !important;
     }
     .header-riderimage-div {
-      // top: 0px !important;
-      top: 10px !important;
+      top: 15px !important;
   }
    .header-rider-name{
     // top: 5px !important;
-    top: 22px !important;
+    top: 18px !important;
     width: 120px;
    }
   }
@@ -814,6 +868,22 @@
   .company-name-popup{
     float: none !important;
    }
+   .header-rider-tagline {
+    width: 0px;
+  }
+  }
+ }
+ @media only screen and (max-width: 400px) {
+  .company-details-div{
+    .header-riderimage-div {
+      width: 25px !important;
+      height: 25px !important;
+      border-radius: 50%;
+      position: relative;
+      // top: 0px;
+      top: 10px;
+      cursor: pointer;
+     }
   }
  }
  @media only screen and (max-width: 600px) {
@@ -822,6 +892,7 @@
     grid-gap: 0px;
     // grid-template-columns: 1fr ;
     text-align: left;
+    margin-top: -3px;
   }
   .header-main-col{
     padding: 0px 10px 0px 10px;
@@ -832,6 +903,16 @@
     top: 4px;
   }
   .company-details-div {
+    .logo-main-div {
+      padding: 5px 0px;
+     }
+    .companyLogo {
+      // max-height: 18px;
+      margin: 0px 5px;
+     }
+    .logoName{
+      margin-top: 0px;
+    }
     .mbl-view-hide{
       display: none;
     }
@@ -839,9 +920,9 @@
       display: block !important;
     }
     .where-is-my-delivery{
-      font-size: 12px;
+      font-size: 10px;
       // top: 4px;
-      top: 0px;
+      top: 3px;
    }
    .mbl-view-title{
     float: left;
@@ -852,12 +933,20 @@
       max-height: 30px;
       margin: 0px 0px 0px 5px;
     }
-    .where-is-my-delivery-div {
-      text-align: right;
-    }
+    // .where-is-my-delivery-div {
+    //   text-align: right;
+    // }
     .company-name{
       font-size: 12px;
+      left: 5px;
     }
+    .know-order-details{
+      font-size: 11px;
+      // opacity: 0.8;
+      color: #ffffff;
+      margin-bottom: 5px;
+      // margin-top: 5px;
+  }
     .support-text{
       font-size: 8px !important;
     }
@@ -878,13 +967,33 @@
       line-height: 1;
       position: relative;
       // top: 5px;
-      top: 22px;
+      top: 18px;
+      // width: 110px;
+      width: 60px;
       text-align: right;
       padding-bottom: 8px;
     }
+    .header-rider-tagline {
+      width: 0px;
+   }
+   .know-more {
+    width: 56px;
+    float: right;
+
+  //   .know-more {
+  //     opacity: 0.8;
+  //     font-size: 10px;
+  //     cursor: pointer;
+  //     text-decoration: underline;
+  //     width: 56px;
+  //     float: right;
+  //     display: block;
+  // }
+}
     .company-name-mbl{
       white-space: nowrap;
-      width: 70%;
+      // width: 70%;
+      // width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -907,31 +1016,100 @@
     float: left;
    }
   }
+  .logo-head{
+    // top: 0%;
+    // position: relative;
+    // left: 15px;
+    top: 5px;
+    position: relative;
+    left: 5px;
+  }
+  .support-icon-head{
+
+    // top: 20%;
+    top: 5%;
+    position: relative;
+  }
+}
+@media only screen and (min-width: 601px) and (max-width: 796px){
+  .company-details-div{
+    .logo-main-div{
+      padding: 2px 0px !important;
+   }
+  }
+}
+@media only screen and (min-width: 884px) and (max-width: 991px){
+  .company-details-div {
+    .logo-middle-text-div {
+      margin-top: 7px !important;
+    }
+  }
+
 }
 @media screen and (min-width: 601px) and (max-width:991px){
   .company-details-div {
     #sidebarMenu {
     top: 88px;
  } 
+ .logoName{
+  margin-top: 0px;
 }
+  .header-rider-tagline {
+    width: 0px;
+  }
+  .header-rider-name {
+    width: 70px;
+  }
+  .logo-middle-text-div {
+    margin-top: 0px;
+  }
+  .where-is-my-delivery{
+    font-size: 13px;
+    // top: 4px;
+    top: 3px;
+  }
+ }
 }
+
+
 @media only screen and (min-width: 601px) and (max-width: 1024px)  {
   .company-details-div {
-    .where-is-my-delivery-div {
-      text-align: right;
-    }
+    // .where-is-my-delivery-div {
+    //   text-align: right;
+    // }
     .where-is-my-delivery{
       font-size: 14px;
     }
     .company-name {
     font-size: 14px;
+    // left: 10px;
+    // top: 3px;
+    // top: 15px;
+    position: relative;
    }
-   .company-logo {
-    max-height: 30px;
-  }   
+  //  .company-logo {
+  //   max-height: 30px;
+  // }   
 }
 
 }
-
+@media only screen and (min-width: 601px) and (max-width: 768px){
+  .company-details-div {
+    .companyLogo {
+      // max-height: 18px;
+      margin: 0px 5px;
+     }
+     .logo-main-div {
+            padding: 5px 0px;
+    }
+  }
+}
+@media only screen and (min-width:797px) and (max-width: 1050px){
+  .company-details-div{
+    .company-name{
+      top: 5px !important; 
+   }
+  }
+}
  //media query header css end
 //company details css end

@@ -103,6 +103,9 @@
         resize: none !important;
         height: 180px;
         padding: 15px 0px;
+        padding: 10px 0px 0px 0px;
+        overflow-x: hidden;
+        overflow-y: hidden;
     
     }
     .btn:disabled, .btn.disabled, fieldset:disabled .btn {

@@ -1,3 +1,4 @@
+@import "./../../variables";
 .header_dropdown img {
   z-index: 1;
 }
@@ -31,7 +32,8 @@
   top: -10px;
   font-size: 12px;
   text-decoration: none;
-  z-index: 1010;
+  // z-index: 1010;
+  z-index: 997;
   color: #000;
   cursor: pointer;
   line-height: normal;
@@ -165,8 +167,38 @@ ul.show_menu {
   z-index: 998;
   background: #fff;
   padding-top: 55px;
-  overflow: scroll;
+  // overflow: scroll;
 }
+.sub-menu-holderMax{
+  min-height: 1vh;
+  // max-height: 100vh;
+  max-height:80vh;
+  overflow: auto;
+  padding-bottom: 20px;
+}
+.sub-menu-holderMin{
+  // min-height: 1vh;
+  // max-height: 550px;
+  min-height: 100px;
+  max-height: 300px;
+  padding-bottom: 100px;
+  overflow: auto;
+}
+//left nav scroll based on height css start
+@media only screen and (min-height: 200px) and (max-height:600px){
+   ::ng-deep .sub-menu-holderMin{
+     min-height: 1vh;
+     max-height: 50vh !important;
+     overflow: auto;
+   }
+   ::ng-deep .sub-menu-holderMax{
+    min-height: 1vh;
+    // max-height: 100vh;
+    max-height:50vh !important;
+    overflow: auto;
+  }
+ }
+ //let nav scroll based on height css end
 .display_title,
 .text {
   padding: 0 10px;
@@ -1805,6 +1837,7 @@ background: #fa2a2d !important;
 .image-cropper-div{
   height: 200px;
   border: 3px solid #ccc;
+  position: relative;
 }
 .uploadheight{
   margin-top: 15px;
@@ -1926,16 +1959,43 @@ background: #fa2a2d !important;
   width: 170px; 
   background: transparent;
 }
-::ng-deep .gm-style{
+// ::ng-deep .gm-style{
+//   top: 70px !important;
+//   //  position: relative !important;
+// }
+::ng-deep .gm-style > div:first-child{
   top: 70px !important;
   // position: relative !important;
 }
-// ::ng-deep .gm-style > div:first-child{
-//   top: 70px !important;
-//   // position: relative !important;
-// }
+
+::ng-deep .gm-iv-small-container {
+  top: 96px;
+  position: relative;
+}
+::ng-deep .gm-iv-address {
+  position: relative;
+  top: 96px;
+}
 ::ng-deep .gm-fullscreen-control{
   display: none !important;
+}
+::ng-deep .gm-iv-address-link {
+  position: absolute;
+  top: 35px;
+}
+::ng-deep .gm-iv-vertical-separator {
+  top: 0px;
+}
+::ng-deep .gm-iv-marker-icon {
+  position: relative;
+  bottom: 10px;
+}
+.company-logo-clear{
+  position: absolute;
+  z-index: 9;
+  right: 0px;
+  cursor: pointer;
+  color: #212121;
 }
 // ::ng-deep .agm-map-container-inner{
 //   width: 100vw !important;
@@ -1969,3 +2029,17 @@ background: #fa2a2d !important;
 }
 
 //show all markers icon animation css end
+
+//ngx-auto-complete start
+
+/* Ensure the Google Places dropdown has a lower z-index */
+::ng-deep .pac-container {
+  z-index: 10001 !important; /* Set lower z-index */
+}
+
+/* Ensure the dialog has a higher z-index */
+::ng-deep .mat-dialog-container {
+  position: relative;
+  z-index: 2000 !important; /* Set a higher z-index for the dialog */
+}
+

@@ -1,6 +1,6 @@
 import { FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, ComponentFactoryResolver, EventEmitter, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, EventEmitter, Inject, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RtcService } from '../service/rtc.service';
@@ -23,6 +23,10 @@ import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-comin
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { ToastrService } from 'ngx-toastr';
+import { Observable } from 'rxjs';
+import { GoogleMapsAPIWrapper } from '@agm/core';
+import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
+
 
 export interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
@@ -62,6 +66,8 @@ export class MapNavbarComponent implements OnInit {
   isDesktop;
   isChecked;
   notificationData: any;
+  // scrollMapSideNav:boolean = true;
+  scrollMapSideNav;
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
  
   chatComponentReference: any;
@@ -71,7 +77,7 @@ export class MapNavbarComponent implements OnInit {
   };
   newMeeting: Boolean;
   userAddedToGroupShow:boolean = false;
-  useraddedfitboundshow: boolean;
+  useraddedfitboundshow: boolean = false;
   constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
@@ -130,10 +136,11 @@ export class MapNavbarComponent implements OnInit {
             }
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-      let userObj = res;
-      let userUUID = userObj['userUUID'];
-      this.usersList[userUUID] = userObj;
-      this.usersList[userUUID].uniqName = userObj.userUUID?.split('User:')[1];
+        this.usersList[res?.userUUID].userName = res?.userName ? res?.userName:this.usersList[res?.userUUID].userName;
+        this.usersList[res?.userUUID].userProfile = res?.userProfile ? res?.userProfile:this.usersList[res?.userUUID].userProfile;
+        this.usersList[res?.userUUID].usermobile = res?.usermobile ? res?.usermobile:this.usersList[res?.userUUID].usermobile;
+        this.usersList[res?.userUUID].useremail = res?.useremail ? res?.useremail:this.usersList[res?.userUUID].useremail;
+      this.usersList[res?.userUUID].uniqName = res?.userUUID?.split('User:')[1];
     })
     this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
         if (res['eventUUID'] == this.eventObj['eventUUID']) {
@@ -155,10 +162,13 @@ export class MapNavbarComponent implements OnInit {
         this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
         
       })
-      // this._TrackerService.userControlObs.subscribe(res=>{
-      //   alert("map nav");
-      //   console.log(res,"user control map")
-      // })
+      this._TrackerService.userControlObs.subscribe(res=>{
+        if(res === true){
+          this.useraddedfitboundshow = true;
+        }else{
+          this.useraddedfitboundshow = false;
+        }
+      })
     // appContext.userListUpdated.subscribe((userList: any) => {
     //   if (userList == "") return;
     //   this._logger.info("UI", 'User List Update Received', { eventObj: this.eventObj, userObj: this.userObj, userList: userList, component: "Navbar" });
@@ -297,6 +307,11 @@ companySettingsPopupFun(){
      
     })
     this._logger.info("UI", 'Narbar Initialize started.', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
+    this._TrackerService.headerDialogMin.subscribe(res=>{
+      // alert("map-nav")
+      console.log(res,"check dailog res")
+      this.scrollMapSideNav = res;
+    })
     $(document).ready(function () {
       if ($(".p-dialog-maximized").length) {
         $(".member_log").toggle();
@@ -1761,11 +1776,11 @@ export class CompanySettingsPopup implements OnInit {
   selectedFile: File | null = null;
   errorMessage: string  = '';
   companyDetailsData;
+  currentAddres ={addr:null,lat:null,lon:null};
   off = "off";
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
-    private logger: LoggerService) { }
-
+    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, private gmapsApi?: GoogleMapsAPIWrapper) { }
   ngOnInit() {
     this.companySettingsFormVal();
     this.getcompanyDetails();
@@ -1774,7 +1789,7 @@ export class CompanySettingsPopup implements OnInit {
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
       this.logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
-      this.companyDetailsData = res?.eventDetails;
+      this.companyDetailsData = res?.data;
       this.companySettingsForm.controls['comName']?.setValue(this.companyDetailsData?.comName ? this.companyDetailsData?.comName : null);
       this.companySettingsForm.controls['comDesc']?.setValue(this.companyDetailsData?.comDesc ? this.companyDetailsData?.comDesc : null);
       this.companySettingsForm.controls['comPhone']?.setValue(this.companyDetailsData?.comPhone ? this.companyDetailsData?.comPhone : null);
@@ -1834,7 +1849,17 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  handleAddressChange1(address: any) {
+    // alert("address change")
+    console.log(address,"address event received")
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    console.log(this.currentAddres, "current address")
+  }
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';
@@ -1904,10 +1929,17 @@ imageChangedEvent: any = '';
   loadImageFailed() {
     // show message
   }
+  cancelImage(){
+    this.cropImage = false;
+    this.errorMessage = ""
+    this.croppedImage = ""
+  }
   apply() {
     console.log(this.companySettingsForm.value,"this.companySettingsForm")
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
+    addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
+    // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")

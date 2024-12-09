@@ -4,7 +4,7 @@
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
 [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
-
+<!-- (onMaximize)="dialogMaximizedClose($event)" -->
 <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">
@@ -142,7 +142,9 @@
       <p class="rider-dec">Task was assigned to you</p>
     </div>
     <div class="accept-decline-btn-div">
-      <button class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Inprogress</button>
+      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" 
+      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'"
+      [disabled]="currentTaskData?.taskStatus == 3" class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Start</button>
       <button class="reject-btn" (click)="inprogressCancelTask(task,task1,ti,tj)">Cancel</button>
     </div>
   <!-- </div> -->
@@ -214,8 +216,111 @@
   </div>
 </div>
 </ng-container>
-
 <!--task ACCEPT/REJECT html end-->
+
+<!--Task reject list html start-->
+<ng-container *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && moreRiderInfo" class="rejectRiderList">
+  <div class="rejectRiderList">
+
+  <button (click)="rejectListOpen()" class="more-info" mat-raised-button style="display: none;">
+    Task Reject List
+    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill count-icon">
+      <span class="count-text">99+</span>
+    </span>
+  </button>
+  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu1">
+  <div id="sidebarMenu1">
+      <div class="select-grid-heading-div">
+        <p class="select-grid-heading">Task Reject List</p>
+        <label (click)="rejectListClose()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+          <mat-icon class="close-icon">close</mat-icon>
+        </label>
+      </div>
+    <ul class="sidebarMenuInner">
+        <div class="id-card-wrapper">
+          <div class="id-card">
+            <div class="profile-row">
+              <table class="responsive-card-table unstriped">
+                <thead class="sticky-top">
+                  <tr>
+                    <th>ID</th>
+                    <th>Address</th>
+                    <th>Rider List</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of rejectTaskData">
+                    <td data-label="ID" > 
+                      <div class="td-data">{{item?.id}}</div>
+                    </td>
+                    <td data-label="Address">
+                      <div class="td-data">{{item?.address}}</div>
+                    </td>
+                    <td data-label="Rider List">
+                      <form class="td-data" [formGroup]="riderListForm" >
+                        <mat-form-field class="example-form">
+                          <mat-label>Select Riders</mat-label>
+                          <mat-select  formControlName="selecteRider">
+                            <mat-option  *ngFor="let rider of riderListData" [value]="rider">
+                              {{rider}}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </form>
+                    </td>
+                    <td data-label="Action">
+                      <div class="td-data">
+                        <button class="accept-btn" matTooltip="Accept">
+                          <mat-icon class="accept-icon">done</mat-icon>
+                        </button>
+                        <button class="reject-btn" matTooltip="Reject">
+                          <mat-icon class="accept-icon">clear</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- <mat-card class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
+                <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-1 float-start">
+                  <label>ID</label>
+                  <p>1</p>
+                </div>
+                <div class="col-12 col-sm-12 col-md-9 col-lg-9 col-xl-5 float-start">
+                  <label>Address</label>
+                  <p>3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar,
+                     B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016</p>
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 float-start">
+              <form [formGroup]="riderListForm" >
+                <mat-form-field class="example-form">
+                  <mat-label>Select Riders</mat-label>
+                  <mat-select  formControlName="selecteRider">
+                    <mat-option  *ngFor="let rider of riderListData" [value]="rider">
+                      {{rider}}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+                
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 float-start">
+                  <div>
+                    <button class="accept-btn" matTooltip="Accept"><mat-icon class="accept-icon">done</mat-icon></button>
+                    <button class="reject-btn" matTooltip="Reject"><mat-icon class="accept-icon">clear</mat-icon></button>
+                  </div>
+                </div>
+              </mat-card> -->
+            </div>
+          </div>
+        </div>
+    </ul>
+  </div>
+</div>
+</ng-container>
+<!--Task reject list html end-->
 
 <agm-map  #map [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
  (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"  (boundsChange)="onBoundsChange($event)"
@@ -251,7 +356,7 @@
            <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
              <div class="chat_profile_top_inner">
                <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head " style="margin-top: 0px;width:100px;">
-                 <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)" (keyup)="handleKeyUp($event)" type="text" class="profile_name" minlength="1" maxlength="20">
+                 <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)" (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1" maxlength="20">
                </div>
                <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
                
@@ -279,7 +384,7 @@
                <span>
                 <!-- <mat-icon>person</mat-icon> -->
                 <img *ngIf="!i?.userInfoShow" class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
-              </span><span class="" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
+              </span><span class="name-text" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
                </div>
            
                <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
@@ -516,7 +621,8 @@
 </div>
 <!--track location html end-->
 <!--map device to user html start -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'" style="height: 50px; overflow: auto;">
+<!-- style="height: 50px; overflow: auto;" -->
+<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'">
 <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
  Note: locations will not be sent if you switch away from this browser, or when the 
  phone is locked. Using our mobile app will send locations data uninterrupted. 
@@ -641,6 +747,7 @@
          
           <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)">Submit</button>
           <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
+          <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Cancel</button>
        </div>
        </div>
 
@@ -664,9 +771,9 @@
           </mat-form-field>
         </form>
           <div class="row task-details-card assign-task-scroll">
-            <mat-card *ngFor="let task of i?.taskAssignList;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5">
+            <mat-card *ngFor="let task of i?.taskAssignList;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
               <mat-card-content class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10">
+                <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10 float-start">
                   <div class="row">
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">E-mail</label>
@@ -694,13 +801,14 @@
                   </div>
                 </div>
                 </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl">
-                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator" class="edit-btn" (click)="taskAssignEdit(task,in)"><mat-icon class="edit-icon">edit</mat-icon></button>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl text-center float-start">
+                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator && task?.taskStatus != 2" class="edit-btn" (click)="taskAssignEdit(task,in,ind)"><mat-icon class="edit-icon">edit</mat-icon></button>
                     <div *ngIf="task?.taskStatus == 0 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                         <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
                     </div>
                     <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                      <button (click)="inProgressTask(i,task,ind,in)" class="btn btn-primary">Start</button>
+                      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn" 
+                      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'" (click)="inProgressTask(i,task,ind,in)">Start</button>
                   </div>
                   <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                     <button (click)="EndPopup()" class="btn btn-primary">End</button>

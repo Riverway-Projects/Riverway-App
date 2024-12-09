@@ -53,8 +53,10 @@
       text-transform: uppercase;
       overflow: hidden;
       font-size: 32px;
-      position: relative;
+      // position: relative;
       letter-spacing: 2px;
+      position: sticky;
+      top: 0px;
   
       a {
         color: #fff;

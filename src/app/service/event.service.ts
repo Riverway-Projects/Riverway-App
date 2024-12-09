@@ -665,6 +665,14 @@ return sub;
       })
     })
   }
+  taskDetailsUpdated(){
+    // this.socket.emit('userIdReceived',);
+    return new Observable((Subscriber)=>{
+      this.socket.on('taskDetailsUpdated',(data:any)=>{
+        Subscriber.next(data)
+      })
+    })
+  }
   taskAddressUpdated(){
     // this.socket.emit('userIdReceived',);
     return new Observable((Subscriber)=>{

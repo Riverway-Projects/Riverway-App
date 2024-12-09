@@ -1,5 +1,5 @@
 import { Router } from "@angular/router";
-import { Component, OnInit, ElementRef, ViewChild, Input, Inject } from "@angular/core";
+import { Component, OnInit, ElementRef, ViewChild, Input, Inject, Output, EventEmitter } from "@angular/core";
 
 import QRCode from 'qrcode';
 // import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
@@ -9,6 +9,7 @@ import { ContextService } from "./../service/context.service";
 import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DomSanitizer } from "@angular/platform-browser";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -43,7 +44,7 @@ export class HeaderComponent implements OnInit {
   isConfirmLoading = false;
   registerErrorMessage = '';
   registerError = false;
-
+  @Output() customerUpdateAddress = new EventEmitter<any>();
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
@@ -52,6 +53,7 @@ export class HeaderComponent implements OnInit {
     private api: ApiService,
     private common: CommonService,
     public dialog: MatDialog,
+    private domsanitizer: DomSanitizer
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -281,6 +283,13 @@ export class HeaderComponent implements OnInit {
     document.getElementById('sidebarMenu').style.transform = "translateX(350px)";
   }
   //rider details slide end
+  getsanitizeprofileurl(data){
+    return this.domsanitizer.bypassSecurityTrustUrl(data);
+  }
+
+  updateAddress(){
+    this.customerUpdateAddress.emit();
+  }
 }
 
 //Company Details Popup Start

@@ -34,6 +34,9 @@
                   </div>
             
                   <div class="image-cropper-div" *ngIf="cropImage">
+                    <span class="company-logo-clear" (click)="cancelImage()" matTooltip="Reset image">
+                      <mat-icon>close</mat-icon>
+                    </span>
                     <image-cropper class="bor1px privew-img" [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false"
                     [cropperMinWidth]="256" [resizeToWidth]="300"  [resizeToHeight]="128"   
                     [format]="imageFormat" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded()"
@@ -98,8 +101,11 @@
           <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
                 <mat-form-field class="w-100">
                     <mat-label>Address</mat-label>
-                        <input matInput placeholder="Please enter company address"
-                         formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off">
+                        <!-- <input matInput placeholder="Please enter company address"
+                         formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
+                         <input matInput  placeholder="Please enter company address" #placesRef="ngx-places"
+                         ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
+                         formControlName="comAddr" class="assign-task-input-fields">
                           <mat-icon matSuffix>location_on</mat-icon>
                          <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
                           Company address is required
@@ -121,6 +127,8 @@
 <!-- [ngClass]="croppedImage !='' && !companySettingsForm.valid  && errorMessage =='' ? 'apply-bg':'apply-btn-disable'"  -->
 <button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
+
+
 </div>
 <!--Company Settings Popup Container HTML End-->  
     
