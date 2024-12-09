@@ -255,7 +255,6 @@ export class TaskManagementComponent implements OnInit {
     for(let i = 0;i < this.taskallUsersData?.length;i++){
       let UUID = this.taskallUsersData[i].userUUID.split(':')[1];
       if(UUID === task?.taskerId){
-        alert("match")
         data = this.taskallUsersData[i];
         console.log(this.taskallUsersData[i],data,"data checking")
         this.assignTaskForm.get('assignToRider').setValue(this.taskallUsersData[i]);
@@ -284,7 +283,6 @@ export class TaskManagementComponent implements OnInit {
   }
   updateTaskAssign(){
     this.loading = true;
-    alert("update")
     console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres")
     let upadatetaskReq = {
       taskId:this.updatetaskdata?.taskId,
