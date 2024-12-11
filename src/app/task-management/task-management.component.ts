@@ -210,8 +210,10 @@ export class TaskManagementComponent implements OnInit {
           if(type === 'global'){
             this.assignTaskForm.get('selectGroup').setValue(data);
             this.globalallUsersData = user;
+            this.taskallUsersData = user;
           }else{
             this.gloabalGroupControl.setValue(data);
+            this.globalallUsersData = user;
             this.taskallUsersData = user;
             console.log(this.taskallUsersData,"taskallUsersData");
             this.allTaskDetails(this.taskStatus[0]);
@@ -248,12 +250,14 @@ export class TaskManagementComponent implements OnInit {
     this.updatetaskdata = task;
     this.taskAssignForm();
     console.log(this.eventData,"this.eventData")
-    console.log( this.globalallUsersData,task,index,"task edit");
+    console.log( this.taskallUsersData,task,index,"task edit");
     let data;
-    for(let i = 0;i < this.globalallUsersData?.length;i++){
-      let UUID = this.globalallUsersData[i].userUUID.split(':')[1];
+    for(let i = 0;i < this.taskallUsersData?.length;i++){
+      let UUID = this.taskallUsersData[i].userUUID.split(':')[1];
       if(UUID === task?.taskerId){
-        data = this.globalallUsersData[i]
+        data = this.taskallUsersData[i];
+        console.log(this.taskallUsersData[i],data,"data checking")
+        this.assignTaskForm.get('assignToRider').setValue(this.taskallUsersData[i]);
       }
     }
     this.assignTaskForm.patchValue(
@@ -269,22 +273,24 @@ export class TaskManagementComponent implements OnInit {
   
       }
     );
-    // const index1 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
-    // this.gloabalGroupControl.setValue(this.allEventsData[index1]);
-    // this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index1]);
+    const index1 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
+    this.gloabalGroupControl.setValue(this.allEventsData[index1]);
+    this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index1]);
+    // this.assignTaskForm.get('assignToRider').setValue(data);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
     this.currentIndex = index;
   }
   updateTaskAssign(){
     this.loading = true;
+    console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres")
     let upadatetaskReq = {
-      taskId:this.updatetaskdata?.taskData?.taskId,
+      taskId:this.updatetaskdata?.taskId,
       custAddr:  this.currentAddres?.addr != null ? this.currentAddres:
       {
-        addr:this.updatetaskdata?.taskData?.custAddr,
-        lat:this.updatetaskdata?.taskData?.custAddrLat,
-        lon:this.updatetaskdata?.taskData?.custAddrLon
+        addr:this.updatetaskdata?.custAddr,
+        lat:this.updatetaskdata?.custAddrLat,
+        lon:this.updatetaskdata?.custAddrLon
         }, 
       custMob: this.assignTaskForm.value.mobile,
       custEmail:this.assignTaskForm.value.email,
@@ -293,10 +299,19 @@ export class TaskManagementComponent implements OnInit {
   console.log(upadatetaskReq,"upadatetaskReq")
   this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
     this.loading = false;
+    this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
+    this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
+    this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
+    this.allTaskData[this.currentIndex]['custMob'] = upadatetaskReq?.custMob;
+    this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
+    this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
     console.log(res,"res checking for updating task details")
     this.toastr.info(res?.message);
    // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
     this.assignTaskForm.reset();
+    this.taskAssignupdateShow = false;
+    this.createTaskShow = false;
+    this.currentAddres ={addr:null,lat:null,lon:null};
   }, err=>{
           this.loading = false;
           console.log(err,"eror")
@@ -527,9 +542,10 @@ export class TaskManagementComponent implements OnInit {
     this.createTaskShow = false;
     this.taskAssignupdateShow = false;
     this.assignTaskForm.reset();
-    this.gloabalGroupControl.setValue(null);
-    this.assignTaskForm.get('selectGroup').setValue(null);
-    this.allTaskData = [];
+    //this.gloabalGroupControl.setValue(null);
+    //this.assignTaskForm.get('selectGroup').setValue(null);
+   // this.allTaskData = [];
+    this.currentAddres ={addr:null,lat:null,lon:null};
   }
     //Create Task show & Hide funcation end//
   //mobile header features filter,select rider, more options funcation start//
