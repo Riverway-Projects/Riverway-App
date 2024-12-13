@@ -61,7 +61,7 @@
           </mat-card-header>
 
           <mat-card-header *ngIf="createLoginFlow === 8">
-            <mat-card-title>Event Lists</mat-card-title>
+            <mat-card-title>Group Lists</mat-card-title>
           </mat-card-header>
 
           <form class="example-form">
@@ -78,7 +78,7 @@
                 <div class="username col-12"   *ngIf="(appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser) || (appContext?.eventData?.eventCreatorName == undefined)">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
-                    <input  matInput placeholder="Enter Event Title" autofocus [(ngModel)]="appContext.newEvent.roomname"
+                    <input  matInput placeholder="Enter Group Title" autofocus [(ngModel)]="appContext.newEvent.roomname"
                       name="appContext.newEvent.roomname" maxlength="18" /><!-- required -->
                   </mat-form-field>
                 </div>
