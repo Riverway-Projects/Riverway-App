@@ -21,7 +21,7 @@
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
              </p>
              <!-- <p class="rider-name">location socket {{locstatus}}</p> -->
-             <p class="rider-name" *ngIf="eventstatus === 'disconnected'">event socket disconnected</p>
+             <p class="rider-name" *ngIf="eventstatus === 'disconnected'">socket disconnected</p>
              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
                Marker center</button>
            </div>
@@ -440,7 +440,7 @@
        <agm-polyline
        [strokeColor]="'#00a8ff'"       
        [strokeOpacity]="0.8"
-       [strokeWeight]="3"
+       [strokeWeight]="5"
         >
         <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
       </agm-polyline>

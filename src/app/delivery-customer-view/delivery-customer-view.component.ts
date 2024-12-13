@@ -360,7 +360,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         setTimeout(()=>{
                           this.fitPolylineBounds();
                           this.dirLiveFit = false;
-                        },1000)
+                        },500)
                        }
                      //   for(let i=0;i < this.data?.length;i++){
                      //     if(this.data[i]?.userName != 'target destination'){
@@ -389,7 +389,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
                    this.locservice.disconnectSocket().subscribe((res:any)=>{
                     // this.socketInfo = "Disconnected"
-                    this.eventstatus = "disconnected"
+                    // this.eventstatus = "disconnected"
                      console.log(res,"disconnect response checking");
                      this._logger.error("UI","customer side event socket disconnected",res)
                     
