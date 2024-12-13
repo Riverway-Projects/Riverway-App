@@ -20,6 +20,8 @@
              <p class="rider-name">{{showData}}
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
              </p>
+             <!-- <p class="rider-name">location socket {{locstatus}}</p> -->
+             <p class="rider-name" *ngIf="eventstatus === 'disconnected'">event socket disconnected</p>
              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
                Marker center</button>
            </div>

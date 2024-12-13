@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Utility } from 'src/assets/util';
 import io from 'socket.io-client';
 
@@ -12,7 +12,8 @@ import { LoggerService } from './logger/logger.service';
 })
 
 export class LocationEventService {
-
+  private connectionStatusSubject = new BehaviorSubject<string>('disconnected');
+  connectionStatus$ = this.connectionStatusSubject.asObservable();
   private url;
   private socket;
   subscribedata: any;
@@ -57,29 +58,44 @@ export class LocationEventService {
 
     
     this.socket.on('disconnect', (msg) => {
+      this.connectionStatusSubject.next('disconnected');
       console.log("tracker-location socket",msg)
       this.logger.debug("UI", "tracker-location socket - disconnect called", {data:this._appContext?.currentUser,msg:msg});
+      
     });
 
     this.socket.on('connect', () => {
+      this.connectionStatusSubject.next('connected');
       this.logger.debug("UI", "tracker-location Socket connected", {data:this._appContext?.currentUser});
       console.log("tracker-location socket connected")
+      
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
     });
 
-    this.socket.on('reconnecting', () => {
+    this.socket.on('reconnect', (res) => {
       console.log("tracker-location socket reconnect" )
-      this.logger.debug("UI", "socket Reconnecting", "Reconnecting");
+      this.connectionStatusSubject.next('connected');
+      this.logger.debug("UI", "socket connected", "connected");
+     
+    });
+    this.socket.on('reconnect_attempt', (attemptNumber) => {
+      this.connectionStatusSubject.next('reconnecting');
+      this.logger.debug("UI", "socket reconnecting", "reconnecting");
+      console.log(`Reconnecting (attempt #${attemptNumber})`);
     });
 
     this.socket.on('reconnect_error', () => {
       console.log("tracker-location socket error")
+      this.connectionStatusSubject.next('reconnect_error');
       this.logger.debug("UI", "Socket Reconnect Error",{data:this._appContext?.currentUser});
+     
     });
 
     this.socket.on('reconnect_failed', () => {
       console.log("tracker-location socket reconnect failed" )
+      this.connectionStatusSubject.next('reconnect_failed');
       this.logger.debug("UI", "Socket Reconnect Failed",{data:this._appContext?.currentUser});
+
     });
 
     // this.socket.on('userLoc', function (data) {
