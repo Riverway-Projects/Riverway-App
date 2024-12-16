@@ -91,7 +91,7 @@
                  <div class="last-location-not-sent">
                    <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
                    <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
-                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="mb-0">Rider location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
+                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="mb-0">Rider location not sent since last <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
                    <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text mb-0">Rider has become inactive</p>
                  </div>
                <!-- <div class="user-inactive">
