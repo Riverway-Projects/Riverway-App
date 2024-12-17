@@ -11,8 +11,11 @@
    <app-header [type]="'deliverycomp'" [headerCompanyData]="headerCompanyData"
    (customerUpdateAddress)="customerUpdateAddress()"></app-header>
    <div class="root-page align-items-center">
-     <!-- [zoom]="zoom" [fitBounds]="true" -->
+     <!-- [zoom]="zoom" [fitBounds]="true"    -->
      <div  *ngIf="showContent">
+      <div *ngIf="eventstatus === 'disconnected'" class="connection-lost-div">
+        <p class="connection-lost">Connection lost. Trying to reconnect...</p>
+      </div>
   <!--marker center in desktop html start-->
        <div class="current-loc-pc">
          <div class="task-accept-div">
@@ -20,6 +23,8 @@
              <p class="rider-name">{{showData}}
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
              </p>
+             <!-- <p class="rider-name">location socket {{locstatus}}</p> -->
+             
              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
                Marker center</button>
            </div>
@@ -86,7 +91,7 @@
                  <div class="last-location-not-sent">
                    <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
                    <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
-                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="mb-0">Rider location not sent since last few <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
+                   <p *ngIf="item?.isStatus == true && (item?.isGreyOut == false || item?.isGreyOut == undefined)" class="mb-0">Rider location not sent since last <span class="last-location-delay-text">{{item?.timeGap ? item?.timeGap:'NA' }}</span> but rider is still active</p>
                    <p *ngIf="item?.isGreyOut == true" class="last-location-delay-text mb-0">Rider has become inactive</p>
                  </div>
                <!-- <div class="user-inactive">
@@ -433,12 +438,13 @@
    </ng-container>
        <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
-       </agm-direction> -->
+       </agm-direction>
+      #00a8ff -->
         
        <agm-polyline
-       [strokeColor]="'#00a8ff'"       
-       [strokeOpacity]="0.8"
-       [strokeWeight]="3"
+       [strokeColor]="'#0096FF'"       
+       [strokeOpacity]="0.9"
+       [strokeWeight]="5"
         >
         <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
       </agm-polyline>

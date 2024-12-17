@@ -1,4 +1,4 @@
-import { Observable, of, Subject } from "rxjs";
+import { BehaviorSubject, Observable, of, Subject } from "rxjs";
 import { Injectable } from "@angular/core";
 
 import io from "socket.io-client";
@@ -11,6 +11,8 @@ import { HttpClient } from "@angular/common/http";
   providedIn: "root"
 })
 export class EventService {
+  private connectionStatusSubject = new BehaviorSubject<string>('disconnected');
+  connectionStatus$ = this.connectionStatusSubject.asObservable();
   private url;
   private socket;
   subscribedata: any;
@@ -79,6 +81,7 @@ export class EventService {
     this.socket.userLocationUpdatedObservers = {};
     this.socket.userDetailUpdatedCMObservers = {};
     this.socket.on("disconnect", (msg) => {
+      this.connectionStatusSubject.next('disconnected');
       console.log("EVENT Socket disconnect called", msg, this.firstTimeConnect);
       this.logger.error("UI","EVENT Socket disconnect called",{data:this.appContext?.currentUser,msg:msg})
       //if(this.connected == true)
@@ -87,24 +90,32 @@ export class EventService {
       this.connected = false;
     });
 
-    this.socket.on("reconnecting", () => {
+    this.socket.on('reconnect', (res) => {
+      this.connectionStatusSubject.next('connected');
       console.log("EVENT Socket Reconnecting .... ");
       this.logger.error("UI","EVENT Socket Reconnecting .... ",{data:this.appContext?.currentUser})
       this.disconnectedObs.next(true);
       this.connected = false;
     });
-
+    this.socket.on('reconnect_attempt', (attemptNumber) => {
+      this.connectionStatusSubject.next('reconnecting');
+      this.logger.debug("UI", "socket reconnecting", "reconnecting");
+      console.log(`Reconnecting (attempt #${attemptNumber})`);
+    });
     this.socket.on("reconnect_error", () => {
+      this.connectionStatusSubject.next('reconnect_error');
       this.logger.error("UI","EVENT Socket reconnect_error .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Reconnect ERROR !");
     });
 
     this.socket.on("reconnect_failed", () => {
+      this.connectionStatusSubject.next('reconnect_failed');
       this.logger.error("UI","EVENT Socket reconnect_failed .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Reconnect FAILED !!!!!");
     });
 
     this.socket.on("connect", () => {
+      this.connectionStatusSubject.next('connected');
       this.logger.info("UI","EVENT Socket connect .... ",{data:this.appContext?.currentUser})
       console.log("EVENT Socket Connected",this.url);
       this.connected = true;
@@ -121,6 +132,7 @@ export class EventService {
     });
 
     this.socket.on("error", (data) => {
+      this.connectionStatusSubject.next('error');
       this.logger.error("UI","EVENT Socket error connection ....",{data:this.appContext?.currentUser,msg:data})
       console.log("EVENT Socket error connection .... ", data);
     });

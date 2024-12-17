@@ -27,7 +27,8 @@ import { LoggerService } from '../service/logger/logger.service';
 export class AfterDeliverdOrderComponent implements OnInit {
 @Input() type; 
 @Input()headerCompanyData;
-
+currentUrl: string = '';
+cleanUrl: string = '';
 
 
   constructor(private pLocation: PlatformLocation,private _api?: TrackerApiService,
@@ -35,6 +36,14 @@ export class AfterDeliverdOrderComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+      // Use window.location to get the full URL
+      const currentUrl = window.location.href;
+      // Parse the URL using the URL object to easily manipulate it
+      const url = new URL(currentUrl);
+      // Use the pathname (without query params) and combine it with the origin
+      // this.cleanUrl = `${url.origin}${url.pathname}`;
+      this.cleanUrl = `${url.origin}`; 
+      
     this._api.getTaskOtsDetailsForCustomer(this.headerCompanyData?.task?.ots).subscribe((res:any)=>{
       console.log(res,"res ots")
      this.headerCompanyData = res;
