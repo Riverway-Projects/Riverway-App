@@ -72,14 +72,14 @@
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
-                      name="appContext.newEvent.username" maxlength="18" /><!-- required -->
+                      name="appContext.newEvent.username" maxlength="32" /><!-- required -->
                   </mat-form-field>
                 </div>
                 <div class="username col-12"   *ngIf="(appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser) || (appContext?.eventData?.eventCreatorName == undefined)">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input  matInput placeholder="Enter Group Title" autofocus [(ngModel)]="appContext.newEvent.roomname"
-                      name="appContext.newEvent.roomname" maxlength="18" /><!-- required -->
+                      name="appContext.newEvent.roomname" maxlength="32" /><!-- required -->
                   </mat-form-field>
                 </div>
                 <!-- <div class="roomname col-12">
