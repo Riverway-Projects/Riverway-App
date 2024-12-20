@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ComponentFactoryResolver, Injector, OnInit, Sanitizer, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ComponentFactoryResolver, Injector, NgZone, OnInit, Sanitizer, ViewChild } from '@angular/core';
 import { ContextService } from '../service/context.service';
 import { TrackerApiService } from '../service/tracker-api.service';
 import { ApiService } from '../service/api.service';
@@ -13,9 +13,9 @@ import { AgmMap, GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, debounceTime, distinctUntilChanged, filter, tap, throttleTime } from 'rxjs';
 import { PlatformLocation } from '@angular/common';
-import { Router, RoutesRecognized,Event } from '@angular/router';
+import { Router, RoutesRecognized,Event, NavigationStart, ActivatedRoute } from '@angular/router';
 import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
 import { Inject} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -69,6 +69,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  dirLiveFit:boolean = true;
  // distanceUTCTS = "";
  socketInfo="";
+ firstTime:boolean= false;
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
     private formBuilder?: FormBuilder,
@@ -79,7 +80,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
    private _event?: EventService, private mapsAPILoader?: MapsAPILoader,
    private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
-   private router?: Router,   private domsanitizer?: DomSanitizer) {
+   private router?: Router,private route?: ActivatedRoute,   private domsanitizer?: DomSanitizer,private zone?: NgZone) {
      
     }
  data = [
@@ -98,22 +99,33 @@ export class DeliveryCustomerViewComponent implements OnInit {
  private statusSubscription!: Subscription;
  locstatus: string = 'location socket disconnected';
  eventstatus: string = 'event socket disconnected';
+ firstReload = false;
  ngOnInit() {
-  this.statusSubscription = this.locservice.connectionStatus$.subscribe(
-    (status) => {
-      console.log('Socket status changed:', status);
-      this.locstatus = status; // Update status in the component
-    }
-  );
-  this.statusSubscription = this._event.connectionStatus$.subscribe(
+
+  // this._event.connectionStatusSubject.subscribe(
+  //   (status) => {
+  //     console.log('Socket status changed:', status);
+  //     this.eventstatus = status; // Update status in the component
+  //     if(this.eventstatus === "connected"){
+  //       this.getTaskData();
+  //     }
+  //   }
+  // );
+
+  
+     this._event.connectionStatusSubject.subscribe(
     (status) => {
       console.log('Socket status changed:', status);
       this.eventstatus = status; // Update status in the component
-      if(this.eventstatus === "connected"){
-        this.getTaskData();
+      if(this.eventstatus === "connected" && this.firstReload){
+       this.getTaskData();
       }
     }
-  );
+  );  
+
+
+  
+
   document.addEventListener('visibilitychange', this.handleVisibilityChange);
    this.mobileFormVal();
    this.emailFormVal();
@@ -408,10 +420,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
                this.data.push(obj);
 
              // let userid = 'User:'+res?.task?.taskerId
-               this.currentuser = {
-                 // userUUID:'User:'+res?.task?.taskerId,
-                 userName:res?.tasker?.userName
-               };
+             this.currentuser = res?.tasker;
+              //  this.currentuser = {
+              //    // userUUID:'User:'+res?.task?.taskerId,
+              //    userName:res?.tasker?.userName
+              //  };
                let del = { lat:null, lng: null,userName:this.currentuser?.userName,
                  info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
                this.customerDetails = res?.task;
@@ -491,7 +504,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 else if(this.customerDetails.taskStatus == 1){
                  this.showContent = true;
                  this.showData = "Your order will be leaving in few minutes";
-                 this.headerCompanyData?.tasker?.userName;
+                //  this.headerCompanyData?.tasker?.userName;
                 }
                 else if(this.customerDetails.taskStatus == 2){
                  this.showContent = true;
@@ -513,7 +526,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
        },error1=>{
            console.log(error1?.error?.message,"error1");
-         this.toastr.error(error1?.error?.message);
+         this.toastr.error(error1?.error?.message ? error1?.error?.message:"please check internet connection");
          this._logger.error("UI","customer side getotsdetails",error1?.error)
          })
          setInterval(()=>{
@@ -538,7 +551,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
              }
              
            }
-           },6000)    
+           },6000)   
+           
+           
+
+
+      setTimeout(()=>{
+        this.firstReload = true;
+      },15000)
 //udhay sir told no need to show the last direction time 15-10-2024
            // setInterval(()=>{
           
@@ -616,24 +636,27 @@ getTaskData(){
       taskId:res?.roomId
     }
 
-              console.log(res?.task,"task data");
-              this.lat = parseFloat(res?.task?.custAddrLat);
-              this.lng = parseFloat(res?.task?.custAddrLon);
+          //     console.log(res?.task,"task data");
+             // this.lat = parseFloat(res?.task?.custAddrLat);
+              //this.lng = parseFloat(res?.task?.custAddrLon);
               let obj =  { lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon),userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg',visible:true}
               this.destination = {lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon)}
-              this.data.push(obj);
+          //     this.data.push(obj);
 
-            // let userid = 'User:'+res?.task?.taskerId
-              this.currentuser = {
-                // userUUID:'User:'+res?.task?.taskerId,
-                userName:res?.tasker?.userName
-              };
+          //   // let userid = 'User:'+res?.task?.taskerId
+              this.currentuser = res?.tasker;
               let del = { lat:null, lng: null,userName:this.currentuser?.userName,
                 info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
               this.customerDetails = res?.task;
               this.customerAddressModel = this.customerDetails?.custAddr;
-              this.data.push(del);
+          //     this.data.push(del);
               for (let i = 0; i < this.data?.length;i++) {
+                if(this.data[i]?.userName != 'target destination'){
+                  this.data[i] = del;
+                }else{
+                  this.data[i] = obj;
+                }
+
                if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
                 this.showContent = true;
                 this.showData = "Your order is on the way";
@@ -654,7 +677,7 @@ getTaskData(){
                  this.polylinePath = this.decodePolyline(this.distanceData?.PolyLine);
                  setTimeout(()=>{
                    this.fitPolylineBounds();
-                 },1000)
+                 },500)
                  }
             
                }
@@ -665,7 +688,7 @@ getTaskData(){
                else if(this.customerDetails.taskStatus == 1){
                 this.showContent = true;
                 this.showData = "Your order will be leaving in few minutes";
-                this.headerCompanyData?.tasker?.userName;
+                // this.headerCompanyData?.tasker?.userName;
                }
                else if(this.customerDetails.taskStatus == 2){
                 this.showContent = true;
@@ -683,11 +706,11 @@ getTaskData(){
                }
             
               }
-           
+          //  return;
 
       },error1=>{
           console.log(error1?.error?.message,"error1");
-        this.toastr.error(error1?.error?.message);
+        this.toastr.error(error1?.error?.message ? error1?.error?.message:"please check internet connection");
         this._logger.error("UI","customer side getotsdetails",error1?.error)
         })
 }
@@ -1048,7 +1071,7 @@ markerDragEnd(m, event){
      },
      err=>{
        console.log(err,"eror")
-       this.toastr.error(err?.error?.message);
+       this.toastr.error(err?.error?.message ? err?.error?.message:"please check internet connection");
        this._logger.error("UI","customer side update address",this.customerDetails.taskId)
      }
      )
@@ -1152,7 +1175,7 @@ this.animatedDragShow = false;
       },
       err=>{
         console.log(err,"eror")
-        this.toastr.error(err?.error?.message);
+        this.toastr.error(err?.error?.message ? err?.error?.message:"please check internet connection");
         this._logger.info("UI","customer side not update address",{taskId:this.customerDetails.taskId})
       }
       )
@@ -1200,7 +1223,7 @@ this.animatedDragShow = false;
   },
   err=>{
     console.log(err,"eror")
-    this.toastr.error(err?.error?.message);
+    this.toastr.error(err?.error?.message ? err?.error?.message:"please check internet connection");
     this._logger.info("UI","customer side not update mobile",{taskId:this.customerDetails.taskId})
   }
   )
@@ -1237,7 +1260,7 @@ this.animatedDragShow = false;
   },
   err=>{
     console.log(err,"eror")
-    this.toastr.error(err?.error?.message);
+    this.toastr.error(err?.error?.message ? err?.error?.message:"please check internet connection");
     this._logger.info("UI","customer side not update email",{taskId:this.customerDetails.taskId})
   }
   )
@@ -1316,7 +1339,7 @@ submitRating(){
  err=>{
    console.log(err,"eror");
    this.dialogRef.close();
-   this.toastr.error(err?.error?.message);
+   this.toastr.error(err?.error?.message ? err?.error?.message:"please check internet connection");
    this._logger.error("UI","customer side feedback",{taskId:this.data[0]?.taskId})
  })
 }

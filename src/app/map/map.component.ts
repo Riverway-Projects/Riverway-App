@@ -1828,7 +1828,7 @@ console.log(upadatetaskReq,"upadatetaskReq")
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
   this.loading = false;
   console.log(res,"res checking for updating task details")
-  this.toastr.info(res?.message);
+  this.toastr.info("Task updated Successfully");
  // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
   this.assignTaskForm.reset();
   this.taskAssignupdateShow = false;

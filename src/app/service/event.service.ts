@@ -11,7 +11,7 @@ import { HttpClient } from "@angular/common/http";
   providedIn: "root"
 })
 export class EventService {
-  private connectionStatusSubject = new BehaviorSubject<string>('disconnected');
+  public connectionStatusSubject = new BehaviorSubject<string>('disconnected');
   connectionStatus$ = this.connectionStatusSubject.asObservable();
   private url;
   private socket;
@@ -738,6 +738,9 @@ return sub;
   }
   disconnect() {
     this.socket.emit("subscribeTask",{});
+}
+disconnectSocket(){
+  this.socket.disconnect();
 }
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {
