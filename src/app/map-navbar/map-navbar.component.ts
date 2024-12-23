@@ -143,12 +143,16 @@ export class MapNavbarComponent implements OnInit {
       this.usersList[res?.userUUID].uniqName = res?.userUUID?.split('User:')[1];
     })
     this._event.eventDetailsUpdateFromSocket().subscribe((res:any)=>{
+      console.log(res,"event details")
         if (res['eventUUID'] == this.eventObj['eventUUID']) {
           this._logger.info("UI", 'Event Update Received', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
           console.log("event Details updated");
-          this.appContext.eventData = res;
-          this.eventObj = res;
-          this.EVENTNAME = res['eventName'].toUpperCase();
+          if(res?.eventName){
+          this.appContext.eventData['eventName'] = res?.eventName ? res?.eventName:this.appContext.eventData['eventName'];
+          this.eventObj['eventName'] = this.appContext.eventData['eventName'];
+          this.EVENTNAME = this.appContext.eventData['eventName'].toUpperCase();
+          }
+
         }
     })
     

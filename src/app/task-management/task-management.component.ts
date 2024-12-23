@@ -306,7 +306,7 @@ export class TaskManagementComponent implements OnInit {
     this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
     this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
     console.log(res,"res checking for updating task details")
-    this.toastr.info(res?.message);
+    this.toastr.info("Task updated Successfully");
    // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
     this.assignTaskForm.reset();
     this.taskAssignupdateShow = false;
