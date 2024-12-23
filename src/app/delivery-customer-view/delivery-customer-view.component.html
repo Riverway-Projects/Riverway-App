@@ -85,8 +85,9 @@
                <div class="tooltiptextlocation" *ngIf="item?.errorSelected">
                  <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(i)">
                    <a href="javascript:void(0)" >
-                     <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
-                   </a>
+                     <!-- <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" /> -->
+                     <mat-icon class="custom-close-icon">close</mat-icon>
+                    </a>
                  </div>
                  <div class="last-location-not-sent">
                    <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
