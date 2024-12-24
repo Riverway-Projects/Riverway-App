@@ -24,10 +24,10 @@
       </div>
     </div>
     </div>
-      <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 p-0">
+      <div class="col-3 col-sm-3 col-md-4 col-lg-4 col-xl-4 p-0">
         <div class="where-is-my-delivery-div">
           <span class="where-is-my-delivery" *ngIf="type === 'deliverycomp'">
-            <span class="desktop-whereIsMyDelvery-text">Where Is My Delivery</span> 
+            <span class="desktop-whereIsMyDelvery-text d-inline-block">Where Is My Delivery</span> 
            <div (click)="updateAddress()" class="know-order-details">Order Details
             <!-- <span>{{headerCompanyData?.task?.orderId ? headerCompanyData?.task?.orderId:'NA'}}</span> -->
             <!-- <span (click)="updateAddress()" class="click-here">Click here</span> -->
@@ -35,7 +35,7 @@
           </span>
         </div>
       </div>
-    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+    <div class="col-5 col-sm-5 col-md-4 col-lg-4 col-xl-4 custom-pad-riderName">
  <!--Support icon html start-->
           <span (click)="companyDetailsPopup()" class="contact-us mt-1 float-end support-bottom support-text">
             <mat-icon class="support-icon support-bottom-icon">contact_support</mat-icon>
