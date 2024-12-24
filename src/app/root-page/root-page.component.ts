@@ -241,6 +241,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
   }
   startTeamTrack(data:any){
+    this.event.disconnectSocketfromclient();
+    this.trackerEventLocation.disconnectSocketfromclient();
     this.loading = true;
     this.appContext.eventData = data;
     this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{

@@ -211,6 +211,14 @@ disconnectSocket(){
     })
   });
 }
+disconnectSocketfromclient(){
+  if (!this.socket) {
+    console.warn('Socket is not defined. Nothing to disconnect.');
+    return;
+  }
+  this.socket.disconnect();
+  console.log('Socket disconnected successfully.');
+}
 riderLocForCustomer(){
   // this.socket.emit('userIdReceived',);
   return new Observable((Subscriber)=>{
