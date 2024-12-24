@@ -704,15 +704,32 @@
             </div>
       </div>
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div class="example-form">
+        <div   class="example-form autocomplete-wrapper" >
             <!-- <mat-form-field class="example-full-width"> -->
               <!-- <mat-label>Address</mat-label> -->
-              <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
-              <input  placeholder="Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
+              <!-- 
+                <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> 
+              (focus)="triggerDropdown()"
+              -->
+              <input  placeholder="Address" 
+              ngx-google-places-autocomplete
+              #placesRef="ngx-places" 
+              (paste)="onPaste($event)"
+              (change)="onChange($event)"
+              (onAddressChange)="handleAddressChange($event)"
+              (input)="handleInputChange($event.target.value,placesRef)"
+              (focus)="triggerDropdown()"
                formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                 <p class="validation-text">Please Enter Address</p>
               </div>
+              <div *ngIf="noAddressFound" class="no-address">
+                No matching address found.
+              </div>
+              <!-- <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
+                please select from list 
+              </div> -->
+              
           </div>
        </div>
        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
@@ -745,8 +762,8 @@
        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
         <div class="assign-task-btn float-start">
          
-          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
+          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign(i,ind)">Submit</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid  || noAddressFound" (click)="updateTaskAssign(i,ind)">Update</button>
           <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
        </div>
        </div>

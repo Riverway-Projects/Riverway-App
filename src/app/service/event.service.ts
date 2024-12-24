@@ -739,8 +739,13 @@ return sub;
   disconnect() {
     this.socket.emit("subscribeTask",{});
 }
-disconnectSocket(){
+disconnectSocketfromclient(){
+  if (!this.socket) {
+    console.warn('Socket is not defined. Nothing to disconnect.');
+    return;
+  }
   this.socket.disconnect();
+  console.log('Socket disconnected successfully.');
 }
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {
