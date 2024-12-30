@@ -739,6 +739,14 @@ return sub;
   disconnect() {
     this.socket.emit("subscribeTask",{});
 }
+taskEta(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('taskEta',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+    })
+  })
+}
 disconnectSocketfromclient(){
   if (!this.socket) {
     console.warn('Socket is not defined. Nothing to disconnect.');
