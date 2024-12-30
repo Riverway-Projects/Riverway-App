@@ -70,6 +70,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  // distanceUTCTS = "";
  socketInfo="";
  firstTime:boolean= false;
+ taskEta = "";
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
     private formBuilder?: FormBuilder,
@@ -225,7 +226,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   }
                   else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                    this.showContent = true;
-                   this.showData =  "Your order will be leaving in few minutes";
+                   this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
+                   this.showData =  `Your order will be leaving in ${this.taskEta}`
+                  //  this.showData =  "Your order will be leaving in few minutes";
                   }
                }
                //  }
@@ -407,6 +410,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     
                  
                    })
+                   this._event.taskEta().subscribe((res:any)=>{
+                    this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
+                    this.showData = `Your order will be leaving in ${this.taskEta}`;
+                   })
              // let userid = 'User:'+res?.task?.taskerId
              // this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
                // console.log(user,"delivery user data:IOTGetUserDetails")
@@ -503,7 +510,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
                 else if(this.customerDetails.taskStatus == 1){
                  this.showContent = true;
-                 this.showData = "Your order will be leaving in few minutes";
+                 this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
+                 this.showData =  `Your order will be leaving in ${this.taskEta}`
+                //  this.showData = "Your order will be leaving in few minutes";
                 //  this.headerCompanyData?.tasker?.userName;
                 }
                 else if(this.customerDetails.taskStatus == 2){
@@ -624,6 +633,24 @@ export class DeliveryCustomerViewComponent implements OnInit {
 // },30000)
    
  }
+
+
+ formatTime(seconds) {
+  if (typeof seconds !== 'number' || seconds < 0) {
+    return 'Invalid time';
+  }
+
+  if (seconds < 60) {
+    return `${seconds} seconds`;
+  } else if (seconds < 3600) {
+    return `${(seconds / 60).toFixed(2)} minutes`;
+  } else if (seconds < 86400) {
+    return `${(seconds / 3600).toFixed(2)} hours`;
+  } else {
+    return `${(seconds / 86400).toFixed(2)} days`;
+  }
+}
+
 getTaskData(){
   let url1 = (this.pLocation as any).location.href;
   let ots1 = url1.split('=')[1]
@@ -687,7 +714,8 @@ getTaskData(){
                }
                else if(this.customerDetails.taskStatus == 1){
                 this.showContent = true;
-                this.showData = "Your order will be leaving in few minutes";
+                this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
+                this.showData =  `Your order will be leaving in ${this.taskEta}`
                 // this.headerCompanyData?.tasker?.userName;
                }
                else if(this.customerDetails.taskStatus == 2){
