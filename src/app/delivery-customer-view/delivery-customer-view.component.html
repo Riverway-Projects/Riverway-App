@@ -20,9 +20,11 @@
        <div class="current-loc-pc">
          <div class="task-accept-div">
            <div class="rider-info text-center current-loc-pc">
-             <p class="rider-name">{{showData}}
+             <p class="rider-name">{{showData}} </p>
+             <p class="rider-name">event socket - {{eventstatus}} </p>
+             <p class="rider-name">location socket - {{locstatus}} </p>
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
-             </p>
+            
              <!-- <p class="rider-name">location socket {{locstatus}}</p> -->
              
              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
@@ -60,7 +62,7 @@
      <div class="tracker-handles full-width">
        <ng-container *ngIf="data?.length > 0">
        <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
-       (centerChange)="centerChanged($event)"
+       (centerChange)="centerChanged($event)" [zoom]="zoom"
        
    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
    <ng-container *ngFor="let item of data;let i = index">

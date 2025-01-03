@@ -12,7 +12,7 @@ import { LoggerService } from './logger/logger.service';
 })
 
 export class LocationEventService {
-  private connectionStatusSubject = new BehaviorSubject<string>('disconnected');
+  public connectionStatusSubject = new BehaviorSubject<string>('disconnected');
   connectionStatus$ = this.connectionStatusSubject.asObservable();
   private url;
   private socket;

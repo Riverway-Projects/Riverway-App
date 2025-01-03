@@ -98,21 +98,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
  headerCompanyData;
  showCustomerView:boolean = true;
  private statusSubscription!: Subscription;
- locstatus: string = 'location socket disconnected';
- eventstatus: string = 'event socket disconnected';
+ locstatus: string = '';
+ eventstatus: string = '';
+ serverlocationsocketstatus = "";
+ servereventsocketstatus = "";
  firstReload = false;
  ngOnInit() {
-
-  // this._event.connectionStatusSubject.subscribe(
-  //   (status) => {
-  //     console.log('Socket status changed:', status);
-  //     this.eventstatus = status; // Update status in the component
-  //     if(this.eventstatus === "connected"){
-  //       this.getTaskData();
-  //     }
-  //   }
-  // );
-
   
      this._event.connectionStatusSubject.subscribe(
     (status) => {
@@ -123,7 +114,15 @@ export class DeliveryCustomerViewComponent implements OnInit {
       }
     }
   );  
-
+  this.locservice.connectionStatusSubject.subscribe(
+    (status) => {
+      console.log('Socket status changed:', status);
+      this.locstatus = status; // Update status in the component
+      // if(this.eventstatus === "connected" && this.firstReload){
+      //  this.getTaskData();
+      // }
+    }
+  ); 
 
   
 
@@ -390,7 +389,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    })
 
                    this.locservice.disconnectSocket().subscribe((res:any)=>{
-                    this.socketInfo = "Disconnected"
+                    
                      console.log(res,"disconnect response checking");
                      this._logger.error("UI","customer side location socket disconnected",res)
                      for(let i=0;i < this.data?.length;i++){
@@ -401,59 +400,27 @@ export class DeliveryCustomerViewComponent implements OnInit {
                      }
                  
                    })
-
-                   this.locservice.disconnectSocket().subscribe((res:any)=>{
-                    // this.socketInfo = "Disconnected"
-                    // this.eventstatus = "disconnected"
-                     console.log(res,"disconnect response checking");
-                     this._logger.error("UI","customer side event socket disconnected",res)
-                    
                  
-                   })
                    this._event.taskEta().subscribe((res:any)=>{
                     this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
                     this.showData = `Your order will be leaving in ${this.taskEta}`;
                    })
-             // let userid = 'User:'+res?.task?.taskerId
-             // this._api.IOTGetUserDetails(userid).subscribe((user:any)=>{
-               // console.log(user,"delivery user data:IOTGetUserDetails")
-               // userDetails?.token
                console.log(res?.task,"task data");
-               
                this.lat = parseFloat(res?.task?.custAddrLat);
                this.lng = parseFloat(res?.task?.custAddrLon);
                let obj =  { lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon),userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg',visible:true}
                this.destination = {lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon)}
                this.data.push(obj);
-
-             // let userid = 'User:'+res?.task?.taskerId
              this.currentuser = res?.tasker;
-              //  this.currentuser = {
-              //    // userUUID:'User:'+res?.task?.taskerId,
-              //    userName:res?.tasker?.userName
-              //  };
                let del = { lat:null, lng: null,userName:this.currentuser?.userName,
                  info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
                this.customerDetails = res?.task;
                this.customerAddressModel = this.customerDetails?.custAddr;
                this.data.push(del);
                for (let i = 0; i < this.data?.length;i++) {
-                 // console.log(res,this.data[i],"loop")
-               // console.log(this.currentuser,this.data[i],"userUUID == this.data[i]?.userUUID")
-               // let userUUID = this.currentuser?.userUUID.split(':')[1];
                 if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
                  this.showContent = true;
                  this.showData = "Your order is on the way";
-                 // let udata = { eventId: this._appContext.eventData['eventUUID'],userId:this.currentuser?.userUUID, userUUID: this.currentuser?.userUUID,
-                 // eventName: this._appContext.eventData['eventName'], userName: this.currentuser['userName'], source: "web" };
-               //  this._event.userEventsSubscribe(udata);
-               //  this.locservice.userEventsSubscribe(udata);
-                 // this.data[i].locationHandler =  (loc)=>{
-                 //   console.log(loc,"location checking socket")
-                 //    this.updateUserLocation(this.data[i],loc)
-                 //  }
-                 //  this.locservice.userRoomSubscribe(this.data[i].userUUID,this.data[i].locationHandler)
-                 
 
                  if(res?.tasker?.lastLocation != undefined){
                  if(res?.tasker?.lastLocation?.lat != undefined && res?.tasker?.lastLocation?.lng != undefined){
@@ -910,7 +877,7 @@ comingSoonPopup(){
  handleMapReady(map: any) {
    this.map = map;
  }
- zoom = 10;
+ zoom = 15;
  public renderOptions = {
    suppressMarkers: true,
    preserveViewport: true
