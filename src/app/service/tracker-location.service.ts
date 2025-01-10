@@ -60,13 +60,13 @@ export class LocationEventService {
     this.socket.on('disconnect', (msg) => {
       this.connectionStatusSubject.next('disconnected');
       console.log("tracker-location socket",msg)
-      this.logger.debug("UI", "tracker-location socket - disconnect called", {data:this._appContext?.currentUser,msg:msg});
+      this.logger.info("UI", "tracker-location socket - disconnect called", {data:this._appContext?.currentUser,msg:msg});
       
     });
 
     this.socket.on('connect', () => {
       this.connectionStatusSubject.next('connected');
-      this.logger.debug("UI", "tracker-location Socket connected", {data:this._appContext?.currentUser});
+      this.logger.info("UI", "tracker-location Socket connected", {data:this._appContext?.currentUser});
       console.log("tracker-location socket connected")
       
       if (this.subscribedata != null) this.socket.emit('subscribe', this.subscribedata);
@@ -75,26 +75,26 @@ export class LocationEventService {
     this.socket.on('reconnect', (res) => {
       console.log("tracker-location socket reconnect" )
       this.connectionStatusSubject.next('connected');
-      this.logger.debug("UI", "socket connected", "connected");
+      this.logger.info("UI", "socket connected", "connected");
      
     });
     this.socket.on('reconnect_attempt', (attemptNumber) => {
       this.connectionStatusSubject.next('reconnecting');
-      this.logger.debug("UI", "socket reconnecting", "reconnecting");
+      this.logger.info("UI", "socket reconnecting", "reconnecting");
       console.log(`Reconnecting (attempt #${attemptNumber})`);
     });
 
     this.socket.on('reconnect_error', () => {
       console.log("tracker-location socket error")
       this.connectionStatusSubject.next('reconnect_error');
-      this.logger.debug("UI", "Socket Reconnect Error",{data:this._appContext?.currentUser});
+      this.logger.info("UI", "Socket Reconnect Error",{data:this._appContext?.currentUser});
      
     });
 
     this.socket.on('reconnect_failed', () => {
       console.log("tracker-location socket reconnect failed" )
       this.connectionStatusSubject.next('reconnect_failed');
-      this.logger.debug("UI", "Socket Reconnect Failed",{data:this._appContext?.currentUser});
+      this.logger.info("UI", "Socket Reconnect Failed",{data:this._appContext?.currentUser});
 
     });
 
@@ -117,20 +117,24 @@ export class LocationEventService {
   groupEventsSubscribe(data) {
     this.subscribedata = data;
     this.socket.emit('subscribe', data);
+    this.logger.info("UI","subscribe",data);
   }
 
   groupEventsUnsubscribe(data) {
     this.socket.emit('unsubscribe', data);
+    this.logger.info("UI","unsubscribe",data);
   }
 
   userEventsSubscribe(data) {
     this.subscribedata = data;
     this.socket.emit('subscribeuser', data);
+    this.logger.info("UI","subscribeuser",data);
 
   }
 
   userEventsUnsubscribe(data) {
     this.socket.emit('unsubscribeuser', data);
+    this.logger.info("UI","unsubscribeuser",data);
   }
 
   updateLocation = (location) => {
@@ -138,7 +142,7 @@ export class LocationEventService {
     this.socket.emit('userLocationUpdated', location);
   }
   updateSocketLocation = (location) => {
-    this.logger.info("UI","[tracker location service]socketLoc emit",{data:location})
+    this.logger.info("UI","tracker location service]socketLoc emit",{data:location})
     this.socket.emit('socketLoc', location);
     // this.socket.emit('userLocationUpdated',location);
   }
@@ -169,6 +173,7 @@ export class LocationEventService {
   userRoomSubscribe(userUUID) {
     return new Observable((Subscriber) => {
       this.socket.on("userLoc:" + userUUID, (data: any) => {
+        this.logger.info("UI",`userloc recived-${userUUID}`,data)
         data.userUUID = userUUID
         Subscriber.next(data);
       });
@@ -177,8 +182,7 @@ export class LocationEventService {
   userRoomUnSubscribe(userUUID,locationHandler){
     this.socket.off
       ('userLoc:'+ userUUID,locationHandler);
-      
-
+      this.logger.info("UI","user room unsubscribe",userUUID);
 
   }
   taskSubscribe(data) {
@@ -187,26 +191,31 @@ export class LocationEventService {
     // this.subscribedata = data;
     console.log(data,"event socket data")
     setTimeout(() => {
+      this.logger.info("UI","subscribe task emiting",data);
       this.socket.emit("subscribeTask", data);
     }, 500);
   }
   directionsUpdatedEmit(data) {
     console.log(data,"directions emit")
+      this.logger.info("UI","directionsUpdated emiting",data);
       this.socket.emit("directionsUpdated",data);
   }
   disconnect() {
+    this.logger.info("UI","unsubscribeTask","")
     this.socket.emit("subscribeTask",{});
 }
 directionsOn(){
   return new Observable((Subscriber)=>{
     this.socket.on('directions',(data:any)=>{
       Subscriber.next(data)
+      this.logger.info("UI","directions recived",data)
     })
   });
 }
 disconnectSocket(){
   return new Observable((Subscriber)=>{
     this.socket.on('disconnected',(data:any)=>{
+      this.logger.info("UI","location socket disconnected from server side",data);
       Subscriber.next(data)
     })
   });
@@ -217,6 +226,7 @@ disconnectSocketfromclient(){
     return;
   }
   this.socket.disconnect();
+  this.logger.info("UI","location socket disconnected from client side",this._appContext?.currentUser)
   console.log('Socket disconnected successfully.');
 }
 riderLocForCustomer(){
@@ -224,6 +234,7 @@ riderLocForCustomer(){
   return new Observable((Subscriber)=>{
     this.socket.on('riderLoc',(data:any)=>{
       Subscriber.next(data)
+      this.logger.info("UI","riderLoc recived customer side",data)
     })
   });
 }

@@ -128,7 +128,6 @@ export class LoggerService {
     var item = {
       logMessage: message,
       app: "TrackerApp",
-      log: "FE-angular",
       logType: "error",
       module: module,
       Appversion: "1.12",//environment.version,
@@ -140,7 +139,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
+      hostname: document.location.host,
       data: {
         data: data
       },
@@ -152,7 +151,6 @@ export class LoggerService {
   debug(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
-      log: "FE-angular",
       logType: "debug",
       logCode: 300,
       app: "TrackerApp",
@@ -165,7 +163,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
+      hostname: document.location.host,
       data: {
         data: data
       },
@@ -177,7 +175,6 @@ export class LoggerService {
   info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
     var item = {
       logMessage: message,
-      log: "FE-angular",
       logType: "info",
       app: "TrackerApp",
       module: module,
@@ -190,7 +187,7 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
+      hostname: document.location.host,
       data: {
         data: data
       },
