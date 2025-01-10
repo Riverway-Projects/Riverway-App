@@ -716,7 +716,7 @@
               ngx-google-places-autocomplete
               #placesRef="ngx-places" 
               (paste)="onPaste($event,placesRef)"
-              (focus)="triggerDropdown()"
+              (focus)="triggerDropdown(placesRef)"
               (onAddressChange)="handleAddressChange($event)"
               (input)="handleInputChange($event.target.value,placesRef);"
                formControlName="address" class="assign-task-input-fields">

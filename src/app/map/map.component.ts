@@ -2204,11 +2204,11 @@ handleAddressChange(address: any) {
 query: string = '';
 finaladdrshow:boolean = false;
 handleInputChange(input: string,placesRef: any): void {
-  console.log(placesRef,"placesRef")
+  console.log(placesRef,"handleInputChange placesRef")
   this.finaladdrshow = true;
   this.query = input;
   console.log(this.query,"this.query")
-console.log(placesRef?.place,typeof placesRef?.place,"placesRef?.place")
+console.log(placesRef?.place?.formatted_address,typeof placesRef?.place,"placesRef?.place")
   if(placesRef?.place != undefined){
     // this.handleAddressChange(placesRef?.place);
   }
@@ -2270,6 +2270,7 @@ google.maps.event.addListener(autocomplete, 'place_changed', () => {
  
 // Manually trigger dropdown display
 triggerDropdown(placesRef): void {
+  console.log(placesRef,"placesRef triggerDropdown")
   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
     this.finaladdrshow = true;
   }
@@ -2279,12 +2280,13 @@ triggerDropdown(placesRef): void {
   // Add an event listener for click events on the input
   inputElement1.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Enter') {
-      console.log('Autocomplete item selected via Enter key');
+      console.log('Autocomplete item selected via Enter key triggerDropdown")');
     }
   });
 
   inputElement1.addEventListener('mousedown', () => {
-    console.log('Autocomplete list item clicked');
+    console.log('Autocomplete list item clicked , triggerDropdown")');
+
   });
   
 }
