@@ -710,15 +710,15 @@
               <!-- 
                 <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> 
               (focus)="triggerDropdown()"
+              handleInputChange($event.target.value,placesRef);
               -->
               <input  placeholder="Address" 
               ngx-google-places-autocomplete
               #placesRef="ngx-places" 
-              (paste)="onPaste($event)"
-              (change)="onChange($event)"
-              (onAddressChange)="handleAddressChange($event)"
-              (input)="handleInputChange($event.target.value,placesRef)"
+              (paste)="onPaste($event,placesRef)"
               (focus)="triggerDropdown()"
+              (onAddressChange)="handleAddressChange($event)"
+              (input)="handleInputChange($event.target.value,placesRef);"
                formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                 <p class="validation-text">Please Enter Address</p>
@@ -726,9 +726,9 @@
               <div *ngIf="noAddressFound" class="no-address">
                 No matching address found.
               </div>
-              <!-- <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
+              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
                 please select from list 
-              </div> -->
+              </div>
               
           </div>
        </div>
@@ -763,7 +763,7 @@
         <div class="assign-task-btn float-start">
          
           <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign(i,ind)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid  || noAddressFound" (click)="updateTaskAssign(i,ind)">Update</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow" (click)="updateTaskAssign(i,ind)">Update</button>
           <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
        </div>
        </div>

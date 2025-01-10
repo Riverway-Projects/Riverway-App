@@ -2191,6 +2191,7 @@ rejectTask(user,data,i,j){
     
     }
 handleAddressChange(address: any) {
+  console.log(address,"address")
   this.noAddressFound = false;
   this.finaladdrshow = false;
   let addr = address?.name ? address?.name +',':'';
@@ -2198,12 +2199,20 @@ handleAddressChange(address: any) {
   this.currentAddres.addr = final;
   this.currentAddres.lat = address.geometry.location.lat();
   this.currentAddres.lon = address.geometry.location.lng();
+  // placesRef.reset();
 }
 query: string = '';
 finaladdrshow:boolean = false;
 handleInputChange(input: string,placesRef: any): void {
-  // this.finaladdrshow = true;
-  // this.query = input;
+  console.log(placesRef,"placesRef")
+  this.finaladdrshow = true;
+  this.query = input;
+  console.log(this.query,"this.query")
+console.log(placesRef?.place,typeof placesRef?.place,"placesRef?.place")
+  if(placesRef?.place != undefined){
+    // this.handleAddressChange(placesRef?.place);
+  }
+  
   // const service = new google.maps.places.AutocompleteService();
  
   // service.getPlacePredictions({ input }, (predictions, status) => {
@@ -2212,18 +2221,19 @@ handleInputChange(input: string,placesRef: any): void {
   //     console.log('No results found for:', input);
   //   } else {
   //     this.noAddressFound = false;
+  //     // this.finaladdrshow = false;
   //     console.log('Predictions:', predictions);
   //   }
   // });
    // If pasted value doesn't automatically trigger onAddressChange
-   const autocompleteService = new google.maps.places.AutocompleteService();
-    autocompleteService.getPlacePredictions({ input: input }, (predictions, status) => {
-      if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-        console.log('Predictions:', predictions);
-      } else {
-        console.log('No matching addresses found.');
-      }
-    });
+  //  const autocompleteService = new google.maps.places.AutocompleteService();
+  //   autocompleteService.getPlacePredictions({ input: input }, (predictions, status) => {
+  //     if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
+  //       console.log('Predictions:', predictions);
+  //     } else {
+  //       console.log('No matching addresses found.');
+  //     }
+  //   });
 }
 // handleAddressClick(ev,pla){
 // // alert("click")
@@ -2233,7 +2243,7 @@ handleInputChange(input: string,placesRef: any): void {
 // }
 
 // Trigger the dropdown manually after paste
-onPaste(event: ClipboardEvent): void {
+onPaste(event: ClipboardEvent,placesRef): void {
   this.noAddressFound = true;
   this.finaladdrshow = true;
   console.log(event,"event")
@@ -2259,12 +2269,30 @@ google.maps.event.addListener(autocomplete, 'place_changed', () => {
 }
  
 // Manually trigger dropdown display
-triggerDropdown(): void {
+triggerDropdown(placesRef): void {
+  if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+    this.finaladdrshow = true;
+  }
+  if(placesRef?.place != undefined){
+  const inputElement1 = placesRef.inputElement.nativeElement;
+
+  // Add an event listener for click events on the input
+  inputElement1.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      console.log('Autocomplete item selected via Enter key');
+    }
+  });
+
+  inputElement1.addEventListener('mousedown', () => {
+    console.log('Autocomplete list item clicked');
+  });
+  
+}
   // alert("focus")
   const inputElement = document.querySelector(
     'input[ngx-google-places-autocomplete]'
   ) as HTMLInputElement;
- 
+ console.log(inputElement,"inputElement")
   if (inputElement) {
     const event = new Event('input', { bubbles: true });
     inputElement.dispatchEvent(event);
