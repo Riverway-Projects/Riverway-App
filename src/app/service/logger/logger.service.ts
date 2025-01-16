@@ -134,7 +134,7 @@ export class LoggerService {
       logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      // meetingUUID: meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,

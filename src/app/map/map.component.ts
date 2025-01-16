@@ -326,11 +326,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
-          this._logger.info("UI","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+          this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
           this._api.getAllUsersForEvent().subscribe((users) => {
             let userList = users['data'];
-            this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
+            this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
             // for (let user in userList) {
             //   if (userList[user]['userUUID'] != this.userObj['userUUID']) {
             //     localStorage.setItem(userList[user]['userUUID'],"");
@@ -357,6 +357,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   this.currentUserDataMap["trackFrom"] = "Web App";
                   users['data'][i]["trackFrom"] = "Web App";
                 }
+                this._logger.info("mapcomponent-currentuserdetails","current user details",{userUUID:users['data'][i].userUUID,trackfrom:this.currentUserDataMap["trackFrom"]})
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
                 this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
                 let obj = {
@@ -402,7 +403,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.trackFromBrowser();
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
     this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
-      this._logger.info("UI","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+      this._logger.info("mapcomponent-getTaskAssignData initial status 0","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
     for(let i = 0; i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       this.userListData[i]['taskAssignList'] = res?.taskList;
@@ -420,11 +421,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     }
    
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    this._logger.error("mapcomponent-getTaskAssignData error initial status 0","getTaskAssignData API error",{ error:err?.error});
   })
 //its related to task accepted data
   this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
-    this._logger.info("UI","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-getTaskAssignData initial status 1","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     for(let i = 0; i < this.userListData?.length;i++){
       this.userListData['selectedTask'] = 1;
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -450,12 +451,12 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
    
  
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    this._logger.error("mapcomponent-getTaskAssignData API error","getTaskAssignData API error",{error:err?.error});
   })
  
   //its related to task inprogress data
   this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
-    this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-getTaskAssignData initial status 3","getTaskAssignData API response",{data:res});
     // for(let i = 0; i < this.userListData?.length;i++){
       // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       // this.userListData[i]['taskAssignList'] = res?.taskList;
@@ -532,12 +533,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
    
  
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    this._logger.error("mapcomponent-getTaskAssignData initial status 3 api error","getTaskAssignData API error",{error:err?.error});
   })
-  this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
   },
   err=>{
-            this._logger.error("UI","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+          this._logger.error("mapcomponent-getallusers api error","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
       })
         }
         });
@@ -546,7 +546,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     });
    
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+      this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
       //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
       //       alert("true")
@@ -630,7 +630,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-      this._logger.info("UI","user details updated Recived from socket",{data:res})
+      this._logger.info("mapcomponent-userDetailsUpdateFromSocket","user details updated Recived from socket",{data:res})
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
         if(res?.userUUID == this.userListData[i]?.userUUID){
@@ -652,18 +652,18 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         }
       }
      
-        this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "map" });
+        this._logger.info("mapcomponent-userRemovedFromSocket", 'User Removed Received', {data:res});
   });
  
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
-    this._logger.info("UI","adminTaskAssignToDelivery event socket",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-adminTaskAssignToDelivery","adminTaskAssignToDelivery event socket",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     // for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this._appContext.currentUser.userUUID.split(':')[1];
       if(res?.taskerId == userUUID && res?.room == "user"){
         for(let i = 0; i < this.userListData?.length;i++){
           if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
         this._api.getTaskAssignData(res?.taskerId,0).subscribe((res1:any)=>{
-          this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
+          this._logger.info("mapcomponent-getTaskAssignData 0","getTaskAssignData API response",{data:res1});
        
             this.userListData[i]['taskAssignPopup'] = res1?.taskList;
             if(this.userListData[i]['selectedTask'] == 0){
@@ -681,7 +681,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           
       
         },err=>{
-          this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+          this._logger.error("mapcomponent-getTaskAssignData API error 0 ","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
         })
       }
            
@@ -692,7 +692,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   
   })
   this._event.taskStatusUpdated().subscribe((res:any)=>{
-    this._logger.info("UI","taskStatusUpdated event soket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-taskStatusUpdated","taskStatusUpdated event soket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
    let taskdata:any = {}
     for (let i = 0; i < this.userListData?.length;i++) {
       let userUUID = `User:${res?.taskerId}`;
@@ -735,9 +735,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         if(this.userListData[i]['selectedTask'] == res?.taskStatus){
           this._api.getTaskAssignData(res?.taskerId,res?.taskStatus).subscribe((res1:any)=>{
             this.userListData[i]['taskAssignList'] = res1?.taskList;
-            this._logger.info("UI","getTaskAssignData API resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
+            this._logger.info("mapcompoent-getTaskAssignData res","getTaskAssignData API resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
           },err=>{
-            this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+            this._logger.error("mapcompoent-getTaskAssignData API error","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
           })
         }
       }
@@ -765,7 +765,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
   })
 //new event for all task details recving in single event
 this._event.taskDetailsUpdated().subscribe((res:any)=>{
- 
+ this._logger.info("mapcomponent-taskDetailsUpdated","reciving taskDetailsUpdated event",{data:res})
 console.log(res,"task map")
 if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res?.room === "task")){
   this.currentTaskData['custAddr'] = res?.custAddr ? res?.custAddr :this.currentTaskData['custAddr'];
@@ -800,7 +800,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
 }
 })
   this._event.taskAddressUpdated().subscribe((res:any)=>{
-   this._logger.info("UI","taskAddressUpdated event socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+   this._logger.info("mapcomponent-taskAddressUpdated","taskAddressUpdated event socket resp",{data:res});
     if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res?.room === "task")){
       this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
       this.destination = {
@@ -819,7 +819,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
   }
   })
   this._event.taskMobileUpdated().subscribe((res:any)=>{
-    this._logger.info("UI","taskMobileUpdated event socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-taskMobileUpdated","taskMobileUpdated event socket resp",{data:res});
     
      for (let i = 0; i < this.userListData?.length;i++) {
        // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
@@ -837,7 +837,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
    })
  
   this.locservice.disconnectSocket().subscribe((res:any)=>{
-    this._logger.error("UI","location socket disconnected location socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+    this._logger.error("mapcomponent-disconnectSocket","location socket disconnected location socket resp",{data:res})
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID == res?.userUUID){
           console.log(this.userListData[i]?.userUUID,res,"checking")
@@ -1000,45 +1000,13 @@ for(let i = 0;i < this.userListData?.length;i++){
  
   trackFromBrowser(){
     if(this.currentUserDataMap?.trackFrom == "Web App"){
-      this._logger.info("UI","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+      this._logger.info("mapcomponent-trackFromBrowser","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
               (position) => {
                 if (position) {
-                  // for(let i = 0;i< this.userListData?.length;i++){
-                    // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-                        // let sendData = [{
-                        //                   userUUID:this.userListData[i].userUUID,
-                        //                   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-                        //                 }]
-                        // let latLng1 = {
-                        //   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
-                        //   accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-                        //   heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-                        //   userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
-                        //   currentTS: new Date().getTime()
-                        // };
                         let obj;
-           
-                      //   if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator && this.currentTaskData != undefined && this.currentTaskData !=null){
-                      //   obj = {
-                      //     "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                      //     "accuracy": position.coords.accuracy,
-                      //     "altitude": position.coords.altitude,
-                      //     "altitudeAccuracy": position.coords.altitudeAccuracy,
-                      //     "heading": position.coords.heading,
-                      //     "speed": position.coords.speed,
-                      //     "loctimestamp": position.timestamp,
-                      //     // "userName": this._appContext.currentUser.userName,
-                      //     // "userUUID": this._appContext.currentUser.userUUID,
-                      //     // "eventId": this.eventObj['eventUUID'],
-                      //     "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
-                      //     "locTS": position.timestamp,
-                      //     "utcTS" : new Date().toISOString(),
-                      //     "taskId":this.currentTaskData?.taskId
-                      //   }
-                      // }else{
                         obj = {
                           "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
                           "accuracy": position.coords.accuracy,
@@ -1050,15 +1018,7 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "locTS": position.timestamp,
                           "utcTS" : new Date().toISOString()
                         }
-                      // }
-                    // if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
-                    //   console.log("location from browser same",obj)
-                    //   // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
-                    // }else{
-                      this._logger.info("UI", "sending location to socket from map component", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:obj});
-                      // this._trackerUsers.browserlocationPublished(obj);
-                      // this.locservice.updateLocation(latLng1);
-                      //sowmya is expecting the every 2 sec location sending
+                      this._logger.info("mapcomponent-trackFromBrowser sending location", "sending location to socket from map component", {data:obj});
                       this.locservice.updateSocketLocation(obj)
  
                      
@@ -1072,14 +1032,14 @@ for(let i = 0;i < this.userListData?.length;i++){
               (error) => console.log(error)
             );
           } else {
-            this._logger.error("UI","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+            this._logger.error("mapcomponent-trackFromBrowser not supported by this browser","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
             alert('Geolocation is not supported by this browser.');
           // }
         }
         }, 2000);
   }else{
     clearInterval(this.browserInterval);
-    this._logger.info("UI","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+    this._logger.info("mapcomponent-clear the set interval for location","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
   }
   }
   getsanitizeprofileurl(data){
@@ -2199,6 +2159,7 @@ handleAddressChange(address: any) {
   this.currentAddres.addr = final;
   this.currentAddres.lat = address.geometry.location.lat();
   this.currentAddres.lon = address.geometry.location.lng();
+  this.assignTaskForm.controls['address'].setValue(final);
   // placesRef.reset();
 }
 query: string = '';
@@ -2208,9 +2169,18 @@ handleInputChange(input: string,placesRef: any): void {
   this.finaladdrshow = true;
   this.query = input;
   console.log(this.query,"this.query")
-console.log(placesRef?.place?.formatted_address,typeof placesRef?.place,"placesRef?.place")
+// console.log(placesRef?.place?.formatted_address,typeof placesRef?.place,"placesRef?.place")
   if(placesRef?.place != undefined){
     // this.handleAddressChange(placesRef?.place);
+  }
+
+  // this.currentAddres.addr = final;
+  console.log(this.currentAddres.addr,"this.currentAddres.addr")
+  console.log(this.assignTaskForm.value.address,"form")
+  if(this.currentAddres.addr == this.assignTaskForm.value.address){
+    this.finaladdrshow = false;
+  }else{
+    this.triggerDropdown();
   }
   
   // const service = new google.maps.places.AutocompleteService();
@@ -2269,27 +2239,26 @@ google.maps.event.addListener(autocomplete, 'place_changed', () => {
 }
  
 // Manually trigger dropdown display
-triggerDropdown(placesRef): void {
-  console.log(placesRef,"placesRef triggerDropdown")
+triggerDropdown(): void {
   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
     this.finaladdrshow = true;
   }
-  if(placesRef?.place != undefined){
-  const inputElement1 = placesRef.inputElement.nativeElement;
+  // if(placesRef?.place != undefined){
+  // const inputElement1 = placesRef.inputElement.nativeElement;
 
-  // Add an event listener for click events on the input
-  inputElement1.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      console.log('Autocomplete item selected via Enter key triggerDropdown")');
-    }
-  });
+  // // Add an event listener for click events on the input
+  // inputElement1.addEventListener('keydown', (event: KeyboardEvent) => {
+  //   if (event.key === 'Enter') {
+  //     console.log('Autocomplete item selected via Enter key triggerDropdown")');
+  //   }
+  // });
 
-  inputElement1.addEventListener('mousedown', () => {
-    console.log('Autocomplete list item clicked , triggerDropdown")');
+  // inputElement1.addEventListener('mousedown', () => {
+  //   console.log('Autocomplete list item clicked , triggerDropdown")');
 
-  });
+  // });
   
-}
+// }
   // alert("focus")
   const inputElement = document.querySelector(
     'input[ngx-google-places-autocomplete]'

@@ -202,7 +202,7 @@ adminSubmitShow:boolean = true;
         this.nextDialog.next(true);
 
         if (environment.environment != 'local'){
-          this.logger.loggerinit(res['data']['userData']['token'], { user: res['data']['userData'] });
+          this.logger.loggerinit(res['data']['userData']['token'], { user: res['data']['userData'],eventData: this.appContext.eventData });
           this.appContext.showSnackBar('success', 'Successfully Joined the Group.', 2000);
           this.appContext.sendLogs('info', 1000, 'Joined Group', { component: 'createevent', method: 'joinGroup', data: res });
           this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['data']['userData']});
