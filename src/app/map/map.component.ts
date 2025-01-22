@@ -31,6 +31,7 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
+import { Dialog } from 'primeng/dialog';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -63,6 +64,7 @@ export class MapComponent {
   @Output() initMarker = new EventEmitter<any>();
   @ViewChild('scanner', { static: true }) scanner: NgxScannerQrcodeComponent;
   @ViewChild('map1') mapRef: ElementRef;
+  @ViewChild('trackerDialog') trackerDialog!: Dialog;
   // @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
   browserInterval;
   distanceInterval;
@@ -298,8 +300,11 @@ distance:any;
     // });
   }
  
- 
+  ngAfterViewInit() {
+    this.trackerDialog.maximized = true; // Set the dialog to fullscreen
+  }
   ngOnInit() {
+    
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
@@ -1149,15 +1154,15 @@ for(let i = 0;i < this.userListData?.length;i++){
     this.mobileOtp = true;
     this.mobileField = false;
     this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
-      this._logger.info("UI","sms Send API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-mobileSubmit","sms Send API response",{data:data});
     },err=>{
-      this._logger.error("UI","sms send API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:err?.error});
+      this._logger.error("mapcomponent-mobileSubmit-error","sms send API error",{data:err?.error});
     });
    
   }
   mobileOtpSubmit(){
     this._api.verifySms(this.mobileOtpForm.value.otp, this.mobileForm.value.mobile).subscribe((data:any) => {
-      this._logger.info("UI","verifySms API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-mobileOtpSubmit","verifySms API response",{data:data});
       // this._appContext.currentUser['verifiedmobile'] = this.mobileForm.value.mobile;
       let currentUser;
       if(data?.status == false){
@@ -1179,11 +1184,11 @@ for(let i = 0;i < this.userListData?.length;i++){
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow changed mobile no sucessfully", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("mapcomponent-mobileOtpSubmit-updateUserDetails", "Self Marker InfoWindow changed mobile no sucessfully", {data:data});
           })
       }
     },err=>{
-      this._logger.error("UI","verify sms API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+      this._logger.error("mapcomponent-mobileOtpSubmit-updateUserDetails-error","verify sms API error",{error:err?.error});
     });
   }
   mobileotpngSubmit(){
@@ -1193,14 +1198,14 @@ for(let i = 0;i < this.userListData?.length;i++){
   this.emailField = false;
   this.otpField = true;
   this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
-    this._logger.info("UI","mailSend API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+    this._logger.info("mapcomponent-emailSubmit","mailSend API response",{data:data});
   },err=>{
-    this._logger.error("UI","mailSend API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",{error:err?.error});
   });
   }
   otpSubmit(){
     this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
-      this._logger.info("UI","verifyEmail API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-otpSubmit","verifyEmail API response",{data:data});
       // this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
       let currentUser;
       if(data?.status == false){
@@ -1210,7 +1215,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       }else{
         let useremailReq = {useremail:this.emailForm.value.email};
           this.apiService.updateUserDetails(useremailReq).subscribe((data:any) => {
-            this._logger.info("UI","updateUserDetails",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("UI","updateUserDetails",{data:data});
             this.otpField = false;
             this.emailField = true;
             this.emailEditField = false;
@@ -1220,13 +1225,13 @@ for(let i = 0;i < this.userListData?.length;i++){
                 this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
                 this.otpForm.controls['otp'].setValue(null);  
               }
-            this._logger.info("UI", "Self Marker InfoWindow changed E-Mail sucessfully", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
+            this._logger.info("mapcomponent-otpSubmit-updateUserDetails", "Self Marker InfoWindow changed E-Mail sucessfully", {data: data });
           },err=>{
-            this._logger.error("UI","updateUserDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+            this._logger.error("mapcomponent-otpSubmit-updateUserDetails-error","updateUserDetails API error",{error:err?.error});
           })
       }
     },err=>{
-      this._logger.error("UI","verifyEmail API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+      this._logger.error("mapcomponent-otpSubmit-error","verifyEmail API error",{error:err?.error});
     });
   }
 onFocusOutEventForUsername(ev,i){
@@ -1238,9 +1243,9 @@ onFocusOutEventForUsername(ev,i){
       this.username =  data?.data['userName'];
       this.currentUserDataMap['userName'] = data?.data['userName'];
       this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
-      this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-onFocusOutEventForUsername", "Self Marker InfoWindow Edited User Name", {data:data});
     },err=>{
-      this._logger.error("UI","update user details API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+      this._logger.error("mapcomponent-onFocusOutEventForUsername-error","update user details API error",{error:err?.error})
     })
   }else{
   }
@@ -1256,7 +1261,7 @@ onFocusOutEventForUsername(ev,i){
         if(result?.events == 'editProfile'){
           let userProfileReq = {userProfile:result?.data?.userPhoto}
           this.apiService.updateUserDetails(userProfileReq).subscribe((data:any) => {
-            this._logger.info("UI","updateUserDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("mapcomponent-cameraimagepopup","updateUserDetails API response",{data:data});
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['userProfile'] = data?.data?.userProfile;
                 this.currentUserDataMap['userProfile'] = data?.data?.userProfile;
@@ -1264,9 +1269,9 @@ onFocusOutEventForUsername(ev,i){
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow profile picture", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
+            this._logger.info("mapcomponent-cameraimagepopup-currentuserdetails changed", "Self Marker InfoWindow profile picture", {data:this.currentUserDataMap});
           },err=>{
-            this._logger.error("UI","updateUserDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:err?.error});
+            this._logger.error("mapcomponent-cameraimagepopup-error","updateUserDetails API error",{data:err?.error});
           })
         }else{
         }
@@ -2698,7 +2703,7 @@ sendRiderMoreInfo(){
   dialogMaximized(event) {
     console.log(event.maximized,"event.maximized")
     let isMaximized = event.maximized;
-    $(".member_log").toggle();
+    // $(".member_log").toggle();
     this._api.headerDialogMin.next(event.maximized);
   }
   // dialogMaximizedClose(event){

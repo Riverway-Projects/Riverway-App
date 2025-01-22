@@ -140,9 +140,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostname: document.location.host,
-      data: {
-        data: data
-      },
+      data: data,
     };
     if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
@@ -164,9 +162,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostname: document.location.host,
-      data: {
-        data: data
-      },
+      data: data,
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
@@ -188,9 +184,7 @@ export class LoggerService {
       environment: environment.environment,
       timestamp: new Date(),
       hostname: document.location.host,
-      data: {
-        data: data
-      },
+      data:data,
     };
     if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
     if (this.TRACE) 

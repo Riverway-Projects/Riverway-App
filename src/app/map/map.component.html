@@ -2,9 +2,12 @@
 
 
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
-[resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
+[resizable]="true" [baseZIndex]="10000" #trackerDialog
+(click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
-<!-- (onMaximize)="dialogMaximizedClose($event)" -->
+<!-- (onMaximize)="dialogMaximizedClose($event)" 
+[breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+[style]="{ width: '40vw',height:'90vh' }"-->
 <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">
