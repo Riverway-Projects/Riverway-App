@@ -234,9 +234,9 @@ export class AppComponent implements OnInit {
       console.log("connect to rtc ..existing user")
       this.checkDataAvailable = true;
     // })
-    if (environment.environment != 'local'){
-      this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
-    }
+    // if (environment.environment != 'local'){
+      // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
+    // }
   }
 
 
