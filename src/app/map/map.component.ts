@@ -126,8 +126,8 @@ mobileEditField:boolean = false;
   currgeofenceData;
   scannerShow:boolean = false;
   approachData = [
-    {title:"Web App"},
-    {title:"Mobile App"}
+    {title:"web"},
+    {title:"native"}
   ];
   currentUserDataMap;
   deviceId = "";
@@ -261,6 +261,7 @@ distance:any;
   };
   isDropdownTriggered: any;
   noAddressFound: boolean = false;
+  locationsocketStatus:boolean = false;
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -359,8 +360,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                 // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['data'][i];
                 if(this.currentUserDataMap?.trackFrom == undefined){
-                  this.currentUserDataMap["trackFrom"] = "Web App";
-                  users['data'][i]["trackFrom"] = "Web App";
+                  this.currentUserDataMap["trackFrom"] = "web";
+                  users['data'][i]["trackFrom"] = "web";
                 }
                 this._logger.info("mapcomponent-currentuserdetails","current user details",{userUUID:users['data'][i].userUUID,trackfrom:this.currentUserDataMap["trackFrom"]})
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
@@ -376,7 +377,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "locTS": position.timestamp,
                   "utcTS" : new Date().toISOString()
                 }
-                if(this.currentUserDataMap["trackFrom"] == "Web App"){
+                if(this.currentUserDataMap["trackFrom"] == "web"){
                 this.locservice.updateSocketLocation(obj);
                 }
               }else{
@@ -873,6 +874,25 @@ for (let i = 0; i < this.userListData?.length;i++) {
     }
  
   })
+
+  this.locservice.connectionStatusSubject.subscribe(
+    (status) => {
+      console.log('Socket status changed:', status);
+      if(status === "connected" && this.locationsocketStatus == true){
+        this.locationsocketStatus = false;
+        if(this.userListData?.length > 1){
+          for(let uind=0;uind < this.userListData?.length;uind++){
+          let udata = { eventId: this._appContext.eventData['eventUUID'],userId:this.userListData[uind]['userUUID'], userUUID: this.userListData[uind]['userUUID'],
+          eventName: this._appContext.eventData['eventName'], userName: this.userListData[uind]['userName'], source: "web" };
+         this._event.userEventsSubscribe(udata);
+         this.locservice.userEventsSubscribe(udata);
+          }
+        }
+      }else{
+        this.locationsocketStatus = true;
+      }
+    }
+  ); 
  
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
@@ -1004,7 +1024,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   }
  
   trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == "Web App"){
+    if(this.currentUserDataMap?.trackFrom == "web"){
       this._logger.info("mapcomponent-trackFromBrowser","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
@@ -1179,7 +1199,7 @@ for(let i = 0;i < this.userListData?.length;i++){
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['usermobile'] = data?.data['usermobile'];
                 this.currentUserDataMap['usermobile'] = data?.data['usermobile'];
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
                 this.mobileOtpForm.controls['otp'].setValue(null);  
               }
             // }
@@ -1222,7 +1242,7 @@ for(let i = 0;i < this.userListData?.length;i++){
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['useremail'] = data?.data?.useremail;
                 this.currentUserDataMap['useremail'] = data?.data?.useremail;
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
                 this.otpForm.controls['otp'].setValue(null);  
               }
             this._logger.info("mapcomponent-otpSubmit-updateUserDetails", "Self Marker InfoWindow changed E-Mail sucessfully", {data: data });
@@ -1242,7 +1262,7 @@ onFocusOutEventForUsername(ev,i){
       this.userObj = this._appContext.currentUser;
       this.username =  data?.data['userName'];
       this.currentUserDataMap['userName'] = data?.data['userName'];
-      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
       this._logger.info("mapcomponent-onFocusOutEventForUsername", "Self Marker InfoWindow Edited User Name", {data:data});
     },err=>{
       this._logger.error("mapcomponent-onFocusOutEventForUsername-error","update user details API error",{error:err?.error})
@@ -1265,7 +1285,7 @@ onFocusOutEventForUsername(ev,i){
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['userProfile'] = data?.data?.userProfile;
                 this.currentUserDataMap['userProfile'] = data?.data?.userProfile;
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
@@ -2413,7 +2433,7 @@ userInfoShowFun(i,ind){
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       let trackFromReq = {trackFrom:this.currentUserDataMap.trackFrom}
       this.apiService.updateUserDetails(trackFromReq).subscribe((data1) => {
-        this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+        this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
         this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:this.currentUserDataMap.trackFrom });
        
         
@@ -2806,7 +2826,7 @@ sendRiderMoreInfo(){
       "userName": this.userObj['userName'],
       "userUUID": this.userObj['userUUID'],
       "eventId": this.eventObj['eventUUID'],
-      "trackFrom": "Web App",
+      "trackFrom": "web",
       "currentTS": new Date().getTime()
     }
   

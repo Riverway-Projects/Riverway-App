@@ -581,8 +581,8 @@
      <!-- "section.title == 'Mobile' ? right : top" -->
      <!-- section.title == 'Mobile' ? 'top right' : top -->
      <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel($event)">
-			<mat-radio-button id="radio_1" value="Web App">Web App</mat-radio-button>
-			<mat-radio-button id="radio_2" value="Mobile App">Mobile App</mat-radio-button>
+			<mat-radio-button id="radio_1" value="web">Web App</mat-radio-button>
+			<mat-radio-button id="radio_2" value="native">Mobile App</mat-radio-button>
 		</mat-radio-group>
      <ng-template  #popTemplateMobile>
        <div class="pop-over-main-div">
@@ -625,7 +625,7 @@
 <!--track location html end-->
 <!--map device to user html start -->
 <!-- style="height: 50px; overflow: auto;" -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'">
+<div *ngIf="currentUserDataMap?.trackFrom == 'web'">
 <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
  Note: locations will not be sent if you switch away from this browser, or when the 
  phone is locked. Using our mobile app will send locations data uninterrupted. 
@@ -633,7 +633,7 @@
  described as above)</p>
 
 </div>
-<div *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="">
+<div *ngIf="currentUserDataMap?.trackFrom == 'native'" class="">
  <div class="map-device-btn">
    <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
     <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice(ind)" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
