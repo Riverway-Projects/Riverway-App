@@ -345,7 +345,6 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
-          alert("test")
           console.log(this.currentPosition,"this.currentPosition")
           this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
