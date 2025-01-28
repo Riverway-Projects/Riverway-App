@@ -262,6 +262,19 @@ distance:any;
   isDropdownTriggered: any;
   noAddressFound: boolean = false;
   locationsocketStatus:boolean = false;
+  autocompleteOptions: any = {
+    // location: new google.maps.LatLng(12.9716, 77.5946), // Centered on Bangalore
+    // radius: 50000, // 50 km radius
+    // strictBounds: true,
+    // autocompleteOptions: google.maps.places.AutocompleteOptions = {
+      strictBounds: false, // Enforce that results stay within the defined bounds
+      bounds: {
+        north: 13.2, // North latitude of bounding box
+        south: 12.8, // South latitude of bounding box
+        east: 77.8,  // East longitude of bounding box
+        west: 77.4,  // West longitude of bounding box
+      },
+  };
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -332,6 +345,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
+          console.log(this.currentPosition,"this.currentPosition")
           this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
           this._api.getAllUsersForEvent().subscribe((users) => {
@@ -2190,18 +2204,11 @@ handleAddressChange(address: any) {
 query: string = '';
 finaladdrshow:boolean = false;
 handleInputChange(input: string,placesRef: any): void {
-  console.log(placesRef,"handleInputChange placesRef")
   this.finaladdrshow = true;
   this.query = input;
-  console.log(this.query,"this.query")
-// console.log(placesRef?.place?.formatted_address,typeof placesRef?.place,"placesRef?.place")
   if(placesRef?.place != undefined){
-    // this.handleAddressChange(placesRef?.place);
   }
 
-  // this.currentAddres.addr = final;
-  console.log(this.currentAddres.addr,"this.currentAddres.addr")
-  console.log(this.assignTaskForm.value.address,"form")
   if(this.currentAddres.addr == this.assignTaskForm.value.address){
     this.finaladdrshow = false;
   }else{
@@ -2241,8 +2248,6 @@ handleInputChange(input: string,placesRef: any): void {
 onPaste(event: ClipboardEvent,placesRef): void {
   this.noAddressFound = true;
   this.finaladdrshow = true;
-  console.log(event,"event")
-  console.log(event.target.dispatchEvent)
   // setTimeout(() => {
   //   const inputElement = event.target as HTMLInputElement;
  
@@ -2252,12 +2257,10 @@ onPaste(event: ClipboardEvent,placesRef): void {
   //     inputElement.dispatchEvent(focusEvent);
   //   }
   // }, 1000); // Timeout ensures the pasted value is available
-  console.log(this.assignTaskForm.value,"address")
   const inputElement = event.target as HTMLInputElement
   const autocomplete = new google.maps.places.Autocomplete(inputElement);
 google.maps.event.addListener(autocomplete, 'place_changed', () => {
     const place = autocomplete.getPlace();
-    console.log(place,"place")
     // this.invokeEvent(place);
     this.handleAddressChange(place);
 });
@@ -2288,10 +2291,11 @@ triggerDropdown(): void {
   const inputElement = document.querySelector(
     'input[ngx-google-places-autocomplete]'
   ) as HTMLInputElement;
- console.log(inputElement,"inputElement")
   if (inputElement) {
     const event = new Event('input', { bubbles: true });
+    setTimeout(()=>{
     inputElement.dispatchEvent(event);
+  },1000)
     
   }
 }

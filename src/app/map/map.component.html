@@ -718,6 +718,7 @@
               <input  placeholder="Address" 
               ngx-google-places-autocomplete
               #placesRef="ngx-places" 
+              [options]="autocompleteOptions"
               (paste)="onPaste($event,placesRef)"
               (focus)="triggerDropdown()"
               (onAddressChange)="handleAddressChange($event)"
