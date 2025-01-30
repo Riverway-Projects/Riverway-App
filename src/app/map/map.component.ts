@@ -929,6 +929,12 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
  
+this.autocompleteOptions.location = new google.maps.LatLng(
+  this.lat,
+  this.lng
+);
+this.autocompleteOptions.radius = 50000; // 5 km range
+
   }
   distanceIntervalFun(){
    this.distanceInterval = setInterval(()=>{
@@ -2203,16 +2209,19 @@ handleAddressChange(address: any) {
 }
 query: string = '';
 finaladdrshow:boolean = false;
-handleInputChange(input: string,placesRef: any): void {
+handleInputChange(input: any,placesRef: any): void {
   this.finaladdrshow = true;
-  this.query = input;
+  this.query = input.target.value;
   if(placesRef?.place != undefined){
   }
 
   if(this.currentAddres.addr == this.assignTaskForm.value.address){
     this.finaladdrshow = false;
   }else{
-    this.triggerDropdown();
+      if (input.isTrusted) {
+      this.triggerDropdown();
+      }
+    
   }
   
   // const service = new google.maps.places.AutocompleteService();
@@ -2288,15 +2297,13 @@ triggerDropdown(): void {
   
 // }
   // alert("focus")
+  // setTimeout(()=>{
   const inputElement = document.querySelector(
     'input[ngx-google-places-autocomplete]'
   ) as HTMLInputElement;
   if (inputElement) {
     const event = new Event('input', { bubbles: true });
-    setTimeout(()=>{
     inputElement.dispatchEvent(event);
-  },1000)
-    
   }
 }
  

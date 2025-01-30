@@ -714,6 +714,7 @@
                 <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> 
               (focus)="triggerDropdown()"
               handleInputChange($event.target.value,placesRef);
+               (focus)="triggerDropdown()"
               -->
               <input  placeholder="Address" 
               ngx-google-places-autocomplete
@@ -722,7 +723,7 @@
               (paste)="onPaste($event,placesRef)"
               (focus)="triggerDropdown()"
               (onAddressChange)="handleAddressChange($event)"
-              (input)="handleInputChange($event.target.value,placesRef);"
+              (input)="handleInputChange($event,placesRef);"
                formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                 <p class="validation-text">Please Enter Address</p>
