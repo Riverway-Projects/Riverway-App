@@ -240,7 +240,27 @@ export class TaskManagementComponent implements OnInit {
           }
     })
 
-    this._event.taskEta().subscribe((res:any)=>{
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                console.log(this.allTaskData[i],res,"comparision")
+                if(this.allTaskData[i]['taskStatus'] == res?.cTaskStatus){
+                  this.allTaskData.splice(i,1);
+                }else{
+
+                }
+              }else{
+                if(this.allTaskData[i]?.taskStatus == res?.taskStatus){
+                  this.allTaskDetails(res?.taskStatus);
+                }
+              }
+            }
+          })
+
+          this._event.taskEta().subscribe((res:any)=>{
             console.log(res,"res task eta socket")
             for (let i = 0; i < this.allTaskData?.length;i++) {
               // console.log(res,this.userListData[i],"match data")
@@ -249,7 +269,7 @@ export class TaskManagementComponent implements OnInit {
                     this.allTaskData[i]['eta'] = res?.eta;
                   }
             }
-    })
+          })
 
   }
   formatTime(second) {
