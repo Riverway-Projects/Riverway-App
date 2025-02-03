@@ -12,6 +12,7 @@ import { Observable, Subscription } from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LocationEventService } from '../service/tracker-location.service';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -65,7 +66,7 @@ export class TaskManagementComponent implements OnInit {
   updatetaskdata: any;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
-    private activatedRoute? : ActivatedRoute) { }
+    private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService) { }
 
   ngOnInit() {
     
@@ -151,28 +152,7 @@ export class TaskManagementComponent implements OnInit {
     
     });
 
-    this._event.taskStatusUpdated().subscribe((res:any)=>{
-      // console.log(res,"reciving res task update");
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-          // console.log(res,this.userListData[i],"match data")
-            
-              if(this.allTaskData[i]?.taskId == res?.taskId){
-                this.allTaskData[i]['taskStatus'] = res.taskStatus
-                
-              }
-            }
-          })
-    this._event.taskAddressUpdated().subscribe((res:any)=>{
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-        // console.log(res,this.userListData[i],"match data")
-          
-            if(this.allTaskData[i]?.taskId == res?.taskId){
-              this.allTaskData[i]['custAddr'] = res.custAddr;
-              
-            }
-          }
-        
-    })
+  
    
   }
   ngOnDestroy() {
@@ -182,11 +162,26 @@ export class TaskManagementComponent implements OnInit {
   getAllusersBasedOnEventId(data,type){
     console.log(data,"event data checking")
       this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
+        this._event.disconnectSocketfromclient();
+        this.trackerEventLocation.disconnectSocketfromclient();
         console.log(res,"cureent details");
-        this.eventData = res?.data['eventData'];
-        this._appContext.eventData = res?.data['eventData'];
-        // this._appContext.eventData['eventToken'] = res['token'] 
+        //this.eventData = res?.data['eventData'];
+        //this._appContext.eventData = res?.data['eventData'];
+        // this._appContext.eventData['eventToken'] = res['token']
+        this._appContext.eventData = res?.data?.eventData;
+      this._appContext.eventToken = res?.data?.eventToken; 
+      this._appContext.currentUser = res?.data?.userData;
+      this._appContext.currentUser['trackFrom'] = this._appContext.currentUser['trackFrom'] ? this._appContext.currentUser['trackFrom']:"Web App"
+      // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
+      // localStorage.setItem("trackereventtoken",res?.data?.eventToken);
+      console.log(this._appContext,"this.appContext")
+      this.trackerEventLocation.listeners(this._appContext.eventToken,this._appContext.currentUser?.trackFrom);
+      this._event.init(this._appContext.eventToken); 
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
+        let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
+           this._event.groupEventsSubscribe(edata);
+           this.trackerEventLocation.groupEventsSubscribe(edata);
+        this.getsocketListen();
         this._api.getAllUsersForEvent().subscribe((users:any) => {
           let user = [];
           for(let i = 0; i < users?.data?.length;i++){
@@ -223,6 +218,75 @@ export class TaskManagementComponent implements OnInit {
           
           })
       })
+  }
+
+  getsocketListen(){
+    this._event.taskDetailsUpdated().subscribe((res:any)=>{
+      console.log(res,"res addrress socket")
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+        // console.log(res,this.userListData[i],"match data")
+          console.log(this.allTaskData[i],"this.allTaskData[i]")
+            if(this.allTaskData[i]?.taskId == res?.taskId){
+              // this.allTaskData[i]['custAddr'] = res.custAddr;
+              this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i]!.custAddr;
+                  this.allTaskData[i]!.custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i]!.custAddrLat;
+                  this.allTaskData[i]!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i]!.custAddrLon;
+                  this.allTaskData[i]!.custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i]!.custEmail;
+                  this.allTaskData[i]!.custMob = res?.custMob ? res?.custMob :this.allTaskData[i]!.custMob;
+                  this.allTaskData[i]!.description = res?.description ? res?.description :this.allTaskData[i]!.description;
+                  this.allTaskData[i]!.updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i]!.updatedAt;
+              
+            }
+          }
+    })
+
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                console.log(this.allTaskData[i],res,"comparision")
+                if(this.allTaskData[i]['taskStatus'] == res?.cTaskStatus){
+                  this.allTaskData.splice(i,1);
+                }else{
+
+                }
+              }else{
+                if(this.allTaskData[i]?.taskStatus == res?.taskStatus){
+                  this.allTaskDetails(res?.taskStatus);
+                }
+              }
+            }
+          })
+
+          this._event.taskEta().subscribe((res:any)=>{
+            console.log(res,"res task eta socket")
+            for (let i = 0; i < this.allTaskData?.length;i++) {
+              // console.log(res,this.userListData[i],"match data")
+                console.log(this.allTaskData[i],"this.allTaskData[i]")
+                  if(this.allTaskData[i]?.taskId == res?.taskId){
+                    this.allTaskData[i]['eta'] = res?.eta;
+                  }
+            }
+          })
+
+  }
+  formatTime(second) {
+    let seconds = parseFloat(second);
+    if (typeof seconds !== 'number' || seconds < 0) {
+      return 'Invalid time';
+    }
+  
+    if (seconds < 60) {
+      return `${seconds} seconds`;
+    } else if (seconds < 3600) {
+      return `${(seconds / 60).toFixed(2)} minutes`;
+    } else if (seconds < 86400) {
+      return `${(seconds / 3600).toFixed(2)} hours`;
+    } else {
+      return `${(seconds / 86400).toFixed(2)} days`;
+    }
   }
   uniques(array,key) {
     return array.reduce((acc, curr) => {
@@ -305,6 +369,7 @@ export class TaskManagementComponent implements OnInit {
     this.allTaskData[this.currentIndex]['custMob'] = upadatetaskReq?.custMob;
     this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
     this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
+    this.allTaskData[this.currentIndex]['updatedAt'] = new Date().toString();
     console.log(res,"res checking for updating task details")
     this.toastr.info("Task updated Successfully");
    // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
@@ -484,7 +549,7 @@ export class TaskManagementComponent implements OnInit {
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
-    this.allTaskDetails(this.updatetaskdata?.taskStatus);
+    this.allTaskDetails({id:0});
     },
     err=>{
       console.log(err,"eror")
