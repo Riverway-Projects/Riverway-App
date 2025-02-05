@@ -1828,7 +1828,9 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
       },
     custMob: this.assignTaskForm.value.mobile,
     custEmail:this.assignTaskForm.value.email,
-    taskDesc:this.assignTaskForm.value.description
+    taskDesc:this.assignTaskForm.value.description,
+    //custName:this.assignTaskForm.value.custName,
+    //orderId:this.assignTaskForm.value.orderId
   }
 console.log(upadatetaskReq,"upadatetaskReq")
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
