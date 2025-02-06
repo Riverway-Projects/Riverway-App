@@ -929,11 +929,24 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
  
-this.autocompleteOptions.location = new google.maps.LatLng(
-  this.currentPosition?.coords?.latitude,
-  this.currentPosition?.coords?.longitude
-);
-this.autocompleteOptions.radius = 50000; // 5 km range
+// this.autocompleteOptions.location = new google.maps.LatLng(
+//   this.currentPosition?.coords?.latitude,
+//   this.currentPosition?.coords?.longitude
+// );
+//this.autocompleteOptions.radius = 5000; // 5 km range
+this.autocompleteOptions = {
+  location: new google.maps.LatLng(this.currentPosition?.coords?.latitude,this.currentPosition?.coords?.longitude), // Centered on Bangalore
+  radius: 50000, // 50 km radius
+  // strictBounds: true,
+  // autocompleteOptions: google.maps.places.AutocompleteOptions = {
+    strictBounds: false, // Enforce that results stay within the defined bounds
+    bounds: {
+      north: 13.2, // North latitude of bounding box
+      south: 12.8, // South latitude of bounding box
+      east: 77.8,  // East longitude of bounding box
+      west: 77.4,  // West longitude of bounding box
+    },
+};
 
   }
   distanceIntervalFun(){
