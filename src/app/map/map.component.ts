@@ -262,7 +262,7 @@ distance:any;
   isDropdownTriggered: any;
   noAddressFound: boolean = false;
   locationsocketStatus:boolean = false;
-  autocompleteOptions: any = {
+  autocompleteOptions;
     // location: new google.maps.LatLng(12.9716, 77.5946), // Centered on Bangalore
     // radius: 50000, // 50 km radius
     // strictBounds: true,
@@ -274,7 +274,7 @@ distance:any;
       //   east: 77.8,  // East longitude of bounding box
       //   west: 77.4,  // West longitude of bounding box
       // },
-  };
+  
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -345,6 +345,38 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
+         // this.autocompleteOptions = {
+          //  location: new google.maps.LatLng(this.currentPosition?.coords?.latitude,this.currentPosition?.coords?.longitude), // Centered on Bangalore
+           // radius: 50000, // 50 km radius
+            // strictBounds: true,
+            // autocompleteOptions: google.maps.places.AutocompleteOptions = {
+             // strictBounds: true, // Enforce that results stay within the defined bounds
+              // bounds: {
+              //   north: 13.2, // North latitude of bounding box
+              //   south: 12.8, // South latitude of bounding box
+              //   east: 77.8,  // East longitude of bounding box
+              //   west: 77.4,  // West longitude of bounding box
+              // },
+         // };
+        //  const sessionToken = new google.maps.places.AutocompleteSessionToken();
+// this.autocompleteOptions.sessionToken = sessionToken;
+const OFFSET = 0.1;
+const bounds = new google.maps.LatLngBounds(
+  new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+  new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+);
+this.autocompleteOptions = {
+  location: new google.maps.LatLng(
+      this.currentPosition?.coords?.latitude,
+      this.currentPosition?.coords?.longitude
+  ),
+  radius: 30000, // 50 km bias toward user's location
+  bounds: bounds,
+  strictBounds: false, // Bias results without strict restrictions
+  // types: ["geocode"], // Prioritize addresses and places
+ // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+};
+
           console.log(this.currentPosition,"this.currentPosition")
           this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
@@ -934,19 +966,7 @@ for(let i = 0;i < this.userListData?.length;i++){
 //   this.currentPosition?.coords?.longitude
 // );
 //this.autocompleteOptions.radius = 5000; // 5 km range
-this.autocompleteOptions = {
-  location: new google.maps.LatLng(this.currentPosition?.coords?.latitude,this.currentPosition?.coords?.longitude), // Centered on Bangalore
-  radius: 50000, // 50 km radius
-  // strictBounds: true,
-  // autocompleteOptions: google.maps.places.AutocompleteOptions = {
-    strictBounds: false, // Enforce that results stay within the defined bounds
-    bounds: {
-      north: 13.2, // North latitude of bounding box
-      south: 12.8, // South latitude of bounding box
-      east: 77.8,  // East longitude of bounding box
-      west: 77.4,  // West longitude of bounding box
-    },
-};
+
 
   }
   distanceIntervalFun(){

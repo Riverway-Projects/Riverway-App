@@ -716,7 +716,7 @@
               handleInputChange($event.target.value,placesRef);
                (focus)="triggerDropdown()"
               -->
-              <input  placeholder="Address" 
+              <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
               ngx-google-places-autocomplete
               #placesRef="ngx-places" 
               [options]="autocompleteOptions"
