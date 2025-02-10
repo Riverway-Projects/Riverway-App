@@ -333,6 +333,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this.customerDetails!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.customerDetails!.custAddrLon;
                   this.customerDetails!.custEmail = res?.custEmail ? res?.custEmail :this.customerDetails!.custEmail;
                   this.customerDetails!.custMob = res?.custMob ? res?.custMob :this.customerDetails!.custMob;
+                  this.customerDetails!.custName = res?.custName ? res?.custName :this.customerDetails!.custName;
+                  this.customerDetails!.orderId = res?.orderId ? res?.orderId :this.customerDetails!.orderId;
                   this.customerDetails!.description = res?.description ? res?.description :this.customerDetails!.description;
                   this.customerDetails!.updatedAt = res?.updatedAt ? res?.updatedAt :this.customerDetails!.updatedAt;
                   this.lat = parseFloat(res?.custAddrLat);

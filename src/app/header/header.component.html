@@ -147,27 +147,29 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test331</span>  
+    <span>Version - {{appContext['version']}}test335</span>  
   </button>
-  <button mat-menu-item (click)="openDebug()">
+  <!-- (click)="openDebug()" -->
+  <button mat-menu-item   data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon">
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
-  <button mat-menu-item (click)="verifyEmail()" *ngIf="!appContext.currentUser?.verifiedemail">
+  <!-- (click)="verifyEmail()" -->
+  <button mat-menu-item  data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon" *ngIf="!appContext.currentUser?.verifiedemail">
     <div class="verify-email-button">
       <i class="fa fa-envelope-o"></i>
       Verify Email
     </div>
   </button>
-  <button mat-menu-item (click)="showqr()" title="Continue the meeting on different device."
-    *ngIf="appContext.currentUser?.verifiedemail">
+  <!-- (click)="showqr()" -->
+  <button mat-menu-item  title="Feature coming soon"
+    *ngIf="appContext.currentUser?.verifiedemail" data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon">
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Start Session</span>
   </button>
-
-  <button mat-menu-item (click)="showLogin = true"
-    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail"
-    title="Continue the meeting on different device.">
+  <!-- (click)="showLogin = true" -->
+  <button mat-menu-item data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon"
+    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail">
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
