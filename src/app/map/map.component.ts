@@ -370,7 +370,7 @@ this.autocompleteOptions = {
       this.currentPosition?.coords?.latitude,
       this.currentPosition?.coords?.longitude
   ),
-  radius: 30000, // 50 km bias toward user's location
+  radius: 50000, // 50 km bias toward user's location
   bounds: bounds,
   strictBounds: false, // Bias results without strict restrictions
   // types: ["geocode"], // Prioritize addresses and places
