@@ -263,17 +263,6 @@ distance:any;
   noAddressFound: boolean = false;
   locationsocketStatus:boolean = false;
   autocompleteOptions;
-    // location: new google.maps.LatLng(12.9716, 77.5946), // Centered on Bangalore
-    // radius: 50000, // 50 km radius
-    // strictBounds: true,
-    // autocompleteOptions: google.maps.places.AutocompleteOptions = {
-      // strictBounds: false, // Enforce that results stay within the defined bounds
-      // bounds: {
-      //   north: 13.2, // North latitude of bounding box
-      //   south: 12.8, // South latitude of bounding box
-      //   east: 77.8,  // East longitude of bounding box
-      //   west: 77.4,  // West longitude of bounding box
-      // },
   
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
@@ -345,37 +334,23 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
-         // this.autocompleteOptions = {
-          //  location: new google.maps.LatLng(this.currentPosition?.coords?.latitude,this.currentPosition?.coords?.longitude), // Centered on Bangalore
-           // radius: 50000, // 50 km radius
-            // strictBounds: true,
-            // autocompleteOptions: google.maps.places.AutocompleteOptions = {
-             // strictBounds: true, // Enforce that results stay within the defined bounds
-              // bounds: {
-              //   north: 13.2, // North latitude of bounding box
-              //   south: 12.8, // South latitude of bounding box
-              //   east: 77.8,  // East longitude of bounding box
-              //   west: 77.4,  // West longitude of bounding box
-              // },
-         // };
-        //  const sessionToken = new google.maps.places.AutocompleteSessionToken();
-// this.autocompleteOptions.sessionToken = sessionToken;
-const OFFSET = 0.1;
-const bounds = new google.maps.LatLngBounds(
-  new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
-  new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
-);
-this.autocompleteOptions = {
-  location: new google.maps.LatLng(
-      this.currentPosition?.coords?.latitude,
-      this.currentPosition?.coords?.longitude
-  ),
-  radius: 60000, // 60 km bias toward user's location
-  bounds: bounds,
-  strictBounds: false, // Bias results without strict restrictions
-  // types: ["geocode"], // Prioritize addresses and places
- // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-};
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
 
           console.log(this.currentPosition,"this.currentPosition")
           this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
@@ -961,13 +936,6 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
  
-// this.autocompleteOptions.location = new google.maps.LatLng(
-//   this.currentPosition?.coords?.latitude,
-//   this.currentPosition?.coords?.longitude
-// );
-//this.autocompleteOptions.radius = 5000; // 5 km range
-
-
   }
   distanceIntervalFun(){
    this.distanceInterval = setInterval(()=>{
@@ -2259,55 +2227,19 @@ handleInputChange(input: any,placesRef: any): void {
     
   }
   
-  // const service = new google.maps.places.AutocompleteService();
- 
-  // service.getPlacePredictions({ input }, (predictions, status) => {
-  //   if (status === google.maps.places.PlacesServiceStatus.ZERO_RESULTS) {
-  //     this.noAddressFound = true;
-  //     console.log('No results found for:', input);
-  //   } else {
-  //     this.noAddressFound = false;
-  //     // this.finaladdrshow = false;
-  //     console.log('Predictions:', predictions);
-  //   }
-  // });
-   // If pasted value doesn't automatically trigger onAddressChange
-  //  const autocompleteService = new google.maps.places.AutocompleteService();
-  //   autocompleteService.getPlacePredictions({ input: input }, (predictions, status) => {
-  //     if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-  //       console.log('Predictions:', predictions);
-  //     } else {
-  //       console.log('No matching addresses found.');
-  //     }
-  //   });
 }
-// handleAddressClick(ev,pla){
-// // alert("click")
-// console.log(ev,"ev")
-// console.log(ev.target.value)
-// this.handleInputChange(ev.target.value,pla);
-// }
 
 // Trigger the dropdown manually after paste
 onPaste(event: ClipboardEvent,placesRef): void {
   this.noAddressFound = true;
   this.finaladdrshow = true;
-  // setTimeout(() => {
-  //   const inputElement = event.target as HTMLInputElement;
- 
-  //   if (inputElement) {
-  //     // Trigger focus to show autocomplete suggestions
-  //     const focusEvent = new Event('focus', { bubbles: true });
-  //     inputElement.dispatchEvent(focusEvent);
-  //   }
-  // }, 1000); // Timeout ensures the pasted value is available
   const inputElement = event.target as HTMLInputElement
   const autocomplete = new google.maps.places.Autocomplete(inputElement);
-google.maps.event.addListener(autocomplete, 'place_changed', () => {
+  google.maps.event.addListener(autocomplete, 'place_changed', () => {
     const place = autocomplete.getPlace();
     // this.invokeEvent(place);
     this.handleAddressChange(place);
-});
+  });
 }
  
 // Manually trigger dropdown display
@@ -2315,24 +2247,7 @@ triggerDropdown(): void {
   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
     this.finaladdrshow = true;
   }
-  // if(placesRef?.place != undefined){
-  // const inputElement1 = placesRef.inputElement.nativeElement;
-
-  // // Add an event listener for click events on the input
-  // inputElement1.addEventListener('keydown', (event: KeyboardEvent) => {
-  //   if (event.key === 'Enter') {
-  //     console.log('Autocomplete item selected via Enter key triggerDropdown")');
-  //   }
-  // });
-
-  // inputElement1.addEventListener('mousedown', () => {
-  //   console.log('Autocomplete list item clicked , triggerDropdown")');
-
-  // });
-  
-// }
-  // alert("focus")
-  // setTimeout(()=>{
+ 
   const inputElement = document.querySelector(
     'input[ngx-google-places-autocomplete]'
   ) as HTMLInputElement;

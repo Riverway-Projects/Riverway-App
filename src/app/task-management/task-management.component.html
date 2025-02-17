@@ -53,13 +53,27 @@
             <div class="example-form">
                 <!-- <mat-form-field class="example-full-width"> -->
                   <!-- <mat-label>Address</mat-label> -->
-                  <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
                   <label class="ms-1">Address</label>
-                  <input  placeholder="Enter Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
-                   formControlName="address" class="assign-task-input-fields">
-                  <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
-                    <p class="validation-text"> Enter Address</p>
-                  </div>
+                  <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
+                  <!-- <label class="ms-1">Address</label> -->
+                  <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+              ngx-google-places-autocomplete
+              #placesRef="ngx-places" 
+              [options]="autocompleteOptions"
+              (paste)="onPaste($event,placesRef)"
+              (focus)="triggerDropdown()"
+              (onAddressChange)="handleAddressChange($event)"
+              (input)="handleInputChange($event,placesRef);"
+               formControlName="address" class="assign-task-input-fields">
+              <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
+                <p class="validation-text">Please Enter Address</p>
+              </div>
+              <div *ngIf="noAddressFound" class="no-address">
+                No matching address found.
+              </div>
+              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
+                please select from list 
+              </div>
               </div>
            </div>
            <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
@@ -93,8 +107,9 @@
             <div class="example-form">
               <mat-form-field class="example-form  mt-3">
                 <mat-select  placeholder="Select Group" 
-                formControlName="selectGroup"
-                [disabled]="taskAssignupdateShow">
+                formControlName="selectGroup"    
+                >
+                 <!-- [disabled]="taskAssignupdateShow" -->
                     <mat-option (click)="getAllusersBasedOnEventId(item,'global')" *ngFor="let item of allEventsData" [value]="item">{{item?.eventName}}</mat-option>
                 </mat-select>
             </mat-form-field>
@@ -107,7 +122,8 @@
             <div class="example-form">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
-                <mat-select  placeholder="Rider List" formControlName="assignToRider" [disabled]="taskAssignupdateShow">
+                <!-- [disabled]="taskAssignupdateShow" -->
+                <mat-select  placeholder="Rider List" formControlName="assignToRider" >
                     <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
                     <!-- <mat-option value="Rider2">Rider 2</mat-option>
                     <mat-option value="Rider3">Rider 3</mat-option>
