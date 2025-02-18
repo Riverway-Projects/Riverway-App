@@ -17,9 +17,6 @@
      <!--Udhay sir told to hide this meeting app UI on 5-12-2022 end-->
       <div class="tracker-handles full-width pos-abs">
        <!-- task management start -->
-
-
-    
       <div class="custom-container">
         <!--create task html start-->
         <div *ngIf="createTaskShow" class="create-task-card">
@@ -140,8 +137,8 @@
             <div class="assign-task-btn assign-task-btn-div">
               <!-- (click)="addTaskAssign(i)" (click)="updateTaskAssign(i)" -->
               <button mat-button class="submit-btn cancel" (click)="cancelTask()" >Cancel</button>
-              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign()" >Submit</button>
-              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign()">Update</button>
+              <button mat-button *ngIf="!taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign()" >Submit</button>
+              <button mat-button *ngIf="taskAssignupdateShow"  class="submit-btn submit" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="updateTaskAssign()">Update</button>
            </div>
            </div>
         </div>
@@ -357,7 +354,7 @@
                 <p class="label-data">{{getTaskStatus(item?.taskStatus)}}</p>
               </div>
               <div *ngIf="item?.taskStatus == 1" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
-                <label>Task Duration</label>
+                <label>Task ETA</label>
                 <p class="label-data">{{item?.eta ? formatTime(item?.eta) : "NA"}}</p>
               </div>
               <div class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
