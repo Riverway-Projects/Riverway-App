@@ -13,6 +13,7 @@ import {map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocationEventService } from '../service/tracker-location.service';
+import { MapsAPILoader } from '@agm/core';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -64,16 +65,20 @@ export class TaskManagementComponent implements OnInit {
   eventData;
   paramsSubscription : Subscription;
   updatetaskdata: any;
+  autocompleteOptions;
+  query: string = '';
+  finaladdrshow:boolean = false;
+  noAddressFound: boolean = false;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
-    private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService) { }
+    private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
+    private mapsAPILoader?: MapsAPILoader,) { }
 
   ngOnInit() {
     
     this.paramsSubscription = this.activatedRoute.params.subscribe( params => {
-      this.taskAssignForm();
       console.log(this._appContext.eventData,"this._appContext.eventData")
-        
+      this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
             console.log(res,"res all events check")
@@ -187,7 +192,31 @@ export class TaskManagementComponent implements OnInit {
           for(let i = 0; i < users?.data?.length;i++){
             console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
             if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
-              
+              this.mapsAPILoader.load().then(() => {
+                if ('geolocation' in navigator) {
+                  navigator.geolocation.getCurrentPosition((position) => {
+                  
+                  
+                    const OFFSET = 0.1;
+                    const bounds = new google.maps.LatLngBounds(
+                      new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+                      new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+                    );
+                    this.autocompleteOptions = {
+                      location: new google.maps.LatLng(
+                          position?.coords?.latitude,
+                          position?.coords?.longitude
+                      ),
+                      radius: 60000, // 60 km bias toward user's location
+                      bounds: bounds,
+                      strictBounds: false, // Bias results without strict restrictions
+                      // types: ["geocode"], // Prioritize addresses and places
+                    // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+                    }
+                  })
+                  };
+          
+                  })
             }else{
               let taskri = users?.data[i];
               taskri['selected'] = false;
@@ -218,6 +247,7 @@ export class TaskManagementComponent implements OnInit {
           
           })
       })
+     
   }
 
   getsocketListen(){
@@ -312,7 +342,6 @@ export class TaskManagementComponent implements OnInit {
   taskAssignEdit(task,index){
     this.createTaskShow = true;
     this.updatetaskdata = task;
-    this.taskAssignForm();
     console.log(this.eventData,"this.eventData")
     console.log( this.taskallUsersData,task,index,"task edit");
     let data;
@@ -343,6 +372,8 @@ export class TaskManagementComponent implements OnInit {
     // this.assignTaskForm.get('assignToRider').setValue(data);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
+    this.assignTaskForm.get('selectGroup')?.disable();
+    this.assignTaskForm.get('assignToRider')?.disable();
     this.currentIndex = index;
   }
   updateTaskAssign(){
@@ -377,6 +408,8 @@ export class TaskManagementComponent implements OnInit {
     this.taskAssignupdateShow = false;
     this.createTaskShow = false;
     this.currentAddres ={addr:null,lat:null,lon:null};
+    this.assignTaskForm.get('selectGroup')?.enable();
+    this.assignTaskForm.get('assignToRider')?.enable();
   }, err=>{
           this.loading = false;
           console.log(err,"eror")
@@ -587,13 +620,61 @@ export class TaskManagementComponent implements OnInit {
   // }
   handleAddressChange(address: any) {
     console.log(address,"address")
+    this.noAddressFound = false;
+    this.finaladdrshow = false;
     let addr = address?.name ? address?.name +',':'';
     let final = addr + address.formatted_address;
     this.currentAddres.addr = final;
     this.currentAddres.lat = address.geometry.location.lat();
     this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres,"current address")
+    this.assignTaskForm.controls['address'].setValue(final);
+    // placesRef.reset();
   }
+
+handleInputChange(input: any,placesRef: any): void {
+  this.finaladdrshow = true;
+  this.query = input.target.value;
+  if(placesRef?.place != undefined){
+  }
+
+  if(this.currentAddres.addr == this.assignTaskForm.value.address){
+    this.finaladdrshow = false;
+  }else{
+      if (input.isTrusted) {
+      this.triggerDropdown();
+      }
+    
+  }
+  
+}
+
+// Trigger the dropdown manually after paste
+onPaste(event: ClipboardEvent,placesRef): void {
+  this.noAddressFound = true;
+  this.finaladdrshow = true;
+  const inputElement = event.target as HTMLInputElement
+  const autocomplete = new google.maps.places.Autocomplete(inputElement);
+  google.maps.event.addListener(autocomplete, 'place_changed', () => {
+    const place = autocomplete.getPlace();
+    // this.invokeEvent(place);
+    this.handleAddressChange(place);
+  });
+}
+ 
+// Manually trigger dropdown display
+triggerDropdown(): void {
+  if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+    this.finaladdrshow = true;
+  }
+ 
+  const inputElement = document.querySelector(
+    'input[ngx-google-places-autocomplete]'
+  ) as HTMLInputElement;
+  if (inputElement) {
+    const event = new Event('input', { bubbles: true });
+    inputElement.dispatchEvent(event);
+  }
+}
   //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;
@@ -607,6 +688,8 @@ export class TaskManagementComponent implements OnInit {
     this.createTaskShow = false;
     this.taskAssignupdateShow = false;
     this.assignTaskForm.reset();
+    this.assignTaskForm.get('selectGroup')?.enable();
+    this.assignTaskForm.get('assignToRider')?.enable();
     //this.gloabalGroupControl.setValue(null);
     //this.assignTaskForm.get('selectGroup').setValue(null);
    // this.allTaskData = [];
