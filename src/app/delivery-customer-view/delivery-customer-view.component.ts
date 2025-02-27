@@ -754,16 +754,27 @@ getTaskData(){
         this._logger.error("UI","customer side getotsdetails",error1?.error)
         })
 }
- private handleVisibilityChange = () => {
-  if (document.visibilityState === 'hidden') {
-    console.log('Browser tab is not visible');
-    // Perform any cleanup or pause actions
-  } else if (document.visibilityState === 'visible') {
-    console.log('Browser tab is visible again');
-    this.getTaskData();
-    // Resume actions or refresh state
-  }
-}
+//  private handleVisibilityChange = () => {
+//   if (document.visibilityState === 'hidden') {
+//     console.log('Browser tab is not visible');
+//     // Perform any cleanup or pause actions
+//   } else if (document.visibilityState === 'visible') {
+//     console.log('Browser tab is visible again');
+//     this.getTaskData();
+//     // Resume actions or refresh state
+//   }
+
+  handleVisibilityChange = () => {
+    if (document.hidden) {
+      
+      console.log("🔒 User locked the phone or switched apps");
+    } else {
+      alert("unlock")
+      console.log("🔒 User un locked the phone or switched apps");
+      this.getTaskData();
+    }
+  };
+
  getsanitizeprofileurl(data){
   return this.domsanitizer.bypassSecurityTrustUrl(data);
 }
