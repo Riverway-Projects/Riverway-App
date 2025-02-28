@@ -769,7 +769,6 @@ getTaskData(){
       
       console.log("🔒 User locked the phone or switched apps");
     } else {
-      alert("unlock")
       console.log("🔒 User un locked the phone or switched apps");
       this.getTaskData();
     }
