@@ -71,6 +71,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
  socketInfo="";
  firstTime:boolean= false;
  taskEta = "";
+ autocompleteOptions;
+ query: string = '';
+ finaladdrshow:boolean = false;
+ noAddressFound: boolean = false;
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
     private formBuilder?: FormBuilder,
@@ -134,11 +138,36 @@ export class DeliveryCustomerViewComponent implements OnInit {
    let ots = url.split('=')[1]
    // console.log(url,ots,"url")
    this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
+    this.mapsAPILoader.load().then(() => {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+        
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                position?.coords?.latitude,
+                position?.coords?.longitude
+            ),
+            radius: 50000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          }
+        })
+        };
+
+        })
      console.log(res,"res ots")
     this.headerCompanyData = res;
      this.customerRoomid = res;
      let socketTaskId = {
-       taskId:res?.roomId
+       taskId:this.customerRoomid?.roomId
      }
      // localStorage.setItem("trackertoken",res?.token);
      this._event?.init(res?.token);
@@ -151,25 +180,15 @@ export class DeliveryCustomerViewComponent implements OnInit {
        this._logger.info("UI","customer side getTaskOtsDetailsForCustomer",res);
      }
    
-     // this._event.taskSubscribe(socketTaskId);
-     // this._eent.taskSubscribe(socketTaskId);
-           // console.log(res,"res checking customer");
-           // this._api.getTaskInfoDetailsForCustomer(res?.roomId).subscribe((task:any)=>{
                console.log(res,"task data");
                let evTaskId = {
                  taskId:res?.task?.taskId
                }
-               // let locTaskId = {
-               //   roomId:task?.task?.taskId
-               // }
-              
+             
                this._event.taskSubscribe(evTaskId);
                this.locservice.taskSubscribe(evTaskId);
                this._event.taskStatusUpdated().subscribe((res:any)=>{
                  this._logger.info("UI","customer side taskStatusUpdated",res);
-                 // alert("taskstatus updated");
-                 // console.log(res,this.customerDetails,"reciving res task update delivery");
-               //  if(this.customerDetails?.taskId == res?.taskId){
                  this.customerDetails.taskStatus = res?.taskStatus;
                  for (let i = 0; i < this.data?.length;i++) {
                   if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
@@ -357,6 +376,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  this.locservice.directionsOn().subscribe((res:any) =>{
                    console.log(res,"res from socket directions customer view");
                    this._logger.info("UI","customer side directionsOn",res);
+                   this.showData = "Your order is on the way";
                      // if(this.customerDetails.taskId === res?.taskId){
                      //  let obj = this.deliveryloc;
                       this.origin =  this.deliveryloc;
@@ -625,21 +645,44 @@ getTaskData(){
   let ots1 = url1.split('=')[1]
   // console.log(url,ots,"url")
   this._api.getTaskOtsDetailsForCustomer(ots1).subscribe((res:any)=>{
-    console.log(res,"res ots")
-   this.headerCompanyData = res;
-    this.customerRoomid = res;
-    let socketTaskId = {
-      taskId:res?.roomId
-    }
 
-          //     console.log(res?.task,"task data");
-             // this.lat = parseFloat(res?.task?.custAddrLat);
-              //this.lng = parseFloat(res?.task?.custAddrLon);
+            this.mapsAPILoader.load().then(() => {
+                if ('geolocation' in navigator) {
+                  navigator.geolocation.getCurrentPosition((position) => {
+                  
+                  
+                    const OFFSET = 0.1;
+                    const bounds = new google.maps.LatLngBounds(
+                      new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+                      new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+                    );
+                    this.autocompleteOptions = {
+                      location: new google.maps.LatLng(
+                          position?.coords?.latitude,
+                          position?.coords?.longitude
+                      ),
+                      radius: 50000, // 50 km bias toward user's location
+                      bounds: bounds,
+                      strictBounds: false, // Bias results without strict restrictions
+                      // types: ["geocode"], // Prioritize addresses and places
+                    // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+                    }
+                  })
+                  };
+
+                  })
+              console.log(res,"res ots")
+            this.headerCompanyData = res;
+              this.customerRoomid = res;
+              let evTaskId = {
+                taskId:res?.task?.taskId
+              }
+            
+              this._event.taskSubscribe(evTaskId);
+              this.locservice.taskSubscribe(evTaskId);
+
               let obj =  { lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon),userName:"target destination",info:false ,fit:false,markermove:false,url:'../../assets/img/customer-destination.svg',visible:true}
               this.destination = {lat:parseFloat(res?.task?.custAddrLat), lng: parseFloat(res?.task?.custAddrLon)}
-          //     this.data.push(obj);
-
-          //   // let userid = 'User:'+res?.task?.taskerId
               this.currentuser = res?.tasker;
               let del = { lat:null, lng: null,userName:this.currentuser?.userName,
                 info:false ,visible:true,fit:false,markermove:false,userProfile:this.currentuser?.userProfile,url:'../../assets/img/rider-destination.svg'}
@@ -711,16 +754,26 @@ getTaskData(){
         this._logger.error("UI","customer side getotsdetails",error1?.error)
         })
 }
- private handleVisibilityChange = () => {
-  if (document.visibilityState === 'hidden') {
-    console.log('Browser tab is not visible');
-    // Perform any cleanup or pause actions
-  } else if (document.visibilityState === 'visible') {
-    console.log('Browser tab is visible again');
-    this.getTaskData();
-    // Resume actions or refresh state
-  }
-}
+//  private handleVisibilityChange = () => {
+//   if (document.visibilityState === 'hidden') {
+//     console.log('Browser tab is not visible');
+//     // Perform any cleanup or pause actions
+//   } else if (document.visibilityState === 'visible') {
+//     console.log('Browser tab is visible again');
+//     this.getTaskData();
+//     // Resume actions or refresh state
+//   }
+
+  handleVisibilityChange = () => {
+    if (document.hidden) {
+      
+      console.log("🔒 User locked the phone or switched apps");
+    } else {
+      console.log("🔒 User un locked the phone or switched apps");
+      this.getTaskData();
+    }
+  };
+
  getsanitizeprofileurl(data){
   return this.domsanitizer.bypassSecurityTrustUrl(data);
 }
@@ -953,6 +1006,8 @@ this.data[i].markermove = true;
 }
 handleAddressChange(address: any) {
  console.log(address,"address")
+ this.noAddressFound = false;
+ this.finaladdrshow = false;
  let addr = address?.name ? address?.name +',':'';
  let final = addr + address.formatted_address;
  this.changeAddress.addr = final;
@@ -1265,6 +1320,64 @@ this.animatedDragShow = false;
  checkfiedsEmail(){
     this.showEmailInput = true;
  }
+
+//  handleAddressChange(address: any) {
+//   console.log(address,"address")
+//   this.noAddressFound = false;
+//   this.finaladdrshow = false;
+//   let addr = address?.name ? address?.name +',':'';
+//   let final = addr + address.formatted_address;
+//   this.currentAddres.addr = final;
+//   this.currentAddres.lat = address.geometry.location.lat();
+//   this.currentAddres.lon = address.geometry.location.lng();
+//   this.assignTaskForm.controls['address'].setValue(final);
+//   // placesRef.reset();
+// }
+
+handleInputChange(input: any,placesRef: any): void {
+this.finaladdrshow = true;
+this.query = input.target.value;
+if(placesRef?.place != undefined){
+}
+
+if(this.customerDetails?.custAddr == this.customerAddressModel){
+  this.finaladdrshow = false;
+}else{
+    if (input.isTrusted) {
+    this.triggerDropdown();
+    }
+  
+}
+
+}
+
+// Trigger the dropdown manually after paste
+onPaste(event: ClipboardEvent,placesRef): void {
+this.noAddressFound = true;
+this.finaladdrshow = true;
+const inputElement = event.target as HTMLInputElement
+const autocomplete = new google.maps.places.Autocomplete(inputElement);
+google.maps.event.addListener(autocomplete, 'place_changed', () => {
+  const place = autocomplete.getPlace();
+  // this.invokeEvent(place);
+  this.handleAddressChange(place);
+});
+}
+
+// Manually trigger dropdown display
+triggerDropdown(): void {
+if(this.customerAddressModel == ""){
+  this.finaladdrshow = true;
+}
+
+const inputElement = document.querySelector(
+  'input[ngx-google-places-autocomplete]'
+) as HTMLInputElement;
+if (inputElement) {
+  const event = new Event('input', { bubbles: true });
+  inputElement.dispatchEvent(event);
+}
+}
 
  ngOnDestroy() {
   document.removeEventListener('visibilitychange', this.handleVisibilityChange);
