@@ -1153,26 +1153,26 @@ markerDragEnd(m, event){
       this.toastr.error(res1?.data?.addressStatus?.message);
     }
 
-      //  setTimeout(()=>{
-      //   this.customerDetails.custAddr = res;
-      //   this.customerDetails.custAddrLat = event?.latLng?.lat();
-      //   this.customerDetails.custAddrLon = event?.latLng?.lng();
-      //   console.log(this.customerDetails,"customer details")
-      //   this._event.taskAddrUpdatedClientEmit(this.customerDetails);
-      //   for (let i = 0; i < this.data?.length;i++) {
-      //     // console.log(res,this.data[i],"loop")
-      //   // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-      //   // console.log(this.data[i],"this.data[i]")
-      //    if(this.data[i]?.userName == 'target destination'){
-      //      console.log(this.customerDetails,"this.changeAddress")
-      //      this.destination = {lat:this.customerDetails?.custAddrLat,lng:this.customerDetails?.custAddrLon}
-      //     this.data[i]['lat'] = this.customerDetails?.custAddrLat;
-      //     this.data[i]['lng'] = this.customerDetails?.custAddrLon;
-      //     this.data[i].markermove = false;
-      //    }
-      //   }
+       setTimeout(()=>{
+        // this.customerDetails.custAddr = res;
+        // this.customerDetails.custAddrLat = event?.latLng?.lat();
+        // this.customerDetails.custAddrLon = event?.latLng?.lng();
+        // console.log(this.customerDetails,"customer details")
+        // this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        for (let i = 0; i < this.data?.length;i++) {
+          // console.log(res,this.data[i],"loop")
+        // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+        // console.log(this.data[i],"this.data[i]")
+         if(this.data[i]?.userName == 'target destination'){
+           console.log(this.customerDetails,"this.changeAddress")
+           this.destination = {lat:this.customerDetails?.custAddrLat,lng:this.customerDetails?.custAddrLon}
+          this.data[i]['lat'] = this.customerDetails?.custAddrLat;
+          this.data[i]['lng'] = this.customerDetails?.custAddrLon;
+          this.data[i].markermove = false;
+         }
+        }
         
-      // },100)
+      },100)
       //  this.toastr.info("Customer destination address updated successfully");
       //  this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
      },
