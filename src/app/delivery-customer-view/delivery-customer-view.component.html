@@ -457,7 +457,22 @@
             </agm-info-window>
       </agm-marker>  
       
+
    </ng-container>
+
+   <!-- new marker for address approval start-->
+<agm-marker *ngIf="newmarker"  class="custom-marker" [iconUrl]="
+{
+  url: getIconUrl(newmarker),
+  scaledSize: {
+      width: 65,
+        height:88
+  }
+}"   
+ [latitude]="newmarker?.lat" [longitude]="newmarker?.lng">
+
+</agm-marker>
+<!-- new marker for address approval start-->
        <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
        </agm-direction>
