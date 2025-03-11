@@ -556,7 +556,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
                if(res?.addrApprPending){
                 this.newmarker ={
-                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,url:'../../assets/img/customer-destination.svg'
+                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
+                  url:'../../assets/img/AddressUpdatedMulti.gif'
                 }
                }
               
@@ -787,7 +788,8 @@ getTaskData(){
               }
               if(res?.addrApprPending){
                 this.newmarker ={
-                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,url:'../../assets/img/customer-destination.svg'
+                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
+                  url:'../../assets/img/AddressUpdatedMulti.gif'
                 }
               }
           //  return;
@@ -1146,7 +1148,7 @@ markerDragEnd(m, event){
         this.toastr.info(res1?.data?.addressStatus?.message);
         this.newmarker ={
         lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
-        url:'../../assets/img/customer-destination.svg'
+        url:'../../assets/img/AddressUpdatedMulti.gif'
       }
     
     }else{
@@ -1214,6 +1216,15 @@ this.animatedDragShow = false;
   
   }
 
+  newclickedMarker(){
+    alert("test")
+    this.newmarker['visible'] = false
+    this.newmarker['info'] = true;
+    setTimeout(()=>{
+      this.newmarker['visible'] = true;
+    },0)
+  }
+
   showLocation(){
    this.customerAddressModel = "";
    this.showUpdateLocation = true;
@@ -1244,7 +1255,7 @@ this.animatedDragShow = false;
         this.toastr.info(res1?.data?.addressStatus?.message);
         this.newmarker ={
         lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
-        url:'../../assets/img/customer-destination.svg'
+        url:'../../assets/img/AddressUpdatedMulti.gif'
       }
     
     }else{
