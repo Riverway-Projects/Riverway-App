@@ -107,6 +107,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  serverlocationsocketstatus = "";
  servereventsocketstatus = "";
  firstReload = false;
+ newmarker = null;
  ngOnInit() {
   
      this._event.connectionStatusSubject.subscribe(
@@ -427,6 +428,38 @@ export class DeliveryCustomerViewComponent implements OnInit {
                     this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
                     this.showData = `Your order will be leaving in ${this.taskEta}`;
                    })
+
+                   this._event.addrApprovalStatus().subscribe((res:any)=>{
+                      console.log(res,"addrApprovalStatus")
+                          if(res?.status === "approved"){
+                            this.toastr.info("address approval")
+                            this.newmarker = null;
+                            setTimeout(()=>{
+                              this.destination = {lat:res?.lat,lng:res?.lon}
+                              this.customerDetails.custAddr = res?.addr;
+                              this.customerDetails.custAddrLat = res?.lat;
+                              this.customerDetails.custAddrLon = res?.lon;
+                              this.customerAddressModel = res?.addr;
+                              console.log(this.customerDetails,"customerDetails")
+                              //this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+                                },100)
+                              for (let i = 0; i < this.data?.length;i++) {
+                              
+                              if(this.data[i]?.userName == 'target destination'){
+                                this.data[i]['lat'] = res?.lat;
+                                this.data[i]['lng'] = res?.lon;
+                              }else{
+                          
+                              
+                                  } 
+                                }
+                          }else if(res?.status === "rejected"){
+                              this.newmarker = null;
+                              this.toastr.error("address updating rejected");
+                          }else{
+
+                          }
+                    })
                console.log(res?.task,"task data");
                this.lat = parseFloat(res?.task?.custAddrLat);
                this.lng = parseFloat(res?.task?.custAddrLon);
@@ -520,7 +553,14 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
              
                }
-            
+
+               if(res?.addrApprPending){
+                this.newmarker ={
+                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
+                  url:'../../assets/img/AddressUpdatedMulti.gif'
+                }
+               }
+              
 
        },error1=>{
            console.log(error1?.error?.message,"error1");
@@ -745,6 +785,12 @@ getTaskData(){
                
                }
             
+              }
+              if(res?.addrApprPending){
+                this.newmarker ={
+                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
+                  url:'../../assets/img/AddressUpdatedMulti.gif'
+                }
               }
           //  return;
 
@@ -1098,12 +1144,23 @@ markerDragEnd(m, event){
        // alert("api updated")
        console.log(res1,"Address updated sucessfully")
        console.log(res,"res check")
+       if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
+        this.toastr.info(res1?.data?.addressStatus?.message);
+        this.newmarker ={
+        lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
+        url:'../../assets/img/AddressUpdatedMulti.gif'
+      }
+    
+    }else{
+      this.toastr.error(res1?.data?.addressStatus?.message);
+    }
+
        setTimeout(()=>{
-        this.customerDetails.custAddr = res;
-        this.customerDetails.custAddrLat = event?.latLng?.lat();
-        this.customerDetails.custAddrLon = event?.latLng?.lng();
-        console.log(this.customerDetails,"customer details")
-        this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        // this.customerDetails.custAddr = res;
+        // this.customerDetails.custAddrLat = event?.latLng?.lat();
+        // this.customerDetails.custAddrLon = event?.latLng?.lng();
+        // console.log(this.customerDetails,"customer details")
+        // this._event.taskAddrUpdatedClientEmit(this.customerDetails);
         for (let i = 0; i < this.data?.length;i++) {
           // console.log(res,this.data[i],"loop")
         // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
@@ -1118,8 +1175,8 @@ markerDragEnd(m, event){
         }
         
       },100)
-       this.toastr.info("Customer destination address updated successfully");
-       this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
+      //  this.toastr.info("Customer destination address updated successfully");
+      //  this._logger.info("UI","customer side updateTaskCustAddress",this.customerDetails.taskId)
      },
      err=>{
        console.log(err,"eror")
@@ -1159,6 +1216,15 @@ this.animatedDragShow = false;
   
   }
 
+  newclickedMarker(){
+    alert("test")
+    this.newmarker['visible'] = false
+    this.newmarker['info'] = true;
+    setTimeout(()=>{
+      this.newmarker['visible'] = true;
+    },0)
+  }
+
   showLocation(){
    this.customerAddressModel = "";
    this.showUpdateLocation = true;
@@ -1185,43 +1251,36 @@ this.animatedDragShow = false;
       this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
         this.toastr.info("Customer destination address updated successfully");
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
-        setTimeout(()=>{
-         this.destination = {lat:this.changeAddress?.lat,lng:this.changeAddress?.lon}
-        this.customerDetails.custAddr = this.changeAddress?.addr;
-        this.customerDetails.custAddrLat = this.changeAddress?.lat;
-        this.customerDetails.custAddrLon = this.changeAddress?.lon;
-        this.customerAddressModel = this.changeAddress?.addr;
-        console.log(this.customerDetails,"customerDetails")
-        //this._event.taskAddrUpdatedClientEmit(this.customerDetails);
-          },100)
-        for (let i = 0; i < this.data?.length;i++) {
-          // console.log(res,this.data[i],"loop")
-        // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-        // console.log(this.data[i],"this.data[i]")
-         if(this.data[i]?.userName == 'target destination'){
-          this.data[i]['lat'] = this.changeAddress?.lat;
-          this.data[i]['lng'] = this.changeAddress?.lon;
-         }else{
+     if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
+        this.toastr.info(res1?.data?.addressStatus?.message);
+        this.newmarker ={
+        lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
+        url:'../../assets/img/AddressUpdatedMulti.gif'
+      }
     
-          // let loc:any =this.data[i]?.lastLoc;
-          // // console.log(loc,this.data[i],"loc parse")
-          //  this.data[i]['lat'] = loc?.lat;
-          //  this.data[i]['lng'] = loc?.lng;
-          // //  this.data[i]['userName'] = res?.userName;
-          // //  this.origin = {lat:loc?.lat,lng:loc?.lng}
-          //  this.deliveryloc = loc;
-          //  this.deliveryloc.lng = loc?.lat;
-          //  console.log(this.data[i],"data socket changed ")
-          //  this.userListData[i].currentTS = res?.currentTS;
-          // const mexicoCity = new google.maps.LatLng( this.data[i]['lat'],this.data[i]['lng']);
-          // const jacksonville = new google.maps.LatLng(this.destination?.lat,this.destination?.lng);
-          // const distance = google.maps.geometry.spherical.computeDistanceBetween(mexicoCity, jacksonville);
-          // const finaldis:any = distance.toFixed(3);
-          // this.distance = (finaldis/1000).toFixed(3);
-          // console.log(finaldis,"distance")
-          // console.log(finaldis/1000,"km")
-            } 
-          }
+    }else{
+      this.toastr.error(res1?.data?.addressStatus?.message);
+    }
+
+        // setTimeout(()=>{
+        //  this.destination = {lat:this.changeAddress?.lat,lng:this.changeAddress?.lon}
+        // this.customerDetails.custAddr = this.changeAddress?.addr;
+        // this.customerDetails.custAddrLat = this.changeAddress?.lat;
+        // this.customerDetails.custAddrLon = this.changeAddress?.lon;
+        // this.customerAddressModel = this.changeAddress?.addr;
+        // console.log(this.customerDetails,"customerDetails")
+        // //this._event.taskAddrUpdatedClientEmit(this.customerDetails);
+        //   },100)
+        // for (let i = 0; i < this.data?.length;i++) {
+        
+        //  if(this.data[i]?.userName == 'target destination'){
+        //   this.data[i]['lat'] = this.changeAddress?.lat;
+        //   this.data[i]['lng'] = this.changeAddress?.lon;
+        //  }else{
+    
+         
+        //     } 
+        //   }
         
        
       },

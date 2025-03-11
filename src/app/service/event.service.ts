@@ -765,6 +765,15 @@ taskEta(){
     })
   })
 }
+addrApprovalStatus(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('addrApprovalStatus',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+      this.logger.info("UI","addrApprovalStatus recived",data);
+    })
+  })
+}
 disconnectSocketfromclient(){
   if (!this.socket) {
     console.warn('Socket is not defined. Nothing to disconnect.');
