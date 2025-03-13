@@ -20,7 +20,9 @@
        <div class="current-loc-pc">
          <div class="task-accept-div">
            <div class="rider-info text-center current-loc-pc">
-             <p class="rider-name">{{showData}} </p>
+            
+            <p *ngIf="showcontentfornewaddress !=''" class="rider-name "><i class="bi bi-hand-index"></i><mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
+            <p class="rider-name">{{showData}} </p>
              <p class="rider-name">event socket - {{eventstatus}} </p>
              <p class="rider-name">location socket - {{locstatus}} </p>
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
@@ -465,14 +467,14 @@
 {
   url: getIconUrl(newmarker),
   scaledSize: {
-      width: 85,
-        height:88
+      width: 125,
+        height:120
   }
 }" 
 (markerClick)="newclickedMarker()"  
  [latitude]="newmarker?.lat" [longitude]="newmarker?.lng">
  <agm-info-window  class="chat_box" >
-  <div *ngIf="item?.info">
+  <div *ngIf="newmarker?.info">
   
 <!--Destination Marker Start-->        
  <div class="width-300" >
@@ -485,7 +487,7 @@
       <div class="popup-main-div"> 
 <!--Destination Marker Header html start-->                    
         <div class="destination-popup-head pb-2">
-            <p class="pt-2 mb-0 destination-heading">Destination</p>
+            <p class="pt-2 mb-0 destination-heading">new update Destination</p>
             <!-- <p (click)="feedbackPopup()">feedback</p> -->
       </div>
 <!--Destination Marker Header html start-->                 
@@ -517,11 +519,11 @@
                <span class="email-text">
                  {{customerDetails?.custMob}} 
                </span>
-                <span class="float-end">
+                <!-- <span class="float-end">
                   <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
                     <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
                   </button>
-                </span>
+                </span> -->
               </p>
               
             </div>
@@ -537,7 +539,7 @@
             <mat-icon class="icon"> location_on</mat-icon>
           </div>
           <div class="content-div">
-            <p class="content">{{customerDetails?.custAddr ? customerDetails?.custAddr:'NA'}}</p>
+            <p class="content">{{newmarker?.addr ? newmarker?.addr:'NA'}}</p>
           </div>
       </div>
 <!--editable address and move marker html start-->                  
