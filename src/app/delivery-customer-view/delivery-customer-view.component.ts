@@ -75,6 +75,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  query: string = '';
  finaladdrshow:boolean = false;
  noAddressFound: boolean = false;
+ showcontentfornewaddress = "";
  constructor(private pLocation: PlatformLocation,public _appContext?: ContextService,private _api?: TrackerApiService, public sanitizer?: Sanitizer,
    private apiService?:ApiService,
     private formBuilder?: FormBuilder,
@@ -431,10 +432,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
+                      this.showcontentfornewaddress = ""
                           if(res?.status === "approved"){
                             this.toastr.info("address approval")
                             this.newmarker = null;
-                            setTimeout(()=>{
+                            // setTimeout(()=>{
                               this.destination = {lat:res?.lat,lng:res?.lon}
                               this.customerDetails.custAddr = res?.addr;
                               this.customerDetails.custAddrLat = res?.lat;
@@ -442,7 +444,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                               this.customerAddressModel = res?.addr;
                               console.log(this.customerDetails,"customerDetails")
                               //this._event.taskAddrUpdatedClientEmit(this.customerDetails);
-                                },100)
+                                // },100)
                               for (let i = 0; i < this.data?.length;i++) {
                               
                               if(this.data[i]?.userName == 'target destination'){
@@ -555,10 +557,15 @@ export class DeliveryCustomerViewComponent implements OnInit {
                }
 
                if(res?.addrApprPending){
+                this.showcontentfornewaddress = "new address approval pending by rider"
                 this.newmarker ={
                   lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
                   url:'../../assets/img/AddressUpdatedMulti.gif'
                 }
+                setTimeout(()=>{
+                 this.showAllMarkers();
+                },100)
+               
                }
               
 
@@ -663,7 +670,32 @@ export class DeliveryCustomerViewComponent implements OnInit {
    
  }
 
-
+ showAllMarkers() {
+  const bounds: LatLngBounds = new google.maps.LatLngBounds();
+  this.data.forEach(overlay => {
+    console.log(overlay,typeof overlay?.lastLoc,"overlay checking")
+    if(overlay?.lat != undefined){
+    // let loc = JSON.parse(overlay.lastLoc);
+    // console.log(loc,typeof loc,"type loc")
+    bounds.extend(new google.maps.LatLng(overlay.lat, overlay.lng));
+    }
+    if(this.newmarker?.lat){
+      bounds.extend(new google.maps.LatLng(this.newmarker.lat, this.newmarker.lng));
+    }
+  });
+ 
+  setTimeout(()=>{
+    const padding = {
+      top: 60,
+      bottom: 50,
+      left: 50,
+      right: 50
+    };
+    this.map.fitBounds(bounds,padding);
+  
+  },100)
+ 
+}
  formatTime(seconds) {
   if (typeof seconds !== 'number' || seconds < 0) {
     return 'Invalid time';
@@ -787,10 +819,14 @@ getTaskData(){
             
               }
               if(res?.addrApprPending){
+                this.showcontentfornewaddress = "new address approval pending by rider"
                 this.newmarker ={
                   lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
                   url:'../../assets/img/AddressUpdatedMulti.gif'
                 }
+                setTimeout(()=>{
+                    this.showAllMarkers();
+                },100)
               }
           //  return;
 
@@ -1146,10 +1182,12 @@ markerDragEnd(m, event){
        console.log(res,"res check")
        if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
+        this.showcontentfornewaddress = "new address approval pending by rider"
         this.newmarker ={
         lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
         url:'../../assets/img/AddressUpdatedMulti.gif'
       }
+      this.showAllMarkers();
     
     }else{
       this.toastr.error(res1?.data?.addressStatus?.message);
@@ -1217,12 +1255,10 @@ this.animatedDragShow = false;
   }
 
   newclickedMarker(){
-    alert("test")
-    this.newmarker['visible'] = false
     this.newmarker['info'] = true;
-    setTimeout(()=>{
-      this.newmarker['visible'] = true;
-    },0)
+  }
+  newcloseInfo(){
+    this.newmarker['info'] = false;
   }
 
   showLocation(){
@@ -1249,14 +1285,31 @@ this.animatedDragShow = false;
      custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
   };
       this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
-        this.toastr.info("Customer destination address updated successfully");
+        // this.toastr.info("Customer destination address updated successfully");
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
      if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
+        this.showcontentfornewaddress = "new address approval pending by rider";
         this.newmarker ={
         lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
         url:'../../assets/img/AddressUpdatedMulti.gif'
       }
+      
+      for (let i = 0; i < this.data?.length;i++) {
+        
+        if(this.data[i]?.userName == 'target destination'){
+         this.data[i]['lat'] = this.customerDetails.custAddrLat;
+         this.data[i]['lng'] = this.customerDetails.custAddrLon;
+        }else{
+   
+        
+           } 
+         }
+         console.log(this.data,"data checking")
+      setTimeout(()=>{
+        this.showAllMarkers();
+      },100)
+      
     
     }else{
       this.toastr.error(res1?.data?.addressStatus?.message);
