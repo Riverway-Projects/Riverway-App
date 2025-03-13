@@ -557,7 +557,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                }
 
                if(res?.addrApprPending){
-                this.showcontentfornewaddress = "new address approval pending by rider"
+                this.showcontentfornewaddress = "Awaiting approval for new address change"
                 this.newmarker ={
                   lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
                   url:'../../assets/img/AddressUpdatedMulti.gif'
@@ -819,7 +819,7 @@ getTaskData(){
             
               }
               if(res?.addrApprPending){
-                this.showcontentfornewaddress = "new address approval pending by rider"
+                this.showcontentfornewaddress = "Awaiting approval for new address change"
                 this.newmarker ={
                   lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
                   url:'../../assets/img/AddressUpdatedMulti.gif'
@@ -1182,7 +1182,7 @@ markerDragEnd(m, event){
        console.log(res,"res check")
        if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
-        this.showcontentfornewaddress = "new address approval pending by rider"
+        this.showcontentfornewaddress = "Awaiting approval for new address change"
         this.newmarker ={
         lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
         url:'../../assets/img/AddressUpdatedMulti.gif'
@@ -1289,7 +1289,7 @@ this.animatedDragShow = false;
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
      if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
-        this.showcontentfornewaddress = "new address approval pending by rider";
+        this.showcontentfornewaddress = "Awaiting approval for new address change";
         this.newmarker ={
         lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
         url:'../../assets/img/AddressUpdatedMulti.gif'
