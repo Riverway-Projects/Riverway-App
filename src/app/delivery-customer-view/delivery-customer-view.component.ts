@@ -432,9 +432,10 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
-                      this.showcontentfornewaddress = ""
+                      
                           if(res?.status === "approved"){
                             this.toastr.info("address approval")
+                            this.showcontentfornewaddress = "";
                             this.newmarker = null;
                             // setTimeout(()=>{
                               this.destination = {lat:res?.lat,lng:res?.lon}
@@ -456,6 +457,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                                   } 
                                 }
                           }else if(res?.status === "rejected"){
+                            this.showcontentfornewaddress = "";
                               this.newmarker = null;
                               this.toastr.error("address updating rejected");
                           }else{
