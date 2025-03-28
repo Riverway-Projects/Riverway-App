@@ -51,7 +51,7 @@
 <div class="row">
 <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
     <div class="row">
-        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
+        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
             <mat-form-field class="w-100">
                 <mat-label>Company name</mat-label>
                 <input matInput placeholder="Company name" formControlName="comName"
@@ -63,7 +63,7 @@
                 </mat-error>
             </mat-form-field>
         </div>
-        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
+        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
             <mat-form-field class="w-100">
                 <mat-label>Company Description</mat-label>
                 <input matInput placeholder="Company Description" formControlName="comDesc"
@@ -75,7 +75,7 @@
                 </mat-error>
             </mat-form-field>
         </div>
-        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
+        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <mat-form-field class="w-100">
                     <mat-label>Mobile number</mat-label>
                     <!-- <span matPrefix>+91 &nbsp;</span> -->
@@ -87,7 +87,7 @@
                     </mat-error>
                 </mat-form-field>
          </div>
-         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
+         <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                 <mat-form-field class="w-100">
                     <mat-label>Email</mat-label>
                     <input matInput placeholder="Email" formControlName="comEmail"
@@ -98,19 +98,33 @@
                     </mat-error>
                 </mat-form-field>
           </div>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-4">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12" formArrayName="comAddr">
+            <div class="row" *ngFor="let item of  comAddr().controls; let i=index; let first = first; let last = last" [formGroupName]="i">
+              <div class="col-8">
                 <mat-form-field class="w-100">
-                    <mat-label>Address</mat-label>
-                        <!-- <input matInput placeholder="Please enter company address"
-                         formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
-                         <input matInput  placeholder="Please enter company address" #placesRef="ngx-places"
-                         ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
-                         formControlName="comAddr" class="assign-task-input-fields">
-                          <mat-icon matSuffix>location_on</mat-icon>
-                         <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
-                          Company address is required
-                        </mat-error>
-                </mat-form-field>
+                  <mat-label>Address</mat-label>
+                       <input matInput  placeholder="Please enter company address" #placesRef="ngx-places"
+                       ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
+                       formControlName="comAddr" class="assign-task-input-fields">
+                        <mat-icon matSuffix>location_on</mat-icon>
+                       <mat-error *ngIf="!comAddr().controls[i].get('comAddr').valid && comAddr().controls[i].get('comAddr').touched && !IsNonEditableCompany">
+                        Company address is required
+                      </mat-error>
+              </mat-form-field>
+              </div>
+              <div class="col-3">
+                <div >
+                  <mat-radio-group formControlName="isPrimaryAddress" (change)="setPrimaryAddress(i)">
+                    <mat-radio-button [value]="true">Set as Primary Address</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+              </div>
+        
+              <div class="col-1">
+                <button *ngIf="last" (click)="addAddress()" matTooltip ="Add Address" class="address-add-icon" ><mat-icon class="address-icons">add_circle_outline</mat-icon></button>
+                <button *ngIf="!last" (click)="removeAddress(i)" matTooltip ="Remove Address" class="address-remove-icon"><mat-icon class="address-icons">remove_circle_outline</mat-icon></button>
+              </div>
+            </div>
           </div>
     </div>
   </div>

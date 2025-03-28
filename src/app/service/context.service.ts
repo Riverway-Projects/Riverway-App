@@ -135,7 +135,7 @@ allEvents:any[] = [];
   currentgeoFenceObj;
   currentuserObj;
   geofenceinfowindowShow:boolean = false;
-
+  companySettingdata:any;
   // current selected user (friend)
   currentSelectedUser = null;
 

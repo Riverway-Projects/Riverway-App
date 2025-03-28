@@ -1075,7 +1075,7 @@ createTaskAssign(data:any){
     ))
 }
 getTaskAssignData(id,status) {
-  let url = this.util.getTaskUrl(`getTasks?userId=${id}&taskStatus=${status}`);
+  let url = this.util.getTaskUrl(`getTasksOf?userId=${id}&taskStatus=${status}`);
   return this._http.get(url, {
     withCredentials: true
   }).pipe(

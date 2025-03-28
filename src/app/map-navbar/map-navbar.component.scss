@@ -2043,4 +2043,16 @@ background: #fa2a2d !important;
   position: relative;
   z-index: 2000 !important; /* Set a higher z-index for the dialog */
 }
-
+.address-add-icon{
+	color: #10ff00;
+	cursor: pointer;
+  background: transparent;
+}
+.address-icons{
+  font-size: 34px;
+}
+.address-remove-icon{
+	color:red;
+	cursor: pointer;
+  background: transparent;
+}
