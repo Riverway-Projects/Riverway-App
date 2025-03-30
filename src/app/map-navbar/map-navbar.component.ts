@@ -2017,7 +2017,8 @@ imageChangedEvent: any = '';
   
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage : "";
-    addCompanyData['comAddr'] = this.currentAddresses.length > 0 ? this.currentAddresses : [];
+    addCompanyData['comAddr'] = this.currentAddresses[0]['addr'];
+    // addCompanyData['comAddr'] = this.currentAddresses.length > 0 ? this.currentAddresses : [];
   
     this._api.sendCompanyDetails(addCompanyData).subscribe((res: any) => {
       this.logger.info("UI", "sending the company details to API successfully", {
@@ -2025,6 +2026,7 @@ imageChangedEvent: any = '';
         userUUID: this._appContext.currentUser['userUUID'],
         data: res
       });
+      this._appContext.companySettingdata = addCompanyData;
       console.log(res, "company setting res");
       this.toastr.info(res?.message);
     }, err => {
