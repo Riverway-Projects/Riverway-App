@@ -1,4 +1,4 @@
-import { FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
 import { Component, ComponentFactoryResolver, EventEmitter, Inject, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -1781,6 +1781,7 @@ export class CompanySettingsPopup implements OnInit {
   errorMessage: string  = '';
   companyDetailsData = null;
   currentAddres ={addr:null,lat:null,lon:null};
+  currentAddresses: { addr: string, lat: number, lon: number, isPrimaryAddress?: boolean }[] = [];
   off = "off";
 //   updateButtonShow:boolean;
 //   allEventsData = [];
@@ -1820,11 +1821,38 @@ export class CompanySettingsPopup implements OnInit {
       'comDesc':[null, Validators.required],
       'comPhone': [null, [Validators.required, Validators.pattern(mobNumberPattern)]],
       'comEmail': [null, [Validators.required, Validators.pattern(emailregex)]],
-      'comAddr': [null, Validators.required],
+     // 'comAddr': [null, Validators.required],
+      'comAddr': this.formBuilder.array([
+      
+      ]),
       // 'comLogo':[null,Validators.required]
    });
+   this.comAddr().push(this.newAddress());
   //  console.log(this.companySettingsForm.value,"Company Settings Form Value")
   }
+  comAddr() : FormArray {
+    return this.companySettingsForm.get('comAddr') as FormArray
+  }
+   
+  get thresholdValue() {
+    return this.companySettingsForm.get('comAddr').get('comAddr') as FormControl
+  }
+  newAddress(): FormGroup {
+    return this.formBuilder.group({
+      'comAddr':[null, Validators.required],
+      'isPrimaryAddress': [false]
+      
+    })
+    this.comAddr().controls[0].get('comAddr').setValue(null);
+    
+  }
+  addAddress() {
+    this.comAddr().push(this.newAddress()); 
+  }
+  removeAddress(i:number) {
+    this.comAddr().removeAt(i);
+  }
+// till here is correct
   // get comLogo() {
   //   return this.companySettingsForm.get('comLogo') as FormControl
   // }
@@ -1840,14 +1868,13 @@ export class CompanySettingsPopup implements OnInit {
   get comEmail() {
     return this.companySettingsForm.get('comEmail') as FormControl
   }
-  get comAddr() {
-    return this.companySettingsForm.get('comAddr') as FormControl
-  }
+ 
   getErrorEmail() {
     return this.companySettingsForm.get('comEmail').hasError('required') ? 'Email is required' :
       this.companySettingsForm.get('comEmail').hasError('pattern') ? 'Not a valid emailaddress' :
         this.companySettingsForm.get('comEmail').hasError('alreadyInUse') ? 'This emailaddress is already in use' : '';
   }
+
   companySubmit(){
       this.IsNonEditableCompany = true;
     this.editButton = true;
@@ -1859,13 +1886,41 @@ export class CompanySettingsPopup implements OnInit {
   @ViewChild("placesRef") placesRef : GooglePlaceDirective;
   handleAddressChange1(address: any) {
     // alert("address change")
-    console.log(address,"address event received")
-    let addr = address?.name ? address?.name +',':'';
+
+    // console.log(address,"address event received")
+    // let addr = address?.name ? address?.name +',':'';
+    // let final = addr + address.formatted_address;
+    // this.currentAddres.addr = final;
+    // this.currentAddres.lat = address.geometry.location.lat();
+    // this.currentAddres.lon = address.geometry.location.lng();
+    // console.log(this.currentAddres, "current address")
+    console.log(address, "address event received");
+
+    let addr = address?.name ? address?.name + ',' : '';
     let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres, "current address")
+
+    // Add the new address to the currentAddresses array
+    this.currentAddresses.push({
+      addr: final,
+      lat: address.geometry.location.lat(),
+      lon: address.geometry.location.lng(),
+      isPrimaryAddress: false  // By default, it's not the primary address
+    });
+
+    console.log(this.currentAddresses, "Updated list of addresses");
+  }
+  setPrimaryAddress(i: number) {
+    const comAddrArray = this.companySettingsForm.get('comAddr') as FormArray;
+
+    // Reset all other addresses to false
+    comAddrArray.controls.forEach((control: FormGroup, index: number) => {
+      if (index !== i) {
+        control.patchValue({ isPrimaryAddress: false });
+      }
+    });
+
+    // Set the selected address as primary
+    comAddrArray.at(i).patchValue({ isPrimaryAddress: true });
   }
 //upload image start here
 imageChangedEvent: any = '';
@@ -1942,20 +1997,48 @@ imageChangedEvent: any = '';
     this.croppedImage = ""
   }
   apply() {
-    console.log(this.companySettingsForm.value,"this.companySettingsForm")
+    console.log(this.companySettingsForm.value, "this.companySettingsForm");
+    let range = [];
+  
+    if (this.companySettingsForm.value.comAddr && Array.isArray(this.companySettingsForm.value.comAddr)) {
+      for (let i = 0; i < this.companySettingsForm.value.comAddr.length; i++) {
+        const comAddr = this.companySettingsForm.value.comAddr[i]["comAddr"];
+        // Only add addresses that are not null
+        if (comAddr !== null && comAddr !== '') {
+          range.push({ comAddr: comAddr });
+        }
+      }
+    } else {
+      range = [];
+      console.log("comAddr is either undefined or not an array.");
+    }
+  
+    console.log(range, "range");
+  
     let addCompanyData = this.companySettingsForm.value;
-    addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
-    addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
-    // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
-    this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
-      this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
-      console.log(res,"company setting res")
-      this.toastr.info(res?.message)
-    }, err=>{
-      console.log(err,"get company error");
-      this.logger.error("UI","sending the company details",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-    })
+    addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage : "";
+    addCompanyData['comAddr'] = this.currentAddresses[0]['addr'];
+    // addCompanyData['comAddr'] = this.currentAddresses.length > 0 ? this.currentAddresses : [];
+  
+    this._api.sendCompanyDetails(addCompanyData).subscribe((res: any) => {
+      this.logger.info("UI", "sending the company details to API successfully", {
+        eventUUID: this._appContext.eventData['eventUUID'],
+        userUUID: this._appContext.currentUser['userUUID'],
+        data: res
+      });
+      this._appContext.companySettingdata = addCompanyData;
+      console.log(res, "company setting res");
+      this.toastr.info(res?.message);
+    }, err => {
+      console.log(err, "get company error");
+      this.logger.error("UI", "sending the company details", {
+        eventUUID: this._appContext.eventData['eventUUID'],
+        userUUID: this._appContext.currentUser['userUUID'],
+        error: err?.error
+      });
+    });
   }
+  
 //upload image end here
 cancelUpload(){
   this.croppedImage = '';

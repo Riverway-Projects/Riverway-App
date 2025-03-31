@@ -680,7 +680,7 @@
 
 <!-- task assign info start -->
 <div *ngIf="i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
-  <div  class="team_info_list team_info_edit_row mt-15">
+  <div *ngIf="this._appContext.companySettingdata?.comAddr"  class="team_info_list team_info_edit_row mt-15" >
    <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
     <!-- *ngIf="i.userUUID == eventObj?.eventCreator" -->
       <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
@@ -809,6 +809,10 @@
                     <label class="task-label">Address</label>
                     <p class="task-details">{{task?.custAddr}}</p>
                   </div>
+                  <div *ngIf="task?.addrApprPending?.addr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">New Address</label>
+                    <p class="task-details">{{task?.addrApprPending?.addr}}</p>
+                  </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Order ID</label>
                     <p class="task-details">{{task?.orderId}}</p>
@@ -848,6 +852,14 @@
      
    </div>
   </div>
+
+    <div class="companySetting-content p-3" *ngIf="this._appContext.companySettingdata?.comAddr == undefined && currentUserDataMap?.userUUID == eventObj?.eventCreator">
+      <p class="companySetting-heading">
+        Please complete the company registration settings to enable task assignment.
+      </p> 
+      <button mat-flat-button   class="register" (click)="companySettingsPopupFun()">Register</button>
+    </div>
+  
 </div>
 <!-- task assign info end -->
      </div>
