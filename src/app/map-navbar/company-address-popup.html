@@ -1,0 +1,105 @@
+<!--Company address Popup Container HTML Start-->
+<div class="basic-container">
+    <!--Company address Popup Header HTML start-->     
+      <div class="close-icon-div row position-relative">
+        <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">Company address</div>       
+        <div class="hr"></div>
+        <mat-icon class="close-btn" matDialogClose >close </mat-icon>  
+      </div>
+    <!--Company address Popup Header HTML End-->  
+    
+    <!--Company address Popup Body HTML Start -->  
+    <div  class="row company-settings-scroller mt-3">
+     
+    <form [formGroup]="companyAddressForm"  class="col-12 col-sm-12 col-md-12 col-lg-12">
+     
+    <div class="row">
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="row">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8">
+                <!-- <mat-form-field class="w-100">
+                    <mat-label>Address</mat-label> -->
+                    <input   *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+                    ngx-google-places-autocomplete
+                    #placesRef="ngx-places" 
+                    [options]="autocompleteOptions"
+                    (paste)="onPaste($event,placesRef)"
+                    (focus)="triggerDropdown()"
+                    (onAddressChange)="handleAddressChange($event)"
+                    (input)="handleInputChange($event,placesRef);"
+                     formControlName="address" class="assign-task-input-fields">
+                    <div *ngIf="!address.valid && address.touched" class=" email_error_message" style="color: red">
+                      <p class="validation-text">Please Enter Address</p>
+                    </div>
+                    <div *ngIf="noAddressFound" class="no-address">
+                      <p class="validation-text">No matching address found.</p>
+                    </div>
+                    <div *ngIf="address.valid && !noAddressFound && finaladdrshow" class="no-address">
+                      <p class="validation-text"> please select from list </p>
+                    </div>
+                <!-- </mat-form-field> -->
+            </div>
+            <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                <mat-checkbox  formControlName="primary">it is my primary address</mat-checkbox>
+            </div>
+            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                <button *ngIf="!conditionbutton"   [disabled]="!companyAddressForm.valid" mat-raised-button
+                (click)="addressconfig()" class="apply-btn" color="primary"> Submit
+                 </button>
+                 <button *ngIf="conditionbutton"   [disabled]="!companyAddressForm.valid" mat-raised-button
+                (click)="updateaddressconfig()" class="apply-btn" color="primary"> Update
+                 </button>
+               
+                <button  (click)="canceladdressconfig()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
+            </div>   
+        </div>
+      </div>
+     </div> 
+    </form>
+    <!--Company Details Form HTML End--> 
+    
+    <!-- table start -->
+    <div class="row task-details-card assign-task-scroll">
+        <mat-card *ngFor="let item of addresslistdata;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
+          <mat-card-content class="row">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
+              <div class="row">
+              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                <label class="task-label">address</label>
+                <p class="task-details">{{item?.address}}</p>
+              </div>
+              
+              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+                <label class="task-label">primary</label>
+                <p class="task-details">{{item?.primary}}</p>
+              </div>
+              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+                <label class="task-label">Edit</label>
+                <div>
+                    <button  class="edit-address action-btn"  (click)="editAddress(item,in)"><mat-icon>edit</mat-icon></button>
+                </div>
+              </div>
+              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+                <label class="task-label">Delete</label>
+                <div>
+                    <button  class="delete-address action-btn" (click)="deleteAddress(item,in)"><mat-icon>delete</mat-icon></button>
+                </div>
+              </div>
+            </div>
+            </div>
+             
+
+          </mat-card-content>
+        </mat-card>
+
+
+
+      </div>
+<!-- table end -->
+    </div>
+   
+    
+    
+    </div>
+    <!--Company address Popup Container HTML End-->  
+        

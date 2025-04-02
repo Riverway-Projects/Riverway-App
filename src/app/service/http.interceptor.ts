@@ -41,6 +41,8 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("customer/feedback")){
     }else{
     if(
+      httpRequest?.url.includes("api/tracker/address") ||
+      httpRequest?.url.includes("api/task/getEventTasks") ||
       httpRequest?.url.includes("task/updateDetails") ||
       httpRequest?.url.includes("task/updateTaskDesc") ||
       httpRequest?.url.includes("task/updateCustMob") || 
@@ -72,7 +74,12 @@ export class APIInterceptor implements HttpInterceptor {
       retryWhen((errors) =>
         errors.pipe(
           mergeMap((error, attempt) => {
-            if (attempt >= this.MAX_RETRIES || error instanceof HttpErrorResponse) {
+            
+            if( error instanceof HttpErrorResponse){
+              console.log(error,"error checking")
+              return throwError(() => error);
+            }
+            if (attempt >= this.MAX_RETRIES ) {
               console.error(`Request failed after ${attempt + 1} attempts:`, error);
               return throwError(() => new Error("Request failed after retries"));
             }
@@ -81,7 +88,8 @@ export class APIInterceptor implements HttpInterceptor {
           })
         )
       ),
-      catchError((error) => {
+      catchError((error:any) => {
+        console.log(error,"catch error")
         if (!navigator.onLine) {
           console.warn('No internet connection. Request saved for retry:', httpRequest.url);
           // this.retryQueue.push(reqCopy);
@@ -89,14 +97,16 @@ export class APIInterceptor implements HttpInterceptor {
           this.toastr.error("offline")
           return throwError(() => new Error('No internet connection'));
         }
+        console.error("HTTP Error interceptor:", error);
         if (error instanceof HttpErrorResponse) {
-          console.error("HTTP Error interceptor:", error);
-          this.toastr.error(error?.name)
+          console.log(error,"catch error")
+          return throwError(() => error);
+          // this.toastr.error(error?.name)
         } else {
-          this.toastr.error("Request Timeout or Max Retries Reached.")
+          // this.toastr.error("Request Timeout or Max Retries Reached.")
           console.error("Request Timeout or Max Retries Reached.");
         }
-        return throwError(() => new Error("Request failed or timed out"));
+        
       })
     );
   }

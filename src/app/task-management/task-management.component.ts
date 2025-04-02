@@ -301,6 +301,51 @@ export class TaskManagementComponent implements OnInit {
             }
           })
 
+          this._event.addrApprovalStatus().subscribe((res:any)=>{
+            console.log(res,"addrApprovalStatus")
+            //this..info("mapcomponent-addrApprovalStatus","addrApprovalStatus event socket resp",{data:res});
+            if(res?.status === "pending"){
+              this.toastr.info("new address change pending by rider");
+                  for (let i = 0; i < this.allTaskData?.length;i++) {
+                 
+                        if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                          this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
+                          this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
+                          this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
+                        }
+                    
+                }
+              }
+              if(res?.status === "rejected"){
+                this.toastr.error("new address change rejected by rider")
+                for (let i = 0; i < this.allTaskData?.length;i++) {
+                  
+                      if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                        this.allTaskData[i]['addrApprPending']['addr'] = "";
+                          this.allTaskData[i]['addrApprPending']['lat'] = "";
+                          this.allTaskData[i]['addrApprPending']['lon'] = "";
+                      }
+                  
+              }
+            }
+            if(res?.status === "approved"){
+              this.toastr.info("new address change approved by rider")
+              for (let i = 0; i < this.allTaskData?.length;i++) {
+               
+                    if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                      this.allTaskData[i]['addrApprPending']['addr'] = "";
+                          this.allTaskData[i]['addrApprPending']['lat'] = "";
+                          this.allTaskData[i]['addrApprPending']['lon'] = "";
+                          this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
+                          this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
+                          this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
+                    }
+                
+            }
+          }
+        
+           })
+
   }
   formatTime(second) {
     let seconds = parseFloat(second);
@@ -333,7 +378,7 @@ export class TaskManagementComponent implements OnInit {
   allTaskDetails(data){
   this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
-    this.allTaskData = res?.taskList;
+    this.allTaskData = res?.data;
   })
 } 
 // allTaskData
@@ -394,9 +439,9 @@ export class TaskManagementComponent implements OnInit {
   console.log(upadatetaskReq,"upadatetaskReq")
   this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
     this.loading = false;
-    this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
-    this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
-    this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
+    //this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
+    //this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
+   // this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
     this.allTaskData[this.currentIndex]['custMob'] = upadatetaskReq?.custMob;
     this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
     this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
