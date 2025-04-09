@@ -78,7 +78,7 @@ export class MapNavbarComponent implements OnInit {
   newMeeting: Boolean;
   userAddedToGroupShow:boolean = false;
   useraddedfitboundshow: boolean = false;
-  constructor(private _event: EventService, private _location: LocationEventService, private appContext: ContextService,
+  constructor(private _event: EventService, private _location: LocationEventService, public appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
     private globalNotification: globalNotification, private rtcService: RtcService,
