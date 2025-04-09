@@ -64,13 +64,13 @@
                             src="" alt=""><mat-icon class="sub-menu-icons"> person_pin_circle</mat-icon>Customer Settings
                          </a>
                        </li>
-                       <li>
+                       <li *ngIf="appContext?.currentUser?.userUUID == appContext?.eventData?.eventCreator" class="tracker">
                         <a href="javascript:void(0)" class="custom_li" (click)="companySettingsPopupFun()"><img style="width: 30px;"
                           src="" alt=""><mat-icon class="sub-menu-icons"> business</mat-icon>Company Settings
                        </a>
                       
                      </li>
-                     <li>
+                     <li *ngIf="appContext?.currentUser?.userUUID == appContext?.eventData?.eventCreator" class="tracker">
                       <a href="javascript:void(0)" class="custom_li" (click)="companyaddressPopupFun()"><img style="width: 30px;"
                         src="" alt=""><mat-icon class="sub-menu-icons"> add_location</mat-icon>Company config address
                      </a>

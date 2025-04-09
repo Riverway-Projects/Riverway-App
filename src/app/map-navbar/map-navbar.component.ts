@@ -292,12 +292,18 @@ companySettingsPopupFun(){
 //Company Settings Popup Function End
 //company config address start
 companyaddressPopupFun(){
-  this.dialog.open(CompanyAddressPopup,
+ let dialogRef =  this.dialog.open(CompanyAddressPopup,
     {
       width:'600px',
       height:'500px',
       panelClass: 'customer-address-popup', 
     });
+    dialogRef.afterClosed().subscribe((result:any) => {
+      if(result?.events == 'closeconfigaddr'){
+        let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
+        this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+      }
+      })
 }
 
 //config config address end
@@ -2007,7 +2013,7 @@ export class CompanyAddressPopup implements OnInit {
   addresslistdata = [];
   conditionbutton:boolean = false;
   currentindex = null;
-  constructor(private _api: TrackerApiService,public _appContext: ContextService,
+  constructor(public dialogRef: MatDialogRef<CompanyAddressPopup>,private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
     private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader,) { }
@@ -2049,6 +2055,7 @@ export class CompanyAddressPopup implements OnInit {
   this._api.getaddressDetails().subscribe((res:any)=>{
     console.log(res,"get address")
     this.addresslistdata = res?.data;
+    this._appContext!.configAddress = res?.data;
   },
   err=>{
     this.toastr.error(err?.error?.message);
@@ -2069,12 +2076,6 @@ export class CompanyAddressPopup implements OnInit {
   
   }
  
-   
-
-// till here is correct
-  // get comLogo() {
-  //   return this.companySettingsForm.get('comLogo') as FormControl
-  // }
   get address() {
     return this.companyAddressForm.get('address') as FormControl
   }
@@ -2174,6 +2175,7 @@ export class CompanyAddressPopup implements OnInit {
           primary:this.companyAddressForm.value.primary
         }
         this.addresslistdata.push(addAddress);
+        this._appContext!.configAddress = this.addresslistdata;
         this.companyAddressForm.reset();
         this.primaryvalue = false;
       }
@@ -2226,6 +2228,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       this.addresslistdata[this.currentindex]['lat'] = this.companyAddressForm.value.lat;
       this.addresslistdata[this.currentindex]['lon'] = this.companyAddressForm.value.lon;
       this.addresslistdata[this.currentindex]['primary'] = this.companyAddressForm.value.primary;
+      this._appContext!.configAddress = this.addresslistdata;
       this.companyAddressForm.reset();
       this.conditionbutton = false;
       // this.primaryvalue = false;
@@ -2244,7 +2247,8 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     let del = {addressId:item?.addressId}
     this._api.deleteconfigaddress(del).subscribe((res:any)=>{
       console.log(res,"delete res");
-      this.addresslistdata.splice(ind,1)
+      this.addresslistdata.splice(ind,1);
+      this._appContext!.configAddress = this.addresslistdata;
       this.toastr.info(res?.message)
     },
     err=>{
@@ -2252,6 +2256,9 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       this.toastr.error(err?.error?.message);
     }
     )
+  }
+  closeInfo(){
+    this.dialogRef.close({events:"closeconfigaddr"})
   }
 
 }

@@ -29,7 +29,7 @@ export class APIInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     console.log(httpRequest,"httpRequest")
-    console.log(httpRequest?.url.includes("customer/taskInfo?ots"),"customer matching")
+    console.log(httpRequest?.url,httpRequest?.url.includes("address/pickup"),"customer matching")
     let token;
     let reqCopy;
     let headers = {
@@ -41,6 +41,7 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("customer/feedback")){
     }else{
     if(
+      httpRequest?.url.includes("address/pickup") ||
       httpRequest?.url.includes("api/tracker/address") ||
       httpRequest?.url.includes("api/task/getEventTasks") ||
       httpRequest?.url.includes("task/updateDetails") ||

@@ -6309,3 +6309,26 @@ p{
     width: 320px !important;
   }
 }
+
+//for pickup location dropdown
+.option-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkmark:before {
+  content: 'L';
+  font-family: arial;
+  -ms-transform: scaleX(-1) rotate(-35deg);
+  -webkit-transform: scaleX(-1) rotate(-35deg);
+  transform: scaleX(-1) rotate(-35deg);
+  display: inline-block;
+  width: 1 em;
+  color: black;
+  height: 1 em;
+}
+
+.mat-option {
+  width: calc(100vw - 50px);
+}

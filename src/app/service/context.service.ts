@@ -136,6 +136,8 @@ allEvents:any[] = [];
   currentuserObj;
   geofenceinfowindowShow:boolean = false;
   companySettingdata:any;
+  configAddress:any=[];
+  selectedpickupaddressValue:any;
   // current selected user (friend)
   currentSelectedUser = null;
 

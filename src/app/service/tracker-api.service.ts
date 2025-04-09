@@ -1096,6 +1096,18 @@ updateTaskDetailsFromAdmin(data){
     )
   );
 }
+updateTaskPickupAddrDetailsFromAdmin(data){
+  let url = this.util.getTaskUrl('address/pickup');
+  return this._http.put(url,data, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('update task desc', data),
+      error => this.error('update task desc', error)
+    )
+  );
+}
+
 updateTaskDesc(data){
   let url = this.util.getTaskUrl('updateTaskDesc');
   return this._http.put(url,data, {
