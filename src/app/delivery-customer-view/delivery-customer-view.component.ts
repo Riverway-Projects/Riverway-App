@@ -246,9 +246,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   }
                   else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                    this.showContent = true;
-                   this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
-                   this.showData =  `Your order will be leaving in ${this.taskEta}`
-                  //  this.showData =  "Your order will be leaving in few minutes";
+                   this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                   this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                   }
                }
                //  }
@@ -426,9 +425,16 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    })
                  
                    this._event.taskEta().subscribe((res:any)=>{
+                    if(res?.eta){
                     this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
-                    this.showData = `Your order will be leaving in ${this.taskEta}`;
-                   })
+                    this.showData = `Your order will be arrival in ${this.taskEta}`;
+                    }
+                    else if(res?.etl){
+                      this.taskEta = res?.etl ? this.formatTime(parseFloat(res?.etl)):"";
+                    this.showData = res?.etl == "0" ? 'Your order will be leaving soon': `Your order will be leaving in ${this.taskEta}`;
+                    }
+                  
+                  })
 
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
@@ -536,10 +542,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
                 else if(this.customerDetails.taskStatus == 1){
                  this.showContent = true;
-                 this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
-                 this.showData =  `Your order will be leaving in ${this.taskEta}`
-                //  this.showData = "Your order will be leaving in few minutes";
-                //  this.headerCompanyData?.tasker?.userName;
+                 this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                 this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                 }
                 else if(this.customerDetails.taskStatus == 2){
                  this.showContent = true;
@@ -800,8 +804,8 @@ getTaskData(){
                }
                else if(this.customerDetails.taskStatus == 1){
                 this.showContent = true;
-                this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
-                this.showData =  `Your order will be leaving in ${this.taskEta}`
+                this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                 // this.headerCompanyData?.tasker?.userName;
                }
                else if(this.customerDetails.taskStatus == 2){

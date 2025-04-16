@@ -1016,6 +1016,14 @@ getaddressdetails(){
   }
   )
  }
+ //close config address popup function triggers
+ configaddressclose(ev){
+  // alert("map config")
+  console.log(this._appContext.configAddress,"this._appContext.configAddress")
+  let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+  console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
+ }
   //register company setting popup data
   companySettingsPopupFun(){
     this.dialog.open(CompanySettingsPopup,
@@ -1948,9 +1956,9 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
 console.log(upadatetaskReq,"upadatetaskReq")
 let updatepickaddreqr = {
   "pickAddr": {
-      "addr": this.selectedpickupaddressValue["address"],
-      "lat": this.selectedpickupaddressValue["lat"],
-      "lon": this.selectedpickupaddressValue["lon"]
+      "addr": this._appContext.selectedpickupaddressValue["address"],
+      "lat": this._appContext.selectedpickupaddressValue["lat"],
+      "lon": this._appContext.selectedpickupaddressValue["lon"]
   },
   "taskId": this.adminupdatetaskData?.taskData?.taskId
 }
@@ -2441,7 +2449,7 @@ cancelTaskAssign(item,ind){
 }
 addTaskAssign(item,ind){
   this.loading = true;
-  console.log(this.selectedpickupaddressValue,"selectedpickupaddressValue")
+  console.log(this._appContext.selectedpickupaddressValue,"selectedpickupaddressValue")
   let userUUID = item.userUUID.split(':')[1];
     let data= {"task" : {
       "orderId": this.assignTaskForm.value.orderId,
@@ -2453,9 +2461,9 @@ addTaskAssign(item,ind){
       // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
       "description" : this.assignTaskForm.value.description,
       "pickAddr": {
-        "addr": this.selectedpickupaddressValue?.address,
-        "lat": this.selectedpickupaddressValue?.lat,
-        "lon": this.selectedpickupaddressValue?.lon
+        "addr": this._appContext.selectedpickupaddressValue?.address,
+        "lat": this._appContext.selectedpickupaddressValue?.lat,
+        "lon": this._appContext.selectedpickupaddressValue?.lon
     }
 
   }

@@ -1067,7 +1067,7 @@
 <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
 <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData"
-(showAllMarkersEmit)="showAllMarkers()"></map-navbar>
+(showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
 <!-- <ng-template #markerContainer></ng-template> -->
 <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 

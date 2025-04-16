@@ -47,6 +47,7 @@ export class MapNavbarComponent implements OnInit {
   @Input() userListData;
   @Output() mapNavUserListDropdown = new EventEmitter<any>();
   @Output() showAllMarkersEmit =  new EventEmitter<any>();
+  @Output() configaddressclose = new EventEmitter<any>();
   // title = "TTEX";
   logo_url = "https://resource.riverway.in/static/images/ttlogo.png";
   personname;
@@ -300,8 +301,9 @@ companyaddressPopupFun(){
     });
     dialogRef.afterClosed().subscribe((result:any) => {
       if(result?.events == 'closeconfigaddr'){
-        let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
-        this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+        // alert("after close ")
+        this.configaddressclose.emit();
+       
       }
       })
 }
@@ -2159,6 +2161,7 @@ export class CompanyAddressPopup implements OnInit {
   }
   addressconfig(){
     console.log(this.companyAddressForm.value,"this.companyAddressForm.controls")
+    this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false
     this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
       console.log(res,"config address res");
     
@@ -2175,7 +2178,7 @@ export class CompanyAddressPopup implements OnInit {
           primary:this.companyAddressForm.value.primary
         }
         this.addresslistdata.push(addAddress);
-        this._appContext!.configAddress = this.addresslistdata;
+        this._appContext.configAddress = this.addresslistdata;
         this.companyAddressForm.reset();
         this.primaryvalue = false;
       }
@@ -2258,6 +2261,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     )
   }
   closeInfo(){
+    // alert("close")
     this.dialogRef.close({events:"closeconfigaddr"})
   }
 
