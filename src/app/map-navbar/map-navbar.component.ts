@@ -300,11 +300,11 @@ companyaddressPopupFun(){
       panelClass: 'customer-address-popup', 
     });
     dialogRef.afterClosed().subscribe((result:any) => {
-      if(result?.events == 'closeconfigaddr'){
+      // if(result?.events == 'closeconfigaddr'){
         // alert("after close ")
-        this.configaddressclose.emit();
+        // this.configaddressclose.emit();
        
-      }
+      // }
       })
 }
 
@@ -2263,6 +2263,9 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   closeInfo(){
     // alert("close")
     this.dialogRef.close({events:"closeconfigaddr"})
+    let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+  console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
   }
 
 }

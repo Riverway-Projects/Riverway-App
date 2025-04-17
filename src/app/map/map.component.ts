@@ -1019,10 +1019,10 @@ getaddressdetails(){
  //close config address popup function triggers
  configaddressclose(ev){
   // alert("map config")
-  console.log(this._appContext.configAddress,"this._appContext.configAddress")
-  let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
-  this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
-  console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
+  // console.log(this._appContext.configAddress,"this._appContext.configAddress")
+  // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+  // console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
  }
   //register company setting popup data
   companySettingsPopupFun(){
@@ -2444,7 +2444,7 @@ getTaskAssignErrorMobile() {
 cancelTaskAssign(item,ind){
   this.assignTaskForm.reset();
   this.taskAssignupdateShow = false;
-  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
   this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 addTaskAssign(item,ind){
@@ -2475,7 +2475,7 @@ addTaskAssign(item,ind){
     this._logger.info("UI","create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
-    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
+    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     if(this.userListData[ind]['selectedTask'] == 0){
       this.getTaskassignData(item,0,ind);
