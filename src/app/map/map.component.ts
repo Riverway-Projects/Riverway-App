@@ -882,10 +882,18 @@ for (let i = 0; i < this.userListData?.length;i++) {
       this.toastr.info("new address change pending by rider");
           for (let i = 0; i < this.userListData?.length;i++) {
             for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+              console.log(this.userListData[i]?.taskAssignList[j]?.taskId,res,"assign list")
                 if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = res?.addr;
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = res?.lat;
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = res?.lon;
+                 
+                  let addr ={
+                    addr:res?.addr,
+                    lat:res?.lat,
+                    lon:res?.lon
+                  }
+                  this.userListData[i].taskAssignList[j].addrApprPending = addr;
+                  console.log(this.userListData[i].taskAssignList[j],"this.userListData[i].taskAssignList[j]")
+                  // this.userListData[i].taskAssignList[j]addrApprPending']!.lat = res?.lat;
+                  // this.userListData[i].taskAssignList[j]['addrApprPending']!.lon = res?.lon;
                 }
             }
         }
@@ -910,9 +918,9 @@ for (let i = 0; i < this.userListData?.length;i++) {
               this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = "";
               this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = "";
               this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = "";
-              this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = res?.addr;
-              this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = res?.lat;
-              this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = res?.lon;
+              this.userListData[i].taskAssignList[j]['custAddr'] = res?.addr;
+              this.userListData[i].taskAssignList[j]['custAddrLat'] = res?.lat;
+              this.userListData[i].taskAssignList[j]['custAddrLon'] = res?.lon;
             }
         }
     }
