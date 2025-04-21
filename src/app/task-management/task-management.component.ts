@@ -103,6 +103,7 @@ export class TaskManagementComponent implements OnInit {
             this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
             this.eventData = res?.data[index];
+            this._appContext.eventData = res?.data[index];
             // this._appContext.eventData = res?.eventList;
             // this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(this.eventData);
@@ -173,6 +174,7 @@ export class TaskManagementComponent implements OnInit {
         //this.eventData = res?.data['eventData'];
         //this._appContext.eventData = res?.data['eventData'];
         // this._appContext.eventData['eventToken'] = res['token']
+        this.eventData = res?.data?.eventData;
         this._appContext.eventData = res?.data?.eventData;
       this._appContext.eventToken = res?.data?.eventToken; 
       this._appContext.currentUser = res?.data?.userData;
@@ -336,9 +338,9 @@ export class TaskManagementComponent implements OnInit {
                       this.allTaskData[i]['addrApprPending']['addr'] = "";
                           this.allTaskData[i]['addrApprPending']['lat'] = "";
                           this.allTaskData[i]['addrApprPending']['lon'] = "";
-                          this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
-                          this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
-                          this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
+                          this.allTaskData[i]['custAddr'] = res?.addr;
+                          this.allTaskData[i]['custAddrLat'] = res?.lat;
+                          this.allTaskData[i]['custAddrLon'] = res?.lon;
                     }
                 
             }
