@@ -246,9 +246,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   }
                   else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
                    this.showContent = true;
-                   this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
-                   this.showData =  `Your order will be leaving in ${this.taskEta}`
-                  //  this.showData =  "Your order will be leaving in few minutes";
+                   this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                   this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                   }
                }
                //  }
@@ -349,30 +348,30 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this._logger.info("UI","reciving from task data from taskdetailsupdated event in customer side",res);
                   // if(this.customerDetails?.taskId === res?.taskId){
                   
-                  this.customerDetails!.custAddr = res?.custAddr ? res?.custAddr :this.customerDetails!.custAddr;
-                  this.customerDetails!.custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.customerDetails!.custAddrLat;
-                  this.customerDetails!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.customerDetails!.custAddrLon;
+                  this.customerDetails!.pickAddr = res?.pickAddr ? res?.pickAddr :this.customerDetails!.pickAddr;
+                  this.customerDetails!.pickAddrLat = res?.custAddrLat ? res?.pickAddrLat :this.customerDetails!.pickAddrLat;
+                  this.customerDetails!.pickAddrLon = res?.pickAddrLon ? res?.pickAddrLon :this.customerDetails!.pickAddrLon;
                   this.customerDetails!.custEmail = res?.custEmail ? res?.custEmail :this.customerDetails!.custEmail;
                   this.customerDetails!.custMob = res?.custMob ? res?.custMob :this.customerDetails!.custMob;
                   this.customerDetails!.custName = res?.custName ? res?.custName :this.customerDetails!.custName;
                   this.customerDetails!.orderId = res?.orderId ? res?.orderId :this.customerDetails!.orderId;
                   this.customerDetails!.description = res?.description ? res?.description :this.customerDetails!.description;
                   this.customerDetails!.updatedAt = res?.updatedAt ? res?.updatedAt :this.customerDetails!.updatedAt;
-                  this.lat = parseFloat(res?.custAddrLat);
-                  this.lng = parseFloat(res?.custAddrLon);
+                  //this.lat = parseFloat(res?.custAddrLat);
+                  //this.lng = parseFloat(res?.custAddrLon);
                 //  this.customerAddressModel = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
-                this.customerAddressModel = "";
-                this.destination = {
-                        lat:res?.custAddrLat ? res?.custAddrLat :this.customerDetails!.custAddrLat,
-                        lng:res?.custAddrLon ? res?.custAddrLon :this.customerDetails!.custAddrLon
-                  }
+                // this.customerAddressModel = "";
+                // this.destination = {
+                //         lat:res?.custAddrLat ? parseFloat(res?.custAddrLat) :this.customerDetails!.custAddrLat,
+                //         lng:res?.custAddrLon ? parseFloat(res?.custAddrLon) :this.customerDetails!.custAddrLon
+                //   }
                   // let userUUID = this.currentuser?.userUUID.split(':')[1];
-                  for(let i = 0;i < this.data?.length;i++){
-                    if(this.data[i]?.userName == 'target destination'){
-                      this.data[i].lat = res?.custAddrLat;
-                      this.data[i].lng = res?.custAddrLon;
-                    }
-                  }
+                  // for(let i = 0;i < this.data?.length;i++){
+                  //   if(this.data[i]?.userName == 'target destination'){
+                  //     this.data[i].lat = parseFloat(res?.custAddrLat);
+                  //     this.data[i].lng = parseFloat(res?.custAddrLon);
+                  //   }
+                  // }
 
                  })
                  this.locservice.directionsOn().subscribe((res:any) =>{
@@ -426,13 +425,43 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    })
                  
                    this._event.taskEta().subscribe((res:any)=>{
+                    if(res?.eta){
                     this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
-                    this.showData = `Your order will be leaving in ${this.taskEta}`;
-                   })
+                    this.showData = `Your order will be arrival in ${this.taskEta}`;
+                    }
+                    else if(res?.etl){
+                      this.taskEta = res?.etl ? this.formatTime(parseFloat(res?.etl)):"";
+                    this.showData = res?.etl == "0" ? 'Your order will be leaving soon': `Your order will be leaving in ${this.taskEta}`;
+                    }
+                  
+                  })
 
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
-                      
+                        if(res?.status === "pending"){
+                          this.showcontentfornewaddress = "Awaiting approval for new address change"
+                          this.newmarker ={
+                          lat:res?.lat,lng:res?.lon,addr:res?.addr,
+                          url:'../../assets/img/AddressUpdatedMulti.gif'
+                        }
+                        // for (let i = 0; i < this.data?.length;i++) {
+        
+                        //   if(this.data[i]?.userName == 'target destination'){
+                        //    this.data[i]['lat'] = this.customerDetails.custAddrLat;
+                        //    this.data[i]['lng'] = this.customerDetails.custAddrLon;
+                        //   }else{
+                     
+                          
+                        //      } 
+                        //    }
+                           console.log(this.data,"data checking")
+                        setTimeout(()=>{
+                          this.showAllMarkers();
+                        },100)
+                        // setTimeout(()=>{
+                        //   this.showAllMarkers();
+                        //  },100)
+                        }
                           if(res?.status === "approved"){
                             this.toastr.info("address approval")
                             this.showcontentfornewaddress = "";
@@ -536,10 +565,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
                 }
                 else if(this.customerDetails.taskStatus == 1){
                  this.showContent = true;
-                 this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
-                 this.showData =  `Your order will be leaving in ${this.taskEta}`
-                //  this.showData = "Your order will be leaving in few minutes";
-                //  this.headerCompanyData?.tasker?.userName;
+                 this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                 this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                 }
                 else if(this.customerDetails.taskStatus == 2){
                  this.showContent = true;
@@ -676,7 +703,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
   const bounds: LatLngBounds = new google.maps.LatLngBounds();
   this.data.forEach(overlay => {
     console.log(overlay,typeof overlay?.lastLoc,"overlay checking")
-    if(overlay?.lat != undefined){
+    if(overlay?.lat != undefined && overlay?.lat != null && overlay?.lat != "NaN"){
     // let loc = JSON.parse(overlay.lastLoc);
     // console.log(loc,typeof loc,"type loc")
     bounds.extend(new google.maps.LatLng(overlay.lat, overlay.lng));
@@ -800,8 +827,8 @@ getTaskData(){
                }
                else if(this.customerDetails.taskStatus == 1){
                 this.showContent = true;
-                this.taskEta = this.customerDetails?.eta ? this.formatTime(parseFloat(this.customerDetails?.eta)):"";
-                this.showData =  `Your order will be leaving in ${this.taskEta}`
+                this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arraving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                 // this.headerCompanyData?.tasker?.userName;
                }
                else if(this.customerDetails.taskStatus == 2){
@@ -1184,12 +1211,12 @@ markerDragEnd(m, event){
        console.log(res,"res check")
        if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
-        this.showcontentfornewaddress = "Awaiting approval for new address change"
-        this.newmarker ={
-        lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
-        url:'../../assets/img/AddressUpdatedMulti.gif'
-      }
-      this.showAllMarkers();
+      //   this.showcontentfornewaddress = "Awaiting approval for new address change"
+      //   this.newmarker ={
+      //   lat:event?.latLng?.lat(),lng:event?.latLng?.lng(),addr:res,
+      //   url:'../../assets/img/AddressUpdatedMulti.gif'
+      // }
+      // this.showAllMarkers();
     
     }else{
       this.toastr.error(res1?.data?.addressStatus?.message);
@@ -1291,26 +1318,26 @@ this.animatedDragShow = false;
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
      if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
         this.toastr.info(res1?.data?.addressStatus?.message);
-        this.showcontentfornewaddress = "Awaiting approval for new address change";
-        this.newmarker ={
-        lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
-        url:'../../assets/img/AddressUpdatedMulti.gif'
-      }
+      //   this.showcontentfornewaddress = "Awaiting approval for new address change";
+      //   this.newmarker ={
+      //   lat:this.changeAddress?.lat,lng:this.changeAddress?.lon,addr:this.changeAddress?.addr,
+      //   url:'../../assets/img/AddressUpdatedMulti.gif'
+      // }
       
-      for (let i = 0; i < this.data?.length;i++) {
+      // for (let i = 0; i < this.data?.length;i++) {
         
-        if(this.data[i]?.userName == 'target destination'){
-         this.data[i]['lat'] = this.customerDetails.custAddrLat;
-         this.data[i]['lng'] = this.customerDetails.custAddrLon;
-        }else{
+      //   if(this.data[i]?.userName == 'target destination'){
+      //    this.data[i]['lat'] = this.customerDetails.custAddrLat;
+      //    this.data[i]['lng'] = this.customerDetails.custAddrLon;
+      //   }else{
    
         
-           } 
-         }
+      //      } 
+      //    }
          console.log(this.data,"data checking")
-      setTimeout(()=>{
-        this.showAllMarkers();
-      },100)
+      // setTimeout(()=>{
+        // this.showAllMarkers();
+      // },100)
       
     
     }else{

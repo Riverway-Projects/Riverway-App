@@ -32,7 +32,7 @@ import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 import { Dialog } from 'primeng/dialog';
-import { CompanySettingsPopup } from '../map-navbar/map-navbar.component';
+import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -264,7 +264,15 @@ distance:any;
   noAddressFound: boolean = false;
   locationsocketStatus:boolean = false;
   autocompleteOptions;
-  
+  selectedValue ="";
+  foods = [
+    {value: 'steak-0', viewValue: 'Steak'},
+    {value: 'pizza-1', viewValue: 'Pizza'},
+    {value: 'tacos-2', viewValue: 'Tacos'},
+  ];
+  selectedfinalpickupaddressValue:any
+  selectedpickupaddressValue: any;
+
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -806,6 +814,9 @@ if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res
   this.currentTaskData['custMob'] = res?.custMob ? res?.custMob :this.currentTaskData['custMob'];
   this.currentTaskData['description'] = res?.description ? res?.description :this.currentTaskData['description'];
   this.currentTaskData['updatedAt'] = res?.updatedAt ? res?.updatedAt :this.currentTaskData['updatedAt'];
+  this.currentTaskData['pickAddr'] = res?.pickAddr ? res?.pickAddr :this.currentTaskData['pickAddr'];
+  this.currentTaskData['pickAddrLat'] = res?.pickAddrLat ? res?.pickAddrLat :this.currentTaskData['pickAddrLat'];
+  this.currentTaskData['pickAddrLon'] = res?.pickAddrLon ? res?.pickAddrLon :this.currentTaskData['pickAddrLon'];
   this.destination = {
     lat:res?.custAddrLat ? res?.custAddrLat :this.currentTaskData['custAddrLat'],
     lng:res?.custAddrLon ? res?.custAddrLon :this.currentTaskData['custAddrLon']
@@ -815,6 +826,7 @@ if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res
 for (let i = 0; i < this.userListData?.length;i++) {
   for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
       if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+        console.log(this.userListData[i]!.taskAssignList[j],"this.userListData[i]!.taskAssignList[j]")
         //this.userListData[i]!.taskAssignList[j]['createdAt'] = res?.createdAt;
         this.userListData[i]!.taskAssignList[j]['custAddr'] = res?.custAddr ? res?.custAddr :this.userListData[i]!.taskAssignList[j]['custAddr'];
         this.userListData[i]!.taskAssignList[j]['custAddrLat'] = res?.custAddrLat ? res?.custAddrLat :this.userListData[i]!.taskAssignList[j]['custAddrLat'];
@@ -823,7 +835,10 @@ for (let i = 0; i < this.userListData?.length;i++) {
         this.userListData[i]!.taskAssignList[j]['custMob'] = res?.custMob ? res?.custMob :this.userListData[i]!.taskAssignList[j]['custMob'];
         this.userListData[i]!.taskAssignList[j]['description'] = res?.description ? res?.description :this.userListData[i]!.taskAssignList[j]['description'];
         this.userListData[i]!.taskAssignList[j]['updatedAt'] = res?.updatedAt ? res?.updatedAt :this.userListData[i]!.taskAssignList[j]['updatedAt'];
-      
+        this.userListData[i]!.taskAssignList[j]['pickAddr'] = res?.pickAddr ? res?.pickAddr :this.userListData[i]!.taskAssignList[j]['pickAddr'];
+        this.userListData[i]!.taskAssignList[j]['pickAddrLat'] = res?.pickAddrLat ? res?.pickAddrLat :this.userListData[i]!.taskAssignList[j]['pickAddrLat'];
+        this.userListData[i]!.taskAssignList[j]['pickAddrLon'] = res?.pickAddrLon ? res?.pickAddrLon :this.userListData[i]!.taskAssignList[j]['pickAddrLon'];
+
         //this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
  
       }
@@ -867,10 +882,18 @@ for (let i = 0; i < this.userListData?.length;i++) {
       this.toastr.info("new address change pending by rider");
           for (let i = 0; i < this.userListData?.length;i++) {
             for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+              console.log(this.userListData[i]?.taskAssignList[j]?.taskId,res,"assign list")
                 if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = res?.addr;
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = res?.lat;
-                  this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = res?.lon;
+                 
+                  let addr ={
+                    addr:res?.addr,
+                    lat:res?.lat,
+                    lon:res?.lon
+                  }
+                  this.userListData[i].taskAssignList[j].addrApprPending = addr;
+                  console.log(this.userListData[i].taskAssignList[j],"this.userListData[i].taskAssignList[j]")
+                  // this.userListData[i].taskAssignList[j]addrApprPending']!.lat = res?.lat;
+                  // this.userListData[i].taskAssignList[j]['addrApprPending']!.lon = res?.lon;
                 }
             }
         }
@@ -895,9 +918,9 @@ for (let i = 0; i < this.userListData?.length;i++) {
               this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = "";
               this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = "";
               this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = "";
-              this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = res?.addr;
-              this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = res?.lat;
-              this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = res?.lon;
+              this.userListData[i].taskAssignList[j]['custAddr'] = res?.addr;
+              this.userListData[i].taskAssignList[j]['custAddrLat'] = res?.lat;
+              this.userListData[i].taskAssignList[j]['custAddrLon'] = res?.lon;
             }
         }
     }
@@ -956,11 +979,7 @@ for (let i = 0; i < this.userListData?.length;i++) {
     }
   ); 
   if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
-  this._api.getCompanyDetails().subscribe((res:any)=>{
-    console.log(res,"company res");
-    this._appContext.companySettingdata = res?.data;
-
-  })
+    this.getaddressdetails()
 
 }
  
@@ -986,7 +1005,33 @@ for(let i = 0;i < this.userListData?.length;i++){
 },6000)
  
   }
-
+//get config addresses data
+getaddressdetails(){
+  this._api.getaddressDetails().subscribe((res:any)=>{
+    console.log(res,"get address")
+    this._appContext.configAddress = res?.data;
+    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
+    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    console.log(this.selectedpickupaddressValue,"selectedValue")
+    // this.assignTaskForm.get('pickAddr.addr')?.setValue(selectedValue);
+    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
+    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
+    // console.log(this.assignTaskForm.value,"this.assignTaskForm.value")
+    // this.assignTaskForm.controls['address'].setValue(final);
+  },
+  err=>{
+    this.toastr.error(err?.error?.message);
+  }
+  )
+ }
+ //close config address popup function triggers
+ configaddressclose(ev){
+  // alert("map config")
+  // console.log(this._appContext.configAddress,"this._appContext.configAddress")
+  // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+  // console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
+ }
   //register company setting popup data
   companySettingsPopupFun(){
     this.dialog.open(CompanySettingsPopup,
@@ -998,7 +1043,17 @@ for(let i = 0;i < this.userListData?.length;i++){
   
   }
   
+//company config address start
+companyaddressPopupFun(){
+  this.dialog.open(CompanyAddressPopup,
+    {
+      width:'600px',
+      height:'500px',
+      panelClass: 'customer-address-popup', 
+    });
+}
 
+//config config address end
 
   distanceIntervalFun(){
    this.distanceInterval = setInterval(()=>{
@@ -1876,6 +1931,16 @@ this.adminupdatetaskData ={
   );
   this.currentTaskId = task?.taskId
   this.taskAssignupdateShow = true;
+  let pickaddr = [{
+    address:task?.pickAddr,
+    lat:task?.pickAddrLat,
+    lon:task?.pickAddrLon
+  }]
+  //this.selectedpickupaddressValue = pickaddr;
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  
+  console.log(this._appContext.selectedpickupaddressValue,"this.selectedpickupaddressValue")
 }
 updateTaskAssign(i,ind){
   this.loading = true;
@@ -1897,6 +1962,15 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
     //orderId:this.assignTaskForm.value.orderId
   }
 console.log(upadatetaskReq,"upadatetaskReq")
+let updatepickaddreqr = {
+  "pickAddr": {
+      "addr": this._appContext.selectedpickupaddressValue["address"],
+      "lat": this._appContext.selectedpickupaddressValue["lat"],
+      "lon": this._appContext.selectedpickupaddressValue["lon"]
+  },
+  "taskId": this.adminupdatetaskData?.taskData?.taskId
+}
+
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
   this.loading = false;
   console.log(res,"res checking for updating task details")
@@ -1912,6 +1986,24 @@ this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
         this.toastr.error(err?.error?.message);
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
 })
+this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res:any)=>{
+  this.loading = false;
+  console.log(res,"res checking for updating task details")
+  this.toastr.info("pickup address updated Successfully");
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+// this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
+  // this.assignTaskForm.reset();
+  // this.taskAssignupdateShow = false;
+}, err=>{
+        // this.loading = false;
+        // this.assignTaskForm.reset();
+        // this.taskAssignupdateShow = false;
+        // console.log(err,"eror")
+        this.toastr.error(err?.error?.message);
+        this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+})
+
  
 //new single endpoint imp stop here
 //   let desc = {
@@ -2337,7 +2429,13 @@ taskAssignForm(){
     'address':     [null, [Validators.required]],
     'orderId':     [null, [Validators.required]],
     'custName':    [null, [Validators.required]],
-    'description': [null, [Validators.required]]
+    'description': [null, [Validators.required]],
+    // 'pickAddr': 
+    // this.formBuilder.group({
+    //   'addr': ['',Validators.required],
+    //   'lat': [''],
+    //   'lon':['']
+    // })
 });
 }
 getTaskAssignErrorEmail() {
@@ -2354,9 +2452,12 @@ getTaskAssignErrorMobile() {
 cancelTaskAssign(item,ind){
   this.assignTaskForm.reset();
   this.taskAssignupdateShow = false;
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 addTaskAssign(item,ind){
   this.loading = true;
+  console.log(this._appContext.selectedpickupaddressValue,"selectedpickupaddressValue")
   let userUUID = item.userUUID.split(':')[1];
     let data= {"task" : {
       "orderId": this.assignTaskForm.value.orderId,
@@ -2366,15 +2467,24 @@ addTaskAssign(item,ind){
       "custMob" : this.assignTaskForm.value.mobile,
       "custAddr" : this.currentAddres,
       // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
-      "description" : this.assignTaskForm.value.description
+      "description" : this.assignTaskForm.value.description,
+      "pickAddr": {
+        "addr": this._appContext.selectedpickupaddressValue?.address,
+        "lat": this._appContext.selectedpickupaddressValue?.lat,
+        "lon": this._appContext.selectedpickupaddressValue?.lon
+    }
+
   }
   }
+  console.log(data,"create task data")
  
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     this.toastr.info(res?.message);
     this._logger.info("UI","create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
+    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     if(this.userListData[ind]['selectedTask'] == 0){
       this.getTaskassignData(item,0,ind);
     }

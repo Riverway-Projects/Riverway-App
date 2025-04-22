@@ -123,7 +123,7 @@ import { ScreensharePortalComponent } from "./portal/screenshare/screenshare.com
 import { CameraImagePopup, MapComponent,MapUnmapDevicePopup, UnmapDevicePopup,OtpPopup } from './map/map.component';
 import { MapUserviewComponent } from './map-userview/map-userview.component';
 import { MarkerComponent } from './marker/marker.component';
-import { CompanySettingsPopup,CustomerSettingsPopup, MapNavbarComponent } from './map-navbar/map-navbar.component';
+import { CompanyAddressPopup, CompanySettingsPopup,CustomerSettingsPopup, MapNavbarComponent } from './map-navbar/map-navbar.component';
 import { MarkeriwComponent } from './markeriw/markeriw.component';
 import { createGroupService } from './map/map.component';
 
@@ -159,6 +159,7 @@ import { ContactComponent } from './contact/contact.component';
 import { TermsAndconditionsComponent } from './terms-andconditions/terms-andconditions.component';
 import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -236,9 +237,12 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     ContactComponent,
     TermsAndconditionsComponent,
     PrivacyComponent,
-    FaqComponent
+    FaqComponent,
+    CompanyAddressPopup
   ],
-  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,CompanySettingsPopup,OtpPopup],
+  entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,
+  UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,
+  CompanySettingsPopup,OtpPopup,CompanyAddressPopup],
   imports: [
     MatDividerModule,
     FormsModule,
@@ -290,6 +294,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     MatSliderModule,
     MatButtonModule,
     MatCardModule,
+    MatFormFieldModule,
     MatInputModule,
     MatToolbarModule,
     MatSidenavModule,
