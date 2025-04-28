@@ -70,7 +70,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
  // distanceUTCTS = "";
  socketInfo="";
  firstTime:boolean= false;
- taskEta = "";
+ taskEta:any = "";
  autocompleteOptions;
  query: string = '';
  finaladdrshow:boolean = false;
@@ -730,15 +730,27 @@ export class DeliveryCustomerViewComponent implements OnInit {
     return 'Invalid time';
   }
 
-  if (seconds < 60) {
-    return `${seconds} seconds`;
-  } else if (seconds < 3600) {
-    return `${(seconds / 60).toFixed(2)} minutes`;
-  } else if (seconds < 86400) {
-    return `${(seconds / 3600).toFixed(2)} hours`;
-  } else {
-    return `${(seconds / 86400).toFixed(2)} days`;
-  }
+  // if (seconds < 60) {
+  //   return `${seconds} seconds`;
+  // } else if (seconds < 3600) {
+  //   return `${(seconds / 60).toFixed(2)} minutes`;
+  // } else if (seconds < 86400) {
+  //   return `${(seconds / 3600).toFixed(2)} hours`;
+  // } else {
+  //   return `${(seconds / 86400).toFixed(2)} days`;
+  // }
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+
+  const parts: string[] = [];
+  if (d > 0) parts.push(`${d} day${d !== 1 ? 's' : ''}`);
+  if (h > 0) parts.push(`${h} hour${h !== 1 ? 's' : ''}`);
+  if (m > 0) parts.push(`${m} minute${m !== 1 ? 's' : ''}`);
+  if (s > 0 && parts.length === 0) parts.push(`${s} second${s !== 1 ? 's' : ''}`); // only include seconds if it's the only thing
+
+  return parts.join(' ');
 }
 
 getTaskData(){
