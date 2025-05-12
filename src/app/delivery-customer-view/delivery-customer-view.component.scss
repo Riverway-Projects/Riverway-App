@@ -1879,6 +1879,13 @@ agm-map {
   padding: 0 15px;
   position: relative;
   }
+  .custom-close-icon{
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    position: relative;
+    top: 5px;
+  }
   .btn_close_send {
   float: right;
   position: absolute;
@@ -6460,6 +6467,21 @@ p{
   -moz-box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 70%);
   box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 70%);
 
+}
+.blink-me {
+  animation: blinker 1s linear infinite;
+  color: #ff7500;
+  font-weight: bold;
+  font-size: 22px;
+  position: relative;
+  padding: 0px 2px;
+  top: 5px;
+}
+
+@keyframes blinker {
+  50% {
+    opacity: 0;
+  }
 }
 @media only screen and (max-width:340px){
   .flex-icon-div{

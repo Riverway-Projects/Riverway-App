@@ -31,27 +31,29 @@ import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 import { GoogleMapsAPIWrapper, AgmMap} from '@agm/core';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component';
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
-
+import { Dialog } from 'primeng/dialog';
+import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
+ 
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
 declare var android: JavaScriptInterface;
-
+ 
 interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
   stopLocationStreaming()
 }
-
+ 
 @Injectable()
 export class createGroupService {
-
+ 
   @Output() change: EventEmitter<boolean> = new EventEmitter();
   @ViewChild("chatContainer", { read: ViewContainerRef }) chatContainer: any;
   show() {
     this.change.emit(true);
   }
 }
-
-
+ 
+ 
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
@@ -63,6 +65,7 @@ export class MapComponent {
   @Output() initMarker = new EventEmitter<any>();
   @ViewChild('scanner', { static: true }) scanner: NgxScannerQrcodeComponent;
   @ViewChild('map1') mapRef: ElementRef;
+  @ViewChild('trackerDialog') trackerDialog!: Dialog;
   // @ViewChild("markerContainer", { read: ViewContainerRef }) markerContainer: any;
   browserInterval;
   distanceInterval;
@@ -81,7 +84,7 @@ export class MapComponent {
   // searchText;
   apiURL;
   alertDict = {};
-
+ 
   first: Boolean = true;
   display: Boolean = true;
   showTip: Boolean = false;
@@ -95,14 +98,14 @@ export class MapComponent {
   lobservable: any;
   infowindow: any;
   // maximized: boolean = false;
-
+ 
   @HostBinding('class.is-open')
   isOpen = false;
   //map new start
-  
+ 
   username = "";
   markerCurrentUser;
-  public mcar = 
+  public mcar =
   "https://maps.google.com/mapfiles/kml/shapes/parking_lot_maps.png";
   public agmMarkers = [
     {
@@ -124,8 +127,8 @@ mobileEditField:boolean = false;
   currgeofenceData;
   scannerShow:boolean = false;
   approachData = [
-    {title:"Web App"},
-    {title:"Mobile App"} 
+    {title:"web"},
+    {title:"native"}
   ];
   currentUserDataMap;
   deviceId = "";
@@ -201,13 +204,13 @@ mobileEditField:boolean = false;
       address:'3rd Floor, No. 102, 1, Outer Ring Rd, Kamadhenu Nagar, B Narayanapura, Mahadevapura, Bengaluru, Karnataka 560016',
       riderName:'Shibin'
     },
-
+ 
   ]
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
   taskAssignIndex:number = null;
   taskAssignupdateShow:boolean = false;
-  SHARE_URL = "https://falcond.riverway.in/delivery"; 
+  SHARE_URL = "https://falcond.riverway.in/delivery";
   currentuserUUID: any;
   currentAddres ={addr:null,lat:null,lon:null};
   currentTaskId;
@@ -257,6 +260,19 @@ distance:any;
     taskIndex:null,
     userIndex:null
   };
+  isDropdownTriggered: any;
+  noAddressFound: boolean = false;
+  locationsocketStatus:boolean = false;
+  autocompleteOptions;
+  selectedValue ="";
+  foods = [
+    {value: 'steak-0', viewValue: 'Steak'},
+    {value: 'pizza-1', viewValue: 'Pizza'},
+    {value: 'tacos-2', viewValue: 'Tacos'},
+  ];
+  selectedfinalpickupaddressValue:any
+  selectedpickupaddressValue: any;
+
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -270,7 +286,7 @@ distance:any;
     private trackerApiSocketService: TrackerApiSocketService,
     private domsanitizer: DomSanitizer
   ) {
-
+ 
     this._appContext['lastandroidUpdatedTime'] = 0;
     this.eventObj = this._appContext.eventData;
     this.userObj = this._appContext.currentUser;
@@ -280,7 +296,7 @@ distance:any;
       $('#map').css('display', 'none');
       this.showCreate = true;
     }
-
+ 
     this._appContext.tipScreenTrigger.subscribe((data) => {
       if (data == "hide") {
         this.showTip = false;
@@ -290,14 +306,17 @@ distance:any;
       }
     });
     this.lobservable = this._locationservice.getObservable();
-
+ 
     // this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
       // this.trackerEventService.publishGF(data);
     // });
   }
-
-
+ 
+  ngAfterViewInit() {
+    this.trackerDialog.maximized = true; // Set the dialog to fullscreen
+  }
   ngOnInit() {
+    
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
@@ -324,11 +343,30 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           currentTS: new Date().getTime()
         };
           this.currentPosition = position;
-          this._logger.info("UI","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
+
+          console.log(this.currentPosition,"this.currentPosition")
+          this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
           if(this.currentPosition){
           this._api.getAllUsersForEvent().subscribe((users) => {
             let userList = users['data'];
-            this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
+            this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
             // for (let user in userList) {
             //   if (userList[user]['userUUID'] != this.userObj['userUUID']) {
             //     localStorage.setItem(userList[user]['userUUID'],"");
@@ -337,14 +375,14 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             //       // this.locservice.userEventsSubscribe(sdata);
             //     //  this._event.userEventsSubscribe(sdata);
             //     // }
-            
+           
             //   }
             //   this._appContext.userDict[userList[user]['userUUID']] = userList[user];
             // }
             let lati:any = this.currentPosition?.coords?.latitude
             let long:any = this.currentPosition?.coords?.longitude
           let lastLoc = {lat:lati,lng:long};
-          
+         
           for(let i = 0;i< users['data']?.length;i++){
               if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
                 this.lat = lati;
@@ -352,9 +390,10 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                 // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
                 this.currentUserDataMap = users['data'][i];
                 if(this.currentUserDataMap?.trackFrom == undefined){
-                  this.currentUserDataMap["trackFrom"] = "Web App";
-                  users['data'][i]["trackFrom"] = "Web App";
+                  this.currentUserDataMap["trackFrom"] = "web";
+                  users['data'][i]["trackFrom"] = "web";
                 }
+                this._logger.info("mapcomponent-currentuserdetails","current user details",{userUUID:users['data'][i].userUUID,trackfrom:this.currentUserDataMap["trackFrom"]})
                 this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
                 this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
                 let obj = {
@@ -368,11 +407,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   "locTS": position.timestamp,
                   "utcTS" : new Date().toISOString()
                 }
-                if(this.currentUserDataMap["trackFrom"] == "Web App"){
+                if(this.currentUserDataMap["trackFrom"] == "web"){
                 this.locservice.updateSocketLocation(obj);
                 }
               }else{
-                
+               
               }
               users['data'][i]['taskAssignList'] = [];
               users['data'][i]['utcTS'] = new Date().toDateString();
@@ -388,7 +427,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               users['data'][i]['markerShow'] = false;
               users['data'][i]['visible'] = true;
               users['data'][i]['selectedTask'] = 0;
-            
+           
               let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
                eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
               this._event.userEventsSubscribe(udata);
@@ -399,8 +438,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.userListData = users['data'];
             this.trackFromBrowser();
              let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
-    this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
-      this._logger.info("UI","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:users});
+      if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+        this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
+      this._logger.info("mapcomponent-getTaskAssignData initial status 0","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
     for(let i = 0; i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       this.userListData[i]['taskAssignList'] = res?.taskList;
@@ -410,19 +450,19 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
             this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
             this.audio?.nativeElement?.play();
-            
+           
           }
         }
       }
-      
+     
     }
-    
+   
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-  })
+    this._logger.error("mapcomponent-getTaskAssignData error initial status 0","getTaskAssignData API error",{ error:err?.error});
+        })
 //its related to task accepted data
-  this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
-    this._logger.info("UI","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+        this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
+    this._logger.info("mapcomponent-getTaskAssignData initial status 1","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     for(let i = 0; i < this.userListData?.length;i++){
       this.userListData['selectedTask'] = 1;
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -434,26 +474,26 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             console.log( this.userListData[i]['taskInprogressPopup']," this.userListData[i]['taskInprogressPopup']")
             // this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
             // this.audio?.nativeElement?.play();
-            
+           
           }
         }
       }
-      
+     
     }
-    
+   
     console.log("zooming")
     this.zoom =14;
     this._api.userControl = false;
     // this._api.userControlObs.next(false);
-    
-
+   
+ 
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-  })
-
+    this._logger.error("mapcomponent-getTaskAssignData API error","getTaskAssignData API error",{error:err?.error});
+        })
+ 
   //its related to task inprogress data
-  this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
-    this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+        this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
+    this._logger.info("mapcomponent-getTaskAssignData initial status 3","getTaskAssignData API response",{data:res});
     // for(let i = 0; i < this.userListData?.length;i++){
       // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
       // this.userListData[i]['taskAssignList'] = res?.taskList;
@@ -463,13 +503,13 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         //     this.userListData[i]['taskInprogressPopup'][j]['taskInprogressData'] = true;
         //     this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
         //     this.audio?.nativeElement?.play();
-            
+           
         //   }
         // }
       // }
-      
+     
     // }
-    
+   
     // let userData = this.userListData;
     for(let i = 0; i < this.userListData?.length;i++){
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -507,11 +547,11 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                 if(this._appContext.currentUser.userUUID == data){
                     this.endShow = true;
                 }else{
-                  
+                 
                 }
               }
             })
-          
+         
           
         }
         let sta = {title:"assigned",id:0}
@@ -520,31 +560,32 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         });
         this.selectedTaskForm.get('selectedStatus').setValue(sta)
       }
-      
+     
     }
     console.log("zooming")
     this.zoom =14;
     this._api.userControl = false;
     this.distanceIntervalFun();
     // this._api.userControlObs.next(false);
-    
-
+   
+ 
   },err=>{
-    this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-  })
-  this._logger.info("UI", "after get all users adding extra properties", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:this.userListData});
+    this._logger.error("mapcomponent-getTaskAssignData initial status 3 api error","getTaskAssignData API error",{error:err?.error});
+        })
+
+      }
   },
   err=>{
-            this._logger.error("UI","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+          this._logger.error("mapcomponent-getallusers api error","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
       })
         }
         });
       }
-      
+     
     });
-    
+   
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      this._logger.info("UI", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+      this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
       //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
       //       alert("true")
@@ -562,7 +603,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       //       }
       //       this.locservice.userRoomSubscribe(sdata.userUUID,useradded.locationHandler)
       //      this.userListData.push(useradded);
-      //        console.log(this.userListData,"this.userListData new user"); 
+      //        console.log(this.userListData,"this.userListData new user");
       //     }
       //  }
       const result = this.userListData?.filter((val:any) => val.userUUID == res?.userUUID);
@@ -598,7 +639,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
         //     },10000)
         //   }
         // }
-
+ 
         this.locservice.userRoomSubscribe(sdata.userUUID).subscribe(res=>{
           this.updateUserLocation(res);
           if(res && this.useraddedfitboundshow == true){
@@ -623,12 +664,12 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             },5000)
           }
         })
-      } 
-
-     
+      }
+ 
+    
     })
     this._event.userDetailsUpdateFromSocket().subscribe((res:any)=>{
-      this._logger.info("UI","user details updated Recived from socket",{data:res})
+      this._logger.info("mapcomponent-userDetailsUpdateFromSocket","user details updated Recived from socket",{data:res})
       if(res?.userUUID != this._appContext.currentUser.userUUID){
       for (let i = 0; i < this.userListData?.length;i++) {
         if(res?.userUUID == this.userListData[i]?.userUUID){
@@ -636,8 +677,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.userListData[i].userProfile = res?.userProfile ? res?.userProfile:this.userListData[i].userProfile;
             this.userListData[i].usermobile = res?.usermobile ? res?.usermobile:this.userListData[i].usermobile;
             this.userListData[i].useremail = res?.useremail ? res?.useremail:this.userListData[i].useremail;
-          
-          } 
+         
+          }
          }
         }
     })
@@ -649,25 +690,25 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.userListData.splice(i,1);
         }
       }
-      
-        this._logger.info("UI", 'User Removed Received', { eventObj: this.eventObj, userObj: this.userObj, component: "map" });
+     
+        this._logger.info("mapcomponent-userRemovedFromSocket", 'User Removed Received', {data:res});
   });
-
+ 
   this._event.adminTaskAssignToDelivery().subscribe((res:any)=>{
-    this._logger.info("UI","adminTaskAssignToDelivery event socket",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-adminTaskAssignToDelivery","adminTaskAssignToDelivery event socket",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     // for(let i = 0; i < this.userListData?.length;i++){
       let userUUID = this._appContext.currentUser.userUUID.split(':')[1];
       if(res?.taskerId == userUUID && res?.room == "user"){
         for(let i = 0; i < this.userListData?.length;i++){
           if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
         this._api.getTaskAssignData(res?.taskerId,0).subscribe((res1:any)=>{
-          this._logger.info("UI","getTaskAssignData API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
-        
+          this._logger.info("mapcomponent-getTaskAssignData 0","getTaskAssignData API response",{data:res1});
+       
             this.userListData[i]['taskAssignPopup'] = res1?.taskList;
             if(this.userListData[i]['selectedTask'] == 0){
               this.userListData[i]['taskAssignList'] = res1?.taskList;
             }
-            
+           
               for(let j = 0;j < this.userListData[i]['taskAssignPopup']?.length;j++){
                 if(this.userListData[i]['taskAssignPopup'][j]['taskId'] == res?.taskId){
                   this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
@@ -675,22 +716,22 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
                   this.audio?.nativeElement?.play();
                 }
               }
-           
+          
           
       
         },err=>{
-          this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+          this._logger.error("mapcomponent-getTaskAssignData API error 0 ","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
         })
       }
-            
+           
     }
-
+ 
       }
     // }
-   
+  
   })
   this._event.taskStatusUpdated().subscribe((res:any)=>{
-    this._logger.info("UI","taskStatusUpdated event soket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+    this._logger.info("mapcomponent-taskStatusUpdated","taskStatusUpdated event soket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
    let taskdata:any = {}
     for (let i = 0; i < this.userListData?.length;i++) {
       let userUUID = `User:${res?.taskerId}`;
@@ -704,15 +745,15 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
               //   this.currentTaskData = this.userListData[i]?.taskAssignList[j];
               //   this.currentTaskData['taskStatus'] = res['taskStatus'];
               // }
-             
+            
              // this.currentTaskData['taskStatus'] = res?.taskStatus;
               if(this.userListData[i]['selectedTask'] != res?.taskStatus){
                 this.userListData[i]?.taskAssignList.splice(j,1);
               }else{
-
+ 
               }
           }
-         
+        
         }
         if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
           if(res?.taskStatus == 1){
@@ -725,22 +766,22 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
             this.toastr.success(`${this.userListData[i]?.userName}- task In-progress`)
           }
           else{
-  
+ 
           }
-          
+         
         }
-
+ 
         if(this.userListData[i]['selectedTask'] == res?.taskStatus){
           this._api.getTaskAssignData(res?.taskerId,res?.taskStatus).subscribe((res1:any)=>{
             this.userListData[i]['taskAssignList'] = res1?.taskList;
-            this._logger.info("UI","getTaskAssignData API resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
+            this._logger.info("mapcompoent-getTaskAssignData res","getTaskAssignData API resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res1});
           },err=>{
-            this._logger.error("UI","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+            this._logger.error("mapcompoent-getTaskAssignData API error","getTaskAssignData API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
           })
         }
       }
     }
-
+ 
     // setTimeout(()=>{
     //   if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
     //     if(res?.taskStatus == 1){
@@ -753,17 +794,17 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     //       this.toastr.success(`${taskdata?.userName}- task In-progress`)
     //     }
     //     else{
-
+ 
     //     }
-        
+       
     //   }
     // },2000)
-
-
+ 
+ 
   })
 //new event for all task details recving in single event
 this._event.taskDetailsUpdated().subscribe((res:any)=>{
-
+ this._logger.info("mapcomponent-taskDetailsUpdated","reciving taskDetailsUpdated event",{data:res})
 console.log(res,"task map")
 if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res?.room === "task")){
   this.currentTaskData['custAddr'] = res?.custAddr ? res?.custAddr :this.currentTaskData['custAddr'];
@@ -773,70 +814,121 @@ if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res
   this.currentTaskData['custMob'] = res?.custMob ? res?.custMob :this.currentTaskData['custMob'];
   this.currentTaskData['description'] = res?.description ? res?.description :this.currentTaskData['description'];
   this.currentTaskData['updatedAt'] = res?.updatedAt ? res?.updatedAt :this.currentTaskData['updatedAt'];
+  this.currentTaskData['pickAddr'] = res?.pickAddr ? res?.pickAddr :this.currentTaskData['pickAddr'];
+  this.currentTaskData['pickAddrLat'] = res?.pickAddrLat ? res?.pickAddrLat :this.currentTaskData['pickAddrLat'];
+  this.currentTaskData['pickAddrLon'] = res?.pickAddrLon ? res?.pickAddrLon :this.currentTaskData['pickAddrLon'];
   this.destination = {
     lat:res?.custAddrLat ? res?.custAddrLat :this.currentTaskData['custAddrLat'],
     lng:res?.custAddrLon ? res?.custAddrLon :this.currentTaskData['custAddrLon']
   };
-  
+ 
 }
 for (let i = 0; i < this.userListData?.length;i++) {
   for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
       if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
+        console.log(this.userListData[i]!.taskAssignList[j],"this.userListData[i]!.taskAssignList[j]")
         //this.userListData[i]!.taskAssignList[j]['createdAt'] = res?.createdAt;
-        this.userListData[i]!.taskAssignList[j]['custAddr'] = res?.custAddr ? res?.custAddr :this.currentTaskData['custAddr'];
-        this.userListData[i]!.taskAssignList[j]['custAddrLat'] = res?.custAddrLat ? res?.custAddrLat :this.currentTaskData['custAddrLat'];
-        this.userListData[i]!.taskAssignList[j]['custAddrLon'] = res?.custAddrLon ? res?.custAddrLon :this.currentTaskData['custAddrLon'];
-        this.userListData[i]!.taskAssignList[j]['custEmail'] = res?.custEmail ? res?.custEmail :this.currentTaskData['custEmail'];
-        this.userListData[i]!.taskAssignList[j]['custMob'] = res?.custMob ? res?.custMob :this.currentTaskData['custMob'];
-        this.userListData[i]!.taskAssignList[j]['description'] = res?.description ? res?.description :this.currentTaskData['description'];
-        this.userListData[i]!.taskAssignList[j]['updatedAt'] = res?.updatedAt ? res?.updatedAt :this.currentTaskData['updatedAt'];
-       
-        //this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
+        this.userListData[i]!.taskAssignList[j]['custAddr'] = res?.custAddr ? res?.custAddr :this.userListData[i]!.taskAssignList[j]['custAddr'];
+        this.userListData[i]!.taskAssignList[j]['custAddrLat'] = res?.custAddrLat ? res?.custAddrLat :this.userListData[i]!.taskAssignList[j]['custAddrLat'];
+        this.userListData[i]!.taskAssignList[j]['custAddrLon'] = res?.custAddrLon ? res?.custAddrLon :this.userListData[i]!.taskAssignList[j]['custAddrLon'];
+        this.userListData[i]!.taskAssignList[j]['custEmail'] = res?.custEmail ? res?.custEmail :this.userListData[i]!.taskAssignList[j]['custEmail'];
+        this.userListData[i]!.taskAssignList[j]['custMob'] = res?.custMob ? res?.custMob :this.userListData[i]!.taskAssignList[j]['custMob'];
+        this.userListData[i]!.taskAssignList[j]['description'] = res?.description ? res?.description :this.userListData[i]!.taskAssignList[j]['description'];
+        this.userListData[i]!.taskAssignList[j]['updatedAt'] = res?.updatedAt ? res?.updatedAt :this.userListData[i]!.taskAssignList[j]['updatedAt'];
+        this.userListData[i]!.taskAssignList[j]['pickAddr'] = res?.pickAddr ? res?.pickAddr :this.userListData[i]!.taskAssignList[j]['pickAddr'];
+        this.userListData[i]!.taskAssignList[j]['pickAddrLat'] = res?.pickAddrLat ? res?.pickAddrLat :this.userListData[i]!.taskAssignList[j]['pickAddrLat'];
+        this.userListData[i]!.taskAssignList[j]['pickAddrLon'] = res?.pickAddrLon ? res?.pickAddrLon :this.userListData[i]!.taskAssignList[j]['pickAddrLon'];
 
+        //this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
+ 
       }
   }
 }
 })
   this._event.taskAddressUpdated().subscribe((res:any)=>{
-   this._logger.info("UI","taskAddressUpdated event socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+   this._logger.info("mapcomponent-taskAddressUpdated","taskAddressUpdated event socket resp",{data:res});
     if(this.currentTaskData?.taskId === res?.taskId && (res?.room === "event" || res?.room === "task")){
       this.currentTaskData['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;
       this.destination = {
         lat:res?.custAddr?.lat ? res?.custAddr?.lat:res?.custAddrLat,
         lng:res?.custAddr?.lon ? res?.custAddr?.lon:res?.custAddrLon
       };
-      
+     
     }
     for (let i = 0; i < this.userListData?.length;i++) {
       for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
           if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId){
             this.userListData[i].taskAssignList[j]['custAddr'] = res?.custAddr?.addr ? res?.custAddr?.addr:res?.custAddr;;
-
+ 
           }
       }
   }
   })
   this._event.taskMobileUpdated().subscribe((res:any)=>{
-    this._logger.info("UI","taskMobileUpdated event socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-     
+    this._logger.info("mapcomponent-taskMobileUpdated","taskMobileUpdated event socket resp",{data:res});
+    
      for (let i = 0; i < this.userListData?.length;i++) {
-       // let userUUID = this.userListData[i]?.userUUID.split(':')[1];
-       // if(userUUID === res?.taskerId){
        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
-         // if(this.userListData[i]?.taskAssignList[j].taskId ==  res?.taskId){
-           
            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "task")){
              this.userListData[i].taskAssignList[j]['custMob'] = res?.custMob;
- 
            }
-         // }
        }
-     // }
    }
    })
+   this._event.addrApprovalStatus().subscribe((res:any)=>{
+    console.log(res,"addrApprovalStatus")
+    this._logger.info("mapcomponent-addrApprovalStatus","addrApprovalStatus event socket resp",{data:res});
+    if(res?.status === "pending"){
+      this.toastr.info("new address change pending by rider");
+          for (let i = 0; i < this.userListData?.length;i++) {
+            for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+              console.log(this.userListData[i]?.taskAssignList[j]?.taskId,res,"assign list")
+                if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                 
+                  let addr ={
+                    addr:res?.addr,
+                    lat:res?.lat,
+                    lon:res?.lon
+                  }
+                  this.userListData[i].taskAssignList[j].addrApprPending = addr;
+                  console.log(this.userListData[i].taskAssignList[j],"this.userListData[i].taskAssignList[j]")
+                  // this.userListData[i].taskAssignList[j]addrApprPending']!.lat = res?.lat;
+                  // this.userListData[i].taskAssignList[j]['addrApprPending']!.lon = res?.lon;
+                }
+            }
+        }
+      }
+      if(res?.status === "rejected"){
+        this.toastr.error("new address change rejected by rider")
+        for (let i = 0; i < this.userListData?.length;i++) {
+          for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+              if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = "";
+                this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = "";
+                this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = "";
+              }
+          }
+      }
+    }
+    if(res?.status === "approved"){
+      this.toastr.info("new address change approved by rider")
+      for (let i = 0; i < this.userListData?.length;i++) {
+        for(let j= 0;j < this.userListData[i]?.taskAssignList?.length;j++){
+            if(this.userListData[i]?.taskAssignList[j]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+              this.userListData[i].taskAssignList[j]['addrApprPending']['addr'] = "";
+              this.userListData[i].taskAssignList[j]['addrApprPending']['lat'] = "";
+              this.userListData[i].taskAssignList[j]['addrApprPending']['lon'] = "";
+              this.userListData[i].taskAssignList[j]['custAddr'] = res?.addr;
+              this.userListData[i].taskAssignList[j]['custAddrLat'] = res?.lat;
+              this.userListData[i].taskAssignList[j]['custAddrLon'] = res?.lon;
+            }
+        }
+    }
+  }
 
+   })
   this.locservice.disconnectSocket().subscribe((res:any)=>{
-    this._logger.error("UI","location socket disconnected location socket resp",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+    this._logger.error("mapcomponent-disconnectSocket","location socket disconnected location socket resp",{data:res})
     for(let i=0;i < this.userListData?.length;i++){
         if(this.userListData[i]?.userUUID == res?.userUUID){
           console.log(this.userListData[i]?.userUUID,res,"checking")
@@ -857,17 +949,40 @@ for (let i = 0; i < this.userListData?.length;i++) {
                 },5000)
               }
             },100)
-            
+           
           }else{
             this.userListData[i]['isStatus'] = false;
             this.userListData[i]['isGreyOut'] = true;
           }
-         
+        
         }
     }
-
+ 
   })
 
+  this.locservice.connectionStatusSubject.subscribe(
+    (status) => {
+      console.log('Socket status changed:', status);
+      if(status === "connected" && this.locationsocketStatus == true){
+        this.locationsocketStatus = false;
+        if(this.userListData?.length > 1){
+          for(let uind=0;uind < this.userListData?.length;uind++){
+          let udata = { eventId: this._appContext.eventData['eventUUID'],userId:this.userListData[uind]['userUUID'], userUUID: this.userListData[uind]['userUUID'],
+          eventName: this._appContext.eventData['eventName'], userName: this.userListData[uind]['userName'], source: "web" };
+         this._event.userEventsSubscribe(udata);
+         this.locservice.userEventsSubscribe(udata);
+          }
+        }
+      }else{
+        this.locationsocketStatus = true;
+      }
+    }
+  ); 
+  if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
+    this.getaddressdetails()
+
+}
+ 
 setInterval(()=>{
 for(let i = 0;i < this.userListData?.length;i++){
   if(this.userListData[i]?.utcTS != undefined){
@@ -877,7 +992,7 @@ for(let i = 0;i < this.userListData?.length;i++){
     let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
     if(dif > 15){
       this.userListData[i]['isStatus'] = true;
-     
+    
     }else{
       this.userListData[i]['isStatus'] = false;
       this.userListData[i]['errorSelected'] = false;
@@ -885,11 +1000,61 @@ for(let i = 0;i < this.userListData?.length;i++){
      // this.statusShowClose();
     }
   }
-  
+ 
 }
 },6000)
-
+ 
   }
+//get config addresses data
+getaddressdetails(){
+  this._api.getaddressDetails().subscribe((res:any)=>{
+    console.log(res,"get address")
+    this._appContext.configAddress = res?.data;
+    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
+    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    console.log(this.selectedpickupaddressValue,"selectedValue")
+    // this.assignTaskForm.get('pickAddr.addr')?.setValue(selectedValue);
+    // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
+    // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
+    // console.log(this.assignTaskForm.value,"this.assignTaskForm.value")
+    // this.assignTaskForm.controls['address'].setValue(final);
+  },
+  err=>{
+    this.toastr.error(err?.error?.message);
+  }
+  )
+ }
+ //close config address popup function triggers
+ configaddressclose(ev){
+  // alert("map config")
+  // console.log(this._appContext.configAddress,"this._appContext.configAddress")
+  // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
+  // console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
+ }
+  //register company setting popup data
+  companySettingsPopupFun(){
+    this.dialog.open(CompanySettingsPopup,
+      {
+        width:'600px',
+        height:'500px',
+        panelClass: 'customer-settings-popup', 
+      });
+  
+  }
+  
+//company config address start
+companyaddressPopupFun(){
+  this.dialog.open(CompanyAddressPopup,
+    {
+      width:'600px',
+      height:'500px',
+      panelClass: 'customer-address-popup', 
+    });
+}
+
+//config config address end
+
   distanceIntervalFun(){
    this.distanceInterval = setInterval(()=>{
       if(this.deliveryloc?.lat != null && this.destination?.lat != null){
@@ -908,14 +1073,14 @@ for(let i = 0;i < this.userListData?.length;i++){
         service.getDistanceMatrix(req).then((response) => {
           this.distanceData = response?.rows[0]?.elements[0];
           let dir = {taskId :this.currentTaskData?.taskId, distance: this.distanceData,utcTS : new Date().toISOString()}
-          this.locservice.directionsUpdatedEmit(dir); 
+          this.locservice.directionsUpdatedEmit(dir);
           this._logger.info("UI","get Distance",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:dir});
           if(this.distanceData?.distance?.value < 100){
             let data = 'User:'+this.currentTaskData?.taskerId;
             if(this._appContext.currentUser.userUUID == data){
                 this.endShow = true;
             }else{
-              
+             
             }
           }
         })
@@ -957,13 +1122,13 @@ for(let i = 0;i < this.userListData?.length;i++){
          }
       }
     });
-     
+    
 }
   getUserUUId(id){
     let userUUID = id?.split(':')[1];
     return userUUID;
   }
-  getIconUrl(i){ 
+  getIconUrl(i){
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       // return 'green';
       return '../../assets/img/green-rw-marker-60.svg'
@@ -977,13 +1142,13 @@ for(let i = 0;i < this.userListData?.length;i++){
       //return 'red';
       return '../../assets/img/red-rw-marker-60.svg';
     }
-
-   
+ 
+  
   }
   getImageUrl(data){
     return this.userListData[data]?.userProfile != undefined ? this.userListData[data]?.userProfile :'../../assets/img/Default_dark_grey.svg'
   }
-  getcolor(i){ 
+  getcolor(i){
     if(i.userUUID == this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
       return 'green';
     }else if(i.userUUID != this.currentUserDataMap?.userUUID && (i?.isStatus == false || i?.isStatus == undefined) && (i?.isGreyOut == false || i?.isGreyOut == undefined)){
@@ -993,51 +1158,19 @@ for(let i = 0;i < this.userListData?.length;i++){
     }else if(i?.isGreyOut == true){
       return 'red';
     }
-
-   
+ 
+  
   }
-
+ 
   trackFromBrowser(){
-    if(this.currentUserDataMap?.trackFrom == "Web App"){
-      this._logger.info("UI","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+    if(this.currentUserDataMap?.trackFrom == "web"){
+      this._logger.info("mapcomponent-trackFromBrowser","trackfrombrowser function executing",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
       this.browserInterval = setInterval(()=>{
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
               (position) => {
-                if (position) { 
-                  // for(let i = 0;i< this.userListData?.length;i++){
-                    // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID){
-                        // let sendData = [{
-                        //                   userUUID:this.userListData[i].userUUID,
-                        //                   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-                        //                 }]
-                        // let latLng1 = {
-                        //   lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
-                        //   accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-                        //   heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-                        //   userName: this.userListData[i]['userName'], userUUID: this.userListData[i]['userUUID'], eventId: this.eventObj['eventUUID'],
-                        //   currentTS: new Date().getTime()
-                        // };
+                if (position) {
                         let obj;
-            
-                      //   if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator && this.currentTaskData != undefined && this.currentTaskData !=null){
-                      //   obj = {
-                      //     "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                      //     "accuracy": position.coords.accuracy,
-                      //     "altitude": position.coords.altitude,
-                      //     "altitudeAccuracy": position.coords.altitudeAccuracy,
-                      //     "heading": position.coords.heading,
-                      //     "speed": position.coords.speed,
-                      //     "loctimestamp": position.timestamp,
-                      //     // "userName": this._appContext.currentUser.userName,
-                      //     // "userUUID": this._appContext.currentUser.userUUID,
-                      //     // "eventId": this.eventObj['eventUUID'],
-                      //     "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
-                      //     "locTS": position.timestamp,
-                      //     "utcTS" : new Date().toISOString(),
-                      //     "taskId":this.currentTaskData?.taskId
-                      //   }
-                      // }else{
                         obj = {
                           "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
                           "accuracy": position.coords.accuracy,
@@ -1049,62 +1182,54 @@ for(let i = 0;i < this.userListData?.length;i++){
                           "locTS": position.timestamp,
                           "utcTS" : new Date().toISOString()
                         }
-                      // }
-                    // if(this.deliveryloc?.lat == position.coords.latitude && this.deliveryloc?.lng == position.coords.longitude){
-                    //   console.log("location from browser same",obj)
-                    //   // this._logger.info("UI", "it's not sending location to socket from map component why bec current and previous locations same", { component: "map", userUUID: this._appContext.currentUser['userUUID'], loc: latLng1});
-                    // }else{
-                      this._logger.info("UI", "sending location to socket from map component", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:obj});
-                      // this._trackerUsers.browserlocationPublished(obj);
-                      // this.locservice.updateLocation(latLng1);
-                      //sowmya is expecting the every 2 sec location sending
+                      this._logger.info("mapcomponent-trackFromBrowser sending location", "sending location to socket from map component", {data:obj});
                       this.locservice.updateSocketLocation(obj)
-
-                      
+ 
+                     
                     // }
-                      
+                     
                     // }
                   // }
-  
+ 
                 }
               },
               (error) => console.log(error)
             );
           } else {
-            this._logger.error("UI","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+            this._logger.error("mapcomponent-trackFromBrowser not supported by this browser","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
             alert('Geolocation is not supported by this browser.');
           // }
         }
         }, 2000);
   }else{
     clearInterval(this.browserInterval);
-    this._logger.info("UI","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+    this._logger.info("mapcomponent-clear the set interval for location","clear the set interval for location",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
   }
   }
   getsanitizeprofileurl(data){
     return this.domsanitizer.bypassSecurityTrustUrl(data);
   }
   getImageUr(data){
-    
+   
     if(data?.userUUID == this.currentUserDataMap?.userUUID){
       return data?.userProfile;
     }
-    
+   
   }
   showAllMarker1(){
     this.fitboundShow = false;
     this.fitboundShow = true;
     setTimeout(()=>{
-      
+     
       this.fitboundShow = false;
       this._api.useraddedfitboundshow = false;
       // this.fitboundShow = false;
     },1000)
-    
+   
   }
   onMapReady(map: google.maps.Map) {
     this.map = map;
-    
+   
   }
    // Function to fit bounds based on overlay coordinates
    showAllMarkers() {
@@ -1117,7 +1242,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       bounds.extend(new google.maps.LatLng(loc.lat, loc.lng));
       }
     });
-    
+   
     setTimeout(()=>{
       const padding = {
         top: 60,
@@ -1129,16 +1254,16 @@ for(let i = 0;i < this.userListData?.length;i++){
       setTimeout(()=>{
         this._api.userControl = false;
       },100)
-     
+    
     
     },100)
-    
+   
   }
   changeMapZoom(e: any): any {
     console.log(e,"map zooming")
     // this.zoom = e;
   }
-
+ 
   emailFormVal() {
     let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
@@ -1170,38 +1295,37 @@ for(let i = 0;i < this.userListData?.length;i++){
      '';
   }
  
- 
   getErrorMobile() {
     return this.mobileForm.get('mobile').hasError('required') ? 'Mobile is required' :
       this.mobileForm.get('mobile').hasError('pattern') ? 'Not a valid mobile number' :
      '';
   }
   emailSubmitng(){
-
+ 
   }
   otpngSubmit(){
-
+ 
   }
   mobilengSubmit(){
-
+ 
   }
   mobileSubmit(){
     this.mobileOtp = true;
     this.mobileField = false;
     this._api.smsSend(this.mobileForm.value.mobile).subscribe((data) => {
-      this._logger.info("UI","sms Send API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-mobileSubmit","sms Send API response",{data:data});
     },err=>{
-      this._logger.error("UI","sms send API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:err?.error});
+      this._logger.error("mapcomponent-mobileSubmit-error","sms send API error",{data:err?.error});
     });
-    
+   
   }
   mobileOtpSubmit(){
     this._api.verifySms(this.mobileOtpForm.value.otp, this.mobileForm.value.mobile).subscribe((data:any) => {
-      this._logger.info("UI","verifySms API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-mobileOtpSubmit","verifySms API response",{data:data});
       // this._appContext.currentUser['verifiedmobile'] = this.mobileForm.value.mobile;
       let currentUser;
       if(data?.status == false){
-       this.mobileOtpForm.controls['otp'].setValue(null);   
+       this.mobileOtpForm.controls['otp'].setValue(null);  
        this.mobileOtpForm.controls['otp'].setValidators(Validators.required);
         this.otpmsg = "Invalid OTP";
       }else{
@@ -1214,73 +1338,73 @@ for(let i = 0;i < this.userListData?.length;i++){
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['usermobile'] = data?.data['usermobile'];
                 this.currentUserDataMap['usermobile'] = data?.data['usermobile'];
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
-                this.mobileOtpForm.controls['otp'].setValue(null);   
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+                this.mobileOtpForm.controls['otp'].setValue(null);  
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow changed mobile no sucessfully", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("mapcomponent-mobileOtpSubmit-updateUserDetails", "Self Marker InfoWindow changed mobile no sucessfully", {data:data});
           })
       }
     },err=>{
-      this._logger.error("UI","verify sms API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+      this._logger.error("mapcomponent-mobileOtpSubmit-updateUserDetails-error","verify sms API error",{error:err?.error});
     });
   }
   mobileotpngSubmit(){
-
+ 
   }
   emailSubmit(){
   this.emailField = false;
   this.otpField = true;
   this._api.mailSend(this.emailForm.value.email).subscribe((data) => {
-    this._logger.info("UI","mailSend API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+    this._logger.info("mapcomponent-emailSubmit","mailSend API response",{data:data});
   },err=>{
-    this._logger.error("UI","mailSend API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+    this._logger.error("mapcomponent-emailSubmit-error","mailSend API error",{error:err?.error});
   });
   }
   otpSubmit(){
     this._api.verifyEmail(this.otpForm.value.otp, this.emailForm.value.email).subscribe((data:any) => {
-      this._logger.info("UI","verifyEmail API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this._logger.info("mapcomponent-otpSubmit","verifyEmail API response",{data:data});
       // this._appContext.currentUser['verifiedemail'] = this.emailForm.value.email;
       let currentUser;
       if(data?.status == false){
-        this.otpForm.controls['otp'].setValue(null);   
+        this.otpForm.controls['otp'].setValue(null);  
         this.otpForm.controls['otp'].setValidators(Validators.required);
         this.otpmsg = "Invalid OTP";
       }else{
         let useremailReq = {useremail:this.emailForm.value.email};
           this.apiService.updateUserDetails(useremailReq).subscribe((data:any) => {
-            this._logger.info("UI","updateUserDetails",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("UI","updateUserDetails",{data:data});
             this.otpField = false;
             this.emailField = true;
             this.emailEditField = false;
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['useremail'] = data?.data?.useremail;
                 this.currentUserDataMap['useremail'] = data?.data?.useremail;
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
-                this.otpForm.controls['otp'].setValue(null);   
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+                this.otpForm.controls['otp'].setValue(null);  
               }
-            this._logger.info("UI", "Self Marker InfoWindow changed E-Mail sucessfully", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
+            this._logger.info("mapcomponent-otpSubmit-updateUserDetails", "Self Marker InfoWindow changed E-Mail sucessfully", {data: data });
           },err=>{
-            this._logger.error("UI","updateUserDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+            this._logger.error("mapcomponent-otpSubmit-updateUserDetails-error","updateUserDetails API error",{error:err?.error});
           })
       }
     },err=>{
-      this._logger.error("UI","verifyEmail API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+      this._logger.error("mapcomponent-otpSubmit-error","verifyEmail API error",{error:err?.error});
     });
   }
-onFocusOutEventForUsername(ev,i){ 
+onFocusOutEventForUsername(ev,i){
   if(ev.target.value != ""){
     let userNameReq = {userName:ev.target.value}
     this.apiService.updateUserDetails(userNameReq).subscribe((data:any) => {
       this._appContext.currentUser['userName'] =  data?.data['userName'];
       this.userObj = this._appContext.currentUser;
       this.username =  data?.data['userName'];
-      this.currentUserDataMap['userName'] = data?.data['userName']; 
-      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
-      this._logger.info("UI", "Self Marker InfoWindow Edited User Name", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this.currentUserDataMap['userName'] = data?.data['userName'];
+      this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
+      this._logger.info("mapcomponent-onFocusOutEventForUsername", "Self Marker InfoWindow Edited User Name", {data:data});
     },err=>{
-      this._logger.error("UI","update user details API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+      this._logger.error("mapcomponent-onFocusOutEventForUsername-error","update user details API error",{error:err?.error})
     })
   }else{
   }
@@ -1288,7 +1412,7 @@ onFocusOutEventForUsername(ev,i){
   cameraimagepopup(i,ind) {
     let dialogRef = this.dialog.open(CameraImagePopup,
       {
-
+ 
         data: [i,ind],
          panelClass: 'customcamerimagepopup'
       });
@@ -1296,23 +1420,23 @@ onFocusOutEventForUsername(ev,i){
         if(result?.events == 'editProfile'){
           let userProfileReq = {userProfile:result?.data?.userPhoto}
           this.apiService.updateUserDetails(userProfileReq).subscribe((data:any) => {
-            this._logger.info("UI","updateUserDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+            this._logger.info("mapcomponent-cameraimagepopup","updateUserDetails API response",{data:data});
               if(this.currentUserDataMap?.userUUID == data?.data?.userUUID){
                 this._appContext.currentUser['userProfile'] = data?.data?.userProfile;
                 this.currentUserDataMap['userProfile'] = data?.data?.userProfile;
-                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+                this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
               }
             // }
             // globalModal.loaderModal.setAttribute('style', 'display:none'); // hide loader
-            this._logger.info("UI", "Self Marker InfoWindow profile picture", { component: "map", userUUID:  this._appContext.currentUser['userUUID'], data: data });
+            this._logger.info("mapcomponent-cameraimagepopup-currentuserdetails changed", "Self Marker InfoWindow profile picture", {data:this.currentUserDataMap});
           },err=>{
-            this._logger.error("UI","updateUserDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:err?.error});
+            this._logger.error("mapcomponent-cameraimagepopup-error","updateUserDetails API error",{data:err?.error});
           })
         }else{
         }
       })
   }
-
+ 
   mapDevicePopup() {
     let dialogRef = this.dialog.open(MapUnmapDevicePopup,
       {
@@ -1331,7 +1455,7 @@ onFocusOutEventForUsername(ev,i){
   }
   onBoundsChange(bounds: google.maps.LatLngBounds) {
   }
-
+ 
   centerChanged(ev){
     console.log(ev,"Map center changed:");
     this.lat = null;
@@ -1339,14 +1463,14 @@ onFocusOutEventForUsername(ev,i){
     this.fitboundShow = false;
     this._api.userControl = true;
   //  this._api.userControlObs.next(true);
-  
+ 
     }
     normalMode(){
       this._api.userControl = false;
     }
   mapNavUserListDropdown(ev){
     let users = this.userListData;
-
+ 
     // this.zoom = null;
     this.lat = null;
     this.lng = null;
@@ -1362,27 +1486,27 @@ onFocusOutEventForUsername(ev,i){
       // //  let final = users;
       //  this.userListData = [];
        setTimeout(()=>{
-        
+       
       //  this.userListData = users;
        let last = JSON.parse(this.userListData[i]?.lastLoc);
        this.lat = last?.lat;
-       this.lng = last?.lng; 
+       this.lng = last?.lng;
        this.zoom = 15;
-      
+     
       },0);
       // setTimeout(()=>{
       //   this.lat = null;
       //   this.lng = null;
       // },10);
-     
+    
         }else{
           this.toastr.error("No location")
         }
       }
     }
   }
-  
-  // private setCurrentLocation() { 
+ 
+  // private setCurrentLocation() {
   //   if ('geolocation' in navigator) {
   //     navigator.geolocation.getCurrentPosition((position) => {
   //       this.currentPosition = position;
@@ -1401,7 +1525,7 @@ onFocusOutEventForUsername(ev,i){
   //             }
   //             this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
   //             this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
-             
+            
   //           }
   //         }
   //         this.userListData = users['usersData']
@@ -1417,21 +1541,21 @@ onFocusOutEventForUsername(ev,i){
       this._logger.info("UI","getAllGFDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
       this._appContext.geoFenceList = [];
       let gfList = data['gfList'];
-      this.gfListData = data['gfList']; 
+      this.gfListData = data['gfList'];
       if (this.gfListData.length > 0) {
         for(let i = 0; i < this.gfListData?.length;i++){
           setTimeout(()=>{
-          this._appContext.geoFenceList.push(this.gfListData[i]['geofence']['fenceDetails']);  
+          this._appContext.geoFenceList.push(this.gfListData[i]['geofence']['fenceDetails']); 
     },500)
-   
+  
         }
-        
+       
       }
     },err=>{
       this._logger.error("UI","getAllGFDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
     })
   }
-  
+ 
   //  public updateMarkers(msg:any){
   //   this.agmMarkers = [];
   //    for (let i = 0; i < this.userListData?.length;i++) {
@@ -1439,8 +1563,8 @@ onFocusOutEventForUsername(ev,i){
   //       let lastLoc = {lat:msg[0].Lat,lng:msg[0].Lng}
   //       this.userListData[i].lastLoc = JSON.stringify(lastLoc)
   //     }
-     
-  //    } 
+    
+  //    }
   //   if(msg[0].FenceResult != ""){
   //     for(let gi = 0; gi < this.gfListData?.length;gi++){
   //       if(msg[0].FenceId === this.gfListData[gi].geofence?.fenceDetails?.fenceId){
@@ -1448,7 +1572,7 @@ onFocusOutEventForUsername(ev,i){
   //         this.toastr.success(` ${this.gfListData[gi].geofence?.fenceDetails?.fenceName} ${msg[0].FenceResult}`);
   //       }
   //     }
-     
+    
   //   }
   //   }
     getRadius(data){
@@ -1473,12 +1597,15 @@ onFocusOutEventForUsername(ev,i){
     this._api.exitGroup(ed).subscribe((res:any)=>{
       this._logger.info("UI","exitGroup API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
       console.log(res,"exit group response")
+      this._event.disconnectSocketfromclient();
+      this.locservice.disconnectSocketfromclient();
+      
     },err=>{
       this._logger.error("UI","exitGroup API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
     })
     // this.dialogMaximizedClose(event)
     this._api.headerDialogMin.next(false);
-  } 
+  }
   getScanner(data){
     this.scannerShow = true;
       data.start();
@@ -1492,22 +1619,21 @@ onFocusOutEventForUsername(ev,i){
         this.qrScanMessage.code = 1;
         this.qrScanMessage.title = "QR code scanned sucessfully"
         this.deviceId = sp[1];
-        
+       
       }else{
         this.qrInputShow = true;
         this.qrshow = true;
         this.qrScanMessage.code = 0;
         this.deviceId = "";
         this.qrScanMessage.title = "Invalid QR code";
-        
+       
       }
       this.scannerShow = false;
         data.stop();
     }else{
     }
-   
+  
   }
- 
   mapDevicetoUser(deviceId){
     this._api.IOTMapDeviceToUser(deviceId,this.currentUserDataMap?.userUUID).subscribe((res:any)=>{
       if(res.status == 200){
@@ -1519,11 +1645,11 @@ onFocusOutEventForUsername(ev,i){
               this.userListData[i]['deviceId'] = deviceId;
             }
           }
-         
+        
       }else{
         this.toastr.error(res?.message);
       }
-      
+     
     })
   }
   unMapDevice(i){
@@ -1533,8 +1659,8 @@ onFocusOutEventForUsername(ev,i){
         width:'400px',
         height:'300px',
         panelClass: 'feature-coming-popup',
-       
-      }); 
+      
+      });
       // unmapDevice
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'unmapDevice'){
@@ -1553,9 +1679,9 @@ onFocusOutEventForUsername(ev,i){
         }else{
         }
       })
-
+ 
   }
-
+ 
   //map start
 getLat(data){
   if(data != undefined || data != null){
@@ -1564,7 +1690,7 @@ getLat(data){
   }else{
     return null;
   }
-  
+ 
   }
   getLng(data){
     if(data != undefined || data != null){
@@ -1581,8 +1707,8 @@ getLat(data){
           width:'400px',
           height:'300px',
           panelClass: 'feature-coming-popup',
-         
-        }); 
+        
+        });
     }
     markerDragEnd(m, event){
     }
@@ -1601,7 +1727,7 @@ getLat(data){
         setTimeout(() => {
           this.userListData[i].visible = true;
         },0);
-
+ 
        }
      }
       this.markerCurrentUser = m;
@@ -1615,9 +1741,9 @@ getLat(data){
   //   if (this.previous) {
   //     this.previous?.close();
   // }
-  
+ 
   // this.previous = infowindow;
-  
+ 
     }
     clickedDirMarker(){
       this.dirInfo = true;
@@ -1636,7 +1762,7 @@ getLat(data){
      }
      if(gap >= 60 && gap < 3600){
        let hour = Math.floor(gap / 60);
-      
+     
        this.userListData[i]['timeGap'] = hour + 'mins'
      }
      if(gap >= 3600 && gap < 86400){
@@ -1677,7 +1803,7 @@ getLat(data){
       this.radiusLat = $event.coords.lat;
       this.radiusLong = $event.coords.lng;
     }
-  
+ 
     event(type,$event) {
       this.radius = $event;
     }
@@ -1687,15 +1813,15 @@ getLat(data){
       }else if(data == 'mobile'){
         this.mobileEditField = true;
       }
-    
+   
     }
     copyURL(source?) {
-    
+   
       let isActive = $('#share_modal_id').hasClass('active');
       if (source) {
         $('#share_media_modal').css('display', 'none');
         $('.alert').css('display', 'block');
-  
+ 
         setTimeout(() => {
           $('.alert').css('display', 'none');
         }, 2000)
@@ -1703,7 +1829,7 @@ getLat(data){
           $("#share_modal_id").toggleClass('active');
         }
       }
-  
+ 
       let dummy = document.createElement('input')
       document.body.appendChild(dummy);
       dummy.value = this.SHARE_URL;
@@ -1717,7 +1843,7 @@ getLat(data){
         selection.addRange(range);
         dummy.setSelectionRange(0, 999999);
        // this._logger.info("UI", 'Sharing Link Through Copy. Link Copied.IOS.', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
-  
+ 
       } else {
         dummy.select();
        // this._logger.info("UI", 'Link Copied to clipboard from map-navbar.component', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "copy", component: "Navbar" });
@@ -1746,7 +1872,7 @@ getLat(data){
         this.mobileOtp = false;
       }
     }
-
+ 
   validateEmail(sEmail) {
     var reEmail = /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/;
     if (!sEmail.match(reEmail)) {
@@ -1776,9 +1902,8 @@ getTaskassignData(i,status,ind){
 //       this.locservice.taskSubscribe(evTaskId);
 //     }
     this.userListData[ind]['taskAssignList']=res?.taskList;
- 
     this.loading = false;
-
+ 
   },
   err=>{
     console.log(err,"eror");
@@ -1788,11 +1913,11 @@ getTaskassignData(i,status,ind){
   })
 }
 taskAssignEdit(task,index,gind){
- this.adminupdatetaskData ={
+this.adminupdatetaskData ={
   taskData:task,
   taskIndex:index,
   userIndex:gind
- }
+}
   this.assignTaskForm.setValue(
     {
       email:task?.custEmail,
@@ -1801,16 +1926,26 @@ taskAssignEdit(task,index,gind){
       orderId:task?.orderId,
       custName:task?.custName,
       description:task?.description
-
+ 
     }
   );
   this.currentTaskId = task?.taskId
   this.taskAssignupdateShow = true;
+  let pickaddr = [{
+    address:task?.pickAddr,
+    lat:task?.pickAddrLat,
+    lon:task?.pickAddrLon
+  }]
+  //this.selectedpickupaddressValue = pickaddr;
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  
+  console.log(this._appContext.selectedpickupaddressValue,"this.selectedpickupaddressValue")
 }
 updateTaskAssign(i,ind){
   this.loading = true;
 //new single endpoint imp start here
-
+ 
 console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
   let upadatetaskReq = {
     taskId:this.adminupdatetaskData?.taskData?.taskId,
@@ -1819,17 +1954,28 @@ console.log(this.adminupdatetaskData,"this.adminupdatetaskData")
       addr:this.adminupdatetaskData?.taskData?.custAddr,
       lat:this.adminupdatetaskData?.taskData?.custAddrLat,
       lon:this.adminupdatetaskData?.taskData?.custAddrLon
-      }, 
+      },
     custMob: this.assignTaskForm.value.mobile,
     custEmail:this.assignTaskForm.value.email,
-    taskDesc:this.assignTaskForm.value.description
+    taskDesc:this.assignTaskForm.value.description,
+    //custName:this.assignTaskForm.value.custName,
+    //orderId:this.assignTaskForm.value.orderId
   }
 console.log(upadatetaskReq,"upadatetaskReq")
+let updatepickaddreqr = {
+  "pickAddr": {
+      "addr": this._appContext.selectedpickupaddressValue["address"],
+      "lat": this._appContext.selectedpickupaddressValue["lat"],
+      "lon": this._appContext.selectedpickupaddressValue["lon"]
+  },
+  "taskId": this.adminupdatetaskData?.taskData?.taskId
+}
+
 this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
   this.loading = false;
   console.log(res,"res checking for updating task details")
-  this.toastr.info(res?.message);
- // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
+  this.toastr.info("Task updated Successfully");
+// this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
   this.assignTaskForm.reset();
   this.taskAssignupdateShow = false;
 }, err=>{
@@ -1840,7 +1986,25 @@ this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
         this.toastr.error(err?.error?.message);
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
 })
+this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res:any)=>{
+  this.loading = false;
+  console.log(res,"res checking for updating task details")
+  this.toastr.info("pickup address updated Successfully");
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+// this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
+  // this.assignTaskForm.reset();
+  // this.taskAssignupdateShow = false;
+}, err=>{
+        // this.loading = false;
+        // this.assignTaskForm.reset();
+        // this.taskAssignupdateShow = false;
+        // console.log(err,"eror")
+        this.toastr.error(err?.error?.message);
+        this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+})
 
+ 
 //new single endpoint imp stop here
 //   let desc = {
 //     taskId:this.currentTaskId,
@@ -1902,7 +2066,7 @@ let task = {
   "taskId": data?.taskId,
   "taskStatus" : 1
   }
-  
+ 
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
     console.log(res,"res")
     if(res?.status ==  "success"){
@@ -1942,9 +2106,9 @@ let task = {
             console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
           }
         }
-
+ 
       }
-      
+     
     }
     if(this.userListData[i]['selectedTask'] == 1){
       let taskdataStore = data;
@@ -1953,7 +2117,7 @@ let task = {
       console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
     }
     this.audioPath = "";
-    this.audio.nativeElement?.stop();  
+    this.audio.nativeElement?.stop(); 
     
     // for(let i = 0; i < this.userListData?.length;i++){
     //   if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
@@ -1979,7 +2143,7 @@ let task = {
     //   })
     //     // }
     //   }
-      
+     
     // }
   }
   },
@@ -1991,7 +2155,7 @@ let task = {
   this.audio.nativeElement?.stop();
   }
   );
-  
+ 
   
   
 }
@@ -2005,7 +2169,7 @@ let task = {
   "taskId": data?.taskId,
   "taskStatus" : 3
   }
-  
+ 
   this._api.updateTaskStatus(task).subscribe((res:any)=>{
     this.currentTaskData = data;
     this.currentTaskData['taskStatus'] = 3;
@@ -2015,7 +2179,7 @@ let task = {
     }
     // let task:any = data;
     // task.taskStatus = "3"
-    
+   
     // this._event.taskSubscribe(evTaskId);
     // this.locservice.taskSubscribe(evTaskId);
     this.toastr.info(res?.message);
@@ -2029,13 +2193,13 @@ let task = {
        //removing or adding assignlist data
        for(let jnd =0;this.userListData[i]?.taskAssignList?.length;jnd++){
         if(this.userListData[i]?.taskAssignList[jnd]?.taskId == data?.taskId){
-         
+        
           if(this.userListData[i]['selectedTask'] == 1){
             this.userListData[i]?.taskAssignList.splice(jnd,1);
             console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
           }
         }
-
+ 
       }
       if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
           let comp = JSON.parse(this.userListData[i].lastLoc);
@@ -2061,7 +2225,7 @@ let task = {
       })
         // }
       }
-     
+    
       
     }
     if(this.userListData[i]['selectedTask'] == 3){
@@ -2079,17 +2243,17 @@ let task = {
     this._logger.error("UI","update Task Status API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:task});
   }
   );
-  
+ 
 }
-
-
+ 
+ 
 rejectTask(user,data,i,j){
   this.loading = true;
   let task = {
     "taskId": data?.taskId,
     "taskStatus" : -1
     }
-   
+  
     this._api.updateTaskStatus(task).subscribe((res:any)=>{
       this.toastr.info(res?.message);
       this._logger.info("UI","update Task Status API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
@@ -2106,9 +2270,9 @@ rejectTask(user,data,i,j){
             console.log(this.userListData[i]?.taskAssignList,"this.userListData[i]?.taskAssignList")
           }
         }
-
+ 
       }
-      
+     
     }
     if(this.userListData[i]['selectedTask'] == -1){
       let taskdataStore = data;
@@ -2133,8 +2297,8 @@ rejectTask(user,data,i,j){
         width:'300px',
         height:'500px',
         panelClass: 'otp-popup',
-       
-      }); 
+      
+      });
       dialogRef.afterClosed().subscribe((result:any) => {
         console.log(result,"result");
         if(result?.type === 'rider-otp'){
@@ -2149,7 +2313,7 @@ rejectTask(user,data,i,j){
       "taskStatus" : 2,
       "otp":result?.data
       }
-     
+    
       this._api.updateTaskStatus(task).subscribe((res:any)=>{
         console.log(res,"end task status")
         this.toastr.info(res?.message);
@@ -2178,7 +2342,7 @@ rejectTask(user,data,i,j){
             }
           }
         }
-       
+      
        
       },
       err=>{
@@ -2187,15 +2351,70 @@ rejectTask(user,data,i,j){
         this._logger.error("UI","update Task Status API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error,req:task});
       }
       )
-     
+    
     }
 handleAddressChange(address: any) {
+  console.log(address,"address")
+  this.noAddressFound = false;
+  this.finaladdrshow = false;
   let addr = address?.name ? address?.name +',':'';
   let final = addr + address.formatted_address;
   this.currentAddres.addr = final;
   this.currentAddres.lat = address.geometry.location.lat();
   this.currentAddres.lon = address.geometry.location.lng();
+  this.assignTaskForm.controls['address'].setValue(final);
+  // placesRef.reset();
 }
+query: string = '';
+finaladdrshow:boolean = false;
+handleInputChange(input: any,placesRef: any): void {
+  this.finaladdrshow = true;
+  this.query = input.target.value;
+  if(placesRef?.place != undefined){
+  }
+
+  if(this.currentAddres.addr == this.assignTaskForm.value.address){
+    this.finaladdrshow = false;
+  }else{
+      if (input.isTrusted) {
+      this.triggerDropdown();
+      }
+    
+  }
+  
+}
+
+// Trigger the dropdown manually after paste
+onPaste(event: ClipboardEvent,placesRef): void {
+  this.noAddressFound = true;
+  this.finaladdrshow = true;
+  const inputElement = event.target as HTMLInputElement
+  const autocomplete = new google.maps.places.Autocomplete(inputElement);
+  google.maps.event.addListener(autocomplete, 'place_changed', () => {
+    const place = autocomplete.getPlace();
+    // this.invokeEvent(place);
+    this.handleAddressChange(place);
+  });
+}
+ 
+// Manually trigger dropdown display
+triggerDropdown(): void {
+  if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+    this.finaladdrshow = true;
+  }
+ 
+  const inputElement = document.querySelector(
+    'input[ngx-google-places-autocomplete]'
+  ) as HTMLInputElement;
+  if (inputElement) {
+    const event = new Event('input', { bubbles: true });
+    inputElement.dispatchEvent(event);
+  }
+}
+ 
+onChange(ev){
+}
+ 
 taskAssignForm(){
   let emailregex: RegExp = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
   let mobNumberPattern: RegExp = /^((\\+91-?)|0)?[0-9]{10}$/
@@ -2210,11 +2429,17 @@ taskAssignForm(){
     'address':     [null, [Validators.required]],
     'orderId':     [null, [Validators.required]],
     'custName':    [null, [Validators.required]],
-    'description': [null, [Validators.required]]
- });
+    'description': [null, [Validators.required]],
+    // 'pickAddr': 
+    // this.formBuilder.group({
+    //   'addr': ['',Validators.required],
+    //   'lat': [''],
+    //   'lon':['']
+    // })
+});
 }
 getTaskAssignErrorEmail() {
-  
+ 
   return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
     this.assignTaskForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
    '';
@@ -2227,9 +2452,12 @@ getTaskAssignErrorMobile() {
 cancelTaskAssign(item,ind){
   this.assignTaskForm.reset();
   this.taskAssignupdateShow = false;
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 addTaskAssign(item,ind){
   this.loading = true;
+  console.log(this._appContext.selectedpickupaddressValue,"selectedpickupaddressValue")
   let userUUID = item.userUUID.split(':')[1];
     let data= {"task" : {
       "orderId": this.assignTaskForm.value.orderId,
@@ -2239,19 +2467,28 @@ addTaskAssign(item,ind){
       "custMob" : this.assignTaskForm.value.mobile,
       "custAddr" : this.currentAddres,
       // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
-      "description" : this.assignTaskForm.value.description
+      "description" : this.assignTaskForm.value.description,
+      "pickAddr": {
+        "addr": this._appContext.selectedpickupaddressValue?.address,
+        "lat": this._appContext.selectedpickupaddressValue?.lat,
+        "lon": this._appContext.selectedpickupaddressValue?.lon
+    }
+
   }
   }
-  
+  console.log(data,"create task data")
+ 
   this._api.createTaskAssign(data).subscribe((res:any)=>{
     this.toastr.info(res?.message);
     this._logger.info("UI","create Task Assign API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
     this.loading = false;
     this.assignTaskForm.reset();
+    this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
+    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     if(this.userListData[ind]['selectedTask'] == 0){
       this.getTaskassignData(item,0,ind);
     }
-   
+  
   },
   err=>{
     console.log(err,"eror");
@@ -2262,8 +2499,8 @@ addTaskAssign(item,ind){
   }
   )
   // })
-
-
+ 
+ 
 }
 taskStatusSel(ev,data,index){
   this.userListData[index]['selectedTask'] = ev?.id;
@@ -2285,7 +2522,7 @@ getGeoLocation(address: string): Observable<any> {
       });
   });
 }
-
+ 
 userInfoShowFun(i,ind){
   i.userInfoShow = true;
   i.taskAssignShow = false;
@@ -2293,7 +2530,7 @@ userInfoShowFun(i,ind){
   sanitizeImage(image) {
     return 'data:image/jpg;base64,' + image;
   }
-
+ 
   validatePhone(event) {
     var charCode = event.which || event.keyCode;
     if (charCode > 47 && charCode < 58)
@@ -2319,34 +2556,34 @@ userInfoShowFun(i,ind){
       if(this.currentUserDataMap.trackFrom === 'Mobile App'){
         // document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
         this.mapDeviceScanShow = true;
-        
+       
       }else{
-        this.mapDeviceScanShow = false; 
+        this.mapDeviceScanShow = false;
         this.qrInputShow = false;
-        
+       
       }
       console.log(this.currentUserDataMap,"this.currentUserDataMap.trackFrom")
       this.trackFromBrowser();
       // this._trackerUsers.trackFromUpdated(this._appContext.currentUser);
       let trackFromReq = {trackFrom:this.currentUserDataMap.trackFrom}
       this.apiService.updateUserDetails(trackFromReq).subscribe((data1) => {
-        this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'Web App';
+        this.currentUserDataMap['trackFrom'] = this.currentUserDataMap?.trackFrom ? this.currentUserDataMap?.trackFrom : 'web';
         this._logger.info("UI", "Self Marker InfoWindow track change", { component: "map", userUUID: this._appContext.currentUser['userUUID'],trackfrom:this.currentUserDataMap.trackFrom });
-        
+       
         
       })
     }
-  
-
+ 
+ 
   location: Object = { lat: 13.0827, lng: 80.2707 };
-
-
+ 
+ 
 //rider tagline and bio form start
 riderMoreInfoFormVal(){
   this.knowMoreRiderForm = this.formBuilder.group({
     'riderTag': [null, Validators.required],
     'riderBio':[null, Validators.required],
- });
+});
 //  console.log(this.knowMoreRiderForm.value,"rider info Form Value")
 }
 get riderTag() {
@@ -2369,20 +2606,20 @@ sendRiderMoreInfo(){
   })
 }
 //rider tagline and bio form end
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
   // ngAfterViewInit() {
   //   // setTimeout(() => {
   //   /*this.map = new google.maps.Map(this.mapRef.nativeElement, {
   //     zoom: 17,
   //     streetViewControl: false,
   //     mapTypeControl: false,
-
+ 
   //     // zoom,
   //     // minZoom: zoom - 3,
   //     // maxZoom: zoom + 3,
@@ -2394,7 +2631,7 @@ sendRiderMoreInfo(){
   //     //     west: 100,
   //     //   },
   //     // },
-
+ 
   //     // heading: 90,
   //     // center: this.location,
   //     // mapTypeId: 'terrain' // 'satellite', 'hybrid', 'terrain', 'roadmap'(Default)
@@ -2403,60 +2640,60 @@ sendRiderMoreInfo(){
   //   //   position: this.location,
   //   //   map: this.map
   //   // });
-
+ 
   //   // var src = 'https://developers.google.com/maps/documentation/javascript/examples/kml/westcampus.kml';
   //   var src = 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL';
-
+ 
   //   // var kmlLayer = new google.maps.KmlLayer(src, {
   //   //   suppressInfoWindows: false,
   //   //   preserveViewport: true,
   //   //   map: this.map
   //   // });
-
+ 
   //   // var kmlLayer = new google.maps.KmlLayer({
   //   //   url: 'https://www.google.com/maps/d/u/0/kml?forcekml=1&mid=1SWabjfZmN6bHHcBOkwieBZupusIrwhiL'
   //   // });
   //   // kmlLayer.setMap(this.map);
-
-
+ 
+ 
   //   // google.maps.event.addListener(kmlLayer, 'defaultviewport_changed', function () {
   //   //   var bounds = kmlLayer.getDefaultViewport();
   //   //   this.map.setCenter(bounds.getCenter());
   //   // });
-
+ 
   //   // }, 2000)
   //   // }
-
-
-
-
-
-
-
+ 
+ 
+ 
+ 
+ 
+ 
+ 
   //   // ngOnInit() {
   //   this._logger.debug("UI", "Initialize Map Component", { component: "Map", });
-
+ 
   //   this.createGroupService.change.subscribe(isOpen => {
   //     this.showCreate = false;
   //     setTimeout(() => {
   //       this.showCreate = isOpen;
   //     }, 1);
   //   });
-
+ 
   //   $('#appsrc').click(function () {
   //     document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
   //   });
-
+ 
   //   // this._appContext.markerTrigger.subscribe((response) => {
   //   //   if (response == 'show' && !this.showMarker) {
   //   //     this.showMarker = true;
   //   //   }
   //   // });
-
+ 
   //   // document.getElementById('join_team_modal').addEventListener('click', function (e) {
   //   //   $("#join_team_modal").css("display", "none");
   //   // }.bind(this));
-
+ 
   //   let zoom = localStorage.getItem('cZoom'); // store the current zoom level in LS.
   //   var mapOptions = {
   //     zoom: parseInt(zoom) || 15,
@@ -2473,19 +2710,19 @@ sendRiderMoreInfo(){
   //     },
   //   };
   //   //      this._logger.debug(2002, "Google Map Options", { component: "Map", googleMapsOptions: mapOptions, clientFunction: "ngOnInit" });
-
+ 
   //   this.map = new google.maps.Map(this.mapRef?.nativeElement, mapOptions);
   //   this._appContext.map = this.map;
-
+ 
   //   google.maps.event.addListener(this.map, 'zoom_changed', (event) => {
   //     localStorage.setItem('cZoom', this.map.getZoom().toString());
   //   });
-
+ 
   //   google.maps.event.addListener(this.map, 'center_changed', () => {
   //     this._appContext.mapCenter[0] = this.map.getCenter().lat();
   //     this._appContext.mapCenter[1] = this.map.getCenter().lng();
   //   });
-
+ 
   //   this._appContext.panAllUsers.subscribe((panusers) => {
   //     if (panusers == "pan") {
   //       this._logger.debug("UI", "PanAllUsers Subscribe", { component: "Map", clientFunction: "ngOnInit" })
@@ -2495,7 +2732,7 @@ sendRiderMoreInfo(){
   //   /*
   //   this._appContext.makeRTCListen.subscribe((rtcData: any) => {
   //     this._logger.debug("UI", "makeRTCListen Subscribe", { component: "Map", clientFunction: "ngOnInit" })
-
+ 
   //     if (rtcData) {
   //       switch (rtcData.callType) {
   //         case "audio": {
@@ -2527,7 +2764,7 @@ sendRiderMoreInfo(){
   //     }
   //   });
   //   */
-
+ 
   //   this._event.userAdded().subscribe((newUser: any) => {
   //     console.log(newUser,"newUser")
   //     if (newUser['userObject']['userUUID'] != this.userObj.userUUID && !this._appContext.hmark[newUser['userObject']['userUUID']]) {
@@ -2540,13 +2777,13 @@ sendRiderMoreInfo(){
   //   }, error => {
   //     this._logger.debug("UI", "New User Added Error", { component: "Map" });
   //   });
-
+ 
   //   this._event.userRemoved().subscribe((removeUser: any) => {
   //     this._logger.debug("UI", "Removed User", { removeUser: removeUser, component: "Map" });
   //     delete this._appContext.hmark[removeUser['userObject']['userUUID']];
   //     delete this._appContext.userDict[removeUser['userObject']['userUUID']];
   //   });
-
+ 
   //   this._event.userDetailUpdated().subscribe((updatedDet) => {
   //     if (updatedDet['userUUID'] == this.userObj['userUUID']) {
   //       this._logger.debug("UI", "Received User Details Update", { updatedUserDet: updatedDet, component: "Map" });
@@ -2554,20 +2791,20 @@ sendRiderMoreInfo(){
   //     }
   //     this._appContext.userDict[updatedDet['userUUID']] = updatedDet;
   //   });
-
+ 
   //   this._event.eventUpdated().subscribe((updatedEventDetails: any) => {
   //     if (updatedEventDetails['eventUUID'] == this.eventObj['eventUUID']) {
   //       this._logger.debug("UI", "Received Event Details Change", { updatedEventDetails: updatedEventDetails, component: "Map" });
   //       this._appContext.eventName.next(updatedEventDetails);
   //     }
   //   });
-
-
-
+ 
+ 
+ 
   //   this._api.getAllUsers(this._appContext.eventData['eventUUID']).subscribe((users) => {
   //     let userList = users['usersData'];
   //     this._logger.debug("UI", "Get All Users Response Data:", { component: "Map", userList: userList });
-
+ 
   //     for (let user in userList) {
   //       if (userList[user]['userUUID'] != this.userObj['userUUID']) {
   //         var sdata = { eventId: this._appContext.eventData['eventUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
@@ -2586,25 +2823,25 @@ sendRiderMoreInfo(){
   //           let marker = this.createCM(null, { userObject: userList[user], sanitizer: this._sanitizer });
   //           this._appContext.hmark[userList[user]['userUUID']] = marker;
   //         }
-
+ 
   //       }
   //       this._appContext.userDict[userList[user]['userUUID']] = userList[user];
   //     }
   //     this._appContext.userListUpdated.next(userList);
-      
+     
   //     // console.log(userList,"userList checking")
   //     // this.userListData = userList;
-
+ 
   //   })
   //   this.getAllGFlist();
-
+ 
   //   this._appContext.stopEmitLocation.subscribe((data) => {
   //     if (data == "") return;
   //     clearInterval(this.locationupdateid);
   //     this._appContext.lastandroidUpdatedTime = new Date().getTime();
   //     this._logger.debug("UI", "Stop Emitting Location: Android Location Received", { component: "Map" })
   //   });
-
+ 
   //   if (this.userObj['userName'] && this.eventObj['eventName']) {
   //     $('#map').css('display', 'block');
   //     //  if(!this.device){
@@ -2613,14 +2850,14 @@ sendRiderMoreInfo(){
   //     this.showCreate = false;
   //   }
   //   this.drawEventMarker();
-
+ 
   //   // this.locservice.locationInit();
   // }
-
+ 
   dialogMaximized(event) {
     console.log(event.maximized,"event.maximized")
     let isMaximized = event.maximized;
-    $(".member_log").toggle();
+    // $(".member_log").toggle();
     this._api.headerDialogMin.next(event.maximized);
   }
   // dialogMaximizedClose(event){
@@ -2631,10 +2868,10 @@ sendRiderMoreInfo(){
     let lati:any = this.currentPosition?.coords?.latitude;
     let long:any = this.currentPosition?.coords?.longitude;
     gfData.fenceDetails.centre = `${lati},${long}`;
-    this._api.getGeofence(gfData).subscribe(data => { 
+    this._api.getGeofence(gfData).subscribe(data => {
       this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
       this.gfListData.push(data);
-      this._appContext.geoFenceList.push(data['geofence'].fenceDetails); 
+      this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
       this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
       //this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
@@ -2644,8 +2881,8 @@ sendRiderMoreInfo(){
   // close() {
   //   this.hide.emit(true);
   // }
-
-
+ 
+ 
   // panAllUsersInMap() {
   //   this._logger.debug("UI", "panAllUserInMap function", { component: "Map", clientFunction: "panAllUsersInMap" })
   //   console.log('Pan All Users In Map Called');
@@ -2662,8 +2899,8 @@ sendRiderMoreInfo(){
   //   this.bounds = bounds;
   //   this.map.fitBounds(bounds);
   // }
-
-
+ 
+ 
   // initMap() {
   //   if (this.userObj['deviceId'] != undefined) {
   //     this._logger.debug("UI", "User Has a Device,Not Emitting, Not plotting self marker", { component: "Map" });
@@ -2682,17 +2919,17 @@ sendRiderMoreInfo(){
   //   if (navigator.geolocation) {
   //     this._logger.debug("UI", "Navigator Geolocation Allowed", { component: "Map" });
   //     this.lobservable.subscribe((pos) => this.success(pos), this.error.bind(this));
-
+ 
   //   } else {
   //     this._logger.error("UI", "Navigator Geolocation Not Allowed/Not Present", { component: "Map" });
   //     alert("Geolocation is not supported by this browser.");
   //   }
-
+ 
   // }
   handleKeyUp(data){
-
+ 
   }
-
+ 
   success(location) {
     console.log("++++++success");
     this._logger.debug("UI", "Received Self User Location Successfully.", { clientFunction: "success", component: "Map", latLng: { lat: location.coords.latitude, lng: location.coords.longitude } });
@@ -2723,21 +2960,21 @@ sendRiderMoreInfo(){
       "userName": this.userObj['userName'],
       "userUUID": this.userObj['userUUID'],
       "eventId": this.eventObj['eventUUID'],
-      "trackFrom": "Web App",
+      "trackFrom": "web",
       "currentTS": new Date().getTime()
     }
-   
+  
     // this.locservice.updateSocketLocation(obj)
-    
+   
     // this.map.setCenter(latLng);
-
+ 
     // let marker = this.createCM(latLng1, { userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     // this._appContext.hmark[this.userObj['userUUID']] = marker;
-
+ 
     // this.initMarker.emit({ latitudeLongitude: latLng1, userObject: this.userObj, sanitizer: this._sanitizer, isSelf: true });
     //this.sendUserLocationOnInterval();
     // this.emitservice.start();
-
+ 
     // if(this.userObj.hasOwnProperty('androidCheck'))
     // {
     //   if(!this.userObj['androidCheck']) {
@@ -2755,9 +2992,9 @@ sendRiderMoreInfo(){
     //   android.statLocationStreaming(this._appContext.socketToken, this.userObj['userUUID'], this.eventObj['eventUUID']);
     // }
   }
-
-
-
+ 
+ 
+ 
   androidCheck() {
     var ua = navigator.userAgent.toLowerCase();
     var isAndroid = ua.indexOf("android") > -1; //&& ua.indexOf("mobile");
@@ -2765,7 +3002,7 @@ sendRiderMoreInfo(){
       // this.sendUserLocationOnInterval();
       this._appContext.isAndroid = true;
       // let ans = confirm("Stream location through QT Companion App. Press 'ok' button to continue.");
-
+ 
       let userObj = this._appContext.currentUser;
       userObj['androidCheck'] = true;
       this._api.updateUserDetails(userObj).subscribe(() => console.log("Updated user details"));
@@ -2787,35 +3024,35 @@ sendRiderMoreInfo(){
         //   window.open(encodeURI(urlAndroid), "_blank")
         // }, 2000);
         // let urlAndroid1 = "intent://open?status=start&eventid="+this.eventObj['eventUUID']+"&userid="+this.userObj['userUUID']+"&token="+this._appContext.socketToken+"&env=devzone"+"/#Intent;scheme=qt;package=com.riverway.qtcompanion;end";
-
+ 
         // let urlAndroid1 = "qt://open?status=start&eventid="+this.eventObj['eventUUID']+"&userid="+this.userObj['userUUID']+"&token="+this._appContext.socketToken;
         let urlAndroid = encodeURI("/android?status=start&eventid=" + this.eventObj['eventUUID'] + "&userid=" + this.userObj['userUUID'] + "&token=" + this._appContext.socketToken + "&env=" + environment.environment);
         $('#getcompapp').attr("href", urlAndroid);
         this._logger.debug("UI", "Open Android App from Chrome Browser", { clientFunction: "androidCheck", component: "Map", androidLink: urlAndroid });
-
+ 
         // document.getElementById('getcompapp android_notify').setAttribute('style', 'display: block;');
       }
-
+ 
     }
   }
-
+ 
   checkChrome() {
     var isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
     return isChrome;
   }
-
-
+ 
+ 
   enableGPSMsg() {
     document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: none;');
   }
-
+ 
   closeAndroidMessage() {
     document.getElementsByClassName('floating_msg_bg android_notify')[0].setAttribute('style', 'display: none;');
   }
-
+ 
   error() {
     this._logger.debug("UI", "error fetching location", { clientFunction: "error", component: "Map" });
-
+ 
     if (this.errorFlag) {
       document.getElementsByClassName('floating_msg_bg')[0].setAttribute('style', 'display: block;');
       this._api.getIP().subscribe(data => {
@@ -2831,23 +3068,23 @@ sendRiderMoreInfo(){
     }
     this.errorval = true;
   };
-
+ 
   // createCM(latLng, userDetails) {
   //   this._logger.debug("UI", "Create custom marker Object", { clientFunction: "createCM", component: "Map" });
-
+ 
   //   let factory = this.resolver.resolveComponentFactory(MarkerComponent);
   //   let marker = this.markerContainer.createComponent(factory);
   //   // let marker = factory.create(this.injector, [], null);
   //   marker.instance.initCM(latLng, userDetails);
   //   return marker.instance;
   // }
-
+ 
   // userMapSocketLoad(data, userinfo) {
   //   console.log(data, userinfo,"data, userinfo")
   //   this._logger.debug("UI", "load user/event socket", { clientFunction: "userMapSocketLoad", component: "Map" });
-
+ 
   //   this.initMap();
-
+ 
   //   this._appContext.eventName.next(data);
   //   //  this._api.getGFList_ForSocketServiceSubscribe().subscribe((gfdata) => {
   //   //      var gfdata = {};
@@ -2863,54 +3100,56 @@ sendRiderMoreInfo(){
   //     // this._event.userEventsSubscribe(sdata);
   //   }
   //   //});
-
-
+ 
+ 
   // }
-
+ 
   ngOnDestroy() {
     this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
     // if (this.locationupdateid) {
     //   clearInterval(this.locationupdateid);
     // }
     clearInterval(this.browserInterval);
-   
+    this._event.disconnectSocketfromclient();
+    this.locservice.disconnectSocketfromclient();
+  
   }
-
+ 
   afterShare() {
     // this.userMapSocketLoad(this.eventObj, this.userObj);
     this.showCreate = false;
     this.showTip = true;
   }
-
+ 
   venueInfoWindow(marker, placeinfo) {
     //  var input = document.getElementById('latlng').value;
-
+ 
     if (placeinfo == undefined) { return; }
     this.infowindow = new google.maps.InfoWindow;
-
+ 
     this.infowindow.setContent(placeinfo + '<br>' + this.eventObj['geventtime']);
-
+ 
     marker.addListener('click', function () {
       // this.infowindow.open(this.map, marker);
     }.bind(this));
     this.infowindow.close();
-
+ 
     return this.infowindow;
   }
-
+ 
   drawEventMarker() {
     console.log(this.eventObj['gvenue'], this.eventObj['gvenueplace']);
     if (this.eventObj['gvenue'] == undefined) return;
     this.getMarker(this.eventObj['gvenue'], 'v', this.eventObj['gvenueplace'])
     this.venueInfoWindow(this.marker, this.eventObj['gvenueplace'])
   }
-
+ 
   getMarker(toLocation, label, placename) {
     var icon = {
       url: "https://pngimage.net/wp-content/uploads/2018/05/destination-png-4.png", // url
       scaledSize: new google.maps.Size(50, 50) // scaled size
     };
-
+ 
     let str = toLocation.split(',');
     var myLatLng = { lat: Number(str[0]), lng: Number(str[1]) };
     this.marker = new google.maps.Marker({
@@ -2920,17 +3159,17 @@ sendRiderMoreInfo(){
       icon: icon
     });
   }
-
-  
+ 
+ 
 }
-
-
+ 
+ 
 @Component({
   selector: 'camera-image-popup',
   templateUrl: './camera-image-popup.html',
   styleUrls: ['./map.component.scss']
 })
-
+ 
 export class CameraImagePopup implements OnInit {
   constructor(public dialogRef: MatDialogRef<CameraImagePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService) { }
   imageChangedEvent: any = '';
@@ -2938,12 +3177,11 @@ export class CameraImagePopup implements OnInit {
   AccountOlddata: any;
   base64profilephoto: any;
   imageFormat: string = '';
-
+ 
   profilephotoobj: {  userPhoto: string };
   ngOnInit(): void {
- 
   }
-
+ 
   cropImage: boolean = false;
   fileChangeEvent(event: any): void {
     this.imageChangedEvent = event;
@@ -2958,28 +3196,28 @@ export class CameraImagePopup implements OnInit {
     }
     this.imageFormat = fileType.substr(fileType.lastIndexOf('/') + 1);
   }
-
+ 
   onFileDropped($event) {
     // this.prepareFilesList($event);
     this.cropImage = true;
   }
-
+ 
   imageCropped(event: ImageCroppedEvent) {
     // console.debug("*****************");
-
+ 
     // console.debug(file);
-
+ 
     this.croppedImage = event.base64;
     console.debug(this.croppedImage);
     // this.base64profilephoto= this.croppedImage.split(',')[1];
-    // console.debug(this.base64profilephoto);    
+    // console.debug(this.base64profilephoto);   
     // console.debug(event, "image check");
   }
-
-
+ 
+ 
   imageLoaded() {
     // show cropper
-
+ 
   }
   cropperReady() {
     // cropper ready
@@ -2989,29 +3227,29 @@ export class CameraImagePopup implements OnInit {
   }
   apply() {
     if (this.croppedImage != "") {
-     
-
+    
+ 
       this.profilephotoobj = {
         userPhoto: this.croppedImage
       }
       this.dialogRef.close({ events: 'editProfile',data: this.profilephotoobj})
-
+ 
     }
-
+ 
     else {
       this.dialogRef.close();
     }
     this.cropImage = false;
   }
 }
-
+ 
 //map or unmap device popup start here
 @Component({
   selector: 'mapunmap-device-popup',
   templateUrl: './mapunmap-device-popup.html',
   styleUrls: ['./map.component.scss']
 })
-
+ 
 export class MapUnmapDevicePopup implements OnInit {
   scannerShow: boolean;
   mapBtnEnable:boolean = false;
@@ -3025,7 +3263,7 @@ export class MapUnmapDevicePopup implements OnInit {
   qrshow: boolean;
   constructor(public dialogRef: MatDialogRef<MapUnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService) { }
-
+ 
   ngOnInit(): void {
     this.deviceId = this.data[0];
     this.currentUserDataMap = this.data[2];
@@ -3035,8 +3273,8 @@ export class MapUnmapDevicePopup implements OnInit {
       this.mapBtnEnable = false;
     }
   }
-
-  
+ 
+ 
   
   getScanner(data){
     this.scannerShow = true;
@@ -3056,16 +3294,16 @@ export class MapUnmapDevicePopup implements OnInit {
         this.qrshow = true;
         this.qrScanMessage.code = 1;
         this.qrScanMessage.title = "QR code scanned sucessfully";
-        
+       
         this.deviceId = sp[1];
-      
+     
         // IOTMapDeviceToUser
-        
+       
        
         // setTimeout(()=>{
         //   this.qrshow = false;
         // },5000)
-        
+       
       }else{
         this.qrInputShow = true;
         this.qrshow = true;
@@ -3080,20 +3318,20 @@ export class MapUnmapDevicePopup implements OnInit {
       // scanner.toggleCamera();
       this.scannerShow = false;
         data.stop();
-  
+ 
     }else{
     }
     // this.mapBtnEnable = true;
-   
+  
   }
-
+ 
   mapDevicePopup() {
       this.dialogRef.close({ events: 'mapDevice',data: this.deviceId});
   }
 }
-
+ 
 //map or unmap device end here
-
+ 
 //un map device popup start
 //map or unmap device popup start here
 @Component({
@@ -3101,12 +3339,12 @@ export class MapUnmapDevicePopup implements OnInit {
   templateUrl: './unmap.html',
   styleUrls: ['./unmap.scss']
 })
-
+ 
 export class UnmapDevicePopup implements OnInit {
-
+ 
   constructor(public dialogRef: MatDialogRef<UnmapDevicePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService) { }
-
+ 
   ngOnInit(): void {
   }
   unMapDevice(){
@@ -3114,19 +3352,19 @@ export class UnmapDevicePopup implements OnInit {
   }
 }
 //un map device popup end
-
+ 
 //OTP Popup Start
 @Component({
   selector: 'otp-popup',
   templateUrl: './otp-popup.html',
   styleUrls: ['./unmap.scss']
 })
-
+ 
 export class OtpPopup implements OnInit {
   riderOtpForm:FormGroup;
   constructor(public dialogRef: MatDialogRef<OtpPopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService,private formBuilder: FormBuilder) { }
-
+ 
   ngOnInit(): void {
     this.riderOtpFormVal();
   }
@@ -3148,5 +3386,5 @@ export class OtpPopup implements OnInit {
     this.dialogRef.close({type:'rider-otp',data:this.riderOtpForm.value?.riderOtp})
   }
 }
-
+ 
 //OTP Popup End

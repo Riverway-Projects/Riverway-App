@@ -2,9 +2,12 @@
 
 
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
-[resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
+[resizable]="true" [baseZIndex]="10000" #trackerDialog
+(click)="trackerDialog.moveOnTop()"
 (onMaximize)="dialogMaximized($event)">
-<!-- (onMaximize)="dialogMaximizedClose($event)" -->
+<!-- (onMaximize)="dialogMaximizedClose($event)" 
+[breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+[style]="{ width: '40vw',height:'90vh' }"-->
 <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
         <div class="elipse text-left">
@@ -578,8 +581,8 @@
      <!-- "section.title == 'Mobile' ? right : top" -->
      <!-- section.title == 'Mobile' ? 'top right' : top -->
      <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel($event)">
-			<mat-radio-button id="radio_1" value="Web App">Web App</mat-radio-button>
-			<mat-radio-button id="radio_2" value="Mobile App">Mobile App</mat-radio-button>
+			<mat-radio-button id="radio_1" value="web">Web App</mat-radio-button>
+			<mat-radio-button id="radio_2" value="native">Mobile App</mat-radio-button>
 		</mat-radio-group>
      <ng-template  #popTemplateMobile>
        <div class="pop-over-main-div">
@@ -622,7 +625,7 @@
 <!--track location html end-->
 <!--map device to user html start -->
 <!-- style="height: 50px; overflow: auto;" -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'Web App'">
+<div *ngIf="currentUserDataMap?.trackFrom == 'web'">
 <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
  Note: locations will not be sent if you switch away from this browser, or when the 
  phone is locked. Using our mobile app will send locations data uninterrupted. 
@@ -630,7 +633,7 @@
  described as above)</p>
 
 </div>
-<div *ngIf="currentUserDataMap?.trackFrom == 'Mobile App'" class="">
+<div *ngIf="currentUserDataMap?.trackFrom == 'native'" class="">
  <div class="map-device-btn">
    <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
     <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice(ind)" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
@@ -677,7 +680,7 @@
 
 <!-- task assign info start -->
 <div *ngIf="i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
-  <div  class="team_info_list team_info_edit_row mt-15">
+  <div *ngIf="_appContext?.configAddress?.length > 0"  class="team_info_list team_info_edit_row mt-15" >
    <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
     <!-- *ngIf="i.userUUID == eventObj?.eventCreator" -->
       <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
@@ -704,17 +707,59 @@
             </div>
       </div>
       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div class="example-form">
+        <div   class="example-form autocomplete-wrapper" >
             <!-- <mat-form-field class="example-full-width"> -->
               <!-- <mat-label>Address</mat-label> -->
-              <!-- <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> -->
-              <input  placeholder="Address" ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)"
+              <!-- 
+                <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> 
+              (focus)="triggerDropdown()"
+              handleInputChange($event.target.value,placesRef);
+               (focus)="triggerDropdown()"
+              -->
+              <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+              ngx-google-places-autocomplete
+              #placesRef="ngx-places" 
+              [options]="autocompleteOptions"
+              (paste)="onPaste($event,placesRef)"
+              (focus)="triggerDropdown()"
+              (onAddressChange)="handleAddressChange($event)"
+              (input)="handleInputChange($event,placesRef);"
                formControlName="address" class="assign-task-input-fields">
               <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
                 <p class="validation-text">Please Enter Address</p>
               </div>
+              <div *ngIf="noAddressFound" class="no-address">
+                No matching address found.
+              </div>
+              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
+                please select from list 
+              </div>
+              
           </div>
        </div>
+
+       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+        <div  class="example-form autocomplete-wrapper" >
+          <mat-form-field>
+            <!-- <mat-label></mat-label> -->
+            <mat-select [(value)]="_appContext.selectedpickupaddressValue" placeholder="pickup location"  name="pickAddr">
+              
+                <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
+                <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
+                  <div class="option-wrapper">
+                    <span>
+                      {{item.address}}
+                    </span>
+                    <span *ngIf="item.isAlive" class="checkmark"></span>
+                  </div>
+                </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+        </div>
+      </div>
+
+
        <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
         <div class="example-form">
             <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields" autocomplete="off" />
@@ -745,8 +790,8 @@
        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
         <div class="assign-task-btn float-start">
          
-          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="addTaskAssign(i,ind)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid" (click)="updateTaskAssign(i,ind)">Update</button>
+          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign(i,ind)">Submit</button>
+          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow" (click)="updateTaskAssign(i,ind)">Update</button>
           <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
        </div>
        </div>
@@ -787,6 +832,14 @@
                     <label class="task-label">Address</label>
                     <p class="task-details">{{task?.custAddr}}</p>
                   </div>
+                  <div *ngIf="task?.addrApprPending?.addr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">New Address</label>
+                    <p class="task-details">{{task?.addrApprPending?.addr}}</p>
+                  </div>
+                  <div *ngIf="task?.pickAddr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                    <label class="task-label">pickup address</label>
+                    <p class="task-details">{{task?.pickAddr}}</p>
+                  </div>
                   <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
                     <label class="task-label">Order ID</label>
                     <p class="task-details">{{task?.orderId}}</p>
@@ -826,6 +879,14 @@
      
    </div>
   </div>
+
+    <div class="companySetting-content p-3" *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
+      <p class="companySetting-heading">
+        Please complete the company registration settings to enable task assignment.
+      </p> 
+      <button mat-flat-button   class="register" (click)="companyaddressPopupFun()">Register</button>
+    </div>
+  
 </div>
 <!-- task assign info end -->
      </div>
@@ -1006,7 +1067,7 @@
 <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
 <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData"
-(showAllMarkersEmit)="showAllMarkers()"></map-navbar>
+(showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
 <!-- <ng-template #markerContainer></ng-template> -->
 <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 

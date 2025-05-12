@@ -21,6 +21,7 @@ import { EventService } from './service/event.service';
 import { LocationEventService } from './service/tracker-location.service';
 import { CommonService } from './service/common.service';
 import { environment } from 'src/environments/environment';
+import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -47,7 +48,7 @@ export class AppComponent implements OnInit {
     private api: ApiService,
     private event: EventService,
     private trackerEvent: LocationEventService,
-
+    private toaster: ToastrService,
     private logger: LoggerService,
     private rtc: RtcService,
     private common: CommonService,
@@ -134,11 +135,14 @@ export class AppComponent implements OnInit {
               this.appContext.meetingCheckData = data;
   
               if (data.status != 'success') {
+                this.toaster.error(data?.message)
                 localStorage.clear();
                 this.appContext.showSnackBar("error", "Invalid event Code", 2000);
                 this.router.navigate([""]);
               }
-  
+              // if(data?.statusCode == 401){
+              //   this.toaster.error(data?.message)
+              // }
               if (data?.data?.userData?.userUUID) { // user exist case..
                 
                 // this.api.getEvent().subscribe((data: any) => {
@@ -165,12 +169,20 @@ export class AppComponent implements OnInit {
               }
             }, err=>{
               console.log(err?.error?.message,"eror check")
-              // this.toastr.error(err?.error?.error?.message);
+              if(err?.error?.message){
+                this.toaster.error(err?.error?.message);
+              }
+
+              if(err?.error?.statusCode == 401){
+                localStorage.clear();
+                this.router.navigate([""]);
+              }
+              
               // this.loading = false;
               if(err?.error?.message == "Invalid request."){
                   localStorage.clear();
                   this.router.navigate([""]);
-              }
+               }
             }
             );
         }
@@ -222,9 +234,9 @@ export class AppComponent implements OnInit {
       console.log("connect to rtc ..existing user")
       this.checkDataAvailable = true;
     // })
-    if (environment.environment != 'local'){
-      this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
-    }
+    // if (environment.environment != 'local'){
+      // this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: data, eventData: this.appContext.eventData });
+    // }
   }
 
 

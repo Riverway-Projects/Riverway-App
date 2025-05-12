@@ -12,6 +12,8 @@ import { Observable, Subscription } from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LocationEventService } from '../service/tracker-location.service';
+import { MapsAPILoader } from '@agm/core';
 @Component({
   selector: 'app-task-management',
   templateUrl: './task-management.component.html',
@@ -63,16 +65,20 @@ export class TaskManagementComponent implements OnInit {
   eventData;
   paramsSubscription : Subscription;
   updatetaskdata: any;
+  autocompleteOptions;
+  query: string = '';
+  finaladdrshow:boolean = false;
+  noAddressFound: boolean = false;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
-    private activatedRoute? : ActivatedRoute) { }
+    private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
+    private mapsAPILoader?: MapsAPILoader,) { }
 
   ngOnInit() {
     
     this.paramsSubscription = this.activatedRoute.params.subscribe( params => {
-      this.taskAssignForm();
       console.log(this._appContext.eventData,"this._appContext.eventData")
-        
+      this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
             console.log(res,"res all events check")
@@ -97,6 +103,7 @@ export class TaskManagementComponent implements OnInit {
             this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
             this.eventData = res?.data[index];
+            this._appContext.eventData = res?.data[index];
             // this._appContext.eventData = res?.eventList;
             // this.allTaskDetails(this.taskStatus[1]);
             this.gloabalGroupControl.setValue(this.eventData);
@@ -151,28 +158,7 @@ export class TaskManagementComponent implements OnInit {
     
     });
 
-    this._event.taskStatusUpdated().subscribe((res:any)=>{
-      // console.log(res,"reciving res task update");
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-          // console.log(res,this.userListData[i],"match data")
-            
-              if(this.allTaskData[i]?.taskId == res?.taskId){
-                this.allTaskData[i]['taskStatus'] = res.taskStatus
-                
-              }
-            }
-          })
-    this._event.taskAddressUpdated().subscribe((res:any)=>{
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-        // console.log(res,this.userListData[i],"match data")
-          
-            if(this.allTaskData[i]?.taskId == res?.taskId){
-              this.allTaskData[i]['custAddr'] = res.custAddr;
-              
-            }
-          }
-        
-    })
+  
    
   }
   ngOnDestroy() {
@@ -182,17 +168,57 @@ export class TaskManagementComponent implements OnInit {
   getAllusersBasedOnEventId(data,type){
     console.log(data,"event data checking")
       this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
+        this._event.disconnectSocketfromclient();
+        this.trackerEventLocation.disconnectSocketfromclient();
         console.log(res,"cureent details");
-        this.eventData = res?.data['eventData'];
-        this._appContext.eventData = res?.data['eventData'];
-        // this._appContext.eventData['eventToken'] = res['token'] 
+        //this.eventData = res?.data['eventData'];
+        //this._appContext.eventData = res?.data['eventData'];
+        // this._appContext.eventData['eventToken'] = res['token']
+        this.eventData = res?.data?.eventData;
+        this._appContext.eventData = res?.data?.eventData;
+      this._appContext.eventToken = res?.data?.eventToken; 
+      this._appContext.currentUser = res?.data?.userData;
+      this._appContext.currentUser['trackFrom'] = this._appContext.currentUser['trackFrom'] ? this._appContext.currentUser['trackFrom']:"Web App"
+      // localStorage.setItem("trackertoken", this.appContext.currentUser?.token);
+      // localStorage.setItem("trackereventtoken",res?.data?.eventToken);
+      console.log(this._appContext,"this.appContext")
+      this.trackerEventLocation.listeners(this._appContext.eventToken,this._appContext.currentUser?.trackFrom);
+      this._event.init(this._appContext.eventToken); 
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
+        let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
+           this._event.groupEventsSubscribe(edata);
+           this.trackerEventLocation.groupEventsSubscribe(edata);
+        this.getsocketListen();
         this._api.getAllUsersForEvent().subscribe((users:any) => {
           let user = [];
           for(let i = 0; i < users?.data?.length;i++){
             console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
             if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
-              
+              this.mapsAPILoader.load().then(() => {
+                if ('geolocation' in navigator) {
+                  navigator.geolocation.getCurrentPosition((position) => {
+                  
+                  
+                    const OFFSET = 0.1;
+                    const bounds = new google.maps.LatLngBounds(
+                      new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+                      new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+                    );
+                    this.autocompleteOptions = {
+                      location: new google.maps.LatLng(
+                          position?.coords?.latitude,
+                          position?.coords?.longitude
+                      ),
+                      radius: 60000, // 60 km bias toward user's location
+                      bounds: bounds,
+                      strictBounds: false, // Bias results without strict restrictions
+                      // types: ["geocode"], // Prioritize addresses and places
+                    // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+                    }
+                  })
+                  };
+          
+                  })
             }else{
               let taskri = users?.data[i];
               taskri['selected'] = false;
@@ -223,6 +249,121 @@ export class TaskManagementComponent implements OnInit {
           
           })
       })
+     
+  }
+
+  getsocketListen(){
+    this._event.taskDetailsUpdated().subscribe((res:any)=>{
+      console.log(res,"res addrress socket")
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+        // console.log(res,this.userListData[i],"match data")
+          console.log(this.allTaskData[i],"this.allTaskData[i]")
+            if(this.allTaskData[i]?.taskId == res?.taskId){
+              // this.allTaskData[i]['custAddr'] = res.custAddr;
+              this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i]!.custAddr;
+                  this.allTaskData[i]!.custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i]!.custAddrLat;
+                  this.allTaskData[i]!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i]!.custAddrLon;
+                  this.allTaskData[i]!.custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i]!.custEmail;
+                  this.allTaskData[i]!.custMob = res?.custMob ? res?.custMob :this.allTaskData[i]!.custMob;
+                  this.allTaskData[i]!.description = res?.description ? res?.description :this.allTaskData[i]!.description;
+                  this.allTaskData[i]!.updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i]!.updatedAt;
+              
+            }
+          }
+    })
+
+    this._event.taskStatusUpdated().subscribe((res:any)=>{
+      console.log(res,"reciving res task update");
+      for (let i = 0; i < this.allTaskData?.length;i++) {
+          // console.log(res,this.userListData[i],"match data")
+            
+              if(this.allTaskData[i]?.taskId == res?.taskId){
+                console.log(this.allTaskData[i],res,"comparision")
+                if(this.allTaskData[i]['taskStatus'] == res?.cTaskStatus){
+                  this.allTaskData.splice(i,1);
+                }else{
+
+                }
+              }else{
+                if(this.allTaskData[i]?.taskStatus == res?.taskStatus){
+                  this.allTaskDetails(res?.taskStatus);
+                }
+              }
+            }
+          })
+
+          this._event.taskEta().subscribe((res:any)=>{
+            console.log(res,"res task eta socket")
+            for (let i = 0; i < this.allTaskData?.length;i++) {
+              // console.log(res,this.userListData[i],"match data")
+                console.log(this.allTaskData[i],"this.allTaskData[i]")
+                  if(this.allTaskData[i]?.taskId == res?.taskId){
+                    this.allTaskData[i]['eta'] = res?.eta;
+                  }
+            }
+          })
+
+          this._event.addrApprovalStatus().subscribe((res:any)=>{
+            console.log(res,"addrApprovalStatus")
+            //this..info("mapcomponent-addrApprovalStatus","addrApprovalStatus event socket resp",{data:res});
+            if(res?.status === "pending"){
+              this.toastr.info("new address change pending by rider");
+                  for (let i = 0; i < this.allTaskData?.length;i++) {
+                 
+                        if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                          this.allTaskData[i]['addrApprPending']['addr'] = res?.addr;
+                          this.allTaskData[i]['addrApprPending']['lat'] = res?.lat;
+                          this.allTaskData[i]['addrApprPending']['lon'] = res?.lon;
+                        }
+                    
+                }
+              }
+              if(res?.status === "rejected"){
+                this.toastr.error("new address change rejected by rider")
+                for (let i = 0; i < this.allTaskData?.length;i++) {
+                  
+                      if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                        this.allTaskData[i]['addrApprPending']['addr'] = "";
+                          this.allTaskData[i]['addrApprPending']['lat'] = "";
+                          this.allTaskData[i]['addrApprPending']['lon'] = "";
+                      }
+                  
+              }
+            }
+            if(res?.status === "approved"){
+              this.toastr.info("new address change approved by rider")
+              for (let i = 0; i < this.allTaskData?.length;i++) {
+               
+                    if(this.allTaskData[i]?.taskId == res?.taskId && (res?.room == "event" || res?.room === "user")){
+                      this.allTaskData[i]['addrApprPending']['addr'] = "";
+                          this.allTaskData[i]['addrApprPending']['lat'] = "";
+                          this.allTaskData[i]['addrApprPending']['lon'] = "";
+                          this.allTaskData[i]['custAddr'] = res?.addr;
+                          this.allTaskData[i]['custAddrLat'] = res?.lat;
+                          this.allTaskData[i]['custAddrLon'] = res?.lon;
+                    }
+                
+            }
+          }
+        
+           })
+
+  }
+  formatTime(second) {
+    let seconds = parseFloat(second);
+    if (typeof seconds !== 'number' || seconds < 0) {
+      return 'Invalid time';
+    }
+  
+    if (seconds < 60) {
+      return `${seconds} seconds`;
+    } else if (seconds < 3600) {
+      return `${(seconds / 60).toFixed(2)} minutes`;
+    } else if (seconds < 86400) {
+      return `${(seconds / 3600).toFixed(2)} hours`;
+    } else {
+      return `${(seconds / 86400).toFixed(2)} days`;
+    }
   }
   uniques(array,key) {
     return array.reduce((acc, curr) => {
@@ -239,7 +380,7 @@ export class TaskManagementComponent implements OnInit {
   allTaskDetails(data){
   this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
     console.log(res,"All tasks details");
-    this.allTaskData = res?.taskList;
+    this.allTaskData = res?.data;
   })
 } 
 // allTaskData
@@ -248,7 +389,6 @@ export class TaskManagementComponent implements OnInit {
   taskAssignEdit(task,index){
     this.createTaskShow = true;
     this.updatetaskdata = task;
-    this.taskAssignForm();
     console.log(this.eventData,"this.eventData")
     console.log( this.taskallUsersData,task,index,"task edit");
     let data;
@@ -279,6 +419,8 @@ export class TaskManagementComponent implements OnInit {
     // this.assignTaskForm.get('assignToRider').setValue(data);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
+    this.assignTaskForm.get('selectGroup')?.disable();
+    this.assignTaskForm.get('assignToRider')?.disable();
     this.currentIndex = index;
   }
   updateTaskAssign(){
@@ -299,19 +441,22 @@ export class TaskManagementComponent implements OnInit {
   console.log(upadatetaskReq,"upadatetaskReq")
   this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
     this.loading = false;
-    this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
-    this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
-    this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
+    //this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
+    //this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
+   // this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
     this.allTaskData[this.currentIndex]['custMob'] = upadatetaskReq?.custMob;
     this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
     this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
+    this.allTaskData[this.currentIndex]['updatedAt'] = new Date().toString();
     console.log(res,"res checking for updating task details")
-    this.toastr.info(res?.message);
+    this.toastr.info("Task updated Successfully");
    // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
     this.assignTaskForm.reset();
     this.taskAssignupdateShow = false;
     this.createTaskShow = false;
     this.currentAddres ={addr:null,lat:null,lon:null};
+    this.assignTaskForm.get('selectGroup')?.enable();
+    this.assignTaskForm.get('assignToRider')?.enable();
   }, err=>{
           this.loading = false;
           console.log(err,"eror")
@@ -484,7 +629,7 @@ export class TaskManagementComponent implements OnInit {
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
-    this.allTaskDetails(this.updatetaskdata?.taskStatus);
+    this.allTaskDetails({id:0});
     },
     err=>{
       console.log(err,"eror")
@@ -522,13 +667,61 @@ export class TaskManagementComponent implements OnInit {
   // }
   handleAddressChange(address: any) {
     console.log(address,"address")
+    this.noAddressFound = false;
+    this.finaladdrshow = false;
     let addr = address?.name ? address?.name +',':'';
     let final = addr + address.formatted_address;
     this.currentAddres.addr = final;
     this.currentAddres.lat = address.geometry.location.lat();
     this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres,"current address")
+    this.assignTaskForm.controls['address'].setValue(final);
+    // placesRef.reset();
   }
+
+handleInputChange(input: any,placesRef: any): void {
+  this.finaladdrshow = true;
+  this.query = input.target.value;
+  if(placesRef?.place != undefined){
+  }
+
+  if(this.currentAddres.addr == this.assignTaskForm.value.address){
+    this.finaladdrshow = false;
+  }else{
+      if (input.isTrusted) {
+      this.triggerDropdown();
+      }
+    
+  }
+  
+}
+
+// Trigger the dropdown manually after paste
+onPaste(event: ClipboardEvent,placesRef): void {
+  this.noAddressFound = true;
+  this.finaladdrshow = true;
+  const inputElement = event.target as HTMLInputElement
+  const autocomplete = new google.maps.places.Autocomplete(inputElement);
+  google.maps.event.addListener(autocomplete, 'place_changed', () => {
+    const place = autocomplete.getPlace();
+    // this.invokeEvent(place);
+    this.handleAddressChange(place);
+  });
+}
+ 
+// Manually trigger dropdown display
+triggerDropdown(): void {
+  if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+    this.finaladdrshow = true;
+  }
+ 
+  const inputElement = document.querySelector(
+    'input[ngx-google-places-autocomplete]'
+  ) as HTMLInputElement;
+  if (inputElement) {
+    const event = new Event('input', { bubbles: true });
+    inputElement.dispatchEvent(event);
+  }
+}
   //Create Task show & Hide funcation start//
   showCreatetask(){
     this.createTaskShow = true;
@@ -542,6 +735,8 @@ export class TaskManagementComponent implements OnInit {
     this.createTaskShow = false;
     this.taskAssignupdateShow = false;
     this.assignTaskForm.reset();
+    this.assignTaskForm.get('selectGroup')?.enable();
+    this.assignTaskForm.get('assignToRider')?.enable();
     //this.gloabalGroupControl.setValue(null);
     //this.assignTaskForm.get('selectGroup').setValue(null);
    // this.allTaskData = [];
@@ -630,5 +825,13 @@ export class TaskManagementComponent implements OnInit {
     let id = "User:"+ item?.taskerId;
     const ind = this.taskallUsersData.findIndex(item => item.userUUID === id);
     return this.taskallUsersData[ind]?.userName;
+  }
+  calculateDurationStrict(start: number, end: number): string {
+    const durationMs = end - start;
+    const seconds = Math.floor((durationMs / 1000) % 60);
+    const minutes = Math.floor((durationMs / (1000 * 60)) % 60);
+    const hours = Math.floor(durationMs / (1000 * 60 * 60));
+  
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }
 }

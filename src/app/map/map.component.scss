@@ -5635,7 +5635,26 @@ p{
 .start-inprogress-btn-disabled{
   background-color: gray;
 }
-
+.companySetting-content{
+  min-height: 200px;
+  max-height: 300px;
+  overflow: auto;
+  min-width: 200px;
+  max-width: 320px;
+  float: left;
+  text-align: center;
+}
+.companySetting-heading{
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 50px;
+}
+.register{
+  background: #fb8418;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 25px;
+}
 //accept & reject popup css end
 // @media only screen and (max-width: 560px) {
 //   .mbl-view {
@@ -6289,4 +6308,27 @@ p{
   #sidebarMenu1{
     width: 320px !important;
   }
+}
+
+//for pickup location dropdown
+.option-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkmark:before {
+  content: 'L';
+  font-family: arial;
+  -ms-transform: scaleX(-1) rotate(-35deg);
+  -webkit-transform: scaleX(-1) rotate(-35deg);
+  transform: scaleX(-1) rotate(-35deg);
+  display: inline-block;
+  width: 1 em;
+  color: black;
+  height: 1 em;
+}
+
+.mat-option {
+  width: calc(100vw - 50px);
 }

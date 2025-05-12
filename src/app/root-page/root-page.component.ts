@@ -32,6 +32,7 @@ import { TrackerApiService } from "../service/tracker-api.service";
 import { LocationEventService } from "../service/tracker-location.service";
 import { EventService } from "../service/event.service";
 import { ToastrService } from "ngx-toastr";
+import { environment } from "src/environments/environment";
 
 @Component({
   selector: "app-root-page",
@@ -241,6 +242,8 @@ export class RootPageComponent implements OnInit, AfterViewInit {
     });
   }
   startTeamTrack(data:any){
+    this.event.disconnectSocketfromclient();
+    this.trackerEventLocation.disconnectSocketfromclient();
     this.loading = true;
     this.appContext.eventData = data;
     this.trackerApi?.joinEvent(this.appContext.eventData?.eventUUID).subscribe((res:any)=>{
@@ -255,6 +258,9 @@ export class RootPageComponent implements OnInit, AfterViewInit {
       console.log(this.appContext,"this.appContext")
       this.trackerEventLocation.listeners(this.appContext.eventToken,this.appContext.currentUser?.trackFrom);
       this.event.init(this.appContext.eventToken);
+      if (environment.environment != 'local'){
+        this.logger.loggerinit(localStorage.getItem("trackertoken"), { user: res?.data?.userData, eventData: this.appContext.eventData });
+      }
       this.appContext["nextDialog"] = "tracker";
       this.showTrackerDialog = true;
     },err=>{

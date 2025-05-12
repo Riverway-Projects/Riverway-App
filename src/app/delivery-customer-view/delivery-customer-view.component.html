@@ -20,9 +20,13 @@
        <div class="current-loc-pc">
          <div class="task-accept-div">
            <div class="rider-info text-center current-loc-pc">
-             <p class="rider-name">{{showData}}
+            
+            <p *ngIf="showcontentfornewaddress !=''" class="rider-name "><i class="bi bi-hand-index"></i><mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
+            <p class="rider-name">{{showData}} </p>
+             <p class="rider-name">event socket - {{eventstatus}} </p>
+             <p class="rider-name">location socket - {{locstatus}} </p>
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
-             </p>
+            
              <!-- <p class="rider-name">location socket {{locstatus}}</p> -->
              
              <button *ngIf="mapmove" (click)="disableMapmove()" class="marker-center-btn">
@@ -60,7 +64,7 @@
      <div class="tracker-handles full-width">
        <ng-container *ngIf="data?.length > 0">
        <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
-       (centerChange)="centerChanged($event)"
+       (centerChange)="centerChanged($event)" [zoom]="zoom"
        
    [disableDefaultUI]="false" (mapReady)="handleMapReady($event)">
    <ng-container *ngFor="let item of data;let i = index">
@@ -85,8 +89,9 @@
                <div class="tooltiptextlocation" *ngIf="item?.errorSelected">
                  <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(i)">
                    <a href="javascript:void(0)" >
-                     <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
-                   </a>
+                     <!-- <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" /> -->
+                     <mat-icon class="custom-close-icon">close</mat-icon>
+                    </a>
                  </div>
                  <div class="last-location-not-sent">
                    <p>Rider Name: <span class="last-location-delay-text">{{item?.userName}}</span></p>
@@ -392,9 +397,28 @@
                  <div class="content-div custom-content-div">
                    <!-- *ngIf="addressInputShow" -->
                    <div class="form-group address-input-div" >
-                     <input  ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" />
+                     <!-- <input  ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input" placeholder="Change Destination" /> -->
+                     <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+                     ngx-google-places-autocomplete
+                     #placesRef="ngx-places" 
+                     [options]="autocompleteOptions"
+                     (paste)="onPaste($event,placesRef)"
+                     (focus)="triggerDropdown()"
+                     (onAddressChange)="handleAddressChange($event)"
+                     (input)="handleInputChange($event,placesRef);"
+                     [(ngModel)]="customerAddressModel" class="mobile-input-email-otp form-control email_edit_input"
+                     placeholder="Change Destination"
+                     >
+                    
+                     <div *ngIf="noAddressFound" class="no-address">
+                       No matching address found.
+                     </div>
+                     <div *ngIf="customerAddressModel && !noAddressFound && finaladdrshow" class="no-address">
+                       please select from list 
+                     </div>
+                     
                      <div class="btn_close_send">
-                       <button [disabled]="!customerAddressModel" (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
+                       <button [disabled]="!customerAddressModel || noAddressFound || finaladdrshow" (click)="submitUpdateLocation(item,i)" class="email_submit btn btn-secondary"><i class="fa fa-check"></i></button>
                        <button [disabled]="!customerAddressModel" (click)="closeAddress()" class="email_cancel btn btn-secondary" ><i class="fa fa-times"></i></button>
                      </div>
                    </div>
@@ -435,7 +459,106 @@
             </agm-info-window>
       </agm-marker>  
       
+
    </ng-container>
+
+   <!-- new marker for address approval start-->
+<agm-marker *ngIf="newmarker"  class="custom-marker" [iconUrl]="
+{
+  url: getIconUrl(newmarker),
+  scaledSize: {
+      width: 125,
+        height:120
+  }
+}" 
+(markerClick)="newclickedMarker()"  
+ [latitude]="newmarker?.lat" [longitude]="newmarker?.lng">
+ <agm-info-window  class="chat_box" >
+  <div *ngIf="newmarker?.info">
+  
+<!--Destination Marker Start-->        
+ <div class="width-300" >
+  <div class="custom-info-window customer-info-window">
+ 
+  <div class="close-btn">
+    <button class="close-icon destination-marker" (click)="newcloseInfo()"><mat-icon class="close-icon-mbl close-icon-custom">close</mat-icon></button>
+  </div>
+    <div class="address">
+      <div class="popup-main-div"> 
+<!--Destination Marker Header html start-->                    
+        <div class="destination-popup-head pb-2">
+            <p class="pt-2 mb-0 destination-heading">new update Destination</p>
+            <!-- <p (click)="feedbackPopup()">feedback</p> -->
+      </div>
+<!--Destination Marker Header html start-->                 
+<!--Destination marker body content html start-->                
+       <div class="icon-parent-div">
+            <div class="icon-content-div">
+                <div class="icon-div-custom">
+                  <mat-icon class="icon">person</mat-icon>
+                </div>
+                <div class="content-div">
+                  <p class="content">{{customerDetails?.custName}}</p>
+                </div>
+            </div>
+            <div class="icon-content-div">
+              <div class="icon-div-custom">
+                <mat-icon class="icon">shopping_cart</mat-icon>
+              </div>
+              <div class="content-div">
+                <p class="content">{{customerDetails?.orderId}}</p>
+              </div>
+          </div>
+<!--Readable phone number html start-->                      
+  <div class="icon-content-div" *ngIf="showMobileInput">
+            <div class="icon-div-custom">
+              <mat-icon class="icon">phone</mat-icon>
+            </div>
+            <div class="content-div">
+              <p class="content email-content"> 
+               <span class="email-text">
+                 {{customerDetails?.custMob}} 
+               </span>
+                <!-- <span class="float-end">
+                  <button class="customer-mobile-edit" (click)="showMobileEdit()" matTooltip="Edit Mobile">
+                    <mat-icon class="customer-mobile-editIcon">edit</mat-icon>
+                  </button>
+                </span> -->
+              </p>
+              
+            </div>
+  </div>
+
+
+
+
+
+<!--Editable email html end--> 
+      <div class="icon-content-div">
+          <div class="icon-div-custom">
+            <mat-icon class="icon"> location_on</mat-icon>
+          </div>
+          <div class="content-div">
+            <p class="content">{{newmarker?.addr ? newmarker?.addr:'NA'}}</p>
+          </div>
+      </div>
+<!--editable address and move marker html start-->                  
+   
+    
+
+   
+      </div>
+<!--Destination marker body content html end-->                       
+      </div>
+
+    </div>
+  </div>
+  </div>
+<!--Destination Marker End-->                 
+</div>
+ </agm-info-window>
+</agm-marker>
+<!-- new marker for address approval start-->
        <!-- <agm-direction *ngIf="origin?.lat != null && destination?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" 
        [destination]="destination" [renderRoute]=false (onResponse)="handleDirectionsResponse($event)">
        </agm-direction>

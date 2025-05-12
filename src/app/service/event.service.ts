@@ -11,7 +11,7 @@ import { HttpClient } from "@angular/common/http";
   providedIn: "root"
 })
 export class EventService {
-  private connectionStatusSubject = new BehaviorSubject<string>('disconnected');
+  public connectionStatusSubject = new BehaviorSubject<string>('disconnected');
   connectionStatus$ = this.connectionStatusSubject.asObservable();
   private url;
   private socket;
@@ -99,7 +99,7 @@ export class EventService {
     });
     this.socket.on('reconnect_attempt', (attemptNumber) => {
       this.connectionStatusSubject.next('reconnecting');
-      this.logger.debug("UI", "socket reconnecting", "reconnecting");
+      this.logger.info("UI", "socket reconnecting", "reconnecting");
       console.log(`Reconnecting (attempt #${attemptNumber})`);
     });
     this.socket.on("reconnect_error", () => {
@@ -360,10 +360,12 @@ export class EventService {
   groupEventsSubscribe(data) {
     this.subscribedata = data;
     this.socket.emit("subscribe", data);
+    this.logger.info("UI","subscribe in event socket",data);
   }
 
   groupEventsUnsubscribe(data) {
     this.socket.emit("unsubscribe", data);
+    this.logger.info("UI","unsubscribe in event socket",data);
   }
 
   userEventsSubscribe(data) {
@@ -373,6 +375,7 @@ export class EventService {
     console.log(data,"event socket data")
     setTimeout(() => {
       this.socket.emit("subscribeuser", data);
+      this.logger.info("UI","subscribeuser in event socket",data);
     }, 500);
   }
 
@@ -383,11 +386,13 @@ export class EventService {
     console.log(data,"event socket data")
     setTimeout(() => {
       this.socket.emit("subscribeTask", data);
+      this.logger.info("UI","subscribetask",data);
     }, 500);
   }
 
   userEventsUnsubscribe(data) {
     this.socket.emit("unsubscribeuser", data);
+    this.logger.info("UI","unsubscribeuser in event socket",data);
   }
 
   error(dataname, error) {
@@ -400,6 +405,7 @@ export class EventService {
       this.socket.on("UserAddedcl", message => {
         console.log(message,"message")
         observer.next(message);
+        this.logger.info("UI","UserAddedcl",message)
       });
     });
   };
@@ -665,6 +671,7 @@ return sub;
     return new Observable((Subscriber)=>{
       this.socket.on('taskAdded',(data:any)=>{
         Subscriber.next(data)
+        this.logger.info("UI","taskAdded recived",data);
       })
     })
   }
@@ -674,6 +681,7 @@ return sub;
     return new Observable((Subscriber)=>{
       this.socket.on('taskStatusUpdated',(data:any)=>{
         Subscriber.next(data)
+        this.logger.info("UI","taskStatusUpdated recived",data)
       })
     })
   }
@@ -682,6 +690,7 @@ return sub;
     return new Observable((Subscriber)=>{
       this.socket.on('taskDetailsUpdated',(data:any)=>{
         Subscriber.next(data)
+        this.logger.info("UI","taskDetailsUpdated recived",data)
       })
     })
   }
@@ -690,6 +699,7 @@ return sub;
     return new Observable((Subscriber)=>{
       this.socket.on('taskAddrUpdated',(data:any)=>{
         Subscriber.next(data)
+        this.logger.info("UI","taskAddrUpdated recived",data)
       })
     })
   }
@@ -698,17 +708,20 @@ return sub;
     return new Observable((Subscriber)=>{
       this.socket.on('taskCustMobUpdated',(data:any)=>{
         Subscriber.next(data)
+        this.logger.info("UI","taskCustMobUpdated recived",data);
       })
     })
   }
   taskAddrUpdatedClientEmit(data){
     this.socket.emit("TaskAddrUpdatedClient", data);
+    this.logger.info("UI","TaskAddrUpdatedClient emiting",data);
   }
   userAddedtoGroupFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('UserAdded',(data:any)=>{
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
+        this.logger.info("UI","UserAdded recived",data);
       })
     })
   }
@@ -717,6 +730,7 @@ return sub;
       this.socket.on('UserUpdated',(data:any)=>{
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
+        this.logger.info("UI","UserUpdated recived",data);
       })
     });
   }
@@ -725,6 +739,7 @@ return sub;
       this.socket.on('EventDetailsUpdated',(data:any)=>{
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
+        this.logger.info("UI","EventDetailsUpdated recived",data);
       })
     })
   }
@@ -733,11 +748,40 @@ return sub;
       this.socket.on('UserRemoved',(data:any)=>{
         // console.log(data,"location data check from socket")
         Subscriber.next(data)
+        this.logger.info("UI","UserRemoved recived",data);
       })
     })
   }
   disconnect() {
     this.socket.emit("subscribeTask",{});
+    this.logger.info("UI","subscribeTask",this.appContext?.currentSelectedUser)
+}
+taskEta(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('taskEta',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+      this.logger.info("UI","taskEta recived",data);
+    })
+  })
+}
+addrApprovalStatus(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('addrApprovalStatus',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+      this.logger.info("UI","addrApprovalStatus recived",data);
+    })
+  })
+}
+disconnectSocketfromclient(){
+  if (!this.socket) {
+    console.warn('Socket is not defined. Nothing to disconnect.');
+    return;
+  }
+  this.socket.disconnect();
+  this.logger.info("UI","event socket disconnected from client side sucessfully",this.appContext?.currentUser)
+  console.log('Socket disconnected successfully.');
 }
   // userRemovedFor = (userId) => {
   //   let observervable = Observable.create((observer) => {

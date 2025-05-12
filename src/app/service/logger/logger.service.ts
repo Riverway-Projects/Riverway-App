@@ -128,22 +128,19 @@ export class LoggerService {
     var item = {
       logMessage: message,
       app: "TrackerApp",
-      log: "FE-angular",
       logType: "error",
       module: module,
       Appversion: "1.12",//environment.version,
       logCode: 400,
       userUUID: this.userUUID,
       eventUUID: this.eventUUID,
-      meetingUUID: meetingUUID,
+      // meetingUUID: meetingUUID,
       userName: this.userName,
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
-      data: {
-        data: data
-      },
+      hostname: document.location.host,
+      data: data,
     };
     if (this.TRACE) console.error(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.error", JSON.stringify(item))
@@ -152,7 +149,6 @@ export class LoggerService {
   debug(module: string, message: string, data: any, meetingUUID?: string) {
     var item = {
       logMessage: message,
-      log: "FE-angular",
       logType: "debug",
       logCode: 300,
       app: "TrackerApp",
@@ -165,10 +161,8 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
-      data: {
-        data: data
-      },
+      hostname: document.location.host,
+      data: data,
     };
     if (this.TRACE) console.log(item);
     if (this.liveTrace == true && this.socket) this.socket.emit("log.debug", JSON.stringify(item))
@@ -177,7 +171,6 @@ export class LoggerService {
   info(module: string, message: string, data: any, meetingUUID?: string, includeClientDetails?: boolean) {
     var item = {
       logMessage: message,
-      log: "FE-angular",
       logType: "info",
       app: "TrackerApp",
       module: module,
@@ -190,10 +183,8 @@ export class LoggerService {
       eventName: this.eventName,
       environment: environment.environment,
       timestamp: new Date(),
-      hostURL: document.location.host,
-      data: {
-        data: data
-      },
+      hostname: document.location.host,
+      data:data,
     };
     if (includeClientDetails) item.data['clientDetails'] = this.browserDetails;
     if (this.TRACE) 
