@@ -175,7 +175,7 @@
         </div> 
 
         <!-- register button for config start -->
-        <div class="companySetting-content text-center p-3" *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
+        <div class="companySetting-content text-center p-3" *ngIf="_appContext.configAddress?.length == 0 && _appContext.currentUser?.userUUID == _appContext?.eventData?.eventCreator">
           <p class="companySetting-heading">
             Please complete the company registration settings to enable task assignment.
           </p> 
