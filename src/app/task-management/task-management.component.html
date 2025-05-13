@@ -21,7 +21,7 @@
         <!--create task html start-->
         <div *ngIf="createTaskShow" class="create-task-card">
         <!-- <p class="task-create-title">Create Task </p> -->
-        <div class="row">
+        <div class="row" *ngIf="_appContext.configAddress?.length > 0">
           <form [formGroup]="assignTaskForm" class="assignTaskForm col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 assign-task-form-div pos-main-div">
             <div class="row">
               <div class="col-12 ccol-sm-12 col-md-12 col-lg-12 col-xl-12">
@@ -72,7 +72,33 @@
                 please select from list 
               </div>
               </div>
-           </div>
+          </div>
+
+          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r  mb-3 assign-task-fields">
+            <div  class="example-form autocomplete-wrapper" >
+              
+              <mat-form-field class="example-form">
+                <label class="">Pickup address</label>
+                <!-- <mat-label></mat-label> -->
+                <mat-select [(value)]="_appContext.selectedpickupaddressValue"   name="pickAddr">
+                  
+                    <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
+                    <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
+                      <div class="option-wrapper">
+                        <span>
+                          {{item.address}}
+                        </span>
+                        <span *ngIf="item.isAlive" class="checkmark"></span>
+                      </div>
+                    </mat-option>
+                </mat-select>
+              </mat-form-field>
+    
+            </div>
+          </div>
+
+
+
            <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <label class="ms-1">Order ID</label>
@@ -147,6 +173,16 @@
             </div>
           </form>    
         </div> 
+
+        <!-- register button for config start -->
+        <div class="companySetting-content text-center p-3" *ngIf="_appContext.configAddress?.length == 0 && _appContext.currentUser?.userUUID == _appContext?.eventData?.eventCreator">
+          <p class="companySetting-heading">
+            Please complete the company registration settings to enable task assignment.
+          </p> 
+          <button mat-flat-button   class="register" (click)="companyaddressPopupFun()">Register</button>
+        </div>
+         <!-- register button for config end -->
+
       </div>
             <!--create task html end-->
       <div class="task-list-div" *ngIf="!createTaskShow">
@@ -367,9 +403,15 @@
                 <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
               </div>
             <!-- new address -->
-            <div *ngIf="item?.addrApprPending?.addr" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
+            <!-- *ngIf="item?.addrApprPending?.addr !='' && item?.addrApprPending?.addr != undefined" -->
+            <div *ngIf="item?.addrApprPending?.addr != undefined" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
               <label>new address</label>
               <p class="label-data"> {{item?.addrApprPending?.addr}} </p>
+              <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
+            </div>
+            <div *ngIf="item?.pickAddr" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
+              <label>pickup address</label>
+              <p class="label-data"> {{item?.pickAddr}} </p>
               <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
             </div>
               <div class="col-xs-2 col-sm-2 col-md-2 col-lg-3 col-xl-1 desktop-edit">
