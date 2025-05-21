@@ -23,8 +23,8 @@
             
             <p *ngIf="showcontentfornewaddress !=''" class="rider-name "><i class="bi bi-hand-index"></i><mat-icon class="blink-me">arrow_forward</mat-icon>{{showcontentfornewaddress}} </p>
             <p class="rider-name">{{showData}} </p>
-             <p class="rider-name">event socket - {{eventstatus}} </p>
-             <p class="rider-name">location socket - {{locstatus}} </p>
+             <p *ngIf="showsocket" class="rider-name">event socket - {{eventstatus}} </p>
+             <p *ngIf="showsocket" class="rider-name">location socket - {{locstatus}} </p>
                <!-- <span *ngIf="this.customerDetails.taskStatus == 1" class="rider-name">{{headerCompanyData?.tasker?.userName ? headerCompanyData?.tasker?.userName:'Rider'}}</span> -->
             
              <!-- <p class="rider-name">location socket {{locstatus}}</p> -->

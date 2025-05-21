@@ -109,7 +109,17 @@ export class DeliveryCustomerViewComponent implements OnInit {
  servereventsocketstatus = "";
  firstReload = false;
  newmarker = null;
+ showsocket:boolean = false;
  ngOnInit() {
+  const currentUrl = window.location.href;
+  if (
+    currentUrl.includes('tracker-dev.riverway.in') ||
+    currentUrl.includes('tracker-qa.riverway.in') ||
+    currentUrl.includes('localhost:4200')
+  ) {
+    this.showsocket = true;
+  }
+
   
      this._event.connectionStatusSubject.subscribe(
     (status) => {
