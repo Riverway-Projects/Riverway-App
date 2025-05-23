@@ -12,6 +12,7 @@ import { environment } from 'src/environments/environment';
 import { TrackerEventService } from "../service/tracker-event.service";
 import { TrackerApiSocketService } from "../service/tracker-api-socket-service";
 import { env } from "process";
+import { ToastrService } from "ngx-toastr";
 
 @Component({
   selector: "app-createevent",
@@ -46,7 +47,8 @@ adminSubmitShow:boolean = true;
     private activatedRoute: ActivatedRoute,
     private locationService: LocationEventService,
     private trackerEventService: TrackerEventService,
-    private trackerApiSocketService: TrackerApiSocketService
+    private trackerApiSocketService: TrackerApiSocketService,
+    private toaster: ToastrService,
   ) { }
 
   ngOnInit() {
@@ -133,6 +135,15 @@ adminSubmitShow:boolean = true;
           }
 
           this.disableSubmit = false;
+        },err=>{
+          if(err?.error == undefined){ 
+            this.toaster.error("some server issue please wait some time");
+          }
+          console.log(err?.error,"error checking in app")
+          console.log(err?.error?.message,"eror check")
+          if(err?.error?.message){
+            this.toaster.error(err?.error?.message);
+          }
         });
       }
     // }, 500);
@@ -208,7 +219,17 @@ adminSubmitShow:boolean = true;
           this.logger.info("UI", "New User joined &  Group Created", { userDetails: res['data']['userData']});
         }
        
-      })
+      },err=>{
+        if(err?.error == undefined){ 
+          this.toaster.error("some server issue please wait some time");
+        }
+        console.log(err?.error,"error checking in app")
+        console.log(err?.error?.message,"eror check")
+        if(err?.error?.message){
+          this.toaster.error(err?.error?.message);
+        }
+      }
+      )
     })
   }
   createMultipleEvents(){
@@ -230,6 +251,15 @@ adminSubmitShow:boolean = true;
       this.locationService.listeners(this.appContext.eventData['token'],this.appContext.currentUser['trackFrom']); 
       this.hide.next(true);
       this.nextDialog.next(true);
+    },err=>{
+      if(err?.error == undefined){ 
+        this.toaster.error("some server issue please wait some time");
+      }
+      console.log(err?.error,"error checking in app")
+      console.log(err?.error?.message,"eror check")
+      if(err?.error?.message){
+        this.toaster.error(err?.error?.message);
+      }
     })
   }
   joinSwitch() {

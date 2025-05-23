@@ -16,7 +16,7 @@
     <div class="row">
     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="row">
-            <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-8">
+            <div class="col-12 col-sm-8 col-md-8 col-lg-8 col-xl-8">
                 <!-- <mat-form-field class="w-100">
                     <mat-label>Address</mat-label> -->
                     <input   *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
@@ -39,7 +39,7 @@
                     </div>
                 <!-- </mat-form-field> -->
             </div>
-            <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+            <div class="col-12 col-sm-4 col-md-4 col-lg-4 col-xl-4">
                 <mat-checkbox  formControlName="primary">it is my primary address</mat-checkbox>
             </div>
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
@@ -64,22 +64,22 @@
           <mat-card-content class="row">
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
               <div class="row">
-              <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+              <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
                 <label class="task-label">address</label>
                 <p class="task-details">{{item?.address}}</p>
               </div>
               
-              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+              <div class="col-12 col-sm-2 col-md-2 col-lg-2 col-xl-2">
                 <label class="task-label">primary</label>
                 <p class="task-details">{{item?.primary}}</p>
               </div>
-              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+              <div class="col-12 col-sm-2 col-md-2 col-lg-2 col-xl-2">
                 <label class="task-label">Edit</label>
                 <div>
                     <button  class="edit-address action-btn"  (click)="editAddress(item,in)"><mat-icon>edit</mat-icon></button>
                 </div>
               </div>
-              <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+              <div class="col-12 col-sm-2 col-md-2 col-lg-2 col-xl-2">
                 <label class="task-label">Delete</label>
                 <div>
                     <button  class="delete-address action-btn" (click)="deleteAddress(item,in)"><mat-icon>delete</mat-icon></button>

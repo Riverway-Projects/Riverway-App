@@ -2012,7 +2012,7 @@ export class CompanyAddressPopup implements OnInit {
   currentPosition;
   autocompleteOptions;
   primaryvalue:boolean = false;
-  addresslistdata = [];
+  addresslistdata:any[] = [];
   conditionbutton:boolean = false;
   currentindex = null;
   constructor(public dialogRef: MatDialogRef<CompanyAddressPopup>,private _api: TrackerApiService,public _appContext: ContextService,
@@ -2161,12 +2161,24 @@ export class CompanyAddressPopup implements OnInit {
   }
   addressconfig(){
     console.log(this.companyAddressForm.value,"this.companyAddressForm.controls")
-    this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false
+    this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false;
+    if(this.companyAddressForm.value.primary == false && this.addresslistdata?.length == 0){
+     
+      this.toastr.error("Please mark one address as primary.")
+        return;
+    }
+    this.addAddressAPI();
+  }
+  addAddressAPI(){
+    // if(this.companyAddressForm.value?.primary == false && this.addresslistdata?.length == 0){
+    //   alert("please set true")
+    // }
     this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
       console.log(res,"config address res");
     
       if(res?.statusCode == 200){
         this.toastr.info(res?.message);
+
         if(this.companyAddressForm.value?.primary == true && this.addresslistdata?.length > 0){
           this.addresslistdata.map(a=>a.primary = false);
         }
@@ -2187,7 +2199,7 @@ export class CompanyAddressPopup implements OnInit {
     err=>{
       this.toastr.error(err?.error?.message);
     }
-    )
+    );
   }
   editAddress(data,ind){
     this.companyAddressForm.reset();
@@ -2207,7 +2219,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     this.currentAddres.lon = data?.lon;
   if(data?.primary == "true"){
     this.companyAddressForm.controls['primary'].setValue(true);
-  }else{
+  }else if(data?.primary == "false"){
     this.companyAddressForm.controls['primary'].setValue(false);
   }
     if(data?.address != ""){
@@ -2216,21 +2228,37 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   }
  
   updateaddressconfig(){
-    console.log(this.companyAddressForm.value,"update this.companyAddressForm.value")
+    console.log(this.companyAddressForm.value,"update this.companyAddressForm.value");
+    console.log(this.addresslistdata?.length,"this.addresslistdata?.length")
     // this.companyAddressForm.controls['primary'].setValue(this.primaryvalue);
     let updateaddress = this.companyAddressForm.value;
 
    
-    if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
-      this.addresslistdata.map(a=>a.primary = false);
+   
+     if(String(this.companyAddressForm.value.primary) == "false" && this.addresslistdata?.length > 0){
+        for(let i= 0; i < this.addresslistdata?.length;i++){
+          console.log(this.addresslistdata[i]['primary'],this.companyAddressForm.value.primary)
+          console.log(typeof this.addresslistdata[i]['primary'],typeof this.companyAddressForm.value.primary)
+          if(String(this.addresslistdata[i]['primary']) == "true" && String(this.companyAddressForm.value.primary) == "false"){
+            let msg = this.addresslistdata?.length === 0
+            ? 'Please add at least one address.'
+            : 'Please set another address as primary.';
+            this.toastr.error(msg);
+             return;
+          }
+        }
+     }
+     if(String(this.companyAddressForm.value.primary) == "true" && this.addresslistdata?.length >= 1){
+      this.addresslistdata.map(a=>a.primary = "false");
     }
+    // if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
     updateaddress['addressId'] = this.addresslistdata[this.currentindex]['addressId'];
     this._api.updateconfigaddress(updateaddress).subscribe((res:any)=>{
       console.log(res,"update res");
       this.addresslistdata[this.currentindex]['address'] = this.companyAddressForm.value.address;
       this.addresslistdata[this.currentindex]['lat'] = this.companyAddressForm.value.lat;
       this.addresslistdata[this.currentindex]['lon'] = this.companyAddressForm.value.lon;
-      this.addresslistdata[this.currentindex]['primary'] = this.companyAddressForm.value.primary;
+      this.addresslistdata[this.currentindex]['primary'] = String(this.companyAddressForm.value.primary);
       this._appContext!.configAddress = this.addresslistdata;
       this.companyAddressForm.reset();
       this.conditionbutton = false;
@@ -2240,6 +2268,9 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       this.toastr.error(err?.error?.message);
     }
     )
+  // }else{
+  //   // alert("only one primary only")
+  // }
   }
   canceladdressconfig(){
     this.conditionbutton = false;
@@ -2248,6 +2279,15 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   }
   deleteAddress(item,ind){
     let del = {addressId:item?.addressId}
+    if(this.addresslistdata?.length >= 1){
+    for(let i= 0; i < this.addresslistdata?.length;i++){
+    
+      if(String(this.addresslistdata[i]['primary']) == "true"){
+        this.toastr.error('Please set another address as primary.');
+         return;
+      }
+    }
+  }
     this._api.deleteconfigaddress(del).subscribe((res:any)=>{
       console.log(res,"delete res");
       this.addresslistdata.splice(ind,1);

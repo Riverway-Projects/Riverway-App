@@ -343,7 +343,15 @@ getaddressdetails(){
               // console.log(res,this.userListData[i],"match data")
                 console.log(this.allTaskData[i],"this.allTaskData[i]")
                   if(this.allTaskData[i]?.taskId == res?.taskId){
-                    this.allTaskData[i]['eta'] = res?.eta;
+                    if(res?.eta){
+                      this.allTaskData[i]['isEta'] = "true";
+                      this.allTaskData[i]['etal'] = res?.eta;
+                    }
+                    else if(res?.etl){
+                      this.allTaskData[i]['isEta'] = "false";
+                      this.allTaskData[i]['etal'] = res?.etl;
+                    }
+                    
                   }
             }
           })
