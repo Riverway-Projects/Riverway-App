@@ -2245,7 +2245,21 @@ let task = {
   );
  
 }
- 
+
+//closing task
+closeTask(i,task,ind,tin){
+  console.log(i,task,ind,tin,"i,task,ind,tin")
+let obj = {
+  // "taskId": task?.taskId
+}
+this._api.closeTaskFromAdmin(obj).subscribe((res:any)=>{
+console.log(res,"res");
+this.userListData[ind]?.taskAssignList.splice(tin,1);
+this.toastr.info(res?.message);
+},err=>{
+  this.toastr.error(err?.error?.message);
+})
+}
  
 rejectTask(user,data,i,j){
   this.loading = true;
