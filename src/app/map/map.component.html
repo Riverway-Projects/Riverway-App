@@ -679,9 +679,9 @@
 <!-- other users html end -->
 
 <!-- task assign info start -->
-<div *ngIf="i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
+<div *ngIf=" i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
   <div  class="team_info_list team_info_edit_row mt-15" >
-   <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
+   <div *ngIf="_appContext.configAddress?.length > 0"  class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
     <!-- *ngIf="i.userUUID == eventObj?.eventCreator" -->
       <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
         <div class="row">
