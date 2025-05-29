@@ -868,7 +868,7 @@
                 </div>
                 <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
                   <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closeTask(i,task,ind,in)">Close Task</button>
-                  <button *ngIf="task?.closedBy == task?.taskCreator" class="btn btn-primary" (click)="closeTask(i,task,ind,in)">Closed</button>
+                  <button *ngIf="task?.closedBy == task?.taskCreator" class="btn btn-primary" >Closed</button>
                 </div>
                   </div>
 

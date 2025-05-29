@@ -2250,7 +2250,7 @@ let task = {
 closeTask(i,task,ind,tin){
   console.log(i,task,ind,tin,"i,task,ind,tin")
 let obj = {
-  // "taskId": task?.taskId
+  "taskId": task?.taskId
 }
 this._api.closeTaskFromAdmin(obj).subscribe((res:any)=>{
 console.log(res,"res");
