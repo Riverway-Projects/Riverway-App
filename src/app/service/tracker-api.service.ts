@@ -1063,7 +1063,16 @@ export class TrackerApiService {
       )
     );
   }
-
+//close Task
+closeTaskFromAdmin(data:any){
+  let url = this.util.getApiUrlOnly('admin/closeTask');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('close task  sucessfully!', data),
+      error => this.error('close task  unsucessfully!', error)
+    ))
+}
   //create assign api start here
 createTaskAssign(data:any){
   let url = this.util.getTaskUrl('createTask');

@@ -41,6 +41,7 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("customer/feedback")){
     }else{
     if(
+      httpRequest?.url.includes("admin/closeTask") ||
       httpRequest?.url.includes("address/pickup") ||
       httpRequest?.url.includes("api/tracker/address") ||
       httpRequest?.url.includes("api/task/getEventTasks") ||
