@@ -138,3 +138,52 @@
 }      
 
 //otp popup css end
+
+//closing task popup css start
+::ng-deep .closing-popup{
+    .mat-dialog-container {
+         min-width: 400px !important;
+         // max-height: 400px !important;
+         resize: none !important;
+         height: 300px;
+         padding: 15px 0px;
+         padding: 10px 0px 0px 0px;
+         overflow-x: hidden;
+         overflow-y: hidden;
+     
+     }
+     .btn:disabled, .btn.disabled, fieldset:disabled .btn {
+         pointer-events: none;
+         opacity: 0.65;
+         background: #808080fa !important;
+     }
+     .delete-popup-cancel-btn{
+         width: 50%;
+         float: left;
+         height: 45px;
+         background-color: #FFFFFF;
+         color: #707070;
+         border-radius: 0px;
+         position: relative;
+         top: 0px !important;
+         border: 1.5px solid #00000045;
+         font-weight: bold;
+         opacity: 0.7;
+     }
+     .close-popup-btn{
+         position: relative;
+         top: 0px !important;
+         height: 45px;
+         width: 50%;
+         font-weight: bold;
+         color: #ffffff;
+         background-color: #fb8417;
+     }
+     .close-btn-div{
+        position: absolute;
+        bottom: 0px;
+        width: 100%;
+     }
+ }      
+ 
+ //closing task popup css end

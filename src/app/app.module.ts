@@ -160,6 +160,7 @@ import { TermsAndconditionsComponent } from './terms-andconditions/terms-andcond
 import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatBadgeModule } from '@angular/material/badge';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -340,7 +341,7 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     Ng2SearchPipeModule,
     MatExpansionModule,
     NgxPaginationModule,
-    
+    MatBadgeModule
     // ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
   ],
   providers: [

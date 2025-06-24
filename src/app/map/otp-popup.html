@@ -1,7 +1,8 @@
 <div class="content-container custom-container">   
     <div class="row">
         <div class="col-12 pad-30">
-          <h2 class="popup-title">Enter OTP</h2>   
+          <h2 *ngIf="data?.type === 'end'" class="popup-title">Enter OTP</h2>   
+          <h2 *ngIf="data?.type === 'closing'" class="popup-title">Closing task</h2>   
              <div class="delete-popup-close-icon" id="close-icon">
                 <mat-icon matDialogClose >close </mat-icon>
                 <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
@@ -10,7 +11,7 @@
       </div>
       <p class="divider"></p>
   
- <div class="content-pad mt-2"> 
+ <div class="content-pad mt-2" *ngIf="data?.type === 'end'"> 
     <form [formGroup]="riderOtpForm" class="row">
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             <mat-form-field class="w-100 p-2">
@@ -24,15 +25,38 @@
               </mat-error>
           </mat-form-field>
      </div>
-       <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <button  class="submit-btn" mat-raised-button>Submit</button>
-       </div> -->
+      
       </form>
-    <!-- <p class="popup-content-txt" >Are you sure you want to unmap the device?</p> -->
+   
 </div> 
+<div class="content-pad mt-2" *ngIf="data?.type === 'closing'"> 
+  <form [formGroup]="closingTaskForm" class="row">
+      <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+          <mat-form-field class="w-100 p-2">
+            <mat-label>Reason</mat-label>
+            <!-- <input  matInput placeholder="Reason" formControlName="reason"
+                autocomplete="off"> -->
+                <textarea matInput
+                formControlName="reason"
+                cdkTextareaAutosize
+                #autosize="cdkTextareaAutosize"
+                cdkAutosizeMinRows="1"
+                cdkAutosizeMaxRows="5"></textarea>
+
+            <mat-error
+                *ngIf="!reason.valid && reason.touched">
+               please enter resaon
+            </mat-error>
+        </mat-form-field>
+   </div>
+    
+    </form>
+ 
+</div>
 <div class="close-btn-div" >
-  <!-- <p matDialogClose class="close-text" >Close</p>    -->
+ 
   <button matDialogClose type="button" class="delete-popup-cancel-btn" aria-label="Close">Cancel</button>
-  <button [disabled]="!riderOtpForm.valid" (click)="submitTaskOTP()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'end'" [disabled]="!riderOtpForm.valid" (click)="submitTaskOTP()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'closing'" [disabled]="!closingTaskForm.valid" (click)="submitClosingTask()" class="btn  close-popup-btn" type="button">Submit close</button>
 </div>
 </div>  

@@ -1,4 +1,4 @@
-import { Component, OnInit,ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit,QueryList,ViewChild, ViewChildren } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
@@ -73,6 +73,7 @@ export class TaskManagementComponent implements OnInit {
   query: string = '';
   finaladdrshow:boolean = false;
   noAddressFound: boolean = false;
+  @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
@@ -163,12 +164,33 @@ export class TaskManagementComponent implements OnInit {
     });
 
   
-   
+   // Initialize on first load (active index = 0)
+   this.onTabChange(0);
   }
   ngOnDestroy() {
     console.log("Component will be destroyed");
     this.paramsSubscription.unsubscribe();
   }
+  onTabChange(index: number) {
+    const tabLabels = document.querySelectorAll('.mat-tab-label');
+  
+    tabLabels.forEach(label => {
+      label.classList.remove('before-active', 'after-active');
+    });
+  
+    if (index > 0 && tabLabels[index - 1]) {
+      tabLabels[index - 1].classList.add('before-active');
+    }
+  
+    if (index < tabLabels.length - 1 && tabLabels[index + 1]) {
+      tabLabels[index + 1].classList.add('after-active');
+    }
+  }
+  
+  ngAfterViewInit() {
+    this.onTabChange(0);
+  }
+  
 //company config address start
 companyaddressPopupFun(){
   this.dialog.open(CompanyAddressPopup,

@@ -122,7 +122,7 @@
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button  matDialogClose [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+<button   [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
 (click)="apply()" class="apply-btn " color="primary"> 
   {{this.companyDetailsData?.comAddr ? 'Update': 'Submit'}}
 </button>
