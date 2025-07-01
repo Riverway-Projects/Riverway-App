@@ -72,7 +72,7 @@ export class MapComponent {
   userListData:any = [];
   marker: any;
   zoom = 5;
-  gfListData: any;
+  gfListData: any=[];
   eventObj: any;
   userObj: any;
   locationupdateid;
@@ -272,7 +272,7 @@ distance:any;
   ];
   selectedfinalpickupaddressValue:any
   selectedpickupaddressValue: any;
-
+  companysettingDetailsData:any;
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -323,6 +323,7 @@ distance:any;
 let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
+           
     this.emailField = true;
     this.mobileField = true;
     this.emailFormVal();
@@ -486,7 +487,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this._api.userControl = false;
     // this._api.userControlObs.next(false);
    
- 
+   
   },err=>{
     this._logger.error("mapcomponent-getTaskAssignData API error","getTaskAssignData API error",{error:err?.error});
         })
@@ -568,7 +569,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.distanceIntervalFun();
     // this._api.userControlObs.next(false);
    
- 
+
   },err=>{
     this._logger.error("mapcomponent-getTaskAssignData initial status 3 api error","getTaskAssignData API error",{error:err?.error});
         })
@@ -583,7 +584,8 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
       }
      
     });
-   
+  
+   // this.getAllGFlist();
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
       this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
@@ -979,7 +981,8 @@ for (let i = 0; i < this.userListData?.length;i++) {
     }
   ); 
   if(this._appContext.currentUser.userUUID === this.eventObj?.eventCreator){
-    this.getaddressdetails()
+    this.getcompanyDetails();
+    this.getaddressdetails();
 
 }
  
@@ -1004,6 +1007,19 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
  
+  }
+  getcompanyDetails(){
+    this._api.getCompanyDetails().subscribe((res:any)=>{
+      console.log(res,"company res");
+      this._logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
+      // this.companysettingDetailsData = res?.data;
+      this._appContext!.companySettingdata = res?.data;
+      if(this._appContext!.companySettingdata?.comAddr == undefined){
+        this.companySettingsPopupFun();
+      }
+
+
+    })
   }
 //get config addresses data
 getaddressdetails(){
@@ -1032,14 +1048,26 @@ getaddressdetails(){
   // this._appContext.selectedpickupaddressValue = selectedfinalpickupaddressValue[0];
   // console.log(this._appContext.configAddress,selectedfinalpickupaddressValue,"config address checking")
  }
+ 
+ 
+ //company setting popup end
   //register company setting popup data
   companySettingsPopupFun(){
-    this.dialog.open(CompanySettingsPopup,
+   let dialogRef = this.dialog.open(CompanySettingsPopup,
       {
         width:'600px',
         height:'500px',
+        disableClose: true, // 🚫 Prevent outside click and ESC close
+        backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
         panelClass: 'customer-settings-popup', 
       });
+      dialogRef.afterClosed().subscribe((result:any) => {
+        if(result?.events == 'submit'){
+         this.getcompanyDetails();
+         
+        }
+        })
   
   }
   
@@ -1536,6 +1564,7 @@ onFocusOutEventForUsername(ev,i){
   //     });
   //   }
   // }
+  
   getAllGFlist(){
     this._api.getAllGFDetails().subscribe(data => {
       this._logger.info("UI","getAllGFDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
@@ -2245,12 +2274,30 @@ let task = {
   );
  
 }
-
+closingTask(i,task,ind,tin,type){
+  let dialogRef = this.dialog.open(OtpPopup,
+    {
+      width:'500px',
+      height:'700px',
+      panelClass: 'closing-popup',
+      data:{type:"closing",data:[i,task,ind,tin]}
+    
+    });
+    dialogRef.afterClosed().subscribe((result:any) => {
+      console.log(result,"result");
+      if(result?.type === 'closingtask'){
+        this.closeTask(i,task,ind,tin,type,result)
+      }
+    });
+    
+}
 //closing task
-closeTask(i,task,ind,tin){
+closeTask(i,task,ind,tin,type,res){
   console.log(i,task,ind,tin,"i,task,ind,tin")
 let obj = {
-  "taskId": task?.taskId
+  "taskId": task?.taskId,
+  "reason": res?.data,
+  "type": type
 }
 this._api.closeTaskFromAdmin(obj).subscribe((res:any)=>{
 console.log(res,"res");
@@ -2305,12 +2352,14 @@ rejectTask(user,data,i,j){
     this.audioPath = "";
     this.audio?.nativeElement?.stop();
   }
+  
   EndPopup(){
     let dialogRef = this.dialog.open(OtpPopup,
       {
         width:'300px',
         height:'500px',
         panelClass: 'otp-popup',
+        data:{type:"end"}
       
       });
       dialogRef.afterClosed().subscribe((result:any) => {
@@ -2882,15 +2931,22 @@ sendRiderMoreInfo(){
     let lati:any = this.currentPosition?.coords?.latitude;
     let long:any = this.currentPosition?.coords?.longitude;
     gfData.fenceDetails.centre = `${lati},${long}`;
-    this._api.getGeofence(gfData).subscribe(data => {
-      this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
-      this.gfListData.push(data);
-      this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
-      this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
-      //this._trackerUsers.sendGfList(this.gfListData);
-      // this.drawGF(gfData.fenceDetails, data['obj']);
-      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
-    });
+    let data={
+      geofence:gfData
+    }
+    console.log(gfData,"gfData")
+    this.gfListData.push(data);
+    console.log(this.gfListData,"this.gfListData")
+    this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
+    // this._api.getGeofence(gfData).subscribe(data => {
+    //   this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+    //   this.gfListData.push(data);
+    //   this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
+    //   this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
+    //   //this._trackerUsers.sendGfList(this.gfListData);
+    //   // this.drawGF(gfData.fenceDetails, data['obj']);
+    //   // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
+    // });
   }
   // close() {
   //   this.hide.emit(true);
@@ -3376,11 +3432,24 @@ export class UnmapDevicePopup implements OnInit {
  
 export class OtpPopup implements OnInit {
   riderOtpForm:FormGroup;
+  closingTaskForm: FormGroup;
   constructor(public dialogRef: MatDialogRef<OtpPopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService,private formBuilder: FormBuilder) { }
  
   ngOnInit(): void {
-    this.riderOtpFormVal();
+    if(this.data?.type === "end"){
+      this.riderOtpFormVal();
+    }else if(this.data?.type === "closing"){
+      this.closingTaskForms();
+    }
+  }
+  closingTaskForms(){
+    this.closingTaskForm = this.formBuilder.group({
+      'reason': [null,[Validators.required]],
+   });
+  }
+  get reason() {
+    return this.closingTaskForm.get('reason') as FormControl
   }
   riderOtpFormVal(){
     this.riderOtpForm = this.formBuilder.group({
@@ -3398,6 +3467,10 @@ export class OtpPopup implements OnInit {
   }
   submitTaskOTP(){
     this.dialogRef.close({type:'rider-otp',data:this.riderOtpForm.value?.riderOtp})
+  }
+  submitClosingTask(){
+    console.log(this.closingTaskForm.value?.reason,"this.closingTaskForm.value?.reason")
+    this.dialogRef.close({type:'closingtask',data:this.closingTaskForm.value?.reason})
   }
 }
  

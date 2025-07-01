@@ -6332,3 +6332,11 @@ p{
 .mat-option {
   width: calc(100vw - 50px);
 }
+
+::ng-deep .cdk-overlay-backdrop {
+  pointer-events: all;
+}
+
+::ng-deep .cdk-overlay-dark-backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+}

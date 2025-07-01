@@ -282,12 +282,18 @@ customerSeetingsPopupFun(){
 //Company Settings Popup Function Start
 
 companySettingsPopupFun(){
-  this.dialog.open(CompanySettingsPopup,
+ let dialogRef = this.dialog.open(CompanySettingsPopup,
     {
       width:'600px',
       height:'500px',
       panelClass: 'customer-settings-popup', 
     });
+    dialogRef.afterClosed().subscribe((result:any) => {
+      if(result?.events == 'submit'){
+       
+       
+      }
+      })
 
 }
 //Company Settings Popup Function End
@@ -1808,7 +1814,9 @@ export class CompanySettingsPopup implements OnInit {
 // eventData;
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
-    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, private gmapsApi?: GoogleMapsAPIWrapper) { }
+    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
+    public dialogRef: MatDialogRef<CompanySettingsPopup>,
+    private gmapsApi?: GoogleMapsAPIWrapper) { }
   ngOnInit() {
     this.companySettingsFormVal();
     this.getcompanyDetails();
@@ -1975,11 +1983,15 @@ imageChangedEvent: any = '';
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
     addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
+    addCompanyData['comLat'] = this.currentAddres?.lat ? `${this.currentAddres?.lat}`:this.companyDetailsData?.comLat;
+    addCompanyData['comLon'] = this.currentAddres?.lon ? `${this.currentAddres?.lon}`:this.companyDetailsData?.comLon;
     // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")
-      this.toastr.info(res?.message)
+      this.toastr.info(res?.message);
+      this.dialogRef.close({events:"submit"})
+      
     }, err=>{
       console.log(err,"get company error");
       this.logger.error("UI","sending the company details",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});

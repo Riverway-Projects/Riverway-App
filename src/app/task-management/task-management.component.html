@@ -186,10 +186,63 @@
       </div>
             <!--create task html end-->
       <div class="task-list-div" *ngIf="!createTaskShow">
+
         <div class="row mb-3">
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             <p class="task-create-title task-list-title">Task List </p>
           <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
+        </div>
+        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+               <!--Tab HTML Start-->
+          <div class="row mb-3 tabs-parentDiv">
+            <mat-tab-group (selectedIndexChange)="onTabChange($event)">
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="3" matBadgePosition="above after">
+                    Assigned
+                  </div>
+                </ng-template>
+                Assigned
+              </mat-tab>
+            
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="1"  matBadgePosition="above after">
+                    Accepted
+                  </div>
+                </ng-template>
+                Accepted
+              </mat-tab>
+            
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="50"  matBadgePosition="above after">
+                    Inprogress
+                  </div>
+                </ng-template>
+                Inprogress
+              </mat-tab>
+            
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="10"  matBadgePosition="above after">
+                    Completed
+                  </div>
+                </ng-template>
+                Completed
+              </mat-tab>
+            
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="2"  matBadgePosition="above after">
+                    Rejected
+                  </div>
+                </ng-template>
+                Rejected
+              </mat-tab>
+            </mat-tab-group>
+               <!--Tab HTML End-->     
+          </div>
         </div>
            <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 ">
             <mat-form-field class="example-form">
@@ -294,7 +347,7 @@
            <!--More options Example: Autocomplete html end-->
            </div>
           </div>
-           <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 desktop-edit">
+           <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 desktop-edit">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Order ID</mat-label>
               <input type="text"
@@ -357,19 +410,17 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 desktop-edit">
+          <!-- <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 desktop-edit">
             <form [formGroup]="selectedTaskForm">
             <mat-form-field class="example-form">
               <mat-select   placeholder="Filter By Status" formControlName="selectedStatus">
-                <!-- <mat-option value="All">All </mat-option> -->
                 <mat-option (click)="taskStatusSel(item)" *ngFor="let item of taskStatus" [value]="item">{{item.title}}</mat-option>
-                  <!-- <mat-option value="Rejected">Rejected </mat-option>
-                  <mat-option value="Delivered">Delivered</mat-option> -->
               </mat-select>
           </mat-form-field>
         </form>
-          </div>
+          </div> -->
         </div>
+      
         <div class="row">
           <mat-accordion *ngFor="let item of allTaskData | filterBy: userFilter;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
             <mat-expansion-panel (opened)="panelOpenState = true"
