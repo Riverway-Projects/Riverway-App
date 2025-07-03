@@ -1042,6 +1042,7 @@ getaddressdetails(){
  }
  //close config address popup function triggers
  configaddressclose(ev){
+  this.getaddressdetails();
   // alert("map config")
   // console.log(this._appContext.configAddress,"this._appContext.configAddress")
   // let selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true");
@@ -1065,6 +1066,7 @@ getaddressdetails(){
       dialogRef.afterClosed().subscribe((result:any) => {
         if(result?.events == 'submit'){
          this.getcompanyDetails();
+         this.getaddressdetails();
          
         }
         })
@@ -1073,12 +1075,13 @@ getaddressdetails(){
   
 //company config address start
 companyaddressPopupFun(){
-  this.dialog.open(CompanyAddressPopup,
-    {
-      width:'600px',
-      height:'500px',
-      panelClass: 'customer-address-popup', 
-    });
+  // this.dialog.open(CompanyAddressPopup,
+  //   {
+  //     width:'600px',
+  //     height:'500px',
+  //     panelClass: 'customer-address-popup', 
+  //   });
+  this.companySettingsPopupFun();
 }
 
 //config config address end

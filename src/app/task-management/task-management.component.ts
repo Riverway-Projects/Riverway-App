@@ -73,6 +73,13 @@ export class TaskManagementComponent implements OnInit {
   query: string = '';
   finaladdrshow:boolean = false;
   noAddressFound: boolean = false;
+  assignedData:any = [];
+  acceptedData:any = [];
+  inProgressData:any = [];
+  completedData:any = [];
+  rejectedData:any = [];
+  closedData:any = [];
+  currentTabIndex:number = 0;
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
@@ -172,6 +179,7 @@ export class TaskManagementComponent implements OnInit {
     this.paramsSubscription.unsubscribe();
   }
   onTabChange(index: number) {
+    this.currentTabIndex = index;
     const tabLabels = document.querySelectorAll('.mat-tab-label');
   
     tabLabels.forEach(label => {
@@ -185,6 +193,23 @@ export class TaskManagementComponent implements OnInit {
     if (index < tabLabels.length - 1 && tabLabels[index + 1]) {
       tabLabels[index + 1].classList.add('after-active');
     }
+   
+    if(index == 0){
+      this.allTaskData = this.assignedData;
+    }
+    if(index == 1){
+      this.allTaskData = this.acceptedData;
+    }
+    if(index == 2){
+      this.allTaskData = this.inProgressData;
+    }
+    if(index == 3){
+      this.allTaskData = this.completedData;
+    }
+    if(index == 4){
+      this.allTaskData = this.rejectedData;
+    }
+   
   }
   
   ngAfterViewInit() {
@@ -193,12 +218,28 @@ export class TaskManagementComponent implements OnInit {
   
 //company config address start
 companyaddressPopupFun(){
-  this.dialog.open(CompanyAddressPopup,
+  // this.dialog.open(CompanyAddressPopup,
+  //   {
+  //     width:'600px',
+  //     height:'500px',
+  //     panelClass: 'customer-address-popup', 
+  //   });
+  let dialogRef = this.dialog.open(CompanySettingsPopup,
     {
       width:'600px',
       height:'500px',
-      panelClass: 'customer-address-popup', 
+      // disableClose: true, // 🚫 Prevent outside click and ESC close
+      // backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+     
+      panelClass: 'customer-settings-popup', 
     });
+    dialogRef.afterClosed().subscribe((result:any) => {
+      if(result?.events == 'submit'){
+      //  this.getcompanyDetails();
+       this.getaddressdetails();
+       
+      }
+      })
 }
 
 //config config address end
@@ -341,23 +382,111 @@ getaddressdetails(){
 
     this._event.taskStatusUpdated().subscribe((res:any)=>{
       console.log(res,"reciving res task update");
-      for (let i = 0; i < this.allTaskData?.length;i++) {
-          // console.log(res,this.userListData[i],"match data")
+      // for (let i = 0; i < this.allTaskData?.length;i++) {
+      //     // console.log(res,this.userListData[i],"match data")
             
-              if(this.allTaskData[i]?.taskId == res?.taskId){
-                console.log(this.allTaskData[i],res,"comparision")
-                if(this.allTaskData[i]['taskStatus'] == res?.cTaskStatus){
-                  this.allTaskData.splice(i,1);
-                }else{
+      //         if(this.allTaskData[i]?.taskId == res?.taskId){
+      //           console.log(this.allTaskData[i],res,"comparision")
+      //           if(this.allTaskData[i]['taskStatus'] == res?.cTaskStatus){
+                
+      //             if(res?.taskStatus == 0){
+      //               this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+      //               this.assignedData.push(this.allTaskData[i])
+      //             }
+      //             if(res?.taskStatus == 1){
+      //               this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+      //               this.acceptedData.push(this.allTaskData[i])
+      //             }
+      //             if(res?.taskStatus == 2){
+      //               this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+      //               this.completedData.push(this.allTaskData[i])
+      //             }
+      //             if(res?.taskStatus == 3){
+      //               this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+      //               this.inProgressData.push(this.allTaskData[i])
+      //             }
+      //             if(res?.taskStatus == -1){
+      //               this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+      //               this.rejectedData.push(this.allTaskData[i])
+      //             }
+      //           }else{
+                  
+      //           }
+              
+      //           // this.allTaskData.splice(i,1);
+      //         }else{
+               
+      //           // if(this.allTaskData[i]?.taskStatus == res?.taskStatus){
+      //           //   // this.allTaskDetails(res?.taskStatus);
+      //           // }
+      //         }
+      // }
 
-                }
-              }else{
-                if(this.allTaskData[i]?.taskStatus == res?.taskStatus){
-                  this.allTaskDetails(res?.taskStatus);
-                }
-              }
+      // if(this.allTaskData?.length  == 0){
+        // if(res?.taskStatus == 0){
+        //   this.allTaskData[i]['taskStatus'] = res?.taskStatus;
+        //   this.assignedData.push(this.allTaskData[i])
+        // }
+        if(res?.taskStatus == 1){
+          for(let i = 0;this.assignedData?.length;i++){
+            if(this.assignedData[i]['taskId'] == res?.taskId){
+              this.assignedData[i]['taskStatus'] = res?.taskStatus;
+              this.acceptedData.push(this.assignedData[i]);
+              this.assignedData.splice(i,1);
+              
             }
-          })
+          }
+          
+        }
+        if(res?.taskStatus == 2){
+          for(let i = 0;this.inProgressData?.length;i++){
+            if(this.inProgressData[i]['taskId'] == res?.taskId){
+              this.inProgressData[i]['taskStatus'] = res?.taskStatus;
+              this.completedData.push(this.inProgressData[i]);
+              this.inProgressData.splice(i,1);
+            }
+          }
+        }
+        if(res?.taskStatus == 3){
+          for(let i = 0;this.acceptedData?.length;i++){
+            if(this.acceptedData[i]['taskId'] == res?.taskId){
+              this.acceptedData[i]['taskStatus'] = res?.taskStatus;
+              this.inProgressData.push(this.acceptedData[i]);
+              this.acceptedData.splice(i,1);
+            }
+          }
+        }
+        if(res?.taskStatus == -1){
+          for(let i = 0;this.assignedData?.length;i++){
+            if(this.assignedData[i]['taskId'] == res?.taskId){
+              this.assignedData[i]['taskStatus'] = res?.taskStatus;
+              this.rejectedData.push(this.assignedData[i]);
+              this.assignedData.splice(i,1);
+            }
+          }
+        }
+      // }
+      setTimeout(()=>{
+
+      this.allTaskData = [];
+      console.log(this.currentTabIndex,"this.currentTabIndex")
+      if(this.currentTabIndex == 0){
+        this.allTaskData = this.assignedData;
+      }
+      if(this.currentTabIndex == 1){
+        this.allTaskData = this.acceptedData;
+      }
+      if(this.currentTabIndex == 2){
+        this.allTaskData = this.inProgressData;
+      }
+      if(this.currentTabIndex == 3){
+        this.allTaskData = this.completedData;
+      }
+      if(this.currentTabIndex == -1){
+        this.allTaskData = this.rejectedData;
+      }
+    },1000)
+    })
 
           this._event.taskEta().subscribe((res:any)=>{
             console.log(res,"res task eta socket")
@@ -449,14 +578,31 @@ getaddressdetails(){
   }
   taskStatusSel(ev){
     console.log(ev,"ev task data");
-    this.allTaskDetails(ev);
+    // this.allTaskDetails(ev);
   
   }
 
   allTaskDetails(data){
-  this._api.getAllTaskData(this.eventData?.eventUUID,data?.id).subscribe((res:any)=>{
+  this._api.getAllTaskData(this.eventData?.eventUUID,0).subscribe((res:any)=>{
     console.log(res,"All tasks details");
+    this.assignedData = res?.data;
     this.allTaskData = res?.data;
+  });
+  this._api.getAllTaskData(this.eventData?.eventUUID,1).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.acceptedData = res?.data;
+  })
+  this._api.getAllTaskData(this.eventData?.eventUUID,2).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.completedData = res?.data;
+  })
+  this._api.getAllTaskData(this.eventData?.eventUUID,3).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.inProgressData = res?.data;
+  })
+  this._api.getAllTaskData(this.eventData?.eventUUID,-1).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.rejectedData = res?.data;
   })
 } 
 // allTaskData
@@ -741,7 +887,11 @@ getaddressdetails(){
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
-    this.allTaskDetails({id:0});
+    // this.allTaskDetails({id:0});
+    this.assignedData.push(res?.data);
+    if(this.currentTabIndex == 0){
+      this.allTaskData = this.assignedData;
+    }
     },
     err=>{
       console.log(err,"eror")

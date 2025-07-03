@@ -99,18 +99,34 @@
                 </mat-form-field>
           </div>
           <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
-            <mat-form-field class="w-100">
+            <mat-form-field *ngIf="autocompleteOptions != undefined" class="w-100">
               <mat-label>Address</mat-label>
                   <!-- <input matInput placeholder="Please enter company address"
                    formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
-                   <input matInput  placeholder="Please enter company address" #placesRef="ngx-places"
-                   ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
+                   <input  matInput  placeholder="Please enter company address" 
+                   ngx-google-places-autocomplete
+                    #placesRef="ngx-places" 
+                    [options]="autocompleteOptions"
+                    (paste)="onPaste($event,placesRef)"
+                    (focus)="triggerDropdown()"
+                    (onAddressChange)="handleAddressChange($event)"
+                    (input)="handleInputChange($event,placesRef);"
                    formControlName="comAddr" class="assign-task-input-fields">
                     <mat-icon matSuffix>location_on</mat-icon>
-                   <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
+                   <!-- <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
                     Company address is required
+                  </mat-error> -->
+                  <mat-error *ngIf="!comAddr.valid && comAddr.touched" class="text-danger">
+                    Please Enter Address
                   </mat-error>
+                 
           </mat-form-field>
+          <div *ngIf="noAddressFound" class="text-danger addressError-custom">
+            No matching address found.
+           </div>
+           <div *ngIf="comAddr.valid && !noAddressFound && finaladdrshow" class="text-danger addressError-custom">
+            please select from list 
+           </div>
 
           </div>
     </div>
@@ -122,7 +138,7 @@
 <!--Company Settings Popup Body HTML End --> 
 
 <!--Company Settings Popup Footer HTML Start-->            
-<button   [disabled]="!companySettingsForm.valid || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
+<button   [disabled]="!companySettingsForm.valid || noAddressFound || finaladdrshow || errorMessage == 'Logo size should be less than 100 KB.' || croppedImage ==''" mat-raised-button
 (click)="apply()" class="apply-btn " color="primary"> 
   {{this.companyDetailsData?.comAddr ? 'Update': 'Submit'}}
 </button>

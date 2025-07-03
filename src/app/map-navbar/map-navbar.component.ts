@@ -290,7 +290,7 @@ companySettingsPopupFun(){
     });
     dialogRef.afterClosed().subscribe((result:any) => {
       if(result?.events == 'submit'){
-       
+        this.configaddressclose.emit();
        
       }
       })
@@ -1805,9 +1805,14 @@ export class CompanySettingsPopup implements OnInit {
   selectedFile: File | null = null;
   errorMessage: string  = '';
   companyDetailsData = null;
-  currentAddres ={addr:null,lat:null,lon:null};
-  currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
+  // currentAddres ={addr:null,lat:null,lon:null};
+  // currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
   off = "off";
+  noAddressFound: boolean = false;
+  currentAddres ={addr:null,lat:null,lon:null};
+  currentPosition;
+  autocompleteOptions;
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
 //   updateButtonShow:boolean;
 //   allEventsData = [];
 //   ridersList = [];
@@ -1816,10 +1821,39 @@ export class CompanySettingsPopup implements OnInit {
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
     public dialogRef: MatDialogRef<CompanySettingsPopup>,
-    private gmapsApi?: GoogleMapsAPIWrapper) { }
+    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader) { }
   ngOnInit() {
+    this.mapsAPILoader.load().then(() => {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+        
+          this.currentPosition = position;
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
+        
+
+        })
+      }
+
+      });
     this.companySettingsFormVal();
     this.getcompanyDetails();
+
   }
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
@@ -1889,32 +1923,81 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
-  handleAddressChange1(address: any) {
-    // alert("address change")
-
-    console.log(address,"address event received")
-    let addr = address?.name ? address?.name +',':'';
-    let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres, "current address")
-    // console.log(address, "address event received");
-
-
-  }
+ 
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';
   AccountOlddata: any;
   base64profilephoto: any;
   imageFormat: string = '';
-
   profilephotoobj: {  userPhoto: string };
- 
-
   cropImage: boolean = false;
+  handleAddressChange(address: any) {
+    console.log(address,"address")
+    this.noAddressFound = false;
+    this.finaladdrshow = false;
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    this.companySettingsForm.controls['comAddr'].setValue(final);
+    // this.companySettingsForm.controls['lat'].setValue(this.currentAddres.lat.toString());
+    // this.companySettingsForm.controls['lon'].setValue(this.currentAddres.lon.toString());
+    // placesRef.reset();
+  }
+  query: string = '';
+  finaladdrshow:boolean = false;
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
+    this.finaladdrshow = true;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.companySettingsForm.value.comAddr){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
+  }
+  
+  // Trigger the dropdown manually after paste
+  onPaste(event: ClipboardEvent,placesRef): void {
+    console.log("paste")
+    this.noAddressFound = true;
+    this.finaladdrshow = true;
+    const inputElement = event.target as HTMLInputElement
+    const autocomplete = new google.maps.places.Autocomplete(inputElement);
+    google.maps.event.addListener(autocomplete, 'place_changed', () => {
+      const place = autocomplete.getPlace();
+      // this.invokeEvent(place);
+      this.handleAddressChange(place);
+    });
+  }
+   
+  // Manually trigger dropdown display
+  triggerDropdown(): void {
+    console.log("triggerDropdown")
+    if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+     console.log("triggerDropdown if")
+      this.finaladdrshow = true;
+    }
+   
+    const inputElement = document.querySelector(
+      'input[ngx-google-places-autocomplete]'
+    ) as HTMLInputElement;
+    if (inputElement) {
+      const event = new Event('input', { bubbles: true });
+      inputElement.dispatchEvent(event);
+    }
+  }
   // selectImg(item){
   //   console.log(this.companySettingsForm?.value?.selectUser,"this.globalCustomMarker?.value?.selectUser")
   //   // this.currentimg = item?.img;

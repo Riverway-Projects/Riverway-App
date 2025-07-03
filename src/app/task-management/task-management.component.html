@@ -198,47 +198,47 @@
             <mat-tab-group (selectedIndexChange)="onTabChange($event)">
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="3" matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{assignedData?.length}}" matBadgePosition="above after">
                     Assigned
                   </div>
                 </ng-template>
-                Assigned
+               
               </mat-tab>
             
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="1"  matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{acceptedData?.length}}"  matBadgePosition="above after">
                     Accepted
                   </div>
                 </ng-template>
-                Accepted
+                
               </mat-tab>
             
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="50"  matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{inProgressData?.length}}"  matBadgePosition="above after">
                     Inprogress
                   </div>
                 </ng-template>
-                Inprogress
+               
               </mat-tab>
             
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="10"  matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{completedData?.length}}"  matBadgePosition="above after">
                     Completed
                   </div>
                 </ng-template>
-                Completed
+               
               </mat-tab>
             
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <div class="badge-wrapper" matBadge="2"  matBadgePosition="above after">
+                  <div class="badge-wrapper" matBadge="{{rejectedData?.length}}"  matBadgePosition="above after">
                     Rejected
                   </div>
                 </ng-template>
-                Rejected
+               
               </mat-tab>
             </mat-tab-group>
                <!--Tab HTML End-->     
