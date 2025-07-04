@@ -684,7 +684,7 @@
    <div   class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
     <!-- *ngIf="i.userUUID == eventObj?.eventCreator" 
     && _appContext.configAddress?.length > 0-->
-      <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+      <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
         <div class="row">
           <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
             <div class="row">
@@ -886,12 +886,12 @@
    </div>
   </div>
 
-    <!-- <div class="companySetting-content p-3" *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
+    <div class="companySetting-content p-3" *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
       <p class="companySetting-heading">
         Please complete the company registration settings to enable task assignment.
       </p> 
       <button mat-flat-button   class="register" (click)="companyaddressPopupFun()">Register</button>
-    </div> -->
+    </div>
   
 </div>
 <!-- task assign info end -->
