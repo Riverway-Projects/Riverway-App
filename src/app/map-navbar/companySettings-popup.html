@@ -4,7 +4,7 @@
   <div class="close-icon-div row position-relative">
     <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">Company Settings</div>       
     <div class="hr"></div>
-    <mat-icon class="close-btn" matDialogClose >close </mat-icon>  
+    <mat-icon class="close-btn"  (click)="closepopup()" >close </mat-icon>  
   </div>
 <!--Company Settings Popup Header HTML End-->  
 
@@ -150,7 +150,7 @@ Submit
 (click)="apply()" class="apply-btn " color="primary"
 >Submit</button> -->
 <!-- [ngClass]="croppedImage !='' && !companySettingsForm.valid  && errorMessage =='' ? 'apply-bg':'apply-btn-disable'"  -->
-<button matDialogClose (click)="cancelUpload()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
+<button  (click)="cancelUpload()" class="apply-btn cancel" color="primary" mat-raised-button>Cancel</button>
 <!--Company Settings Popup Footer HTML End--> 
 
 
