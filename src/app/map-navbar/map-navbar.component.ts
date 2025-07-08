@@ -2086,6 +2086,18 @@ imageChangedEvent: any = '';
 cancelUpload(){
   this.croppedImage = '';
   this.cropImage = false;
+  if(this.companyDetailsData?.comAddr == undefined){
+    this.toastr.info("please register company details")
+  }else{
+    this.dialogRef.close();
+  }
+}
+closepopup(){
+  if(this.companyDetailsData?.comAddr == undefined){
+    this.toastr.info("please register company details")
+  }else{
+    this.dialogRef.close();
+  }
 }
 
 }
