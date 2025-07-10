@@ -1014,7 +1014,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       this._logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       // this.companysettingDetailsData = res?.data;
       this._appContext!.companySettingdata = res?.data;
-      if(this._appContext!.companySettingdata?.comAddr == undefined){
+      if(this._appContext!.companySettingdata?.address == undefined){
         this.companySettingsPopupFun();
       }
 

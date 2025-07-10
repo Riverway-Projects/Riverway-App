@@ -860,12 +860,15 @@ getaddressdetails(){
      '';
   }
   addTaskAssign(){
-    let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
+    let userUUID;
+    console.log(this.assignTaskForm.value.assignToRider,"this.assignTaskForm.value.assignToRider")
+  
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
       let data= {"task" : {
         "orderId": this.assignTaskForm.value.orderId,
-        "taskerId": userUUID,
+       
+      
         "custName":this.assignTaskForm.value.custName,
         "custEmail":this.assignTaskForm.value.email,
         "custMob" : this.assignTaskForm.value.mobile,
@@ -878,7 +881,14 @@ getaddressdetails(){
           "lon": this._appContext.selectedpickupaddressValue?.lon
       }
         // "assignToRider": this.assignTaskForm.value.assignToRider,
+    },
+    "rrAssign": this.assignTaskForm?.value?.assignToRider == 'auto' ? true:false,
     }
+    if(this.assignTaskForm?.value?.assignToRider == 'auto'){
+
+    }else{
+     userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
+     data['task']['taskerId'] = userUUID;
     }
     console.log(data,"final task data")
     this._api.createTaskAssign(data).subscribe((res:any)=>{
@@ -990,7 +1000,9 @@ triggerDropdown(): void {
     const index2 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
     this.gloabalGroupControl.setValue(this.allEventsData[index2]);
     this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index2]);
+
     this.globalallUsersData = this.taskallUsersData;
+    console.log(this.globalallUsersData,"this.globalallUsersData")
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     console.log(this.assignTaskForm.value,"task data");

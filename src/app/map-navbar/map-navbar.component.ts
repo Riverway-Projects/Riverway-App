@@ -1864,7 +1864,7 @@ export class CompanySettingsPopup implements OnInit {
       this.companySettingsForm.controls['comDesc']?.setValue(this.companyDetailsData?.comDesc ? this.companyDetailsData?.comDesc : null);
       this.companySettingsForm.controls['comPhone']?.setValue(this.companyDetailsData?.comPhone ? this.companyDetailsData?.comPhone : null);
       this.companySettingsForm.controls['comEmail']?.setValue(this.companyDetailsData?.comEmail ? this.companyDetailsData?.comEmail : null);
-      this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.comAddr ? this.companyDetailsData?.comAddr : null);
+      this.companySettingsForm.controls['comAddr']?.setValue(this.companyDetailsData?.address?.address ? this.companyDetailsData?.address?.address : null);
       this.croppedImage = this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : "";
       // this.companySettingsForm.controls['comLogo']?.setValue(this.companyDetailsData?.comLogo ? this.companyDetailsData?.comLogo : null);
     },
@@ -2065,9 +2065,9 @@ imageChangedEvent: any = '';
     console.log(this.companySettingsForm.value, "this.companySettingsForm");
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
-    addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
-    addCompanyData['comLat'] = this.currentAddres?.lat ? `${this.currentAddres?.lat}`:this.companyDetailsData?.comLat;
-    addCompanyData['comLon'] = this.currentAddres?.lon ? `${this.currentAddres?.lon}`:this.companyDetailsData?.comLon;
+    addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.address?.address;
+    addCompanyData['comLat'] = this.currentAddres?.lat ? `${this.currentAddres?.lat}`:this.companyDetailsData?.address?.lat;
+    addCompanyData['comLon'] = this.currentAddres?.lon ? `${this.currentAddres?.lon}`:this.companyDetailsData?.address?.lon;
     // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
@@ -2086,14 +2086,14 @@ imageChangedEvent: any = '';
 cancelUpload(){
   this.croppedImage = '';
   this.cropImage = false;
-  if(this.companyDetailsData?.comAddr == undefined){
+  if(this.companyDetailsData?.address == undefined){
     this.toastr.info("please register company details")
   }else{
     this.dialogRef.close();
   }
 }
 closepopup(){
-  if(this.companyDetailsData?.comAddr == undefined){
+  if(this.companyDetailsData?.address == undefined){
     this.toastr.info("please register company details")
   }else{
     this.dialogRef.close();
