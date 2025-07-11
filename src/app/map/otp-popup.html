@@ -2,7 +2,9 @@
     <div class="row">
         <div class="col-12 pad-30">
           <h2 *ngIf="data?.type === 'end'" class="popup-title">Enter OTP</h2>   
-          <h2 *ngIf="data?.type === 'closing'" class="popup-title">Closing task</h2>   
+          <h2 *ngIf="data?.type === 'closing'" class="popup-title">Cancel Task</h2>
+          <h2 *ngIf="data?.type === 'complete'" class="popup-title">Complete Task</h2>
+          <h2 *ngIf="data?.type === 'assign'" class="popup-title">Please Re-Assign Task</h2>   
              <div class="delete-popup-close-icon" id="close-icon">
                 <mat-icon matDialogClose >close </mat-icon>
                 <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
@@ -29,7 +31,7 @@
       </form>
    
 </div> 
-<div class="content-pad mt-2" *ngIf="data?.type === 'closing'"> 
+<div class="content-pad mt-2" *ngIf="data?.type === 'closing' || data?.type === 'complete'"> 
   <form [formGroup]="closingTaskForm" class="row">
       <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
           <mat-form-field class="w-100 p-2">
@@ -53,10 +55,34 @@
     </form>
  
 </div>
+
+<div class="content-pad mt-2" *ngIf="data?.type === 'assign'"> 
+  <form [formGroup]="assignTaskForm" class="row">
+      <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="example-form">
+          <!-- <label class="ms-1">Assign To</label> -->
+          <mat-form-field class="example-form mt-3">
+            <!-- [disabled]="taskAssignupdateShow" -->
+            <mat-select  placeholder="Rider List" formControlName="rider" >
+              <mat-option  value="auto">Auto</mat-option>
+                <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
+               
+            </mat-select>
+        </mat-form-field>
+            <div *ngIf="!assignTaskForm.controls['rider'].valid && assignTaskForm.controls['rider'].touched" class="email_error_message" style="color: red">
+              <p class="validation-text"> Select Rider</p>
+            </div>
+         </div> 
+      </div>
+    
+    </form>
+ 
+</div>
 <div class="close-btn-div" >
  
   <button matDialogClose type="button" class="delete-popup-cancel-btn" aria-label="Close">Cancel</button>
   <button *ngIf="data?.type === 'end'" [disabled]="!riderOtpForm.valid" (click)="submitTaskOTP()" class="btn  close-popup-btn" type="button">Submit</button>
-  <button *ngIf="data?.type === 'closing'" [disabled]="!closingTaskForm.valid" (click)="submitClosingTask()" class="btn  close-popup-btn" type="button">Submit close</button>
+  <button *ngIf="data?.type === 'closing' || data?.type === 'complete'" [disabled]="!closingTaskForm.valid" (click)="submitClosingTask()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'assign'" [disabled]="!assignTaskForm.valid" (click)="submitAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
 </div>
 </div>  

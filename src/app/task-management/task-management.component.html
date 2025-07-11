@@ -193,7 +193,7 @@
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                <!--Tab HTML Start-->
           <div class="row mb-3 tabs-parentDiv">
-            <mat-tab-group (selectedIndexChange)="onTabChange($event)">
+            <mat-tab-group [(selectedIndex)]="currentTabIndex" (selectedIndexChange)="onTabChange($event)">
               <mat-tab>
                 <ng-template mat-tab-label>
                   <div class="badge-wrapper" matBadge="{{assignedData?.length}}" matBadgePosition="above after">
@@ -227,13 +227,20 @@
                     Completed
                   </div>
                 </ng-template>
-               
               </mat-tab>
             
               <mat-tab>
                 <ng-template mat-tab-label>
                   <div class="badge-wrapper" matBadge="{{rejectedData?.length}}"  matBadgePosition="above after">
-                    Rejected
+                    UnAssign
+                  </div>
+                </ng-template>
+               
+              </mat-tab>
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="badge-wrapper" matBadge="{{canceledData?.length}}"  matBadgePosition="above after">
+                    Canceled
                   </div>
                 </ng-template>
                
@@ -452,13 +459,23 @@
                 <label>Task Duration</label>
                 <p class="label-data">{{calculateDurationStrict(item?.createdAt, item?.taskCompletedTime) }}</p>
               </div>
-              <div class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
+              <div [ngClass]="item?.taskStatus == 1 || item?.taskStatus == 2 ? 'col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-3':'col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-4'" class="task-details-destination-mbl">
                 <label>Destination</label>
                 <p class="label-data"> {{item?.custAddr}} </p>
                 <!-- <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button> -->
               </div>
             <!-- new address -->
             <!-- *ngIf="item?.addrApprPending?.addr !='' && item?.addrApprPending?.addr != undefined" -->
+            <div class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
+              <div>
+                <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
+                <button *ngIf="item?.taskStatus == 1" mat-button class="taskDetails-btn" >Un Assigned</button>
+                <button *ngIf="item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'complete')">Completed</button>
+                <button *ngIf="item?.taskStatus == 3 || item?.taskStatus == -1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'assign')">Assign</button>
+               
+                 <!-- <button mat-button class="taskDetails-btn">Assign</button> -->
+              </div>
+            </div>
             <div *ngIf="item?.addrApprPending?.addr != undefined" class="col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-5 task-details-destination-mbl">
               <label>new address</label>
               <p class="label-data"> {{item?.addrApprPending?.addr}} </p>
