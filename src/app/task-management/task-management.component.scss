@@ -667,6 +667,53 @@
   color: #ffffff;
   margin-top: 20px;
 }
+//tabs css start
+::ng-deep .tabs-parentDiv{
+  .mat-tab-list{
+    background-color: #0277b6;
+  }
+  .mat-tab-label, .mat-tab-link {
+    background: #f5f5f5 !important;
+    opacity: 1 !important;
+    width: 20%;
+    border-right: 1px solid gray;
+    border-left: 1px solid gray;
+}
+.mat-tab-label-active{
+  background: #0277b6 !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+}
+.mat-tab-label.before-active {
+  border-bottom-right-radius: 15px !important;
+}
+
+.mat-tab-label.after-active {
+  border-bottom-left-radius: 15px !important;
+}
+ .badge-wrapper {
+  position: relative;
+  display: inline-block;
+  padding-right: 10px !important; /* Optional, adjust as needed */
+}
+
+ .mat-badge-content {
+  font-size: 10px;
+  // height: 20px !important;
+  // width: 20px !important;
+  line-height: 16px;
+  position: absolute !important;
+  top: 0px !important;
+  right: -22px !important;
+  color: #ffffff !important;
+  background-color: #f68619 !important;
+}
+
+
+
+}
+
+//tabs css end 
 @media screen and (max-width: 576px) {
     .mbl-edit{
         display: block;

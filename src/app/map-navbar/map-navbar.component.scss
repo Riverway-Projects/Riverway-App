@@ -2170,4 +2170,10 @@ box-shadow: 0px 0px 4px 0px rgba(0,0,0,0.55);
   background:#fa2a2d !important;
   color: #ffffff;
  }
+
 }
+::ng-deep .addressError-custom{
+  position: relative;
+  bottom: 18px;
+  font-size: 10px;
+ }

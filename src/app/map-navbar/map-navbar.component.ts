@@ -282,12 +282,18 @@ customerSeetingsPopupFun(){
 //Company Settings Popup Function Start
 
 companySettingsPopupFun(){
-  this.dialog.open(CompanySettingsPopup,
+ let dialogRef = this.dialog.open(CompanySettingsPopup,
     {
       width:'600px',
       height:'500px',
       panelClass: 'customer-settings-popup', 
     });
+    dialogRef.afterClosed().subscribe((result:any) => {
+      if(result?.events == 'submit'){
+        this.configaddressclose.emit();
+       
+      }
+      })
 
 }
 //Company Settings Popup Function End
@@ -1799,19 +1805,55 @@ export class CompanySettingsPopup implements OnInit {
   selectedFile: File | null = null;
   errorMessage: string  = '';
   companyDetailsData = null;
-  currentAddres ={addr:null,lat:null,lon:null};
-  currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
+  // currentAddres ={addr:null,lat:null,lon:null};
+  // currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
   off = "off";
+  noAddressFound: boolean = false;
+  currentAddres ={addr:null,lat:null,lon:null};
+  currentPosition;
+  autocompleteOptions;
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
 //   updateButtonShow:boolean;
 //   allEventsData = [];
 //   ridersList = [];
 // eventData;
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
-    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, private gmapsApi?: GoogleMapsAPIWrapper) { }
+    private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
+    public dialogRef: MatDialogRef<CompanySettingsPopup>,
+    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader) { }
   ngOnInit() {
+    this.mapsAPILoader.load().then(() => {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+        
+          this.currentPosition = position;
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
+        
+
+        })
+      }
+
+      });
     this.companySettingsFormVal();
     this.getcompanyDetails();
+
   }
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
@@ -1881,32 +1923,81 @@ export class CompanySettingsPopup implements OnInit {
     this.IsNonEditableCompany = false;
     this.editButton = false;
   }
-  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
-  handleAddressChange1(address: any) {
-    // alert("address change")
-
-    console.log(address,"address event received")
-    let addr = address?.name ? address?.name +',':'';
-    let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres, "current address")
-    // console.log(address, "address event received");
-
-
-  }
+ 
 //upload image start here
 imageChangedEvent: any = '';
   croppedImage: any = '';
   AccountOlddata: any;
   base64profilephoto: any;
   imageFormat: string = '';
-
   profilephotoobj: {  userPhoto: string };
- 
-
   cropImage: boolean = false;
+  handleAddressChange(address: any) {
+    console.log(address,"address")
+    this.noAddressFound = false;
+    this.finaladdrshow = false;
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    this.companySettingsForm.controls['comAddr'].setValue(final);
+    // this.companySettingsForm.controls['lat'].setValue(this.currentAddres.lat.toString());
+    // this.companySettingsForm.controls['lon'].setValue(this.currentAddres.lon.toString());
+    // placesRef.reset();
+  }
+  query: string = '';
+  finaladdrshow:boolean = false;
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
+    this.finaladdrshow = true;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.companySettingsForm.value.comAddr){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
+  }
+  
+  // Trigger the dropdown manually after paste
+  onPaste(event: ClipboardEvent,placesRef): void {
+    console.log("paste")
+    this.noAddressFound = true;
+    this.finaladdrshow = true;
+    const inputElement = event.target as HTMLInputElement
+    const autocomplete = new google.maps.places.Autocomplete(inputElement);
+    google.maps.event.addListener(autocomplete, 'place_changed', () => {
+      const place = autocomplete.getPlace();
+      // this.invokeEvent(place);
+      this.handleAddressChange(place);
+    });
+  }
+   
+  // Manually trigger dropdown display
+  triggerDropdown(): void {
+    console.log("triggerDropdown")
+    if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+     console.log("triggerDropdown if")
+      this.finaladdrshow = true;
+    }
+   
+    const inputElement = document.querySelector(
+      'input[ngx-google-places-autocomplete]'
+    ) as HTMLInputElement;
+    if (inputElement) {
+      const event = new Event('input', { bubbles: true });
+      inputElement.dispatchEvent(event);
+    }
+  }
   // selectImg(item){
   //   console.log(this.companySettingsForm?.value?.selectUser,"this.globalCustomMarker?.value?.selectUser")
   //   // this.currentimg = item?.img;
@@ -1975,11 +2066,15 @@ imageChangedEvent: any = '';
     let addCompanyData = this.companySettingsForm.value;
     addCompanyData['comLogo'] = this.croppedImage ? this.croppedImage:"";
     addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:this.companyDetailsData?.comAddr;
+    addCompanyData['comLat'] = this.currentAddres?.lat ? `${this.currentAddres?.lat}`:this.companyDetailsData?.comLat;
+    addCompanyData['comLon'] = this.currentAddres?.lon ? `${this.currentAddres?.lon}`:this.companyDetailsData?.comLon;
     // addCompanyData['comAddr'] = this.currentAddres?.addr ? this.currentAddres?.addr:"";
     this._api.sendCompanyDetails(addCompanyData).subscribe((res:any)=>{
       this.logger.info("UI","sending the company details to API sucessfully",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       console.log(res,"company setting res")
-      this.toastr.info(res?.message)
+      this.toastr.info(res?.message);
+      this.dialogRef.close({events:"submit"})
+      
     }, err=>{
       console.log(err,"get company error");
       this.logger.error("UI","sending the company details",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
@@ -1991,6 +2086,18 @@ imageChangedEvent: any = '';
 cancelUpload(){
   this.croppedImage = '';
   this.cropImage = false;
+  if(this.companyDetailsData?.comAddr == undefined){
+    this.toastr.info("please register company details")
+  }else{
+    this.dialogRef.close();
+  }
+}
+closepopup(){
+  if(this.companyDetailsData?.comAddr == undefined){
+    this.toastr.info("please register company details")
+  }else{
+    this.dialogRef.close();
+  }
 }
 
 }
@@ -2012,7 +2119,7 @@ export class CompanyAddressPopup implements OnInit {
   currentPosition;
   autocompleteOptions;
   primaryvalue:boolean = false;
-  addresslistdata = [];
+  addresslistdata:any[] = [];
   conditionbutton:boolean = false;
   currentindex = null;
   constructor(public dialogRef: MatDialogRef<CompanyAddressPopup>,private _api: TrackerApiService,public _appContext: ContextService,
@@ -2161,12 +2268,24 @@ export class CompanyAddressPopup implements OnInit {
   }
   addressconfig(){
     console.log(this.companyAddressForm.value,"this.companyAddressForm.controls")
-    this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false
+    this.companyAddressForm.value.primary = this.companyAddressForm.value.primary ? this.companyAddressForm.value.primary:false;
+    if(this.companyAddressForm.value.primary == false && this.addresslistdata?.length == 0){
+     
+      this.toastr.error("Please mark one address as primary.")
+        return;
+    }
+    this.addAddressAPI();
+  }
+  addAddressAPI(){
+    // if(this.companyAddressForm.value?.primary == false && this.addresslistdata?.length == 0){
+    //   alert("please set true")
+    // }
     this._api.addconfigaddress(this.companyAddressForm.value).subscribe((res:any)=>{
       console.log(res,"config address res");
     
       if(res?.statusCode == 200){
         this.toastr.info(res?.message);
+
         if(this.companyAddressForm.value?.primary == true && this.addresslistdata?.length > 0){
           this.addresslistdata.map(a=>a.primary = false);
         }
@@ -2187,7 +2306,7 @@ export class CompanyAddressPopup implements OnInit {
     err=>{
       this.toastr.error(err?.error?.message);
     }
-    )
+    );
   }
   editAddress(data,ind){
     this.companyAddressForm.reset();
@@ -2207,7 +2326,7 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
     this.currentAddres.lon = data?.lon;
   if(data?.primary == "true"){
     this.companyAddressForm.controls['primary'].setValue(true);
-  }else{
+  }else if(data?.primary == "false"){
     this.companyAddressForm.controls['primary'].setValue(false);
   }
     if(data?.address != ""){
@@ -2216,21 +2335,37 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   }
  
   updateaddressconfig(){
-    console.log(this.companyAddressForm.value,"update this.companyAddressForm.value")
+    console.log(this.companyAddressForm.value,"update this.companyAddressForm.value");
+    console.log(this.addresslistdata?.length,"this.addresslistdata?.length")
     // this.companyAddressForm.controls['primary'].setValue(this.primaryvalue);
     let updateaddress = this.companyAddressForm.value;
 
    
-    if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
-      this.addresslistdata.map(a=>a.primary = false);
+   
+     if(String(this.companyAddressForm.value.primary) == "false" && this.addresslistdata?.length > 0){
+        for(let i= 0; i < this.addresslistdata?.length;i++){
+          console.log(this.addresslistdata[i]['primary'],this.companyAddressForm.value.primary)
+          console.log(typeof this.addresslistdata[i]['primary'],typeof this.companyAddressForm.value.primary)
+          if(String(this.addresslistdata[i]['primary']) == "true" && String(this.companyAddressForm.value.primary) == "false"){
+            let msg = this.addresslistdata?.length === 0
+            ? 'Please add at least one address.'
+            : 'Please set another address as primary.';
+            this.toastr.error(msg);
+             return;
+          }
+        }
+     }
+     if(String(this.companyAddressForm.value.primary) == "true" && this.addresslistdata?.length >= 1){
+      this.addresslistdata.map(a=>a.primary = "false");
     }
+    // if(this.companyAddressForm.value.primary == true && this.addresslistdata?.length > 0){
     updateaddress['addressId'] = this.addresslistdata[this.currentindex]['addressId'];
     this._api.updateconfigaddress(updateaddress).subscribe((res:any)=>{
       console.log(res,"update res");
       this.addresslistdata[this.currentindex]['address'] = this.companyAddressForm.value.address;
       this.addresslistdata[this.currentindex]['lat'] = this.companyAddressForm.value.lat;
       this.addresslistdata[this.currentindex]['lon'] = this.companyAddressForm.value.lon;
-      this.addresslistdata[this.currentindex]['primary'] = this.companyAddressForm.value.primary;
+      this.addresslistdata[this.currentindex]['primary'] = String(this.companyAddressForm.value.primary);
       this._appContext!.configAddress = this.addresslistdata;
       this.companyAddressForm.reset();
       this.conditionbutton = false;
@@ -2240,6 +2375,9 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
       this.toastr.error(err?.error?.message);
     }
     )
+  // }else{
+  //   // alert("only one primary only")
+  // }
   }
   canceladdressconfig(){
     this.conditionbutton = false;
@@ -2248,6 +2386,15 @@ console.log(this.companyAddressForm.value,"this.companyAddressForm.value")
   }
   deleteAddress(item,ind){
     let del = {addressId:item?.addressId}
+    if(this.addresslistdata?.length >= 1){
+    for(let i= 0; i < this.addresslistdata?.length;i++){
+    
+      if(String(this.addresslistdata[i]['primary']) == "true"){
+        this.toastr.error('Please set another address as primary.');
+         return;
+      }
+    }
+  }
     this._api.deleteconfigaddress(del).subscribe((res:any)=>{
       console.log(res,"delete res");
       this.addresslistdata.splice(ind,1);

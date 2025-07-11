@@ -168,6 +168,10 @@ export class AppComponent implements OnInit {
                 this.checkDataAvailable = true;
               }
             }, err=>{
+              if(err?.error == undefined){ 
+                this.toaster.error("some server issue please wait some time");
+              }
+              console.log(err?.error,"error checking in app")
               console.log(err?.error?.message,"eror check")
               if(err?.error?.message){
                 this.toaster.error(err?.error?.message);
