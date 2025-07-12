@@ -1014,7 +1014,7 @@ for(let i = 0;i < this.userListData?.length;i++){
       this._logger.info("UI","getting the company details from API",{eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res})
       // this.companysettingDetailsData = res?.data;
       this._appContext!.companySettingdata = res?.data;
-      if(this._appContext!.companySettingdata?.comAddr == undefined){
+      if(this._appContext!.companySettingdata?.address == undefined){
         this.companySettingsPopupFun();
       }
 
@@ -3436,20 +3436,39 @@ export class UnmapDevicePopup implements OnInit {
 export class OtpPopup implements OnInit {
   riderOtpForm:FormGroup;
   closingTaskForm: FormGroup;
+  assignTaskForm: FormGroup;
+  globalallUsersData:any = []
   constructor(public dialogRef: MatDialogRef<OtpPopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService,private formBuilder: FormBuilder) { }
  
   ngOnInit(): void {
     if(this.data?.type === "end"){
       this.riderOtpFormVal();
-    }else if(this.data?.type === "closing"){
+    }else if(this.data?.type === "closing" || this.data?.type === "complete"){
       this.closingTaskForms();
     }
+    else if(this.data?.type === "assign"){
+      this.assignTaskForms();
+      console.log(this.data,"data checking")
+      const filteredUsers = this.data?.data[2].filter(
+        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
+      );
+      console.log(filteredUsers,"filteredUsers")
+      this.globalallUsersData = filteredUsers;
+    }
+  }
+  assignTaskForms(){
+    this.assignTaskForm = this.formBuilder.group({
+      'rider': [null,[Validators.required]],
+   });
   }
   closingTaskForms(){
     this.closingTaskForm = this.formBuilder.group({
       'reason': [null,[Validators.required]],
    });
+  }
+  get rider() {
+    return this.assignTaskForm.get('rider') as FormControl
   }
   get reason() {
     return this.closingTaskForm.get('reason') as FormControl
@@ -3474,6 +3493,10 @@ export class OtpPopup implements OnInit {
   submitClosingTask(){
     console.log(this.closingTaskForm.value?.reason,"this.closingTaskForm.value?.reason")
     this.dialogRef.close({type:'closingtask',data:this.closingTaskForm.value?.reason})
+  }
+  submitAssignTask(){
+    console.log(this.assignTaskForm.value,"form checking")
+    this.dialogRef.close({type:'assign',data:this.assignTaskForm.value})
   }
 }
  
