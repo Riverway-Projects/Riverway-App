@@ -16,6 +16,7 @@ import { LocationEventService } from '../service/tracker-location.service';
 import { MapsAPILoader } from '@agm/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
+import { OtpPopup } from '../map/map.component';
  
 @Component({
   selector: 'app-task-management',
@@ -57,11 +58,12 @@ export class TaskManagementComponent implements OnInit {
   loading:boolean = false;
   filterTaskStatusSelected;
   taskStatus = [
+    {id:-1,title:"unassigned"},
     {id:0, title:"Assigned" },
     {id:1, title:"Accepted" },
     {id:3, title:"Inprogress" },
-    {id:2, title:"Delivered" },
-    {id:-1, title:"Rejected"}
+    {id:2, title:"Completed" },
+    {id:4, title:"Canceled"}
   ]
   // selectGroup = ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5']
   userFilter: any = { orderId: '',custEmail:'',custMob:'',taskerId:''};
@@ -78,7 +80,7 @@ export class TaskManagementComponent implements OnInit {
   inProgressData:any = [];
   completedData:any = [];
   rejectedData:any = [];
-  closedData:any = [];
+  canceledData:any = [];
   currentTabIndex:number = 0;
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
@@ -208,6 +210,9 @@ export class TaskManagementComponent implements OnInit {
     }
     if(index == 4){
       this.allTaskData = this.rejectedData;
+    }
+    if(index == 5){
+      this.allTaskData = this.canceledData;
     }
    
   }
@@ -465,6 +470,38 @@ getaddressdetails(){
             }
           }
         }
+        if(res?.taskStatus == 4){
+          if(this.currentTabIndex == 0){
+            for(let i = 0;this.assignedData?.length;i++){
+              if(this.assignedData[i]['taskId'] == res?.taskId){
+                this.assignedData[i]['taskStatus'] = res?.taskStatus;
+                this.canceledData.push(this.assignedData[i]);
+                this.assignedData.splice(i,1);
+              }
+            }
+          }
+          if(this.currentTabIndex == 1){
+            for(let i = 0;this.acceptedData?.length;i++){
+              if(this.acceptedData[i]['taskId'] == res?.taskId){
+                this.acceptedData[i]['taskStatus'] = res?.taskStatus;
+                this.canceledData.push(this.acceptedData[i]);
+                this.acceptedData.splice(i,1);
+              }
+            }
+          }
+         
+          if(this.currentTabIndex == 2){
+            for(let i = 0;this.inProgressData?.length;i++){
+              if(this.inProgressData[i]['taskId'] == res?.taskId){
+                this.inProgressData[i]['taskStatus'] = res?.taskStatus;
+                this.canceledData.push(this.assignedData[i]);
+                this.inProgressData.splice(i,1);
+              }
+            }
+          }
+          
+         
+        }
       // }
       setTimeout(()=>{
 
@@ -553,6 +590,24 @@ getaddressdetails(){
         
            })
 
+           this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
+            // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+           
+            const result = this.globalallUsersData?.filter((val:any) => val.userUUID == res?.userUUID);
+            if(result?.length > 0){
+            }else{
+              let useradded = res;
+             
+              this.globalallUsersData.push(useradded);
+              let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
+              this._event.userEventsSubscribe(sdata);
+              this.trackerEventLocation.userEventsSubscribe(sdata);
+            
+            }
+       
+          
+          })
+
   }
   formatTime(second) {
     let seconds = parseFloat(second);
@@ -603,6 +658,10 @@ getaddressdetails(){
   this._api.getAllTaskData(this.eventData?.eventUUID,-1).subscribe((res:any)=>{
     console.log(res,"All tasks details");
     this.rejectedData = res?.data;
+  })
+  this._api.getAllTaskData(this.eventData?.eventUUID,4).subscribe((res:any)=>{
+    console.log(res,"All tasks details");
+    this.canceledData = res?.data;
   })
 } 
 // allTaskData
@@ -860,12 +919,15 @@ getaddressdetails(){
      '';
   }
   addTaskAssign(){
-    let userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
+    let userUUID;
+    console.log(this.assignTaskForm.value.assignToRider,"this.assignTaskForm.value.assignToRider")
+  
     // this.getGeoLocation(this.assignTaskForm.value.address).subscribe(res=>{
       // console.log(res.lat(),res.lng(),"address res")
       let data= {"task" : {
         "orderId": this.assignTaskForm.value.orderId,
-        "taskerId": userUUID,
+       
+      
         "custName":this.assignTaskForm.value.custName,
         "custEmail":this.assignTaskForm.value.email,
         "custMob" : this.assignTaskForm.value.mobile,
@@ -878,7 +940,14 @@ getaddressdetails(){
           "lon": this._appContext.selectedpickupaddressValue?.lon
       }
         // "assignToRider": this.assignTaskForm.value.assignToRider,
+    },
+    "rrAssign": this.assignTaskForm?.value?.assignToRider == 'auto' ? true:false,
     }
+    if(this.assignTaskForm?.value?.assignToRider == 'auto'){
+
+    }else{
+     userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
+     data['task']['taskerId'] = userUUID;
     }
     console.log(data,"final task data")
     this._api.createTaskAssign(data).subscribe((res:any)=>{
@@ -889,7 +958,9 @@ getaddressdetails(){
       this.taskallUsersData = this.globalallUsersData;
     // this.allTaskDetails({id:0});
     this.assignedData.push(res?.data);
+    console.log(this.currentTabIndex,"index checking")
     if(this.currentTabIndex == 0){
+     
       this.allTaskData = this.assignedData;
     }
     },
@@ -990,12 +1061,15 @@ triggerDropdown(): void {
     const index2 = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
     this.gloabalGroupControl.setValue(this.allEventsData[index2]);
     this.assignTaskForm.get('selectGroup').setValue(this.allEventsData[index2]);
+
     this.globalallUsersData = this.taskallUsersData;
+    console.log(this.globalallUsersData,"this.globalallUsersData")
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     console.log(this.assignTaskForm.value,"task data");
   }
   cancelTask(){
+    console.log(this.currentTabIndex,"index before")
     this.createTaskShow = false;
     this.taskAssignupdateShow = false;
     this.assignTaskForm.reset();
@@ -1007,8 +1081,11 @@ triggerDropdown(): void {
     this.currentAddres ={addr:null,lat:null,lon:null};
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+   console.log(this.currentTabIndex,"index after")
+    this.onTabChange(this.currentTabIndex);
   }
     //Create Task show & Hide funcation end//
+  
   //mobile header features filter,select rider, more options funcation start//
   filterByStatusMobile(){
     this.filterStatusInMobileShow = true;
@@ -1085,6 +1162,9 @@ triggerDropdown(): void {
     }else if(st === '-1'){
       res = "Rejected";
     }
+    else if(st === '4'){
+      res = "Canceled";
+    }
     return res;
   }
   getUsername(item){
@@ -1100,4 +1180,86 @@ triggerDropdown(): void {
   
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }
+  //closing task start
+  closingTask(item,i,type){
+    let taskType ="";
+    if(type == 'closed'){
+      taskType = "closing";
+    }else{
+      taskType = "complete";
+    }
+    let dialogRef = this.dialog.open(OtpPopup,
+      {
+        width:'500px',
+        height:'700px',
+        panelClass: 'closing-popup',
+        data:{type:taskType,data:[item,i]}
+      
+      });
+      dialogRef.afterClosed().subscribe((result:any) => {
+        console.log(result,"result");
+        if(result?.type === 'closingtask'){
+          this.closeTask(item,i,type,result)
+        }
+      });
+      
+  }
+  assignTask(item,i,type){
+    let dialogRef = this.dialog.open(OtpPopup,
+      {
+        width:'500px',
+        height:'700px',
+        panelClass: 'closing-popup',
+        data:{type:"assign",data:[item,i,this.globalallUsersData]}
+      
+      });
+      dialogRef.afterClosed().subscribe((result:any) => {
+        console.log(result,"result");
+        if(result?.type === 'assign'){
+          this.assignTaskapi(item,i,type,result)
+        }
+      });
+  }
+
+//assign task api
+assignTaskapi(item,i,type,result){
+  console.log(item,i,type,result,"item,i,type,result")
+  let userUUID;
+ let assignTask = {
+    "taskId": item?.taskId,
+    // "taskerId": "z4SIQT3Ouy",
+    "rrAssign": result?.data?.rider == 'auto' ? true:false
+}
+if(result?.data?.rider == 'auto'){
+
+}else{
+ userUUID = result?.data?.rider?.userUUID.split(':')[1];
+ assignTask['taskerId'] = userUUID;
+}
+console.log(assignTask,"assignTask")
+this._api?.assignTask(assignTask).subscribe((res:any)=>{
+  this.toastr.info(res?.message);
+  this.assignedData.push(res?.data);
+},err=>{
+  this.toastr.error(err?.error?.message);
+})
+}
+  //closing task
+  closeTask(item,i,type,res){
+    // console.log(i,task,ind,tin,"i,task,ind,tin")
+  let obj = {
+    "taskId": item?.taskId,
+    "reason": res?.data,
+    "type": type
+  }
+  this._api.closeTaskFromAdmin(obj).subscribe((res:any)=>{
+  console.log(res,"res");
+  // this.userListData[ind]?.taskAssignList.splice(tin,1);
+  this.toastr.info(res?.message);
+  },err=>{
+    this.toastr.error(err?.error?.message);
+  })
+  }
+
+  //closing task end
 }

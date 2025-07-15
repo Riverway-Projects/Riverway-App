@@ -712,7 +712,12 @@
 
 
 }
-
+.taskDetails-btn{
+  background: #0277b6;
+  color: white;
+  font-weight: bold;
+  margin: 5px 6px;
+}
 //tabs css end 
 @media screen and (max-width: 576px) {
     .mbl-edit{
@@ -753,4 +758,7 @@
     .mbl-fillter{
         display: none;
     }
+ }
+ ::ng-deep .closing-popup{
+  position: relative !important;
  }
