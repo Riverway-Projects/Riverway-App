@@ -4,7 +4,9 @@
           <h2 *ngIf="data?.type === 'end'" class="popup-title">Enter OTP</h2>   
           <h2 *ngIf="data?.type === 'closing'" class="popup-title">Cancel Task</h2>
           <h2 *ngIf="data?.type === 'complete'" class="popup-title">Complete Task</h2>
-          <h2 *ngIf="data?.type === 'assign'" class="popup-title">Please Re-Assign Task</h2>   
+          <h2 *ngIf="data?.type === 'assign'" class="popup-title">Please Assign Task</h2>
+          <h2 *ngIf="data?.type === 'reassign'" class="popup-title">Please Re-Assign Task</h2>
+          <h2 *ngIf="data?.type === 'unassign'" class="popup-title">Please Un Assign Task</h2>      
              <div class="delete-popup-close-icon" id="close-icon">
                 <mat-icon matDialogClose >close </mat-icon>
                 <!-- <button matDialogClose type="button" class="btn-close cursor-pointer"  aria-label="Close"></button> -->
@@ -31,7 +33,8 @@
       </form>
    
 </div> 
-<div class="content-pad mt-2" *ngIf="data?.type === 'closing' || data?.type === 'complete'"> 
+<div class="parent-body mt-2">
+<div class="content-pad" *ngIf="data?.type === 'closing' || data?.type === 'complete' || data?.type === 'reassign' || data?.type === 'unassign'"> 
   <form [formGroup]="closingTaskForm" class="row">
       <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
           <mat-form-field class="w-100 p-2">
@@ -56,15 +59,33 @@
  
 </div>
 
-<div class="content-pad mt-2" *ngIf="data?.type === 'assign'"> 
+<div class="content-pad" *ngIf="data?.type === 'assign' || data?.type === 'reassign'"> 
   <form [formGroup]="assignTaskForm" class="row">
-      <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+      <div class="example-form">
+        <!-- <label class="ms-1">Assign To</label> -->
+        <mat-form-field class="example-form">
+          <!-- [disabled]="taskAssignupdateShow" -->
+          <mat-select  placeholder="Task Type" formControlName="taskType" >
+            <mat-option (click)="taskTypeControl('auto')"  value="auto">Auto</mat-option>
+            <mat-option *ngIf="globalallUsersData?.length > 0" (click)="taskTypeControl('manual')"  value="manual">Manul</mat-option>
+            <!-- <mat-option *ngIf="data?.type == 'assign'" (click)="taskTypeControl('broadcast')"  value="broadcast">Un-Assigned</mat-option> -->
+             
+          </mat-select>
+      </mat-form-field>
+          <div *ngIf="!assignTaskForm.controls['taskType'].valid && assignTaskForm.controls['taskType'].touched" class="email_error_message" style="color: red">
+            <p class="validation-text">Please select task type</p>
+          </div>
+       </div>
+    </div>
+
+      <div  *ngIf="assignTaskForm.controls['taskType'].value === 'manual'" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="example-form">
           <!-- <label class="ms-1">Assign To</label> -->
-          <mat-form-field class="example-form mt-3">
+          <mat-form-field class="example-form">
             <!-- [disabled]="taskAssignupdateShow" -->
             <mat-select  placeholder="Rider List" formControlName="rider" >
-              <mat-option  value="auto">Auto</mat-option>
+             
                 <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
                
             </mat-select>
@@ -72,11 +93,15 @@
             <div *ngIf="!assignTaskForm.controls['rider'].valid && assignTaskForm.controls['rider'].touched" class="email_error_message" style="color: red">
               <p class="validation-text"> Select Rider</p>
             </div>
+            <div *ngIf="globalallUsersData?.length == 0" class="email_error_message" style="color: red">
+              <p class="validation-text"> No Riders</p>
+            </div>
          </div> 
       </div>
     
     </form>
  
+</div>
 </div>
 <div class="close-btn-div" >
  
@@ -84,5 +109,7 @@
   <button *ngIf="data?.type === 'end'" [disabled]="!riderOtpForm.valid" (click)="submitTaskOTP()" class="btn  close-popup-btn" type="button">Submit</button>
   <button *ngIf="data?.type === 'closing' || data?.type === 'complete'" [disabled]="!closingTaskForm.valid" (click)="submitClosingTask()" class="btn  close-popup-btn" type="button">Submit</button>
   <button *ngIf="data?.type === 'assign'" [disabled]="!assignTaskForm.valid" (click)="submitAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'reassign'" [disabled]="!assignTaskForm.valid || !closingTaskForm.valid" (click)="submitReAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
+  <button *ngIf="data?.type === 'unassign'" [disabled]="!closingTaskForm.valid" (click)="submitUnAssignTask()" class="btn  close-popup-btn" type="button">Submit</button>
 </div>
 </div>  
