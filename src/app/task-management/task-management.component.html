@@ -142,7 +142,7 @@
              </div>
           </div>
 
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
+          <div *ngIf="!taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
@@ -160,12 +160,28 @@
              </div>
           </div>
 
-          <div *ngIf="assignTaskForm.controls['taskType'].value === 'manual'" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
+          <div *ngIf="assignTaskForm.controls['taskType'].value === 'manual' && !taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
             <div class="example-form">
               <!-- <label class="ms-1">Assign To</label> -->
               <mat-form-field class="example-form mt-3">
                 <!-- [disabled]="taskAssignupdateShow" -->
                 <mat-select  placeholder="Rider List" formControlName="assignToRider" >
+                
+                    <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
+                   
+                </mat-select>
+            </mat-form-field>
+                <div *ngIf="!assignTaskForm.controls['assignToRider'].valid && assignTaskForm.controls['assignToRider'].touched" class="email_error_message" style="color: red">
+                  <p class="validation-text"> Select Rider</p>
+                </div>
+             </div>
+          </div>
+          <div *ngIf="taskAssignupdateShow" class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3 float-start padding-l-r mb-3 assign-task-fields">
+            <div class="example-form">
+              <!-- <label class="ms-1">Assign To</label> -->
+              <mat-form-field class="example-form mt-3">
+                <!-- [disabled]="taskAssignupdateShow" -->
+                <mat-select  [disabled]="taskAssignupdateShow" placeholder="Rider List" formControlName="assignToRider" >
                 
                     <mat-option *ngFor="let item of globalallUsersData" [value]="item">{{item?.userName}}</mat-option>
                    
