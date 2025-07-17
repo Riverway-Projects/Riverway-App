@@ -706,6 +706,8 @@ getaddressdetails(){
     // this.assignTaskForm.get('assignToRider').setValue(data);
     this.currentTaskId = task?.taskId;
     this.taskAssignupdateShow = true;
+    this.assignTaskForm.get('taskType')?.clearValidators();
+    this.assignTaskForm.get('taskType')?.updateValueAndValidity();
     this.assignTaskForm.get('selectGroup')?.disable();
     this.assignTaskForm.get('assignToRider')?.disable();
     this.currentIndex = index;
@@ -1095,6 +1097,10 @@ triggerDropdown(): void {
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     console.log(this.assignTaskForm.value,"task data");
+    this.assignTaskForm
+    .get('taskType')                        // or this.assignTaskForm.controls['taskType']
+    ?.setValidators(Validators.required);
+    this.assignTaskForm.get('taskType')?.updateValueAndValidity();
   }
   cancelTask(){
     console.log(this.currentTabIndex,"index before")
