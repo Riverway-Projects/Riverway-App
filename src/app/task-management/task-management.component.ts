@@ -1276,8 +1276,13 @@ triggerDropdown(): void {
           this._api.unAssignTask(unassign).subscribe((res:any)=>{
             for(let i = 0;this.acceptedData?.length;i++){
               if(this.acceptedData[i]?.taskId == item?.taskId){
+                this.acceptedData[i]['taskStatus'] = '4';
+                this.acceptedData[i]['reason'] = result?.data?.reason;
+               delete this.acceptedData[i]['taskerId'];
+
+               this.rejectedData?.push(this.acceptedData[i]);
                 this.acceptedData.splice(i,1);
-                this.rejectedData?.push(item);
+                
               }
             }
           })
