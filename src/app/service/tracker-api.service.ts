@@ -1092,6 +1092,15 @@ assignTask(data:any){
       error => this.error('created task assign unsucessfully!', error)
     ))
 }
+unAssignTask(data){
+  let url = this.util.getApiUrlOnly('admin/unassignTask');
+  return this._http.post(url, data, {
+    withCredentials: true
+  }).pipe(tap( // Log the result or error
+    data => this.log('created task assign sucessfully!', data),
+    error => this.error('created task assign unsucessfully!', error)
+  ))
+}
 getTaskAssignData(id,status) {
   let url = this.util.getTaskUrl(`getTasksOf?userId=${id}&taskStatus=${status}`);
   return this._http.get(url, {

@@ -3444,7 +3444,7 @@ export class OtpPopup implements OnInit {
   ngOnInit(): void {
     if(this.data?.type === "end"){
       this.riderOtpFormVal();
-    }else if(this.data?.type === "closing" || this.data?.type === "complete"){
+    }else if(this.data?.type === "closing" || this.data?.type === "complete" || this.data?.type === "unassign"){
       this.closingTaskForms();
     }
     else if(this.data?.type === "assign"){
@@ -3456,12 +3456,35 @@ export class OtpPopup implements OnInit {
       console.log(filteredUsers,"filteredUsers")
       this.globalallUsersData = filteredUsers;
     }
+    else if(this.data?.type === "reassign"){
+      this.closingTaskForms();
+      this.assignTaskForms();
+      console.log(this.data,"data checking")
+      const filteredUsers = this.data?.data[2].filter(
+        u => u.userUUID.split(':')[1] !== this.data?.data[0]?.taskerId
+      );
+      console.log(filteredUsers,"filteredUsers")
+      this.globalallUsersData = filteredUsers;
+    }
   }
   assignTaskForms(){
     this.assignTaskForm = this.formBuilder.group({
-      'rider': [null,[Validators.required]],
+      'taskType':[null,[Validators.required]],
+      'rider': [null],
    });
   }
+  taskTypeControl(type){
+    if(type === 'manual'){
+     this.assignTaskForm
+     .get('rider')                        
+     ?.setValidators(Validators.required);   
+   
+   this.assignTaskForm.get('rider')?.updateValueAndValidity();
+    }else{
+     this.assignTaskForm.get('rider')?.clearValidators();
+     this.assignTaskForm.get('rider')?.updateValueAndValidity();
+    }
+   }
   closingTaskForms(){
     this.closingTaskForm = this.formBuilder.group({
       'reason': [null,[Validators.required]],
@@ -3496,7 +3519,25 @@ export class OtpPopup implements OnInit {
   }
   submitAssignTask(){
     console.log(this.assignTaskForm.value,"form checking")
-    this.dialogRef.close({type:'assign',data:this.assignTaskForm.value})
+    if(this.assignTaskForm.value?.taskType == 'auto' || this.assignTaskForm.value?.taskType == 'broadcast'){
+      this.dialogRef.close({type:'assign',data:{tasktype:this.assignTaskForm.value?.taskType}})
+    }else if(this.assignTaskForm.value?.taskType == 'manual'){
+      this.dialogRef.close({type:'assign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider}})
+    }
+   
+  }
+  submitReAssignTask(){
+    console.log(this.assignTaskForm.value,this.closingTaskForm.value,"form checking")
+    // this.dialogRef.close({type:'reassign',data:{rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    if(this.assignTaskForm.value?.taskType == 'auto' || this.assignTaskForm.value?.taskType == 'broadcast'){
+      this.dialogRef.close({type:'reassign',data:{tasktype:this.assignTaskForm.value?.taskType,reason:this.closingTaskForm.value?.reason}})
+    }else if(this.assignTaskForm.value?.taskType == 'manual'){
+      this.dialogRef.close({type:'reassign',data:{tasktype:this.assignTaskForm.value?.taskType,rider:this.assignTaskForm.value?.rider,reason:this.closingTaskForm.value?.reason}})
+    }
+  }
+  submitUnAssignTask(){
+    console.log(this.closingTaskForm.value,"form checking")
+    this.dialogRef.close({type:'unassign',data:{reason:this.closingTaskForm.value?.reason}})
   }
 }
  

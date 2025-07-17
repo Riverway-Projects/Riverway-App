@@ -209,12 +209,18 @@ export class TaskManagementComponent implements OnInit {
       this.allTaskData = this.completedData;
     }
     if(index == 4){
+      console.log(this.rejectedData,"rejected")
       this.allTaskData = this.rejectedData;
+      delete this.userFilter?.taskerId;
     }
     if(index == 5){
       this.allTaskData = this.canceledData;
     }
-   
+    if(index == 4){
+      delete this.userFilter?.taskerId;
+    }else{
+      this.userFilter['taskerId'] = '';
+    }
   }
   
   ngAfterViewInit() {
@@ -435,7 +441,7 @@ getaddressdetails(){
         if(res?.taskStatus == 1){
           for(let i = 0;this.assignedData?.length;i++){
             if(this.assignedData[i]['taskId'] == res?.taskId){
-              this.assignedData[i]['taskStatus'] = res?.taskStatus;
+              this.assignedData[i]['taskStatus'] = "1";
               this.acceptedData.push(this.assignedData[i]);
               this.assignedData.splice(i,1);
               
@@ -446,7 +452,7 @@ getaddressdetails(){
         if(res?.taskStatus == 2){
           for(let i = 0;this.inProgressData?.length;i++){
             if(this.inProgressData[i]['taskId'] == res?.taskId){
-              this.inProgressData[i]['taskStatus'] = res?.taskStatus;
+              this.inProgressData[i]['taskStatus'] = "2";
               this.completedData.push(this.inProgressData[i]);
               this.inProgressData.splice(i,1);
             }
@@ -455,7 +461,7 @@ getaddressdetails(){
         if(res?.taskStatus == 3){
           for(let i = 0;this.acceptedData?.length;i++){
             if(this.acceptedData[i]['taskId'] == res?.taskId){
-              this.acceptedData[i]['taskStatus'] = res?.taskStatus;
+              this.acceptedData[i]['taskStatus'] = "3";
               this.inProgressData.push(this.acceptedData[i]);
               this.acceptedData.splice(i,1);
             }
@@ -464,7 +470,7 @@ getaddressdetails(){
         if(res?.taskStatus == -1){
           for(let i = 0;this.assignedData?.length;i++){
             if(this.assignedData[i]['taskId'] == res?.taskId){
-              this.assignedData[i]['taskStatus'] = res?.taskStatus;
+              this.assignedData[i]['taskStatus'] = "-1";
               this.rejectedData.push(this.assignedData[i]);
               this.assignedData.splice(i,1);
             }
@@ -474,7 +480,7 @@ getaddressdetails(){
           if(this.currentTabIndex == 0){
             for(let i = 0;this.assignedData?.length;i++){
               if(this.assignedData[i]['taskId'] == res?.taskId){
-                this.assignedData[i]['taskStatus'] = res?.taskStatus;
+                this.assignedData[i]['taskStatus'] = "4";
                 this.canceledData.push(this.assignedData[i]);
                 this.assignedData.splice(i,1);
               }
@@ -483,7 +489,7 @@ getaddressdetails(){
           if(this.currentTabIndex == 1){
             for(let i = 0;this.acceptedData?.length;i++){
               if(this.acceptedData[i]['taskId'] == res?.taskId){
-                this.acceptedData[i]['taskStatus'] = res?.taskStatus;
+                this.acceptedData[i]['taskStatus'] = "4";
                 this.canceledData.push(this.acceptedData[i]);
                 this.acceptedData.splice(i,1);
               }
@@ -493,7 +499,7 @@ getaddressdetails(){
           if(this.currentTabIndex == 2){
             for(let i = 0;this.inProgressData?.length;i++){
               if(this.inProgressData[i]['taskId'] == res?.taskId){
-                this.inProgressData[i]['taskStatus'] = res?.taskStatus;
+                this.inProgressData[i]['taskStatus'] = "4";
                 this.canceledData.push(this.assignedData[i]);
                 this.inProgressData.splice(i,1);
               }
@@ -904,9 +910,22 @@ getaddressdetails(){
       'orderId':     [null, [Validators.required]],
       'custName':    [null, [Validators.required]],
       'description': [null, [Validators.required]],
-      'assignToRider': [null, [Validators.required]],
+      'taskType':[null,[Validators.required]],
+      'assignToRider': [null],
       'selectGroup': [null, [Validators.required]]
    });
+  }
+  taskTypeControl(type){
+   if(type === 'manual'){
+    this.assignTaskForm
+    .get('assignToRider')                        // or this.assignTaskForm.controls['taskType']
+    ?.setValidators(Validators.required);   // single ValidatorFn
+  
+  this.assignTaskForm.get('assignToRider')?.updateValueAndValidity();
+   }else{
+    this.assignTaskForm.get('assignToRider')?.clearValidators();
+    this.assignTaskForm.get('assignToRider')?.updateValueAndValidity();
+   }
   }
   getTaskAssignErrorEmail() {
     return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
@@ -941,11 +960,12 @@ getaddressdetails(){
       }
         // "assignToRider": this.assignTaskForm.value.assignToRider,
     },
-    "rrAssign": this.assignTaskForm?.value?.assignToRider == 'auto' ? true:false,
+    "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,
     }
-    if(this.assignTaskForm?.value?.assignToRider == 'auto'){
+    // if(this.assignTaskForm?.value?.assignToRider == 'auto'){
 
-    }else{
+    // }else 
+    if(this.assignTaskForm?.value?.taskType == 'manual'){
      userUUID = this.assignTaskForm.value.assignToRider?.userUUID.split(':')[1];
      data['task']['taskerId'] = userUUID;
     }
@@ -957,12 +977,20 @@ getaddressdetails(){
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
     // this.allTaskDetails({id:0});
-    this.assignedData.push(res?.data);
-    console.log(this.currentTabIndex,"index checking")
-    if(this.currentTabIndex == 0){
-     
-      this.allTaskData = this.assignedData;
+    if(res?.data?.taskStatus == -1){
+      this.rejectedData.push(res?.data)
+      if(this.currentTabIndex == 4){
+        this.allTaskData = this.rejectedData;
+      }
+    }else{
+      this.assignedData.push(res?.data);
+      if(this.currentTabIndex == 0){
+        this.allTaskData = this.assignedData;
+      }
     }
+    
+    console.log(this.currentTabIndex,"index checking")
+   
     },
     err=>{
       console.log(err,"eror")
@@ -1160,7 +1188,7 @@ triggerDropdown(): void {
     }else if(st === '2'){
       res = "Completed";
     }else if(st === '-1'){
-      res = "Rejected";
+      res = "Un Assigned";
     }
     else if(st === '4'){
       res = "Canceled";
@@ -1205,18 +1233,59 @@ triggerDropdown(): void {
       
   }
   assignTask(item,i,type){
+    let taskType ="";
+    if(type == 'assign'){
+      taskType = "assign";
+    }else if(type == 'unassign'){
+      taskType = "unassign";
+    }
+    else{
+      taskType = "reassign";
+    }
     let dialogRef = this.dialog.open(OtpPopup,
       {
         width:'500px',
         height:'700px',
         panelClass: 'closing-popup',
-        data:{type:"assign",data:[item,i,this.globalallUsersData]}
+        data:{type:taskType,data:[item,i,this.globalallUsersData]}
       
       });
       dialogRef.afterClosed().subscribe((result:any) => {
         console.log(result,"result");
         if(result?.type === 'assign'){
           this.assignTaskapi(item,i,type,result)
+        }
+        else if(result?.type === 'reassign'){
+          console.log(result,"result checking")
+          let unassign = {
+            "taskId": item?.taskId,
+            "reason": result?.data?.reason
+        }
+        
+          this._api.unAssignTask(unassign).subscribe((res:any)=>{
+            this.assignTaskapi(item,i,'reassign',result);
+          })
+          
+        }else if(result?.type == 'unassign'){
+          console.log(result,"result checking")
+          let unassign = {
+            "taskId": item?.taskId,
+            "reason": result?.data?.reason
+        }
+        
+          this._api.unAssignTask(unassign).subscribe((res:any)=>{
+            for(let i = 0;this.acceptedData?.length;i++){
+              if(this.acceptedData[i]?.taskId == item?.taskId){
+                this.acceptedData[i]['taskStatus'] = '-1';
+                this.acceptedData[i]['reason'] = result?.data?.reason;
+               delete this.acceptedData[i]['taskerId'];
+
+               this.rejectedData?.push(this.acceptedData[i]);
+                this.acceptedData.splice(i,1);
+                
+              }
+            }
+          })
         }
       });
   }
@@ -1228,18 +1297,40 @@ assignTaskapi(item,i,type,result){
  let assignTask = {
     "taskId": item?.taskId,
     // "taskerId": "z4SIQT3Ouy",
-    "rrAssign": result?.data?.rider == 'auto' ? true:false
+    "rrAssign": result?.data?.tasktype == 'auto' ? true:false
 }
-if(result?.data?.rider == 'auto'){
-
-}else{
+if(result?.data?.tasktype == 'manual'){
  userUUID = result?.data?.rider?.userUUID.split(':')[1];
  assignTask['taskerId'] = userUUID;
 }
 console.log(assignTask,"assignTask")
 this._api?.assignTask(assignTask).subscribe((res:any)=>{
   this.toastr.info(res?.message);
-  this.assignedData.push(res?.data);
+  if(type == 'reassign'){
+    item['taskerId'] = res?.data?.taskerId;
+    item['taskStatus'] = "0";
+    this.assignedData.push(item);
+    
+      for(let ip =0; ip < this.inProgressData?.length;ip++){
+        if(this.inProgressData[ip]?.taskId == item?.taskId){
+          this.inProgressData?.splice(ip,1);
+        }
+      }
+      if(this.currentTabIndex === 2){
+        this.allTaskData = this.inProgressData;
+      }
+
+  }else if(type == 'assign'){
+    item['taskerId'] = res?.data?.taskerId;
+    item['taskStatus'] = "0";
+    this.assignedData.push(item);
+    for(let i =0;i < this.rejectedData?.length;i++){
+      if(this.rejectedData[i]?.taskId == item?.taskId){
+        this.rejectedData.splice(i,1);
+      }
+    }
+  }
+  
 },err=>{
   this.toastr.error(err?.error?.message);
 })
