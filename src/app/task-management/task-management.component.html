@@ -463,7 +463,7 @@
       
         <div class="row">
           <mat-accordion *ngFor="let item of allTaskData | filterBy: userFilter;let i = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 accordion-custom">
-            <mat-expansion-panel (opened)="panelOpenState = true"
+            <mat-expansion-panel (opened)="getAuditLogs(item,i);panelOpenState = true"
                                  (closed)="panelOpenState = false">
               <mat-expansion-panel-header>
             <div class="row w-100">
@@ -527,7 +527,7 @@
                   <!-- <label>Edit</label> -->
                   <button *ngIf="item?.taskStatus != 2" (click)="taskAssignEdit(item,i)" class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
                 </div>
-                </div>
+              </div>
             </div>
               </mat-expansion-panel-header>
               <div class="row w-100">
@@ -583,6 +583,20 @@
                     <button class="edit-btn"><mat-icon class="edit-icon">edit</mat-icon></button>
                   </div>
                   </div> -->
+                  <div class="col-12" *ngIf="item?.logs?.length > 0">
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Task Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let log of item?.logs">
+                          <td>{{log}}</td>
+                        </tr>          
+                      </tbody>
+                    </table>
+                  </div>
               </div>
             </mat-expansion-panel>
 

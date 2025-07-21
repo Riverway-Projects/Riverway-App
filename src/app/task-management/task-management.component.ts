@@ -82,6 +82,7 @@ export class TaskManagementComponent implements OnInit {
   rejectedData:any = [];
   canceledData:any = [];
   currentTabIndex:number = 0;
+  auditCountData:any =[];
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
@@ -1004,6 +1005,14 @@ getaddressdetails(){
     this.assignTaskForm.reset();
   
   }
+  getAuditLogs(item, i){
+    this._api.getAuditLogsByTaskId(item?.taskId).subscribe((res:any)=>{
+      console.log(res,"res checking")
+      this.allTaskData[i]['logs'] = res?.data ?? [];
+    })
+  }
+  
+  
   getErrorEmail() {
     return this.assignTaskForm.get('email').hasError('required') ? 'Email is required' :
       this.assignTaskForm.get('email').hasError('pattern') ? 'Not a valid emailaddress' :
