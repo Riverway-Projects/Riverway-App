@@ -1073,6 +1073,7 @@ closeTaskFromAdmin(data:any){
       error => this.error('close task  unsucessfully!', error)
     ))
 }
+
   //create assign api start here
 createTaskAssign(data:any){
   let url = this.util.getTaskUrl('createTask');
@@ -1112,6 +1113,19 @@ getTaskAssignData(id,status) {
     )
   );
 }
+
+getAuditLogsByTaskId(id) {
+  let url = this.util.getTaskUrl(`auditLogs?taskId=${id}`);
+  return this._http.get(url, {
+    withCredentials: true
+  }).pipe(
+    tap( // Log the result or error
+      data => this.log('get task assign data', data),
+      error => this.error('get task assign data', error)
+    )
+  );
+}
+
 updateTaskDetailsFromAdmin(data){
   let url = this.util.getTaskUrl('updateDetails');
   return this._http.put(url,data, {
