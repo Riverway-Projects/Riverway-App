@@ -454,7 +454,11 @@ getaddressdetails(){
           for(let i = 0;this.inProgressData?.length;i++){
             if(this.inProgressData[i]['taskId'] == res?.taskId){
               this.inProgressData[i]['taskStatus'] = "2";
+              const isoString = new Date().toISOString();
+              const utcTimestamp = new Date(isoString).getTime();
+              this.inProgressData[i]['taskCompletedTime'] = utcTimestamp;
               this.completedData.push(this.inProgressData[i]);
+              console.log( this.completedData," this.completedData")
               this.inProgressData.splice(i,1);
             }
           }
@@ -463,6 +467,7 @@ getaddressdetails(){
           for(let i = 0;this.acceptedData?.length;i++){
             if(this.acceptedData[i]['taskId'] == res?.taskId){
               this.acceptedData[i]['taskStatus'] = "3";
+
               this.inProgressData.push(this.acceptedData[i]);
               this.acceptedData.splice(i,1);
             }
