@@ -492,7 +492,7 @@
               </div>
               <div *ngIf="item?.taskStatus == 2" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
                 <label>Task Duration</label>
-                <p class="label-data">{{calculateDurationStrict(item?.createdAt, item?.taskCompletedTime) }}</p>
+                <p class="label-data">{{calculateDurationStrict(item?.createdAt, item?.taskCompletedTime ?? item?.taskClosedTime) }}</p>
               </div>
               <div [ngClass]="item?.taskStatus == 1 || item?.taskStatus == 2 ? 'col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-3':'col-xs-7 col-sm-6 col-md-6 col-lg-9 col-xl-4'" class="task-details-destination-mbl">
                 <label>Destination</label>
