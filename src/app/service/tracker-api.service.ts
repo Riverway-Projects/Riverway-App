@@ -94,9 +94,9 @@ export class TrackerApiService {
     this.GET_SOCKET_TOKEN = utility.getAuthUrl('authenticate');
     this.JOIN_EVENT_ADMIN_END_POINT = utility.getIotUrl('joineventbyadmin');
 
-    this.GET_ALL_GF = utility.getGfUrl('getallgf');
-    this.CREATE_GEOFENCE_ENDPOINT = utility.getGfUrl('creategf');
-    this.UPDATE_GEOFENCE_ENDPOINT = utility.getGfUrl('updateFence');
+    this.GET_ALL_GF = utility.getGfUrl('');
+    this.CREATE_GEOFENCE_ENDPOINT = utility.getGfUrl('');
+    this.UPDATE_GEOFENCE_ENDPOINT = utility.getGfUrl('');
     this.DELETE_GEOFENCE_ENDPOINT = utility.getGfUrl('deletegf');
     this.GET_GFLIST_FOR_SUBSCRIBE = utility.getGfUrl('getGfList');
     this.GET_GEOFENCE_USERLIST = utility.getGfUrl('getgfusrlist');
@@ -412,7 +412,7 @@ export class TrackerApiService {
   // post req to server with gf details
   getGeofence(gfData) {
     console.log(gfData,"gfData checking")
-    return this._http.post(this.CREATE_GEOFENCE_ENDPOINT, { geofence: gfData }, {
+    return this._http.post(this.CREATE_GEOFENCE_ENDPOINT, gfData, {
       withCredentials: true
     }).pipe(
       tap(
@@ -422,9 +422,20 @@ export class TrackerApiService {
     );
   }
 
-  updateGeofence(fenceId, fenceObj) {
-    console.log(fenceId, fenceObj);
-    return this._http.post(this.UPDATE_GEOFENCE_ENDPOINT, { fenceId: fenceId, fenceObj: fenceObj }, {
+  // updateGeofence(fenceId, fenceObj) {
+  //   console.log(fenceId, fenceObj);
+  //   return this._http.post(this.UPDATE_GEOFENCE_ENDPOINT, { fenceId: fenceId, fenceObj: fenceObj }, {
+  //     withCredentials: true
+  //   }).pipe(
+  //     tap(
+  //       data => this.log('updateGeoFence', data),
+  //       error => this.error('updateGeoFence', error)
+  //     )
+  //   );
+  // }
+    updateGeofence(fenceObj) {
+    console.log(fenceObj);
+    return this._http.put(this.UPDATE_GEOFENCE_ENDPOINT, fenceObj , {
       withCredentials: true
     }).pipe(
       tap(
@@ -498,6 +509,7 @@ export class TrackerApiService {
       )
     );
   }
+
 
   Login(username, password) {
     var url = this.util.getIotUrl('loginuser');

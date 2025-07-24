@@ -151,90 +151,28 @@
     </tr>   -->
 
   <!--static data-->
-   <tr>
+   <tr *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
       <td  data-label="GEO FENCE NAME">
        <div  class="td-data">
-        <span class="titlename">Geo fence Testing 1</span>
+        <span (click)="panToGF(item.key)" class="titlename">{{item.name}}</span>
        </div> 
       </td>
       <td  data-label="SHOW/HIDE">
         <div class="text-right">
-        <a href="javascript:void(0);" class="geo-fency-icon">
-          <i class="fa fa-eye"></i>
-        </a>
+        <!-- <a href="javascript:void(0);" class="geo-fency-icon">
+          <i (click)="showHideGF(item,gfId,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+        </a> -->
+           <button  mat-button (click)="showHideGF(item,gfId,i)" href="javascript:void(0);" class="geo-fency-icon">
+              <span [ngClass]="getGFVisible(item) ? 'Hide' : 'Show'">{{ item?.visible == true ? 'Hide' : 'Show' }}</span>
+           </button>
       </div>
       </td>
       <td  data-label="ACTIVE">
         <div class="text-right">
         <div class="custom_checkbox geo-check">
-          <input type="checkbox" id="1"  />
-          <label for="1"></label>
-        </div>
-      </div>
-      </td>
-    </tr> 
-    <tr>
-      <td  data-label="GEO FENCE NAME">
-       <div  class="td-data">
-        <span class="titlename">Geo fence Testing 2</span>
-       </div> 
-      </td>
-      <td  data-label="SHOW/HIDE">
-        <div class="text-right">
-        <a href="javascript:void(0);" class="geo-fency-icon">
-          <i class="fa fa-eye"></i>
-        </a>
-      </div>
-      </td>
-      <td  data-label="ACTIVE">
-        <div class="text-right">
-        <div class="custom_checkbox geo-check">
-          <input type="checkbox" id="2"  />
-          <label for="2"></label>
-        </div>
-      </div>
-      </td>
-    </tr> 
-    <tr>
-      <td  data-label="GEO FENCE NAME">
-       <div  class="td-data">
-        <span class="titlename">Geo fence Testing 3</span>
-       </div> 
-      </td>
-      <td  data-label="SHOW/HIDE">
-        <div class="text-right">
-        <a href="javascript:void(0);" class="geo-fency-icon">
-          <i class="fa fa-eye"></i>
-        </a>
-      </div>
-      </td>
-      <td  data-label="ACTIVE">
-        <div class="text-right">
-        <div class="custom_checkbox geo-check">
-          <input type="checkbox" id="3"  />
-          <label for="3"></label>
-        </div>
-      </div>
-      </td>
-    </tr> 
-    <tr>
-      <td  data-label="GEO FENCE NAME">
-       <div  class="td-data">
-        <span class="titlename">Geo fence Testing 4</span>
-       </div> 
-      </td>
-      <td  data-label="SHOW/HIDE">
-        <div class="text-right">
-        <a href="javascript:void(0);" class="geo-fency-icon">
-          <i class="fa fa-eye"></i>
-        </a>
-      </div>
-      </td>
-      <td  data-label="ACTIVE">
-        <div class="text-right">
-        <div class="custom_checkbox geo-check">
-          <input type="checkbox" id="4"  />
-          <label for="4"></label>
+          <input type="checkbox" id="{{item.gfUUID}}"  [checked]="getChecked(item)" (change)="setCheck(item.gfUUID, $event)" />
+          <label for="{{item.gfUUID}}"></label>
+          <!-- <h1>{{item.gfUUID}}</h1> -->
         </div>
       </div>
       </td>
