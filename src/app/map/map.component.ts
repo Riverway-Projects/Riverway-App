@@ -35,6 +35,7 @@ import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-comin
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 import { Dialog } from 'primeng/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
+import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -1615,16 +1616,26 @@ onFocusOutEventForUsername(ev,i){
   //     });
   //   }
   // }
-  
+onCircleClick(circleData: any, index: number): void {
+    this.dialog.open(GeofenceinfowindowComponent, {
+      width: '1000px',
+      height: '400px',
+      panelClass: 'geofence-dialog-panel',
+      data: {
+        geofence: circleData,
+        index: index
+      }
+    });
+  }
   getAllGFlist(){
   this._api.getAllGFDetails().subscribe((data: any) => {
     const gfListRaw = data?.data || [];
 
     // Normalize each item: ensure `visible` is a boolean
-    // this.gfListData = gfListRaw.map((item: any) => {
-    //   item.visible = item.visible === true || item.visible === "true";
-    //   return item;
-    // }); 
+    this.gfListData = gfListRaw.map((item: any) => {
+      item.visible = item.visible === true || item.visible === "true";
+      return item;
+    }); 
     this.gfListData = (data?.data || []).map((item: any) => ({
   ...item,
   radius: Number(item.radius),               // convert to number

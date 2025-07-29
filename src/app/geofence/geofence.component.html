@@ -121,6 +121,7 @@
       <th>GEO FENCE NAME</th>
       <th>SHOW/HIDE</th>
       <th>ACTIVE</th>
+      <th>Delete</th>
     </tr>
   </thead>
   <tbody>
@@ -154,7 +155,8 @@
    <tr *ngFor="let item of _appContext.geoFenceList | filter:searchText;let i = index">
       <td  data-label="GEO FENCE NAME">
        <div  class="td-data">
-        <span (click)="panToGF(item.key)" class="titlename">{{item.name}}</span>
+        <!-- (click)="panToGF(item.key)" -->
+        <span  class="titlename">{{item.name}}</span>
        </div> 
       </td>
       <td  data-label="SHOW/HIDE">
@@ -175,6 +177,11 @@
           <!-- <h1>{{item.gfUUID}}</h1> -->
         </div>
       </div>
+      </td>
+      <td  data-label="Delete">
+       <button (click)="deleteGeofenceFun(item, i)" class="td-data">
+              Delete
+       </button> 
       </td>
     </tr> 
   <!--static data-->

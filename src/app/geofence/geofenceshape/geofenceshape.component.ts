@@ -318,7 +318,7 @@ this.appContext['currentmapCenter'] = mapCenter;
     }
 
     getGFCircleReference() {
-      // alert("getGFCircleReference")
+      alert("getGFCircleReference")
       return {gfCircle: this.gfCircle, fenceDetails: this.geoFenceObj};
     }
 

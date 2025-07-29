@@ -116,12 +116,12 @@ span.activenew {
   overflow-y: auto;
 }
 
-.geo-fence-table .titlename{
+/* .geo-fence-table .titlename{
   cursor: pointer;
-}
-.geo-fence-table .titlename:hover{
+} */
+/* .geo-fence-table .titlename:hover{
   text-decoration: underline;
-}
+} */
 
 /*************************************/
 /* floating msg start */

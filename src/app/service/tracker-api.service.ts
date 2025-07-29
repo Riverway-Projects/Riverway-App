@@ -97,7 +97,7 @@ export class TrackerApiService {
     this.GET_ALL_GF = utility.getGfUrl('');
     this.CREATE_GEOFENCE_ENDPOINT = utility.getGfUrl('');
     this.UPDATE_GEOFENCE_ENDPOINT = utility.getGfUrl('');
-    this.DELETE_GEOFENCE_ENDPOINT = utility.getGfUrl('deletegf');
+    this.DELETE_GEOFENCE_ENDPOINT = utility.getGfUrl('');
     this.GET_GFLIST_FOR_SUBSCRIBE = utility.getGfUrl('getGfList');
     this.GET_GEOFENCE_USERLIST = utility.getGfUrl('getgfusrlist');
     this.UPDATE_USERLIST_GEOFENCE_ENDPOINT = utility.getGfUrl('updateGfUsrList');
@@ -445,16 +445,29 @@ export class TrackerApiService {
     );
   }
 
-  deleteGeoFence(fenceId) {
-    return this._http.post(this.DELETE_GEOFENCE_ENDPOINT, { gfId: fenceId }, {
-      withCredentials: true
-    }).pipe(
-      tap(
-        data => this.log('deleteGeoFence', data),
-        error => this.error('deleteGeoFence', error)
-      )
-    );
-  }
+  // deleteGeoFence(fenceId) {
+  //   return this._http.post(this.DELETE_GEOFENCE_ENDPOINT, { gfId: fenceId }, {
+  //     withCredentials: true
+  //   }).pipe(
+  //     tap(
+  //       data => this.log('deleteGeoFence', data),
+  //       error => this.error('deleteGeoFence', error)
+  //     )
+  //   );
+  // }
+deleteGeoFence(fenceId: string) {
+  const body = { gfUUID: fenceId };
+
+  return this._http.delete(this.DELETE_GEOFENCE_ENDPOINT, {
+    body: body,
+    withCredentials: true
+  }).pipe(
+    tap({
+      next: data => this.log('Deleted geofence successfully!', data),
+      error: error => this.error('Failed to delete geofence!', error)
+    })
+  );
+}
 
   getBranchIOLink(linkData) {
     return this._http.post(this.BRANCH_IO_LINK, linkData).pipe(
@@ -500,6 +513,7 @@ export class TrackerApiService {
   }
 
   getAllGFDetails() {
+    console.log('API TRIG GEo')
     return this._http.get(this.GET_ALL_GF, {
       withCredentials: true
     }).pipe(

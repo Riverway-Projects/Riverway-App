@@ -7,7 +7,13 @@ import { ContextService } from '../service/context.service';
 import { GeofenceshapeComponent } from './geofenceshape/geofenceshape.component';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { LoggerService } from '../service/logger/logger.service';
-
+import { ToastrService } from 'ngx-toastr';
+interface DeleteGeofenceResponse {
+  status: string;
+  message: string;
+  statusCode: number;
+  data: any;
+}
 @Component({
   selector: 'app-geofence',
   templateUrl: './geofence.component.html',
@@ -23,16 +29,18 @@ export class GeofenceComponent implements OnInit {
   buzzMode = { audio: null, vibration: null, interval: null };
   visibleVal = '';
   checkedVal = '';
-    gfListData: any[] = [];
+  gfListData: any[] = [];
+  
   // , private bsModalRef: BsModalRef
   constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
-    private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef) {
+    private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
+  private toastr: ToastrService) {
     this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
 
   ngOnInit() {
-        // Initialize the list and default visibility
+    // Initialize the list and default visibility
     this._appContext.geoFenceList.forEach(item => {
       if (item.visible === undefined) {
         item.visible = true;
@@ -42,7 +50,7 @@ export class GeofenceComponent implements OnInit {
     this.gfListData = this._appContext.geoFenceList;
     // alert("geofence new1")
     // debugger;
-    this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
+    // this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
     // this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
     // this.buzzMode.audio.play();
     // this._api.getAllGFDetails().subscribe(data => {
@@ -79,7 +87,7 @@ export class GeofenceComponent implements OnInit {
     //   }
     // })
     setTimeout(() => {
-      console.log(this._appContext, "this._appContext.currentUser cjhecking")
+      console.log(this._appContext, "this._appContext.currentUser checking")
       console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList checking OUT SIDE")
       this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData: any) => {
         // alert("fence enter")
@@ -540,13 +548,21 @@ export class GeofenceComponent implements OnInit {
     //     this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
     //   })
     // }
-    
-    this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
-        this._appContext.geoFenceList[gfId] = data['obj'];
-      })
-   
-  }
 
+    this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
+      this._appContext.geoFenceList[gfId] = data['obj'];
+      this.getAllGFDetails();
+    })
+
+  }
+  getAllGFDetails() {
+    console.log('Before 2')
+    this._api.getAllGFDetails().subscribe((data: any) => {
+
+    }, err => {
+
+    });
+  }
   getGFVisible(item) {
     // console.log(item,"checking")
     if (this.visibleVal === 'change') {
@@ -603,12 +619,13 @@ export class GeofenceComponent implements OnInit {
             // this._logger.info("UI", "geofence data updated", { component: "geofence component", data: data });
             // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
             console.log(data, "if update geofence")
+            this.getAllGFDetails()
           })
         }
       }
       // this._appContext.geoFenceList[gfId].fenceDetails['active'] = "true";
       // this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-        // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
+      // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
       // })
     }
     else {
@@ -619,9 +636,48 @@ export class GeofenceComponent implements OnInit {
             // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
             // this._logger.info("UI", "geofence data updated", { component: "geofence component", data: data });
             console.log(data, "else update geofence")
+            this.getAllGFDetails()
           })
         }
       }
     }
   }
+// deleteGeofenceFun(item: any, index: number) {
+//   alert("trigger");
+
+//   // Call your API to delete from backend
+//   this._api.deleteGeoFence(item.gfUUID).subscribe({
+//     next: (data) => {
+//       // Remove from local list
+//       this._appContext.geoFenceList.splice(index, 1);
+//     },
+//     error: (err) => {
+//       console.error('Error deleting geofence:', err);
+//     }
+//   });
+// }
+deleteGeofenceFun(item: any, index: number): void {
+    alert("Delete Geofence");
+  this._api.deleteGeoFence(item.gfUUID).subscribe({
+    next: (response: DeleteGeofenceResponse) => {
+      if (response.status === 'success') {
+        // ✅ Remove from list
+        this._appContext.geoFenceList.splice(index, 1);
+
+        // ✅ Show success toast
+        this.toastr.success(response.message || 'Geofence deleted successfully', 'Success');
+      } else {
+        // ❌ Handle API failure
+        this.toastr.error(response.message || 'Failed to delete geofence.', 'Error');
+      }
+    },
+    error: (err) => {
+      this.toastr.error('Something went wrong. Please try again.', 'Error');
+      console.error('Unexpected HTTP error:', err);
+    }
+  });
+}
+
+
+
 }

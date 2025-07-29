@@ -972,7 +972,7 @@
   </agm-circle> 
 </ng-container> -->
 <!-- isMapReady && -->
-<ng-container *ngIf="gfListData?.length > 0">
+<!-- <ng-container *ngIf="gfListData?.length > 0">
 <agm-circle
   *ngFor="let cir of gfListData; let cirin = index"
   [latitude]="cir?.centre?.lat"
@@ -982,11 +982,31 @@
   [draggable]="true"
   [fillColor]="'rgba(255, 0, 0, 0.3)'"
   [strokeColor]="'#FF0000'"
+  [circleDraggable]="true"
+  [editable]="true"
   (centerChange)="onCircleCenterChange($event,cirin)"
   (radiusChange)="onCircleRadiusChange($event,cirin)">
 </agm-circle>
-</ng-container>
+</ng-container> -->
 
+<ng-container *ngIf="gfListData?.length > 0">
+  <ng-container *ngFor="let cir of gfListData; let cirin = index">
+    <agm-circle *ngIf="cir?.visible == true"
+  [latitude]="cir?.centre?.lat"
+  [longitude]="cir?.centre?.lon"
+  [radius]="cir?.radius"
+  [editable]="true"
+  [draggable]="true"
+  [fillColor]="'rgba(255, 0, 0, 0.3)'"
+  [strokeColor]="'#FF0000'"
+  [circleDraggable]="true"
+  [editable]="true"
+  (centerChange)="onCircleCenterChange($event,cirin)"
+  (radiusChange)="onCircleRadiusChange($event,cirin)"
+  (circleClick)="onCircleClick(cir, cirin)">
+    </agm-circle>
+  </ng-container>
+</ng-container>
 
 <!-- <ng-container *ngIf="gfListData?.length > 0">
   <ng-container *ngFor="let item of gfListData; let i = index">
