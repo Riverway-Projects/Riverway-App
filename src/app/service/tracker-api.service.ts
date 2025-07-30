@@ -880,6 +880,31 @@ export class TrackerApiService {
       )
     );
   }
+  registerMailForOtp(email) {
+    console.log(email,"email")
+    var url = this.util.getOTPUrl('sendRegOTP');
+    return this._http.post(url, { email: email }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
+
+  registerMailWithOtp(email,otp) {
+    console.log(email,"email")
+    var url = this.util.getOTPUrl('register');
+    return this._http.post(url, { email: email,otp:otp }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
 
   loginAsUser(email) {
     var url = this.util.getIotUrl('loginasuser');
@@ -892,7 +917,28 @@ export class TrackerApiService {
       )
     );
   }
-
+  registerOtp(email) {
+    var url = this.util.getOTPUrl('sendLoginOTP');
+    return this._http.post(url, { email: email }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
+  verifyLoginWithOTP(email,otp) {
+    var url = this.util.getOTPUrl('login');
+    return this._http.post(url, { email: email,otp:otp }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
   OtpCheck(request_id, otp) {
     var url = this.util.getIotUrl('otpcheck');
     return this._http.post(url, { request_id: request_id, otp: otp }, {

@@ -10,6 +10,8 @@ import { CommonService } from "./../service/common.service";
 import { environment } from './../../environments/environment'
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer } from "@angular/platform-browser";
+import { TrackerApiService } from "../service/tracker-api.service";
+import { LoggerService } from "../service/logger/logger.service";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -51,9 +53,11 @@ export class HeaderComponent implements OnInit {
     private route: Router,
     // private dialogRef: MatDialogRef<CallingDialogComponent>,
     private api: ApiService,
+    private trackerApi:TrackerApiService,
     private common: CommonService,
     public dialog: MatDialog,
-    private domsanitizer: DomSanitizer
+    private domsanitizer: DomSanitizer,
+    private _logger: LoggerService,
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -93,11 +97,13 @@ export class HeaderComponent implements OnInit {
   }
 
   verifyEmail() {
-    if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
-      this.showRegister = true
-    } else {
-      this.common.createUser.next(true);
-    }
+    // alert('Verify')
+    // if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
+    //   this.showRegister = true
+    // } else {
+    //   this.common.createUser.next(true);
+    // }
+    this.showRegister = true
   }
 
   installPwa(): void {
@@ -144,7 +150,10 @@ export class HeaderComponent implements OnInit {
       this.showLogsBtn = true;
     }
   }
-
+ 
+  get getvalue(): boolean {
+    return !!localStorage.getItem('trackertoken');
+  }
   toggle() {
     this.appContext.sidebarActive = !this.appContext.sidebarActive;
   }
@@ -205,18 +214,29 @@ export class HeaderComponent implements OnInit {
   register() {
     this.isConfirmLoading = true;
     this.registerError = false;
-    this.api.sendMail(this.emailAddress).subscribe((e: any) => {
-      if (e.status == 200) {
-        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+    this._logger.info("UI", "req input for registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress});
+    this.trackerApi.registerMailForOtp(this.emailAddress).subscribe((e: any) => {
+      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:e});
+      console.log(e,"e checking")
+      if (e.statusCode == 200) {
+        this.appContext.showSnackBar('info',e?.message, 2000);
         this.isConfirmLoading = false;
         this.registerFlow = 1;
+       
       }
+    },err=>{
+      console.log(err,"err checking")
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:err});
+      this.registerCancel();
     })
   }
 
   registerOTPVerify() {
     this.isConfirmLoading = true;
-    this.api.verifyEmailOTP(this.emailAddress, this.otp).subscribe((e: any) => {
+    this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,otp:this.otp});
+    this.trackerApi.registerMailWithOtp(this.emailAddress, this.otp).subscribe((e: any) => {
+      this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,otp:this.otp,res:e});
       if (e.status) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
         this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailAddress })
@@ -234,40 +254,55 @@ export class HeaderComponent implements OnInit {
         this.registerError = true;
         this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
         this.appContext.showSnackBar('error', "Error", 2000);
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:"Entered OTP is incorrect/ expired."});
+        
       }
+    },err=>{
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:err});
     })
   }
 
   login() {
-    this.isLoginLoading = true
-    this.api.sendMail(this.loginEmail).subscribe((e: any) => {
+    this.isLoginLoading = true;
+    this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.emailAddress});
+    this.trackerApi.registerOtp(this.loginEmail).subscribe((e: any) => {
       this.isLoginLoading = false
-      if (e.status == 200) {
-        this.appContext.showSnackBar('info', 'OTP Sent', 2000);
+      if (e.statusCode == 200) {
+        this.appContext.showSnackBar('info',e?.message, 2000);
         this.loginFlow = 1;
       }
+      this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.emailAddress,res:e});
+    },err=>{
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.emailAddress,res:err});
     })
   }
 
   verifyOTP() {
     this.isLoginLoading = true
-    this.api.verifyOTP(this.loginEmail, this.loginOtp).subscribe((e: any) => {
-      if (!e.status) {
-        this.appContext.showSnackBar('error', 'Error login.', 2000);
+    this.trackerApi.verifyLoginWithOTP(this.loginEmail, this.loginOtp).subscribe((e: any) => {
+      if (e.statusCode == 201) {
+        this.appContext.showSnackBar('info',e?.message, 2000);
+        localStorage.setItem("trackertoken",e?.data?.userToken);
+        location.reload();
       }
-      if (e.status) {
-        this.api.loginAsUser(this.loginEmail).subscribe((e: any) => {
-          if (e.status === 'success') {
-            this.appContext.showSnackBar('info', 'Success', 2000);
-            location.reload()
-          }
-          if (e.status !== 'success') {
-            this.appContext.showSnackBar('error', 'Error login.', 2000);
-          }
+      // if (e.status) {
+      //   this.api.loginAsUser(this.loginEmail).subscribe((e: any) => {
+      //     if (e.status === 'success') {
+      //       this.appContext.showSnackBar('info', 'Success', 2000);
+      //       location.reload()
+      //     }
+      //     if (e.status !== 'success') {
+      //       this.appContext.showSnackBar('error', 'Error login.', 2000);
+      //     }
 
-          this.isLoginLoading = false
-        })
-      }
+      //     this.isLoginLoading = false
+      //   })
+      // }
+    },err=>{
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail:this.emailAddress,res:err});
     })
   }
 

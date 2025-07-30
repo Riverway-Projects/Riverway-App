@@ -65,7 +65,9 @@ getApiUrlOnly(apiName){
   getIotUrl(apiName) {
     return this.apiURL + '/iot/' + apiName;
   }
-
+  getOTPUrl(apiName) {
+    return this.apiURL + '/api/otp/' + apiName;
+  }
   getGfUrl(apiName) {
     return this.apiURL + '/api/gf/' + apiName;
   }
