@@ -147,29 +147,35 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test379</span>  
+    <span>Version - {{appContext['version']}}test380</span>  
   </button>
+  
   <!-- (click)="openDebug()" -->
   <button mat-menu-item   data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon">
     <i class="fa fa-code-fork"></i>
     <span>Debug</span>
   </button>
-  <!-- (click)="verifyEmail()" -->
-  <button mat-menu-item  data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon" *ngIf="!appContext.currentUser?.verifiedemail">
-    <div class="verify-email-button">
+
+  <!-- (click)="verifyEmail()" 
+  *ngIf="!appContext.currentUser?.verifiedemail"-->
+  <button (click)="verifyEmail()" mat-menu-item *ngIf="getvalue">
+    <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
-      Verify Email
+      Register
     </div>
   </button>
+
   <!-- (click)="showqr()" -->
-  <button mat-menu-item  title="Feature coming soon"
+  <!-- <button mat-menu-item  title="Feature coming soon"
     *ngIf="appContext.currentUser?.verifiedemail" data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon">
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Start Session</span>
-  </button>
-  <!-- (click)="showLogin = true" -->
-  <button mat-menu-item data-bs-toggle="tooltip" data-bs-placement="left" title="Feature coming soon"
-    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail">
+  </button> -->
+
+  <!-- (click)="showLogin = true"
+   *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" -->
+  <button *ngIf="!getvalue" (click)="showLogin = true"  mat-menu-item 
+   >
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
@@ -209,13 +215,13 @@
   </ng-container>
 
   <ng-template #modalRegister>
-    <button nz-button nzType="default" (click)="registerCancel()">Cancel</button>
+    <button nz-button nzType="default" (click)="registerCancel()" class="w-50 float-start custom-btn">Cancel</button>
     <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
-      [nzLoading]="isConfirmLoading">Register</button>
+      [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn">Register</button>
     <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
-      [nzLoading]="isConfirmLoading">Verify</button>
-    <div *ngIf="registerFlow == 1" class="pl-4 mt-2">
-      <a (click)="register();">Resend OTP.</a>
+      [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn">Verify</button>
+    <div *ngIf="registerFlow == 1" class="reSend-Otp">
+      <a (click)="register();">Resend OTP</a>
     </div>
   </ng-template>
 </nz-modal>
@@ -241,9 +247,9 @@
               <input matInput placeholder="Enter Email" autofocus [(ngModel)]="loginEmail" id="emailAddress">
             </mat-form-field>
           </div>
-          <div class="mt-2">
+          <!-- <div class="mt-2">
             <button nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()">Login</button>
-          </div>
+          </div> -->
           <!-- <div class="mt-2">
           <a (click)="loginFlow = 3">Login with QR</a>
         </div> -->
@@ -258,7 +264,7 @@
             </mat-form-field>
           </div>
           <div class="mt-2">
-            <button nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()">Verify</button>
+            <!-- <button nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()" class="w-50 float-start custom-btn">Verify</button> -->
           </div>
         </div>
       </div>
@@ -291,6 +297,8 @@
   </ng-container>
 
   <ng-template #loginFooter>
-    <button nz-button nzType="default" (click)="closeLogin()">Cancel</button>
+    <button nz-button nzType="default" (click)="closeLogin()" class="w-50 float-start custom-btn">Cancel</button>
+    <button *ngIf="loginFlow == 1"nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()" class="w-50 float-start custom-btn">Verify</button>
+   <button *ngIf="loginFlow != 1" nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()" class="w-50 float-start custom-btn">Login</button>
   </ng-template>
 </nz-modal>
