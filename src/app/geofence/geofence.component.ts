@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 import { EventService } from '../service/event.service';
@@ -8,6 +8,10 @@ import { GeofenceshapeComponent } from './geofenceshape/geofenceshape.component'
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { LoggerService } from '../service/logger/logger.service';
 import { ToastrService } from 'ngx-toastr';
+import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, FormControl } from '@angular/forms';
+import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
+import { LocationEventService } from '../service/tracker-location.service';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 interface DeleteGeofenceResponse {
   status: string;
   message: string;
@@ -17,7 +21,7 @@ interface DeleteGeofenceResponse {
 @Component({
   selector: 'app-geofence',
   templateUrl: './geofence.component.html',
-  styleUrls: ['./geofence.component.css', '../map/style-iw.css']
+  styleUrls: ['./geofence.component.scss', '../map/style-iw.css']
 })
 export class GeofenceComponent implements OnInit {
   @Output() geofenceContinue = new EventEmitter<any>();
@@ -30,16 +34,42 @@ export class GeofenceComponent implements OnInit {
   visibleVal = '';
   checkedVal = '';
   gfListData: any[] = [];
-  
+  addGeofenceForm: FormGroup;
+riderList = [
+  // { name: 'Samee', userUUID: 'User:tAPoJpd6Pu' },
+  // { name: 'Venu', userUUID: 'User:VenuUUID' },
+  // { name: 'Narasimha', userUUID: 'User:NarasimhaUUID' }
+];
+  distanceUnitData = [
+    'KM',
+    'M'
+  ]
+ currentAddres ={addr:null,lat:null,lon:null};
+  usersList = {};
+  MEMBERSCOUNT = "..";
+  // currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
   // , private bsModalRef: BsModalRef
   constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
-  private toastr: ToastrService) {
+  private toastr: ToastrService, private fb: FormBuilder, private _location: LocationEventService) {
+      this.addGeofenceForm = this.fb.group({
+    name: ['', Validators.required],
+    comAddr:['', Validators.required],
+    // centre: this.fb.group({
+    //   lat: ['', Validators.required],
+    //   lon: ['', Validators.required]
+    // }),
+    radius: ['', Validators.required],
+    visible: [true, [this.mustBeTrueValidator]],
+    active: [true, [this.mustBeTrueValidator]],
+    gfUsers: this.fb.array([]),
+  });
     this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
 
   ngOnInit() {
+     this.addInput(); 
     // Initialize the list and default visibility
     this._appContext.geoFenceList.forEach(item => {
       if (item.visible === undefined) {
@@ -48,6 +78,22 @@ export class GeofenceComponent implements OnInit {
     });
 
     this.gfListData = this._appContext.geoFenceList;
+
+        this._api.getAllUsers().subscribe((users) => {
+      let userList = users['data'];
+      this.riderList = users['data'];
+      console.log(users,"user for geofence")
+      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
+        this.usersList = {};
+      for (let user in userList) {
+        this.usersList[userList[user]['userUUID']] = userList[user];
+        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+        this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
+      }
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+     console.log(this.riderList,"riderList data")
+    })
+    
     // alert("geofence new1")
     // debugger;
     // this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
@@ -369,7 +415,109 @@ export class GeofenceComponent implements OnInit {
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
   }
+    updateUserLocation(location:any){
+    this.usersList[location.userUUID].lastLoc = location?.lastLoc;
+    this.usersList[location.userUUID].currentTS = location?.currentTS;
+ }
+//add geofence form start
+ getSelectedRiderNames(): string[] {
+  return this.gfUsers.controls
+    .map(group => group.get('riderName')?.value)
+    .filter((userName: string) => !!userName);
+}
 
+getAvailableRiders(index: number): any[] {
+  const selected = this.getSelectedRiderNames();
+  const currentRiderName = this.gfUsers.at(index).get('riderName')?.value;
+
+  return this.riderList.filter(rider =>
+    !selected.includes(rider.userName) || rider.userName === currentRiderName
+  );
+}
+isAddDisabled(): boolean {
+  const selected = this.getSelectedRiderNames();
+  return selected.length >= this.riderList.length;
+}
+
+  get gfUsers(): FormArray {
+    return this.addGeofenceForm.get('gfUsers') as FormArray;
+  }
+  newInputGroup(): FormGroup {
+    return this.fb.group({
+      riderName:['', Validators.required],
+      distanceUnit: ['', Validators.required],
+      distance: ['', Validators.required],
+    });
+  }
+  addInput(): void {
+    this.gfUsers.push(this.newInputGroup());
+  }
+  removeInput(index: number): void {
+    this.gfUsers.removeAt(index);
+  }
+mustBeTrueValidator(control: FormControl) {
+  return control.value === true ? null : { mustBeTrue: true };
+}
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  handleAddressChange1(address: any) {
+    // alert("address change")
+
+    console.log(address,"address event received")
+    let addr = address?.name ? address?.name +',':'';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    console.log(this.currentAddres, "current address")
+    // console.log(address, "address event received");
+
+
+  }
+// submit(): void {
+//   if (this.addGeofenceForm.valid) {
+//     const payload = this.addGeofenceForm.value;
+//     console.log('Form Payload:', payload);
+//     // you can now send this to backend
+//   } else {
+//     this.addGeofenceForm.markAllAsTouched();
+//   }
+// }
+ submit(): void {
+  if (this.addGeofenceForm.valid) {
+    const formValue = this.addGeofenceForm.value;
+
+    const fenceDetails = {
+      name: formValue.name,
+      type: 'circle',
+      centre: {
+        addr:this.currentAddres?.addr,
+        lat: this.currentAddres?.lat,
+        lon: this.currentAddres?.lon,
+      },
+      radius: +formValue.radius,
+      visible: formValue.visible,
+      active: formValue.active,
+      gfUsers: formValue.gfUsers.map((user: any) => {
+        const rider = this.riderList.find(r => r.userUUID === user.riderName); // now `riderName` is userUUID
+        return {
+          userUUID: rider?.userUUID || '',
+          distanceUnit: user.distanceUnit.toLowerCase(),
+          distance: +user.distance
+        };
+      })
+    };
+
+    console.log('Final Payload:', fenceDetails);
+   this.createNewGeofence(fenceDetails, []);
+    this.getAllGFDetails()
+    // this._api.createGeofence(payload).subscribe(...)
+  } else {
+    this.addGeofenceForm.markAllAsTouched();
+  }
+}
+
+ 
+//add geofence form end
   stopSound() {
     if (this.buzzMode.audio) {
       this.buzzMode.audio.pause();
@@ -449,6 +597,7 @@ export class GeofenceComponent implements OnInit {
       lat: "12.9956245", lng: "77.6848065"
     }
     // this._appContext.map?.getCenter();
+    
     let fenceDetails = { fenceName: this.newGFName, type: "circle", centre: null, radius: 200, visible: "true", active: "true" };
     this.newGFName = "";
     // let userList = [];
@@ -681,3 +830,24 @@ deleteGeofenceFun(item: any, index: number): void {
 
 
 }
+//edit geofence popup start
+@Component({
+  selector: 'edit-geofence-popup',
+  templateUrl: './edit-geofence.html',
+  styleUrls: ['./geofence.component.scss', '../map/style-iw.css']
+})
+ 
+export class EditGeofencePopup implements OnInit {
+  riderOtpForm:FormGroup;
+  closingTaskForm: FormGroup;
+  constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
+  private _logger:LoggerService,private formBuilder: FormBuilder) { }
+ 
+  ngOnInit(): void {
+
+  }
+
+}
+
+
+//edit geofence end

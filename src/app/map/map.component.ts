@@ -36,6 +36,7 @@ import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBound
 import { Dialog } from 'primeng/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
 import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
+import { EditGeofencePopup } from '../geofence/geofence.component';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -280,6 +281,7 @@ distance:any;
   selectedfinalpickupaddressValue:any
   selectedpickupaddressValue: any;
   companysettingDetailsData:any;
+  riderList = [];
 @ViewChildren(AgmCircle) circleDirectives!: QueryList<AgmCircle>;
 isMapReady:boolean = false;
 circleListenersInitialized = false;
@@ -413,6 +415,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           if(this.currentPosition){
           this._api.getAllUsersForEvent().subscribe((users) => {
             let userList = users['data'];
+            this.riderList = users['data'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
             // for (let user in userList) {
             //   if (userList[user]['userUUID'] != this.userObj['userUUID']) {
@@ -1054,6 +1057,7 @@ for(let i = 0;i < this.userListData?.length;i++){
 },6000)
  
   }
+  
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
@@ -1615,12 +1619,12 @@ onFocusOutEventForUsername(ev,i){
   //     }
   //     });
   //   }
-  // }
+  // }EditGeofencePopup
 onCircleClick(circleData: any, index: number): void {
-    this.dialog.open(GeofenceinfowindowComponent, {
+    this.dialog.open(EditGeofencePopup, {
       width: '1000px',
       height: '400px',
-      panelClass: 'geofence-dialog-panel',
+      panelClass: 'editGeofence',
       data: {
         geofence: circleData,
         index: index
@@ -3091,17 +3095,40 @@ sendRiderMoreInfo(){
   const longitude: any = this.currentPosition?.coords?.longitude;
 // const latitude: string = String(this.currentPosition?.coords?.latitude);
 // const longitude: string = String(this.currentPosition?.coords?.longitude);
-  const fenceDetails = {
-    name: gfData?.fenceDetails?.fenceName || 'new fg',
-    type: gfData?.fenceDetails?.type || 'circle',
-    centre: {
-      lat: latitude,
-      lon: longitude
-    },
-    radius: gfData?.fenceDetails?.radius || 200,
-    visible: true,
-    active: true
-  };
+  // const fenceDetails = {
+  //   name: gfData?.fenceDetails?.fenceName || 'new fg',
+  //   type: gfData?.fenceDetails?.type || 'circle',
+  //   centre: {
+  //     lat: latitude,
+  //     lon: longitude
+  //   },
+  //   radius: gfData?.fenceDetails?.radius || 200,
+  //   visible: true,
+  //   active: true
+  // };
+const fenceDetails = {
+  name: gfData?.fenceDetails?.name || 'New Geofence Fence',
+  type: 'circle',
+  centre: {
+    addr: gfData?.fenceDetails?.centre?.addr || '',
+    lat: gfData?.fenceDetails?.centre?.lat ?? 0,
+    lon: gfData?.fenceDetails?.centre?.lon ?? 0
+  },
+  radius: +gfData?.fenceDetails?.radius || 200,
+  visible: gfData?.fenceDetails?.visible ?? true,
+  active: gfData?.fenceDetails?.active ?? true,
+  gfUsers: (gfData?.fenceDetails?.gfUsers || []).map((user: any) => {
+    const rider = this.riderList.find(r => 
+      r.userUUID === user.userUUID || 
+      r.userName === user.riderName // fallback if gfData stores userName instead
+    );
+    return {
+      userUUID: rider?.userUUID || '',
+      distanceUnit: user.distanceUnit?.toLowerCase() || 'm',
+      distance: +user.distance || 100
+    };
+  })
+};
 
   // // Push to gfListData
   // this.gfListData.push({ geofence: fenceDetails });
@@ -3116,6 +3143,7 @@ sendRiderMoreInfo(){
       this.gfListData.push(data);
       // this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
       this.toastr.success("Geofence created successfully");
+       this.getAllGFlist()
       // this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
       // this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
@@ -3128,6 +3156,7 @@ sendRiderMoreInfo(){
   );
 // GF added code end
 }
+
 //drag Geofence start
 
 

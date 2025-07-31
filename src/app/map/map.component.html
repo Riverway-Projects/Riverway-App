@@ -1149,6 +1149,10 @@
 <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
 <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
 <app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
+<edit-geofence-popup
+  [gfListData]="_appContext.geoFenceList"
+  (geofenceClicked)="onGeofenceClick($event)">
+</edit-geofence-popup>
 <app-tip *ngIf="showTip"></app-tip>
 <!-- *ngIf="showTip"-->
 
