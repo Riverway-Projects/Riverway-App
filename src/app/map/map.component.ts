@@ -1621,16 +1621,24 @@ onFocusOutEventForUsername(ev,i){
   //   }
   // }EditGeofencePopup
 onCircleClick(circleData: any, index: number): void {
-    this.dialog.open(EditGeofencePopup, {
-      width: '1000px',
-      height: '400px',
-      panelClass: 'editGeofence',
-      data: {
-        geofence: circleData,
-        index: index
-      }
-    });
+this.dialog.open(EditGeofencePopup, {
+  width: '1000px',
+  height: '400px',
+  panelClass: 'editGeofence',
+  data: {
+    geofence: circleData,
+    index: index
   }
+})
+// .afterClosed().subscribe(updatedData => {
+//   if (updatedData) {
+//     this.gfListData[index] = updatedData;
+//     this._api.updateGeofence(updatedData).subscribe(res => {
+//       this.toastr.success("Geofence updated successfully");
+//     });
+//   }
+// });
+}
   getAllGFlist(){
   this._api.getAllGFDetails().subscribe((data: any) => {
     const gfListRaw = data?.data || [];
@@ -1705,6 +1713,29 @@ onCircleRadiusChange(newRadius: number, index: number) {
   console.log('Radius Changed:', newRadius);
   this.gfListData[index].radius = newRadius;
 }
+// onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+//   this.gfListData[index].centre.lat = event.lat;
+//   this.gfListData[index].centre.lon = event.lng;
+
+//   this.saveGeofenceUpdate(index);
+// }
+
+// onCircleRadiusChange(newRadius: number, index: number) {
+//   this.gfListData[index].radius = newRadius;
+
+//   this.saveGeofenceUpdate(index);
+// }
+
+// saveGeofenceUpdate(index: number) {
+//   const updatedGF = this.gfListData[index];
+
+//   this._api.updateGeofence(updatedGF).subscribe({
+//     next: () => this.toastr.success('Geofence updated successfully'),
+//     error: () => this.toastr.error('Failed to update geofence')
+//   });
+// }
+
+
   //  public updateMarkers(msg:any){
   //   this.agmMarkers = [];
   //    for (let i = 0; i < this.userListData?.length;i++) {

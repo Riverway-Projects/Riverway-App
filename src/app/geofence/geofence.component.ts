@@ -554,64 +554,69 @@ mustBeTrueValidator(control: FormControl) {
     // return geofence.instance;
   }
 
-  drawGeofence() {
-    // alert("draw geofence");
-    this.isShowGeoFenceModalShow = true;
-    $(".modal").css("display", "none");
+drawGeofence() {
+  this.isShowGeoFenceModalShow = true;
+  $(".modal").css("display", "none");
 
-    // console.log(this._appContext.map,this._appContext.geoFenceList,"this._appContext.geoFenceList checking")
-    console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList")
-    // alert("continue") 
-    // if (this._appContext.map) { 
-    if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
-      // this.isShowGeoFenceModalShow = false;
-      $('#geofence_limit').css('display', 'block')
-      $('#geofence_limit').find('.close_notification_message').click(e => {
-        $('#geofence_limit').css('display', 'none');
-      });
-      return;
-    }
-
-    if (this.newGFName.trim().length <= 0) {
-      // alert("new game");
-
-      // $(".add,.modal").css("display", "block");
-      // Showing Notification [start]
-      let $newNotification = $('#geofence_not').clone();
-      $newNotification.css('display', 'block');
-      let text = "Please Enter Geofence Name";
-      $($newNotification).find('#geofence_text').text(text.toUpperCase());
-      $($newNotification).find('.close_notification_message').click(e => {
-        $newNotification.css('display', 'none');
-        if (this._appContext.notificationTone)
-          this._appContext.notificationTone.pause();
-      });
-
-      $(".global-notifications").html("");
-      $(".global-notifications").append($newNotification);
-      // Showing Notification [end]
-      return;
-    }
-
-    let center = {
-      lat: "12.9956245", lng: "77.6848065"
-    }
-    // this._appContext.map?.getCenter();
-    
-    let fenceDetails = { fenceName: this.newGFName, type: "circle", centre: null, radius: 200, visible: "true", active: "true" };
-    this.newGFName = "";
-    // let userList = [];
-    // for (let key in this._appContext.hmark) {
-    //   userList.push({ "userId": key, "alert": "ring", "dist": 100, "distanceUnit": "m" });
-    // }
-    this.createNewGeofence(fenceDetails, []);
-    // this.isShowGeoFenceModalShow = false;
-    // } else {
-    //   console.log("Map not loaded");
-    // }
-    // this.closeModalWithComponent('isShowGeoFenceModalBox');
-
+  if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
+    $('#geofence_limit').css('display', 'block');
+    $('#geofence_limit').find('.close_notification_message').click(e => {
+      $('#geofence_limit').css('display', 'none');
+    });
+    return;
   }
+
+  // Validate form (assuming you're using ReactiveForms)
+  if (!this.addGeofenceForm.valid) {
+    this.addGeofenceForm.markAllAsTouched();
+
+    // Optional: Show notification
+    let $newNotification = $('#geofence_not').clone();
+    $newNotification.css('display', 'block');
+    let text = "Please Fill All Required Fields";
+    $($newNotification).find('#geofence_text').text(text.toUpperCase());
+    $($newNotification).find('.close_notification_message').click(e => {
+      $newNotification.css('display', 'none');
+      if (this._appContext.notificationTone)
+        this._appContext.notificationTone.pause();
+    });
+    $(".global-notifications").html("");
+    $(".global-notifications").append($newNotification);
+    return;
+  }
+
+  const formValue = this.addGeofenceForm.value;
+
+  const fenceDetails = {
+    name: formValue.name,
+    type: 'circle',
+    centre: {
+      addr: this.currentAddres?.addr || '',
+      lat: this.currentAddres?.lat || '',
+      lon: this.currentAddres?.lon || '',
+    },
+    radius: +formValue.radius,
+    visible: formValue.visible,
+    active: formValue.active,
+    gfUsers: formValue.gfUsers.map((user: any) => {
+      const rider = this.riderList.find(r => r.userUUID === user.riderName); // userUUID = riderName
+      return {
+        userUUID: rider?.userUUID || '',
+        distanceUnit: user.distanceUnit.toLowerCase(),
+        distance: +user.distance
+      };
+    })
+  };
+
+  console.log('Final Payload:', fenceDetails);
+  this.createNewGeofence(fenceDetails, []);
+  this.getAllGFDetails(); // optional refresh
+
+  // Optional: Hide modal after submission
+  this.isShowGeoFenceModalShow = false;
+  
+}
+
   createNewGeofence1(fenceDetails, userList) {
     // alert("create newgeo1");
     // if(this._appContext.geoFenceList.length <= 5){
@@ -840,13 +845,23 @@ deleteGeofenceFun(item: any, index: number): void {
 export class EditGeofencePopup implements OnInit {
   riderOtpForm:FormGroup;
   closingTaskForm: FormGroup;
+  geofenceData: any;
+geofenceIndex: number;
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
   private _logger:LoggerService,private formBuilder: FormBuilder) { }
  
-  ngOnInit(): void {
 
-  }
 
+ngOnInit(): void {
+  this.geofenceData = this.data.geofence;
+  this.geofenceIndex = this.data.index;
+
+  console.log("Geofence data received in popup:", this.geofenceData);
+}
+saveChanges() {
+  // optionally emit or send to API
+  this.dialogRef.close(this.geofenceData); // send updated data back
+}
 }
 
 

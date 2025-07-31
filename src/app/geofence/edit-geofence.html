@@ -14,7 +14,35 @@
    
 
 <div class="close-btn-div" >
- 
+ <div class="edit-popup">
+  <h2>Edit Geofence</h2>
+
+  <div>
+    <label>Name:</label>
+    <input type="text"  />
+  </div>
+
+  <div>
+    <label>Radius:</label>
+    <input type="number"  />
+  </div>
+
+  <div>
+    <label>Latitude:</label>
+    <input type="text" />
+  </div>
+
+  <div>
+    <label>Longitude:</label>
+    <input type="text"  />
+  </div>
+
+  <div class="actions">
+    <button (click)="saveChanges()">Save</button>
+    <button (click)="dialogRef.close()">Cancel</button>
+  </div>
+</div>
+
   <button matDialogClose type="button" class="delete-popup-cancel-btn" aria-label="Close">Cancel</button>
   <button   class="btn  close-popup-btn" type="button">Update</button>
 </div>

@@ -72,30 +72,30 @@
               <i class="fa fa-plus"></i>ADD GEO FENCE
             </button>
           </div> submit-->
-          <form [formGroup]="addGeofenceForm" (ngSubmit)="submit()" class="row">
-          <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-           <mat-form-field class="w-100">
-              <mat-label>Geofence Name</mat-label>
-              <input matInput formControlName="name" />
-              <mat-error *ngIf="addGeofenceForm.get('name')?.hasError('required')">
-                Geofence name is required
-              </mat-error>
-            </mat-form-field>
-          </div>
-           <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-                 <mat-form-field class="w-100">
-              <mat-label>Address</mat-label>
-                  <!-- <input matInput placeholder="Please enter company address"
+          <form [formGroup]="addGeofenceForm" (ngSubmit)="drawGeofence()" class="row">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+              <mat-form-field class="w-100">
+                <mat-label>Geofence Name</mat-label>
+                <input matInput formControlName="name" />
+                <mat-error *ngIf="addGeofenceForm.get('name')?.hasError('required')">
+                  Geofence name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+              <mat-form-field class="w-100">
+                <mat-label>Address</mat-label>
+                <!-- <input matInput placeholder="Please enter company address"
                    formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
-                   <input matInput  placeholder="Please enter company address" #placesRef="ngx-places"
-                   ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
-                   formControlName="comAddr" class="assign-task-input-fields">
-                    <mat-icon matSuffix>location_on</mat-icon>
-                   <!-- <mat-error *ngIf="!comAddr.valid && comAddr.touched && !IsNonEditableCompany">
-                    Company address is required
-                  </mat-error> -->
-          </mat-form-field>
-            <!-- <div formGroupName="centre" style="display: flex; gap: 1rem;">
+                <input matInput placeholder="Please enter company address" #placesRef="ngx-places"
+                  ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
+                  formControlName="comAddr" class="assign-task-input-fields">
+                <mat-icon matSuffix>location_on</mat-icon>
+                <mat-error *ngIf="addGeofenceForm.get('comAddr')?.hasError('required')">
+                  Address is required
+                </mat-error>
+              </mat-form-field>
+              <!-- <div formGroupName="centre" style="display: flex; gap: 1rem;">
               <mat-form-field appearance="fill">
                 <mat-label>Latitude</mat-label>
                 <input matInput formControlName="lat" />
@@ -113,71 +113,79 @@
               </mat-form-field>
             </div> -->
 
-           </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
               <mat-form-field class="w-100">
-              <mat-label>Radius</mat-label>
-              <input matInput formControlName="radius" type="number"/>
-              <mat-error *ngIf="addGeofenceForm.get('radius')?.hasError('required')">
-                Radius is required
+                <mat-label>Radius</mat-label>
+                <input matInput formControlName="radius" type="number" />
+                <mat-error *ngIf="addGeofenceForm.get('radius')?.hasError('required')">
+                  Radius is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+              <mat-checkbox formControlName="visible">Visible</mat-checkbox>
+              <mat-error *ngIf="addGeofenceForm.get('visible')?.hasError('mustBeTrue')">
+                Must be checked
               </mat-error>
-            </mat-form-field>
-          </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-            <mat-checkbox formControlName="visible">Visible</mat-checkbox>
-            <mat-error *ngIf="addGeofenceForm.get('visible')?.hasError('mustBeTrue')">
-              Must be checked
-            </mat-error>
 
-            <mat-checkbox formControlName="active">Active</mat-checkbox>
-            <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
-              Must be checked
-            </mat-error>
-          </div>
+              <mat-checkbox formControlName="active">Active</mat-checkbox>
+              <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
+                Must be checked
+              </mat-error>
+            </div>
             <div formArrayName="gfUsers" class="col-12">
               <div *ngFor="let group of gfUsers.controls; let i = index" [formGroupName]="i"
                 class="input-pair mat-elevation-z2" class="row">
                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
-                          <mat-form-field class="w-100">
-                        <mat-label>Rider List</mat-label>
-                        <mat-select formControlName="riderName">
-                          <mat-option *ngFor="let rider of getAvailableRiders(i)" [value]="rider.userUUID">
-                            {{ rider.userName }}
-                          </mat-option>
-                        </mat-select>
-                      </mat-form-field>
-                </div>
-      <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                   <mat-form-field class="w-100">
-                  <mat-label>Distance Unit</mat-label>
-                  <mat-select formControlName="distanceUnit">
-                    <mat-option *ngFor="let unit of distanceUnitData" [value]="unit">
-                      {{ unit }}
-                    </mat-option>
-                  </mat-select>
-                </mat-form-field>
-      </div>
-            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
-                <mat-form-field class="w-100">
-                  <mat-label>distance</mat-label>
-                  <input matInput formControlName="distance"  type="number"/>
-                  <mat-error *ngIf="group.get('distance')?.hasError('required') && group.get('distance')?.touched">
-                    Value is required
-                  </mat-error>
-                </mat-form-field>
-     
-            </div>
-          <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
-            <button mat-icon-button color="warn" type="button" (click)="removeInput(i)" *ngIf="gfUsers.length > 1">
-                  <!-- <mat-icon>delete</mat-icon> -->
-                   <mat-icon>remove_circle_outline</mat-icon>
-                </button>
-                <button mat-icon-button *ngIf="i === gfUsers.length - 1"  color="primary" type="button" (click)="addInput()"
-                [disabled]="!group.valid ||isAddDisabled()"><mat-icon class="text-success">add_circle_outline</mat-icon></button>
-          </div>
+                    <mat-label>Rider List</mat-label>
+                    <mat-select formControlName="riderName">
+                      <mat-option *ngFor="let rider of getAvailableRiders(i)" [value]="rider.userUUID">
+                        {{ rider.userName }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="group.get('riderName')?.hasError('required')">
+                      Rider is required
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                  <mat-form-field class="w-100">
+                    <mat-label>Distance Unit</mat-label>
+                    <mat-select formControlName="distanceUnit">
+                      <mat-option *ngFor="let unit of distanceUnitData" [value]="unit">
+                        {{ unit }}
+                      </mat-option>
+                    </mat-select>
+                   <mat-error *ngIf="group.get('distanceUnit')?.hasError('required')">
+                      Distance Unit is required
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                  <mat-form-field class="w-100">
+                    <mat-label>distance</mat-label>
+                    <input matInput formControlName="distance" type="number" />
+                    <mat-error *ngIf="group.get('distance')?.hasError('required') && group.get('distance')?.touched">
+                     Distance Value is required
+                    </mat-error>
+                  </mat-form-field>
+
+                </div>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
+                  <button mat-icon-button color="warn" type="button" (click)="removeInput(i)"
+                    *ngIf="gfUsers.length > 1">
+                    <!-- <mat-icon>delete</mat-icon> -->
+                    <mat-icon>remove_circle_outline</mat-icon>
+                  </button>
+                  <button mat-icon-button *ngIf="i === gfUsers.length - 1" color="primary" type="button"
+                    (click)="addInput()" [disabled]="!group.valid ||isAddDisabled()"><mat-icon
+                      class="">add_circle_outline</mat-icon></button>
+                </div>
 
 
-       
+
               </div>
             </div>
 
