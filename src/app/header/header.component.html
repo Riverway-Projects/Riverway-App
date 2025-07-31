@@ -147,7 +147,7 @@
 <mat-menu  #appMenu="matMenu">
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test381</span>  
+    <span>Version - {{appContext['version']}}test382</span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -157,8 +157,8 @@
   </button>
 
   <!-- (click)="verifyEmail()" 
-  *ngIf="!appContext.currentUser?.verifiedemail"-->
-  <button (click)="verifyEmail()" mat-menu-item *ngIf="getvalue">
+  *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
+  <button (click)="verifyEmail()" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
@@ -173,8 +173,8 @@
   </button> -->
 
   <!-- (click)="showLogin = true"
-   *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" -->
-  <button *ngIf="!getvalue" (click)="showLogin = true"  mat-menu-item 
+   *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" *ngIf="!getvalue" -->
+  <button  (click)="showLogin = true"  mat-menu-item 
    >
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
