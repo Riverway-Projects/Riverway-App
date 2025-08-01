@@ -55,7 +55,7 @@
   <div class="modal-dialog popup-top" role="document">
     <div class="modal-content">
       <div class="modal-header clearfix display-initial">
-        <h4 class="modal-title pull-left">GEO FENCE</h4>
+        <h4 class="modal-title pull-left">Add Geofence</h4>
         <button type="button" class="close pull-right" aria-label="Close"
           (click)="closeModalWithComponent('isShowGeoFenceModalBox')"><i class="fa fa-close"></i>
         </button>
@@ -72,7 +72,7 @@
               <i class="fa fa-plus"></i>ADD GEO FENCE
             </button>
           </div> submit-->
-          <form [formGroup]="addGeofenceForm" (ngSubmit)="drawGeofence()" class="row">
+          <form *ngIf="showAddGeofenceForm" [formGroup]="addGeofenceForm" (ngSubmit)="drawGeofence()" class="row">
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
               <mat-form-field class="w-100">
                 <mat-label>Geofence Name</mat-label>
@@ -123,21 +123,22 @@
                 </mat-error>
               </mat-form-field>
             </div>
-            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+            <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
               <mat-checkbox formControlName="visible">Visible</mat-checkbox>
               <mat-error *ngIf="addGeofenceForm.get('visible')?.hasError('mustBeTrue')">
                 Must be checked
               </mat-error>
-
-              <mat-checkbox formControlName="active">Active</mat-checkbox>
-              <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
-                Must be checked
-              </mat-error>
+            </div>
+              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                  <mat-checkbox formControlName="active">Active</mat-checkbox>
+                  <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
+                    Must be checked
+                  </mat-error>
             </div>
             <div formArrayName="gfUsers" class="col-12">
               <div *ngFor="let group of gfUsers.controls; let i = index" [formGroupName]="i"
                 class="input-pair mat-elevation-z2" class="row">
-                <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5">
                   <mat-form-field class="w-100">
                     <mat-label>Rider List</mat-label>
                     <mat-select formControlName="riderName">
@@ -150,7 +151,7 @@
                     </mat-error>
                   </mat-form-field>
                 </div>
-                <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
                   <mat-form-field class="w-100">
                     <mat-label>Distance Unit</mat-label>
                     <mat-select formControlName="distanceUnit">
@@ -163,7 +164,7 @@
                     </mat-error>
                   </mat-form-field>
                 </div>
-                <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
                   <mat-form-field class="w-100">
                     <mat-label>distance</mat-label>
                     <input matInput formControlName="distance" type="number" />
@@ -173,7 +174,7 @@
                   </mat-form-field>
 
                 </div>
-                <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-1">
                   <button mat-icon-button color="warn" type="button" (click)="removeInput(i)"
                     *ngIf="gfUsers.length > 1">
                     <!-- <mat-icon>delete</mat-icon> -->
@@ -189,20 +190,29 @@
               </div>
             </div>
 
-            <div class="actions">
+            <div class="actions col-12">
               <!-- <button mat-raised-button color="primary" type="button" (click)="addInput()"
                 [disabled]="isAddDisabled()">Add More</button> -->
-              <button mat-raised-button color="accent" type="submit" [disabled]="!addGeofenceForm.valid">Submit</button>
-            </div>
+                <div class="row">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                  <button class="w-100 text-white fw-bold" mat-raised-button color="primary" type="submit"(click)="showGeofenceTableFun()" >Cancel</button>
+                </div>
+                 <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                   <button class="w-100 text-white geofenceSubmit-btn" mat-raised-button  type="submit" [disabled]="!addGeofenceForm.valid">Submit</button>
+                </div>
+                  </div>
+              </div>
           </form>
-
-          <div class="col-xs-12 mr-t-20">
+          <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
+              <button *ngIf="showTable" class="createGeofence-btn w-100" mat-button (click)="showGeofenceFormFun()">Create Geofence</button>
+          </div>
+            <div class="col-12 col-sm-12 col-md-10 col-lg-10 col-xl-10" *ngIf="showTable">
             <div class="form-group  mt-3 mt-md-0">
               <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
             </div>
           </div>
         </div>
-        <div class="geo-fence-table responsive-table">
+        <div class="geo-fence-table responsive-table" *ngIf="showTable">
           <!-- <table class="table table-borderless table-fixed"> -->
           <!-- <thead>
               <tr>
@@ -307,9 +317,11 @@
                   </div>
                 </td>
                 <td data-label="Delete">
-                  <button (click)="deleteGeofenceFun(item, i)" class="td-data">
-                    Delete
+                  <div>
+                  <button class="deleteGeofence-btn" (click)="deleteGeofenceFun(item, i)">
+                    	<mat-icon class="deleteGeofence-Icon">delete</mat-icon>
                   </button>
+                  </div>
                 </td>
               </tr>
               <!--static data-->

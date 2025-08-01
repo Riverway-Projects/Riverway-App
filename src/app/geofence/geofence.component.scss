@@ -110,6 +110,12 @@ span.activenew {
 .newlinkfency i{
   margin-right: 5px;
 }
+.createGeofence-btn{
+ background: #fb8417;
+ color: #ffffff;
+ font-weight: bold;
+}
+
 .geo-fence-table {
   /* max-height: 500px; */
   max-height: 400px;
@@ -232,8 +238,13 @@ span.activenew {
     padding: 0;
     width: 100%;
     table-layout: fixed;
+ 
   }
-  
+  table thead{
+    position: sticky;
+    top: 0px;
+    z-index: 1;
+  }
   table caption {
     font-size: 1.5em;
     margin: .5em 0 .75em;
@@ -364,9 +375,25 @@ span.activenew {
 .responsive-card-table {
   border-collapse: collapse;
   width: 100%;
-  margin-top: 15px;
+  // margin-top: 15px;
+    height: 300px;
+    overflow: scroll;
 }
-
+.deleteGeofence-btn{
+  background-color: #e74c3c;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+.deleteGeofence-Icon{
+    font-size: 20px;
+    position: relative;
+    top: 3px;
+}
+.geofenceSubmit-btn{
+  background-color: #fb8417;
+  font-weight: bold;
+}
 .responsive-card-table.unstriped tbody {
   background-color: transparent;
 }

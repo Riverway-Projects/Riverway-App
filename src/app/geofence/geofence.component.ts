@@ -35,41 +35,43 @@ export class GeofenceComponent implements OnInit {
   checkedVal = '';
   gfListData: any[] = [];
   addGeofenceForm: FormGroup;
-riderList = [
-  // { name: 'Samee', userUUID: 'User:tAPoJpd6Pu' },
-  // { name: 'Venu', userUUID: 'User:VenuUUID' },
-  // { name: 'Narasimha', userUUID: 'User:NarasimhaUUID' }
-];
+  riderList = [
+    // { name: 'Samee', userUUID: 'User:tAPoJpd6Pu' },
+    // { name: 'Venu', userUUID: 'User:VenuUUID' },
+    // { name: 'Narasimha', userUUID: 'User:NarasimhaUUID' }
+  ];
   distanceUnitData = [
     'KM',
     'M'
   ]
- currentAddres ={addr:null,lat:null,lon:null};
+  currentAddres = { addr: null, lat: null, lon: null };
   usersList = {};
   MEMBERSCOUNT = "..";
   // currentAddresses: { addr: string, lat: number, lon: number, primary?: boolean }[] = [];
+  showTable: boolean = true;
+  showAddGeofenceForm: boolean = false;
   // , private bsModalRef: BsModalRef
   constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
-  private toastr: ToastrService, private fb: FormBuilder, private _location: LocationEventService) {
-      this.addGeofenceForm = this.fb.group({
-    name: ['', Validators.required],
-    comAddr:['', Validators.required],
-    // centre: this.fb.group({
-    //   lat: ['', Validators.required],
-    //   lon: ['', Validators.required]
-    // }),
-    radius: ['', Validators.required],
-    visible: [true, [this.mustBeTrueValidator]],
-    active: [true, [this.mustBeTrueValidator]],
-    gfUsers: this.fb.array([]),
-  });
+    private toastr: ToastrService, private fb: FormBuilder, private _location: LocationEventService) {
+    this.addGeofenceForm = this.fb.group({
+      name: ['', Validators.required],
+      comAddr: ['', Validators.required],
+      // centre: this.fb.group({
+      //   lat: ['', Validators.required],
+      //   lon: ['', Validators.required]
+      // }),
+      radius: ['', Validators.required],
+      visible: [true, [this.mustBeTrueValidator]],
+      active: [true, [this.mustBeTrueValidator]],
+      gfUsers: this.fb.array([]),
+    });
     this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
 
   ngOnInit() {
-     this.addInput(); 
+    this.addInput();
     // Initialize the list and default visibility
     this._appContext.geoFenceList.forEach(item => {
       if (item.visible === undefined) {
@@ -79,21 +81,21 @@ riderList = [
 
     this.gfListData = this._appContext.geoFenceList;
 
-        this._api.getAllUsers().subscribe((users) => {
+    this._api.getAllUsers().subscribe((users) => {
       let userList = users['data'];
       this.riderList = users['data'];
-      console.log(users,"user for geofence")
-      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:users});
-        this.usersList = {};
+      console.log(users, "user for geofence")
+      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: users });
+      this.usersList = {};
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
         this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
       }
       this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-     console.log(this.riderList,"riderList data")
+      console.log(this.riderList, "riderList data")
     })
-    
+
     // alert("geofence new1")
     // debugger;
     // this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
@@ -415,36 +417,63 @@ riderList = [
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
   }
-    updateUserLocation(location:any){
+  showGeofenceFormFun() {
+    this.showTable = false;
+    this.showAddGeofenceForm = true;
+  }
+  showGeofenceTableFun() {
+    this.showTable = true;
+    this.showAddGeofenceForm = false;
+    this.addGeofenceForm.reset();
+    this.addGeofenceForm.patchValue({
+      visible: true,   // or false
+      active: true     // or false
+    });
+
+  }
+  updateUserLocation(location: any) {
     this.usersList[location.userUUID].lastLoc = location?.lastLoc;
     this.usersList[location.userUUID].currentTS = location?.currentTS;
- }
-//add geofence form start
- getSelectedRiderNames(): string[] {
-  return this.gfUsers.controls
-    .map(group => group.get('riderName')?.value)
-    .filter((userName: string) => !!userName);
-}
+  }
+  //add geofence form start
+  // getSelectedRiderNames(): string[] {
+  //   return this.gfUsers.controls
+  //     .map(group => group.get('riderName')?.value)
+  //     .filter((userName: string) => !!userName);
+  // }
+  // getAvailableRiders(index: number): any[] {
+  //   const selected = this.getSelectedRiderNames();
+  //   const currentRiderName = this.gfUsers.at(index).get('riderName')?.value;
+
+  //   return this.riderList.filter(rider =>
+  //     !selected.includes(rider.userName) || rider.userName === currentRiderName
+  //   );
+  // }
+  getSelectedRiderNames(): string[] {
+    return this.gfUsers.controls
+      .map(group => group.get('riderName')?.value)
+      .filter((uuid: string) => !!uuid);
+  }
 
 getAvailableRiders(index: number): any[] {
-  const selected = this.getSelectedRiderNames();
-  const currentRiderName = this.gfUsers.at(index).get('riderName')?.value;
+  const selectedUUIDs = this.getSelectedRiderNames();
+  const currentUUID = this.gfUsers.at(index).get('riderName')?.value;
 
   return this.riderList.filter(rider =>
-    !selected.includes(rider.userName) || rider.userName === currentRiderName
+    rider.userUUID === currentUUID || !selectedUUIDs.includes(rider.userUUID)
   );
 }
-isAddDisabled(): boolean {
-  const selected = this.getSelectedRiderNames();
-  return selected.length >= this.riderList.length;
-}
+  isAddDisabled(): boolean {
+    const selected = this.getSelectedRiderNames();
+    return selected.length >= this.riderList.length;
+  }
 
   get gfUsers(): FormArray {
     return this.addGeofenceForm.get('gfUsers') as FormArray;
   }
   newInputGroup(): FormGroup {
     return this.fb.group({
-      riderName:['', Validators.required],
+      riderName: ['', Validators.required],
       distanceUnit: ['', Validators.required],
       distance: ['', Validators.required],
     });
@@ -455,15 +484,15 @@ isAddDisabled(): boolean {
   removeInput(index: number): void {
     this.gfUsers.removeAt(index);
   }
-mustBeTrueValidator(control: FormControl) {
-  return control.value === true ? null : { mustBeTrue: true };
-}
-  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  mustBeTrueValidator(control: FormControl) {
+    return control.value === true ? null : { mustBeTrue: true };
+  }
+  @ViewChild("placesRef") placesRef: GooglePlaceDirective;
   handleAddressChange1(address: any) {
     // alert("address change")
 
-    console.log(address,"address event received")
-    let addr = address?.name ? address?.name +',':'';
+    console.log(address, "address event received")
+    let addr = address?.name ? address?.name + ',' : '';
     let final = addr + address.formatted_address;
     this.currentAddres.addr = final;
     this.currentAddres.lat = address.geometry.location.lat();
@@ -473,51 +502,51 @@ mustBeTrueValidator(control: FormControl) {
 
 
   }
-// submit(): void {
-//   if (this.addGeofenceForm.valid) {
-//     const payload = this.addGeofenceForm.value;
-//     console.log('Form Payload:', payload);
-//     // you can now send this to backend
-//   } else {
-//     this.addGeofenceForm.markAllAsTouched();
-//   }
-// }
- submit(): void {
-  if (this.addGeofenceForm.valid) {
-    const formValue = this.addGeofenceForm.value;
+  // submit(): void {
+  //   if (this.addGeofenceForm.valid) {
+  //     const payload = this.addGeofenceForm.value;
+  //     console.log('Form Payload:', payload);
+  //     // you can now send this to backend
+  //   } else {
+  //     this.addGeofenceForm.markAllAsTouched();
+  //   }
+  // }
+  submit(): void {
+    if (this.addGeofenceForm.valid) {
+      const formValue = this.addGeofenceForm.value;
 
-    const fenceDetails = {
-      name: formValue.name,
-      type: 'circle',
-      centre: {
-        addr:this.currentAddres?.addr,
-        lat: this.currentAddres?.lat,
-        lon: this.currentAddres?.lon,
-      },
-      radius: +formValue.radius,
-      visible: formValue.visible,
-      active: formValue.active,
-      gfUsers: formValue.gfUsers.map((user: any) => {
-        const rider = this.riderList.find(r => r.userUUID === user.riderName); // now `riderName` is userUUID
-        return {
-          userUUID: rider?.userUUID || '',
-          distanceUnit: user.distanceUnit.toLowerCase(),
-          distance: +user.distance
-        };
-      })
-    };
+      const fenceDetails = {
+        name: formValue.name,
+        type: 'circle',
+        centre: {
+          addr: this.currentAddres?.addr,
+          lat: this.currentAddres?.lat,
+          lon: this.currentAddres?.lon,
+        },
+        radius: +formValue.radius,
+        visible: formValue.visible,
+        active: formValue.active,
+        gfUsers: formValue.gfUsers.map((user: any) => {
+          const rider = this.riderList.find(r => r.userUUID === user.riderName); // now `riderName` is userUUID
+          return {
+            userUUID: rider?.userUUID || '',
+            distanceUnit: user.distanceUnit.toLowerCase(),
+            distance: +user.distance
+          };
+        })
+      };
 
-    console.log('Final Payload:', fenceDetails);
-   this.createNewGeofence(fenceDetails, []);
-    this.getAllGFDetails()
-    // this._api.createGeofence(payload).subscribe(...)
-  } else {
-    this.addGeofenceForm.markAllAsTouched();
+      console.log('Final Payload:', fenceDetails);
+      this.createNewGeofence(fenceDetails, []);
+      this.getAllGFDetails()
+      // this._api.createGeofence(payload).subscribe(...)
+    } else {
+      this.addGeofenceForm.markAllAsTouched();
+    }
   }
-}
 
- 
-//add geofence form end
+
+  //add geofence form end
   stopSound() {
     if (this.buzzMode.audio) {
       this.buzzMode.audio.pause();
@@ -554,68 +583,68 @@ mustBeTrueValidator(control: FormControl) {
     // return geofence.instance;
   }
 
-drawGeofence() {
-  this.isShowGeoFenceModalShow = true;
-  $(".modal").css("display", "none");
+  drawGeofence() {
+    this.isShowGeoFenceModalShow = true;
+    $(".modal").css("display", "none");
 
-  if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
-    $('#geofence_limit').css('display', 'block');
-    $('#geofence_limit').find('.close_notification_message').click(e => {
-      $('#geofence_limit').css('display', 'none');
-    });
-    return;
+    if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
+      $('#geofence_limit').css('display', 'block');
+      $('#geofence_limit').find('.close_notification_message').click(e => {
+        $('#geofence_limit').css('display', 'none');
+      });
+      return;
+    }
+
+    // Validate form (assuming you're using ReactiveForms)
+    if (!this.addGeofenceForm.valid) {
+      // this.addGeofenceForm.markAllAsTouched();
+
+      // Optional: Show notification
+      let $newNotification = $('#geofence_not').clone();
+      $newNotification.css('display', 'block');
+      let text = "Please Fill All Required Fields";
+      $($newNotification).find('#geofence_text').text(text.toUpperCase());
+      $($newNotification).find('.close_notification_message').click(e => {
+        $newNotification.css('display', 'none');
+        if (this._appContext.notificationTone)
+          this._appContext.notificationTone.pause();
+      });
+      $(".global-notifications").html("");
+      $(".global-notifications").append($newNotification);
+      return;
+    }
+
+    const formValue = this.addGeofenceForm.value;
+
+    const fenceDetails = {
+      name: formValue.name,
+      type: 'circle',
+      centre: {
+        addr: this.currentAddres?.addr || '',
+        lat: this.currentAddres?.lat || '',
+        lon: this.currentAddres?.lon || '',
+      },
+      radius: +formValue.radius,
+      visible: formValue.visible,
+      active: formValue.active,
+      gfUsers: formValue.gfUsers.map((user: any) => {
+        const rider = this.riderList.find(r => r.userUUID === user.riderName); // userUUID = riderName
+        return {
+          userUUID: rider?.userUUID || '',
+          distanceUnit: user.distanceUnit.toLowerCase(),
+          distance: +user.distance
+        };
+      })
+    };
+
+    console.log('Final Payload:', fenceDetails);
+    this.createNewGeofence(fenceDetails, []);
+    this.getAllGFDetails(); // optional refresh
+
+    // Optional: Hide modal after submission
+    this.isShowGeoFenceModalShow = false;
+
   }
-
-  // Validate form (assuming you're using ReactiveForms)
-  if (!this.addGeofenceForm.valid) {
-    this.addGeofenceForm.markAllAsTouched();
-
-    // Optional: Show notification
-    let $newNotification = $('#geofence_not').clone();
-    $newNotification.css('display', 'block');
-    let text = "Please Fill All Required Fields";
-    $($newNotification).find('#geofence_text').text(text.toUpperCase());
-    $($newNotification).find('.close_notification_message').click(e => {
-      $newNotification.css('display', 'none');
-      if (this._appContext.notificationTone)
-        this._appContext.notificationTone.pause();
-    });
-    $(".global-notifications").html("");
-    $(".global-notifications").append($newNotification);
-    return;
-  }
-
-  const formValue = this.addGeofenceForm.value;
-
-  const fenceDetails = {
-    name: formValue.name,
-    type: 'circle',
-    centre: {
-      addr: this.currentAddres?.addr || '',
-      lat: this.currentAddres?.lat || '',
-      lon: this.currentAddres?.lon || '',
-    },
-    radius: +formValue.radius,
-    visible: formValue.visible,
-    active: formValue.active,
-    gfUsers: formValue.gfUsers.map((user: any) => {
-      const rider = this.riderList.find(r => r.userUUID === user.riderName); // userUUID = riderName
-      return {
-        userUUID: rider?.userUUID || '',
-        distanceUnit: user.distanceUnit.toLowerCase(),
-        distance: +user.distance
-      };
-    })
-  };
-
-  console.log('Final Payload:', fenceDetails);
-  this.createNewGeofence(fenceDetails, []);
-  this.getAllGFDetails(); // optional refresh
-
-  // Optional: Hide modal after submission
-  this.isShowGeoFenceModalShow = false;
-  
-}
 
   createNewGeofence1(fenceDetails, userList) {
     // alert("create newgeo1");
@@ -796,41 +825,41 @@ drawGeofence() {
       }
     }
   }
-// deleteGeofenceFun(item: any, index: number) {
-//   alert("trigger");
+  // deleteGeofenceFun(item: any, index: number) {
+  //   alert("trigger");
 
-//   // Call your API to delete from backend
-//   this._api.deleteGeoFence(item.gfUUID).subscribe({
-//     next: (data) => {
-//       // Remove from local list
-//       this._appContext.geoFenceList.splice(index, 1);
-//     },
-//     error: (err) => {
-//       console.error('Error deleting geofence:', err);
-//     }
-//   });
-// }
-deleteGeofenceFun(item: any, index: number): void {
-    alert("Delete Geofence");
-  this._api.deleteGeoFence(item.gfUUID).subscribe({
-    next: (response: DeleteGeofenceResponse) => {
-      if (response.status === 'success') {
-        // ✅ Remove from list
-        this._appContext.geoFenceList.splice(index, 1);
+  //   // Call your API to delete from backend
+  //   this._api.deleteGeoFence(item.gfUUID).subscribe({
+  //     next: (data) => {
+  //       // Remove from local list
+  //       this._appContext.geoFenceList.splice(index, 1);
+  //     },
+  //     error: (err) => {
+  //       console.error('Error deleting geofence:', err);
+  //     }
+  //   });
+  // }
+  deleteGeofenceFun(item: any, index: number): void {
+    // alert("Delete Geofence");
+    this._api.deleteGeoFence(item.gfUUID).subscribe({
+      next: (response: DeleteGeofenceResponse) => {
+        if (response.status === 'success') {
+          // ✅ Remove from list
+          this._appContext.geoFenceList.splice(index, 1);
 
-        // ✅ Show success toast
-        this.toastr.success(response.message || 'Geofence deleted successfully', 'Success');
-      } else {
-        // ❌ Handle API failure
-        this.toastr.error(response.message || 'Failed to delete geofence.', 'Error');
+          // ✅ Show success toast
+          this.toastr.success(response.message || 'Geofence deleted successfully', 'Success');
+        } else {
+          // ❌ Handle API failure
+          this.toastr.error(response.message || 'Failed to delete geofence.', 'Error');
+        }
+      },
+      error: (err) => {
+        this.toastr.error('Something went wrong. Please try again.', 'Error');
+        console.error('Unexpected HTTP error:', err);
       }
-    },
-    error: (err) => {
-      this.toastr.error('Something went wrong. Please try again.', 'Error');
-      console.error('Unexpected HTTP error:', err);
-    }
-  });
-}
+    });
+  }
 
 
 
@@ -841,27 +870,30 @@ deleteGeofenceFun(item: any, index: number): void {
   templateUrl: './edit-geofence.html',
   styleUrls: ['./geofence.component.scss', '../map/style-iw.css']
 })
- 
+
 export class EditGeofencePopup implements OnInit {
-  riderOtpForm:FormGroup;
+  riderOtpForm: FormGroup;
   closingTaskForm: FormGroup;
   geofenceData: any;
-geofenceIndex: number;
+  geofenceIndex: number;
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
-  private _logger:LoggerService,private formBuilder: FormBuilder) { }
- 
+    private _logger: LoggerService, private formBuilder: FormBuilder) { }
 
 
-ngOnInit(): void {
-  this.geofenceData = this.data.geofence;
-  this.geofenceIndex = this.data.index;
 
-  console.log("Geofence data received in popup:", this.geofenceData);
-}
-saveChanges() {
-  // optionally emit or send to API
-  this.dialogRef.close(this.geofenceData); // send updated data back
-}
+  ngOnInit(): void {
+    this.geofenceData = this.data.geofence;
+    this.geofenceIndex = this.data.index;
+
+    console.log("Geofence data received in popup:", this.geofenceData);
+  }
+  saveChanges() {
+    // optionally emit or send to API
+    this.dialogRef.close(this.geofenceData); // send updated data back
+
+    console.log('OnSAVE', this.geofenceData);
+
+  }
 }
 
 

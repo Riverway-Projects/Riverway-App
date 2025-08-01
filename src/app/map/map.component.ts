@@ -296,7 +296,7 @@ circleListenersInitialized = false;
      private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
     private trackerApiSocketService: TrackerApiSocketService,
-    private domsanitizer: DomSanitizer
+    private domsanitizer: DomSanitizer, private dialogRef: MatDialogRef<EditGeofencePopup>
   ) {
  
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -1621,14 +1621,26 @@ onFocusOutEventForUsername(ev,i){
   //   }
   // }EditGeofencePopup
 onCircleClick(circleData: any, index: number): void {
+
+  // const gfUUID = circleData.gfUUID;
+
+  // this._api.getAllUsersForEvent(gfUUID).subscribe((res: any) => {
+  //   const gfUsers = res?.data || [];
+
+  //   const enrichedData = {
+  //     ...circleData,
+  //     gfUsers: gfUsers
+  //   };
+    
 this.dialog.open(EditGeofencePopup, {
   width: '1000px',
   height: '400px',
   panelClass: 'editGeofence',
   data: {
     geofence: circleData,
-    index: index
+    index: index,
   }
+  
 })
 // .afterClosed().subscribe(updatedData => {
 //   if (updatedData) {
@@ -1652,6 +1664,7 @@ this.dialog.open(EditGeofencePopup, {
   ...item,
   radius: Number(item.radius),               // convert to number
   visible: Boolean(item.visible),
+  gfUsers: [] // ❌ always empty
 }));
    
 
@@ -1676,14 +1689,14 @@ attachAgmCircleEvents(retries = 10) {
 
       if (nativeCircle) {
         google.maps.event.addListener(nativeCircle, 'radius_changed', () => {
-          alert("radius")
+          // alert("radius")
           const radius = nativeCircle.getRadius();
           console.log(`Radius changed [${index}]:`, radius);
           this.gfListData[index].radius = radius;
         });
 
         google.maps.event.addListener(nativeCircle, 'center_changed', () => {
-          alert("center")
+          // alert("center")
           const center = nativeCircle.getCenter();
           console.log(`Center changed [${index}]:`, center.toJSON());
           this.gfListData[index].centre.lat = center.lat();
@@ -1702,17 +1715,18 @@ attachAgmCircleEvents(retries = 10) {
   });
 }
  onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
-  alert("center")
+  // alert("center")
   console.log('Center Changed:', event);
   this.gfListData[index].centre.lat = event.lat;
   this.gfListData[index].centre.lon = event.lng;
+    this.saveGeofenceUpdate(index);
 }
 
-onCircleRadiusChange(newRadius: number, index: number) {
-  alert("radius")
-  console.log('Radius Changed:', newRadius);
-  this.gfListData[index].radius = newRadius;
-}
+// onCircleRadiusChange(newRadius: number, index: number) {
+//   alert("radius")
+//   console.log('Radius Changed:', newRadius);
+//   this.gfListData[index].radius = newRadius;
+// }
 // onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
 //   this.gfListData[index].centre.lat = event.lat;
 //   this.gfListData[index].centre.lon = event.lng;
@@ -1720,20 +1734,20 @@ onCircleRadiusChange(newRadius: number, index: number) {
 //   this.saveGeofenceUpdate(index);
 // }
 
-// onCircleRadiusChange(newRadius: number, index: number) {
-//   this.gfListData[index].radius = newRadius;
+onCircleRadiusChange(newRadius: number, index: number) {
+  this.gfListData[index].radius = newRadius;
 
-//   this.saveGeofenceUpdate(index);
-// }
+  this.saveGeofenceUpdate(index);
+}
 
-// saveGeofenceUpdate(index: number) {
-//   const updatedGF = this.gfListData[index];
+saveGeofenceUpdate(index: number) {
+  const updatedGF = this.gfListData[index];
 
-//   this._api.updateGeofence(updatedGF).subscribe({
-//     next: () => this.toastr.success('Geofence updated successfully'),
-//     error: () => this.toastr.error('Failed to update geofence')
-//   });
-// }
+  this._api.updateGeofence(updatedGF).subscribe({
+    next: () => this.toastr.success('Geofence updated successfully'),
+    error: () => this.toastr.error('Failed to update geofence')
+  });
+}
 
 
   //  public updateMarkers(msg:any){
@@ -1981,7 +1995,7 @@ getLat(data){
       return Math.abs(t1.getTime() - t2) / 1000;
     }
     radiusDragEnd(ev) {
-      alert("Changes")
+      // alert("Changes")
       // this.radiusLat = $event.coords.lat;
       // this.radiusLong = $event.coords.lng;
     }
@@ -2778,7 +2792,7 @@ userInfoShowFun(i,ind){
       return Number(item)
     }
     radiusChange(ev){
-      alert("Radius changes")
+      // alert("Radius changes")
     }
     trackChangeSel(ev){
       console.log(ev,"totle");
@@ -3098,7 +3112,7 @@ sendRiderMoreInfo(){
   // }
   geofenceContinue(gfData){
   
-    alert("Geofence trigger")
+    // alert("Geofence trigger")
     console.log(gfData, "gfDATA checking")
     /*
     let lati:any = this.currentPosition?.coords?.latitude;
