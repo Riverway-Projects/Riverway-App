@@ -363,6 +363,7 @@ export class HeaderComponent implements OnInit {
         
       }
     },err=>{
+      this.isConfirmLoading = false;
       this.appContext.showSnackBar('error',err?.error?.message, 2000);
       this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
     })
