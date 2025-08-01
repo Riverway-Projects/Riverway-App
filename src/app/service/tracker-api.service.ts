@@ -880,6 +880,18 @@ export class TrackerApiService {
       )
     );
   }
+  registerMailWithUser(username) {
+    console.log(username,"username")
+    var url = this.util.getGroupUrl('createUser');
+    return this._http.post(url, { userName: username }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
   registerMailForOtp(email) {
     console.log(email,"email")
     var url = this.util.getOTPUrl('sendRegOTP');

@@ -25,7 +25,20 @@
     color: #1990ff;
     font-weight: bold;
 }
-
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: blue;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-button:disabled {
+  color: grey !important;
+  cursor: not-allowed !important;
+  text-decoration: none !important;
+}
 .header-nav {
   background: $header-bg;
   display: flex;

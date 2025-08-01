@@ -12,6 +12,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { DomSanitizer } from "@angular/platform-browser";
 import { TrackerApiService } from "../service/tracker-api.service";
 import { LoggerService } from "../service/logger/logger.service";
+import { FormControl, Validators } from "@angular/forms";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -25,6 +26,12 @@ export class HeaderComponent implements OnInit {
   promptEvent: any;
 
   isMobileDevice = false;
+  userNameControl = new FormControl('');
+  emailControl = new FormControl('');
+  otpRegisterControl = new FormControl('');
+  loginEmailControl = new FormControl('');
+  loginotpControl = new FormControl('');
+  userName =""
   emailAddress = "";
   showRegister = false;
   showLogin = false;
@@ -35,7 +42,8 @@ export class HeaderComponent implements OnInit {
   registerFlow = 0;
   scannerEnabled = true;
   otp;
-  verifyTitle = 'Verify Your Email';
+  verifyTitle = 'Welcome back! Please sign in to continue';
+  signUpTitle = "User Sign-Up";
   showLogs = false;
   showLogsBtn = false;
   isLoginLoading = false;
@@ -103,9 +111,34 @@ export class HeaderComponent implements OnInit {
     // } else {
     //   this.common.createUser.next(true);
     // }
-    this.showRegister = true
+    this.showRegister = true;
+    this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+    this.emailControl.setValue('');
+    if (!this.getvalue) {
+      this.userNameControl.setValidators(Validators.required);
+      this.userNameControl.setValue('');
+      // this.emailControl.setValidators(Validators.required);
+    } else {
+      this.userNameControl.clearValidators();
+      // this.emailControl.clearValidators();
+    }
+    this.userNameControl.updateValueAndValidity();
+    this.emailControl.updateValueAndValidity();
   }
-
+  registerCancel() {
+    this.emailAddress = '';
+    this.otp = null;
+    this.showRegister = false;
+    this.isConfirmLoading = false;
+  
+    setTimeout(() => {
+      this.registerFlow = 0;
+      this.userNameControl.clearValidators();
+      this.emailControl.clearValidators();
+      this.emailControl.updateValueAndValidity();
+      this.userNameControl.updateValueAndValidity();
+    }, 100);
+  }
   installPwa(): void {
     this.promptEvent.prompt();
   }
@@ -202,47 +235,119 @@ export class HeaderComponent implements OnInit {
     this.showLogs = false;
   }
 
-  registerCancel() {
-    this.emailAddress = '';
-    this.otp = null;
-    this.showRegister = false;
-    setTimeout(() => {
-      this.registerFlow = 0;
-    }, 100);
-  }
+ 
 
   register() {
     this.isConfirmLoading = true;
     this.registerError = false;
-    this._logger.info("UI", "req input for registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress});
-    this.trackerApi.registerMailForOtp(this.emailAddress).subscribe((e: any) => {
-      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:e});
+    if(this.getvalue){
+    this._logger.info("UI", "req input for registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value});
+    this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
+      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
       console.log(e,"e checking")
       if (e.statusCode == 200) {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.isConfirmLoading = false;
+        // this.registerFlow = 0;
         this.registerFlow = 1;
-       
+        this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+        this.otpRegisterControl.setValidators(Validators.required);
+        this.emailControl.updateValueAndValidity();
+        this.otpRegisterControl.updateValueAndValidity();
+      }
+      else if(e.statusCode == 409){
+        this.appContext.showSnackBar('error',e?.message, 2000);
+        this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        this.registerCancel();
       }
     },err=>{
       console.log(err,"err checking")
       this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:err});
+      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
       this.registerCancel();
+
+    })
+    }else{
+     this._logger.info("UI","create user Input",{userName:this.emailControl.value})
+      this.trackerApi.registerMailWithUser(this.userNameControl.value).subscribe((res:any)=>{
+        this._logger.info("UI","user created sucess fully",{userUUID:res?.data?.userUUID});
+        localStorage.setItem("trackertoken",res?.data?.token);
+        this.appContext.currentUser = res?.data;
+        this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
+          this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+          console.log(e,"e checking")
+          if (e.statusCode == 200) {
+            this.appContext.showSnackBar('info',e?.message, 2000);
+            this.isConfirmLoading = false;
+            // this.registerFlow = 0;
+            this.registerFlow = 1;
+            this.emailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+            this.otpRegisterControl.setValidators(Validators.required);
+            this.emailControl.updateValueAndValidity();
+            this.otpRegisterControl.updateValueAndValidity();
+          }else if(e.statusCode == 409){
+            this.appContext.showSnackBar('error',e?.message, 4000);
+            this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+            this.registerCancel();
+          }
+        },err=>{
+          console.log(err,"err checking")
+          this.appContext.showSnackBar('error',err?.error?.message, 2000);
+          this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+          this.registerCancel();
+        })
+      },err=>{
+        this.appContext.showSnackBar('error',err?.error?.message, 2000);
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+        this.registerCancel();
+      })
+    }
+  }
+  registerpopuplogin(){
+    this.showLogin = true;
+    this.loginEmailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
+    this.loginEmailControl.updateValueAndValidity();
+    this.registerCancel();
+  }
+  registerResendotp(){
+    this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
+      this._logger.info("UI", "registerMailForOtp resp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+      console.log(e,"e checking")
+      if (e.statusCode == 200) {
+        this.appContext.showSnackBar('info',e?.message, 2000);
+        this.isConfirmLoading = false;
+        // this.registerFlow = 0;
+        // this.registerFlow = 1;
+        // this.emailControl.setValidators([Validators.required, Validators.email]);
+        // this.otpRegisterControl.setValidators(Validators.required);
+        // this.emailControl.updateValueAndValidity();
+        // this.otpRegisterControl.updateValueAndValidity();
+      }
+      else if(e.statusCode == 409){
+        this.appContext.showSnackBar('error',e?.message, 2000);
+        this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        // this.registerCancel();
+      }
+    },err=>{
+      console.log(err,"err checking")
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+      // this.registerCancel();
+
     })
   }
 
   registerOTPVerify() {
     this.isConfirmLoading = true;
-    this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,otp:this.otp});
-    this.trackerApi.registerMailWithOtp(this.emailAddress, this.otp).subscribe((e: any) => {
-      this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,otp:this.otp,res:e});
+    this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
+    this.trackerApi.registerMailWithOtp(this.emailControl.value, this.otpRegisterControl.value).subscribe((e: any) => {
+      this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
       if (e.status) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
-        this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailAddress })
+        this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
           .subscribe(e => {
             this.isConfirmLoading = false;
-            this.appContext.currentUser.verifiedemail = this.emailAddress;
+            this.appContext.currentUser.verifiedemail = this.emailControl.value;
             this.appContext.showSnackBar('info', 'Email Updated', 2000);
             this.registerFlow = 0;
             this.otp = null;
@@ -254,34 +359,39 @@ export class HeaderComponent implements OnInit {
         this.registerError = true;
         this.registerErrorMessage = "Entered OTP is incorrect/ expired.";
         this.appContext.showSnackBar('error', "Error", 2000);
-        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:"Entered OTP is incorrect/ expired."});
+        this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:"Entered OTP is incorrect/ expired."});
         
       }
     },err=>{
       this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailAddress,res:err});
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
     })
   }
 
   login() {
     this.isLoginLoading = true;
-    this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.emailAddress});
-    this.trackerApi.registerOtp(this.loginEmail).subscribe((e: any) => {
-      this.isLoginLoading = false
+    this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.loginEmailControl.value});
+    this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
+      this.isLoginLoading = false;
       if (e.statusCode == 200) {
         this.appContext.showSnackBar('info',e?.message, 2000);
         this.loginFlow = 1;
+        this.otpRegisterControl.setValidators(Validators.required);
+        this.otpRegisterControl.updateValueAndValidity();
       }
-      this._logger.info("UI", "registerOtp req input", { component: "header",mail:this.emailAddress,res:e});
+      this._logger.info("UI", "registerOtp response", { component: "header",mail:this.loginEmailControl.value,res:e});
     },err=>{
+      this.isLoginLoading = false;
       this.appContext.showSnackBar('error',err?.error?.message, 2000);
-      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.emailAddress,res:err});
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.loginEmailControl.value,res:err});
+      this.otpRegisterControl.setValue(null);
+      this.otpRegisterControl.clearValidators();
     })
   }
 
   verifyOTP() {
     this.isLoginLoading = true
-    this.trackerApi.verifyLoginWithOTP(this.loginEmail, this.loginOtp).subscribe((e: any) => {
+    this.trackerApi.verifyLoginWithOTP(this.loginEmailControl.value, this.loginotpControl.value).subscribe((e: any) => {
       if (e.statusCode == 201) {
         this.appContext.showSnackBar('info',e?.message, 2000);
         localStorage.setItem("trackertoken",e?.data?.userToken);
@@ -301,14 +411,34 @@ export class HeaderComponent implements OnInit {
       //   })
       // }
     },err=>{
+      this.isLoginLoading = false;
       this.appContext.showSnackBar('error',err?.error?.message, 2000);
       this._logger.error("UI", "registerMailWithOtp error", { component: "header", mail:this.emailAddress,res:err});
     })
   }
-
+loginResendotp(){
+  this._logger.info("UI", "registerOtp resend req input", { component: "header",mail:this.loginEmailControl.value});
+    this.trackerApi.registerOtp(this.loginEmailControl.value).subscribe((e: any) => {
+      this.isLoginLoading = false;
+      if (e.statusCode == 200) {
+        this.appContext.showSnackBar('info',e?.message, 2000);
+       // this.loginFlow = 1;
+        this.loginotpControl.setValidators(Validators.required);
+        this.loginotpControl.updateValueAndValidity();
+      }
+      this._logger.info("UI", "registerOtp resend response", { component: "header",mail:this.loginEmailControl.value,res:e});
+    },err=>{
+      this.isLoginLoading = false;
+      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      this._logger.error("UI", "registerMailWithOtp error", { component: "header",mail:this.loginEmailControl.value,res:err});
+      this.otpRegisterControl.setValue(null);
+      this.otpRegisterControl.clearValidators();
+    })
+}
   closeLogin() {
     this.showLogin = false;
     this.loginFlow = 0;
+    this.isLoginLoading = false
   }
   //rider details slide start
   gridMenu() {
