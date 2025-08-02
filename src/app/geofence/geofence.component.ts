@@ -582,9 +582,22 @@ getAvailableRiders(index: number): any[] {
     // geofence.instance.geoFenceInit(geofenceDetails, fenceObj, userObj, mapCenter);
     // return geofence.instance;
   }
-
+openGeofenceForm() {
+  this.isShowGeoFenceModalShow = true;
+  this.showAddGeofenceForm = false;
+  this.showTable = true;
+  $(".modal").css("display", "none");
+  this.addGeofenceForm.reset();
+  this.gfUsers.clear();
+  this.addGeofenceForm.reset();
+  this.addInput(); // add at least one row
+     this.addGeofenceForm.patchValue({
+        visible: true,   // or false
+        active: true     // or false
+      });
+}
   drawGeofence() {
-    this.isShowGeoFenceModalShow = true;
+    // this.isShowGeoFenceModalShow = true;
     $(".modal").css("display", "none");
 
     if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
@@ -639,8 +652,13 @@ getAvailableRiders(index: number): any[] {
 
     console.log('Final Payload:', fenceDetails);
     this.createNewGeofence(fenceDetails, []);
-    this.getAllGFDetails(); // optional refresh
-
+    // this.getAllGFDetails(); 
+  this.addGeofenceForm.reset();
+  this.addInput(); // add at least one row
+     this.addGeofenceForm.patchValue({
+        visible: true,   // or false
+        active: true     // or false
+      });
     // Optional: Hide modal after submission
     this.isShowGeoFenceModalShow = false;
 
