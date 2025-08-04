@@ -47,7 +47,8 @@ export class HeaderComponent implements OnInit {
   showLogs = false;
   showLogsBtn = false;
   isLoginLoading = false;
-  createURL = `${location.protocol}//${location.host}/meetings`
+  createURL = `${location.protocol}//${location.host}/meetings`;
+  showVersion:boolean = false;
   // selectedSpeakerType= "Active";
   // speakerType = [{ value: "Active", icon: "speaking-users.png" }, { value: "Inactive", icon: "non-speaking-users.png" }];
 
@@ -148,6 +149,14 @@ export class HeaderComponent implements OnInit {
   }
 
   ngOnInit() {
+    const currentUrl = window.location.href;
+    if (
+      currentUrl.includes('tracker-dev.riverway.in') ||
+      currentUrl.includes('localhost:4200')
+    ) {
+      this.showVersion = true;
+    }
+  
     window.addEventListener('beforeinstallprompt', event => {
       this.promptEvent = event;
     });
@@ -342,18 +351,18 @@ export class HeaderComponent implements OnInit {
     this._logger.info("UI", "registerMailWithOtp req input", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value});
     this.trackerApi.registerMailWithOtp(this.emailControl.value, this.otpRegisterControl.value).subscribe((e: any) => {
       this._logger.info("UI", "registerMailWithOtp res", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,otp:this.otpRegisterControl.value,res:e});
-      if (e.status) {
+      if (e.statusCode == 201) {
         this.appContext.showSnackBar('info', 'OTP Verify Success', 2000);
-        this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
-          .subscribe(e => {
+        // this.api.updateUserDetails({ ...this.appContext.currentUser, verifiedemail: this.emailControl.value })
+        //   .subscribe(e => {
             this.isConfirmLoading = false;
-            this.appContext.currentUser.verifiedemail = this.emailControl.value;
+            this.appContext.currentUser.email = this.emailControl.value;
             this.appContext.showSnackBar('info', 'Email Updated', 2000);
             this.registerFlow = 0;
             this.otp = null;
             this.emailAddress = '';
             this.showRegister = false;
-          })
+          // })
       } else {
         this.isConfirmLoading = false;
         this.registerError = true;

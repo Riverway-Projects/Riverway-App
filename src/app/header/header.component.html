@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test384</span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test385 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -162,7 +162,7 @@
 
   <!-- (click)="verifyEmail()" 
   *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
-  <button *ngIf="appContext.currentUser?.verifiedemail == undefined" (click)="verifyEmail()" mat-menu-item >
+  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail()" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
