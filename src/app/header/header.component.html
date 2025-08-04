@@ -145,9 +145,13 @@
 </div>
 
 <mat-menu  #appMenu="matMenu">
+  <button mat-menu-item *ngIf="appContext.currentUser?.userName">
+    <i class="fa fa-user"></i>
+    <span>Hi {{appContext.currentUser?.userName}}</span>  
+  </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}test381</span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test385 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -157,8 +161,8 @@
   </button>
 
   <!-- (click)="verifyEmail()" 
-  *ngIf="!appContext.currentUser?.verifiedemail"-->
-  <button (click)="verifyEmail()" mat-menu-item *ngIf="getvalue">
+  *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
+  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail()" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
@@ -173,31 +177,73 @@
   </button> -->
 
   <!-- (click)="showLogin = true"
-   *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" -->
-  <button *ngIf="!getvalue" (click)="showLogin = true"  mat-menu-item 
+   *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" *ngIf="!getvalue" -->
+  <button  (click)="registerpopuplogin()"  mat-menu-item 
    >
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
 </mat-menu>
 
-<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="verifyTitle" [nzFooter]="modalRegister"
+<nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="signUpTitle" [nzFooter]="modalRegister"
   (nzOnCancel)="registerCancel()">
   <ng-container *nzModalContent>
     <div *ngIf="registerFlow == 0">
+      <div *ngIf="!getvalue" class="email">
+        <mat-form-field class="email w-100">
+          <mat-label>User Name</mat-label>
+          <input matInput placeholder="How would you like to be remembered or called?"
+                 [formControl]="userNameControl"
+                 id="username">
+          <mat-error *ngIf="userNameControl.invalid && userNameControl.touched">
+            User Name is required
+          </mat-error>
+        </mat-form-field>
+
+      </div>
       <div class="email">
         <mat-form-field class="email w-100">
           <mat-label>Email</mat-label>
-          <input matInput placeholder="Enter Email" autofocus [(ngModel)]="emailAddress" id="emailAddress">
+          <input matInput type="email" placeholder="Enter Email"
+                 [formControl]="emailControl"
+                 id="emailAddress">
+          <mat-error *ngIf="emailControl.invalid && emailControl.touched">
+            Please enter a valid email.
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
     <div *ngIf="registerFlow == 1">
-      <p style="color: #47cc47;">Please enter the OTP sent to <b>{{emailAddress}}</b></p>
+      <p style="color: #47cc47;">Please enter the OTP sent to <b>{{emailControl?.value}}</b></p>
+      <div class="email">
+        <mat-form-field class="email w-100">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" placeholder="Enter Email"
+                 [formControl]="emailControl"
+                 id="emailAddress">
+          <mat-error *ngIf="emailControl.invalid && emailControl.touched">
+            <span *ngIf="emailControl.errors['required']">
+              Email is required.
+            </span>
+            <!-- Format validation -->
+            <span *ngIf="emailControl.errors['email']">
+              Please enter a valid email address.
+            </span>
+          </mat-error>
+        </mat-form-field>
+      </div>
       <div class="otp">
         <mat-form-field class="otp w-100">
           <mat-label>OTP</mat-label>
-          <input matInput placeholder="Enter OTP" autofocus [(ngModel)]="otp" id="otp">
+          <input 
+            matInput 
+            placeholder="Enter OTP" 
+            autofocus 
+            [formControl]="otpRegisterControl" 
+            id="otp">
+          <mat-error *ngIf="otpRegisterControl?.invalid && otpRegisterControl?.touched">
+            Please enter a valid OTP.
+          </mat-error>
         </mat-form-field>
       </div>
       <p style="color: #fa2a2d;" *ngIf="registerError">{{registerErrorMessage}}</p>
@@ -216,17 +262,33 @@
 
   <ng-template #modalRegister>
     <button nz-button nzType="default" (click)="registerCancel()" class="w-50 float-start custom-btn">Cancel</button>
-    <button nz-button *ngIf="registerFlow == 0" nzType="primary" (click)="register()"
+    <button type="submit" nz-button *ngIf="registerFlow == 0" nzType="primary"  
+    [disabled]="userNameControl?.invalid || emailControl?.invalid" (click)="register()"
       [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn">Register</button>
     <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
-      [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn">Verify</button>
+      [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn" [disabled]="otpRegisterControl?.invalid || emailControl?.invalid">Verify</button>
     <div *ngIf="registerFlow == 1" class="reSend-Otp">
-      <a (click)="register();">Resend OTP</a>
+      <button 
+      (click)="registerResendotp()" 
+      [disabled]="emailControl?.invalid" 
+      class="link-button">
+      Resend OTP
+    </button>
+  
+    </div>
+    <div *ngIf="registerFlow == 0" class="reSend-Otp">
+      <button 
+      (click)="registerpopuplogin()"
+      
+      class="link-button">
+      Already have an account? Try logging in.
+    </button>
+  
     </div>
   </ng-template>
 </nz-modal>
 
-<nz-modal [(nzVisible)]="showLogs" [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
+<nz-modal [(nzVisible)]="showLogs"  [nzFooter]="logsFooter" (nzOnCancel)="closeLogs()">
   <div style="height: 500px; overflow: hidden auto;">
     <p class="log" [class.highlight]="item.highlight" *ngFor="let item of appContext.logsUI">{{item.msg}}</p>
   </div>
@@ -235,7 +297,7 @@
   </ng-template>
 </nz-modal>
 
-<nz-modal [(nzVisible)]="showLogin" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
+<nz-modal [(nzVisible)]="showLogin" [(nzTitle)]="verifyTitle" [nzFooter]="loginFooter" (nzOnCancel)="closeLogin()">
   <ng-container *nzModalContent>
 
     <div>
@@ -244,7 +306,21 @@
           <div class="email">
             <mat-form-field class="email w-100">
               <mat-label>Email</mat-label>
-              <input matInput placeholder="Enter Email" autofocus [(ngModel)]="loginEmail" id="emailAddress">
+              <input 
+                matInput 
+                placeholder="Enter Email" 
+                autofocus 
+                [formControl]="loginEmailControl" 
+                id="emailAddress"
+              >
+              <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
+                <span *ngIf="loginEmailControl.errors?.['required']">
+                  Email is required.
+                </span>
+                <span *ngIf="loginEmailControl.errors?.['pattern']">
+                  Please enter a valid email address.
+                </span>
+              </mat-error>
             </mat-form-field>
           </div>
           <!-- <div class="mt-2">
@@ -257,10 +333,46 @@
       </div>
       <div *ngIf="loginFlow == 1">
         <div class="room-form">
+          <p style="color: #47cc47;">Please enter the OTP sent to <b>{{loginEmailControl?.value}}</b></p>
+          <div class="email">
+            <mat-form-field class="email w-100">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput 
+                placeholder="Enter Email" 
+                autofocus 
+                [formControl]="loginEmailControl" 
+                id="emailAddress"
+              >
+              <mat-error *ngIf="loginEmailControl.touched && loginEmailControl.invalid">
+                <span *ngIf="loginEmailControl.errors?.['required']">
+                  Email is required.
+                </span>
+                <span *ngIf="loginEmailControl.errors?.['pattern']">
+                  Please enter a valid email address.
+                </span>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
           <div class="otp">
             <mat-form-field class="otp w-100">
               <mat-label>OTP</mat-label>
-              <input matInput placeholder="Enter otp" autofocus [(ngModel)]="loginOtp" id="otpAddress">
+              <input 
+                matInput 
+                placeholder="Enter OTP" 
+                autofocus 
+                [formControl]="loginotpControl" 
+                id="otpAddress">
+              
+              <mat-error *ngIf="loginotpControl?.touched && loginotpControl?.invalid">
+                <span *ngIf="loginotpControl?.errors?.['required']">
+                  OTP is required.
+                </span>
+                <!-- <span *ngIf="otpControl.errors?.['pattern']">
+                  OTP must be 4 to 6 digits.
+                </span> -->
+              </mat-error>
             </mat-form-field>
           </div>
           <div class="mt-2">
@@ -298,7 +410,16 @@
 
   <ng-template #loginFooter>
     <button nz-button nzType="default" (click)="closeLogin()" class="w-50 float-start custom-btn">Cancel</button>
-    <button *ngIf="loginFlow == 1"nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()" class="w-50 float-start custom-btn">Verify</button>
-   <button *ngIf="loginFlow != 1" nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()" class="w-50 float-start custom-btn">Login</button>
+    <button *ngIf="loginFlow == 1"nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()" class="w-50 float-start custom-btn" [disabled]="loginotpControl?.invalid">Verify</button>
+   <button *ngIf="loginFlow != 1" nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()" class="w-50 float-start custom-btn" [disabled]="loginEmailControl?.invalid">Login</button>
+   <div *ngIf="loginFlow == 1" class="reSend-Otp">
+    <button 
+    (click)="loginResendotp()" 
+    [disabled]="loginEmailControl?.invalid" 
+    class="link-button">
+    Resend OTP
+  </button>
+
+  </div>
   </ng-template>
 </nz-modal>

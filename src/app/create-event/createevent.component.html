@@ -68,7 +68,7 @@
             <mat-card-content *ngIf="createLoginFlow === 0">
               <div class="room-form row">
 
-                <div class="username col-12" *ngIf="allEventsData?.length == 0">
+                <div class="username col-12" *ngIf="appContext?.currentUser?.userName == undefined">
                   <mat-form-field class="username w-100">
                     <!-- <mat-label>User Name</mat-label> -->
                     <input matInput placeholder="Enter Name" autofocus [(ngModel)]="appContext.newEvent.username"
@@ -97,10 +97,10 @@
                 </button> -->
                   <!-- Group -->
                   <!-- <h1>{{appContext?.eventData?.eventCreatorName}}</h1> -->
-                <button *ngIf="appContext?.eventData?.eventCreatorName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname || !appContext.newEvent.username || disableSubmit"
+                <button *ngIf="appContext?.currentUser?.userName == undefined" (click)="create();" [disabled]="!appContext.newEvent.roomname  || !appContext.newEvent.username || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary">Submit
                 </button>
-                <button *ngIf="appContext?.eventData?.eventCreatorName != undefined && appContext.currentUser" (click)="createMultipleEvents();" [disabled]="!appContext.newEvent.roomname || disableSubmit"
+                <button *ngIf="appContext?.currentUser?.userName" (click)="createMultipleEvents();" [disabled]="!appContext.newEvent.roomname || disableSubmit"
                   class="text-white ml-3 mr-1 custom-button tiny primary" >Submit
                   </button>
                 <!-- Group -->
