@@ -1629,19 +1629,32 @@ onCircleClick(circleData: any, index: number): void {
 
   //   const enrichedData = {
   //     ...circleData,
-  //     gfUsers: gfUsers
+  //     gfUsers
   //   };
     
 this.dialog.open(EditGeofencePopup, {
   width: '1000px',
   height: '400px',
   panelClass: 'editGeofence',
+  disableClose: true,
   data: {
     geofence: circleData,
     index: index,
   }
   
-})
+}).afterClosed().subscribe((updatedFence) => {
+    if (updatedFence) {
+      console.log('✅ Updated geofence received after dialog close:', updatedFence);
+      // this.getAllGFlist(); // Refresh list
+      this.gfListData[index] = updatedFence;
+    this._api.updateGeofence(updatedFence).subscribe(res => {
+      this.toastr.success("Geofence updated successfully");
+       this.getAllGFlist();
+    });
+    } else {
+      console.log('ℹ️ Edit dialog closed without saving.');
+    }
+  });
 // .afterClosed().subscribe(updatedData => {
 //   if (updatedData) {
 //     this.gfListData[index] = updatedData;
@@ -1651,7 +1664,7 @@ this.dialog.open(EditGeofencePopup, {
 //   }
 // });
 }
-  getAllGFlist(){
+getAllGFlist(){
   this._api.getAllGFDetails().subscribe((data: any) => {
     const gfListRaw = data?.data || [];
 
@@ -1664,7 +1677,7 @@ this.dialog.open(EditGeofencePopup, {
   ...item,
   radius: Number(item.radius),               // convert to number
   visible: Boolean(item.visible),
-  gfUsers: [] // ❌ always empty
+  gfUsers: item.gfUsers || [] // ✅ preserve original users
 }));
    
 
@@ -1679,7 +1692,7 @@ this.dialog.open(EditGeofencePopup, {
   }, err => {
     // Error handling (optional logging)
   });
-  }
+}
 attachAgmCircleEvents(retries = 10) {
   this.circleDirectives.forEach((circleDirective, index) => {
     let attempts = 0;

@@ -493,12 +493,15 @@ span.activenew {
    .mat-dialog-container {
         // min-width: 280px !important;
         // // max-height: 400px !important;
-        // resize: none !important;
+        resize: none !important;
         // height: 180px;
-        padding: 15px 0px;
-        padding: 10px 0px 0px 0px;
+        // padding: 15px 0px;
+        // padding: 10px 0px 0px 0px;
+        max-width: 70%;
+        margin: 0 auto;
         overflow-x: hidden;
         overflow-y: hidden;
+        padding: 0px;
     
     }
     .btn:disabled, .btn.disabled, fieldset:disabled .btn {
@@ -527,6 +530,17 @@ span.activenew {
         font-weight: bold;
         color: #ffffff;
         background-color: #fb8417;
+    }
+    .custom-padding{
+      padding: 0px 24px;
+    }
+    .popup-title{
+      padding: 24px 24px 0px 24px;
+      margin-bottom: 0px;
+    }
+    .edit-popup{
+     max-height: 300px;
+     overflow: auto;
     }
 }   
 

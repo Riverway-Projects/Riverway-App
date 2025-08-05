@@ -890,12 +890,36 @@ openGeofenceForm() {
 })
 
 export class EditGeofencePopup implements OnInit {
-  riderOtpForm: FormGroup;
+  // riderOtpForm: FormGroup;
   closingTaskForm: FormGroup;
   geofenceData: any;
   geofenceIndex: number;
+  editGeofenceForm: FormGroup;
+  gfListData: any[] = [];
+  riderList = [];
+  distanceUnitData = [
+    'KM',
+    'M'
+  ]
+  currentAddres = { addr: null, lat: null, lon: null };
+  usersList = {};
+  MEMBERSCOUNT = "..";
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
-    private _logger: LoggerService, private formBuilder: FormBuilder) { }
+    private _logger: LoggerService, private formBuilder: FormBuilder, private fb: FormBuilder,
+  public _appContext: ContextService,private _api: TrackerApiService, private _location: LocationEventService) {
+      this.editGeofenceForm = this.fb.group({
+      name: ['', Validators.required],
+      comAddr: ['', Validators.required],
+      // centre: this.fb.group({
+      //   lat: ['', Validators.required],
+      //   lon: ['', Validators.required]
+      // }),
+      radius: ['', Validators.required],
+      visible: [true, [this.mustBeTrueValidator]],
+      active: [true, [this.mustBeTrueValidator]],
+      gfUsers: this.fb.array([]),
+    });
+     }
 
 
 
@@ -904,6 +928,76 @@ export class EditGeofencePopup implements OnInit {
     this.geofenceIndex = this.data.index;
 
     console.log("Geofence data received in popup:", this.geofenceData);
+      this.addInput();
+    // Initialize the list and default visibility
+    this._appContext.geoFenceList.forEach(item => {
+      if (item.visible === undefined) {
+        item.visible = true;
+      }
+    });
+
+    this.gfListData = this._appContext.geoFenceList;
+
+ 
+  // 🛠️ Patch basic values including `comAddr`
+  this.editGeofenceForm.patchValue({
+    name: this.geofenceData.name,
+    comAddr: this.geofenceData?.centre?.addr || '',
+    radius: this.geofenceData.radius,
+    visible: this.geofenceData.visible === true || this.geofenceData.visible === 'true',
+    active: this.geofenceData.active === true || this.geofenceData.active === 'true',
+  });
+
+  // 🛠️ Update internal address reference
+  this.currentAddres = {
+   addr: this.geofenceData?.centre?.addr ?? '',  // <- retain original
+  lat: this.geofenceData?.centre?.lat ?? null,
+  lon: this.geofenceData?.centre?.lon ?? null
+  };
+  // 👥 Patch gfUsers (clear then re-add)
+  // this.gfUsers.clear();
+
+  // if (Array.isArray(this.geofenceData.gfUsers)) {
+  //   this.geofenceData.gfUsers.forEach((user: any) => {
+  //     this.gfUsers.push(this.fb.group({
+  //       riderName: [user.userUUID, Validators.required],
+  //       distanceUnit: [user.distanceUnit.toUpperCase(), Validators.required],
+  //       distance: [user.distance, Validators.required],
+  //     }));
+  //   });
+  // }
+
+  // 🛠️ Patch gfUsers array
+  this.gfUsers.clear();
+  this.geofenceData.gfUsers?.forEach((user: any) => {
+    this.gfUsers.push(
+      this.fb.group({
+        riderName: [user.userUUID, Validators.required],
+        distanceUnit: [user.distanceUnit?.toUpperCase() || '', Validators.required],
+        distance: [+user.distance || '', Validators.required]
+      })
+    );
+  });
+
+  // 📡 Fetch users for dropdown
+  this._api.getAllUsers().subscribe((users) => {
+    const userList = users['data'];
+    this.riderList = userList;
+
+    userList.forEach(user => {
+      this.usersList[user.userUUID] = {
+        ...user,
+        uniqName: user.userUUID.split('User:')[1]
+      };
+      this._location.userRoomSubscribe(user.userUUID).subscribe(this.updateUserLocation.bind(this));
+    });
+
+    this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  });
+  }
+  updateUserLocation(location: any) {
+    this.usersList[location.userUUID].lastLoc = location?.lastLoc;
+    this.usersList[location.userUUID].currentTS = location?.currentTS;
   }
   saveChanges() {
     // optionally emit or send to API
@@ -912,6 +1006,88 @@ export class EditGeofencePopup implements OnInit {
     console.log('OnSAVE', this.geofenceData);
 
   }
+  getSelectedRiderNames(): string[] {
+    return this.gfUsers.controls
+      .map(group => group.get('riderName')?.value)
+      .filter((uuid: string) => !!uuid);
+  }
+
+getAvailableRiders(index: number): any[] {
+  const selectedUUIDs = this.getSelectedRiderNames();
+  const currentUUID = this.gfUsers.at(index).get('riderName')?.value;
+
+  return this.riderList.filter(rider =>
+    rider.userUUID === currentUUID || !selectedUUIDs.includes(rider.userUUID)
+  );
+}
+  isAddDisabled(): boolean {
+    const selected = this.getSelectedRiderNames();
+    return selected.length >= this.riderList.length;
+  }
+
+  get gfUsers(): FormArray {
+    return this.editGeofenceForm.get('gfUsers') as FormArray;
+  }
+  newInputGroup(): FormGroup {
+    return this.fb.group({
+      riderName: ['', Validators.required],
+      distanceUnit: ['', Validators.required],
+      distance: ['', Validators.required],
+    });
+  }
+  addInput(): void {
+    this.gfUsers.push(this.newInputGroup());
+  }
+  removeInput(index: number): void {
+    this.gfUsers.removeAt(index);
+  }
+  mustBeTrueValidator(control: FormControl) {
+    return control.value === true ? null : { mustBeTrue: true };
+  }
+  @ViewChild("placesRef") placesRef: GooglePlaceDirective;
+  handleAddressChange1(address: any) {
+    // alert("address change")
+
+    console.log(address, "address event received")
+    let addr = address?.name ? address?.name + ',' : '';
+    let final = addr + address.formatted_address;
+    this.currentAddres.addr = final;
+    this.currentAddres.lat = address.geometry.location.lat();
+    this.currentAddres.lon = address.geometry.location.lng();
+    console.log(this.currentAddres, "current address")
+    // console.log(address, "address event received");
+
+
+  }
+  onUpdate(): void {
+  if (this.editGeofenceForm.valid) {
+    const formValue = this.editGeofenceForm.value;
+
+    const updatedFence = {
+      ...this.geofenceData,
+      name: formValue.name,
+      centre: {
+        addr: this.currentAddres.addr || this.geofenceData.centre?.addr,
+        lat: this.currentAddres.lat || this.geofenceData.centre?.lat,
+        lon: this.currentAddres.lon || this.geofenceData.centre?.lon,
+      },
+      radius: +formValue.radius,
+      visible: formValue.visible,
+      active: formValue.active,
+      gfUsers: formValue.gfUsers.map((user: any) => ({
+        userUUID: user.riderName,
+        distanceUnit: user.distanceUnit.toLowerCase(),
+        distance: +user.distance
+      }))
+    };
+
+    this.dialogRef.close(updatedFence); // 🔁 Send back updated data
+  } else {
+    this.editGeofenceForm.markAllAsTouched();
+  }
+}
+
+
 }
 
 
