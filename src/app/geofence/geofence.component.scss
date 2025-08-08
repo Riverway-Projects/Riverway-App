@@ -57,7 +57,9 @@
   position: absolute;
   top: 80px;
 }
-
+// .show, .hide{
+//    text-decoration: underline;
+// }
 /* .show_hide_gficon {
   display: none !important;
 } */
@@ -228,6 +230,21 @@ span.activenew {
     font-size: 22px;
     padding: 0px 15px;
     cursor: pointer;
+}
+.address-input{
+      width: 100%;
+    /* margin: 14px 60px !important; */
+    margin: 10px 0px;
+    height: 20px;
+    border: none;
+    border-bottom: 1px solid gray;
+    position: relative;
+    top: 15px;
+    margin-bottom: 25px;
+}
+.validation-text{
+  position: relative;
+    top: 5px;
 }
 /************ responsive table css start ***************/
 ::ng-deep .responsive-table{

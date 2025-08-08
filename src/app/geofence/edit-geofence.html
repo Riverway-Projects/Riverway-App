@@ -24,10 +24,8 @@
               </mat-form-field>
             </div>
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-              <mat-form-field class="w-100">
+              <!-- <mat-form-field class="w-100">
                 <mat-label>Address</mat-label>
-                <!-- <input matInput placeholder="Please enter company address"
-                   formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
                 <input matInput placeholder="Please enter company address" #placesRef="ngx-places"
                   ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
                   formControlName="comAddr" class="assign-task-input-fields">
@@ -35,7 +33,31 @@
                 <mat-error *ngIf="editGeofenceForm.get('comAddr')?.hasError('required')">
                   Address is required
                 </mat-error>
-              </mat-form-field>
+              </mat-form-field> -->
+                          <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+                    ngx-google-places-autocomplete
+                    #placesRef="ngx-places" 
+                    [options]="autocompleteOptions"
+                    (paste)="onPaste($event,placesRef)"
+                    (focus)="triggerDropdown()"
+                    (onAddressChange)="handleAddressChange($event)"
+                    (input)="handleInputChange($event,placesRef);"
+                     formControlName="address" class="assign-task-input-fields address-input">
+                    <!-- Empty field -->
+<!-- <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && 
+            addGeofenceForm.get('address')?.touched" class="email_error_message" style="color: red">
+  <p class="validation-text">Please Enter Address</p>
+</div> -->
+
+<!-- Typed but not selected -->
+<!-- <div *ngIf="finaladdrshow && !currentAddres.addr && addGeofenceForm.value.address" class="no-address">
+  <p class="validation-text">Please select an address from the list</p>
+</div> -->
+
+<!-- No match found from API -->
+<!-- <div *ngIf="noAddressFound" class="no-address">
+  <p class="validation-text">No matching address found.</p>
+</div> -->
             </div>
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
               <mat-form-field class="w-100">
@@ -46,13 +68,13 @@
                 </mat-error>
               </mat-form-field>
             </div>
-            <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+            <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
               <mat-checkbox formControlName="visible">Visible</mat-checkbox>
               <mat-error *ngIf="editGeofenceForm.get('visible')?.hasError('mustBeTrue')">
                 Must be checked
               </mat-error>
             </div>
-              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+              <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
                   <mat-checkbox formControlName="active">Active</mat-checkbox>
                   <mat-error *ngIf="editGeofenceForm.get('active')?.hasError('mustBeTrue')">
                     Must be checked
@@ -91,7 +113,7 @@
                   <mat-form-field class="w-100">
                     <mat-label>distance</mat-label>
                     <input matInput formControlName="distance" type="number" />
-                    <mat-error *ngIf="group.get('distance')?.hasError('required') && group.get('distance')?.touched">
+                    <mat-error *ngIf="group.get('distance')?.hasError('required')">
                      Distance Value is required
                     </mat-error>
                   </mat-form-field>

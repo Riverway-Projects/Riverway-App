@@ -12,6 +12,7 @@ import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, FormCon
 import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { LocationEventService } from '../service/tracker-location.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MapsAPILoader } from '@agm/core';
 interface DeleteGeofenceResponse {
   status: string;
   message: string;
@@ -26,7 +27,7 @@ interface DeleteGeofenceResponse {
 export class GeofenceComponent implements OnInit {
   @Output() geofenceContinue = new EventEmitter<any>();
 
-  maxGeofence = 5;
+  // maxGeofence = 5;
   isShowGeoFenceModalShow: boolean = false;
   searchText = "";
   newGFName = "";
@@ -51,13 +52,23 @@ export class GeofenceComponent implements OnInit {
   showTable: boolean = true;
   showAddGeofenceForm: boolean = false;
   // , private bsModalRef: BsModalRef
+  currentPosition;
+  autocompleteOptions;
+    query: string = '';
+  finaladdrshow:boolean = false;
+    noAddressFound: boolean = false;
+    loading:boolean = false;
   constructor(public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
-    private toastr: ToastrService, private fb: FormBuilder, private _location: LocationEventService) {
+    private toastr: ToastrService, private fb: FormBuilder, 
+    private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader,) {
     this.addGeofenceForm = this.fb.group({
       name: ['', Validators.required],
-      comAddr: ['', Validators.required],
+      address: ['', Validators.required],
+      lat:[null, Validators.required],
+      lon: [null, Validators.required],
+      // comAddr: ['', Validators.required],
       // centre: this.fb.group({
       //   lat: ['', Validators.required],
       //   lon: ['', Validators.required]
@@ -80,22 +91,51 @@ export class GeofenceComponent implements OnInit {
     });
 
     this.gfListData = this._appContext.geoFenceList;
+    this.getAllUsers();
+  // this.loading = true;
+  //   this._api.getAllUsers().subscribe((users) => {
+  //       this.loading = false;
+  //     let userList = users['data'];
+  //     this.riderList = users['data'];
+  //     console.log(users, "user for geofence")
+  //     this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: users });
+  //     this.usersList = {};
+  //     for (let user in userList) {
+  //       this.usersList[userList[user]['userUUID']] = userList[user];
+  //       this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
+  //       this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
+  //     }
+  //     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  //     console.log(this.riderList, "riderList data")
+  //   })
+    this.mapsAPILoader.load().then(() => {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+        
+          this.currentPosition = position;
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
+        
 
-    this._api.getAllUsers().subscribe((users) => {
-      let userList = users['data'];
-      this.riderList = users['data'];
-      console.log(users, "user for geofence")
-      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'], data: users });
-      this.usersList = {};
-      for (let user in userList) {
-        this.usersList[userList[user]['userUUID']] = userList[user];
-        this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
-        this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
+        })
       }
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-      console.log(this.riderList, "riderList data")
-    })
 
+      });
     // alert("geofence new1")
     // debugger;
     // this._logger.debug("UI", "geofence loaded", { component: "Geofence", clientFunction: "ngOnInit" });
@@ -417,6 +457,110 @@ export class GeofenceComponent implements OnInit {
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
   }
+  getAllUsers() {
+  this.loading = true; // Start loader
+
+  this._api.getAllUsers().subscribe({
+    next: (users) => {
+      this.loading = false; // Stop loader on success
+
+      let userList = users['data'];
+      this.riderList = userList;
+
+      console.log(users, "user for geofence");
+      this._logger.info("UI", "getAllusers api response", { 
+        component: "map", 
+        userUUID: this._appContext.currentUser['userUUID'], 
+        data: users 
+      });
+
+      this.usersList = {};
+      for (let user of userList) {
+        this.usersList[user.userUUID] = user;
+        this.usersList[user.userUUID].uniqName = user.userUUID.split('User:')[1];
+        this._location.userRoomSubscribe(user.userUUID)
+          .subscribe(this.updateUserLocation.bind(this));
+      }
+
+      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+      console.log(this.riderList, "riderList data");
+    },
+    error: (err) => {
+      this.loading = false; // Stop loader on error
+      console.error("Error fetching users", err);
+      // You could also show a toast/snackbar here for better UX
+    }
+  });
+}
+
+    // Trigger the dropdown manually after paste
+  onPaste(event: ClipboardEvent,placesRef): void {
+    console.log("paste")
+    this.noAddressFound = true;
+    this.finaladdrshow = true;
+    const inputElement = event.target as HTMLInputElement
+    const autocomplete = new google.maps.places.Autocomplete(inputElement);
+    google.maps.event.addListener(autocomplete, 'place_changed', () => {
+      const place = autocomplete.getPlace();
+      // this.invokeEvent(place);
+      this.handleAddressChange(place);
+    });
+  }
+   
+  // Manually trigger dropdown display
+  triggerDropdown(): void {
+    console.log("triggerDropdown")
+    if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+     console.log("triggerDropdown if")
+      this.finaladdrshow = true;
+    }
+   
+    const inputElement = document.querySelector(
+      'input[ngx-google-places-autocomplete]'
+    ) as HTMLInputElement;
+    if (inputElement) {
+      const event = new Event('input', { bubbles: true });
+      inputElement.dispatchEvent(event);
+    }
+  }
+
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  handleAddressChange(address: any) {
+  if (!address) return;
+
+  this.noAddressFound = false;
+  this.finaladdrshow = false; // Hide "please select" message
+
+  const addr = address.name ? address.name + ',' : '';
+  const final = addr + address.formatted_address;
+
+  this.currentAddres = {
+    addr: final,
+    lat: address.geometry.location.lat(),
+    lon: address.geometry.location.lng()
+  };
+
+  this.addGeofenceForm.controls['address'].setValue(final);
+  this.addGeofenceForm.controls['lat'].setValue(this.currentAddres.lat.toString());
+  this.addGeofenceForm.controls['lon'].setValue(this.currentAddres.lon.toString());
+
+  // if (this.placesRef) this.placesRef.reset();
+}
+handleInputChange(event: any) {
+  const inputValue = event.target.value;
+
+  // Reset selected address if user types anything
+  this.currentAddres.addr = null;
+
+  // Show "Please select from list" only if user typed something
+  if (inputValue && inputValue.trim() !== '') {
+    this.finaladdrshow = true;
+  } else {
+    // Hide the message if field is empty
+    this.finaladdrshow = false;
+  }
+}
+
   showGeofenceFormFun() {
     this.showTable = false;
     this.showAddGeofenceForm = true;
@@ -487,21 +631,18 @@ getAvailableRiders(index: number): any[] {
   mustBeTrueValidator(control: FormControl) {
     return control.value === true ? null : { mustBeTrue: true };
   }
-  @ViewChild("placesRef") placesRef: GooglePlaceDirective;
-  handleAddressChange1(address: any) {
-    // alert("address change")
+  // @ViewChild("placesRef") placesRef: GooglePlaceDirective;
+  // handleAddressChange1(address: any) {
+  //   // alert("address change")
 
-    console.log(address, "address event received")
-    let addr = address?.name ? address?.name + ',' : '';
-    let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres, "current address")
-    // console.log(address, "address event received");
-
-
-  }
+  //   console.log(address, "address event received")
+  //   let addr = address?.name ? address?.name + ',' : '';
+  //   let final = addr + address.formatted_address;
+  //   this.currentAddres.addr = final;
+  //   this.currentAddres.lat = address.geometry.location.lat();
+  //   this.currentAddres.lon = address.geometry.location.lng();
+  //   console.log(this.currentAddres, "current address")
+  // }
   // submit(): void {
   //   if (this.addGeofenceForm.valid) {
   //     const payload = this.addGeofenceForm.value;
@@ -600,13 +741,13 @@ openGeofenceForm() {
     // this.isShowGeoFenceModalShow = true;
     $(".modal").css("display", "none");
 
-    if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
-      $('#geofence_limit').css('display', 'block');
-      $('#geofence_limit').find('.close_notification_message').click(e => {
-        $('#geofence_limit').css('display', 'none');
-      });
-      return;
-    }
+    // if (Object.keys(this._appContext.geoFenceList).length >= this.maxGeofence) {
+    //   $('#geofence_limit').css('display', 'block');
+    //   $('#geofence_limit').find('.close_notification_message').click(e => {
+    //     $('#geofence_limit').css('display', 'none');
+    //   });
+    //   return;
+    // }
 
     // Validate form (assuming you're using ReactiveForms)
     if (!this.addGeofenceForm.valid) {
@@ -683,7 +824,7 @@ openGeofenceForm() {
 
   createNewGeofence(fenceDetails, userList) {
     // alert("create newgeo");
-    if (this._appContext.geoFenceList.length <= 5) {
+    // if (this._appContext.geoFenceList.length <= 5) {
 
       let gfData = { fenceDetails: fenceDetails, userList: userList };
       this.geofenceContinue.emit(gfData);
@@ -694,9 +835,9 @@ openGeofenceForm() {
       //   this.drawGF(gfData.fenceDetails, data['obj']);
       //   this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
       // });
-    } else {
-      // alert("morte than 5");
-    }
+    // } else {
+    //   // alert("morte than 5");
+    // }
     this.isShowGeoFenceModalShow = false;
   };
 
@@ -749,20 +890,47 @@ openGeofenceForm() {
     //     this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
     //   })
     // }
+    // this.loading = true;
+    // this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
+    //   this._appContext.geoFenceList[gfId] = data['obj'];
+      
+    //   this.getAllGFDetails();
+    //     this.loading = false;
+    // })
+this.loading = true; // Start loading
 
-    this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
-      this._appContext.geoFenceList[gfId] = data['obj'];
-      this.getAllGFDetails();
-    })
-
+this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe({
+  next: (data) => {
+    this._appContext.geoFenceList[gfId] = data['obj'];
+    this.toastr.success('Geofence updated successfully');
+    this.getAllGFDetails();
+    this.loading = false; // Stop loading after success
+  },
+  error: (error) => {
+    this.toastr.error('Failed to update geofence');
+    console.error('Update error:', error);
+    this.loading = false; // Stop loading after error
+  }
+});
   }
   getAllGFDetails() {
-    console.log('Before 2')
-    this._api.getAllGFDetails().subscribe((data: any) => {
+    // console.log('Before 2')
+    // this._api.getAllGFDetails().subscribe((data: any) => {
 
-    }, err => {
+    // }, err => {
 
-    });
+    // });
+      this._api.getAllGFDetails().subscribe((data: any) => {
+    const gfListRaw = data?.data || [];
+
+    this.gfListData = gfListRaw.map((item: any) => ({
+      ...item,
+      radius: Number(item.radius),
+      visible: item.visible === true || item.visible === "true",
+      active: item.active === true || item.active === "true", // ✅ Convert to boolean
+      gfUsers: item.gfUsers || []
+    }));
+  });
   }
   getGFVisible(item) {
     // console.log(item,"checking")
@@ -791,58 +959,55 @@ openGeofenceForm() {
     this._appContext.map.setCenter(gfinst.gfCircle.getCenter());
   }
 
-  getChecked(item) {
-    if (this.checkedVal === 'checked') {
-      if (item.active == "true") {
-        return false;
-      }
-      else {
-        return true;
-      }
-    } else {
-      if (item.active == "true") {
-        return true;
-      }
-      else {
-        return false;
-      }
-    }
-  }
+  // getChecked(item) {
+  //   if (this.checkedVal === 'checked') {
+  //     if (item.active == "true") {
+  //       return false;
+  //     }
+  //     else {
+  //       return true;
+  //     }
+  //   } else {
+  //     if (item.active == "true") {
+  //       return true;
+  //     }
+  //     else {
+  //       return false;
+  //     }
+  //   }
+  // }
+getChecked(item) {
+  // Make sure to handle both boolean and string from API
+  return item?.active === true || item?.active === 'true';
+}
+setCheck(gfId: string, event: Event) {
+  const inputEl = event.target as HTMLInputElement;
+  const newStatus = inputEl.checked;
 
-  setCheck(gfId, event: any) {
-    console.log(gfId, event, "v checking")
-    this.checkedVal = 'change';
-    if (event.target.checked == true) {
-      for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-        if (this._appContext.geoFenceList[i]?.gfUUID == gfId) {
-          this._appContext.geoFenceList[i].active = true;
-          this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
-            // this._logger.info("UI", "geofence data updated", { component: "geofence component", data: data });
-            // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-            console.log(data, "if update geofence")
-            this.getAllGFDetails()
-          })
-        }
-      }
-      // this._appContext.geoFenceList[gfId].fenceDetails['active'] = "true";
-      // this._api.updateGeofence(this._appContext.geoFenceList[gfId].fenceObj['fenceId'], this._appContext.geoFenceList[gfId].fenceDetails).subscribe(data => {
-      // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-      // })
+  const index = this._appContext.geoFenceList.findIndex(gf => gf.gfUUID === gfId);
+  if (index === -1) return;
+
+  // Keep the old status for rollback in case API fails
+  const oldStatus = this._appContext.geoFenceList[index].active;
+
+  // Optimistically update UI
+  this._appContext.geoFenceList[index].active = newStatus;
+
+  this._api.updateGeofence(this._appContext.geoFenceList[index]).subscribe({
+    next: () => {
+      console.log('Geofence status updated successfully');
+      this.getAllGFDetails();
+       this.toastr.success('Geofence updated successfully');
+    },
+    error: (err) => {
+      console.error('Failed to update geofence', err);
+      this.toastr.error('Failed to update geofence');
+      // Roll back to old status
+      this._appContext.geoFenceList[index].active = oldStatus;
     }
-    else {
-      for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-        if (this._appContext.geoFenceList[i]?.gfUUID == gfId) {
-          this._appContext.geoFenceList[i].active = false;
-          this._api.updateGeofence(this._appContext.geoFenceList[i]).subscribe(data => {
-            // this._appContext.geoFenceList[gfId].fenceDetails = data['obj'];
-            // this._logger.info("UI", "geofence data updated", { component: "geofence component", data: data });
-            console.log(data, "else update geofence")
-            this.getAllGFDetails()
-          })
-        }
-      }
-    }
-  }
+  });
+}
+
   // deleteGeofenceFun(item: any, index: number) {
   //   alert("trigger");
 
@@ -859,9 +1024,11 @@ openGeofenceForm() {
   // }
   deleteGeofenceFun(item: any, index: number): void {
     // alert("Delete Geofence");
+     this.loading = true;
     this._api.deleteGeoFence(item.gfUUID).subscribe({
       next: (response: DeleteGeofenceResponse) => {
         if (response.status === 'success') {
+        this.loading = false;
           // ✅ Remove from list
           this._appContext.geoFenceList.splice(index, 1);
 
@@ -869,6 +1036,7 @@ openGeofenceForm() {
           this.toastr.success(response.message || 'Geofence deleted successfully', 'Success');
         } else {
           // ❌ Handle API failure
+          this.loading = false;
           this.toastr.error(response.message || 'Failed to delete geofence.', 'Error');
         }
       },
@@ -904,12 +1072,20 @@ export class EditGeofencePopup implements OnInit {
   currentAddres = { addr: null, lat: null, lon: null };
   usersList = {};
   MEMBERSCOUNT = "..";
+  currentPosition;
+  autocompleteOptions;
+    query: string = '';
+  finaladdrshow:boolean = false;
+    noAddressFound: boolean = false;
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
     private _logger: LoggerService, private formBuilder: FormBuilder, private fb: FormBuilder,
-  public _appContext: ContextService,private _api: TrackerApiService, private _location: LocationEventService) {
+  public _appContext: ContextService,private _api: TrackerApiService, 
+  private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader) {
       this.editGeofenceForm = this.fb.group({
       name: ['', Validators.required],
-      comAddr: ['', Validators.required],
+      address: ['', Validators.required],
+      lat:[null, Validators.required],
+      lon: [null, Validators.required],
       // centre: this.fb.group({
       //   lat: ['', Validators.required],
       //   lon: ['', Validators.required]
@@ -937,12 +1113,41 @@ export class EditGeofencePopup implements OnInit {
     });
 
     this.gfListData = this._appContext.geoFenceList;
+    this.mapsAPILoader.load().then(() => {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition((position) => {
+        
+          this.currentPosition = position;
+        
+          const OFFSET = 0.1;
+          const bounds = new google.maps.LatLngBounds(
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+          );
+          this.autocompleteOptions = {
+            location: new google.maps.LatLng(
+                this.currentPosition?.coords?.latitude,
+                this.currentPosition?.coords?.longitude
+            ),
+            radius: 60000, // 60 km bias toward user's location
+            bounds: bounds,
+            strictBounds: false, // Bias results without strict restrictions
+            // types: ["geocode"], // Prioritize addresses and places
+          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+          };
+        
 
+        })
+      }
+
+      });
  
   // 🛠️ Patch basic values including `comAddr`
   this.editGeofenceForm.patchValue({
     name: this.geofenceData.name,
-    comAddr: this.geofenceData?.centre?.addr || '',
+    address: this.geofenceData?.centre?.addr || '',
+    lat: this.geofenceData?.centre?.lat || null,
+    lon: this.geofenceData?.centre?.lon || null,
     radius: this.geofenceData.radius,
     visible: this.geofenceData.visible === true || this.geofenceData.visible === 'true',
     active: this.geofenceData.active === true || this.geofenceData.active === 'true',
@@ -954,6 +1159,8 @@ export class EditGeofencePopup implements OnInit {
   lat: this.geofenceData?.centre?.lat ?? null,
   lon: this.geofenceData?.centre?.lon ?? null
   };
+
+  
   // 👥 Patch gfUsers (clear then re-add)
   // this.gfUsers.clear();
 
@@ -995,6 +1202,74 @@ export class EditGeofencePopup implements OnInit {
     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
   });
   }
+      // Trigger the dropdown manually after paste
+  onPaste(event: ClipboardEvent,placesRef): void {
+    console.log("paste")
+    this.noAddressFound = true;
+    this.finaladdrshow = true;
+    const inputElement = event.target as HTMLInputElement
+    const autocomplete = new google.maps.places.Autocomplete(inputElement);
+    google.maps.event.addListener(autocomplete, 'place_changed', () => {
+      const place = autocomplete.getPlace();
+      // this.invokeEvent(place);
+      this.handleAddressChange(place);
+    });
+  }
+   
+  // Manually trigger dropdown display
+  triggerDropdown(): void {
+    console.log("triggerDropdown")
+    if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
+     console.log("triggerDropdown if")
+      this.finaladdrshow = true;
+    }
+   
+    const inputElement = document.querySelector(
+      'input[ngx-google-places-autocomplete]'
+    ) as HTMLInputElement;
+    if (inputElement) {
+      const event = new Event('input', { bubbles: true });
+      inputElement.dispatchEvent(event);
+    }
+  }
+
+  @ViewChild("placesRef") placesRef : GooglePlaceDirective;
+  handleAddressChange(address: any) {
+  if (!address) return;
+
+  this.noAddressFound = false;
+  this.finaladdrshow = false; // Hide "please select" message
+
+  const addr = address.name ? address.name + ',' : '';
+  const final = addr + address.formatted_address;
+
+  this.currentAddres = {
+    addr: final,
+    lat: address.geometry.location.lat(),
+    lon: address.geometry.location.lng()
+  };
+
+  this.editGeofenceForm.controls['address'].setValue(final);
+  this.editGeofenceForm.controls['lat'].setValue(this.currentAddres.lat.toString());
+  this.editGeofenceForm.controls['lon'].setValue(this.currentAddres.lon.toString());
+
+  // if (this.placesRef) this.placesRef.reset();
+}
+handleInputChange(event: any) {
+  const inputValue = event.target.value;
+
+  // Reset selected address if user types anything
+  this.currentAddres.addr = null;
+
+  // Show "Please select from list" only if user typed something
+  if (inputValue && inputValue.trim() !== '') {
+    this.finaladdrshow = true;
+  } else {
+    // Hide the message if field is empty
+    this.finaladdrshow = false;
+  }
+}
+
   updateUserLocation(location: any) {
     this.usersList[location.userUUID].lastLoc = location?.lastLoc;
     this.usersList[location.userUUID].currentTS = location?.currentTS;
@@ -1044,21 +1319,21 @@ getAvailableRiders(index: number): any[] {
   mustBeTrueValidator(control: FormControl) {
     return control.value === true ? null : { mustBeTrue: true };
   }
-  @ViewChild("placesRef") placesRef: GooglePlaceDirective;
-  handleAddressChange1(address: any) {
-    // alert("address change")
+  // @ViewChild("placesRef") placesRef: GooglePlaceDirective;
+  // handleAddressChange1(address: any) {
+  //   // alert("address change")
 
-    console.log(address, "address event received")
-    let addr = address?.name ? address?.name + ',' : '';
-    let final = addr + address.formatted_address;
-    this.currentAddres.addr = final;
-    this.currentAddres.lat = address.geometry.location.lat();
-    this.currentAddres.lon = address.geometry.location.lng();
-    console.log(this.currentAddres, "current address")
-    // console.log(address, "address event received");
+  //   console.log(address, "address event received")
+  //   let addr = address?.name ? address?.name + ',' : '';
+  //   let final = addr + address.formatted_address;
+  //   this.currentAddres.addr = final;
+  //   this.currentAddres.lat = address.geometry.location.lat();
+  //   this.currentAddres.lon = address.geometry.location.lng();
+  //   console.log(this.currentAddres, "current address")
+  //   // console.log(address, "address event received");
 
 
-  }
+  // }
   onUpdate(): void {
   if (this.editGeofenceForm.valid) {
     const formValue = this.editGeofenceForm.value;
