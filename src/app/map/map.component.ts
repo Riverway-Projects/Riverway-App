@@ -1624,50 +1624,55 @@ onFocusOutEventForUsername(ev,i){
   //   }
   // }EditGeofencePopup
 onCircleClick(circleData: any, index: number): void {
-
-  // const gfUUID = circleData.gfUUID;
-
-  // this._api.getAllUsersForEvent(gfUUID).subscribe((res: any) => {
-  //   const gfUsers = res?.data || [];
-
-  //   const enrichedData = {
-  //     ...circleData,
-  //     gfUsers: gfUsers
-  //   };
-    
-this.dialog.open(EditGeofencePopup, {
+  this.dialog.open(EditGeofencePopup, {
   width: '1000px',
   height: '400px',
   panelClass: 'editGeofence',
+  disableClose: true,
   data: {
     geofence: circleData,
     index: index,
   }
-  
-})
-// .afterClosed().subscribe(updatedData => {
-//   if (updatedData) {
-//     this.gfListData[index] = updatedData;
-//     this._api.updateGeofence(updatedData).subscribe(res => {
-//       this.toastr.success("Geofence updated successfully");
-//     });
-//   }
-// });
+}).afterClosed().subscribe((updatedFence) => {
+  if (updatedFence) {
+    console.log('✅ Updated geofence received after dialog close:', updatedFence);
+    this.gfListData[index] = updatedFence;
+    this.loading = true;
+
+    this._api.updateGeofence(updatedFence).subscribe({
+      next: () => {
+        this.toastr.success("Geofence updated successfully");
+        this.getAllGFlist();
+        this.loading = false;
+      },
+      error: () => {
+        this.toastr.error('Failed to update geofence'); // ✅ Only shown on actual failure
+        this.loading = false;
+      }
+    });
+
+  } else {
+    console.log('ℹ️ Edit dialog closed without saving.');
+    // ✅ No toast needed here — user just canceled
+    // this.toastr.info('Geofence edit canceled');
+  }
+});
 }
-  getAllGFlist(){
+getAllGFlist(){
   this._api.getAllGFDetails().subscribe((data: any) => {
     const gfListRaw = data?.data || [];
 
     // Normalize each item: ensure `visible` is a boolean
     this.gfListData = gfListRaw.map((item: any) => {
       item.visible = item.visible === true || item.visible === "true";
+      item.active = item.active === true || item.active === "true";
       return item;
     }); 
     this.gfListData = (data?.data || []).map((item: any) => ({
   ...item,
   radius: Number(item.radius),               // convert to number
   visible: Boolean(item.visible),
-  gfUsers: [] // ❌ always empty
+  gfUsers: item.gfUsers || [] // ✅ preserve original users
 }));
    
 
@@ -1682,7 +1687,7 @@ this.dialog.open(EditGeofencePopup, {
   }, err => {
     // Error handling (optional logging)
   });
-  }
+}
 attachAgmCircleEvents(retries = 10) {
   this.circleDirectives.forEach((circleDirective, index) => {
     let attempts = 0;
@@ -1743,12 +1748,28 @@ onCircleRadiusChange(newRadius: number, index: number) {
   this.saveGeofenceUpdate(index);
 }
 
+// saveGeofenceUpdate(index: number) {
+//   const updatedGF = this.gfListData[index];
+
+//   this._api.updateGeofence(updatedGF).subscribe({
+//     next: () => this.toastr.success('Geofence updated successfully'),
+//     error: () => this.toastr.error('Failed to update geofence')
+//   });
+// }
 saveGeofenceUpdate(index: number) {
+  this.loading = true; // Start loader
+
   const updatedGF = this.gfListData[index];
 
   this._api.updateGeofence(updatedGF).subscribe({
-    next: () => this.toastr.success('Geofence updated successfully'),
-    error: () => this.toastr.error('Failed to update geofence')
+    next: () => {
+      this.toastr.success('Geofence updated successfully');
+      this.loading = false; // Stop loader on success
+    },
+    error: () => {
+      this.toastr.error('Failed to update geofence');
+      this.loading = false; // Stop loader on error
+    }
   });
 }
 
@@ -3186,18 +3207,21 @@ const fenceDetails = {
 
   console.log(this.gfListData, 'this.gfListData');
   console.log(this._appContext.geoFenceList, 'geoFenceList');
+       this.loading = true;
     this._api.getGeofence(fenceDetails).subscribe(data => {
       // this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
       this.gfListData.push(data);
       // this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
       this.toastr.success("Geofence created successfully");
        this.getAllGFlist()
+            this.loading = false;
       // this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
       // this._trackerUsers.sendGfList(this.gfListData);
       // this.drawGF(gfData.fenceDetails, data['obj']);
       // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: fenceDetails });
     },
     err=>{
+           this.loading = false;
     console.log(err,"eror");
     this.toastr.error("Geofence created failed");
   }

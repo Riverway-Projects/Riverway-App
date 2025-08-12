@@ -83,10 +83,8 @@
               </mat-form-field>
             </div>
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-              <mat-form-field class="w-100">
+              <!-- <mat-form-field class="w-100">
                 <mat-label>Address</mat-label>
-                <!-- <input matInput placeholder="Please enter company address"
-                   formControlName="comAddr" [readonly]="IsNonEditableCompany" autocomplete="off"> -->
                 <input matInput placeholder="Please enter company address" #placesRef="ngx-places"
                   ngx-google-places-autocomplete (onAddressChange)="handleAddressChange1($event)"
                   formControlName="comAddr" class="assign-task-input-fields">
@@ -94,24 +92,41 @@
                 <mat-error *ngIf="addGeofenceForm.get('comAddr')?.hasError('required')">
                   Address is required
                 </mat-error>
-              </mat-form-field>
-              <!-- <div formGroupName="centre" style="display: flex; gap: 1rem;">
-              <mat-form-field appearance="fill">
-                <mat-label>Latitude</mat-label>
-                <input matInput formControlName="lat" />
-                <mat-error *ngIf="addGeofenceForm.get('centre.lat')?.hasError('required')">
-                  Latitude is required
-                </mat-error>
-              </mat-form-field>
+              </mat-form-field> -->
+                    <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
+                    ngx-google-places-autocomplete
+                    #placesRef="ngx-places" 
+                    [options]="autocompleteOptions"
+                    (paste)="onPaste($event,placesRef)"
+                    (focus)="triggerDropdown()"
+                    (onAddressChange)="handleAddressChange($event)"
+                    (input)="handleInputChange($event,placesRef);"
+                     formControlName="address" class="assign-task-input-fields address-input">
+                    <!-- <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && !noAddressFound" class=" email_error_message" style="color: red">
+                      <p class="validation-text">Please Enter Address</p>
+                    </div>
+                    <div *ngIf="noAddressFound" class="no-address">
+                      <p class="validation-text">No matching address found.</p>
+                    </div>
+                    <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && !noAddressFound && finaladdrshow" class="no-address">
+                      <p class="validation-text"> please select from list </p>
+                    </div> -->
+                    <!-- Empty field -->
+<div *ngIf="addGeofenceForm.get('address')?.hasError('required') && 
+            addGeofenceForm.get('address')?.touched" class="email_error_message" style="color: red">
+  <p class="validation-text">Please Enter Address</p>
+</div>
 
-              <mat-form-field appearance="fill">
-                <mat-label>Longitude</mat-label>
-                <input matInput formControlName="lon" />
-                <mat-error *ngIf="addGeofenceForm.get('centre.lon')?.hasError('required')">
-                  Longitude is required
-                </mat-error>
-              </mat-form-field>
-            </div> -->
+<!-- Typed but not selected -->
+<div *ngIf="finaladdrshow && !currentAddres.addr && addGeofenceForm.value.address" class="no-address">
+  <p class="validation-text">Please select an address from the list</p>
+</div>
+
+<!-- No match found from API -->
+<div *ngIf="noAddressFound" class="no-address">
+  <p class="validation-text">No matching address found.</p>
+</div>
+
 
             </div>
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
@@ -123,13 +138,13 @@
                 </mat-error>
               </mat-form-field>
             </div>
-            <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+            <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
               <mat-checkbox formControlName="visible">Visible</mat-checkbox>
               <mat-error *ngIf="addGeofenceForm.get('visible')?.hasError('mustBeTrue')">
                 Must be checked
               </mat-error>
             </div>
-              <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+              <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
                   <mat-checkbox formControlName="active">Active</mat-checkbox>
                   <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
                     Must be checked
@@ -195,18 +210,18 @@
                 [disabled]="isAddDisabled()">Add More</button> -->
                 <div class="row">
                 <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-                  <button class="w-100 text-white fw-bold" mat-raised-button color="primary" type="submit"(click)="showGeofenceTableFun()" >Cancel</button>
+                  <button class="w-100 text-white fw-bold mb-2" mat-raised-button color="primary" type="submit"(click)="showGeofenceTableFun()" >Cancel</button>
                 </div>
                  <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-                   <button class="w-100 text-white geofenceSubmit-btn" mat-raised-button  type="submit" [disabled]="!addGeofenceForm.valid">Submit</button>
+                   <button class="w-100 text-white geofenceSubmit-btn mb-2" mat-raised-button  type="submit" [disabled]="!addGeofenceForm.valid">Submit</button>
                 </div>
                   </div>
               </div>
           </form>
-          <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
-              <button *ngIf="showTable" class="createGeofence-btn w-100" mat-button (click)="showGeofenceFormFun()">Create Geofence</button>
+          <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-2">
+              <button *ngIf="showTable" class="createGeofence-btn w-100 mb-2" mat-button (click)="showGeofenceFormFun()">Create Geofence</button>
           </div>
-            <div class="col-12 col-sm-12 col-md-10 col-lg-10 col-xl-10" *ngIf="showTable">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-10" *ngIf="showTable">
             <div class="form-group  mt-3 mt-md-0">
               <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
             </div>
@@ -310,7 +325,7 @@
                   <div class="text-right">
                     <div class="custom_checkbox geo-check">
                       <input type="checkbox" id="{{item.gfUUID}}" [checked]="getChecked(item)"
-                        (change)="setCheck(item.gfUUID, $event)" />
+                        (change)="setCheck(item.gfUUID, $event)"  />
                       <label for="{{item.gfUUID}}"></label>
                       <!-- <h1>{{item.gfUUID}}</h1> -->
                     </div>
@@ -335,4 +350,4 @@
 </div>
 <!--Testing-->
 
-<!---Edit Popu start-->
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading> 

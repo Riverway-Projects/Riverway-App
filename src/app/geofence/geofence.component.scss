@@ -57,7 +57,9 @@
   position: absolute;
   top: 80px;
 }
-
+// .show, .hide{
+//    text-decoration: underline;
+// }
 /* .show_hide_gficon {
   display: none !important;
 } */
@@ -228,6 +230,21 @@ span.activenew {
     font-size: 22px;
     padding: 0px 15px;
     cursor: pointer;
+}
+.address-input{
+      width: 100%;
+    /* margin: 14px 60px !important; */
+    margin: 10px 0px;
+    height: 20px;
+    border: none;
+    border-bottom: 1px solid gray;
+    position: relative;
+    top: 15px;
+    margin-bottom: 25px;
+}
+.validation-text{
+  position: relative;
+    top: 5px;
 }
 /************ responsive table css start ***************/
 ::ng-deep .responsive-table{
@@ -493,12 +510,15 @@ span.activenew {
    .mat-dialog-container {
         // min-width: 280px !important;
         // // max-height: 400px !important;
-        // resize: none !important;
+        resize: none !important;
         // height: 180px;
-        padding: 15px 0px;
-        padding: 10px 0px 0px 0px;
+        // padding: 15px 0px;
+        // padding: 10px 0px 0px 0px;
+        max-width: 70%;
+        margin: 0 auto;
         overflow-x: hidden;
         overflow-y: hidden;
+        padding: 0px;
     
     }
     .btn:disabled, .btn.disabled, fieldset:disabled .btn {
@@ -527,6 +547,17 @@ span.activenew {
         font-weight: bold;
         color: #ffffff;
         background-color: #fb8417;
+    }
+    .custom-padding{
+      padding: 0px 24px;
+    }
+    .popup-title{
+      padding: 24px 24px 0px 24px;
+      margin-bottom: 0px;
+    }
+    .edit-popup{
+     max-height: 300px;
+     overflow: auto;
     }
 }   
 
