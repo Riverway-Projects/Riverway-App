@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test385 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test386 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -178,11 +178,16 @@
 
   <!-- (click)="showLogin = true"
    *ngIf="!appContext.currentUser && !appContext.currentUser?.verifiedemail" *ngIf="!getvalue" -->
-  <button  (click)="registerpopuplogin()"  mat-menu-item 
+  <button *ngIf="!getvalue"  (click)="registerpopuplogin()"  mat-menu-item 
    >
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
+  <button *ngIf="appContext.currentUser"  (click)="logout()"  mat-menu-item 
+  >
+   <img src="assets/img/qr_code-24px.svg" alt="" />
+   <span>Logout</span>
+ </button>
 </mat-menu>
 
 <nz-modal [(nzVisible)]="showRegister" [(nzTitle)]="signUpTitle" [nzFooter]="modalRegister"
