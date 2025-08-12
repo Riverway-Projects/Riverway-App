@@ -2,7 +2,9 @@ import {
   Component, Injectable, OnInit, Sanitizer, HostBinding, Input, ComponentFactoryResolver,
   Injector, HostListener, ViewChild, ElementRef, Output, EventEmitter, ViewContainerRef,
   ChangeDetectorRef,
-  Inject
+  Inject,
+  ViewChildren,
+  QueryList
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgxScannerQrcodeComponent } from 'ngx-scanner-qrcode';
@@ -18,7 +20,7 @@ import { LocationEventService } from "../service/tracker-location.service";
 import * as $ from 'jquery';
 import { MarkerComponent } from '../marker/marker.component';
 import { environment } from '../../environments/environment';
-import { MapsAPILoader } from '@agm/core';
+import { AgmCircle, MapsAPILoader } from '@agm/core';
 import { ToastrService } from 'ngx-toastr';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../service/api.service';
@@ -33,6 +35,8 @@ import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-comin
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
 import { Dialog } from 'primeng/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
+import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
+import { EditGeofencePopup } from '../geofence/geofence.component';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -117,6 +121,9 @@ export class MapComponent {
 radius = 50;
 radiusLat = 12.9956245;
 radiusLong = 77.6848065;
+  circleLat = 12.9956245;
+  circleLng = 77.6848065;
+  circleRadius = 500;
 previous: any;
 emailEditField:boolean = false;
 mobileEditField:boolean = false;
@@ -206,6 +213,7 @@ mobileEditField:boolean = false;
     },
  
   ]
+  mapInstance;
   assignTaskForm: FormGroup;
   selectedTaskForm: FormGroup;
   taskAssignIndex:number = null;
@@ -273,6 +281,10 @@ distance:any;
   selectedfinalpickupaddressValue:any
   selectedpickupaddressValue: any;
   companysettingDetailsData:any;
+  riderList = [];
+@ViewChildren(AgmCircle) circleDirectives!: QueryList<AgmCircle>;
+isMapReady:boolean = false;
+circleListenersInitialized = false;
   constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -284,7 +296,7 @@ distance:any;
      private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
     private trackerApiSocketService: TrackerApiSocketService,
-    private domsanitizer: DomSanitizer
+    private domsanitizer: DomSanitizer, private dialogRef: MatDialogRef<EditGeofencePopup>
   ) {
  
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -314,7 +326,43 @@ distance:any;
  
   ngAfterViewInit() {
     this.trackerDialog.maximized = true; // Set the dialog to fullscreen
+  
   }
+
+//    setupCircleEvents() {
+//     this.mapsAPILoader.load().then(() => {
+//       const circles = this.circleDirectives.toArray();
+// console.log(circles,"circles")
+//       if (!circles.length) {
+//         console.warn('No circles found yet');
+//         return;
+//       }
+
+//       circles.forEach((circleDirective, index) => {
+//         const nativeCircle = circleDirective['_circle'];
+//         const item = this.gfListData[index];
+//         console.log(nativeCircle,circleDirective['_circle'],"circleDirective['_circle']")
+// console.log(item,"item")
+//         if (nativeCircle && item) {
+//           alert("if")
+//           nativeCircle.addListener('center_changed', () => {
+//             alert("center")
+//             const center = nativeCircle.getCenter();
+//             this.onCenterChanged(item, {
+//               lat: center.lat(),
+//               lng: center.lng()
+//             });
+//           });
+
+//           nativeCircle.addListener('radius_changed', () => {
+//             const radius = nativeCircle.getRadius();
+//             this.onRadiusChanged(item, radius);
+//           });
+//         }
+//       });
+//     });
+//   }
+
   ngOnInit() {
     
     setTimeout(() => {
@@ -367,6 +415,7 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
           if(this.currentPosition){
           this._api.getAllUsersForEvent().subscribe((users) => {
             let userList = users['data'];
+            this.riderList = users['data'];
             this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
             // for (let user in userList) {
             //   if (userList[user]['userUUID'] != this.userObj['userUUID']) {
@@ -585,9 +634,9 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
      
     });
   
-   // this.getAllGFlist();
+   this.getAllGFlist();
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-      this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
+      // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
       //  for(let i = 0;i < this.userListData?.length;i++){
       //     if(this.userListData[i]?.userUUID !== res?.userObject?.userUUID){
       //       alert("true")
@@ -1008,6 +1057,7 @@ for(let i = 0;i < this.userListData?.length;i++){
 },6000)
  
   }
+  
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
@@ -1259,8 +1309,14 @@ companyaddressPopupFun(){
    
   }
   onMapReady(map: google.maps.Map) {
+    // alert("map ready")
     this.map = map;
-   
+    this.mapInstance = map;
+    // setTimeout(()=>{
+    //   this.isMapReady = true;
+    //   alert("ready")
+    // },25000)
+    
   }
    // Function to fit bounds based on overlay coordinates
    showAllMarkers() {
@@ -1566,28 +1622,158 @@ onFocusOutEventForUsername(ev,i){
   //     }
   //     });
   //   }
-  // }
-  
-  getAllGFlist(){
-    this._api.getAllGFDetails().subscribe(data => {
-      this._logger.info("UI","getAllGFDetails API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
-      this._appContext.geoFenceList = [];
-      let gfList = data['gfList'];
-      this.gfListData = data['gfList'];
-      if (this.gfListData.length > 0) {
-        for(let i = 0; i < this.gfListData?.length;i++){
-          setTimeout(()=>{
-          this._appContext.geoFenceList.push(this.gfListData[i]['geofence']['fenceDetails']); 
-    },500)
-  
-        }
-       
-      }
-    },err=>{
-      this._logger.error("UI","getAllGFDetails API error",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
-    })
+  // }EditGeofencePopup
+onCircleClick(circleData: any, index: number): void {
+  this.dialog.open(EditGeofencePopup, {
+  width: '1000px',
+  height: '400px',
+  panelClass: 'editGeofence',
+  disableClose: true,
+  data: {
+    geofence: circleData,
+    index: index,
   }
- 
+}).afterClosed().subscribe((updatedFence) => {
+  if (updatedFence) {
+    console.log('✅ Updated geofence received after dialog close:', updatedFence);
+    this.gfListData[index] = updatedFence;
+    this.loading = true;
+
+    this._api.updateGeofence(updatedFence).subscribe({
+      next: () => {
+        this.toastr.success("Geofence updated successfully");
+        this.getAllGFlist();
+        this.loading = false;
+      },
+      error: () => {
+        this.toastr.error('Failed to update geofence'); // ✅ Only shown on actual failure
+        this.loading = false;
+      }
+    });
+
+  } else {
+    console.log('ℹ️ Edit dialog closed without saving.');
+    // ✅ No toast needed here — user just canceled
+    // this.toastr.info('Geofence edit canceled');
+  }
+});
+}
+getAllGFlist(){
+  this._api.getAllGFDetails().subscribe((data: any) => {
+    const gfListRaw = data?.data || [];
+
+    // Normalize each item: ensure `visible` is a boolean
+    this.gfListData = gfListRaw.map((item: any) => {
+      item.visible = item.visible === true || item.visible === "true";
+      item.active = item.active === true || item.active === "true";
+      return item;
+    }); 
+    this.gfListData = (data?.data || []).map((item: any) => ({
+  ...item,
+  radius: Number(item.radius),               // convert to number
+  visible: Boolean(item.visible),
+  gfUsers: item.gfUsers || [] // ✅ preserve original users
+}));
+   
+
+    this._appContext.geoFenceList = this.gfListData;
+// setTimeout(() => {
+//   this.attachAgmCircleEvents();
+// }, 2500);
+    
+    console.log(this.gfListData, "Normalized getAllGFDetails");
+    // console.log(this.circleDirectives,"this.circleDirectives")
+     
+  }, err => {
+    // Error handling (optional logging)
+  });
+}
+attachAgmCircleEvents(retries = 10) {
+  this.circleDirectives.forEach((circleDirective, index) => {
+    let attempts = 0;
+
+    const waitForNative = () => {
+      const nativeCircle = (circleDirective as any)._circle;
+
+      if (nativeCircle) {
+        google.maps.event.addListener(nativeCircle, 'radius_changed', () => {
+          // alert("radius")
+          const radius = nativeCircle.getRadius();
+          console.log(`Radius changed [${index}]:`, radius);
+          this.gfListData[index].radius = radius;
+        });
+
+        google.maps.event.addListener(nativeCircle, 'center_changed', () => {
+          // alert("center")
+          const center = nativeCircle.getCenter();
+          console.log(`Center changed [${index}]:`, center.toJSON());
+          this.gfListData[index].centre.lat = center.lat();
+          this.gfListData[index].centre.lon = center.lng();
+        });
+      } else {
+        if (++attempts < retries) {
+          setTimeout(waitForNative, 300);
+        } else {
+          console.error(`❌ nativeCircle never became available for circle ${index}`);
+        }
+      }
+    };
+
+    waitForNative();
+  });
+}
+ onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+  // alert("center")
+  console.log('Center Changed:', event);
+  this.gfListData[index].centre.lat = event.lat;
+  this.gfListData[index].centre.lon = event.lng;
+    this.saveGeofenceUpdate(index);
+}
+
+// onCircleRadiusChange(newRadius: number, index: number) {
+//   alert("radius")
+//   console.log('Radius Changed:', newRadius);
+//   this.gfListData[index].radius = newRadius;
+// }
+// onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+//   this.gfListData[index].centre.lat = event.lat;
+//   this.gfListData[index].centre.lon = event.lng;
+
+//   this.saveGeofenceUpdate(index);
+// }
+
+onCircleRadiusChange(newRadius: number, index: number) {
+  this.gfListData[index].radius = newRadius;
+
+  this.saveGeofenceUpdate(index);
+}
+
+// saveGeofenceUpdate(index: number) {
+//   const updatedGF = this.gfListData[index];
+
+//   this._api.updateGeofence(updatedGF).subscribe({
+//     next: () => this.toastr.success('Geofence updated successfully'),
+//     error: () => this.toastr.error('Failed to update geofence')
+//   });
+// }
+saveGeofenceUpdate(index: number) {
+  this.loading = true; // Start loader
+
+  const updatedGF = this.gfListData[index];
+
+  this._api.updateGeofence(updatedGF).subscribe({
+    next: () => {
+      this.toastr.success('Geofence updated successfully');
+      this.loading = false; // Stop loader on success
+    },
+    error: () => {
+      this.toastr.error('Failed to update geofence');
+      this.loading = false; // Stop loader on error
+    }
+  });
+}
+
+
   //  public updateMarkers(msg:any){
   //   this.agmMarkers = [];
   //    for (let i = 0; i < this.userListData?.length;i++) {
@@ -1615,6 +1801,7 @@ onFocusOutEventForUsername(ev,i){
       }
     }
     onCircleClicked($event: MouseEvent,data) {
+      console.log('TESTING');
       this.currgeofenceData = data;
       this._appContext.geofenceinfowindowShow = true;
   }
@@ -1831,10 +2018,17 @@ getLat(data){
       var t2 = i?.currentTS;
       return Math.abs(t1.getTime() - t2) / 1000;
     }
-    radiusDragEnd(item,$event: any) {
-      this.radiusLat = $event.coords.lat;
-      this.radiusLong = $event.coords.lng;
+    radiusDragEnd(ev) {
+      // alert("Changes")
+      // this.radiusLat = $event.coords.lat;
+      // this.radiusLong = $event.coords.lng;
     }
+
+onCircleEdited() {
+console.log('Testing1')
+}
+
+
  
     event(type,$event) {
       this.radius = $event;
@@ -2605,14 +2799,24 @@ userInfoShowFun(i,ind){
       return false;
   }
     getCircleLat(item){
-      let spl = item?.geofence?.fenceDetails?.centre.split(',');
-      return parseFloat(spl[0])
+      // console.log('testingData')
+      // let spl = item?.geofence?.fenceDetails?.centre.split(',');
+      return parseFloat(item)
+      
+        // const lat = parseFloat(item);
+        // return isNaN(lat) ? 0 : lat;
     }
     getCircleLng(item){
-      let spl = item?.geofence?.fenceDetails?.centre.split(',');
-      return parseFloat(spl[1])
+      // let spl = item?.geofence?.fenceDetails?.centre.split(',');
+      return parseFloat(item)
+        // const lng = parseFloat(item);
+        // return isNaN(lng) ? 0 : lng;
+    }
+    convertRadius(item){
+      return Number(item)
     }
     radiusChange(ev){
+      // alert("Radius changes")
     }
     trackChangeSel(ev){
       console.log(ev,"totle");
@@ -2931,6 +3135,10 @@ sendRiderMoreInfo(){
   //       this._api.headerDialogMin.next(event.maximized = false);
   // }
   geofenceContinue(gfData){
+  
+    // alert("Geofence trigger")
+    console.log(gfData, "gfDATA checking")
+    /*
     let lati:any = this.currentPosition?.coords?.latitude;
     let long:any = this.currentPosition?.coords?.longitude;
     gfData.fenceDetails.centre = `${lati},${long}`;
@@ -2940,7 +3148,7 @@ sendRiderMoreInfo(){
     console.log(gfData,"gfData")
     this.gfListData.push(data);
     console.log(this.gfListData,"this.gfListData")
-    this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
+    this._appContext.geoFenceList.push(data['geofence'].fenceDetails);*/
     // this._api.getGeofence(gfData).subscribe(data => {
     //   this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
     //   this.gfListData.push(data);
@@ -2950,7 +3158,92 @@ sendRiderMoreInfo(){
     //   // this.drawGF(gfData.fenceDetails, data['obj']);
     //   // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     // });
+// GF added code start
+
+  const latitude: any = this.currentPosition?.coords?.latitude;
+  const longitude: any = this.currentPosition?.coords?.longitude;
+// const latitude: string = String(this.currentPosition?.coords?.latitude);
+// const longitude: string = String(this.currentPosition?.coords?.longitude);
+  // const fenceDetails = {
+  //   name: gfData?.fenceDetails?.fenceName || 'new fg',
+  //   type: gfData?.fenceDetails?.type || 'circle',
+  //   centre: {
+  //     lat: latitude,
+  //     lon: longitude
+  //   },
+  //   radius: gfData?.fenceDetails?.radius || 200,
+  //   visible: true,
+  //   active: true
+  // };
+const fenceDetails = {
+  name: gfData?.fenceDetails?.name || 'New Geofence Fence',
+  type: 'circle',
+  centre: {
+    addr: gfData?.fenceDetails?.centre?.addr || '',
+    lat: gfData?.fenceDetails?.centre?.lat ?? 0,
+    lon: gfData?.fenceDetails?.centre?.lon ?? 0
+  },
+  radius: +gfData?.fenceDetails?.radius || 200,
+  visible: gfData?.fenceDetails?.visible ?? true,
+  active: gfData?.fenceDetails?.active ?? true,
+  gfUsers: (gfData?.fenceDetails?.gfUsers || []).map((user: any) => {
+    const rider = this.riderList.find(r => 
+      r.userUUID === user.userUUID || 
+      r.userName === user.riderName // fallback if gfData stores userName instead
+    );
+    return {
+      userUUID: rider?.userUUID || '',
+      distanceUnit: user.distanceUnit?.toLowerCase() || 'm',
+      distance: +user.distance || 100
+    };
+  })
+};
+
+  // // Push to gfListData
+  // this.gfListData.push({ geofence: fenceDetails });
+
+  // // Push directly to geoFenceList array
+  // this._appContext.geoFenceList.push(fenceDetails);
+
+  console.log(this.gfListData, 'this.gfListData');
+  console.log(this._appContext.geoFenceList, 'geoFenceList');
+       this.loading = true;
+    this._api.getGeofence(fenceDetails).subscribe(data => {
+      // this._logger.info("UI","geofence added API response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:data});
+      this.gfListData.push(data);
+      // this._appContext.geoFenceList.push(data['geofence'].fenceDetails);
+      this.toastr.success("Geofence created successfully");
+       this.getAllGFlist()
+            this.loading = false;
+      // this._logger.info("UI","sending to geofence list tracking users socket",{data:this.gfListData});
+      // this._trackerUsers.sendGfList(this.gfListData);
+      // this.drawGF(gfData.fenceDetails, data['obj']);
+      // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: fenceDetails });
+    },
+    err=>{
+           this.loading = false;
+    console.log(err,"eror");
+    this.toastr.error("Geofence created failed");
   }
+  );
+// GF added code end
+}
+
+//drag Geofence start
+
+
+//drag Geofence end
+
+
+
+
+
+
+
+
+
+
+
   // close() {
   //   this.hide.emit(true);
   // }

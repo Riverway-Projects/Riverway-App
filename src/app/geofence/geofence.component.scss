@@ -57,7 +57,9 @@
   position: absolute;
   top: 80px;
 }
-
+// .show, .hide{
+//    text-decoration: underline;
+// }
 /* .show_hide_gficon {
   display: none !important;
 } */
@@ -110,18 +112,24 @@ span.activenew {
 .newlinkfency i{
   margin-right: 5px;
 }
+.createGeofence-btn{
+ background: #fb8417;
+ color: #ffffff;
+ font-weight: bold;
+}
+
 .geo-fence-table {
   /* max-height: 500px; */
   max-height: 400px;
   overflow-y: auto;
 }
 
-.geo-fence-table .titlename{
+/* .geo-fence-table .titlename{
   cursor: pointer;
-}
-.geo-fence-table .titlename:hover{
+} */
+/* .geo-fence-table .titlename:hover{
   text-decoration: underline;
-}
+} */
 
 /*************************************/
 /* floating msg start */
@@ -223,6 +231,21 @@ span.activenew {
     padding: 0px 15px;
     cursor: pointer;
 }
+.address-input{
+      width: 100%;
+    /* margin: 14px 60px !important; */
+    margin: 10px 0px;
+    height: 20px;
+    border: none;
+    border-bottom: 1px solid gray;
+    position: relative;
+    top: 15px;
+    margin-bottom: 25px;
+}
+.validation-text{
+  position: relative;
+    top: 5px;
+}
 /************ responsive table css start ***************/
 ::ng-deep .responsive-table{
   .table {
@@ -232,8 +255,13 @@ span.activenew {
     padding: 0;
     width: 100%;
     table-layout: fixed;
+ 
   }
-  
+  table thead{
+    position: sticky;
+    top: 0px;
+    z-index: 1;
+  }
   table caption {
     font-size: 1.5em;
     margin: .5em 0 .75em;
@@ -364,9 +392,25 @@ span.activenew {
 .responsive-card-table {
   border-collapse: collapse;
   width: 100%;
-  margin-top: 15px;
+  // margin-top: 15px;
+    height: 300px;
+    overflow: scroll;
 }
-
+.deleteGeofence-btn{
+  background-color: #e74c3c;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+.deleteGeofence-Icon{
+    font-size: 20px;
+    position: relative;
+    top: 3px;
+}
+.geofenceSubmit-btn{
+  background-color: #fb8417;
+  font-weight: bold;
+}
 .responsive-card-table.unstriped tbody {
   background-color: transparent;
 }
@@ -460,3 +504,62 @@ span.activenew {
 }
 }
 /* table css end */
+
+// edit geofence popup css start
+::ng-deep .editGeofence{
+   .mat-dialog-container {
+        // min-width: 280px !important;
+        // // max-height: 400px !important;
+        resize: none !important;
+        // height: 180px;
+        // padding: 15px 0px;
+        // padding: 10px 0px 0px 0px;
+        max-width: 70%;
+        margin: 0 auto;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        padding: 0px;
+    
+    }
+    .btn:disabled, .btn.disabled, fieldset:disabled .btn {
+        pointer-events: none;
+        opacity: 0.65;
+        background: #808080fa !important;
+    }
+    .delete-popup-cancel-btn{
+        width: 50%;
+        float: left;
+        height: 45px;
+        background-color: #FFFFFF;
+        color: #707070;
+        border-radius: 0px;
+        position: relative;
+        top: 0px !important;
+        border: 1.5px solid #00000045;
+        font-weight: bold;
+        opacity: 0.7;
+    }
+    .close-popup-btn{
+        position: relative;
+        top: 0px !important;
+        height: 45px;
+        width: 50%;
+        font-weight: bold;
+        color: #ffffff;
+        background-color: #fb8417;
+    }
+    .custom-padding{
+      padding: 0px 24px;
+    }
+    .popup-title{
+      padding: 24px 24px 0px 24px;
+      margin-bottom: 0px;
+    }
+    .edit-popup{
+     max-height: 300px;
+     overflow: auto;
+    }
+}   
+
+
+//edit geofence popup css end

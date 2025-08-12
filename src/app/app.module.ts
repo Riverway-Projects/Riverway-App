@@ -130,7 +130,7 @@ import { createGroupService } from './map/map.component';
 import { TipComponent } from './tip/tip.component';
 import { TipGeofenceComponent } from './tip-geofence/tip-geofence.component';
 import { MyFilterPipe } from './pipes/filter';
-import { GeofenceComponent } from './geofence/geofence.component';
+import { EditGeofencePopup, GeofenceComponent } from './geofence/geofence.component';
 import { GeofencemarkerComponent } from './geofence/geofencemarker/geofencemarker.component';
 import { GeofenceinfowindowComponent } from './geofence/geofenceinfowindow/geofenceinfowindow.component';
 import { GeofenceshapeComponent } from './geofence/geofenceshape/geofenceshape.component';
@@ -239,11 +239,12 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     TermsAndconditionsComponent,
     PrivacyComponent,
     FaqComponent,
-    CompanyAddressPopup
+    CompanyAddressPopup,
+    EditGeofencePopup
   ],
   entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,
   UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,
-  CompanySettingsPopup,OtpPopup,CompanyAddressPopup],
+  CompanySettingsPopup,OtpPopup,CompanyAddressPopup, EditGeofencePopup],
   imports: [
     MatDividerModule,
     FormsModule,
