@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test386 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test387 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -183,7 +183,7 @@
     <img src="assets/img/qr_code-24px.svg" alt="" />
     <span>Login</span>
   </button>
-  <button *ngIf="appContext.currentUser"  (click)="logout()"  mat-menu-item 
+  <button *ngIf="appContext.currentUser?.email"  (click)="logout()"  mat-menu-item 
   >
    <img src="assets/img/qr_code-24px.svg" alt="" />
    <span>Logout</span>
