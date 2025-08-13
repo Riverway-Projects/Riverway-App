@@ -1411,4 +1411,53 @@ exitGroup(data){
       error => this.error('rider info added unsucessfully!', error)
     ))
   }
+
+  // Customer Notification Preference Methods
+  setCustomerNotificationPreferences(data: any, token: string) {
+    let url = this.util.getCustomerUrl('setPreferences');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    
+    return this._http.post(url, data, {
+      headers,
+      withCredentials: true
+    }).pipe(tap(
+      data => this.log('set customer notification preferences successfully!', data),
+      error => this.error('set customer notification preferences unsuccessfully!', error)
+    ));
+  }
+
+  updateCustomerNotificationPreferences(data: any, token: string) {
+    let url = this.util.getCustomerUrl('updatePreferences');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    
+    return this._http.put(url, data, {
+      headers,
+      withCredentials: true
+    }).pipe(tap(
+      data => this.log('update customer notification preferences successfully!', data),
+      error => this.error('update customer notification preferences unsuccessfully!', error)
+    ));
+  }
+
+  getCustomerNotificationPreferences(token: string, customerId?: string) {
+    let url = this.util.getCustomerUrl('getPreferences');
+    if (customerId) {
+      url += `?customerId=${customerId}`;
+    }
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    
+    return this._http.get(url, {
+      headers,
+      withCredentials: true
+    }).pipe(tap(
+      data => this.log('get customer notification preferences successfully!', data),
+      error => this.error('get customer notification preferences unsuccessfully!', error)
+    ));
+  }
 }

@@ -38,7 +38,10 @@ export class APIInterceptor implements HttpInterceptor {
     // let ulmId = sessionStorage.getItem("ulm_sid");
     if(httpRequest?.url.includes("customer/taskInfo?ots") || 
       httpRequest?.url.includes("customer/updateDetails") ||
-      httpRequest?.url.includes("customer/feedback")){
+      httpRequest?.url.includes("customer/feedback") ||
+      httpRequest?.url.includes("customer/setPreferences") ||
+      httpRequest?.url.includes("customer/updatePreferences") ||
+      httpRequest?.url.includes("customer/getPreferences")){
     }else{
     if(
       httpRequest?.url.includes("admin/closeTask") ||

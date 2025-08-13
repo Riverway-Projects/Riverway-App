@@ -29,7 +29,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 
 import { SidebarComponent } from './sidebar/sidebar.component';
-import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
+import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from './header/header.component';
 
 @NgModule({
   imports: [
@@ -59,8 +59,8 @@ import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
     NzButtonModule,
     NzModalModule,
   ],
-  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
-  exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
+  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup, DeliveryNotificationModal],
+  exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup, DeliveryNotificationModal],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class HeaderNsidebarModule {
