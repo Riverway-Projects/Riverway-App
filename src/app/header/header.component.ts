@@ -268,9 +268,10 @@ export class HeaderComponent implements OnInit {
         this.emailControl.updateValueAndValidity();
         this.otpRegisterControl.updateValueAndValidity();
       }
-      else if(e.statusCode == 409){
+      else {
         this.appContext.showSnackBar('error',e?.message, 2000);
         this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
+        this.isConfirmLoading = false;
         // this.registerCancel();
       }
     },err=>{
@@ -278,16 +279,16 @@ export class HeaderComponent implements OnInit {
       
       this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
       // this.registerCancel();
-      if(err?.error?.statusCode == 409){
+      // if(err?.error?.statusCode == 409){
       
-        this.isConfirmLoading = false;
-        this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+        // this.isConfirmLoading = false;
+        // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
         // this.registerCancel();
-      }else{
+      // }else{
         this.isConfirmLoading = false;
-        this.appContext.showSnackBar('error',err?.error?.message, 2000);
-        this.registerCancel();
-      }
+        this.appContext.showSnackBar('error',err?.error?.message, 5000);
+      //   this.registerCancel();
+      // }
 
     })
     }else{
@@ -308,26 +309,29 @@ export class HeaderComponent implements OnInit {
             this.otpRegisterControl.setValidators(Validators.required);
             this.emailControl.updateValueAndValidity();
             this.otpRegisterControl.updateValueAndValidity();
-          }else if(e.statusCode == 409){
+          }else {
+            this.isConfirmLoading = false;
             this.appContext.showSnackBar('error',e?.message, 4000);
             this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
             // this.registerCancel();
           }
         },err=>{
           console.log(err,"err checking ")
-          // this.appContext.showSnackBar('error',err?.error?.message, 2000);
+          this.isConfirmLoading = false;
+          this.appContext.showSnackBar('error',err?.error?.message, 2000);
           this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
+         
           // this.registerCancel();
-          if(err?.error?.statusCode == 409){
+          // if(err?.error?.statusCode == 409){
       
-            this.isConfirmLoading = false;
-            this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
-            // this.registerCancel();
-          }else{
-            this.isConfirmLoading = false;
-            this.appContext.showSnackBar('error',err?.error?.message, 2000);
-            this.registerCancel();
-          }
+          //   this.isConfirmLoading = false;
+          //   this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+          //   // this.registerCancel();
+          // }else{
+          //   this.isConfirmLoading = false;
+          //   this.appContext.showSnackBar('error',err?.error?.message, 2000);
+          //   this.registerCancel();
+          // }
         })
       },err=>{
         this.appContext.showSnackBar('error',err?.error?.message, 2000);
@@ -356,7 +360,8 @@ export class HeaderComponent implements OnInit {
         // this.emailControl.updateValueAndValidity();
         // this.otpRegisterControl.updateValueAndValidity();
       }
-      else if(e.statusCode == 409){
+      else{
+        this.isConfirmLoading = false;
         this.appContext.showSnackBar('error',e?.message, 2000);
         this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
         // this.registerCancel();
