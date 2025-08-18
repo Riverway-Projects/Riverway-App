@@ -974,3 +974,11 @@ and (orientation : landscape) {
   padding: 24px;
 }
 }
+::ng-deep .geofence-dialog-panel{
+      .mat-dialog-container {
+        min-width: 1000px !important;
+        min-height: 400px !important;
+        max-height: 600px !important;
+        resize: none !important;
+    }
+}

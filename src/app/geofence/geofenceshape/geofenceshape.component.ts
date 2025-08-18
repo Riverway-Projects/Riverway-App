@@ -154,7 +154,7 @@ export class GeofenceshapeComponent  {
     radiusChanged() {
       this.geofenceDetails['radius'] = this.gfCircle.getRadius();
       this._logger.info("UI", "Geo Fence radius changed", {component: "Geofenceshape", gfUUID: this.geoFenceObj['gfUUID'], fenceId: this.geoFenceObj['fenceId'], radius: this.gfCircle.getRadius()});
-      this.apiService.updateGeofence(this.geoFenceObj['fenceId'], this.geofenceDetails).subscribe(data => {
+      this.apiService.updateGeofence(this.geofenceDetails).subscribe(data => {
         this.geofenceDetails = data['obj'];
       });
 
@@ -170,7 +170,7 @@ export class GeofenceshapeComponent  {
       let centre = latgf + "," + lnggf;
       this.geofenceDetails['centre'] = centre;
       this._logger.info("UI", "Geo Fence center changed", {component: "Geofenceshape", gfUUID: this.geoFenceObj['gfUUID'], fenceId: this.geoFenceObj['fenceId'], center: this.geofenceDetails['centre']});
-      this.apiService.updateGeofence(this.geoFenceObj['fenceId'], this.geofenceDetails).subscribe(data => {
+      this.apiService.updateGeofence(this.geofenceDetails).subscribe(data => {
         this.geofenceDetails = data['obj'];
       });
     }
@@ -318,7 +318,7 @@ this.appContext['currentmapCenter'] = mapCenter;
     }
 
     getGFCircleReference() {
-      // alert("getGFCircleReference")
+      alert("getGFCircleReference")
       return {gfCircle: this.gfCircle, fenceDetails: this.geoFenceObj};
     }
 

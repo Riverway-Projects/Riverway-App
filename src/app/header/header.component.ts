@@ -13,6 +13,8 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { TrackerApiService } from "../service/tracker-api.service";
 import { LoggerService } from "../service/logger/logger.service";
 import { FormControl, Validators } from "@angular/forms";
+import { LocationEventService } from "../service/tracker-location.service";
+import { EventService } from "../service/event.service";
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -67,6 +69,8 @@ export class HeaderComponent implements OnInit {
     public dialog: MatDialog,
     private domsanitizer: DomSanitizer,
     private _logger: LoggerService,
+    private locservice: LocationEventService,
+    private _event: EventService,
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -231,14 +235,14 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  logout() {
+  // logout() {
     // if(this.appContext.currentActiveMeeting)
     //   this.appContext.currentActiveMeeting.disconnectUser();
 
     // this.api.leaveEvent().subscribe(e => {
     //   location.reload();
     // })
-  }
+  // }
 
   closeLogs() {
     this.showLogs = false;
@@ -264,16 +268,27 @@ export class HeaderComponent implements OnInit {
         this.emailControl.updateValueAndValidity();
         this.otpRegisterControl.updateValueAndValidity();
       }
-      else if(e.statusCode == 409){
+      else {
         this.appContext.showSnackBar('error',e?.message, 2000);
         this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-        this.registerCancel();
+        this.isConfirmLoading = false;
+        // this.registerCancel();
       }
     },err=>{
       console.log(err,"err checking")
-      this.appContext.showSnackBar('error',err?.error?.message, 2000);
+      
       this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-      this.registerCancel();
+      // this.registerCancel();
+      // if(err?.error?.statusCode == 409){
+      
+        // this.isConfirmLoading = false;
+        // this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+        // this.registerCancel();
+      // }else{
+        this.isConfirmLoading = false;
+        this.appContext.showSnackBar('error',err?.error?.message, 5000);
+      //   this.registerCancel();
+      // }
 
     })
     }else{
@@ -294,16 +309,29 @@ export class HeaderComponent implements OnInit {
             this.otpRegisterControl.setValidators(Validators.required);
             this.emailControl.updateValueAndValidity();
             this.otpRegisterControl.updateValueAndValidity();
-          }else if(e.statusCode == 409){
+          }else {
+            this.isConfirmLoading = false;
             this.appContext.showSnackBar('error',e?.message, 4000);
             this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
-            this.registerCancel();
+            // this.registerCancel();
           }
         },err=>{
-          console.log(err,"err checking")
+          console.log(err,"err checking ")
+          this.isConfirmLoading = false;
           this.appContext.showSnackBar('error',err?.error?.message, 2000);
           this._logger.error("UI", "registerMailForOtp error", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:err});
-          this.registerCancel();
+         
+          // this.registerCancel();
+          // if(err?.error?.statusCode == 409){
+      
+          //   this.isConfirmLoading = false;
+          //   this.appContext.showSnackBar('error',"This email is already registered. Try logging in instead.", 4000);
+          //   // this.registerCancel();
+          // }else{
+          //   this.isConfirmLoading = false;
+          //   this.appContext.showSnackBar('error',err?.error?.message, 2000);
+          //   this.registerCancel();
+          // }
         })
       },err=>{
         this.appContext.showSnackBar('error',err?.error?.message, 2000);
@@ -332,7 +360,8 @@ export class HeaderComponent implements OnInit {
         // this.emailControl.updateValueAndValidity();
         // this.otpRegisterControl.updateValueAndValidity();
       }
-      else if(e.statusCode == 409){
+      else{
+        this.isConfirmLoading = false;
         this.appContext.showSnackBar('error',e?.message, 2000);
         this._logger.error("UI", "registerMailForOtp", { component: "header", userUUID: this.appContext.currentUser['userUUID'],mail:this.emailControl.value,res:e});
         // this.registerCancel();
@@ -444,6 +473,31 @@ loginResendotp(){
       this.otpRegisterControl.setValue(null);
       this.otpRegisterControl.clearValidators();
     })
+}
+logout(){
+ if(this.appContext?.eventData?.eventUUID){
+    let ed = {
+      eventUUID:this.appContext?.eventData?.eventUUID
+    }
+    console.log(ed,"ed checking")
+    this.trackerApi.exitGroup(ed).subscribe((res:any)=>{
+      this._logger.info("UI","exitGroup API response",{ component: "header logout",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser?.userUUID,data:res});
+      console.log(res,"exit group response")
+      this._event.disconnectSocketfromclient();
+      this.locservice.disconnectSocketfromclient();
+      localStorage.clear();
+      location.reload();
+      
+    },err=>{
+      this._logger.error("UI","exitGroup API error",{ component: "header",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser['userUUID'],error:err?.error});
+    })
+  }else{
+    localStorage.clear();
+    location.reload();
+  }
+  
+ 
+  
 }
   closeLogin() {
     this.showLogin = false;

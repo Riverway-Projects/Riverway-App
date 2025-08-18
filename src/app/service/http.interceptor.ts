@@ -45,6 +45,7 @@ export class APIInterceptor implements HttpInterceptor {
       httpRequest?.url.includes("admin/unassignTask") ||
       httpRequest?.url.includes("address/pickup") ||
       httpRequest?.url.includes("api/tracker/address") ||
+      httpRequest?.url.includes("api/gf") ||
       httpRequest?.url.includes("api/task/getEventTasks") ||
       httpRequest?.url.includes("task/updateDetails") ||
       httpRequest?.url.includes("task/updateTaskDesc") ||

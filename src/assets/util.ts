@@ -69,6 +69,6 @@ getApiUrlOnly(apiName){
     return this.apiURL + '/api/otp/' + apiName;
   }
   getGfUrl(apiName) {
-    return this.apiURL + '/api/gf/' + apiName;
+    return this.apiURL + '/api/gf' + apiName;
   }
 }

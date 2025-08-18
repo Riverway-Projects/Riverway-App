@@ -963,14 +963,81 @@
   </agm-marker>
     
   </ng-container>
-  <ng-container *ngIf="gfListData?.length > 0">
-  <agm-circle *ngFor="let item of gfListData" [latitude]="getCircleLat(item)" [longitude]="getCircleLng(item)" [radius]="getRadius(item?.geofence?.fenceDetails?.radius)" [fillColor]="'red'"
-  [circleDraggable]="false" [editable]="true" (dragEnd)="radiusDragEnd(item,$event)"
+  <!-- <ng-container *ngIf="gfListData?.length > 0">
+  <agm-circle *ngFor="let item of gfListData" [latitude]="getCircleLat(item?.centre?.lat)" [longitude]="getCircleLng(item?.centre?.lon)" [radius]="convertRadius(item?.radius)" [fillColor]="'red'"
+  [circleDraggable]="true" [editable]="true" (dragEnd)="radiusDragEnd(item,$event)"
     (radiusChange)="event('radiusChange',$event)" (circleClick)="onCircleClicked($event,item)"
   >
 
   </agm-circle> 
+</ng-container> -->
+<!-- isMapReady && -->
+<!-- <ng-container *ngIf="gfListData?.length > 0">
+<agm-circle
+  *ngFor="let cir of gfListData; let cirin = index"
+  [latitude]="cir?.centre?.lat"
+  [longitude]="cir?.centre?.lon"
+  [radius]="cir?.radius"
+  [editable]="true"
+  [draggable]="true"
+  [fillColor]="'rgba(255, 0, 0, 0.3)'"
+  [strokeColor]="'#FF0000'"
+  [circleDraggable]="true"
+  [editable]="true"
+  (centerChange)="onCircleCenterChange($event,cirin)"
+  (radiusChange)="onCircleRadiusChange($event,cirin)">
+</agm-circle>
+</ng-container> -->
+
+<ng-container *ngIf="gfListData?.length > 0">
+  <ng-container *ngFor="let cir of gfListData; let cirin = index">
+    <agm-circle *ngIf="cir?.visible == true"
+  [latitude]="cir?.centre?.lat"
+  [longitude]="cir?.centre?.lon"
+  [radius]="cir?.radius"
+  [editable]="true"
+  [draggable]="true"
+  [fillColor]="'rgba(255, 0, 0, 0.3)'"
+  [strokeColor]="'#FF0000'"
+  [circleDraggable]="true"
+  [editable]="true"
+  (centerChange)="onCircleCenterChange($event,cirin)"
+  (radiusChange)="onCircleRadiusChange($event,cirin)"
+  (circleClick)="onCircleClick(cir, cirin)">
+    </agm-circle>
+  </ng-container>
 </ng-container>
+
+<!-- <ng-container *ngIf="gfListData?.length > 0">
+  <ng-container *ngFor="let item of gfListData; let i = index">
+    <agm-circle [hidden]="item?.visible == true"
+   
+      [latitude]="item?.centre?.lat"
+      [longitude]="item?.centre?.lon"
+      [radius]="convertRadius(item?.radius)"
+      [fillColor]="'red'"
+    [editable]="true"
+      [draggable]="true"
+    >
+    </agm-circle>
+  </ng-container>
+</ng-container> -->
+
+  <!-- <agm-circle 
+   getCircleLat(
+   getCircleLng(
+    [latitude]="circleLat"
+    [longitude]="circleLng"
+    [radius]="circleRadius"
+    [fillColor]="'rgba(255, 0, 0, 0.3)'"
+    [strokeColor]="'#FF0000'"
+    [editable]="true"
+    [draggable]="true"
+    (radiusChange)="onRadiusChange($event)"
+    (centerChange)="onCenterChange($event)">
+  </agm-circle> -->
+
+
 <!-- <ng-container *ngFor="let task of userListData;let ti = index">
   <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index"> -->
 <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
@@ -1082,6 +1149,10 @@
 <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
 <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
 <app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
+<!-- <edit-geofence-popup
+  [gfListData]="_appContext.geoFenceList"
+  (geofenceClicked)="onGeofenceClick($event)">
+</edit-geofence-popup> -->
 <app-tip *ngIf="showTip"></app-tip>
 <!-- *ngIf="showTip"-->
 
