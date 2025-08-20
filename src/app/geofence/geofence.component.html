@@ -314,10 +314,9 @@
                     <!-- <a href="javascript:void(0);" class="geo-fency-icon">
           <i (click)="showHideGF(item,gfId,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
         </a> -->
-                    <button mat-button (click)="showHideGF(item,gfId,i)" href="javascript:void(0);"
+                    <button mat-button (click)="showHideGF(item, item.gfId,i)" href="javascript:void(0);"
                       class="geo-fency-icon">
-                      <span [ngClass]="getGFVisible(item) ? 'Hide' : 'Show'">{{ item?.visible == true ? 'Hide' : 'Show'
-                        }}</span>
+                      <span [ngClass]="getGFVisible(item) ? 'Hide' : 'Show'">{{ item?.visible == true ? 'Hide' : 'Show'}}</span>
                     </button>
                   </div>
                 </td>

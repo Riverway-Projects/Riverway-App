@@ -78,7 +78,7 @@ export class GeofenceComponent implements OnInit {
       active: [true, [this.mustBeTrueValidator]],
       gfUsers: this.fb.array([]),
     });
-    this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
+    // this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
 
   ngOnInit() {
@@ -233,7 +233,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
             }
           }
         }
@@ -294,7 +294,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
             }
           }
         }
@@ -356,7 +356,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
             }
           }
         }
@@ -418,7 +418,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
             }
           }
         }
@@ -546,20 +546,39 @@ export class GeofenceComponent implements OnInit {
 
   // if (this.placesRef) this.placesRef.reset();
 }
-handleInputChange(event: any) {
-  const inputValue = event.target.value;
-
-  // Reset selected address if user types anything
-  this.currentAddres.addr = null;
-
-  // Show "Please select from list" only if user typed something
-  if (inputValue && inputValue.trim() !== '') {
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
     this.finaladdrshow = true;
-  } else {
-    // Hide the message if field is empty
-    this.finaladdrshow = false;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.addGeofenceForm.value.address){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
   }
-}
+// handleInputChange(event: any, placesRef: any) {
+//   const inputValue = event.target.value;
+
+//   // Reset selected address if user types anything
+//   this.currentAddres.addr = null;
+
+//   // Show "Please select from list" only if user typed something
+//   if (inputValue && inputValue.trim() !== '') {
+//     this.finaladdrshow = true;
+//   } else {
+//     // Hide the message if field is empty
+//     this.finaladdrshow = false;
+//   }
+// }
 
   showGeofenceFormFun() {
     this.showTable = false;
@@ -814,7 +833,7 @@ openGeofenceForm() {
     this._appContext.geoFenceList.push(fenceDetails?.geofence?.fenceDetails);
     console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList checking test")
     this.drawGF(fenceDetails?.geofence?.fenceDetails, fenceDetails['obj']);
-    this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
+    // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     // });
     // }else{
     //   alert("morte than 5");
@@ -1255,20 +1274,39 @@ export class EditGeofencePopup implements OnInit {
 
   // if (this.placesRef) this.placesRef.reset();
 }
-handleInputChange(event: any) {
-  const inputValue = event.target.value;
-
-  // Reset selected address if user types anything
-  this.currentAddres.addr = null;
-
-  // Show "Please select from list" only if user typed something
-  if (inputValue && inputValue.trim() !== '') {
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
     this.finaladdrshow = true;
-  } else {
-    // Hide the message if field is empty
-    this.finaladdrshow = false;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.editGeofenceForm.value.address){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
   }
-}
+// handleInputChange(event: any) {
+//   const inputValue = event.target.value;
+
+//   // Reset selected address if user types anything
+//   this.currentAddres.addr = null;
+
+//   // Show "Please select from list" only if user typed something
+//   if (inputValue && inputValue.trim() !== '') {
+//     this.finaladdrshow = true;
+//   } else {
+//     // Hide the message if field is empty
+//     this.finaladdrshow = false;
+//   }
+// }
 
   updateUserLocation(location: any) {
     this.usersList[location.userUUID].lastLoc = location?.lastLoc;
