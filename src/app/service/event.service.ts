@@ -765,6 +765,24 @@ taskEta(){
     })
   })
 }
+taskUnassigned(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('TaskUnassigned',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+      this.logger.info("UI","TaskUnassigned recived",data);
+    })
+  })
+}
+taskReassigned(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('TaskReassigned',(data:any)=>{
+      // console.log(data,"location data check from socket")
+      Subscriber.next(data)
+      this.logger.info("UI","TaskReassigned recived",data);
+    })
+  })
+}
 addrApprovalStatus(){
   return new Observable((Subscriber)=>{
     this.socket.on('addrApprovalStatus',(data:any)=>{

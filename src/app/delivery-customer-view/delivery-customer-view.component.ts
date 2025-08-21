@@ -203,7 +203,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
                  this._logger.info("UI","customer side taskStatusUpdated",res);
                  this.customerDetails.taskStatus = res?.taskStatus;
                  for (let i = 0; i < this.data?.length;i++) {
-                  if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
+                 if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 4){
+                  this.showContent = true;
+                  this.showData = res?.reason;
+                 }
+                  else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
                    this.showContent = true;
                    this.showData = "Your order is on the way";
                    // this.data[i].locationHandler =  (loc)=>{
@@ -446,6 +450,41 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   
                   })
 
+                  this._event.taskUnassigned().subscribe((res:any)=>{
+                    console.log(res,"task unassigned scoket res");
+                    this._logger.info("UI","customer side taskUnassigned",res);
+                    this.toastr.info(res?.reason);
+                    this.showContent = true;
+                    this.showData = res?.reason;
+                    this.distanceData = null;
+                    this.polylinePath = null;
+                    for (let i = 0; i < this.data?.length;i++) {
+                      if(this.data[i]?.userName != 'target destination'){
+                        this.data[i] = {};
+                        this.headerCompanyData.tasker = {};
+                        // this.data[i]['lng'] = null;
+                      }
+                    }
+                  })
+
+                  this._event.taskReassigned().subscribe((res:any)=>{
+                    console.log(res,"task reassigned scoket res");
+                    this._logger.info("UI","customer side taskreassigned",res);
+                    setTimeout(()=>{
+                      this.getTaskData();
+                    },2000)
+                    // this.showContent = true;
+                    // this.showData = "sorry for invoince"
+                    // this.distanceData = null;
+                    // this.polylinePath = null;
+                    // for (let i = 0; i < this.data?.length;i++) {
+                    //   if(this.data[i]?.userName != 'target destination'){
+                    //     this.data[i]['lat'] = null;
+                    //     this.data[i]['lon'] = null;
+                    //   }
+                    // }
+                  })
+
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
                         if(res?.status === "pending"){
@@ -516,7 +555,11 @@ export class DeliveryCustomerViewComponent implements OnInit {
                this.customerAddressModel = this.customerDetails?.custAddr;
                this.data.push(del);
                for (let i = 0; i < this.data?.length;i++) {
-                if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
+                if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 4){
+                  this.showContent = true;
+                  this.showData = res?.task?.reason;
+                 }
+                else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
                  this.showContent = true;
                  this.showData = "Your order is on the way";
 
@@ -818,8 +861,11 @@ getTaskData(){
                 }else{
                   this.data[i] = obj;
                 }
-
-               if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
+                if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 4){
+                  this.showContent = true;
+                  this.showData = res?.task?.reason;
+                 }
+               else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 3){
                 this.showContent = true;
                 this.showData = "Your order is on the way";
                 if(res?.tasker?.lastLocation != undefined){
