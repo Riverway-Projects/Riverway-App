@@ -26,6 +26,15 @@
 /*************************************/
 /* GEO Fence start */
 /*************************************/
+.add-geofencebtn{
+  // position: absolute;
+  //   top: 25px;
+  //   right: 100px;
+  font-size: 14px;
+}
+.overflowCustom-x{
+  overflow-x: hidden !important;
+}
 .steps_to_join span {
   margin: 0;
   font-size: 16px;
@@ -120,7 +129,8 @@ span.activenew {
 
 .geo-fence-table {
   /* max-height: 500px; */
-  max-height: 400px;
+  // max-height: 400px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
@@ -211,7 +221,8 @@ span.activenew {
   font-weight: bold;
 }
 .popup-top{
-  top: 13vh;
+  // top: 13vh;
+    top: 8vh;
 }
 .display-initial{
   display: initial !important;
@@ -289,6 +300,35 @@ span.activenew {
 /* .responsive-table{
   height: 50vh !important;
 } */
+  .custom-header-pc{
+    display: block;
+  }
+  .custom-header-mbl{
+    display: none;
+  }
+  .sticky-header{
+    background: white;
+    position: sticky;
+    top: 0px;
+  }
+ @media screen and (max-height: 600px) {
+  .geo-fence-table {
+    max-height: 200px !important;
+    overflow-y: auto;
+  }
+}
+ @media screen and (max-width: 450px) {
+  .custom-header-pc{
+    display: none;
+  }
+  .custom-header-mbl{
+    display: block;
+  }
+  .custom-header-btn{
+    width: 100%;
+    margin-bottom: 15px;
+  }
+ }
 @media screen and (max-width: 768px) {
   ng-deep .popup-pos{
     margin-top: 28% !important;
