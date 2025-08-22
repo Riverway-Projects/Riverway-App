@@ -1,16 +1,16 @@
 <div id="join_team_modal" class="steps modal">
   <div class="modal_content geo_fence_modal_content small-screen-heigh overflowCustom-x">
-<div class="col-12 sticky-header">
-  <div class="row">
-    <div class="col-5 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
-        <h2>GEO FENCE</h2>
-      <!-- order-2 order-sm-2 order-lg-1 -->
-    </div>
-    <div class="col-7 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
-      <!-- order-1 order-sm-1 order-lg-2 -->
-        <div class="modal_close geo_fence_btn_close float-end mt-2"
-          (click)="closeModalWithComponent('isShowGeoFenceModal')">
-          <!-- <span class="float-end"> -->
+    <div class="col-12 sticky-header">
+      <div class="row">
+        <div class="col-5 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
+          <h2>GEO FENCE</h2>
+          <!-- order-2 order-sm-2 order-lg-1 -->
+        </div>
+        <div class="col-7 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
+          <!-- order-1 order-sm-1 order-lg-2 -->
+          <div class="modal_close geo_fence_btn_close float-end mt-2"
+            (click)="closeModalWithComponent('isShowGeoFenceModal')">
+            <!-- <span class="float-end"> -->
             <span class="geo_fence_btn add-geofencebtn">
               <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
                 Add Geofence
@@ -20,15 +20,15 @@
               </a>
             </span>
             <i class="fa fa-close close-icon"></i>
-          <!-- </span> -->
+            <!-- </span> -->
+          </div>
         </div>
-    </div>
 
-    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
-      <!-- order-1 order-sm-1 order-lg-2 -->
-        <div class="modal_close geo_fence_btn_close float-end mt-2 custom-header-btn"
-          (click)="closeModalWithComponent('isShowGeoFenceModal')">
-          <!-- <span class="float-end"> -->
+        <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
+          <!-- order-1 order-sm-1 order-lg-2 -->
+          <div class="modal_close geo_fence_btn_close float-end mt-2 custom-header-btn"
+            (click)="closeModalWithComponent('isShowGeoFenceModal')">
+            <!-- <span class="float-end"> -->
             <span class="geo_fence_btn add-geofencebtn">
               <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
                 Add Geofence
@@ -38,17 +38,17 @@
               </a>
             </span>
             <i class="fa fa-close close-icon"></i>
-          <!-- </span> -->
+            <!-- </span> -->
+          </div>
         </div>
-    </div>
-       <hr>
-    <!-- <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
+        <hr>
+        <!-- <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
         <h2>GEO FENCE</h2>
       order-2 order-sm-2 order-lg-1
     </div> -->
- 
-  </div>
-</div>
+
+      </div>
+    </div>
     <!-- <h2>GEO FENCE <span class="modal_close geo_fence_btn_close"
         (click)="closeModalWithComponent('isShowGeoFenceModal')">
         <span class="float-end">
@@ -64,29 +64,29 @@
       </span>
 
     </h2> -->
-<div class="col-12 float-start">
-   <h2 class="custom-header-mbl">GEO FENCE</h2>
-  <p class="steps_to_desc">
-      Mark regions on the map, and alert when members enter, leave, or approach
-      the regions.
-    </p>
-    <p class="steps_to_join">
-      <span>Step-1 DRAW FENCE</span>
-      Click on the geofence icon will draw a fence centering your current
-      location. Size of the fence can be edited (Resize, Drag) to desired
-      position on the map.
-    </p>
-    <p class="steps_to_join">
-      <span>Step-2 SELECT PEOPLE</span>
-      Select group members to be notified about them entering or exiting the
-      fence.
-    </p>
-    <p class="steps_to_join">
-      <span>CONFIRM</span>
-      Save your actions.
-    </p>
-</div>
-  
+    <div class="col-12 float-start">
+      <h2 class="custom-header-mbl">GEO FENCE</h2>
+      <p class="steps_to_desc">
+        Mark regions on the map, and alert when members enter, leave, or approach
+        the regions.
+      </p>
+      <p class="steps_to_join">
+        <span>Step-1 DRAW FENCE</span>
+        Click on the geofence icon will draw a fence centering your current
+        location. Size of the fence can be edited (Resize, Drag) to desired
+        position on the map.
+      </p>
+      <p class="steps_to_join">
+        <span>Step-2 SELECT PEOPLE</span>
+        Select group members to be notified about them entering or exiting the
+        fence.
+      </p>
+      <p class="steps_to_join">
+        <span>CONFIRM</span>
+        Save your actions.
+      </p>
+    </div>
+
     <!-- <div class="geo_fence_btn">
       <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
         CONTINUE
@@ -335,6 +335,7 @@
                 <th>GEO FENCE NAME</th>
                 <th>SHOW/HIDE</th>
                 <th>ACTIVE</th>
+                <th>Edit</th>
                 <th>Delete</th>
               </tr>
             </thead>
@@ -393,6 +394,13 @@
                       <label for="{{item.gfUUID}}"></label>
                       <!-- <h1>{{item.gfUUID}}</h1> -->
                     </div>
+                  </div>
+                </td>
+                <td data-label="Edit">
+                  <div>
+                    <button class="editGeofence-btn">
+                      <mat-icon class="deleteGeofence-Icon" (click)="editPopupFun(item, i)">edit</mat-icon>
+                    </button>
                   </div>
                 </td>
                 <td data-label="Delete">
