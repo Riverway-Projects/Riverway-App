@@ -36,7 +36,7 @@ import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBound
 import { Dialog } from 'primeng/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
 import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
-import { EditGeofencePopup } from '../geofence/geofence.component';
+import { EditGeofencePopup, GeofenceService } from '../geofence/geofence.component';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -295,8 +295,8 @@ circleListenersInitialized = false;
     private trackerEventService: EventService, private _event: EventService,
      private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
-    private trackerApiSocketService: TrackerApiSocketService,
-    private domsanitizer: DomSanitizer, private dialogRef: MatDialogRef<EditGeofencePopup>
+    private trackerApiSocketService: TrackerApiSocketService,private _geofenceService?: GeofenceService,
+    private domsanitizer?: DomSanitizer, private dialogRef?: MatDialogRef<EditGeofencePopup>
   ) {
  
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -364,7 +364,11 @@ circleListenersInitialized = false;
 //   }
 
   ngOnInit() {
-    
+      this._geofenceService.refreshGeofences$.subscribe((refresh) => {
+    if (refresh) {
+      this.getAllGFlist(); // ✅ reload and redraw geofences
+    }
+  });
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
