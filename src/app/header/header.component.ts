@@ -36,6 +36,8 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   // Notification settings properties
   showNotificationDialog = false;
   hasActiveNotifications = false;
+  preferencesLoaded = false;
+  isLoadingPreferences = false;
   notificationSettings = {
     distanceEnabled: false,
     timeEnabled: false
@@ -93,8 +95,6 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
-
-    console.log("+++APPCONTEXT", this.appContext)
   }
   companyDetailsPopup(){
     this.dialog.open(CompanyDetailsPopup,
@@ -114,14 +114,12 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
       if (this.qrCanvasss && this.appContext.currentUser?.userUUID) {
         QRCode.toCanvas(this.qrCanvasss.nativeElement, `${location.protocol}//${location.host}/create?email=` + this.appContext.currentUser.verifiedemail, function (error) {
           if (error) console.error(error)
-          console.log('success!');
         })
       }
     }, 0);
   }
 
   scanSuccessHandler(event) {
-    console.log("+++ event", event);
     this.textFound = event;
     if (event.indexOf("http") >= 0 || event.indexOf("https") >= 0) {
       location.href = event;
@@ -173,15 +171,31 @@ export class HeaderComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     // Load notification preferences when headerCompanyData becomes available
+    // Check if we have a token in headerCompanyData instead of just relying on localStorage
     if (changes['headerCompanyData'] && changes['headerCompanyData'].currentValue && 
-        this.type === 'deliverycomp' && this.getvalue) {
+        this.type === 'deliverycomp' && this.headerCompanyData?.token) {
       
       // Initialize contact information from the new customer data
       this.initializeContactInformation();
       
-      this.loadNotificationPreferences();
+      // Load notification preferences when headerCompanyData becomes available (only once)
+      if (!this.preferencesLoaded) {
+        setTimeout(() => {
+          this.loadNotificationPreferences();
+        }, 500);
+      }
+      
       this.subscribeToNotificationEvents();
     }
+  }
+
+  ngAfterViewInit() {
+    // Add a fallback to load preferences after a delay if they haven't been loaded yet
+    setTimeout(() => {
+      if (!this.preferencesLoaded && this.headerCompanyData?.token) {
+        this.loadNotificationPreferences();
+      }
+    }, 1000);
   }
 
   ngOnInit() {
@@ -509,19 +523,16 @@ loginResendotp(){
   // Notification Settings Methods
   openNotificationDialog() {
     this.showNotificationDialog = true;
-    this.resetNotificationForm();
     
-    // Initialize contact information from existing customer data
+    // Initialize contact information from existing customer data first
     this.initializeContactInformation();
     
-    // Load existing preferences when dialog opens
-    if (this.getvalue) {
-      const localPreferences = localStorage.getItem('deliveryNotificationSettings');
-      if (localPreferences) {
-        this.populateNotificationForm(JSON.parse(localPreferences));
-      } else {
-        this.loadNotificationPreferences();
-      }
+    // Always try to load preferences if not already loaded and we have a token
+    if (!this.preferencesLoaded && this.headerCompanyData?.token) {
+      this.loadNotificationPreferences();
+    } else if (!this.preferencesLoaded) {
+      // Only reset form if we can't load preferences
+      this.resetNotificationForm();
     }
     
     // Ensure contact information is populated even if no preferences exist
@@ -571,8 +582,6 @@ loginResendotp(){
     } else if (this.headerCompanyData?.phone) {
       customerPhone = this.headerCompanyData.phone;
     }
-    
-    console.log('Initializing contact info - Email:', customerEmail, 'Phone:', customerPhone, 'HeaderCompanyData:', this.headerCompanyData);
     
     // Set the form controls with existing data
     this.notificationEmailControl.setValue(customerEmail);
@@ -734,19 +743,6 @@ loginResendotp(){
       phone: this.notificationPhoneControl.value
     };
 
-    // Check if preferences already exist
-    const existingPreferences = localStorage.getItem('deliveryNotificationSettings');
-    
-    // Create settings for localStorage with enabled flags
-    const localStorageSettings = {
-      distanceEnabled: this.notificationSettings.distanceEnabled,
-      timeEnabled: this.notificationSettings.timeEnabled,
-      distance: settings.distance,
-      time: settings.time,
-      email: settings.email,
-      phone: settings.phone
-    };
-
     // Get customer token
     const customerToken = this.headerCompanyData?.token;
     
@@ -761,131 +757,139 @@ loginResendotp(){
       'Notifications disabled successfully!' : 
       'Notification settings saved successfully!';
     
-    if (existingPreferences) {
-      // Update existing preferences
-      this.trackerApi.updateCustomerNotificationPreferences(settings, customerToken).subscribe({
-        next: (response: any) => {
-          console.log('Notification preferences updated:', response);
-          localStorage.setItem('deliveryNotificationSettings', JSON.stringify(localStorageSettings));
-          this.updateNotificationStatus();
-          this.appContext.showSnackBar('success', successMessage, 2000);
-          this.closeNotificationDialog();
-        },
-        error: (error) => {
-          console.error('Error updating notification preferences:', error);
-          this.appContext.showSnackBar('error', 'Failed to update notification settings. Please try again.', 3000);
-        }
-      });
-    } else {
-      // Set new preferences
-      this.trackerApi.setCustomerNotificationPreferences(settings, customerToken).subscribe({
-        next: (response: any) => {
-          console.log('Notification preferences set:', response);
-          localStorage.setItem('deliveryNotificationSettings', JSON.stringify(localStorageSettings));
-          this.updateNotificationStatus();
-          this.appContext.showSnackBar('success', successMessage, 2000);
-          this.closeNotificationDialog();
-        },
-        error: (error) => {
-          console.error('Error setting notification preferences:', error);
-          this.appContext.showSnackBar('error', 'Failed to save notification settings. Please try again.', 3000);
-        }
-      });
-    }
+    // Always use updateCustomerNotificationPreferences regardless of whether preferences exist
+    this.trackerApi.updateCustomerNotificationPreferences(settings, customerToken).subscribe({
+      next: (response: any) => {
+        this.updateNotificationStatus();
+        this.appContext.showSnackBar('success', successMessage, 2000);
+        this.closeNotificationDialog();
+      },
+      error: (error) => {
+        // If update fails, try setting new preferences
+        this.trackerApi.setCustomerNotificationPreferences(settings, customerToken).subscribe({
+          next: (response: any) => {
+            this.updateNotificationStatus();
+            this.appContext.showSnackBar('success', successMessage, 2000);
+            this.closeNotificationDialog();
+          },
+          error: (error) => {
+            this.appContext.showSnackBar('error', 'Failed to save notification settings. Please try again.', 3000);
+          }
+        });
+      }
+    });
   }
 
   private loadNotificationPreferences() {
-    // Get customer token
-    const customerToken = this.headerCompanyData?.token;
-    if (!customerToken) {
-      // Check localStorage as fallback
-      const localPreferences = localStorage.getItem('deliveryNotificationSettings');
-      if (localPreferences) {
-        this.populateNotificationForm(JSON.parse(localPreferences));
-      }
+    // Prevent multiple simultaneous calls
+    if (this.preferencesLoaded || this.isLoadingPreferences) {
       return;
     }
 
+    // Get customer token
+    const customerToken = this.headerCompanyData?.token;
+    
+    if (!customerToken) {
+      this.resetNotificationForm();
+      return;
+    }
+    
+    this.isLoadingPreferences = true;
+   
     this.trackerApi.getCustomerNotificationPreferences(customerToken).subscribe({
       next: (response: any) => {
+        this.preferencesLoaded = true;
+        this.isLoadingPreferences = false;
+        
         if (response && response.data) {
           const preferences = response.data;
-          
-          // Convert backend format to localStorage format for consistency
-          const localStoragePreferences = {
-            distanceEnabled: !!preferences.distance,
-            timeEnabled: !!preferences.time,
-            distance: preferences.distance,
-            time: preferences.time
-          };
-          
-          // Update localStorage
-          localStorage.setItem('deliveryNotificationSettings', JSON.stringify(localStoragePreferences));
           
           // Populate the form with existing preferences
           this.populateNotificationForm(preferences);
           this.updateNotificationStatus();
+        } else {
+          this.resetNotificationForm();
         }
       },
       error: (error) => {
-        console.log('No existing notification preferences found or error loading:', error);
-        // Check localStorage as fallback
-        const localPreferences = localStorage.getItem('deliveryNotificationSettings');
-        if (localPreferences) {
-          this.populateNotificationForm(JSON.parse(localPreferences));
-          this.updateNotificationStatus();
-        }
+        this.preferencesLoaded = true;
+        this.isLoadingPreferences = false;
+        this.resetNotificationForm();
       }
     });
   }
 
   private populateNotificationForm(preferences: any) {
-    // Handle backend response format (distance, time) and local storage format (distanceMeters, timeSeconds)
-    const distance = preferences.distance || preferences.distanceMeters;
-    const time = preferences.time || preferences.timeSeconds;
-    
-    // Populate contact information - prioritize saved preferences, fallback to current customer data
-    if (preferences.email) {
-      this.notificationEmailControl.setValue(preferences.email);
-    } else {
-      // If no saved email, use current customer email
-      this.initializeContactInformation();
-    }
-    
-    if (preferences.phone) {
-      this.notificationPhoneControl.setValue(preferences.phone);
-    } else if (!this.notificationPhoneControl.value) {
-      // If no saved phone and no current value, initialize from customer data
-      this.initializeContactInformation();
-    }
-    
-    if (distance && (preferences.distanceEnabled !== false)) {
-      this.notificationSettings.distanceEnabled = true;
+    // Use setTimeout to ensure UI is ready
+    setTimeout(() => {
+      // Parse distance and time from API response
+      let distance = preferences.distance;
+      let time = preferences.time;
       
-      // Always display distance in kilometers for consistency
-      this.distanceControl.setValue(distance / 1000);
-      this.distanceUnitControl.setValue('kilometers');
-      
-      this.onDistanceCheckboxChange();
-    }
-
-    if (time && (preferences.timeEnabled !== false)) {
-      this.notificationSettings.timeEnabled = true;
-      
-      // Convert seconds back to appropriate unit for display
-      if (time >= 3600) {
-        this.timeControl.setValue(time / 3600);
-        this.timeUnitControl.setValue('hours');
-      } else if (time >= 60) {
-        this.timeControl.setValue(time / 60);
-        this.timeUnitControl.setValue('minutes');
-      } else {
-        this.timeControl.setValue(time);
-        this.timeUnitControl.setValue('seconds');
+      // Convert string values to numbers if needed
+      if (distance && typeof distance === 'string') {
+        distance = parseFloat(distance);
+      }
+      if (time && typeof time === 'string') {
+        time = parseFloat(time);
       }
       
-      this.onTimeCheckboxChange();
-    }
+      // Populate contact information - prioritize saved preferences, fallback to current customer data
+      if (preferences.email) {
+        this.notificationEmailControl.setValue(preferences.email);
+      } else {
+        // If no saved email, use current customer email but don't override if already set
+        if (!this.notificationEmailControl.value) {
+          this.initializeContactInformation();
+        }
+      }
+      
+      if (preferences.phone) {
+        this.notificationPhoneControl.setValue(preferences.phone);
+      } else {
+        // If no saved phone, use current customer phone but don't override if already set
+        if (!this.notificationPhoneControl.value) {
+          this.initializeContactInformation();
+        }
+      }
+      
+      // Handle distance preferences
+      if (distance && distance > 0) {
+        this.notificationSettings.distanceEnabled = true;
+        
+        // Always display distance in kilometers for consistency (distance is in meters from API)
+        const distanceInKm = distance / 1000;
+        this.distanceControl.setValue(distanceInKm);
+        this.distanceUnitControl.setValue('kilometers');
+        
+        this.onDistanceCheckboxChange();
+      }
+
+      // Handle time preferences
+      if (time && time > 0) {
+        this.notificationSettings.timeEnabled = true;
+        
+        // Convert seconds back to appropriate unit for display
+        let timeValue = time;
+        let timeUnit = 'seconds';
+        
+        if (time >= 3600) {
+          timeValue = time / 3600;
+          timeUnit = 'hours';
+        } else if (time >= 60) {
+          timeValue = time / 60;
+          timeUnit = 'minutes';
+        }
+        
+        this.timeControl.setValue(Math.round(timeValue * 100) / 100); // Round to 2 decimal places
+        this.timeUnitControl.setValue(timeUnit);
+        
+        this.onTimeCheckboxChange();
+      }
+      
+      // Update notification status to make bell icon active if notifications are enabled
+      this.updateNotificationStatus();
+    }, 100);
   }
 
   private resetNotificationForm() {
@@ -913,13 +917,8 @@ loginResendotp(){
   }
 
   private updateNotificationStatus() {
-    const localPreferences = localStorage.getItem('deliveryNotificationSettings');
-    if (localPreferences) {
-      const preferences = JSON.parse(localPreferences);
-      this.hasActiveNotifications = preferences.distanceEnabled || preferences.timeEnabled;
-    } else {
-      this.hasActiveNotifications = false;
-    }
+    // Update status based on current form state instead of localStorage
+    this.hasActiveNotifications = this.notificationSettings.distanceEnabled || this.notificationSettings.timeEnabled;
   }
 
   private subscribeToNotificationEvents() {
@@ -933,24 +932,20 @@ loginResendotp(){
 
     // Check if eventService is available
     if (!this.eventService) {
-      console.warn('Event service not available for notification subscriptions');
       return;
     }
 
     try {
       // Subscribe to distance threshold notifications
       this.distanceThresholdSubscription = this.eventService.custPrefDistanceThreshold().subscribe((data: any) => {
-        console.log('Distance threshold notification received:', data);
         this.showDeliveryNotification('distance', data);
       });
 
       // Subscribe to time threshold notifications
       this.timeThresholdSubscription = this.eventService.custPrefTimeThreshold().subscribe((data: any) => {
-        console.log('Time threshold notification received:', data);
         this.showDeliveryNotification('time', data);
       });
     } catch (error) {
-      console.error('Error subscribing to notification events:', error);
     }
   }
 
@@ -958,8 +953,6 @@ loginResendotp(){
     // Create notification message based on type
     let message = '';
     let title = 'Delivery Update';
-    
-    console.log(`Received ${type} notification:`, data);
     
     if (type === 'distance') {
       // Handle string format like "1 KM" or numeric values
@@ -1052,8 +1045,6 @@ loginResendotp(){
       }
     }
     
-    console.log('Modal data - parsed distance:', distance, 'parsed time:', time, 'original data:', data);
-    
     const modalData = {
       message: message,
       distance: distance,
@@ -1077,7 +1068,7 @@ loginResendotp(){
         }
       });
     } catch (error) {
-      console.error('Error opening notification modal:', error);
+      // Error opening notification modal - fail silently
     }
   }
 }

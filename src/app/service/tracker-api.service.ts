@@ -1443,11 +1443,8 @@ exitGroup(data){
     ));
   }
 
-  getCustomerNotificationPreferences(token: string, customerId?: string) {
+  getCustomerNotificationPreferences(token: string) {
     let url = this.util.getCustomerUrl('getPreferences');
-    if (customerId) {
-      url += `?customerId=${customerId}`;
-    }
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
