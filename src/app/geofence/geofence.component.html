@@ -1,35 +1,100 @@
 <div id="join_team_modal" class="steps modal">
-  <div class="modal_content geo_fence_modal_content small-screen-heigh">
+  <div class="modal_content geo_fence_modal_content small-screen-heigh overflowCustom-x">
+    <div class="col-12 sticky-header">
+      <div class="row">
+        <div class="col-5 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
+          <h2>GEO FENCE</h2>
+          <!-- order-2 order-sm-2 order-lg-1 -->
+        </div>
+        <div class="col-7 col-sm-6 col-md-6 col-lg-6 col-xl-6 custom-header-pc">
+          <!-- order-1 order-sm-1 order-lg-2 -->
+          <div class="modal_close geo_fence_btn_close float-end mt-2"
+            (click)="closeModalWithComponent('isShowGeoFenceModal')">
+            <!-- <span class="float-end"> -->
+            <span class="geo_fence_btn add-geofencebtn">
+              <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
+                Add Geofence
+                <span class="create_btn_icon">
+                  <img src="assets/img/right_arrow.png" />
+                </span>
+              </a>
+            </span>
+            <i class="fa fa-close close-icon"></i>
+            <!-- </span> -->
+          </div>
+        </div>
 
-    <h2>GEO FENCE <span class="modal_close geo_fence_btn_close"
-        (click)="closeModalWithComponent('isShowGeoFenceModal')"><i class="fa fa-close close-icon"></i></span></h2>
-    <p class="steps_to_desc">
-      Mark regions on the map, and alert when members enter, leave, or approach
-      the regions.
-    </p>
-    <p class="steps_to_join">
-      <span>Step-1 DRAW FENCE</span>
-      Click on the geofence icon will draw a fence centering your current
-      location. Size of the fence can be edited (Resize, Drag) to desired
-      position on the map.
-    </p>
-    <p class="steps_to_join">
-      <span>Step-2 SELECT PEOPLE</span>
-      Select group members to be notified about them entering or exiting the
-      fence.
-    </p>
-    <p class="steps_to_join">
-      <span>CONFIRM</span>
-      Save your actions.
-    </p>
-    <div class="geo_fence_btn">
+        <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
+          <!-- order-1 order-sm-1 order-lg-2 -->
+          <div class="modal_close geo_fence_btn_close float-end mt-2 custom-header-btn"
+            (click)="closeModalWithComponent('isShowGeoFenceModal')">
+            <!-- <span class="float-end"> -->
+            <span class="geo_fence_btn add-geofencebtn">
+              <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
+                Add Geofence
+                <span class="create_btn_icon">
+                  <img src="assets/img/right_arrow.png" />
+                </span>
+              </a>
+            </span>
+            <i class="fa fa-close close-icon"></i>
+            <!-- </span> -->
+          </div>
+        </div>
+        <hr>
+        <!-- <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 custom-header-mbl">
+        <h2>GEO FENCE</h2>
+      order-2 order-sm-2 order-lg-1
+    </div> -->
+
+      </div>
+    </div>
+    <!-- <h2>GEO FENCE <span class="modal_close geo_fence_btn_close"
+        (click)="closeModalWithComponent('isShowGeoFenceModal')">
+        <span class="float-end">
+          <span class="geo_fence_btn add-geofencebtn">
+            <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
+              Add Geofence
+              <span class="create_btn_icon">
+                <img src="assets/img/right_arrow.png" />
+              </span>
+            </a>
+          </span>
+          <i class="fa fa-close close-icon"></i></span>
+      </span>
+
+    </h2> -->
+    <div class="col-12 float-start">
+      <h2 class="custom-header-mbl">GEO FENCE</h2>
+      <p class="steps_to_desc">
+        Mark regions on the map, and alert when members enter, leave, or approach
+        the regions.
+      </p>
+      <p class="steps_to_join">
+        <span>Step-1 DRAW FENCE</span>
+        Click on the geofence icon will draw a fence centering your current
+        location. Size of the fence can be edited (Resize, Drag) to desired
+        position on the map.
+      </p>
+      <p class="steps_to_join">
+        <span>Step-2 SELECT PEOPLE</span>
+        Select group members to be notified about them entering or exiting the
+        fence.
+      </p>
+      <p class="steps_to_join">
+        <span>CONFIRM</span>
+        Save your actions.
+      </p>
+    </div>
+
+    <!-- <div class="geo_fence_btn">
       <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
         CONTINUE
         <span class="create_btn_icon">
           <img src="assets/img/right_arrow.png" />
         </span>
       </a>
-    </div>
+    </div> -->
   </div>
 </div>
 
@@ -93,16 +158,12 @@
                   Address is required
                 </mat-error>
               </mat-form-field> -->
-                    <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
-                    ngx-google-places-autocomplete
-                    #placesRef="ngx-places" 
-                    [options]="autocompleteOptions"
-                    (paste)="onPaste($event,placesRef)"
-                    (focus)="triggerDropdown()"
-                    (onAddressChange)="handleAddressChange($event)"
-                    (input)="handleInputChange($event,placesRef);"
-                     formControlName="address" class="assign-task-input-fields address-input">
-                    <!-- <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && !noAddressFound" class=" email_error_message" style="color: red">
+              <input *ngIf="autocompleteOptions != undefined" placeholder="Address" ngx-google-places-autocomplete
+                #placesRef="ngx-places" [options]="autocompleteOptions" (paste)="onPaste($event,placesRef)"
+                (focus)="triggerDropdown()" (onAddressChange)="handleAddressChange($event)"
+                (input)="handleInputChange($event,placesRef);" formControlName="address"
+                class="assign-task-input-fields address-input">
+              <!-- <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && !noAddressFound" class=" email_error_message" style="color: red">
                       <p class="validation-text">Please Enter Address</p>
                     </div>
                     <div *ngIf="noAddressFound" class="no-address">
@@ -111,21 +172,21 @@
                     <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && !noAddressFound && finaladdrshow" class="no-address">
                       <p class="validation-text"> please select from list </p>
                     </div> -->
-                    <!-- Empty field -->
-<div *ngIf="addGeofenceForm.get('address')?.hasError('required') && 
+              <!-- Empty field -->
+              <div *ngIf="addGeofenceForm.get('address')?.hasError('required') && 
             addGeofenceForm.get('address')?.touched" class="email_error_message" style="color: red">
-  <p class="validation-text">Please Enter Address</p>
-</div>
+                <p class="validation-text">Please Enter Address</p>
+              </div>
 
-<!-- Typed but not selected -->
-<div *ngIf="finaladdrshow && !currentAddres.addr && addGeofenceForm.value.address" class="no-address">
-  <p class="validation-text">Please select an address from the list</p>
-</div>
+              <!-- Typed but not selected -->
+              <div *ngIf="finaladdrshow && !currentAddres.addr && addGeofenceForm.value.address" class="no-address">
+                <p class="validation-text">Please select an address from the list</p>
+              </div>
 
-<!-- No match found from API -->
-<div *ngIf="noAddressFound" class="no-address">
-  <p class="validation-text">No matching address found.</p>
-</div>
+              <!-- No match found from API -->
+              <div *ngIf="noAddressFound" class="no-address">
+                <p class="validation-text">No matching address found.</p>
+              </div>
 
 
             </div>
@@ -144,11 +205,11 @@
                 Must be checked
               </mat-error>
             </div>
-              <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
-                  <mat-checkbox formControlName="active">Active</mat-checkbox>
-                  <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
-                    Must be checked
-                  </mat-error>
+            <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+              <mat-checkbox formControlName="active">Active</mat-checkbox>
+              <mat-error *ngIf="addGeofenceForm.get('active')?.hasError('mustBeTrue')">
+                Must be checked
+              </mat-error>
             </div>
             <div formArrayName="gfUsers" class="col-12">
               <div *ngFor="let group of gfUsers.controls; let i = index" [formGroupName]="i"
@@ -174,7 +235,7 @@
                         {{ unit }}
                       </mat-option>
                     </mat-select>
-                   <mat-error *ngIf="group.get('distanceUnit')?.hasError('required')">
+                    <mat-error *ngIf="group.get('distanceUnit')?.hasError('required')">
                       Distance Unit is required
                     </mat-error>
                   </mat-form-field>
@@ -184,7 +245,7 @@
                     <mat-label>distance</mat-label>
                     <input matInput formControlName="distance" type="number" />
                     <mat-error *ngIf="group.get('distance')?.hasError('required') && group.get('distance')?.touched">
-                     Distance Value is required
+                      Distance Value is required
                     </mat-error>
                   </mat-form-field>
 
@@ -208,20 +269,23 @@
             <div class="actions col-12">
               <!-- <button mat-raised-button color="primary" type="button" (click)="addInput()"
                 [disabled]="isAddDisabled()">Add More</button> -->
-                <div class="row">
+              <div class="row">
                 <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-                  <button class="w-100 text-white fw-bold mb-2" mat-raised-button color="primary" type="submit"(click)="showGeofenceTableFun()" >Cancel</button>
+                  <button class="w-100 text-white fw-bold mb-2" mat-raised-button color="primary" type="submit"
+                    (click)="showGeofenceTableFun()">Cancel</button>
                 </div>
-                 <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
-                   <button class="w-100 text-white geofenceSubmit-btn mb-2" mat-raised-button  type="submit" [disabled]="!addGeofenceForm.valid">Submit</button>
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                  <button class="w-100 text-white geofenceSubmit-btn mb-2" mat-raised-button type="submit"
+                    [disabled]="!addGeofenceForm.valid">Submit</button>
                 </div>
-                  </div>
               </div>
+            </div>
           </form>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-2">
-              <button *ngIf="showTable" class="createGeofence-btn w-100 mb-2" mat-button (click)="showGeofenceFormFun()">Create Geofence</button>
+          <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-3">
+            <button *ngIf="showTable" class="createGeofence-btn w-100 mb-2" mat-button
+              (click)="showGeofenceFormFun()">Create Geofence</button>
           </div>
-            <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-10" *ngIf="showTable">
+          <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-9" *ngIf="showTable">
             <div class="form-group  mt-3 mt-md-0">
               <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
             </div>
@@ -271,6 +335,7 @@
                 <th>GEO FENCE NAME</th>
                 <th>SHOW/HIDE</th>
                 <th>ACTIVE</th>
+                <th>Edit</th>
                 <th>Delete</th>
               </tr>
             </thead>
@@ -314,10 +379,10 @@
                     <!-- <a href="javascript:void(0);" class="geo-fency-icon">
           <i (click)="showHideGF(item,gfId,i)" [ngClass]="getGFVisible(item) ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
         </a> -->
-                    <button mat-button (click)="showHideGF(item,gfId,i)" href="javascript:void(0);"
+                    <button mat-button (click)="showHideGF(item, item.gfId,i)" href="javascript:void(0);"
                       class="geo-fency-icon">
-                      <span [ngClass]="getGFVisible(item) ? 'Hide' : 'Show'">{{ item?.visible == true ? 'Hide' : 'Show'
-                        }}</span>
+                      <span [ngClass]="getGFVisible(item) ? 'Hide' : 'Show'">{{ item?.visible == true ? 'Hide' :
+                        'Show'}}</span>
                     </button>
                   </div>
                 </td>
@@ -325,17 +390,24 @@
                   <div class="text-right">
                     <div class="custom_checkbox geo-check">
                       <input type="checkbox" id="{{item.gfUUID}}" [checked]="getChecked(item)"
-                        (change)="setCheck(item.gfUUID, $event)"  />
+                        (change)="setCheck(item.gfUUID, $event)" />
                       <label for="{{item.gfUUID}}"></label>
                       <!-- <h1>{{item.gfUUID}}</h1> -->
                     </div>
                   </div>
                 </td>
+                <td data-label="Edit">
+                  <div>
+                    <button class="editGeofence-btn">
+                      <mat-icon class="deleteGeofence-Icon" (click)="editPopupFun(item, i)">edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
                 <td data-label="Delete">
                   <div>
-                  <button class="deleteGeofence-btn" (click)="deleteGeofenceFun(item, i)">
-                    	<mat-icon class="deleteGeofence-Icon">delete</mat-icon>
-                  </button>
+                    <button class="deleteGeofence-btn" (click)="deleteGeofenceFun(item, i)">
+                      <mat-icon class="deleteGeofence-Icon">delete</mat-icon>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -350,4 +422,4 @@
 </div>
 <!--Testing-->
 
-<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading> 
+<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
