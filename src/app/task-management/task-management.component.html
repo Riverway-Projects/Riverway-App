@@ -501,7 +501,7 @@
               </div>
             <!-- new address -->
             <!-- *ngIf="item?.addrApprPending?.addr !='' && item?.addrApprPending?.addr != undefined" -->
-            <div class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
+            <div *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3 || item?.taskStatus == -1" class="col-xs-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
               <div>
                 <button *ngIf="item?.taskStatus == 0 || item?.taskStatus == 1 || item?.taskStatus == 3" mat-button class="taskDetails-btn" (click)="closingTask(item,i,'closed')">Cancel</button>
                 <button *ngIf="item?.taskStatus == 1" mat-button class="taskDetails-btn" (click)="assignTask(item,i,'unassign')">Un Assigned</button>
@@ -570,6 +570,11 @@
                   <label>Task Completed Time</label>
                   <!-- <p class="label-data"> Sep 21, 2023, 3:32:01 PM *</p> -->
                   <p class="label-data">{{item?.taskCompletedTime | date:'MMM d, y, h:mm:ss a'}}</p>
+                </div>
+                <div *ngIf="item?.taskStatus == 4" class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
+                  <label>Task Canceled Time</label>
+                  <!-- <p class="label-data"> Sep 21, 2023, 3:32:01 PM *</p> -->
+                  <p class="label-data">{{item?.taskClosedTime | date:'MMM d, y, h:mm:ss a'}}</p>
                 </div>
                 <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4 col-xl-2 task-details-mbl-col">
                   <label>Updated Time</label>

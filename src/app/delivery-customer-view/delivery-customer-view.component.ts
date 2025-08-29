@@ -453,7 +453,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                   this._event.taskUnassigned().subscribe((res:any)=>{
                     console.log(res,"task unassigned scoket res");
                     this._logger.info("UI","customer side taskUnassigned",res);
-                    this.toastr.info(res?.reason);
+                    // this.toastr.info(res?.reason);
+                    this.toastr.info(
+                      res?.reason,
+                      'Info',
+                      { timeOut: 50000 } // visible for 10 seconds
+                    );
                     this.showContent = true;
                     this.showData = res?.reason;
                     this.distanceData = null;
