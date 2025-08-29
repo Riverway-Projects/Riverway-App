@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 import { EventService } from '../service/event.service';
@@ -13,6 +13,17 @@ import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { LocationEventService } from '../service/tracker-location.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MapsAPILoader } from '@agm/core';
+import { BehaviorSubject, Subject } from 'rxjs';
+@Injectable({
+  providedIn: 'root',
+})
+export class GeofenceService {
+  refreshGeofences$ = new Subject<boolean>();
+
+  triggerRefresh() {
+    this.refreshGeofences$.next(true);
+  }
+}
 interface DeleteGeofenceResponse {
   status: string;
   message: string;
@@ -62,7 +73,7 @@ export class GeofenceComponent implements OnInit {
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
     private toastr: ToastrService, private fb: FormBuilder, 
-    private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader,) {
+    private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog,  private _geofenceService?: GeofenceService,) {
     this.addGeofenceForm = this.fb.group({
       name: ['', Validators.required],
       address: ['', Validators.required],
@@ -78,9 +89,45 @@ export class GeofenceComponent implements OnInit {
       active: [true, [this.mustBeTrueValidator]],
       gfUsers: this.fb.array([]),
     });
-    this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
+    // this._logger.debug("UI", "geofence constructor", { component: "Geofence" });
   }
+editPopupFun(item: any, index: number): void {
+  this.isShowGeoFenceModalShow = false;
+  this.dialog.open(EditGeofencePopup, {
+  width: '1000px',
+  height: '400px',
+  panelClass: 'editGeofence',
+  disableClose: true,
+  data: {
+    geofence: item,
+    index: index,
+  }
+}).afterClosed().subscribe((updatedFence) => {
+  if (updatedFence) {
+    console.log('✅ Updated geofence received after dialog close:', updatedFence);
+    this.gfListData[index] = updatedFence;
+    this.loading = true;
 
+    this._api.updateGeofence(updatedFence).subscribe({
+      next: () => {
+        this.toastr.success("Geofence updated successfully");
+        // this.getAllGFDetails();
+        this.loading = false;
+         this._geofenceService.triggerRefresh();
+      },
+      error: () => {
+        this.toastr.error('Failed to update geofence'); // ✅ Only shown on actual failure
+        this.loading = false;
+      }
+    });
+
+  } else {
+    console.log('ℹ️ Edit dialog closed without saving.');
+    // ✅ No toast needed here — user just canceled
+    // this.toastr.info('Geofence edit canceled');
+  }
+});
+}
   ngOnInit() {
     this.addInput();
     // Initialize the list and default visibility
@@ -233,7 +280,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
             }
           }
         }
@@ -294,7 +341,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
             }
           }
         }
@@ -356,7 +403,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
             }
           }
         }
@@ -418,7 +465,7 @@ export class GeofenceComponent implements OnInit {
               $(".global-notifications").append($newNotification);
               // Showing Notification [end]
 
-              this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
+              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
             }
           }
         }
@@ -546,20 +593,39 @@ export class GeofenceComponent implements OnInit {
 
   // if (this.placesRef) this.placesRef.reset();
 }
-handleInputChange(event: any) {
-  const inputValue = event.target.value;
-
-  // Reset selected address if user types anything
-  this.currentAddres.addr = null;
-
-  // Show "Please select from list" only if user typed something
-  if (inputValue && inputValue.trim() !== '') {
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
     this.finaladdrshow = true;
-  } else {
-    // Hide the message if field is empty
-    this.finaladdrshow = false;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.addGeofenceForm.value.address){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
   }
-}
+// handleInputChange(event: any, placesRef: any) {
+//   const inputValue = event.target.value;
+
+//   // Reset selected address if user types anything
+//   this.currentAddres.addr = null;
+
+//   // Show "Please select from list" only if user typed something
+//   if (inputValue && inputValue.trim() !== '') {
+//     this.finaladdrshow = true;
+//   } else {
+//     // Hide the message if field is empty
+//     this.finaladdrshow = false;
+//   }
+// }
 
   showGeofenceFormFun() {
     this.showTable = false;
@@ -814,7 +880,7 @@ openGeofenceForm() {
     this._appContext.geoFenceList.push(fenceDetails?.geofence?.fenceDetails);
     console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList checking test")
     this.drawGF(fenceDetails?.geofence?.fenceDetails, fenceDetails['obj']);
-    this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
+    // this._logger.info("UI", "User created new geofence", { component: "Geofence", clientFunction: "createGeofence", geoFenceData: gfData });
     // });
     // }else{
     //   alert("morte than 5");
@@ -1074,12 +1140,13 @@ export class EditGeofencePopup implements OnInit {
   MEMBERSCOUNT = "..";
   currentPosition;
   autocompleteOptions;
-    query: string = '';
+  query: string = '';
   finaladdrshow:boolean = false;
-    noAddressFound: boolean = false;
+  noAddressFound: boolean = false;
+  loading:boolean = false;
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
     private _logger: LoggerService, private formBuilder: FormBuilder, private fb: FormBuilder,
-  public _appContext: ContextService,private _api: TrackerApiService, 
+  public _appContext: ContextService,private _api: TrackerApiService,
   private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader) {
       this.editGeofenceForm = this.fb.group({
       name: ['', Validators.required],
@@ -1091,8 +1158,8 @@ export class EditGeofencePopup implements OnInit {
       //   lon: ['', Validators.required]
       // }),
       radius: ['', Validators.required],
-      visible: [true, [this.mustBeTrueValidator]],
-      active: [true, [this.mustBeTrueValidator]],
+      visible: [''],
+      active: [''],
       gfUsers: this.fb.array([]),
     });
      }
@@ -1187,10 +1254,30 @@ export class EditGeofencePopup implements OnInit {
   });
 
   // 📡 Fetch users for dropdown
+  // this._api.getAllUsers().subscribe((users) => {
+  //   const userList = users['data'];
+  //   this.riderList = userList;
+
+  //   userList.forEach(user => {
+  //     this.usersList[user.userUUID] = {
+  //       ...user,
+  //       uniqName: user.userUUID.split('User:')[1]
+  //     };
+  //     this._location.userRoomSubscribe(user.userUUID).subscribe(this.updateUserLocation.bind(this));
+  //   });
+
+  //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  // });
+  this.getRidersFun();
+  }
+  //get all user api function start
+  getRidersFun(){
+  this.loading = true;
+  // alert("Get all Users")
   this._api.getAllUsers().subscribe((users) => {
     const userList = users['data'];
     this.riderList = userList;
-
+      this.loading = false;
     userList.forEach(user => {
       this.usersList[user.userUUID] = {
         ...user,
@@ -1202,6 +1289,7 @@ export class EditGeofencePopup implements OnInit {
     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
   });
   }
+  //get all user api function end
       // Trigger the dropdown manually after paste
   onPaste(event: ClipboardEvent,placesRef): void {
     console.log("paste")
@@ -1255,20 +1343,39 @@ export class EditGeofencePopup implements OnInit {
 
   // if (this.placesRef) this.placesRef.reset();
 }
-handleInputChange(event: any) {
-  const inputValue = event.target.value;
-
-  // Reset selected address if user types anything
-  this.currentAddres.addr = null;
-
-  // Show "Please select from list" only if user typed something
-  if (inputValue && inputValue.trim() !== '') {
+  handleInputChange(input: any,placesRef: any): void {
+    console.log("handleInputChange")
     this.finaladdrshow = true;
-  } else {
-    // Hide the message if field is empty
-    this.finaladdrshow = false;
+    this.query = input.target.value;
+    if(placesRef?.place != undefined){
+    }
+  
+    if(this.currentAddres.addr == this.editGeofenceForm.value.address){
+      console.log("match")
+      this.finaladdrshow = false;
+    }else{
+      console.log("not match")
+        if (input.isTrusted) {
+        this.triggerDropdown();
+        }
+      
+    }
+    
   }
-}
+// handleInputChange(event: any) {
+//   const inputValue = event.target.value;
+
+//   // Reset selected address if user types anything
+//   this.currentAddres.addr = null;
+
+//   // Show "Please select from list" only if user typed something
+//   if (inputValue && inputValue.trim() !== '') {
+//     this.finaladdrshow = true;
+//   } else {
+//     // Hide the message if field is empty
+//     this.finaladdrshow = false;
+//   }
+// }
 
   updateUserLocation(location: any) {
     this.usersList[location.userUUID].lastLoc = location?.lastLoc;
