@@ -443,6 +443,10 @@ getaddressdetails(){
           for(let i = 0;this.assignedData?.length;i++){
             if(this.assignedData[i]['taskId'] == res?.taskId){
               this.assignedData[i]['taskStatus'] = "1";
+              // const isoString = new Date().toISOString();
+              // const utcTimestamp = new Date(isoString).getTime();
+              this.assignedData[i]['taskAcceptedTime'] = res?.taskAcceptedTime;
+              this.assignedData[i]['updatedAt'] = res?.updatedAt;
               this.acceptedData.push(this.assignedData[i]);
               this.assignedData.splice(i,1);
               
@@ -454,9 +458,10 @@ getaddressdetails(){
           for(let i = 0;this.inProgressData?.length;i++){
             if(this.inProgressData[i]['taskId'] == res?.taskId){
               this.inProgressData[i]['taskStatus'] = "2";
-              const isoString = new Date().toISOString();
-              const utcTimestamp = new Date(isoString).getTime();
-              this.inProgressData[i]['taskCompletedTime'] = utcTimestamp;
+              // const isoString = new Date().toISOString();
+              // const utcTimestamp = new Date(isoString).getTime();
+              this.inProgressData[i]['taskCompletedTime'] = res?.taskCompletedTime;
+              this.inProgressData[i]['updatedAt'] = res?.updatedAt;
               this.completedData.push(this.inProgressData[i]);
               console.log( this.completedData," this.completedData")
               this.inProgressData.splice(i,1);
@@ -467,7 +472,10 @@ getaddressdetails(){
           for(let i = 0;this.acceptedData?.length;i++){
             if(this.acceptedData[i]['taskId'] == res?.taskId){
               this.acceptedData[i]['taskStatus'] = "3";
-
+              // const isoString = new Date().toISOString();
+              // const utcTimestamp = new Date(isoString).getTime();
+              this.acceptedData[i]['taskStartedTime'] = res?.taskStartedTime;
+              this.acceptedData[i]['updatedAt'] = res?.updatedAt;
               this.inProgressData.push(this.acceptedData[i]);
               this.acceptedData.splice(i,1);
             }
@@ -477,6 +485,10 @@ getaddressdetails(){
           for(let i = 0;this.assignedData?.length;i++){
             if(this.assignedData[i]['taskId'] == res?.taskId){
               this.assignedData[i]['taskStatus'] = "-1";
+              // const isoString = new Date().toISOString();
+              // const utcTimestamp = new Date(isoString).getTime();
+              this.assignedData[i]['taskRejectedTime'] = res?.taskRejectedTime;
+              this.assignedData[i]['updatedAt'] = res?.updatedAt;
               this.rejectedData.push(this.assignedData[i]);
               this.assignedData.splice(i,1);
             }
@@ -487,6 +499,10 @@ getaddressdetails(){
             for(let i = 0;this.assignedData?.length;i++){
               if(this.assignedData[i]['taskId'] == res?.taskId){
                 this.assignedData[i]['taskStatus'] = "4";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.assignedData[i]['updatedAt'] = res?.updatedAt;
                 this.canceledData.push(this.assignedData[i]);
                 this.assignedData.splice(i,1);
               }
@@ -496,6 +512,10 @@ getaddressdetails(){
             for(let i = 0;this.acceptedData?.length;i++){
               if(this.acceptedData[i]['taskId'] == res?.taskId){
                 this.acceptedData[i]['taskStatus'] = "4";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                this.acceptedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.acceptedData[i]['updatedAt'] = res?.updatedAt;
                 this.canceledData.push(this.acceptedData[i]);
                 this.acceptedData.splice(i,1);
               }
@@ -506,6 +526,10 @@ getaddressdetails(){
             for(let i = 0;this.inProgressData?.length;i++){
               if(this.inProgressData[i]['taskId'] == res?.taskId){
                 this.inProgressData[i]['taskStatus'] = "4";
+                // const isoString = new Date().toISOString();
+                // const utcTimestamp = new Date(isoString).getTime();
+                this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.assignedData[i]['updatedAt'] = res?.updatedAt;
                 this.canceledData.push(this.assignedData[i]);
                 this.inProgressData.splice(i,1);
               }

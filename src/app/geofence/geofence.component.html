@@ -11,7 +11,7 @@
           <div class="modal_close geo_fence_btn_close float-end mt-2"
             (click)="closeModalWithComponent('isShowGeoFenceModal')">
             <!-- <span class="float-end"> -->
-            <span class="geo_fence_btn add-geofencebtn">
+            <span [ngClass]="isDialogMaximized ? '' : 'add-geofencebtn-popup'" class="geo_fence_btn add-geofencebtn">
               <a href="javascript:void(0)" (click)="openGeofenceForm()" class="create_btn continue-btn">
                 Add Geofence
                 <span class="create_btn_icon">
@@ -19,7 +19,7 @@
                 </span>
               </a>
             </span>
-            <i class="fa fa-close close-icon"></i>
+            <i [ngClass]="isDialogMaximized ? '' : 'geofencebtn-popup-close'" class="fa fa-close close-icon"></i>
             <!-- </span> -->
           </div>
         </div>
@@ -117,7 +117,8 @@
 <!-- <div *ngIf="isShowGeoFenceModal"> -->
 <div *ngIf="isShowGeoFenceModalShow" class="modal1 geofence-details popup-pos" id="isShowGeoFenceModalBox" tabindex="-1"
   role="dialog" aria-labelledby="isShowGeoFenceModalBox">
-  <div class="modal-dialog popup-top" role="document">
+  <div [ngClass]="isDialogMaximized ? 'modal-dialog popup-top' : 'isDialogMaximized'"  role="document">
+    <!-- class="modal-dialog popup-top" -->
     <div class="modal-content">
       <div class="modal-header clearfix display-initial">
         <h4 class="modal-title pull-left">Add Geofence</h4>
@@ -281,17 +282,20 @@
               </div>
             </div>
           </form>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-3">
+          <div [ngClass]="isDialogMaximized ? 'col-12 col-sm-12 col-md-12 col-lg-4 col-xl-3' : 'col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12'">
             <button *ngIf="showTable" class="createGeofence-btn w-100 mb-2" mat-button
               (click)="showGeofenceFormFun()">Create Geofence</button>
           </div>
-          <div class="col-12 col-sm-12 col-md-12 col-lg-8 col-xl-9" *ngIf="showTable">
+          <div [ngClass]="isDialogMaximized ? 'col-12 col-sm-12 col-md-12 col-lg-8 col-xl-9' : 'col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12'"  *ngIf="showTable">
+            <!-- <div [ngClass]="isDialogMaximized ? 'col-12' : 'col-md-6'">
+              <div style="width: 100%; height: 50px; background-color: red;"></div>
+            </div> -->
             <div class="form-group  mt-3 mt-md-0">
               <input type="text" class="form-control" id="" [(ngModel)]="searchText" placeholder="SEARCH GEO FENCE" />
             </div>
           </div>
         </div>
-        <div class="geo-fence-table responsive-table" *ngIf="showTable">
+        <div class="geo-fence-table responsive-table" *ngIf="showTable" [ngClass]="isDialogMaximized ? '' : 'isDialogMaximized'">
           <!-- <table class="table table-borderless table-fixed"> -->
           <!-- <thead>
               <tr>
@@ -329,7 +333,7 @@
             </tbody> -->
           <!-- </table> -->
           <!--new table start-->
-          <table class="responsive-card-table unstriped">
+          <table  class="responsive-card-table unstriped">
             <thead>
               <tr>
                 <th>GEO FENCE NAME</th>
