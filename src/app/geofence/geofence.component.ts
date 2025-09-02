@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 import { EventService } from '../service/event.service';
@@ -69,7 +69,9 @@ export class GeofenceComponent implements OnInit {
   finaladdrshow:boolean = false;
     noAddressFound: boolean = false;
     loading:boolean = false;
-  constructor(public _appContext: ContextService, private _event: EventService,
+  isDialogMaximized = false;
+  observer!: MutationObserver;
+  constructor(private cd: ChangeDetectorRef, public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
     private toastr: ToastrService, private fb: FormBuilder, 
@@ -129,6 +131,36 @@ editPopupFun(item: any, index: number): void {
 });
 }
   ngOnInit() {
+    
+     // Watch the whole body for changes in class attributes
+    this.observer = new MutationObserver((mutations) => {
+      for (let mutation of mutations) {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+          const target = mutation.target as HTMLElement;
+          if (target.classList.contains('p-dialog-maximized')) {
+            this.isDialogMaximized = true;
+            this.cd.detectChanges(); // trigger UI update
+            return;
+          }
+        }
+      }
+
+      // If none of the mutated elements had the class, assume not maximized
+      const anyMaximized = document.querySelector('.p-dialog-maximized') !== null;
+      if (this.isDialogMaximized !== anyMaximized) {
+        this.isDialogMaximized = anyMaximized;
+        this.cd.detectChanges();
+      }
+    });
+
+    // Start observing all elements in the body
+    this.observer.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['class'],
+    });
+
+
     this.addInput();
     // Initialize the list and default visibility
     this._appContext.geoFenceList.forEach(item => {
@@ -503,6 +535,11 @@ editPopupFun(item: any, index: number): void {
     }
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
+  }
+  ngOnDestroy() {
+    if (this.observer) {
+      this.observer.disconnect();
+    }
   }
   getAllUsers() {
   this.loading = true; // Start loader
