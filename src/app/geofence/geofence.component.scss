@@ -432,9 +432,10 @@ span.activenew {
 .responsive-card-table {
   border-collapse: collapse;
   width: 100%;
-  // margin-top: 15px;
-    height: 300px;
-    overflow: scroll;
+    // height: 300px;
+    // overflow: scroll;
+    max-height: 300px;
+    height: auto;
 }
 .deleteGeofence-btn{
   background-color: #e74c3c;
@@ -472,7 +473,9 @@ span.activenew {
     top: -2px;
     z-index: 1;
 }
-
+  // .responsive-card-table td{
+  //   max-width: 140px;
+  // }
 .responsive-card-table tr,
 .responsive-card-table th,
 .responsive-card-table td {
@@ -487,7 +490,6 @@ span.activenew {
 .table-card table tbody tr:nth-child(even) {
   background-color: #e6e6e64a;
 }
-
 
 @media screen and (max-width: 768px) {
 
@@ -519,6 +521,13 @@ span.activenew {
     padding-left: 50%;
     position: relative;
     font-weight: bold;
+        .td-data {
+        font-size: 14px;
+        word-break: break-all;
+        width: 100%;
+        float: right;
+        text-align: left;
+      }
   }
   .responsive-card-table td:before {
     content: attr(data-label);
@@ -548,6 +557,87 @@ span.activenew {
   .modal1 > .modal-dialog {
     max-width:70%;
 }
+// .popup-top{
+//     top: 1vh;
+// }
+}
+::ng-deep .add-geofencebtn-popup{
+  font-size: 10px !important;
+}
+::ng-deep .geofencebtn-popup-close{
+    padding: 0px 12px !important;
+}
+::ng-deep .isDialogMaximized{
+  .popup-top{
+    top: 1vh;
+}
+    .responsive-card-table thead tr {
+    position: absolute;
+    top: -9999em;
+    left: -9999em;
+  }
+  .responsive-card-table tr {
+    border: 1px solid #0a0a0a61;
+    display: block;
+  }
+  .responsive-card-table tr + tr {
+    /* margin-top: 1.5rem; */
+    margin-top: 0.5rem;
+  }
+  .responsive-card-table td {
+    border: none;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-justify-content: flex-start;
+    -ms-flex-pack: start;
+    justify-content: flex-start;
+    -webkit-align-items: center;
+    -ms-flex-align: center;
+    align-items: center;
+    border-bottom: 1px solid #0a0a0a24;
+    padding-left: 50%;
+    position: relative;
+    font-weight: bold;
+    .td-data {
+        font-size: 14px;
+        word-break: break-all;
+        width: 100%;
+        float: right;
+        text-align: left;
+      }
+  }
+  .geo-fency-icon{
+    right: 15px;
+}
+  .responsive-card-table td:before {
+    content: attr(data-label);
+    display: inline-block;
+    font-weight: bold;
+    line-height: 1.1;
+    margin-left: -100%;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    // padding-left: 10px;
+    text-align: left;
+    padding-left: 0px;
+    font-size: 12px;
+  }
+  .responsive-card-table td:after {
+    content: '';
+    position: absolute;
+    background: #0077b6;
+    width: 45%;
+    height: 95%;
+    left: 1px;
+    top: 1px;
+    z-index: 0;
+  }
+   .modal-dialog {
+    max-width:90% !important;
+   }
 }
 /* table css end */
 
