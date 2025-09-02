@@ -557,6 +557,9 @@ span.activenew {
   .modal1 > .modal-dialog {
     max-width:70%;
 }
+// .popup-top{
+//     top: 1vh;
+// }
 }
 ::ng-deep .add-geofencebtn-popup{
   font-size: 10px !important;
@@ -565,6 +568,9 @@ span.activenew {
     padding: 0px 12px !important;
 }
 ::ng-deep .isDialogMaximized{
+  .popup-top{
+    top: 1vh;
+}
     .responsive-card-table thead tr {
     position: absolute;
     top: -9999em;

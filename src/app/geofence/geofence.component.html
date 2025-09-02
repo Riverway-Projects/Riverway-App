@@ -117,7 +117,8 @@
 <!-- <div *ngIf="isShowGeoFenceModal"> -->
 <div *ngIf="isShowGeoFenceModalShow" class="modal1 geofence-details popup-pos" id="isShowGeoFenceModalBox" tabindex="-1"
   role="dialog" aria-labelledby="isShowGeoFenceModalBox">
-  <div class="modal-dialog popup-top" role="document">
+  <div [ngClass]="isDialogMaximized ? 'modal-dialog popup-top' : 'isDialogMaximized'"  role="document">
+    <!-- class="modal-dialog popup-top" -->
     <div class="modal-content">
       <div class="modal-header clearfix display-initial">
         <h4 class="modal-title pull-left">Add Geofence</h4>
