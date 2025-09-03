@@ -13,7 +13,7 @@ import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { LocationEventService } from '../service/tracker-location.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MapsAPILoader } from '@agm/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
@@ -541,6 +541,20 @@ editPopupFun(item: any, index: number): void {
       this.observer.disconnect();
     }
   }
+//   getGeoLocation(latlng: any): Observable<string> {
+//   const geocoder = new google.maps.Geocoder();
+
+//   return new Observable(observer => {
+//     geocoder.geocode({ location: latlng }, (results, status) => {
+//       if (status === google.maps.GeocoderStatus.OK && results[0]) {
+//         observer.next(results[0].formatted_address);
+//         observer.complete();
+//       } else {
+//         observer.error(`Geocoder failed due to: ${status}`);
+//       }
+//     });
+//   });
+// }
   getAllUsers() {
   this.loading = true; // Start loader
 

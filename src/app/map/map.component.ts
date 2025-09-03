@@ -46,7 +46,25 @@ interface JavaScriptInterface {
   statLocationStreaming(token, userid, eventid),
   stopLocationStreaming()
 }
- 
+ @Injectable({ providedIn: 'root' })
+export class MapService {
+
+  getGeoLocation(latlng: any): Observable<string> {
+    const geocoder = new google.maps.Geocoder();
+
+    return new Observable(observer => {
+      geocoder.geocode({ location: latlng }, (results, status) => {
+        if (status === google.maps.GeocoderStatus.OK && results[0]) {
+          observer.next(results[0].formatted_address);
+          observer.complete();
+        } else {
+          observer.error(`Geocoder failed due to: ${status}`);
+        }
+      });
+    });
+  }
+
+}
 @Injectable()
 export class createGroupService {
  
@@ -285,7 +303,7 @@ distance:any;
 @ViewChildren(AgmCircle) circleDirectives!: QueryList<AgmCircle>;
 isMapReady:boolean = false;
 circleListenersInitialized = false;
-  constructor(public _api: TrackerApiService, public sanitizer: Sanitizer,
+  constructor(private mapService: MapService, public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
@@ -1726,10 +1744,18 @@ attachAgmCircleEvents(retries = 10) {
  onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
   // alert("center")
   console.log('Center Changed:', event);
-  this.gfListData[index].centre.lat = event.lat;
-  this.gfListData[index].centre.lon = event.lng;
-    this.saveGeofenceUpdate(index);
+  // this.gfListData[index].centre.lat = event.lat;
+  // this.gfListData[index].centre.lon = event.lng;
+  //   this.saveGeofenceUpdate(index);
+    this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng }).subscribe({
+    next: (address) => {
+      this.gfListData[index].centre.addr = address;
+      this.saveGeofenceUpdate(index);
+    },
+    error: () => this.saveGeofenceUpdate(index)
+  });
 }
+
 
 // onCircleRadiusChange(newRadius: number, index: number) {
 //   alert("radius")
