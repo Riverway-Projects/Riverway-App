@@ -17,6 +17,7 @@ import { MapsAPILoader } from '@agm/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
 import { OtpPopup } from '../map/map.component';
+import { LoggerService } from '../service/logger/logger.service';
  
 @Component({
   selector: 'app-task-management',
@@ -87,7 +88,7 @@ export class TaskManagementComponent implements OnInit {
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
-    private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog) { }
+    private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog,private _logger?: LoggerService) { }
 
   ngOnInit() {
     
@@ -96,6 +97,7 @@ export class TaskManagementComponent implements OnInit {
       this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
+            this._logger.info("UI","get all events api",res);
             console.log(res,"res all events check")
             this.allEventsData = res?.data;
             this.eventData = res?.data[0];
@@ -115,6 +117,7 @@ export class TaskManagementComponent implements OnInit {
           });
         }else{
           this._api.getAllEvents().subscribe((res:any)=>{
+            this._logger.info("UI","get all events api",res);
             this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
             this.eventData = res?.data[index];
@@ -644,6 +647,28 @@ getaddressdetails(){
           
           })
 
+          this._event.taskAdded().subscribe((res:any)=>{
+            if(res?.room == 'event' && this._appContext.eventData?.eventUUID == res?.eventUUID){
+              // this.assignedData.push(res);
+              // if(this.currentTabIndex == 0){
+              //   this.allTaskData = this.assignedData;
+              // }
+              if(res?.taskStatus == -1){
+                this.rejectedData.push(res)
+                if(this.currentTabIndex == 4){
+                  this.allTaskData = this.rejectedData;
+                }
+              }else{
+                this.assignedData.push(res);
+                if(this.currentTabIndex == 0){
+                  this.allTaskData = this.assignedData;
+                }
+              }
+              
+              console.log(this.currentTabIndex,"index checking")
+            }
+          })
+
   }
   formatTime(second) {
     let seconds = parseFloat(second);
@@ -1009,19 +1034,19 @@ getaddressdetails(){
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
     // this.allTaskDetails({id:0});
-    if(res?.data?.taskStatus == -1){
-      this.rejectedData.push(res?.data)
-      if(this.currentTabIndex == 4){
-        this.allTaskData = this.rejectedData;
-      }
-    }else{
-      this.assignedData.push(res?.data);
-      if(this.currentTabIndex == 0){
-        this.allTaskData = this.assignedData;
-      }
-    }
+    // if(res?.data?.taskStatus == -1){
+    //   this.rejectedData.push(res?.data)
+    //   if(this.currentTabIndex == 4){
+    //     this.allTaskData = this.rejectedData;
+    //   }
+    // }else{
+    //   this.assignedData.push(res?.data);
+    //   if(this.currentTabIndex == 0){
+    //     this.allTaskData = this.assignedData;
+    //   }
+    // }
     
-    console.log(this.currentTabIndex,"index checking")
+    // console.log(this.currentTabIndex,"index checking")
    
     },
     err=>{
