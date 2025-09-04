@@ -792,6 +792,14 @@ addrApprovalStatus(){
     })
   })
 }
+taskAdded(){
+  return new Observable((Subscriber)=>{
+    this.socket.on('taskAdded',(data:any)=>{
+      Subscriber.next(data)
+      this.logger.info("UI","taskAdded recived",data);
+    })
+  })
+}
 disconnectSocketfromclient(){
   if (!this.socket) {
     console.warn('Socket is not defined. Nothing to disconnect.');
