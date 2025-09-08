@@ -24,6 +24,15 @@ export class GeofenceService {
     this.refreshGeofences$.next(true);
   }
 }
+@Injectable({ providedIn: 'root' })
+export class UserUpdateService {
+  private userAddedSource = new BehaviorSubject<any>(null);
+  userAdded$ = this.userAddedSource.asObservable();
+
+  emitUserAdded(user: any) {
+    this.userAddedSource.next(user);
+  }
+}
 interface DeleteGeofenceResponse {
   status: string;
   message: string;
@@ -71,7 +80,7 @@ export class GeofenceComponent implements OnInit {
     loading:boolean = false;
   isDialogMaximized = false;
   observer!: MutationObserver;
-  constructor(private cd: ChangeDetectorRef, public _appContext: ContextService, private _event: EventService,
+  constructor(private userUpdateService: UserUpdateService, private cd: ChangeDetectorRef, public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
     private toastr: ToastrService, private fb: FormBuilder, 
@@ -131,7 +140,7 @@ editPopupFun(item: any, index: number): void {
 });
 }
   ngOnInit() {
-    
+    this.listenForSocketUserUpdates();
      // Watch the whole body for changes in class attributes
     this.observer = new MutationObserver((mutations) => {
       for (let mutation of mutations) {
@@ -541,6 +550,55 @@ editPopupFun(item: any, index: number): void {
       this.observer.disconnect();
     }
   }
+// listenForSocketUserUpdates() {
+//   this._event.userAddedtoGroupFromSocket().subscribe((res: any) => {
+//     console.log('[Socket] Received userAddedtoGroupFromSocket event:', res);
+
+//     const existingUser = this.riderList?.find((u: any) => u.userUUID === res?.userUUID);
+//     if (existingUser) {
+//       console.log('[Socket] User already exists in riderList, skipping:', existingUser);
+//       return;
+//     }
+
+//     const useradded = {
+//       ...res,
+//       utcTS: new Date().toISOString(),
+//       isStatus: false,
+//       isGreyOut: false,
+//       infoSelected: false,
+//       errorSelected: false,
+//       locationDelaySelected: false,
+//       userInfoShow: true,
+//       markerShow: false,
+//       selectedTask: 0
+//     };
+
+//     console.log('[Socket] New user prepared for addition:', useradded);
+
+//     // Step 1: Add to rider list
+//     this.riderList.push(useradded);
+//     console.log('[Socket] Added to riderList:', this.riderList);
+
+//     // Step 2: Update usersList map
+//     this.usersList[useradded.userUUID] = useradded;
+//     this.usersList[useradded.userUUID].uniqName = useradded.userUUID.split('User:')[1];
+//     console.log('[Socket] Updated usersList:', this.usersList);
+
+//     // Step 3: Subscribe to location
+//     this._location.userRoomSubscribe(useradded.userUUID).subscribe(this.updateUserLocation.bind(this));
+//     console.log('[Socket] Subscribed to location updates for userUUID:', useradded.userUUID);
+
+//     // Step 4: Show toast (optional)
+//     this.toastr.info(`${useradded.userName} joined the group`, '', {
+//       timeOut: 5000
+//     });
+
+//     // Step 5: Update member count
+//     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+//     console.log('[Socket] Updated MEMBERSCOUNT:', this.MEMBERSCOUNT);
+//   });
+// }
+
 //   getGeoLocation(latlng: any): Observable<string> {
 //   const geocoder = new google.maps.Geocoder();
 
@@ -555,6 +613,39 @@ editPopupFun(item: any, index: number): void {
 //     });
 //   });
 // }
+listenForSocketUserUpdates() {
+  this._event.userAddedtoGroupFromSocket().subscribe((res: any) => {
+    if (!res) return;
+
+    const existingUser = this.riderList?.find((u: any) => u.userUUID === res?.userUUID);
+    if (existingUser) return;
+
+    const useradded = {
+      ...res,
+      utcTS: new Date().toISOString(),
+      isStatus: false,
+      isGreyOut: false,
+      infoSelected: false,
+      errorSelected: false,
+      locationDelaySelected: false,
+      userInfoShow: true,
+      markerShow: false,
+      selectedTask: 0
+    };
+
+    this.riderList.push(useradded);
+    this.usersList[useradded.userUUID] = useradded;
+    this.usersList[useradded.userUUID].uniqName = useradded.userUUID.split('User:')[1];
+    this._location.userRoomSubscribe(useradded.userUUID).subscribe(this.updateUserLocation.bind(this));
+    this.toastr.info(`${useradded.userName} joined the group`, '', { timeOut: 5000 });
+    this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+
+    // 🔥 broadcast so popup can listen
+    this.userUpdateService.emitUserAdded(useradded);
+  });
+}
+
+
   getAllUsers() {
   this.loading = true; // Start loader
 
@@ -681,6 +772,7 @@ editPopupFun(item: any, index: number): void {
   showGeofenceFormFun() {
     this.showTable = false;
     this.showAddGeofenceForm = true;
+    this.getAllUsers(); 
   }
   showGeofenceTableFun() {
     this.showTable = true;
@@ -853,6 +945,7 @@ openGeofenceForm() {
         visible: true,   // or false
         active: true     // or false
       });
+   
 }
   drawGeofence() {
     // this.isShowGeoFenceModalShow = true;
@@ -1195,7 +1288,8 @@ export class EditGeofencePopup implements OnInit {
   finaladdrshow:boolean = false;
   noAddressFound: boolean = false;
   loading:boolean = false;
-  constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any, private toaster: ToastrService,
+  constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any,
+  private userUpdateService: UserUpdateService, private toaster: ToastrService,
     private _logger: LoggerService, private formBuilder: FormBuilder, private fb: FormBuilder,
   public _appContext: ContextService,private _api: TrackerApiService,
   private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader) {
@@ -1218,6 +1312,34 @@ export class EditGeofencePopup implements OnInit {
 
 
   ngOnInit(): void {
+  this.userUpdateService.userAdded$.subscribe(user => {
+    if (user) {
+      console.log('[Popup] New user received from socket:', user);
+
+      // ✅ Check if user already exists
+      const exists = this.riderList.find(r => r.userUUID === user.userUUID);
+      if (!exists) {
+        // Add to riderList so dropdown updates
+        this.riderList.push(user);
+
+        // Also maintain usersList map (like in parent)
+        this.usersList[user.userUUID] = {
+          ...user,
+          uniqName: user.userUUID.split('User:')[1]
+        };
+
+        // Optional: auto-subscribe to location
+        this._location.userRoomSubscribe(user.userUUID).subscribe(this.updateUserLocation.bind(this));
+
+        // Update member count
+        this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+
+        // ✅ Trigger change detection so Angular updates template
+        // (important if using OnPush strategy or dialog)
+        setTimeout(() => {}, 0);
+      }
+    }
+  });
     this.geofenceData = this.data.geofence;
     this.geofenceIndex = this.data.index;
 
