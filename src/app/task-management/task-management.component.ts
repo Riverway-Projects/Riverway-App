@@ -375,22 +375,22 @@ getaddressdetails(){
  }
   getsocketListen(){
     this._event.taskDetailsUpdated().subscribe((res:any)=>{
-      console.log(res,"res addrress socket")
       for (let i = 0; i < this.allTaskData?.length;i++) {
         // console.log(res,this.userListData[i],"match data")
-          console.log(this.allTaskData[i],"this.allTaskData[i]")
             if(this.allTaskData[i]?.taskId == res?.taskId){
+              console.log(this.allTaskData[i].custMob,"this.allTaskData[i].custMob")
               // this.allTaskData[i]['custAddr'] = res.custAddr;
-              this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i]!.custAddr;
-                  this.allTaskData[i]!.custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i]!.custAddrLat;
-                  this.allTaskData[i]!.custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i]!.custAddrLon;
-                  this.allTaskData[i]!.custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i]!.custEmail;
-                  this.allTaskData[i]!.custMob = res?.custMob ? res?.custMob :this.allTaskData[i]!.custMob;
-                  this.allTaskData[i]!.description = res?.description ? res?.description :this.allTaskData[i]!.description;
-                  this.allTaskData[i]!.updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i]!.updatedAt;
-                  this.allTaskData[i]!.pickAddr = res?.pickAddr ? res?.pickAddr :this.allTaskData[i]!.pickAddr;
-                  this.allTaskData[i]!.pickAddrLat = res?.pickAddrLat ? res?.pickAddrLat :this.allTaskData[i]!.pickAddrLat;
-                  this.allTaskData[i]!.pickAddrLon = res?.pickAddrLon ? res?.pickAddrLon :this.allTaskData[i]!.pickAddrLon;
+                  this.allTaskData[i]!.custAddr = res?.custAddr ? res?.custAddr :this.allTaskData[i].custAddr;
+                  this.allTaskData[i].custAddrLat = res?.custAddrLat ? res?.custAddrLat :this.allTaskData[i].custAddrLat;
+                  this.allTaskData[i].custAddrLon = res?.custAddrLon ? res?.custAddrLon :this.allTaskData[i].custAddrLon;
+                  this.allTaskData[i].custEmail = res?.custEmail ? res?.custEmail :this.allTaskData[i].custEmail;
+                  this.allTaskData[i].custMob = res?.custMob  ? res?.custMob :this.allTaskData[i].custMob;
+                  this.allTaskData[i].description = res?.description ? res?.description :this.allTaskData[i].description;
+                  this.allTaskData[i].updatedAt = res?.updatedAt ? res?.updatedAt :this.allTaskData[i].updatedAt;
+                  this.allTaskData[i].pickAddr = res?.pickAddr ? res?.pickAddr :this.allTaskData[i].pickAddr;
+                  this.allTaskData[i].pickAddrLat = res?.pickAddrLat ? res?.pickAddrLat :this.allTaskData[i].pickAddrLat;
+                  this.allTaskData[i].pickAddrLon = res?.pickAddrLon ? res?.pickAddrLon :this.allTaskData[i].pickAddrLon;
+                  console.log(this.allTaskData[i],"this.allTaskData[i]")
             }
           }
     })
@@ -772,31 +772,47 @@ getaddressdetails(){
     console.log(this._appContext.selectedpickupaddressValue,"this.selectedpickupaddressValue")
   }
   updateTaskAssign(){
-    this.loading = true;
-    console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres")
-    let upadatetaskReq = {
-      taskId:this.updatetaskdata?.taskId,
-      custAddr:  this.currentAddres?.addr != null ? this.currentAddres:
-      {
-        addr:this.updatetaskdata?.custAddr,
-        lat:this.updatetaskdata?.custAddrLat,
-        lon:this.updatetaskdata?.custAddrLon
-        }, 
-      custMob: this.assignTaskForm.value.mobile,
-      custEmail:this.assignTaskForm.value.email,
-      taskDesc:this.assignTaskForm.value.description
+    console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres");
+    let updatetaskReq:any = {};
+    if(this.assignTaskForm.value.address != this.updatetaskdata?.custAddr){
+      updatetaskReq['custAddr'] = this.currentAddres;   
     }
+    if(this.assignTaskForm.value.mobile != this.updatetaskdata?.custMob){
+      updatetaskReq['custMob'] = this.assignTaskForm.value.mobile;   
+    }
+    if(this.assignTaskForm.value.email != this.updatetaskdata?.custEmail){
+      updatetaskReq['custEmail'] = this.assignTaskForm.value.email;   
+    }
+    if(this.assignTaskForm.value.description != this.updatetaskdata?.description){
+      updatetaskReq['taskDesc'] = this.assignTaskForm.value.description;   
+    }
+  
+    // updatetaskReq = {
+    //   taskId:this.updatetaskdata?.taskId,
+    //   custAddr:  this.currentAddres?.addr != null ? this.currentAddres:
+    //   {
+    //     addr:this.updatetaskdata?.custAddr,
+    //     lat:this.updatetaskdata?.custAddrLat,
+    //     lon:this.updatetaskdata?.custAddrLon
+    //     }, 
+    //   custMob: this.assignTaskForm.value.mobile,
+    //   custEmail:this.assignTaskForm.value.email,
+    //   taskDesc:this.assignTaskForm.value.description
+    // }
 
-  console.log(upadatetaskReq,"upadatetaskReq")
-  this._api.updateTaskDetailsFromAdmin(upadatetaskReq).subscribe((res:any)=>{
+  console.log(updatetaskReq,"upadatetaskReq")
+  if (Object.keys(updatetaskReq).length > 0) {
+    updatetaskReq['taskId'] = this.updatetaskdata?.taskId;
+    this.loading = true;
+  this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
     this.loading = false;
     //this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
     //this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
    // this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
-    this.allTaskData[this.currentIndex]['custMob'] = upadatetaskReq?.custMob;
-    this.allTaskData[this.currentIndex]['custEmail'] = upadatetaskReq?.custEmail;
-    this.allTaskData[this.currentIndex]['description'] = upadatetaskReq?.taskDesc;
-    this.allTaskData[this.currentIndex]['updatedAt'] = new Date().toString();
+    // this.allTaskData[this.currentIndex]['custMob'] = updatetaskReq?.custMob;
+    // this.allTaskData[this.currentIndex]['custEmail'] = updatetaskReq?.custEmail;
+    // this.allTaskData[this.currentIndex]['description'] = updatetaskReq?.taskDesc;
+    // this.allTaskData[this.currentIndex]['updatedAt'] = new Date().toString();
     console.log(res,"res checking for updating task details")
     this.toastr.info("Task updated Successfully");
    // this.userListData[this.adminupdatetaskData?.userIndex]!.taskAssignList[this.adminupdatetaskData?.taskIndex] = this.adminupdatetaskData?.taskData;
@@ -808,11 +824,29 @@ getaddressdetails(){
     this.assignTaskForm.get('assignToRider')?.enable();
   }, err=>{
           this.loading = false;
+          this.assignTaskForm.reset();
+          this.taskAssignupdateShow = false;
+          this.createTaskShow = false;
+          this.currentAddres ={addr:null,lat:null,lon:null};
+          this.assignTaskForm.get('selectGroup')?.enable();
+          this.assignTaskForm.get('assignToRider')?.enable();
           console.log(err,"eror")
           this.toastr.error(err?.error?.message);
           // this..error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
   })
 
+  }else{
+    this.loading = false;
+    this.assignTaskForm.reset();
+    this.taskAssignupdateShow = false;
+    this.createTaskShow = false;
+    this.currentAddres ={addr:null,lat:null,lon:null};
+    this.assignTaskForm.get('selectGroup')?.enable();
+    this.assignTaskForm.get('assignToRider')?.enable();
+    this.toastr.info("No changes detected. Task details remain the same.");
+  }
+  console.log(this._appContext.selectedpickupaddressValue,"this._appContext.selectedpickupaddressValue")
+if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata?.pickAddr){
   let updatepickaddreqr = {
     "pickAddr": {
         "addr": this._appContext.selectedpickupaddressValue["address"],
@@ -821,6 +855,8 @@ getaddressdetails(){
     },
     "taskId": this.updatetaskdata?.taskId
   }
+  console.log(updatepickaddreqr,"updatepickaddreqr");
+
   this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res:any)=>{
     this.loading = false;
     console.log(res,"res checking for updating task details in task management")
@@ -838,6 +874,10 @@ getaddressdetails(){
           this.toastr.error(err?.error?.message);
           // this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
   })
+
+}
+
+
   //   let desc = {
   //     taskId:this.currentTaskId,
   //     description:this.assignTaskForm.value.description
