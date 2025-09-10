@@ -97,7 +97,7 @@ export class TaskManagementComponent implements OnInit {
       this.taskAssignForm();
         if(this._appContext?.currentUser != undefined && this._appContext.eventData == null){
           this._api.getAllEvents().subscribe((res:any)=>{
-            this._logger.info("UI","get all events api",res);
+            this._logger.info("UI","task-management get all events api",res);
             console.log(res,"res all events check")
             this.allEventsData = res?.data;
             this.eventData = res?.data[0];
@@ -117,7 +117,7 @@ export class TaskManagementComponent implements OnInit {
           });
         }else{
           this._api.getAllEvents().subscribe((res:any)=>{
-            this._logger.info("UI","get all events api",res);
+            this._logger.info("UI","task-management get all events api",res);
             this.allEventsData = res?.data;
             const index = this.allEventsData.findIndex(user => user.eventName === this._appContext.eventData?.eventName);
             this.eventData = res?.data[index];
@@ -262,6 +262,7 @@ companyaddressPopupFun(){
    //config config address end
   getAllusersBasedOnEventId(data,type){
     console.log(data,"event data checking")
+    this._logger.info("UI","task-management getAllusersBasedOnEventId request Input",data);
       this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
         this._event.disconnectSocketfromclient();
         this.trackerEventLocation.disconnectSocketfromclient();
@@ -281,23 +282,27 @@ companyaddressPopupFun(){
       this._event.init(this._appContext.eventToken); 
         localStorage.setItem("trackereventtoken",res?.data?.eventToken);
         let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
-           this._event.groupEventsSubscribe(edata);
+        this._logger.info("UI","task-management Event groupEventsSubscribe",edata);
+        this._logger.info("UI","task-management Location groupEventsSubscribe",edata);  
+        this._event.groupEventsSubscribe(edata);
            this.trackerEventLocation.groupEventsSubscribe(edata);
         this.getsocketListen();
         this._api.getAllUsersForEvent().subscribe((users:any) => {
+          this._logger.info("UI","task-management getAllUsersForEvent Api call",users);
           let user = [];
           for(let i = 0; i < users?.data?.length;i++){
             // i will need to check userEventsSubscribe function
             console.log(this._appContext?.eventData,users?.data[i]?.userUUID,"match")
             let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
             eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
+            this._logger.info("UI","task-management userEventsSubscribe",udata);
            this._event.userEventsSubscribe(udata);
           // this.trackerEventLocation.userEventsSubscribe(udata);
             if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
               this.mapsAPILoader.load().then(() => {
                 if ('geolocation' in navigator) {
                   navigator.geolocation.getCurrentPosition((position) => {
-                  
+                  this._logger.info("UI","task-management getCurrentPosition",position);
                   
                     const OFFSET = 0.1;
                     const bounds = new google.maps.LatLngBounds(
@@ -357,6 +362,7 @@ companyaddressPopupFun(){
 //get config addresses data
 getaddressdetails(){
   this._api.getaddressDetails().subscribe((res:any)=>{
+    this._logger.info("UI","task-management getaddressDetails API",res);
     console.log(res,"get address")
     this._appContext.configAddress = res?.data;
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
@@ -370,11 +376,13 @@ getaddressdetails(){
   },
   err=>{
     this.toastr.error(err?.error?.message);
+    this._logger.error("UI","task-management getaddressDetails API error",err?.error);
   }
   )
  }
   getsocketListen(){
     this._event.taskDetailsUpdated().subscribe((res:any)=>{
+      this._logger.info("UI","task-management taskDetailsUpdated event",res);
       for (let i = 0; i < this.allTaskData?.length;i++) {
         // console.log(res,this.userListData[i],"match data")
             if(this.allTaskData[i]?.taskId == res?.taskId){
@@ -396,6 +404,7 @@ getaddressdetails(){
     })
 
     this._event.taskStatusUpdated().subscribe((res:any)=>{
+      this._logger.info("UI","task-management taskStatusUpdated event",res);
       console.log(res,"reciving res task update");
       // for (let i = 0; i < this.allTaskData?.length;i++) {
       //     // console.log(res,this.userListData[i],"match data")
@@ -565,27 +574,35 @@ getaddressdetails(){
     })
 
           this._event.taskEta().subscribe((res:any)=>{
+          this._logger.info("UI","task-management taskEta event",res);
             console.log(res,"res task eta socket")
-            for (let i = 0; i < this.allTaskData?.length;i++) {
+            for (let i = 0; i < this.acceptedData?.length;i++) {
               // console.log(res,this.userListData[i],"match data")
                 console.log(this.allTaskData[i],"this.allTaskData[i]")
-                  if(this.allTaskData[i]?.taskId == res?.taskId){
+                  if(this.acceptedData[i]?.taskId == res?.taskId){
                     if(res?.eta){
-                      this.allTaskData[i]['isEta'] = "true";
-                      this.allTaskData[i]['etal'] = res?.eta;
+                      this.acceptedData[i]['isEta'] = "true";
+                      this.acceptedData[i]['etal'] = res?.eta;
                     }
                     else if(res?.etl){
-                      this.allTaskData[i]['isEta'] = "false";
-                      this.allTaskData[i]['etal'] = res?.etl;
+                      this.acceptedData[i]['isEta'] = "false";
+                      this.acceptedData[i]['etal'] = res?.etl;
+                    }
+
+                    if(this.currentTabIndex == 1){
+                      this.allTaskData[i] = this.acceptedData[i];
                     }
                     
                   }
+                  
             }
+
+
           })
 
           this._event.addrApprovalStatus().subscribe((res:any)=>{
+            this._logger.info("UI","task-management addrApprovalStatus event",res);
             console.log(res,"addrApprovalStatus")
-            //this..info("mapcomponent-addrApprovalStatus","addrApprovalStatus event socket resp",{data:res});
             if(res?.status === "pending"){
               this.toastr.info("new address change pending by rider");
                   for (let i = 0; i < this.allTaskData?.length;i++) {
@@ -630,8 +647,7 @@ getaddressdetails(){
            })
 
            this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
-            // this._logger.info("mapcomponent-userAddedtoGroupFromSocket", "user added to group socket triggered", { component: "map", userUUID: this._appContext.currentUser['userUUID'],data:res});
-           
+           this._logger.info("UI","task-management userAddedtoGroupFromSocket event",res);
             const result = this.globalallUsersData?.filter((val:any) => val.userUUID == res?.userUUID);
             if(result?.length > 0){
             }else{
@@ -639,6 +655,8 @@ getaddressdetails(){
              
               this.globalallUsersData.push(useradded);
               let sdata = { eventId: this._appContext.eventData['eventUUID'],userId:useradded['userUUID'], userUUID: useradded['userUUID'], eventName: this._appContext.eventData['eventName'], userName: useradded['userName'],utcTS:useradded['utcTS'], source: "web" }
+              this._logger.info("UI","task-management event socket userEventsSubscribe event",sdata);
+              this._logger.info("UI","task-management location socket userEventsSubscribe event",sdata);
               this._event.userEventsSubscribe(sdata);
               this.trackerEventLocation.userEventsSubscribe(sdata);
             
@@ -648,6 +666,7 @@ getaddressdetails(){
           })
 
           this._event.taskAdded().subscribe((res:any)=>{
+            this._logger.info("UI","task-management taskAdded event",res);
             if(res?.room == 'event' && this._appContext.eventData?.eventUUID == res?.eventUUID){
               // this.assignedData.push(res);
               // if(this.currentTabIndex == 0){
@@ -670,21 +689,49 @@ getaddressdetails(){
           })
 
   }
-  formatTime(second) {
-    let seconds = parseFloat(second);
+  // formatTime(second) {
+  //   let seconds = parseFloat(second);
+  //   if (typeof seconds !== 'number' || seconds < 0) {
+  //     return 'Invalid time';
+  //   }
+  
+  //   if (seconds < 60) {
+  //     return `${seconds} seconds`;
+  //   } else if (seconds < 3600) {
+  //     return `${(seconds / 60).toFixed(2)} minutes`;
+  //   } else if (seconds < 86400) {
+  //     return `${(seconds / 3600).toFixed(2)} hours`;
+  //   } else {
+  //     return `${(seconds / 86400).toFixed(2)} days`;
+  //   }
+  // }
+  formatTime(seconds1) {
+    let seconds = parseFloat(seconds1);
     if (typeof seconds !== 'number' || seconds < 0) {
       return 'Invalid time';
     }
   
-    if (seconds < 60) {
-      return `${seconds} seconds`;
-    } else if (seconds < 3600) {
-      return `${(seconds / 60).toFixed(2)} minutes`;
-    } else if (seconds < 86400) {
-      return `${(seconds / 3600).toFixed(2)} hours`;
-    } else {
-      return `${(seconds / 86400).toFixed(2)} days`;
-    }
+    // if (seconds < 60) {
+    //   return `${seconds} seconds`;
+    // } else if (seconds < 3600) {
+    //   return `${(seconds / 60).toFixed(2)} minutes`;
+    // } else if (seconds < 86400) {
+    //   return `${(seconds / 3600).toFixed(2)} hours`;
+    // } else {
+    //   return `${(seconds / 86400).toFixed(2)} days`;
+    // }
+    const d = Math.floor(seconds / 86400);
+    const h = Math.floor((seconds % 86400) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+  
+    const parts: string[] = [];
+    if (d > 0) parts.push(`${d} day${d !== 1 ? 's' : ''}`);
+    if (h > 0) parts.push(`${h} hour${h !== 1 ? 's' : ''}`);
+    if (m > 0) parts.push(`${m} minute${m !== 1 ? 's' : ''}`);
+    if (s > 0 && parts.length === 0) parts.push(`${s} second${s !== 1 ? 's' : ''}`); // only include seconds if it's the only thing
+  
+    return parts.join(' ');
   }
   uniques(array,key) {
     return array.reduce((acc, curr) => {
@@ -699,28 +746,35 @@ getaddressdetails(){
   }
 
   allTaskDetails(data){
+    this._logger.info("UI","task-management getAllTaskData Req Input",data);
   this._api.getAllTaskData(this.eventData?.eventUUID,0).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData 0",res);
     console.log(res,"All tasks details");
     this.assignedData = res?.data;
     this.allTaskData = res?.data;
   });
   this._api.getAllTaskData(this.eventData?.eventUUID,1).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData 1",res);
     console.log(res,"All tasks details");
     this.acceptedData = res?.data;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,2).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData 2",res);
     console.log(res,"All tasks details");
     this.completedData = res?.data;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,3).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData 3",res);
     console.log(res,"All tasks details");
     this.inProgressData = res?.data;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,-1).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData -1",res);
     console.log(res,"All tasks details");
     this.rejectedData = res?.data;
   })
   this._api.getAllTaskData(this.eventData?.eventUUID,4).subscribe((res:any)=>{
+    this._logger.info("UI","task-management getAllTaskData 4",res);
     console.log(res,"All tasks details");
     this.canceledData = res?.data;
   })

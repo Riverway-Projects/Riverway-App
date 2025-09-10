@@ -259,9 +259,9 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    // this.locservice.userRoomUnSubscribe(this.data[i].userUUID,this.data[i].locationHandler);
                   }
                   else if(this.data[i]?.userName != 'target destination' && this.customerDetails.taskStatus == 1){
-                   this.showContent = true;
-                   this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
-                   this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arriving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
+                  //  this.showContent = true;
+                  //  this.taskEta = this.customerDetails?.etal ? this.formatTime(parseFloat(this.customerDetails?.etal)):"";
+                  //  this.showData = this.customerDetails?.isEta == "true" ? `Your order will be arriving in ${this.taskEta}`: `Your order will be leaving in ${this.taskEta}`
                   }
                }
                //  }
@@ -439,11 +439,12 @@ export class DeliveryCustomerViewComponent implements OnInit {
                    })
                  
                    this._event.taskEta().subscribe((res:any)=>{
+                    this.showContent = true;
                     if(res?.eta){
                     this.taskEta = res?.eta ? this.formatTime(parseFloat(res?.eta)):"";
                     this.showData = `Your order will be arriving in ${this.taskEta}`;
                     }
-                    else if(res?.etl){
+                    if(res?.etl){
                       this.taskEta = res?.etl ? this.formatTime(parseFloat(res?.etl)):"";
                     this.showData = res?.etl == "0" ? 'Your order will be leaving soon': `Your order will be leaving in ${this.taskEta}`;
                     }
