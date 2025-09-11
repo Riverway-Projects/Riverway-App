@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test394 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test395 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -194,6 +194,7 @@
   (nzOnCancel)="registerCancel()">
   <ng-container *nzModalContent>
     <div *ngIf="registerFlow == 0">
+      
       <div *ngIf="!getvalue" class="email">
         <mat-form-field class="email w-100">
           <mat-label>User Name</mat-label>
@@ -266,6 +267,26 @@
   </ng-container>
 
   <ng-template #modalRegister>
+    <div *ngIf="registerFlow == 0" class="reSend-Otp">
+      <div class="row mb-4">
+       <div class="col-7">
+         <a (click)="registerpopuplogin()" class="link-button">
+            Already have an account? Try logging in.
+         </a>
+       </div>
+       <div class="col-5">
+         <asl-google-signin-button  
+        type="standard"
+         size="normal"
+         theme="outline"
+         text="signup_with"
+         shape="rectangular"
+         width="185"
+         logo_alignment="left"
+         ></asl-google-signin-button>
+       </div>
+      </div>
+     </div>
     <button nz-button nzType="default" (click)="registerCancel()" class="w-50 float-start custom-btn">Cancel</button>
     <button type="submit" nz-button *ngIf="registerFlow == 0" nzType="primary"  
     [disabled]="userNameControl?.invalid || emailControl?.invalid" (click)="register()"
@@ -281,15 +302,18 @@
     </button>
   
     </div>
-    <div *ngIf="registerFlow == 0" class="reSend-Otp">
-      <button 
-      (click)="registerpopuplogin()"
-      
-      class="link-button">
-      Already have an account? Try logging in.
-    </button>
-  
-    </div>
+    <!-- <div *ngIf="registerFlow == 0" class="reSend-Otp">
+     <div class="row mb-4">
+      <div class="col-8">
+        <a (click)="registerpopuplogin()" class="link-button">
+           Already have an account? Try logging in.
+        </a>
+      </div>
+      <div class="col-4">
+        <asl-google-signin-button type="standard" size="large"></asl-google-signin-button>
+      </div>
+     </div>
+    </div> -->
   </ng-template>
 </nz-modal>
 
@@ -327,6 +351,16 @@
                 </span>
               </mat-error>
             </mat-form-field>
+            <div class="row">
+              <div class="col-7">
+                <!-- (click)="verifyEmail()" -->
+                <a (click)="verifyEmail()" class="link-button pt-4">Don't have an account? Create</a>
+              </div>
+              <div class="col-5">
+                <asl-google-signin-button type="standard" size="normal"  text="continue_with" width="180"></asl-google-signin-button>
+              </div>
+            </div> 
+
           </div>
           <!-- <div class="mt-2">
             <button nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()">Login</button>

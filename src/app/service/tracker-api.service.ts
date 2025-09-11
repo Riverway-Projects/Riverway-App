@@ -966,6 +966,28 @@ deleteGeoFence(fenceId: string) {
       )
     );
   }
+  //login or sign up with google
+  oauthGoogle (data) {
+
+    let token = localStorage.getItem("trackertoken");
+    let headers = new HttpHeaders();
+    if(token){
+     headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+  }
+    var url = this.util.getOauthGoogle('google');
+    return this._http.post(url, { idToken: data }, {
+      headers,
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('send mail', data),
+        error => this.error('error in send mail', error)
+      )
+    );
+  }
+  
   verifyLoginWithOTP(email,otp) {
     var url = this.util.getOTPUrl('login');
     return this._http.post(url, { email: email,otp:otp }, {

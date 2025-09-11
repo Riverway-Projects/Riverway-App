@@ -16,14 +16,20 @@
   margin-left: 0px !important;
 }
 .reSend-Otp{
-  width: 100%;
-    height: 50px;
-    position: absolute;
-    bottom: -16px;
-    right: 20px;
-    text-decoration: underline;
+  // width: 100%;
+    // height: 50px;
+    height: 45px;
+    width: 90%;
+    // position: absolute;
+    // bottom: -16px;
+    // right: 20px;
+    // text-decoration: underline;
     color: #1990ff;
-    font-weight: bold;
+    // font-weight: bold;
+    margin:  0 auto;
+    position: relative;
+    bottom: 20px;
+    text-align: left;
 }
 .link-button {
   background: none;
@@ -33,6 +39,9 @@
   color: blue;
   text-decoration: underline;
   cursor: pointer;
+  position: relative;
+  top: 10px;
+
 }
 .link-button:disabled {
   color: grey !important;

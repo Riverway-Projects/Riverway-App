@@ -5,6 +5,7 @@ export const environment = {
   production: false,
   environment: "tracker-qa",
   apiURL: "https://tracker-qa-api.riverway.in",
+  googleClientId: '463557704724-ttg4e16q0lqq57soi2b9e448pv9d680a.apps.googleusercontent.com',
   eventSocketURL: "https://tracker-qa-event.riverway.in",
   loggerSocketURL: "https://tracker-qa-log.riverway.in",
   trackerEventSocketURL: "https://tracker-qa-event.riverway.in",

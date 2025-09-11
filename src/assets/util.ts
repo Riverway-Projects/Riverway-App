@@ -71,4 +71,7 @@ getApiUrlOnly(apiName){
   getGfUrl(apiName) {
     return this.apiURL + '/api/gf' + apiName;
   }
+  getOauthGoogle(apiName) {
+    return this.apiURL + '/api/oauth/' + apiName;
+  }
 }

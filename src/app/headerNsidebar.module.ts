@@ -30,7 +30,13 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
-
+import {
+  SocialLoginModule,
+  SocialAuthServiceConfig,
+  GoogleLoginProvider,
+  FacebookLoginProvider
+} from '@abacritt/angularx-social-login';
+import { environment } from 'src/environments/environment';
 @NgModule({
   imports: [
     FormsModule,
@@ -58,8 +64,25 @@ import { HeaderComponent,CompanyDetailsPopup } from './header/header.component';
 
     NzButtonModule,
     NzModalModule,
+    SocialLoginModule
   ],
   declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
+  providers:[
+    {
+      provide: 'SocialAuthServiceConfig',
+      useValue: {
+        autoLogin: false,
+        providers: [
+          {
+            id: GoogleLoginProvider.PROVIDER_ID,
+            provider: new GoogleLoginProvider(
+              environment.googleClientId
+            )
+          }
+        ]
+      } as SocialAuthServiceConfig,
+    }
+  ],
   exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

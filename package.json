@@ -13,6 +13,7 @@
   },
   "private": true,
   "dependencies": {
+    "@abacritt/angularx-social-login": "^1.2.4-ngx12.0",
     "@agm/core": "^1.1.0",
     "@angular/animations": "^12.1.3",
     "@angular/cdk": "^12.1.3",
