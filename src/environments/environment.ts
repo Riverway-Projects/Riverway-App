@@ -7,6 +7,7 @@ export const environment = {
   // apiURL: 'https://api.riverway.in',
     // apiURL: 'http://localhost:3000',
     apiURL: 'https://tracker-dev-api.riverway.in',
+    googleClientId: '463557704724-ttg4e16q0lqq57soi2b9e448pv9d680a.apps.googleusercontent.com',
   iotURL: 'https://iot.riverway.in', 
   // rtcSocketURL: 'https://rtc.riverway.in',
    rtcSocketURL: 'http://localhost:3100',

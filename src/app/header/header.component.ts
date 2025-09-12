@@ -15,6 +15,14 @@ import { LoggerService } from "../service/logger/logger.service";
 import { FormControl, Validators } from "@angular/forms";
 import { LocationEventService } from "../service/tracker-location.service";
 import { EventService } from "../service/event.service";
+import {
+  SocialAuthService,
+  SocialUser,
+  GoogleLoginProvider
+} from '@abacritt/angularx-social-login';
+declare global {
+  interface Window { google: any; }
+}
 @Component({
   selector: "app-header",
   templateUrl: "./header.component.html",
@@ -71,6 +79,7 @@ export class HeaderComponent implements OnInit {
     private _logger: LoggerService,
     private locservice: LocationEventService,
     private _event: EventService,
+    private authService: SocialAuthService
   ) {
     this.appContext['version'] = environment.version;
     this.appContext.headerComponent = this;
@@ -195,6 +204,26 @@ export class HeaderComponent implements OnInit {
     if (location.href.indexOf("meet.riverway.in") < 0) {
       this.showLogsBtn = true;
     }
+
+    this.authService.authState.subscribe((user) => {
+      console.log(user,"user checking");
+      this.trackerApi.oauthGoogle(user.idToken).subscribe((res:any)=>{
+        console.log(res,"res checking");
+        this.appContext.showSnackBar('info',res?.message, 5000);
+        setTimeout(()=>{
+          if (res.statusCode == 200) {
+            localStorage.setItem("trackertoken",res?.data?.token);
+            location.reload();
+          }
+        })
+      },(err:any)=>{
+        this.appContext.showSnackBar('error',err?.error?.message,4000);
+        console.log(err)
+      })
+
+     
+    });
+
   }
  
   get getvalue(): boolean {

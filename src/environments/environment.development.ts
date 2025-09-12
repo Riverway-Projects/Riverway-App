@@ -6,6 +6,7 @@ export const environment = {
   environment: 'development',
   iotURL: 'https://iot.riverway.in',
   apiURL: 'https://api.riverway.in',
+  googleClientId: '463557704724-ttg4e16q0lqq57soi2b9e448pv9d680a.apps.googleusercontent.com',
   rtcSocketURL: 'https://rtc.riverway.in',
   eventSocketURL: 'https://socket.riverway.in',
   loggerSocketURL: 'https://logger.riverway.in',

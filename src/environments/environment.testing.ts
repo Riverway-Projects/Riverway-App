@@ -29,6 +29,7 @@ export const environment = {
   production: false,
   environment: 'testing',
   apiURL: 'https://apiqa.riverway.in',
+  googleClientId: '463557704724-ttg4e16q0lqq57soi2b9e448pv9d680a.apps.googleusercontent.com',
   iotURL: 'https://iot.riverway.in',
   rtcSocketURL: 'https://rtcqa.riverway.in',
   eventSocketURL: 'https://socket.riverway.in',
