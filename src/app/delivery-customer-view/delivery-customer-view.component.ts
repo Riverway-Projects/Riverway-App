@@ -109,16 +109,16 @@ export class DeliveryCustomerViewComponent implements OnInit {
  servereventsocketstatus = "";
  firstReload = false;
  newmarker = null;
- showsocket:boolean = false;
+//  showsocket:boolean = false;
  ngOnInit() {
   const currentUrl = window.location.href;
-  if (
-    currentUrl.includes('tracker-dev.riverway.in') ||
-    currentUrl.includes('tracker-qa.riverway.in') ||
-    currentUrl.includes('localhost:4200')
-  ) {
-    this.showsocket = true;
-  }
+  // if (
+  //   currentUrl.includes('tracker-dev.riverway.in') ||
+  //   currentUrl.includes('tracker-qa.riverway.in') ||
+  //   currentUrl.includes('localhost:4200')
+  // ) {
+  //   this.showsocket = true;
+  // }
 
   
      this._event.connectionStatusSubject.subscribe(
@@ -493,6 +493,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
 
                    this._event.addrApprovalStatus().subscribe((res:any)=>{
                       console.log(res,"addrApprovalStatus")
+                      this._logger.info("UI","customer side addrApprovalStatus event",res);
                         if(res?.status === "pending"){
                           this.showcontentfornewaddress = "Awaiting approval for new address change"
                           this.newmarker ={
@@ -1279,8 +1280,10 @@ markerDragEnd(m, event){
     custAddr:  { addr:res,lat:event?.latLng?.lat(),lon:event?.latLng?.lng()}
  };
  // console.log(addr,"address input delivery")
+ this._logger.info("UI","customer side updateTaskCustSideUpdateDetails API Req Input",ca);
      this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
        // alert("api updated")
+       this._logger.info("UI","customer side updateTaskCustSideUpdateDetails API Res",res1);
        console.log(res1,"Address updated sucessfully")
        console.log(res,"res check")
        if(res1?.data?.addressStatus?.status == "success" && res1?.data?.addressStatus?.message == "Address sent for approval"){
@@ -1387,6 +1390,7 @@ this.animatedDragShow = false;
      // taskId: this.customerDetails.taskId,
      custAddr:  { addr:this.changeAddress?.addr,lat:this.changeAddress?.lat,lon:this.changeAddress?.lon}
   };
+  this._logger.info("UI","task management updateTaskCustSideUpdateDetails API Req",ca);
       this._api.updateTaskCustSideUpdateDetails(ca,this.headerCompanyData?.token).subscribe((res1:any)=>{
         // this.toastr.info("Customer destination address updated successfully");
       this._logger.info("UI","customer side update address",{taskId:this.customerDetails.taskId})
@@ -1416,6 +1420,7 @@ this.animatedDragShow = false;
     
     }else{
       this.toastr.error(res1?.data?.addressStatus?.message);
+      this._logger.info("UI","task management updateTaskCustSideUpdateDetails API error",res1?.data?.addressStatus);
     }
 
         // setTimeout(()=>{
