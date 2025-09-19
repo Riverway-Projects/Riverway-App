@@ -1,72 +1,157 @@
-
-
-
 <p-dialog [(visible)]="display" [closable]="false" class="meeting-dialog tracker-dialog" [maximizable]="true"
-[resizable]="true" [baseZIndex]="10000" #trackerDialog
-(click)="trackerDialog.moveOnTop()"
-(onMaximize)="dialogMaximized($event)">
-<!-- (onMaximize)="dialogMaximizedClose($event)" 
+  [resizable]="true" [baseZIndex]="10000" #trackerDialog (click)="trackerDialog.moveOnTop()"
+  (onMaximize)="dialogMaximized($event)">
+  <!-- (onMaximize)="dialogMaximizedClose($event)" 
 [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
 [style]="{ width: '40vw',height:'90vh' }"-->
-<p-header class="tracker-header fixed-header">
+  <p-header class="tracker-header fixed-header">
     <div class="dialog-header d-flex">
-        <div class="elipse text-left">
-            &nbsp; Tracker
-        </div>
+      <div class="elipse text-left">
+        &nbsp; Tracker
+      </div>
 
-        <div class="dialog-controls d-flex">
-            <div class="close-dialog" (click)="close()">
-                <i class="fa fa-times"></i>
-            </div>
+      <div class="dialog-controls d-flex">
+        <div class="close-dialog" (click)="close()">
+          <i class="fa fa-times"></i>
         </div>
+      </div>
     </div>
-</p-header>
+  </p-header>
 
 
-<div class="floating__map__pin">
+  <div class="floating__map__pin">
     <a class="pinicon">
-        <img src="../../assets/map/map-pin2.png" alt="mappin" />
+      <img src="../../assets/map/map-pin2.png" alt="mappin" />
     </a>
-</div>
+  </div>
 
-<!-- Floating msg start -->
-<div class="floating_msg_bg" style="display:none; z-index: 2;">
+  <!-- Floating msg start -->
+  <div class="floating_msg_bg" style="display:none; z-index: 2;">
     <div class="floating_msg_wrapper">
-        <div class="floating_msg_text">
-            Please enable location service in your browser settings to continue
-        </div>
-        <a (click)="enableGPSMsg()" class="floating_msg_button">
-            GOT IT
-        </a>
+      <div class="floating_msg_text">
+        Please enable location service in your browser settings to continue
+      </div>
+      <a (click)="enableGPSMsg()" class="floating_msg_button">
+        GOT IT
+      </a>
     </div>
-</div>
+  </div>
 
-<div class="floating_msg_bg android_notify" style="display:none; z-index: 3;">
+  <div class="floating_msg_bg android_notify" style="display:none; z-index: 3;">
     <div class="floating_msg_wrapper">
-        <div class="floating_msg_text">
-            To stream locations continiously, please click on the "OPEN APP" button.
-        </div>
-        <a id="appsrc" (click)="closeAndroidMessage()" href="" class="floating_msg_button">
-            OPEN APP
-        </a>
+      <div class="floating_msg_text">
+        To stream locations continiously, please click on the "OPEN APP" button.
+      </div>
+      <a id="appsrc" (click)="closeAndroidMessage()" href="" class="floating_msg_button">
+        OPEN APP
+      </a>
     </div>
-</div>
+  </div>
 
-<div class="global-notifications">
+  <div class="global-notifications">
     <div class="floating_msg_bg geofence_notify" id="geofence_not" style="display:none; z-index: 1;">
-        <div class="floating_msg_wrapper">
-            <div class="floating_msg_text" id="geofence_text">
-            </div>
-            <a class="floating_msg_button close_notification_message">
-                CLOSE
-            </a>
+      <div class="floating_msg_wrapper">
+        <div class="floating_msg_text" id="geofence_text">
         </div>
+        <a class="floating_msg_button close_notification_message">
+          CLOSE
+        </a>
+      </div>
     </div>
-</div>
+  </div>
 
+  <!-- Geofence Notification HTML Start-->
+  <div class="socket-notification-div">
+    <div *ngIf="parameterDashboard">
+      <button class="notification-btn text-white" mat-fab matTooltip="Geofence Notification"
+        [@popAnimation]="notificationCount" (click)="toggleSidebar()">
+        <mat-icon>notifications</mat-icon>
+        <span class="badge" *ngIf="notificationCount > 0">
+          {{ notificationCount }}
+        </span>
+      </button>
 
-<!-- https://pngimage.net/wp-content/uploads/2018/05/destination-png-4.png -->
-<!-- <agm-map [latitude]="lat" [longitude]="lng">
+      <div id="NotificationBtn" [ngClass]="{'open': isSidebarOpen}">
+        <div class="select-grid-heading-div">
+          <p class="select-grid-heading">Notifications</p>
+          <button mat-icon-button (click)="toggleSidebar()" matTooltip="Close">
+            <mat-icon class="close-icon">close</mat-icon>
+          </button>
+        </div>
+        <!-- 🔹 Legend Row -->
+        <div class="notification-legend px-3 pb-2">
+          <div class="legend-row">
+            <span><span class="legend-color enter"></span> Fence Enter</span>
+            <span><span class="legend-color exit"></span> Fence Exit</span>
+          </div>
+            <div class="legend-row">
+            <span><span class="legend-color thres-enter"></span> Threshold Enter</span>
+            <span><span class="legend-color thres-exit"></span> Threshold Exit</span>
+            </div>
+        </div>
+
+        <ul class="sidebarMenuInner list-unstyled">
+          <perfect-scrollbar>
+            <!-- 🔹 Loop through geofence events -->
+            <li *ngFor="let event of events" [ngClass]="event.eventType" class="notification-item mb-2">
+
+              <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
+                class="card mb-0  shadow-sm notification-card">
+                <div class="row g-0 align-items-center">
+
+                  <!-- Icon color based on eventType -->
+                  <!-- <div class="col-auto ps-3">
+                    <div class="icon-wrapper">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="text-icon"
+                        [ngStyle]="{'color': getEventColor(event.eventType)}">
+                        <circle cx="256" cy="256" r="200" fill="currentColor"></circle>
+                      </svg>
+                    </div>
+                  </div> -->
+
+                  <div class="col">
+                    <div class="card-body py-2 padding-right-0">
+                      <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
+                      <p class="card-text mb-0">
+                        Rider <strong>{{ event.userName }}</strong>
+                        <ng-container [ngSwitch]="event.eventType">
+                          <span *ngSwitchCase="'fenceEnter'"> entered</span>
+                          <span *ngSwitchCase="'fenceExit'"> exited</span>
+                          <span *ngSwitchCase="'thresEnter'"> threshold entered</span>
+                          <span *ngSwitchCase="'thresExit'"> threshold exited</span>
+                          <span *ngSwitchDefault>{{ event.eventType }}</span>
+                        </ng-container>
+                        <strong> {{ event.fenceName }}</strong> fence
+                      </p>
+                    <button class="delete-btn-div" (click)="removeNotification(event)">
+                       <mat-icon class="delete-icon">delete</mat-icon>
+                    </button>
+                    </div>
+                  </div>
+
+                  <!-- <div class="col-auto pe-3"> -->
+                    <!-- <button type="button" class="btn-close" aria-label="Close"
+                      (click)="removeNotification(event)"></button> -->
+                    <!-- <button class="text-white" (click)="removeNotification(event)" mat-mini-fab color="warn" aria-label="Remove Rider Notification">
+                      <mat-icon>delete</mat-icon>
+                    </button> -->
+                    <!-- <button class="delete-btn-div">
+                       <mat-icon class="delete-icon">delete</mat-icon>
+                    </button>
+                  </div> -->
+
+                </div>
+              </div>
+            </li>
+          </perfect-scrollbar>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <!-- Geofence Notification HTML End-->
+
+  <!-- https://pngimage.net/wp-content/uploads/2018/05/destination-png-4.png -->
+  <!-- <agm-map [latitude]="lat" [longitude]="lng">
   <agm-marker class="marker_pic" *ngFor="let i of userListData" 
    [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="" [iconUrl]="
    {
@@ -80,8 +165,8 @@
   </agm-marker>
 </agm-map> -->
 
-<!-- i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg' -->
-<!-- [iconUrl]="
+  <!-- i.userUUID == currentUserDataMap?.userUUID ? '../../assets/img/current_profile_icon.svg':'../../assets/img/profile_icon.svg' -->
+  <!-- [iconUrl]="
 {
   url: getIconUrl(i),
   scaledSize: {
@@ -89,11 +174,11 @@
         height:60
   }
 }"     -->
-<!-- <button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Fit</button> -->
-<div *ngIf="endShow" class="task-accept-div">
-  <!-- <div class="task-reject-div"> -->
+  <!-- <button (click)="normalMode()" *ngIf="_api.userControl == true" mat-flat-button color="primary" class="enable-btn">Fit</button> -->
+  <div *ngIf="endShow" class="task-accept-div">
+    <!-- <div class="task-reject-div"> -->
     <div class="rider-img-div">
-      <img class="rider-img" src="../../assets/img/user_img4.png"/>
+      <img class="rider-img" src="../../assets/img/user_img4.png" />
     </div>
     <div class="rider-info mt-3">
       <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
@@ -102,191 +187,191 @@
     <div class="accept-decline-btn-div">
       <button class="end-task-btn" (click)="EndPopup()">End Task</button>
     </div>
-  <!-- </div> -->
-  <div class="divider-line"></div>
- </div>
+    <!-- </div> -->
+    <div class="divider-line"></div>
+  </div>
 
   <!-- <button class="end-task-btn">End Task</button> -->
- <!--task ACCEPT/REJECT html start-->
- <ng-container *ngFor="let task of userListData;let ti = index">
-  <ng-container *ngFor="let task1 of task?.taskAssignPopup;let tj = index">
- <div class="task-accept-div"  *ngIf="task1?.taskApprovalData && getUserUUId(task?.userUUID) === task1?.taskerId">
-  <!-- <div class="task-reject-div"> -->
-    <div class="rider-img-div">
-      <img class="rider-img" src="../../assets/img/user_img4.png"/>
-    </div>
-    <div class="rider-info mt-3">
-      <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
-      <p class="rider-dec">Task was assigned to you</p>
-    </div>
-    <div class="accept-decline-btn-div">
-      <button class="accept-btn" (click)="acceptTask(task,task1,ti,tj)">Accept</button>
-      <button class="reject-btn" (click)="rejectTask(task,task1,ti,tj)">Decline</button>
-    </div>
-  <!-- </div> -->
-  <div class="divider-line"></div>
-  <audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
-    <source [src]="audioPath" type="audio/mp3">
-  </audio>
- </div>
-
-</ng-container>
-</ng-container>
-
-<ng-container *ngFor="let task of userListData;let ti = index">
-  <ng-container *ngFor="let task1 of task?.taskInprogressPopup;let tj = index">
- <div class="task-in-progress-div"  *ngIf="task1?.taskInprogressData && getUserUUId(task?.userUUID) === task1?.taskerId">
-  <!-- <div class="task-reject-div"> -->
-    <div class="rider-img-div">
-      <img class="rider-img" src="../../assets/img/user_img4.png"/>
-    </div>
-    <div class="rider-info mt-3">
-      <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
-      <p class="rider-dec">Task was assigned to you</p>
-    </div>
-    <div class="accept-decline-btn-div">
-      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" 
-      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'"
-      [disabled]="currentTaskData?.taskStatus == 3" class="inprogress-btn" (click)="inProgressTask(task,task1,ti,tj)">Start</button>
-      <button class="reject-btn" (click)="inprogressCancelTask(task,task1,ti,tj)">Cancel</button>
-    </div>
-  <!-- </div> -->
-  <div class="divider-line"></div>
-  <audio *ngIf="audioPath !=''" autoplay loop #audio  id="audio">
-    <source [src]="audioPath" type="audio/mp3">
-  </audio>
- </div>
-
-</ng-container>
-</ng-container>
-<ng-container *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator && moreRiderInfo" class="riderInfoMore">
-  <div class="riderInfoMore">
-
-
-  <button *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="gridMenu()" class="more-info" mat-raised-button>
-    More info
-    <!-- <mat-icon class="info-icon">keyboard_arrow_right</mat-icon> -->
-    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
-    <!-- <mat-icon class="info-icon">info</mat-icon> -->
-  </button>
-  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
-  <div id="sidebarMenu">
-      <div class="select-grid-heading-div">
-        <p class="select-grid-heading">Add more info</p>
-        <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
-          <mat-icon class="close-icon">close</mat-icon>
-        </label>
+  <!--task ACCEPT/REJECT html start-->
+  <ng-container *ngFor="let task of userListData;let ti = index">
+    <ng-container *ngFor="let task1 of task?.taskAssignPopup;let tj = index">
+      <div class="task-accept-div" *ngIf="task1?.taskApprovalData && getUserUUId(task?.userUUID) === task1?.taskerId">
+        <!-- <div class="task-reject-div"> -->
+        <div class="rider-img-div">
+          <img class="rider-img" src="../../assets/img/user_img4.png" />
+        </div>
+        <div class="rider-info mt-3">
+          <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
+          <p class="rider-dec">Task was assigned to you</p>
+        </div>
+        <div class="accept-decline-btn-div">
+          <button class="accept-btn" (click)="acceptTask(task,task1,ti,tj)">Accept</button>
+          <button class="reject-btn" (click)="rejectTask(task,task1,ti,tj)">Decline</button>
+        </div>
+        <!-- </div> -->
+        <div class="divider-line"></div>
+        <audio *ngIf="audioPath !=''" autoplay loop #audio id="audio">
+          <source [src]="audioPath" type="audio/mp3">
+        </audio>
       </div>
-    <ul class="sidebarMenuInner">
-      <!-- <perfect-scrollbar> -->
-        <div class="id-card-wrapper">
-          <div class="id-card">
-            <div class="profile-row">
-              <form [formGroup]="knowMoreRiderForm" class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+
+    </ng-container>
+  </ng-container>
+
+  <ng-container *ngFor="let task of userListData;let ti = index">
+    <ng-container *ngFor="let task1 of task?.taskInprogressPopup;let tj = index">
+      <div class="task-in-progress-div"
+        *ngIf="task1?.taskInprogressData && getUserUUId(task?.userUUID) === task1?.taskerId">
+        <!-- <div class="task-reject-div"> -->
+        <div class="rider-img-div">
+          <img class="rider-img" src="../../assets/img/user_img4.png" />
+        </div>
+        <div class="rider-info mt-3">
+          <p class="rider-name">{{eventObj?.eventCreatorName}}</p>
+          <p class="rider-dec">Task was assigned to you</p>
+        </div>
+        <div class="accept-decline-btn-div">
+          <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''"
+            [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'"
+            [disabled]="currentTaskData?.taskStatus == 3" class="inprogress-btn"
+            (click)="inProgressTask(task,task1,ti,tj)">Start</button>
+          <button class="reject-btn" (click)="inprogressCancelTask(task,task1,ti,tj)">Cancel</button>
+        </div>
+        <!-- </div> -->
+        <div class="divider-line"></div>
+        <audio *ngIf="audioPath !=''" autoplay loop #audio id="audio">
+          <source [src]="audioPath" type="audio/mp3">
+        </audio>
+      </div>
+
+    </ng-container>
+  </ng-container>
+  <ng-container *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator && moreRiderInfo" class="riderInfoMore">
+    <div class="riderInfoMore">
+
+
+      <button *ngIf="currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="gridMenu()" class="more-info"
+        mat-raised-button>
+        More info
+        <!-- <mat-icon class="info-icon">keyboard_arrow_right</mat-icon> -->
+        <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+        <!-- <mat-icon class="info-icon">info</mat-icon> -->
+      </button>
+      <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu">
+      <div id="sidebarMenu">
+        <div class="select-grid-heading-div">
+          <p class="select-grid-heading">Add more info</p>
+          <label (click)="closeGrid()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+            <mat-icon class="close-icon">close</mat-icon>
+          </label>
+        </div>
+        <ul class="sidebarMenuInner">
+          <!-- <perfect-scrollbar> -->
+          <div class="id-card-wrapper">
+            <div class="id-card">
+              <div class="profile-row">
+                <form [formGroup]="knowMoreRiderForm" class="row">
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                     <mat-form-field class="w-100">
                       <mat-label>Rider Tagline</mat-label>
-                      <input matInput placeholder="Rider Tagline" formControlName="riderTag"
-                          autocomplete="off">
-                          <!-- <mat-icon matSuffix>business</mat-icon> -->
-                      <mat-error
-                          *ngIf="!riderTag.valid && riderTag.touched">
-                          Rider Tagline is required
+                      <input matInput placeholder="Rider Tagline" formControlName="riderTag" autocomplete="off">
+                      <!-- <mat-icon matSuffix>business</mat-icon> -->
+                      <mat-error *ngIf="!riderTag.valid && riderTag.touched">
+                        Rider Tagline is required
                       </mat-error>
-                  </mat-form-field>
-             </div>
-             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <mat-form-field class="w-100">
-                    <mat-label>Rider Bio</mat-label>
-                    <input matInput placeholder="Rider Bio" formControlName="riderBio"
-                        autocomplete="off">
-                        <!-- <mat-icon matSuffix>receipt</mat-icon> -->
-                    <mat-error
-                        *ngIf="!riderBio.valid && riderBio.touched">
+                    </mat-form-field>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <mat-form-field class="w-100">
+                      <mat-label>Rider Bio</mat-label>
+                      <input matInput placeholder="Rider Bio" formControlName="riderBio" autocomplete="off">
+                      <!-- <mat-icon matSuffix>receipt</mat-icon> -->
+                      <mat-error *ngIf="!riderBio.valid && riderBio.touched">
                         Rider Bio is required
-                    </mat-error>
-                </mat-form-field>
-               </div>
-               <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <button [disabled]="!knowMoreRiderForm.valid" class="submit-btn" mat-raised-button (click)="sendRiderMoreInfo()">Submit</button>
-               </div>
-              </form>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <button [disabled]="!knowMoreRiderForm.valid" class="submit-btn" mat-raised-button
+                      (click)="sendRiderMoreInfo()">Submit</button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
-        </div>
-      <!-- </perfect-scrollbar> -->
-    </ul>
-  </div>
-</div>
-</ng-container>
-<!--task ACCEPT/REJECT html end-->
-
-<!--Task reject list html start-->
-<ng-container *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && moreRiderInfo" class="rejectRiderList">
-  <div class="rejectRiderList">
-
-  <button (click)="rejectListOpen()" class="more-info" mat-raised-button style="display: none;">
-    Task Reject List
-    <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
-    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill count-icon">
-      <span class="count-text">99+</span>
-    </span>
-  </button>
-  <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu1">
-  <div id="sidebarMenu1">
-      <div class="select-grid-heading-div">
-        <p class="select-grid-heading">Task Reject List</p>
-        <label (click)="rejectListClose()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
-          <mat-icon class="close-icon">close</mat-icon>
-        </label>
+          <!-- </perfect-scrollbar> -->
+        </ul>
       </div>
-    <ul class="sidebarMenuInner">
-        <div class="id-card-wrapper">
-          <div class="id-card">
-            <div class="profile-row">
-              <table class="responsive-card-table unstriped">
-                <thead class="sticky-top">
-                  <tr>
-                    <th>ID</th>
-                    <th>Address</th>
-                    <th>Rider List</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let item of rejectTaskData">
-                    <td data-label="ID" > 
-                      <div class="td-data">{{item?.id}}</div>
-                    </td>
-                    <td data-label="Address">
-                      <div class="td-data">{{item?.address}}</div>
-                    </td>
-                    <td data-label="Rider List">
-                      <form class="td-data" [formGroup]="riderListForm" >
-                        <mat-form-field class="example-form">
-                          <mat-label>Select Riders</mat-label>
-                          <mat-select  formControlName="selecteRider">
-                            <mat-option  *ngFor="let rider of riderListData" [value]="rider">
-                              {{rider}}
-                            </mat-option>
-                          </mat-select>
-                        </mat-form-field>
-                      </form>
-                    </td>
-                    <td data-label="Action">
-                      <div class="td-data">
-                        <button class="accept-btn" matTooltip="Accept">
-                          <mat-icon class="accept-icon">done</mat-icon>
-                        </button>
-                        <button class="reject-btn" matTooltip="Reject">
-                          <mat-icon class="accept-icon">clear</mat-icon>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <!-- <mat-card class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
+    </div>
+  </ng-container>
+  <!--task ACCEPT/REJECT html end-->
+
+  <!--Task reject list html start-->
+  <ng-container *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && moreRiderInfo" class="rejectRiderList">
+    <div class="rejectRiderList">
+
+      <button (click)="rejectListOpen()" class="more-info" mat-raised-button style="display: none;">
+        Task Reject List
+        <mat-icon class="info-icon">arrow_forward_ios</mat-icon>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill count-icon">
+          <span class="count-text">99+</span>
+        </span>
+      </button>
+      <input type="checkbox" class="openSidebarMenu" id="openSidebarMenu1">
+      <div id="sidebarMenu1">
+        <div class="select-grid-heading-div">
+          <p class="select-grid-heading">Task Reject List</p>
+          <label (click)="rejectListClose()" for="openSidebarMenu" class="sidebarIconToggle" matTooltip="Close">
+            <mat-icon class="close-icon">close</mat-icon>
+          </label>
+        </div>
+        <ul class="sidebarMenuInner">
+          <div class="id-card-wrapper">
+            <div class="id-card">
+              <div class="profile-row">
+                <table class="responsive-card-table unstriped">
+                  <thead class="sticky-top">
+                    <tr>
+                      <th>ID</th>
+                      <th>Address</th>
+                      <th>Rider List</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of rejectTaskData">
+                      <td data-label="ID">
+                        <div class="td-data">{{item?.id}}</div>
+                      </td>
+                      <td data-label="Address">
+                        <div class="td-data">{{item?.address}}</div>
+                      </td>
+                      <td data-label="Rider List">
+                        <form class="td-data" [formGroup]="riderListForm">
+                          <mat-form-field class="example-form">
+                            <mat-label>Select Riders</mat-label>
+                            <mat-select formControlName="selecteRider">
+                              <mat-option *ngFor="let rider of riderListData" [value]="rider">
+                                {{rider}}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </form>
+                      </td>
+                      <td data-label="Action">
+                        <div class="td-data">
+                          <button class="accept-btn" matTooltip="Accept">
+                            <mat-icon class="accept-icon">done</mat-icon>
+                          </button>
+                          <button class="reject-btn" matTooltip="Reject">
+                            <mat-icon class="accept-icon">clear</mat-icon>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <!-- <mat-card class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 float-start">
                 <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-1 float-start">
                   <label>ID</label>
                   <p>1</p>
@@ -316,22 +401,21 @@
                   </div>
                 </div>
               </mat-card> -->
+              </div>
             </div>
           </div>
-        </div>
-    </ul>
-  </div>
-</div>
-</ng-container>
-<!--Task reject list html end-->
+        </ul>
+      </div>
+    </div>
+  </ng-container>
+  <!--Task reject list html end-->
 
-<agm-map  #map [zoom]="zoom"   [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
- (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow"  (boundsChange)="onBoundsChange($event)"
- (centerChange)="centerChanged($event)"
->
-  <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
+  <agm-map #map [zoom]="zoom" [latitude]="lat" [longitude]="lng" (zoomChange)="zoomChange($event)"
+    (mapReady)="onMapReady($event)" [fitBounds]="fitboundShow" (boundsChange)="onBoundsChange($event)"
+    (centerChange)="centerChanged($event)">
+    <!--    [zoom]="zoom"  (zoomChange)="zoomChange($event)" [fitBounds]="fitboundShow"-->
     <ng-container *ngFor="let i of userListData;let ind = index">
-     
+
       <!--   [iconUrl]="
     {
       url: getIconUrl(i),
@@ -340,264 +424,309 @@
             height:88
       }
     }"  [markerDraggable]="true" (dragEnd)="markerDragEnd(m, $event)" -->
-    <agm-marker *ngIf="i?.lastLoc != undefined" class="custom-marker" 
-    [iconUrl]="
+      <agm-marker *ngIf="i?.lastLoc != undefined" class="custom-marker" [iconUrl]="
     {
       url: getIconUrl(i),
       scaledSize: {
           width: 60,
             height:88
       }
-    }" 
-    (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
-      [animation]="an" [agmFitBounds]="fitboundShow"   [clickable]="true"  [visible]="true">
-      <!-- [agmFitBounds]="fitboundShow" -->
-    <agm-info-window [disableAutoPan]="i?.visible"  class="chat_box " [isOpen]="i?.infoSelected">
-      <div class="overflow-y-scroll" >
-        
-       <div class="chat_box teambox user_profile" id="team_user_profile">
-           <div  class="title_top_chat user_profile_top blue_c_bg mbl-view">
-             <div class="chat_profile_top_inner">
-               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head " style="margin-top: 0px;width:100px;">
-                 <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)" (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1" maxlength="20">
-               </div>
-               <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
-               
-                <span>
-                 <!-- <mat-icon>person</mat-icon> -->
-                 <img class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
-               </span><span class="info-window-user-name">{{i?.userName}}</span>
-                </div>
-               <!-- {{currentUserDataMap?.userUUID}}-{{eventObj?.eventCreator}} -->
-               <div *ngIf="currentUserDataMap?.userUUID == i?.userUUID && currentUserDataMap?.userUUID != eventObj?.eventCreator" (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
-                <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
-                <!-- <h1>hii</h1>
+    }" (markerClick)="clickedMarker(i,infoWindow,ind)" [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)"
+        [animation]="an" [agmFitBounds]="fitboundShow" [clickable]="true" [visible]="true">
+        <!-- [agmFitBounds]="fitboundShow" -->
+        <agm-info-window [disableAutoPan]="i?.visible" class="chat_box " [isOpen]="i?.infoSelected">
+          <div class="overflow-y-scroll">
+
+            <div class="chat_box teambox user_profile" id="team_user_profile">
+              <div class="title_top_chat user_profile_top blue_c_bg mbl-view">
+                <div class="chat_profile_top_inner">
+                  <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && i?.userInfoShow" class="profile_head "
+                    style="margin-top: 0px;width:100px;">
+                    <input [(ngModel)]="currentUserDataMap.userName" (focusout)="onFocusOutEventForUsername($event,i)"
+                      (keyup)="handleKeyUp($event)" type="text" class="profile_name profile_name_pos" minlength="1"
+                      maxlength="20">
+                  </div>
+                  <div *ngIf="i.userUUID == currentUserDataMap?.userUUID && !i?.userInfoShow"
+                    (click)="userInfoShowFun(i,ind)" class="profile_head user-name"
+                    style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+
+                    <span>
+                      <!-- <mat-icon>person</mat-icon> -->
+                      <img class="small-profile-pic"
+                        [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+                    </span><span class="info-window-user-name">{{i?.userName}}</span>
+                  </div>
+                  <!-- {{currentUserDataMap?.userUUID}}-{{eventObj?.eventCreator}} -->
+                  <div
+                    *ngIf="currentUserDataMap?.userUUID == i?.userUUID && currentUserDataMap?.userUUID != eventObj?.eventCreator"
+                    (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self"
+                    style="display:block;">
+                    <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                    <!-- <h1>hii</h1>
                 <img src="../../assets/icons/task-assign.svg"/> -->
-                <ul class="call_action_ul">
-                  <li>
-                   <div href="javascript:void(0)" class="team_chat_view not_self task-assign-icon" style="display:block;">
-                     <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
-                     <img src="../../assets/icons/task-assign.svg"/>
-                   </div>
-                 </li>
-                </ul>
-              </div>
-               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun(i,ind)" class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
-               
-               <span>
-                <!-- <mat-icon>person</mat-icon> -->
-                <img *ngIf="!i?.userInfoShow" class="small-profile-pic" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'"/>
-              </span><span class="name-text" [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
-               </div>
-           
-               <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
-                 <a href="javascript:void(0)">
-                   <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
-                 </a>
-               </div>
-               <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action icons-pos" style="padding-right: 25px; margin-top:0px" >
-                 <!-- style="margin-top:20px;padding-right: 15px;" -->
-                 <ul class="call_action_ul">
-                   <li>
-                     <div  href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
-                       <i class="fa fa-tasks fa-lg blue"></i>
-                     </div>
-                   </li>
-                   <!-- <li>
+                    <ul class="call_action_ul">
+                      <li>
+                        <div href="javascript:void(0)" class="team_chat_view not_self task-assign-icon"
+                          style="display:block;">
+                          <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                          <img src="../../assets/icons/task-assign.svg" />
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                  <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" (click)="userInfoShowFun(i,ind)"
+                    class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+
+                    <span>
+                      <!-- <mat-icon>person</mat-icon> -->
+                      <img *ngIf="!i?.userInfoShow" class="small-profile-pic"
+                        [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+                    </span><span class="name-text"
+                      [ngClass]="i?.userInfoShow ? 'info-window-user-name':''">{{i?.userName}}</span>
+                  </div>
+
+                  <div class="teambox_edit_close agm-info-window-close-icon" (click)="agmInfoCloseFun(ind)">
+                    <a href="javascript:void(0)">
+                      <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+                    </a>
+                  </div>
+                  <div *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="call_action icons-pos"
+                    style="padding-right: 25px; margin-top:0px">
+                    <!-- style="margin-top:20px;padding-right: 15px;" -->
+                    <ul class="call_action_ul">
+                      <li>
+                        <div href="javascript:void(0)" class="team_chat_join not_self" style="display:none;">
+                          <i class="fa fa-tasks fa-lg blue"></i>
+                        </div>
+                      </li>
+                      <!-- <li>
                      <div href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
                        <i class="fa fa-qrcode fa-lg blue" (click)="getScanner(action)" [disabled]="action.isLoading"></i>
                      </div>
                    </li> -->
-                   <li  *ngIf="i.userUUID != eventObj?.eventCreator">
-                    <div (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
-                      <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
-                      <img src="../../assets/icons/task-assign.svg"/>
-                    </div>
-                  </li>
-                   <li>
-                     <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_chat_view not_self" style="display:block;">
-                       <i class="fa fa-comment fa-lg blue"></i>
-                     </div>
-                   </li>
-                   <li>
-                     <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_call not_self" style="display:block;">
-                       <i class="fa fa-phone fa-lg blue"></i>
-                     </div>
-                   </li>
-                   <li>
-                     <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_video_call not_self" style="display:block;">
-                       <i class="fa fa-video-camera fa-lg blue"></i>
-                     </div>
-                   </li>
-                 </ul>
-               </div>
-             </div>
-           </div>
-       <!-- current user Image start here -->
-          <div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
-             <!-- <div class="profile_user">
+                      <li *ngIf="i.userUUID != eventObj?.eventCreator">
+                        <div (click)="taskAssign(i,ind)" href="javascript:void(0)" class="team_chat_view not_self"
+                          style="display:block;">
+                          <!-- <i class="fa fa-tasks fa-lg blue"></i> -->
+                          <img src="../../assets/icons/task-assign.svg" />
+                        </div>
+                      </li>
+                      <li>
+                        <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_chat_view not_self"
+                          style="display:block;">
+                          <i class="fa fa-comment fa-lg blue"></i>
+                        </div>
+                      </li>
+                      <li>
+                        <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_call not_self"
+                          style="display:block;">
+                          <i class="fa fa-phone fa-lg blue"></i>
+                        </div>
+                      </li>
+                      <li>
+                        <div (click)="comingSoonPopup()" href="javascript:void(0)" class="team_user_video_call not_self"
+                          style="display:block;">
+                          <i class="fa fa-video-camera fa-lg blue"></i>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <!-- current user Image start here -->
+              <div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow"
+                class="sub_bottom_bx user_profile_bot">
+                <!-- <div class="profile_user">
                <img src="assets/img/default-user.png" alt="user_icon" />
              </div> -->
-             <div class="profile_user">
-               <img class="profile_picture" [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile) : 'assets/img/default-user.png'" />
-               <div class="maticoncam-div">
-                   <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
-               </div>
-           </div>
-       
-             <!-- <div class="team_info_list">
+                <div class="profile_user">
+                  <img class="profile_picture"
+                    [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile) : 'assets/img/default-user.png'" />
+                  <div class="maticoncam-div">
+                    <span class="material-icons cam-icon" (click)="cameraimagepopup(i,ind)">camera_alt</span>
+                  </div>
+                </div>
+
+                <!-- <div class="team_info_list">
              <div class="list_type">Event Name :
              <span class="eventName"></span>
            </div>
          </div> -->
-       
-             <!-- modified edit -->
-             <h4 class="last-seen"></h4>
-             <h4 class="profile-info"></h4>
-            
-             
-       
-           </div>
-           <!-- current user Image end here -->
-           <!-- other user image start here -->
-           <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" class="sub_bottom_bx user_profile_bot">
-             <div class="profile_user">
-               <img class="profile_picture" [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile) : 'assets/img/default-user.png'" />
-              
-           </div>
-             <!-- modified edit -->
-             <h4 class="last-seen"></h4>
-             <h4 class="profile-info"></h4>
-            
-          </div>
-           <!-- other user image start here -->
-         </div>
-          <!-- self user edit fields --> 
-<!-- current user HTML end -->
-<div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
-<div class="email_container team_info_edit_wrapper" *ngIf="emailField">
- <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()"  >
- <div class="email_holder_new form_group" >
-   <span class="email_label re_edit_email">
-   </span>
-   <div *ngIf="!emailEditField">
-     <a class="editEmail" href="javascript:void(0)" (click)="emailClick('email')">{{currentUserDataMap?.useremail ? currentUserDataMap?.useremail:'Enter your Email'}}</a>
-   </div>
 
- </div>
+                <!-- modified edit -->
+                <h4 class="last-seen"></h4>
+                <h4 class="profile-info"></h4>
 
- <div class="email_edit_field" *ngIf="emailEditField">
-   <div class="form-group">
-     <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email" class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email" autocomplete="off" />
-     <div class="btn_close_send">
-       <button [disabled]="!emailForm.valid" class="email_submit btn btn-secondary" (click)="emailSubmit()"><i class="fa fa-check"></i></button>
-       <button class="email_cancel btn btn-secondary" (click)="checkfieds('email',ind)"><i class="fa fa-times"></i></button>
-     </div>
-   </div>
-   <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched" class="email_error_message" style="color: red">
-     <p class="mb-0">{{getErrorEmail()}}</p>
-   </div>
- </div>
- 
-</form>
-</div>
 
-<div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="otpField">
- <form [formGroup]="otpForm" (ngSubmit)="otpngSubmit()" >
- <div class="otp_edit_field" >
-   <div class="form-group">
-     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" autocomplete="off" />
-     <div class="btn_close_send">
-       <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid" (click)="otpSubmit()"><i class="fa fa-check" ></i></button>
-       <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i class="fa fa-times"></i></button>
-     </div>
-   </div>
- </div>
- <div *ngIf="!otpForm.controls['otp'].valid && otpForm.controls['otp'].touched" class="email_error_message" style="color: red">
-   <p>{{otpmsg}}</p>
- </div>
-</form>
-</div>
 
-<div class="phone_container" *ngIf="mobileField">
- <form [formGroup]="mobileForm" (ngSubmit)="mobilengSubmit()">
- <div class="phone_holder">
-   <span class="mobile_label re_edit_phone"></span>
-   <div *ngIf="!mobileEditField">
-     <a class="editMobile" href="javascript:void(0)" (click)="emailClick('mobile')">{{currentUserDataMap?.usermobile ? currentUserDataMap?.usermobile:'Please enter mobile number'}}</a>
-   </div>
- </div>
+              </div>
+              <!-- current user Image end here -->
+              <!-- other user image start here -->
+              <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow"
+                class="sub_bottom_bx user_profile_bot">
+                <div class="profile_user">
+                  <img class="profile_picture"
+                    [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile) : 'assets/img/default-user.png'" />
 
- <div class="mobile_edit_field"  *ngIf="mobileEditField">
-   <div class="form-group">
-     <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no" class="mobile-input-email-otp form-control mobile_edit_input"
-       placeholder="Enter your mobile" autocomplete="off" />
-     <div class="btn_close_send">
-       <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid" (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
-       <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i class="fa fa-times"></i></button>
-     </div>
-   </div>
-   <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched" class="mobile_error_message" style="color: red">
-     <p class="mb-0">{{getErrorMobile()}}</p>
-   </div>
-   <!-- <button class="mobile_submit">save</button> -->
- </div>
-</form>
-</div>
+                </div>
+                <!-- modified edit -->
+                <h4 class="last-seen"></h4>
+                <h4 class="profile-info"></h4>
 
-<!-- phone number otp start -->
-<div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="mobileOtp">
- <form [formGroup]="mobileOtpForm" (ngSubmit)="mobileotpngSubmit()">
- <div class="otp_edit_field" >
-   <div class="form-group">
-     <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input" formControlName="otp"  placeholder="Enter OTP" autocomplete="off" />
-     <div class="btn_close_send">
-       <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid" (click)="mobileOtpSubmit()"><i class="fa fa-check" ></i></button>
-       <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i class="fa fa-times"></i></button>
-     </div>
-   </div>
- </div>
- <div *ngIf="!mobileOtpForm.controls['otp'].valid && mobileOtpForm.controls['otp'].touched" class="email_error_message" style="color: red">
-   <p>{{otpmsg}}</p>
- </div>
-</form>
-</div>
-<!-- phone number otp end -->
-<!--track location html start-->
-<div class="email_container team_info_edit_wrapper mr-0-mbl mt-0">
- <div class="email_holder_new form_group" >
-   <span class="email_label re_edit_email">
-   </span>
-   <!-- [ngClass]="mapDeviceScanShow ? 'popover-parent':'popover-parent1'" -->
-   <div class="popover-parent pad-l-r-10 margin-top-5" >
-     <span class="track-location-heading">Track location from:</span>
-     <!-- <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
+              </div>
+              <!-- other user image start here -->
+            </div>
+            <!-- self user edit fields -->
+            <!-- current user HTML end -->
+            <div *ngIf="i.userUUID == currentUserDataMap?.userUUID  && i?.userInfoShow" #team_info_list
+              class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+              <div class="email_container team_info_edit_wrapper" *ngIf="emailField">
+                <form [formGroup]="emailForm" (ngSubmit)="emailSubmitng()">
+                  <div class="email_holder_new form_group">
+                    <span class="email_label re_edit_email">
+                    </span>
+                    <div *ngIf="!emailEditField">
+                      <a class="editEmail" href="javascript:void(0)"
+                        (click)="emailClick('email')">{{currentUserDataMap?.useremail ?
+                        currentUserDataMap?.useremail:'Enter your Email'}}</a>
+                    </div>
+
+                  </div>
+
+                  <div class="email_edit_field" *ngIf="emailEditField">
+                    <div class="form-group">
+                      <input type="email" name="email" id="emailVal-{{ind}}" formControlName="email"
+                        class="mobile-input-email-otp form-control email_edit_input" placeholder="Enter Your Email"
+                        autocomplete="off" />
+                      <div class="btn_close_send">
+                        <button [disabled]="!emailForm.valid" class="email_submit btn btn-secondary"
+                          (click)="emailSubmit()"><i class="fa fa-check"></i></button>
+                        <button class="email_cancel btn btn-secondary" (click)="checkfieds('email',ind)"><i
+                            class="fa fa-times"></i></button>
+                      </div>
+                    </div>
+                    <div *ngIf="!emailForm.controls['email'].valid && emailForm.controls['email'].touched"
+                      class="email_error_message" style="color: red">
+                      <p class="mb-0">{{getErrorEmail()}}</p>
+                    </div>
+                  </div>
+
+                </form>
+              </div>
+
+              <div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="otpField">
+                <form [formGroup]="otpForm" (ngSubmit)="otpngSubmit()">
+                  <div class="otp_edit_field">
+                    <div class="form-group">
+                      <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input"
+                        formControlName="otp" placeholder="Enter OTP" autocomplete="off" />
+                      <div class="btn_close_send">
+                        <button class="otp_submit btn btn-secondary" [disabled]="!otpForm.valid"
+                          (click)="otpSubmit()"><i class="fa fa-check"></i></button>
+                        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('otp',ind)"><i
+                            class="fa fa-times"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="!otpForm.controls['otp'].valid && otpForm.controls['otp'].touched"
+                    class="email_error_message" style="color: red">
+                    <p>{{otpmsg}}</p>
+                  </div>
+                </form>
+              </div>
+
+              <div class="phone_container" *ngIf="mobileField">
+                <form [formGroup]="mobileForm" (ngSubmit)="mobilengSubmit()">
+                  <div class="phone_holder">
+                    <span class="mobile_label re_edit_phone"></span>
+                    <div *ngIf="!mobileEditField">
+                      <a class="editMobile" href="javascript:void(0)"
+                        (click)="emailClick('mobile')">{{currentUserDataMap?.usermobile ?
+                        currentUserDataMap?.usermobile:'Please enter mobile number'}}</a>
+                    </div>
+                  </div>
+
+                  <div class="mobile_edit_field" *ngIf="mobileEditField">
+                    <div class="form-group">
+                      <input numbersOnly name="mobile" formControlName="mobile" id="mobile_no"
+                        class="mobile-input-email-otp form-control mobile_edit_input" placeholder="Enter your mobile"
+                        autocomplete="off" />
+                      <div class="btn_close_send">
+                        <button class="mobile_submit btn btn-secondary" [disabled]="!mobileForm.valid"
+                          (click)="mobileSubmit()"><i class="fa fa-check"></i></button>
+                        <button class="mobile_cancel btn btn-secondary" (click)="checkfieds('mobile',ind)"><i
+                            class="fa fa-times"></i></button>
+                      </div>
+                    </div>
+                    <div *ngIf="!mobileForm.controls['mobile'].valid && mobileForm.controls['mobile'].touched"
+                      class="mobile_error_message" style="color: red">
+                      <p class="mb-0">{{getErrorMobile()}}</p>
+                    </div>
+                    <!-- <button class="mobile_submit">save</button> -->
+                  </div>
+                </form>
+              </div>
+
+              <!-- phone number otp start -->
+              <div class="email_container team_info_edit_wrapper" id="otpedit" *ngIf="mobileOtp">
+                <form [formGroup]="mobileOtpForm" (ngSubmit)="mobileotpngSubmit()">
+                  <div class="otp_edit_field">
+                    <div class="form-group">
+                      <input type="" name="otp" class="mobile-input-email-otp form-control otp_edit_input"
+                        formControlName="otp" placeholder="Enter OTP" autocomplete="off" />
+                      <div class="btn_close_send">
+                        <button class="otp_submit btn btn-secondary" [disabled]="!mobileOtpForm.valid"
+                          (click)="mobileOtpSubmit()"><i class="fa fa-check"></i></button>
+                        <button class="otp_cancel btn btn-secondary" (click)="checkfieds('Mobileotp',ind)"><i
+                            class="fa fa-times"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="!mobileOtpForm.controls['otp'].valid && mobileOtpForm.controls['otp'].touched"
+                    class="email_error_message" style="color: red">
+                    <p>{{otpmsg}}</p>
+                  </div>
+                </form>
+              </div>
+              <!-- phone number otp end -->
+              <!--track location html start-->
+              <div class="email_container team_info_edit_wrapper mr-0-mbl mt-0">
+                <div class="email_holder_new form_group">
+                  <span class="email_label re_edit_email">
+                  </span>
+                  <!-- [ngClass]="mapDeviceScanShow ? 'popover-parent':'popover-parent1'" -->
+                  <div class="popover-parent pad-l-r-10 margin-top-5">
+                    <span class="track-location-heading">Track location from:</span>
+                    <!-- <mat-radio-group  aria-labelledby="example-radio-group-label"  class="example-radio-group radio-lable-text" >
        !-- [checked]="(deviceId == i?.deviceId && section.title == 'Mobile App') || (deviceId != i?.deviceId && section.title != 'Mobile App')  ? true:false " --
        <mat-radio-button *ngFor="let section of approachData" class="example-radio-button "  [checked]="currentUserDataMap?.trackFrom == section.title  ? true:false "  [value]="section"
        (change)="trackChangeSel($event,section)" 
          >{{section.title}}</mat-radio-button>
        !-- [outsideClick]="true" placement="top" [popover]="section.title == 'Mobile App' ? popTemplateMobile:''"   --
      </mat-radio-group> -->
-     <!-- "section.title == 'Mobile' ? right : top" -->
-     <!-- section.title == 'Mobile' ? 'top right' : top -->
-     <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons" (change)="trackChangeSel($event)">
-			<mat-radio-button id="radio_1" value="web">Web App</mat-radio-button>
-			<mat-radio-button id="radio_2" value="native">Mobile App</mat-radio-button>
-		</mat-radio-group>
-     <ng-template  #popTemplateMobile>
-       <div class="pop-over-main-div">
-        <p class="mr-b-0">The tracker mobile app would ensure that the
-           location data is sent uninterrupted - even after switching away from it, 
-           or when the mobile is locked. Of course, you can turn it off in the mobile 
-           app when you don't want the locations to be sent.</p>
-       <div class="download-btn-div">
-         <p class="instal-text">Install Mobile App:</p>
-         <button class="download-btn"> <i class="fa fa-apple download-icon" aria-hidden="true"></i>Ios</button> 
-         <button class="download-btn"> <i class="fa fa-android download-icon" aria-hidden="true"></i>Android</button> 
-       </div>
-       </div>
-      </ng-template>
-      <!-- <ng-template  #popTemplateWeb>
+                    <!-- "section.title == 'Mobile' ? right : top" -->
+                    <!-- section.title == 'Mobile' ? 'top right' : top -->
+                    <mat-radio-group [(ngModel)]="currentUserDataMap.trackFrom" name="radioButtons"
+                      (change)="trackChangeSel($event)">
+                      <mat-radio-button id="radio_1" value="web">Web App</mat-radio-button>
+                      <mat-radio-button id="radio_2" value="native">Mobile App</mat-radio-button>
+                    </mat-radio-group>
+                    <ng-template #popTemplateMobile>
+                      <div class="pop-over-main-div">
+                        <p class="mr-b-0">The tracker mobile app would ensure that the
+                          location data is sent uninterrupted - even after switching away from it,
+                          or when the mobile is locked. Of course, you can turn it off in the mobile
+                          app when you don't want the locations to be sent.</p>
+                        <div class="download-btn-div">
+                          <p class="instal-text">Install Mobile App:</p>
+                          <button class="download-btn"> <i class="fa fa-apple download-icon"
+                              aria-hidden="true"></i>Ios</button>
+                          <button class="download-btn"> <i class="fa fa-android download-icon"
+                              aria-hidden="true"></i>Android</button>
+                        </div>
+                      </div>
+                    </ng-template>
+                    <!-- <ng-template  #popTemplateWeb>
        <div class="pop-over-main-div">
         <p class="mr-b-0">Locations for this user will be sent as captured by this browser.
          Note: locations will not be sent if you switch away from this browser, or when the 
@@ -606,7 +735,7 @@
          described as above)</p>
        </div>
       </ng-template> -->
-      <!-- <div class="custom-popover">
+                    <!-- <div class="custom-popover">
        <div class="pop-over-main-div">
          <p class="mr-b-0">The tracker mobile app would ensure that the
             location data is sent uninterrupted - even after switching away from it, 
@@ -619,351 +748,409 @@
         </div>
         </div>
       </div> -->
-   </div>
- </div>
-</div>
-<!--track location html end-->
-<!--map device to user html start -->
-<!-- style="height: 50px; overflow: auto;" -->
-<div *ngIf="currentUserDataMap?.trackFrom == 'web'">
-<p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this browser.
- Note: locations will not be sent if you switch away from this browser, or when the 
- phone is locked. Using our mobile app will send locations data uninterrupted. 
- Try it. (switch the radio button to mobile app option, which will reveal further details 
- described as above)</p>
-
-</div>
-<div *ngIf="currentUserDataMap?.trackFrom == 'native'" class="">
- <div class="map-device-btn">
-   <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()" [ngClass]="deviceId ? 'submit-btn':''">Map</button>
-    <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice(ind)" [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
- </div>
-
-</div>
-
-
-<!--map device to user html end-->
-</div>
-<!-- current user HTML end -->
-<!-- other users html start -->
-<div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
- <div class="email_container team_info_edit_wrapper" >
- 
-   <div class="email_holder_new form_group" >
-     <span class="email_label re_edit_email">
-     </span>
-     <div>
-       <a class="editEmail" href="javascript:void(0)" >Email: {{i?.useremail ? i?.useremail:'NA'}}</a>
-     </div>
- 
-   </div>
- 
- </div>
- 
- <div class="phone_container">
-   
-   <div class="phone_holder">
-     <span class="mobile_label re_edit_phone"></span>
-     <div >
-       <a class="editMobile" href="javascript:void(0)" >Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
-     </div>
-   </div>
- 
-
-
- </div>
- 
- 
- <!--map device to user html end-->
- </div>
-<!-- other users html end -->
-
-<!-- task assign info start -->
-<div *ngIf=" i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
-  <div  class="team_info_list team_info_edit_row mt-15" >
-   <div   class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
-    <!-- *ngIf="i.userUUID == eventObj?.eventCreator" 
-    && _appContext.configAddress?.length > 0-->
-      <form *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0" [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
-        <div class="row">
-          <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
-            <div class="row">
-             <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-              <div class="example-form">
-               
-                  <input  placeholder="E-mail"  formControlName="email" class="assign-task-input-fields" autocomplete="off" />
-                  <div *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched" class="email_error_message" style="color: red">
-                    <p class="validation-text mb-0">{{getErrorEmail()}}</p>
                   </div>
-               </div>
-          </div>
-        <div  class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-          <div class="example-form">
-              <!-- <mat-form-field class="example-full-width"> -->
-                <!-- <mat-label>Phone</mat-label> -->
-                <input  placeholder="Phone"  formControlName="mobile" class="assign-task-input-fields" autocomplete="off" />
-                <div *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched" class="email_error_message" style="color: red">
-                  <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
                 </div>
+              </div>
+              <!--track location html end-->
+              <!--map device to user html start -->
+              <!-- style="height: 50px; overflow: auto;" -->
+              <div *ngIf="currentUserDataMap?.trackFrom == 'web'">
+                <p class="web-radio-content"><b>Note:</b> Locations for this user will be sent as captured by this
+                  browser.
+                  Note: locations will not be sent if you switch away from this browser, or when the
+                  phone is locked. Using our mobile app will send locations data uninterrupted.
+                  Try it. (switch the radio button to mobile app option, which will reveal further details
+                  described as above)</p>
+
+              </div>
+              <div *ngIf="currentUserDataMap?.trackFrom == 'native'" class="">
+                <div class="map-device-btn">
+                  <button *ngIf="deviceId == ''" class="submit-btn un-map-btn" (click)="mapDevicePopup()"
+                    [ngClass]="deviceId ? 'submit-btn':''">Map</button>
+                  <button *ngIf="deviceId != ''" class="submit-btn un-map-btn" (click)="unMapDevice(ind)"
+                    [ngClass]="deviceId ? 'submit-btn':''">UnMap</button>
+                </div>
+
+              </div>
+
+
+              <!--map device to user html end-->
             </div>
-      </div>
-      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div   class="example-form autocomplete-wrapper" >
-            <!-- <mat-form-field class="example-full-width"> -->
-              <!-- <mat-label>Address</mat-label> -->
-              <!-- 
+            <!-- current user HTML end -->
+            <!-- other users html start -->
+            <div *ngIf="i.userUUID != currentUserDataMap?.userUUID && i?.userInfoShow" #team_info_list
+              class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+              <div class="email_container team_info_edit_wrapper">
+
+                <div class="email_holder_new form_group">
+                  <span class="email_label re_edit_email">
+                  </span>
+                  <div>
+                    <a class="editEmail" href="javascript:void(0)">Email: {{i?.useremail ? i?.useremail:'NA'}}</a>
+                  </div>
+
+                </div>
+
+              </div>
+
+              <div class="phone_container">
+
+                <div class="phone_holder">
+                  <span class="mobile_label re_edit_phone"></span>
+                  <div>
+                    <a class="editMobile" href="javascript:void(0)">Mobile: {{i?.usermobile ? i?.usermobile:'NA'}}</a>
+                  </div>
+                </div>
+
+
+
+              </div>
+
+
+              <!--map device to user html end-->
+            </div>
+            <!-- other users html end -->
+
+            <!-- task assign info start -->
+            <div *ngIf=" i.userUUID != eventObj?.eventCreator && i?.taskAssignShow">
+              <div class="team_info_list team_info_edit_row mt-15">
+                <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
+                  <!-- *ngIf="i.userUUID == eventObj?.eventCreator" 
+    && _appContext.configAddress?.length > 0-->
+                  <form
+                    *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0"
+                    [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+                    <div class="row">
+                      <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
+                        <div class="row">
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form">
+
+                              <input placeholder="E-mail" formControlName="email" class="assign-task-input-fields"
+                                autocomplete="off" />
+                              <div
+                                *ngIf="!assignTaskForm.controls['email'].valid && assignTaskForm.controls['email'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text mb-0">{{getErrorEmail()}}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form">
+                              <!-- <mat-form-field class="example-full-width"> -->
+                              <!-- <mat-label>Phone</mat-label> -->
+                              <input placeholder="Phone" formControlName="mobile" class="assign-task-input-fields"
+                                autocomplete="off" />
+                              <div
+                                *ngIf="!assignTaskForm.controls['mobile'].valid && assignTaskForm.controls['mobile'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text">{{getTaskAssignErrorMobile()}}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form autocomplete-wrapper">
+                              <!-- <mat-form-field class="example-full-width"> -->
+                              <!-- <mat-label>Address</mat-label> -->
+                              <!-- 
                 <input ngx-google-places-autocomplete (onAddressChange)="handleAddressChange($event)" /> 
               (focus)="triggerDropdown()"
               handleInputChange($event.target.value,placesRef);
                (focus)="triggerDropdown()"
               -->
-              <input *ngIf="autocompleteOptions != undefined"  placeholder="Address" 
-              ngx-google-places-autocomplete
-              #placesRef="ngx-places" 
-              [options]="autocompleteOptions"
-              (paste)="onPaste($event,placesRef)"
-              (focus)="triggerDropdown()"
-              (onAddressChange)="handleAddressChange($event)"
-              (input)="handleInputChange($event,placesRef);"
-               formControlName="address" class="assign-task-input-fields">
-              <div *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched" class="email_error_message" style="color: red">
-                <p class="validation-text">Please Enter Address</p>
-              </div>
-              <div *ngIf="noAddressFound" class="no-address">
-                No matching address found.
-              </div>
-              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow" class="no-address">
-                please select from list 
-              </div>
-              
-          </div>
-       </div>
+                              <input *ngIf="autocompleteOptions != undefined" placeholder="Address"
+                                ngx-google-places-autocomplete #placesRef="ngx-places" [options]="autocompleteOptions"
+                                (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
+                                (onAddressChange)="handleAddressChange($event)"
+                                (input)="handleInputChange($event,placesRef);" formControlName="address"
+                                class="assign-task-input-fields">
+                              <div
+                                *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text">Please Enter Address</p>
+                              </div>
+                              <div *ngIf="noAddressFound" class="no-address">
+                                No matching address found.
+                              </div>
+                              <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow"
+                                class="no-address">
+                                please select from list
+                              </div>
 
-       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div  class="example-form autocomplete-wrapper" >
-          <mat-form-field>
-            <!-- <mat-label></mat-label> -->
-            <mat-select [(value)]="_appContext.selectedpickupaddressValue" placeholder="pickup location"  name="pickAddr">
-              
-                <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
-                <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
-                  <div class="option-wrapper">
-                    <span>
-                      {{item.address}}
-                    </span>
-                    <span *ngIf="item.isAlive" class="checkmark"></span>
-                  </div>
-                </mat-option>
-            </mat-select>
-          </mat-form-field>
+                            </div>
+                          </div>
 
-        </div>
-      </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form autocomplete-wrapper">
+                              <mat-form-field>
+                                <!-- <mat-label></mat-label> -->
+                                <mat-select [(value)]="_appContext.selectedpickupaddressValue"
+                                  placeholder="pickup location" name="pickAddr">
 
+                                  <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
+                                  <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
+                                    <div class="option-wrapper">
+                                      <span>
+                                        {{item.address}}
+                                      </span>
+                                      <span *ngIf="item.isAlive" class="checkmark"></span>
+                                    </div>
+                                  </mat-option>
+                                </mat-select>
+                              </mat-form-field>
 
-       <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div class="example-form">
-            <input  placeholder="Order ID"  formControlName="orderId" class="assign-task-input-fields" autocomplete="off" />
-            <div *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched" class="email_error_message" style="color: red">
-              <p class="validation-text">Please Enter Order ID</p>
-            </div>
-         </div>
-      </div>
-      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div class="example-form">
-            <input  placeholder="Customer Name"  formControlName="custName" class="assign-task-input-fields" autocomplete="off" />
-            <div *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched" class="email_error_message" style="color: red">
-              <p class="validation-text">Please Enter Customer Name</p>
-            </div>
-         </div>
-      </div>
-      <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
-        <div class="example-form">
-         
-            <input  placeholder="Description"  formControlName="description" class="assign-task-input-fields" autocomplete="off" />
-            <div *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched" class="email_error_message" style="color: red">
-              <p class="validation-text">Please Enter Description</p>
-            </div>
-         </div>
-      </div>
-    </div>
-      </div>
-       <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
-        <div class="assign-task-btn float-start">
-         
-          <button *ngIf="!taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow" (click)="addTaskAssign(i,ind)">Submit</button>
-          <button *ngIf="taskAssignupdateShow"  class="submit-task-btn" [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow" (click)="updateTaskAssign(i,ind)">Update</button>
-          <button   class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
-       </div>
-       </div>
+                            </div>
+                          </div>
 
 
-        </div>
-      </form>
-        <div class="assign-task-form-div text-left mbl-task-list-heading">
-          <p class="task-list-heading">Task List</p>
-          <form [formGroup]="selectedTaskForm">
-          <mat-form-field>
-            <mat-label>Task Status</mat-label>
-            <mat-select formControlName="selectedStatus">
-              <!-- <mat-option >--select task Status --</mat-option> -->
-              <mat-option   (click)="taskStatusSel(item,i,ind)" *ngFor="let item of taskStatusData" [value]="item">
-                {{item.title}}
-              </mat-option>
-            </mat-select>
-            <div *ngIf="!selectedTaskForm.controls['selectedStatus'].valid && selectedTaskForm.controls['selectedStatus'].touched" class="email_error_message" style="color: red">
-              <p class="validation-text">Please Select Task Status</p>
-            </div>
-          </mat-form-field>
-        </form>
-          <div class="row task-details-card assign-task-scroll">
-            <mat-card *ngFor="let task of i?.taskAssignList;let in = index" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
-              <mat-card-content class="row">
-                <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10 float-start">
-                  <div class="row">
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">E-mail</label>
-                    <p class="task-details">{{task?.custEmail}}</p>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">Phone</label>
-                    <p class="task-details">{{task?.custMob}}</p>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">Address</label>
-                    <p class="task-details">{{task?.custAddr}}</p>
-                  </div>
-                  <div *ngIf="task?.addrApprPending?.addr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">New Address</label>
-                    <p class="task-details">{{task?.addrApprPending?.addr}}</p>
-                  </div>
-                  <div *ngIf="task?.pickAddr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">pickup address</label>
-                    <p class="task-details">{{task?.pickAddr}}</p>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">Order ID</label>
-                    <p class="task-details">{{task?.orderId}}</p>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">Customer Name</label>
-                    <p class="task-details">{{task?.custName}}</p>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
-                    <label class="task-label">Description</label>
-                    <p class="task-details">{{task?.description}}</p>
-                  </div>
-                </div>
-                </div>
-                  <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl text-center float-start">
-                    <button *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator && task?.taskStatus != 2" class="edit-btn" (click)="taskAssignEdit(task,in,ind)"><mat-icon class="edit-icon">edit</mat-icon></button>
-                    <div *ngIf="task?.taskStatus == 0 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                        <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form">
+                              <input placeholder="Order ID" formControlName="orderId" class="assign-task-input-fields"
+                                autocomplete="off" />
+                              <div
+                                *ngIf="!assignTaskForm.controls['orderId'].valid && assignTaskForm.controls['orderId'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text">Please Enter Order ID</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form">
+                              <input placeholder="Customer Name" formControlName="custName"
+                                class="assign-task-input-fields" autocomplete="off" />
+                              <div
+                                *ngIf="!assignTaskForm.controls['custName'].valid && assignTaskForm.controls['custName'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text">Please Enter Customer Name</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            <div class="example-form">
+
+                              <input placeholder="Description" formControlName="description"
+                                class="assign-task-input-fields" autocomplete="off" />
+                              <div
+                                *ngIf="!assignTaskForm.controls['description'].valid && assignTaskForm.controls['description'].touched"
+                                class="email_error_message" style="color: red">
+                                <p class="validation-text">Please Enter Description</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 no-pad">
+                        <div class="assign-task-btn float-start">
+
+                          <button *ngIf="!taskAssignupdateShow" class="submit-task-btn"
+                            [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow"
+                            (click)="addTaskAssign(i,ind)">Submit</button>
+                          <button *ngIf="taskAssignupdateShow" class="submit-task-btn"
+                            [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow"
+                            (click)="updateTaskAssign(i,ind)">Update</button>
+                          <button class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
+                        </div>
+                      </div>
+
+
                     </div>
-                    <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                      <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn" 
-                      [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'" (click)="inProgressTask(i,task,ind,in)">Start</button>
+                  </form>
+                  <div class="assign-task-form-div text-left mbl-task-list-heading">
+                    <p class="task-list-heading">Task List</p>
+                    <form [formGroup]="selectedTaskForm">
+                      <mat-form-field>
+                        <mat-label>Task Status</mat-label>
+                        <mat-select formControlName="selectedStatus">
+                          <!-- <mat-option >--select task Status --</mat-option> -->
+                          <mat-option (click)="taskStatusSel(item,i,ind)" *ngFor="let item of taskStatusData"
+                            [value]="item">
+                            {{item.title}}
+                          </mat-option>
+                        </mat-select>
+                        <div
+                          *ngIf="!selectedTaskForm.controls['selectedStatus'].valid && selectedTaskForm.controls['selectedStatus'].touched"
+                          class="email_error_message" style="color: red">
+                          <p class="validation-text">Please Select Task Status</p>
+                        </div>
+                      </mat-form-field>
+                    </form>
+                    <div class="row task-details-card assign-task-scroll">
+                      <mat-card *ngFor="let task of i?.taskAssignList;let in = index"
+                        class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 task-details-card margin-b-5 float-start">
+                        <mat-card-content class="row">
+                          <div class="col-12 col-sm-12 col-md-12 col-lg-10 col-xl-10 float-start">
+                            <div class="row">
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">E-mail</label>
+                                <p class="task-details">{{task?.custEmail}}</p>
+                              </div>
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">Phone</label>
+                                <p class="task-details">{{task?.custMob}}</p>
+                              </div>
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">Address</label>
+                                <p class="task-details">{{task?.custAddr}}</p>
+                              </div>
+                              <div *ngIf="task?.addrApprPending?.addr"
+                                class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">New Address</label>
+                                <p class="task-details">{{task?.addrApprPending?.addr}}</p>
+                              </div>
+                              <div *ngIf="task?.pickAddr" class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">pickup address</label>
+                                <p class="task-details">{{task?.pickAddr}}</p>
+                              </div>
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">Order ID</label>
+                                <p class="task-details">{{task?.orderId}}</p>
+                              </div>
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">Customer Name</label>
+                                <p class="task-details">{{task?.custName}}</p>
+                              </div>
+                              <div class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4">
+                                <label class="task-label">Description</label>
+                                <p class="task-details">{{task?.description}}</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2 edit-btn-mbl text-center float-start">
+                            <button
+                              *ngIf="this._appContext.currentUser.userUUID == this.eventObj?.eventCreator && task?.taskStatus != 2"
+                              class="edit-btn" (click)="taskAssignEdit(task,in,ind)"><mat-icon
+                                class="edit-icon">edit</mat-icon></button>
+                            <div
+                              *ngIf="task?.taskStatus == 0 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                              <button class="btn btn-primary" (click)="acceptTask(i,task,ind,in)">Accept</button>
+                            </div>
+                            <div
+                              *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                              <button
+                                [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''"
+                                [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn"
+                                [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'"
+                                (click)="inProgressTask(i,task,ind,in)">Start</button>
+                            </div>
+                            <div
+                              *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                              <button (click)="EndPopup()" class="btn btn-primary">End</button>
+                            </div>
+                            <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
+                              <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator"
+                                class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete
+                                Task</button>
+                              <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary"
+                                (click)="closingTask(i,task,ind,in,'closed')">Cancel</button>
+                              <button *ngIf="task?.closedBy == task?.taskCreator"
+                                class="btn btn-primary">Closed</button>
+                            </div>
+                          </div>
+
+                        </mat-card-content>
+                      </mat-card>
+
+
+
+                    </div>
                   </div>
-                  <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
-                    <button (click)="EndPopup()" class="btn btn-primary">End</button>
+
+
                 </div>
-                <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
-                  <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete Task</button>
-                  <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'closed')">Cancel</button>
-                  <button *ngIf="task?.closedBy == task?.taskCreator" class="btn btn-primary" >Closed</button>
-                </div>
-                  </div>
+              </div>
 
-              </mat-card-content>
-            </mat-card>
+              <div class="companySetting-content p-3"
+                *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
+                <p class="companySetting-heading">
+                  Please complete the company registration settings to enable task assignment.
+                </p>
+                <button mat-flat-button class="register" (click)="companyaddressPopupFun()">Register</button>
+              </div>
 
-
-
+            </div>
+            <!-- task assign info end -->
           </div>
-        </div>
-
-     
-   </div>
-  </div>
-
-    <div class="companySetting-content p-3" *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
-      <p class="companySetting-heading">
-        Please complete the company registration settings to enable task assignment.
-      </p> 
-      <button mat-flat-button   class="register" (click)="companyaddressPopupFun()">Register</button>
-    </div>
-  
-</div>
-<!-- task assign info end -->
-     </div>
 
 
-     </agm-info-window>
+        </agm-info-window>
 
-     <agm-overlay class="marker_pic" [animation]="an" 
-     [markerClickable]="false"  [draggable]="true" [visible]="false"
-     [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName"
-     >
+        <agm-overlay class="marker_pic" [animation]="an" [markerClickable]="false" [draggable]="true" [visible]="false"
+          [latitude]="getLat(i.lastLoc)" [longitude]="getLng(i.lastLoc)" [label]="i?.userName">
 
 
-     <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
-       <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(ind)">
-         <a href="javascript:void(0)" >
-           <img class="btn_close" src="assets/img/close_edit.png"  alt="close_icon" />
-         </a>
-       </div>
-       <div class="last-location-not-sent">
-         <p>User Name: <span class="last-location-delay-text">{{i?.userName}}</span></p>
-         <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
-         <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">user location not sent since last <span class="last-location-delay-text">{{i?.timeGap ? i?.timeGap:'NA' }}</span> but user is still active</p>
-         <p *ngIf="i?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
-       </div>
-     <!-- <div class="user-inactive">
+          <div class="tooltiptextlocation" *ngIf="i?.errorSelected">
+            <div class="teambox_edit_close delay-msg close-btn-div" (click)="statusShowClose(ind)">
+              <a href="javascript:void(0)">
+                <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+              </a>
+            </div>
+            <div class="last-location-not-sent">
+              <p>User Name: <span class="last-location-delay-text">{{i?.userName}}</span></p>
+              <!-- <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">Last Location Details: <span class="last-location-delay-text">{{timeGap}}</span></p> -->
+              <p *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)">user location not
+                sent since last <span class="last-location-delay-text">{{i?.timeGap ? i?.timeGap:'NA' }}</span> but user
+                is still active</p>
+              <p *ngIf="i?.isGreyOut == true" class="last-location-delay-text">User has become inactive</p>
+            </div>
+            <!-- <div class="user-inactive">
        <p>User has become inactive</p>
        <p>Last Location Details:</p>
        <p>:{{timeGap}}</p>
      </div> -->
-  
-     </div>
-     <div (click)="statusShowFun(i,ind)" *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)" class="last-location-delay-icon">
-       <mat-icon>error_outline</mat-icon>
-       <!-- <mat-icon>close</mat-icon> -->
-     </div>
-     <div (click)="statusShowFun(i,ind)" *ngIf="i?.isGreyOut == true" class="last-location-delay-icon">
-       <!-- <mat-icon>error_outline</mat-icon> -->
-       <mat-icon>close</mat-icon>
-     </div>
-     <div class="block">
-       <!-- <strong style="color:white;">{{ind}}</strong>
+
+          </div>
+          <div (click)="statusShowFun(i,ind)"
+            *ngIf="i?.isStatus == true && (i?.isGreyOut == false || i?.isGreyOut == undefined)"
+            class="last-location-delay-icon">
+            <mat-icon>error_outline</mat-icon>
+            <!-- <mat-icon>close</mat-icon> -->
+          </div>
+          <div (click)="statusShowFun(i,ind)" *ngIf="i?.isGreyOut == true" class="last-location-delay-icon">
+            <!-- <mat-icon>error_outline</mat-icon> -->
+            <mat-icon>close</mat-icon>
+          </div>
+          <div class="block">
+            <!-- <strong style="color:white;">{{ind}}</strong>
        <img class="image-marker" style="cursor: pointer;" src="{{getIconUrl(i)}}" /> -->
-       <!-- <div class="pin">
+            <!-- <div class="pin">
          <div class="pin-circle">
              <div class="value">
                <img class="profile-pic" src="https://as1.ftcdn.net/v2/jpg/03/46/83/96/1000_F_346839683_6nAPzbhpSkIpb8pmAwufkC7c5eD7wYws.jpg"/>
                </div>
            </div>
        </div> -->
- <div class="marker-parent-div ">
-   <span *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="tooltiptext">{{currentUserDataMap?.userName}}</span>
-   <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
+            <div class="marker-parent-div ">
+              <span *ngIf="i.userUUID == currentUserDataMap?.userUUID"
+                class="tooltiptext">{{currentUserDataMap?.userName}}</span>
+              <span *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="tooltiptext">{{i?.userName}}</span>
 
-   <!-- ../../assets/img/Default_dark_grey.svg -->
-   <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"  [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
-   <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"  [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
-   <div class="marker" [style.background]="getcolor(i)"> 
-  
-  
- </div>
- <span class="beacon"></span>
- </div>
-     </div>
-      
-     </agm-overlay>
+              <!-- ../../assets/img/Default_dark_grey.svg -->
+              <img *ngIf="i.userUUID == currentUserDataMap?.userUUID" class="profile-pic"
+                [src]="currentUserDataMap?.userProfile ? getsanitizeprofileurl(currentUserDataMap?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+              <img *ngIf="i.userUUID != currentUserDataMap?.userUUID" class="profile-pic"
+                [src]="i?.userProfile ? getsanitizeprofileurl(i?.userProfile):'../../assets/img/Default_dark_grey.svg'" />
+              <div class="marker" [style.background]="getcolor(i)">
 
-  </agm-marker>
-    
-  </ng-container>
-  <!-- <ng-container *ngIf="gfListData?.length > 0">
+
+              </div>
+              <span class="beacon"></span>
+            </div>
+          </div>
+
+        </agm-overlay>
+
+      </agm-marker>
+
+    </ng-container>
+    <!-- <ng-container *ngIf="gfListData?.length > 0">
   <agm-circle *ngFor="let item of gfListData" [latitude]="getCircleLat(item?.centre?.lat)" [longitude]="getCircleLng(item?.centre?.lon)" [radius]="convertRadius(item?.radius)" [fillColor]="'red'"
   [circleDraggable]="true" [editable]="true" (dragEnd)="radiusDragEnd(item,$event)"
     (radiusChange)="event('radiusChange',$event)" (circleClick)="onCircleClicked($event,item)"
@@ -971,8 +1158,8 @@
 
   </agm-circle> 
 </ng-container> -->
-<!-- isMapReady && -->
-<!-- <ng-container *ngIf="gfListData?.length > 0">
+    <!-- isMapReady && -->
+    <!-- <ng-container *ngIf="gfListData?.length > 0">
 <agm-circle
   *ngFor="let cir of gfListData; let cirin = index"
   [latitude]="cir?.centre?.lat"
@@ -989,26 +1176,18 @@
 </agm-circle>
 </ng-container> -->
 
-<ng-container *ngIf="gfListData?.length > 0">
-  <ng-container *ngFor="let cir of gfListData; let cirin = index">
-    <agm-circle *ngIf="cir?.visible == true"
-  [latitude]="cir?.centre?.lat"
-  [longitude]="cir?.centre?.lon"
-  [radius]="cir?.radius"
-  [editable]="true"
-  [draggable]="true"
-  [fillColor]="'rgba(255, 0, 0, 0.3)'"
-  [strokeColor]="'#FF0000'"
-  [circleDraggable]="true"
-  [editable]="true"
-  (centerChange)="onCircleCenterChange($event,cirin)"
-  (radiusChange)="onCircleRadiusChange($event,cirin)"
-  (circleClick)="onCircleClick(cir, cirin)">
-    </agm-circle>
-  </ng-container>
-</ng-container>
+    <ng-container *ngIf="gfListData?.length > 0">
+      <ng-container *ngFor="let cir of gfListData; let cirin = index">
+        <agm-circle *ngIf="cir?.visible == true" [latitude]="cir?.centre?.lat" [longitude]="cir?.centre?.lon"
+          [radius]="cir?.radius" [editable]="true" [draggable]="true" [fillColor]="'rgba(255, 0, 0, 0.3)'"
+          [strokeColor]="'#FF0000'" [circleDraggable]="true" [editable]="true"
+          (centerChange)="onCircleCenterChange($event,cirin)" (radiusChange)="onCircleRadiusChange($event,cirin)"
+          (circleClick)="onCircleClick(cir, cirin)">
+        </agm-circle>
+      </ng-container>
+    </ng-container>
 
-<!-- <ng-container *ngIf="gfListData?.length > 0">
+    <!-- <ng-container *ngIf="gfListData?.length > 0">
   <ng-container *ngFor="let item of gfListData; let i = index">
     <agm-circle [hidden]="item?.visible == true"
    
@@ -1023,7 +1202,7 @@
   </ng-container>
 </ng-container> -->
 
-  <!-- <agm-circle 
+    <!-- <agm-circle 
    getCircleLat(
    getCircleLng(
     [latitude]="circleLat"
@@ -1038,130 +1217,130 @@
   </agm-circle> -->
 
 
-<!-- <ng-container *ngFor="let task of userListData;let ti = index">
+    <!-- <ng-container *ngFor="let task of userListData;let ti = index">
   <ng-container *ngFor="let task1 of task?.taskAssignList;let tj = index"> -->
-<agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"   [origin]="origin" [destination]="destination" [renderRoute]=true>
-  <agm-marker *ngIf="destination?.lat != undefined" class="custom-marker" 
-  [iconUrl]="
+    <agm-direction *ngIf="origin?.lat != null" [renderOptions]="renderOptions" [markerOptions]="markerOptions"
+      [origin]="origin" [destination]="destination" [renderRoute]=true>
+      <agm-marker *ngIf="destination?.lat != undefined" class="custom-marker" [iconUrl]="
   {
     url:'../../assets/img/cd.svg',
     scaledSize: {
         width: 60,
           height:88
     }
-  }" 
-  (markerClick)="clickedDirMarker()" [latitude]="destination?.lat" [longitude]="destination?.lng"
-    [animation]="an" >
-    <agm-info-window   class="chat_box rider-infowindow">
-      <div class="overflow-y-scroll" *ngIf="dirInfo">
-         <div class="chat_box teambox user_profile" id="team_user_profile">
-           <div  class="dirInfo-bg title_top_chat user_profile_top blue_c_bg  mbl-view" style="background-color: #0277b6 !important;">
-             <div class="chat_profile_top_inner">
-               <div style="margin-top: 0px;width:100px;">
-                <p class="profile_name">{{currentTaskData?.custName}}</p>
-                <p class="order-id profile_name">Order ID: {{currentTaskData?.orderId}}</p>
-               </div>
-               <div class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
-                  <span class="customer-name"></span>
-                </div>           
-               <div class="teambox_edit_close agm-info-window-close-icon" (click)="dirInfoClose()" >
-                 <a href="javascript:void(0)">
-                   <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
-                 </a>
-               </div>
-             </div>
-           </div>
-           <!--user image start here -->
-           <!-- <div class="sub_bottom_bx user_profile_bot"> -->
-             <!-- <div class="profile_user">
+  }" (markerClick)="clickedDirMarker()" [latitude]="destination?.lat" [longitude]="destination?.lng" [animation]="an">
+        <agm-info-window class="chat_box rider-infowindow">
+          <div class="overflow-y-scroll" *ngIf="dirInfo">
+            <div class="chat_box teambox user_profile" id="team_user_profile">
+              <div class="dirInfo-bg title_top_chat user_profile_top blue_c_bg  mbl-view"
+                style="background-color: #0277b6 !important;">
+                <div class="chat_profile_top_inner">
+                  <div style="margin-top: 0px;width:100px;">
+                    <p class="profile_name">{{currentTaskData?.custName}}</p>
+                    <p class="order-id profile_name">Order ID: {{currentTaskData?.orderId}}</p>
+                  </div>
+                  <div class="profile_head user-name" style="margin-top: 0px;width:100px;color:#ffff;font-size: 14px;">
+                    <span class="customer-name"></span>
+                  </div>
+                  <div class="teambox_edit_close agm-info-window-close-icon" (click)="dirInfoClose()">
+                    <a href="javascript:void(0)">
+                      <img class="btn_close" src="assets/img/close_edit.png" alt="close_icon" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <!--user image start here -->
+              <!-- <div class="sub_bottom_bx user_profile_bot"> -->
+              <!-- <div class="profile_user">
                <img class="profile_picture" src="../../assets/img/cd.svg" />           
            </div> -->
-             <!-- modified edit -->
-             <!-- <h4 class="last-seen"></h4>
+              <!-- modified edit -->
+              <!-- <h4 class="last-seen"></h4>
              <h4 class="profile-info"></h4> -->
-          <!-- </div> -->
-           <!--user image start here -->
-         </div>
-<!-- email and address etc user HTML end -->
-  <div #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
-      <div class="email_container team_info_edit_wrapper" >
-        <div class="email_holder_new form_group" >
-          <span class="email_label re_edit_email"></span>
-         <div class="float-start w-100 text-left email-pad">
-            <a class="editEmail" href="javascript:void(0)" >
-              <mat-icon class="float-start info-icon"> email</mat-icon> 
-              <span class="details text-style">{{currentTaskData?.custEmail}}</span></a>
-         </div>
-        </div>
-      </div>
-      <div class="phone_container">
-         <div class="phone_holder">
-            <div class="float-start w-100 text-left email-pad">
-              <a class="editMobile" href="javascript:void(0)" >
-                <mat-icon class="float-start info-icon"> phone</mat-icon> 
-                <span class="details text-style">{{currentTaskData?.custMob}}</span></a>
+              <!-- </div> -->
+              <!--user image start here -->
             </div>
-         </div>
-      </div>
-      <div class="phone_container">
-        <div class="phone_holder">
-          <span class="mobile_label re_edit_phone"></span>
-          <div class="float-start w-100 text-left email-pad address-width">
-            <a class="editMobile" href="javascript:void(0)" >
-              <div class="float-start address-icon">
-                <mat-icon class="float-start info-icon"> location_on</mat-icon>
+            <!-- email and address etc user HTML end -->
+            <div #team_info_list class="team_info_list team_info_edit_row" id="team_info_list" style="display:block;">
+              <div class="email_container team_info_edit_wrapper">
+                <div class="email_holder_new form_group">
+                  <span class="email_label re_edit_email"></span>
+                  <div class="float-start w-100 text-left email-pad">
+                    <a class="editEmail" href="javascript:void(0)">
+                      <mat-icon class="float-start info-icon"> email</mat-icon>
+                      <span class="details text-style">{{currentTaskData?.custEmail}}</span></a>
+                  </div>
+                </div>
               </div>
-              <div class="float-start address-content mt-2 address-text text-style">
-                {{currentTaskData?.custAddr}}
+              <div class="phone_container">
+                <div class="phone_holder">
+                  <div class="float-start w-100 text-left email-pad">
+                    <a class="editMobile" href="javascript:void(0)">
+                      <mat-icon class="float-start info-icon"> phone</mat-icon>
+                      <span class="details text-style">{{currentTaskData?.custMob}}</span></a>
+                  </div>
+                </div>
               </div>
-            </a>
+              <div class="phone_container">
+                <div class="phone_holder">
+                  <span class="mobile_label re_edit_phone"></span>
+                  <div class="float-start w-100 text-left email-pad address-width">
+                    <a class="editMobile" href="javascript:void(0)">
+                      <div class="float-start address-icon">
+                        <mat-icon class="float-start info-icon"> location_on</mat-icon>
+                      </div>
+                      <div class="float-start address-content mt-2 address-text text-style">
+                        {{currentTaskData?.custAddr}}
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- current user HTML end -->
           </div>
-        </div>
-      </div>
-  </div>
-<!-- current user HTML end -->
- </div>
-     </agm-info-window>
-  </agm-marker>
+        </agm-info-window>
+      </agm-marker>
 
-</agm-direction>
-<!-- </ng-container>
+    </agm-direction>
+    <!-- </ng-container>
 </ng-container> -->
-  <!-- (mouseOver)="infoWindow()" -->
+    <!-- (mouseOver)="infoWindow()" -->
   </agm-map>
 
-<!--item?.geofence?.fenceDetails?. circleClick)="circleClick($event)"  (dragEnd)="circleDragEnd()" [editable]="false" (dragEnd)="radiusDragEnd($event)"
+  <!--item?.geofence?.fenceDetails?. circleClick)="circleClick($event)"  (dragEnd)="circleDragEnd()" [editable]="false" (dragEnd)="radiusDragEnd($event)"
   (radiusChange)="event('radiusChange',$event)"<agm-map [latitude]="lat" [longitude]="lng">
   <agm-marker class="marker_pic" *ngFor="let i of headerData" 
   [label]="{text:i.name}" [latitude]="i.Lat" [longitude]="i.Lng" 
    >
   </agm-marker>
 </agm-map> -->
-<!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
+  <!-- <app-marker #markerComponent *ngIf="showMarker" (initMarker)="initCM($event)"></app-marker> -->
 
-<map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData"
-(showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
-<!-- <ng-template #markerContainer></ng-template> -->
-<!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
+  <map-navbar (mapNavUserListDropdown)="mapNavUserListDropdown($event)" [userListData]="userListData"
+    (showAllMarkersEmit)="showAllMarkers()" (configaddressclose)="configaddressclose($event)"></map-navbar>
+  <!-- <ng-template #markerContainer></ng-template> -->
+  <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 
-<app-geofence class="full-width geo-fence" (geofenceContinue)="geofenceContinue($event)"></app-geofence>
-<!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
-<app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
-<app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
-<app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow" *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
-<!-- <edit-geofence-popup
+  <app-geofence class="full-width geo-fence" (geofenceContinue)="geofenceContinue($event)"></app-geofence>
+  <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
+  <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
+  <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
+  <app-geofenceinfowindow [currgeofenceData]="currgeofenceData" class="full-width geofenceinfowindowShow"
+    *ngIf="_appContext?.geofenceinfowindowShow"></app-geofenceinfowindow>
+  <!-- <edit-geofence-popup
   [gfListData]="_appContext.geoFenceList"
   (geofenceClicked)="onGeofenceClick($event)">
 </edit-geofence-popup> -->
-<app-tip *ngIf="showTip"></app-tip>
-<!-- *ngIf="showTip"-->
+  <app-tip *ngIf="showTip"></app-tip>
+  <!-- *ngIf="showTip"-->
 
-<!-- <app-userverify></app-userverify>
+  <!-- <app-userverify></app-userverify>
 
 <app-geofence></app-geofence>
 
 <app-grouphistorypage></app-grouphistorypage> -->
-<ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading> 
+  <ngx-loading [show]="loading" [config]="{ backdropBorderRadius: '3px' }"></ngx-loading>
 </p-dialog>
 <div #map class="my-google-map" style="display: none;"></div>
-<ng-template #markerContainer style="display: none;"></ng-template> 
+<ng-template #markerContainer style="display: none;"></ng-template>

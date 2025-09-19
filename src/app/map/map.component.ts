@@ -11,7 +11,7 @@ import { NgxScannerQrcodeComponent } from 'ngx-scanner-qrcode';
 import { ContextService } from "../service/context.service";
 import { LoggerService } from '../service/logger/logger.service';
 import { TrackerApiService } from '../service/tracker-api.service';
-import { EventService } from '../service/event.service';
+import { EventService, GeoFenceEvent } from '../service/event.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 // import { createGroupService } from '../service/creategroup.service';
 import { LocationService } from '../service/location.service';
@@ -26,7 +26,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, interval } from 'rxjs';
+import { Observable, Subscription, interval } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
@@ -37,6 +37,7 @@ import { Dialog } from 'primeng/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
 import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
 import { EditGeofencePopup, GeofenceService } from '../geofence/geofence.component';
+import { animate, style, transition, trigger } from '@angular/animations';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -79,7 +80,21 @@ export class createGroupService {
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
-  styleUrls: ['./map.component.scss']
+  styleUrls: ['./map.component.scss'],
+  animations: [
+    trigger('popAnimation', [
+      transition(':increment', [
+        style({ transform: 'scale(1)' }),
+        animate('150ms ease-out', style({ transform: 'scale(1.3)' })),
+        animate('100ms ease-in', style({ transform: 'scale(1)' }))
+      ]),
+      transition(':decrement', [
+        style({ transform: 'scale(1)' }),
+        animate('150ms ease-out', style({ transform: 'scale(1.1)' })),
+        animate('100ms ease-in', style({ transform: 'scale(1)' }))
+      ])
+    ])
+  ]
 })
 export class MapComponent {
   @Input('device') device: boolean = false;
@@ -303,8 +318,26 @@ distance:any;
 @ViewChildren(AgmCircle) circleDirectives!: QueryList<AgmCircle>;
 isMapReady:boolean = false;
 circleListenersInitialized = false;
+
+
+ events: GeoFenceEvent[] = [];
+  notificationCount = 0;
+  isSidebarOpen = false;
+  parameterDashboard = true; // 👈 if you want to show notification button
+  private subs: Subscription[] = [];
+
+
+
+
+
+  // ngOnDestroy() {
+  //   this.subs.forEach(s => s.unsubscribe());
+  // }
+  // clearNotifications() {
+  //   this.notificationCount = 0;
+  // }
   constructor(private mapService: MapService, public _api: TrackerApiService, public sanitizer: Sanitizer,
-    private apiService:ApiService,
+    private apiService:ApiService,private geoFenceService: EventService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
@@ -347,6 +380,7 @@ circleListenersInitialized = false;
   
   }
 
+
 //    setupCircleEvents() {
 //     this.mapsAPILoader.load().then(() => {
 //       const circles = this.circleDirectives.toArray();
@@ -387,6 +421,13 @@ circleListenersInitialized = false;
       this.getAllGFlist(); // ✅ reload and redraw geofences
     }
   });
+  this.subs.push(
+      this.geoFenceService.event$.subscribe(event => {
+        // Prepend new notifications
+        this.events.unshift(event);
+        this.notificationCount = this.events.length;
+      })
+    );
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
@@ -1091,7 +1132,27 @@ for(let i = 0;i < this.userListData?.length;i++){
 },6000)
  
   }
-  
+  /** Map eventType → color */
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  /** Map eventType → color */
+  getEventColor(type: string): string {
+    switch (type) {
+      case 'fenceEnter': return 'green';
+      case 'fenceExit': return 'red';
+      case 'thresEnter': return 'orange';
+      case 'thresExit': return '#2d98da';
+      default: return 'gray';
+    }
+  }
+
+  /** Remove notification manually */
+  removeNotification(event: GeoFenceEvent) {
+    this.events = this.events.filter(e => e !== event);
+    this.notificationCount = this.events.length;
+  }
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
@@ -3540,6 +3601,7 @@ const fenceDetails = {
   // }
  
   ngOnDestroy() {
+    this.subs.forEach(s => s.unsubscribe());
     this._logger.debug("UI", "ngOnDestroy function", { clientFunction: "ngOnDestroy", component: "Map" });
     // if (this.locationupdateid) {
     //   clearInterval(this.locationupdateid);

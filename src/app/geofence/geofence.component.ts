@@ -1,7 +1,7 @@
 import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
-import { EventService } from '../service/event.service';
+import { EventService, GeoFenceEvent } from '../service/event.service';
 
 import { ContextService } from '../service/context.service';
 import { GeofenceshapeComponent } from './geofenceshape/geofenceshape.component';
@@ -13,7 +13,7 @@ import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { LocationEventService } from '../service/tracker-location.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MapsAPILoader } from '@agm/core';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
@@ -33,6 +33,16 @@ export class UserUpdateService {
     this.userAddedSource.next(user);
   }
 }
+// export class GeoFenceService {
+//   private eventSubject = new Subject<GeoFenceEvent>();
+//   event$ = this.eventSubject.asObservable();
+
+//   /** 🔹 Called from GeofenceComponent when event ready */
+//   publishEvent(event: GeoFenceEvent) {
+//     this.eventSubject.next(event);
+//   }
+// }
+// 
 interface DeleteGeofenceResponse {
   status: string;
   message: string;
@@ -80,7 +90,10 @@ export class GeofenceComponent implements OnInit {
     loading:boolean = false;
   isDialogMaximized = false;
   observer!: MutationObserver;
-  constructor(private userUpdateService: UserUpdateService, private cd: ChangeDetectorRef, public _appContext: ContextService, private _event: EventService,
+  events: GeoFenceEvent[] = [];   // all received events
+  private subs: Subscription[] = [];
+  
+  constructor(private geoFenceService: EventService, private userUpdateService: UserUpdateService, private cd: ChangeDetectorRef, public _appContext: ContextService, private _event: EventService,
     private _api: TrackerApiService, private _logger: LoggerService,
     private resolver: ComponentFactoryResolver, private injector: Injector, private bsModalRef: BsModalRef,
     private toastr: ToastrService, private fb: FormBuilder, 
@@ -180,6 +193,18 @@ editPopupFun(item: any, index: number): void {
 
     this.gfListData = this._appContext.geoFenceList;
     this.getAllUsers();
+  this.subs.push(
+    this.geoFenceService.geoFenceEnter().subscribe(event => this.handleEvent(event))
+  );
+  this.subs.push(
+    this.geoFenceService.geoFenceExit().subscribe(event => this.handleEvent(event))
+  );
+  this.subs.push(
+    this.geoFenceService.geoFenceThresEnter().subscribe(event => this.handleEvent(event))
+  );
+  this.subs.push(
+    this.geoFenceService.geoFenceThresExit().subscribe(event => this.handleEvent(event))
+  );
   // this.loading = true;
   //   this._api.getAllUsers().subscribe((users) => {
   //       this.loading = false;
@@ -262,257 +287,257 @@ editPopupFun(item: any, index: number): void {
     //     // });
     //   }
     // })
-    setTimeout(() => {
-      console.log(this._appContext, "this._appContext.currentUser checking")
-      console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList checking OUT SIDE")
-      this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData: any) => {
-        // alert("fence enter")
-        console.log("fence enter");
-        console.log(locationData, "fence enter");
-        this.stopSound();
-        for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-          if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
-            if (this._appContext.geoFenceList[i]?.active == "true") {
-              let uname = this._appContext.userDict[locationData.userId]['userName'];
-              let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
-              let userObject = locationData.userObj;
+    // setTimeout(() => {
+    //   console.log(this._appContext, "this._appContext.currentUser checking")
+    //   console.log(this._appContext.geoFenceList, "this._appContext.geoFenceList checking OUT SIDE")
+    //   this._event.fenceEnter(this._appContext.currentUser['userUUID']).subscribe((locationData: any) => {
+    //     // alert("fence enter")
+    //     console.log("fence enter");
+    //     console.log(locationData, "fence enter");
+    //     this.stopSound();
+    //     for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
+    //       if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
+    //         if (this._appContext.geoFenceList[i]?.active == "true") {
+    //           let uname = this._appContext.userDict[locationData.userId]['userName'];
+    //           let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
+    //           let userObject = locationData.userObj;
 
-              // get ringtone of user entered
-              let ringtone = userObject.ringtone;
-              let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
+    //           // get ringtone of user entered
+    //           let ringtone = userObject.ringtone;
+    //           let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
 
-              if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
-                if (userObject.isCustomRingtoneSet) {
-                  this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
-                } else if (!userObject.isCustomRingtoneSet && ringtone) {
-                  this.buzzMode.audio = new Audio(ringtone);
-                } else {
-                  // play default ringtone
-                  this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
-                }
+    //           if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
+    //             if (userObject.isCustomRingtoneSet) {
+    //               this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
+    //             } else if (!userObject.isCustomRingtoneSet && ringtone) {
+    //               this.buzzMode.audio = new Audio(ringtone);
+    //             } else {
+    //               // play default ringtone
+    //               this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
+    //             }
 
-                this.buzzMode.audio.play();
-                this.buzzMode.audio.onended = () => {
-                  this.stopSound();
-                };
-              }
+    //             this.buzzMode.audio.play();
+    //             this.buzzMode.audio.onended = () => {
+    //               this.stopSound();
+    //             };
+    //           }
 
-              // if notify is vibrate
-              if ("vibrate" in navigator) {
-                if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
-                  this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
-                  if (typeof this.buzzMode.vibration.play === "function")
-                    this.buzzMode.interval = window.setInterval(() => {
-                      this.buzzMode.vibration.play();
-                    }, 5500);
-                }
-              }
+    //           // if notify is vibrate
+    //           if ("vibrate" in navigator) {
+    //             if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
+    //               this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
+    //               if (typeof this.buzzMode.vibration.play === "function")
+    //                 this.buzzMode.interval = window.setInterval(() => {
+    //                   this.buzzMode.vibration.play();
+    //                 }, 5500);
+    //             }
+    //           }
 
-              // Showing Notification [start]
-              let $newNotification = $('#geofence_not').clone();
-              $newNotification.css('display', 'block');
-              let text = "" + uname + " has entered " + fname;
-              $($newNotification).find('#geofence_text').text(text.toUpperCase());
-              $($newNotification).find('.close_notification_message').click(e => {
-                $newNotification.css('display', 'none');
-                this.stopSound();
-              });
+    //           // Showing Notification [start]
+    //           let $newNotification = $('#geofence_not').clone();
+    //           $newNotification.css('display', 'block');
+    //           let text = "" + uname + " has entered " + fname;
+    //           $($newNotification).find('#geofence_text').text(text.toUpperCase());
+    //           $($newNotification).find('.close_notification_message').click(e => {
+    //             $newNotification.css('display', 'none');
+    //             this.stopSound();
+    //           });
 
-              $(".global-notifications").append($newNotification);
-              // Showing Notification [end]
+    //           $(".global-notifications").append($newNotification);
+    //           // Showing Notification [end]
 
-              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
-            }
-          }
-        }
-      });
+    //           // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "enter" });
+    //         }
+    //       }
+    //     }
+    //   });
 
-      this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
-        // alert("fence out")
-        console.log("fence exit");
-        console.log(locationData);
-        this.stopSound();
-        for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-          if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
-            if (this._appContext.geoFenceList[i]?.active == "true") {
-              let uname = this._appContext.userDict[locationData.userId]['userName'];
-              let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
-              let userObject = locationData.userObj;
+    //   this._event.fenceExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
+    //     // alert("fence out")
+    //     console.log("fence exit");
+    //     console.log(locationData);
+    //     this.stopSound();
+    //     for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
+    //       if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
+    //         if (this._appContext.geoFenceList[i]?.active == "true") {
+    //           let uname = this._appContext.userDict[locationData.userId]['userName'];
+    //           let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
+    //           let userObject = locationData.userObj;
 
-              // get ringtone of user exited
-              let ringtone = userObject.ringtone;
-              let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
+    //           // get ringtone of user exited
+    //           let ringtone = userObject.ringtone;
+    //           let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
 
-              if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
-                if (userObject.isCustomRingtoneSet) {
-                  this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
-                } else if (!userObject.isCustomRingtoneSet && ringtone) {
-                  this.buzzMode.audio = new Audio(ringtone);
-                } else {
-                  // play default ringtone
-                  this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
-                }
-                this.buzzMode.audio.play();
-                this.buzzMode.audio.onended = () => {
-                  this.stopSound();
-                };
-              }
+    //           if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
+    //             if (userObject.isCustomRingtoneSet) {
+    //               this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
+    //             } else if (!userObject.isCustomRingtoneSet && ringtone) {
+    //               this.buzzMode.audio = new Audio(ringtone);
+    //             } else {
+    //               // play default ringtone
+    //               this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
+    //             }
+    //             this.buzzMode.audio.play();
+    //             this.buzzMode.audio.onended = () => {
+    //               this.stopSound();
+    //             };
+    //           }
 
-              // if notify is vibrate
-              if ("vibrate" in navigator) {
-                if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
-                  this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
-                  if (typeof this.buzzMode.vibration.play === "function")
-                    this.buzzMode.interval = window.setInterval(() => {
-                      this.buzzMode.vibration.play();
-                    }, 5500);
-                }
-              }
+    //           // if notify is vibrate
+    //           if ("vibrate" in navigator) {
+    //             if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
+    //               this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
+    //               if (typeof this.buzzMode.vibration.play === "function")
+    //                 this.buzzMode.interval = window.setInterval(() => {
+    //                   this.buzzMode.vibration.play();
+    //                 }, 5500);
+    //             }
+    //           }
 
-              // Showing Notification [start]
-              let $newNotification = $('#geofence_not').clone();
-              $newNotification.css('display', 'block');
-              let text = "" + uname + " has exited " + fname;
-              $($newNotification).find('#geofence_text').text(text.toUpperCase());
-              $($newNotification).find('.close_notification_message').click(e => {
-                $newNotification.css('display', 'none');
-                this.stopSound();
-              });
+    //           // Showing Notification [start]
+    //           let $newNotification = $('#geofence_not').clone();
+    //           $newNotification.css('display', 'block');
+    //           let text = "" + uname + " has exited " + fname;
+    //           $($newNotification).find('#geofence_text').text(text.toUpperCase());
+    //           $($newNotification).find('.close_notification_message').click(e => {
+    //             $newNotification.css('display', 'none');
+    //             this.stopSound();
+    //           });
 
-              $(".global-notifications").append($newNotification);
-              // Showing Notification [end]
+    //           $(".global-notifications").append($newNotification);
+    //           // Showing Notification [end]
 
-              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
-            }
-          }
-        }
+    //           // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "exit" });
+    //         }
+    //       }
+    //     }
 
-      });
+    //   });
 
-      this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
-        // alert("thres enter")
-        console.log("thresEnter ");
-        console.log(locationData);
-        this.stopSound();
-        for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-          if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
-            if (this._appContext.geoFenceList[i]?.active == "true") {
-              let uname = this._appContext.userDict[locationData.userId]['userName'];
-              let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
-              let userObject = locationData.userObj;
+    //   this._event.thresEnter(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
+    //     // alert("thres enter")
+    //     console.log("thresEnter ");
+    //     console.log(locationData);
+    //     this.stopSound();
+    //     for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
+    //       if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
+    //         if (this._appContext.geoFenceList[i]?.active == "true") {
+    //           let uname = this._appContext.userDict[locationData.userId]['userName'];
+    //           let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
+    //           let userObject = locationData.userObj;
 
-              // get ringtone of user entered
-              let ringtone = userObject.ringtone;
-              let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
+    //           // get ringtone of user entered
+    //           let ringtone = userObject.ringtone;
+    //           let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
 
-              if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
-                if (userObject.isCustomRingtoneSet) {
-                  this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
-                } else if (!userObject.isCustomRingtoneSet && ringtone) {
-                  this.buzzMode.audio = new Audio(ringtone);
-                } else {
-                  // play default ringtone
-                  this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
-                }
-                this.buzzMode.audio.play();
-                this.buzzMode.audio.onended = () => {
-                  this.stopSound();
-                };
-              }
+    //           if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
+    //             if (userObject.isCustomRingtoneSet) {
+    //               this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
+    //             } else if (!userObject.isCustomRingtoneSet && ringtone) {
+    //               this.buzzMode.audio = new Audio(ringtone);
+    //             } else {
+    //               // play default ringtone
+    //               this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
+    //             }
+    //             this.buzzMode.audio.play();
+    //             this.buzzMode.audio.onended = () => {
+    //               this.stopSound();
+    //             };
+    //           }
 
-              // if notify is vibrate
-              if ("vibrate" in navigator) {
-                if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
-                  this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
-                  if (typeof this.buzzMode.vibration.play === "function")
-                    this.buzzMode.interval = window.setInterval(() => {
-                      this.buzzMode.vibration.play();
-                    }, 5500);
-                }
-              }
+    //           // if notify is vibrate
+    //           if ("vibrate" in navigator) {
+    //             if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
+    //               this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
+    //               if (typeof this.buzzMode.vibration.play === "function")
+    //                 this.buzzMode.interval = window.setInterval(() => {
+    //                   this.buzzMode.vibration.play();
+    //                 }, 5500);
+    //             }
+    //           }
 
-              // Showing Notification [start]
-              let $newNotification = $('#geofence_not').clone();
-              $newNotification.css('display', 'block');
-              let text = "" + uname + " has entered the threshold " + fname;
-              $($newNotification).find('#geofence_text').text(text.toUpperCase());
-              $($newNotification).find('.close_notification_message').click(e => {
-                $newNotification.css('display', 'none');
-                this.stopSound();
-              });
+    //           // Showing Notification [start]
+    //           let $newNotification = $('#geofence_not').clone();
+    //           $newNotification.css('display', 'block');
+    //           let text = "" + uname + " has entered the threshold " + fname;
+    //           $($newNotification).find('#geofence_text').text(text.toUpperCase());
+    //           $($newNotification).find('.close_notification_message').click(e => {
+    //             $newNotification.css('display', 'none');
+    //             this.stopSound();
+    //           });
 
-              $(".global-notifications").append($newNotification);
-              // Showing Notification [end]
+    //           $(".global-notifications").append($newNotification);
+    //           // Showing Notification [end]
 
-              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
-            }
-          }
-        }
-      });
+    //           // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdenter" });
+    //         }
+    //       }
+    //     }
+    //   });
 
-      this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
-        // alert("thres exit")
-        console.log("thres exit");
-        console.log(locationData);
-        this.stopSound();
+    //   this._event.thresExit(this._appContext.currentUser['userUUID']).subscribe(async (locationData: any) => {
+    //     // alert("thres exit")
+    //     console.log("thres exit");
+    //     console.log(locationData);
+    //     this.stopSound();
 
-        for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
-          if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
-            if (this._appContext.geoFenceList[i]?.active == "true") {
-              let uname = this._appContext.userDict[locationData.userId]['userName'];
-              let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
-              let userObject = locationData.userObj;
+    //     for (let i = 0; i < this._appContext.geoFenceList?.length; i++) {
+    //       if (this._appContext.geoFenceList[i]?.gfUUID === locationData.gfUUID) {
+    //         if (this._appContext.geoFenceList[i]?.active == "true") {
+    //           let uname = this._appContext.userDict[locationData.userId]['userName'];
+    //           let fname = this._appContext.geoFenceList[locationData['gfUUID']]['fenceDetails']['fenceName'];
+    //           let userObject = locationData.userObj;
 
-              // get ringtone of user exited
-              let ringtone = userObject.ringtone;
-              let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
+    //           // get ringtone of user exited
+    //           let ringtone = userObject.ringtone;
+    //           let alertPattern = userObject.alert || 'ring_vibrate'; // default is ring_vibrate
 
-              if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
-                if (userObject.isCustomRingtoneSet) {
-                  this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
-                } else if (!userObject.isCustomRingtoneSet && ringtone) {
-                  this.buzzMode.audio = new Audio(ringtone);
-                } else {
-                  // play default ringtone
-                  this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
-                }
-                this.buzzMode.audio.play();
-                this.buzzMode.audio.onended = () => {
-                  this.stopSound();
-                };
-              }
+    //           if (alertPattern == "ring" || alertPattern == "ring_vibrate") {
+    //             if (userObject.isCustomRingtoneSet) {
+    //               this.buzzMode.audio = new Audio("data:audio/ogg;base64," + atob(userObject.customRingtoneBase64)); // ringtone base64 string.
+    //             } else if (!userObject.isCustomRingtoneSet && ringtone) {
+    //               this.buzzMode.audio = new Audio(ringtone);
+    //             } else {
+    //               // play default ringtone
+    //               this.buzzMode.audio = new Audio('assets/audio/webrtc_recivertone.ogg');
+    //             }
+    //             this.buzzMode.audio.play();
+    //             this.buzzMode.audio.onended = () => {
+    //               this.stopSound();
+    //             };
+    //           }
 
-              // if notify is vibrate
-              if ("vibrate" in navigator) {
-                if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
-                  this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
-                  if (typeof this.buzzMode.vibration.play === "function")
-                    this.buzzMode.interval = window.setInterval(() => {
-                      this.buzzMode.vibration.play();
-                    }, 5500);
-                }
-              }
+    //           // if notify is vibrate
+    //           if ("vibrate" in navigator) {
+    //             if (alertPattern == "vibrate" || alertPattern == "ring_vibrate") {
+    //               this.buzzMode.vibration = window.navigator.vibrate(this._appContext.alertPatterns[alertPattern]);
+    //               if (typeof this.buzzMode.vibration.play === "function")
+    //                 this.buzzMode.interval = window.setInterval(() => {
+    //                   this.buzzMode.vibration.play();
+    //                 }, 5500);
+    //             }
+    //           }
 
-              // Showing Notification [start]
-              let $newNotification = $('#geofence_not').clone();
-              $newNotification.css('display', 'block');
-              let text = "" + uname + " has exited the threshold " + fname;
-              $($newNotification).find('#geofence_text').text(text.toUpperCase());
-              $($newNotification).find('.close_notification_message').click(e => {
-                $newNotification.css('display', 'none');
-                this.stopSound();
-              });
+    //           // Showing Notification [start]
+    //           let $newNotification = $('#geofence_not').clone();
+    //           $newNotification.css('display', 'block');
+    //           let text = "" + uname + " has exited the threshold " + fname;
+    //           $($newNotification).find('#geofence_text').text(text.toUpperCase());
+    //           $($newNotification).find('.close_notification_message').click(e => {
+    //             $newNotification.css('display', 'none');
+    //             this.stopSound();
+    //           });
 
-              $(".global-notifications").append($newNotification);
-              // Showing Notification [end]
+    //           $(".global-notifications").append($newNotification);
+    //           // Showing Notification [end]
 
-              // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
-            }
-          }
-        }
-      });
+    //           // this._logger.info("UI", text, { component: "Geofence", clientFunction: "ngOnInit", userName: uname, fenceName: fname, geofenceStatus: "Thresholdexit" });
+    //         }
+    //       }
+    //     }
+    //   });
 
-    }, 6500)
+    // }, 6500)
 
 
     //creating the class to exntend the google map OverlayView class
@@ -545,10 +570,22 @@ editPopupFun(item: any, index: number): void {
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
   }
+  /** 🔹 Take socket event → map gfUserUUID to userName */
+private handleEvent(event: GeoFenceEvent): void {
+  const rider = this.riderList.find(r => r.userUUID === event.gfUserUUID);
+  event.userName = rider ? rider.userName : 'Unknown User';
+
+  console.log('✅ Final Event:', event);
+
+  // ✅ Send to EventService (MapComponent will listen)
+  this.geoFenceService.publishEvent(event);
+}
   ngOnDestroy() {
     if (this.observer) {
       this.observer.disconnect();
     }
+        // cleanup
+    this.subs.forEach(s => s.unsubscribe());
   }
 // listenForSocketUserUpdates() {
 //   this._event.userAddedtoGroupFromSocket().subscribe((res: any) => {
