@@ -7,6 +7,15 @@ import { Utility } from "src/assets/util";
 import { ContextService } from "./context.service";
 import { LoggerService } from './logger/logger.service';
 import { HttpClient } from "@angular/common/http";
+  /** 🔹 Define interface inside the service */
+  export interface GeoFenceEvent {
+  gfUUID: string;
+  fenceName: string;
+  gfUserUUID: string;   // 👈 from socket
+  userName?: string;    // 👈 we will map in component
+  eventType: 'fenceEnter' | 'fenceExit' | 'thresEnter' | 'thresExit';
+  receivedAt: number;      
+  }
 @Injectable({
   providedIn: "root"
 })
@@ -28,7 +37,7 @@ export class EventService {
 
   panToUserSubject = new Subject<object>();
   lastSeenSubject = new Subject<string>();
-
+private riderList: any[] = []; // load riders from API or local data
   constructor(protected appContext: ContextService, protected logger: LoggerService,public http:HttpClient) { }
 
   init(token) {
@@ -500,102 +509,156 @@ export class EventService {
   //   });
   // }
 
-  thresEnter = (userId) => {
-    let observervable = Observable.create((observer) => {
-      this.socket.thresEnter['userId'] = observer;
+  // thresEnter = (userId) => {
+  //   let observervable = Observable.create((observer) => {
+  //     this.socket.thresEnter['userId'] = observer;
+  //   });
+  //   console.log(observervable,"observervable enter")
+  //   return observervable;
+  // }
+
+  // thresExit(userId) {
+  //   let observervable = Observable.create((observer) => {
+  //     this.socket.thresExit['userId'] = observer;
+  //   });
+  //   console.log(observervable,"observervable exit")
+  //   return observervable;
+  // }
+
+//   fenceEnter(userUUID) {
+//     // alert("fence enter");
+//     // this.socket.fenceEnter['userUUID'] = userUUID;
+//     // if (this.socket.fenceEnter['userUUID'])
+//     //   return this.socket.fenceEnter[userUUID];
+// // console.log(this.socket.fenceEnter,"this.socket.fenceEnter checking")
+// // this.socket.on('fenceEnter', (location) => {
+// //   console.log(location,"location checking")
+// //     // var observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+// //     // if (observer) {
+// //     //   this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
+// //     //   observer.next(location);
+// //     // }
+// //   });
+// //   return null;
+//     // console.log(userUUID,"userId checking")
+//     // let observervable = Observable.create((observer) => {
+//     //   this.socket.fenceEnter['userId'] = observer;
+//     //   console.log(this.socket.fenceEnter,"socket fence enter checking")
+//     // });
+//     // return observervable;
+//     if (this.socket.fenceEnter[userUUID])
+//     return this.socket.fenceEnter[userUUID];
+
+//   let sub = new Subject();
+//   // this.socket.fenceEnter[userUUID] = sub;
+//   console.log("[EVENT_SERVICE] FENCE ENTER listener added ",this.socket.fenceEnter, userUUID)
+//   // this.socket.on("fenceEnter", (location) => {
+//   //   alert("socket on")
+//   //   // if (location.userUUID === userUUID && this.socket.fenceEnter[location.userUUID]) {
+//   //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
+//   //     this.socket.fenceEnter[location.userUUID].next(location);
+//   //   // }
+
+//   // });
+//   this.socket.on('fenceEnter', (location) => {
+//     // alert("socket enter")
+//       let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+//       if (observer) {
+//         this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
+//         observer.next(location);
+//       }
+//     });
+
+// return sub;
+//   // return this.http.get('https://jsonplaceholder.typicode.com/posts');
+//   }
+
+  // fenceExit = (userUUID) => {
+  //   // alert("fence exit")
+  //   // let observervable = Observable.create((observer) => {
+  //   //   this.socket.fenceExit['userId'] = observer;
+  //   //   console.log(this.socket.fenceExit,"socket dfence exit checking")
+  //   // });
+  //   // return observervable;
+  //   if (this.socket.fenceExit[userUUID])
+  //   return this.socket.fenceExit[userUUID];
+
+  // let sub = new Subject();
+  // this.socket.fenceExit[userUUID] = sub;
+  // console.log("[EVENT_SERVICE] FENCE Exit listener added ",this.socket.fenceExit, userUUID)
+  // // this.socket.on("fenceExit", (location) => {
+  // //   alert("socket on")
+  // //   if (location.userUUID === userUUID && this.socket.fenceExit[location.userUUID]) {
+  // //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
+  // //     this.socket.fenceExit[location.userUUID].next(location);
+  // //   }
+  // // });
+  // this.socket.on('fenceExit', (location) => {
+  //   // alert("socket exit") 
+  //     let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
+  //     if (observer) {
+  //       this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
+  //       observer.next(location);
+  //     }
+  //   });
+
+  // return sub
+  // }
+  
+private mapEvent(eventType: GeoFenceEvent['eventType'], raw: any): GeoFenceEvent {
+  return {
+    gfUUID: raw.gfUUID,
+    fenceName: raw.fenceName,
+    gfUserUUID: raw.gfUserUUID,   // only UUID here
+    eventType,
+    receivedAt: raw._receivedAt || Date.now()
+  };
+}
+  geoFenceEnter(): Observable<GeoFenceEvent> {
+    return new Observable(observer => {
+      this.socket.on('fenceEnter', (data: any) => {
+        console.log('🔹 fenceEnter event received:', data);
+        observer.next(this.mapEvent('fenceEnter', data));
+      });
     });
-    console.log(observervable,"observervable enter")
-    return observervable;
   }
 
-  thresExit(userId) {
-    let observervable = Observable.create((observer) => {
-      this.socket.thresExit['userId'] = observer;
+  geoFenceExit(): Observable<GeoFenceEvent> {
+    return new Observable(observer => {
+      this.socket.on('fenceExit', (data: any) => {
+        console.log('🔹 fenceExit event received:', data);
+        observer.next(this.mapEvent('fenceExit', data));
+      });
     });
-    console.log(observervable,"observervable exit")
-    return observervable;
   }
 
-  fenceEnter(userUUID) {
-    // alert("fence enter");
-    // this.socket.fenceEnter['userUUID'] = userUUID;
-    // if (this.socket.fenceEnter['userUUID'])
-    //   return this.socket.fenceEnter[userUUID];
-// console.log(this.socket.fenceEnter,"this.socket.fenceEnter checking")
-// this.socket.on('fenceEnter', (location) => {
-//   console.log(location,"location checking")
-//     // var observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-//     // if (observer) {
-//     //   this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
-//     //   observer.next(location);
-//     // }
-//   });
-//   return null;
-    // console.log(userUUID,"userId checking")
-    // let observervable = Observable.create((observer) => {
-    //   this.socket.fenceEnter['userId'] = observer;
-    //   console.log(this.socket.fenceEnter,"socket fence enter checking")
-    // });
-    // return observervable;
-    if (this.socket.fenceEnter[userUUID])
-    return this.socket.fenceEnter[userUUID];
-
-  let sub = new Subject();
-  // this.socket.fenceEnter[userUUID] = sub;
-  console.log("[EVENT_SERVICE] FENCE ENTER listener added ",this.socket.fenceEnter, userUUID)
-  // this.socket.on("fenceEnter", (location) => {
-  //   alert("socket on")
-  //   // if (location.userUUID === userUUID && this.socket.fenceEnter[location.userUUID]) {
-  //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
-  //     this.socket.fenceEnter[location.userUUID].next(location);
-  //   // }
-
-  // });
-  this.socket.on('fenceEnter', (location) => {
-    // alert("socket enter")
-      let observer = this.socket.fenceEnter[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'fenceEnter', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
-      }
+  geoFenceThresEnter(): Observable<GeoFenceEvent> {
+    return new Observable(observer => {
+      this.socket.on('thresEnter', (data: any) => {
+        console.log('🔹 thresEnter event received:', data);
+        observer.next(this.mapEvent('thresEnter', data));
+      });
     });
-
-return sub;
-  // return this.http.get('https://jsonplaceholder.typicode.com/posts');
   }
 
-  fenceExit = (userUUID) => {
-    // alert("fence exit")
-    // let observervable = Observable.create((observer) => {
-    //   this.socket.fenceExit['userId'] = observer;
-    //   console.log(this.socket.fenceExit,"socket dfence exit checking")
-    // });
-    // return observervable;
-    if (this.socket.fenceExit[userUUID])
-    return this.socket.fenceExit[userUUID];
-
-  let sub = new Subject();
-  this.socket.fenceExit[userUUID] = sub;
-  console.log("[EVENT_SERVICE] FENCE Exit listener added ",this.socket.fenceExit, userUUID)
-  // this.socket.on("fenceExit", (location) => {
-  //   alert("socket on")
-  //   if (location.userUUID === userUUID && this.socket.fenceExit[location.userUUID]) {
-  //     console.log("[EVENT_SERVICE] got FENCE ENTER", location.userUUID)
-  //     this.socket.fenceExit[location.userUUID].next(location);
-  //   }
-  // });
-  this.socket.on('fenceExit', (location) => {
-    // alert("socket exit") 
-      let observer = this.socket.fenceExit[location.ownerId]; // NOTE: this points to socket object as this callback is called from socket listener as set in the constructor
-      if (observer) {
-        this.logger.debug("Fascade", 'fenceExit', { user: this.appContext.currentUser, location: location });
-        observer.next(location);
-      }
+  geoFenceThresExit(): Observable<GeoFenceEvent> {
+    return new Observable(observer => {
+      this.socket.on('thresExit', (data: any) => {
+        console.log('🔹 thresExit event received:', data);
+        observer.next(this.mapEvent('thresExit', data));
+      });
     });
-
-  return sub
   }
+// Subject that will broadcast geofence events
+  private eventSubject = new Subject<any>();
 
+  // Observable for components to subscribe
+  event$ = this.eventSubject.asObservable();
+
+  // 👇 Call this method from GeofenceComponent
+  publishEvent(event: any) {
+    this.eventSubject.next(event);
+  }
   publishGfAg = (userId) => {
     let observervable = Observable.create((observer) => {
       this.socket.publishGfAg[userId] = observer;

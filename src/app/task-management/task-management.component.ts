@@ -264,6 +264,7 @@ companyaddressPopupFun(){
     console.log(data,"event data checking")
     this._logger.info("UI","task-management getAllusersBasedOnEventId request Input",data);
       this._api?.joinEvent(data?.eventUUID).subscribe((res:any)=>{
+        this._logger.info("UI","task-management joinEvent API response",res)
         this._event.disconnectSocketfromclient();
         this.trackerEventLocation.disconnectSocketfromclient();
         console.log(res,"cureent details");
@@ -858,8 +859,10 @@ getaddressdetails(){
   if (Object.keys(updatetaskReq).length > 0) {
     updatetaskReq['taskId'] = this.updatetaskdata?.taskId;
     this.loading = true;
+  this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",updatetaskReq);
   this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
     this.loading = false;
+    this._logger.info("UI","task-management updateTaskDetailsFromAdmin res",res);
     //this.allTaskData[this.currentIndex]['custAddr'] = upadatetaskReq?.custAddr?.addr;
     //this.allTaskData[this.currentIndex]['custAddrLat'] = upadatetaskReq?.custAddr?.lat;
    // this.allTaskData[this.currentIndex]['custAddrLon'] = upadatetaskReq?.custAddr?.lon;
@@ -886,6 +889,7 @@ getaddressdetails(){
           this.assignTaskForm.get('assignToRider')?.enable();
           console.log(err,"eror")
           this.toastr.error(err?.error?.message);
+          this._logger.info("UI","task-management updateTaskDetailsFromAdmin req Input",err?.error);
           // this..error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
   })
 
@@ -910,9 +914,10 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
     "taskId": this.updatetaskdata?.taskId
   }
   console.log(updatepickaddreqr,"updatepickaddreqr");
-
+  this._logger.info("UI","task-management updateTaskPickupAddrDetailsFromAdmin Req Input",updatepickaddreqr)
   this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res:any)=>{
     this.loading = false;
+    this._logger.info("UI","task-management updateTaskPickupAddrDetailsFromAdmin response",res);
     console.log(res,"res checking for updating task details in task management")
     this.toastr.info("pickup address updated Successfully");
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
@@ -926,7 +931,7 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
           // this.taskAssignupdateShow = false;
           // console.log(err,"eror")
           this.toastr.error(err?.error?.message);
-          // this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
+          this._logger.info("UI","task-management updateTaskPickupAddrDetailsFromAdmin error",err?.error)
   })
 
 }
@@ -1121,12 +1126,14 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
      data['task']['taskerId'] = userUUID;
     }
     console.log(data,"final task data")
+    this._logger.info("UI","task-management createTaskAssign API Request Input",data);
     this._api.createTaskAssign(data).subscribe((res:any)=>{
       console.log(res,"task assign from api")
       this.toastr.info(res?.message);
       this.createTaskShow = false;
       this.gloabalGroupControl.setValue(this.eventData)
       this.taskallUsersData = this.globalallUsersData;
+      this._logger.info("UI","task-management createTaskAssign API Response",res);
     // this.allTaskDetails({id:0});
     // if(res?.data?.taskStatus == -1){
     //   this.rejectedData.push(res?.data)
@@ -1146,6 +1153,7 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
     err=>{
       console.log(err,"eror")
       this.toastr.error(err?.error?.message);
+      this._logger.error("UI","task-management createTaskAssign API error",err?.error);
     }
     )
 
@@ -1154,9 +1162,14 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
   
   }
   getAuditLogs(item, i){
+    this._logger.info("UI","task-management getAuditLogsByTaskId API Request input",item);
     this._api.getAuditLogsByTaskId(item?.taskId).subscribe((res:any)=>{
+      this._logger.info("UI","task-management getAuditLogsByTaskId API Resonse",res);
       console.log(res,"res checking")
       this.allTaskData[i]['logs'] = res?.data ?? [];
+    },err=>{
+      this.toastr.error(err?.error?.message);
+      this._logger.error("UI","task-management getAuditLogsByTaskId API error",err?.error);
     })
   }
   
@@ -1312,7 +1325,7 @@ triggerDropdown(): void {
     }else{
       this.userFilter.orderId = '';
     }
-  }custMob
+  }
   private _filter1(value: string): string[] {
     const filterValue = value.toLowerCase();
     if(value != ''){
@@ -1424,9 +1437,10 @@ triggerDropdown(): void {
             "taskId": item?.taskId,
             "reason": result?.data?.reason
         }
-        
+        this._logger.info("UI","task-management unAssignTask API Req Input",unassign);
           this._api.unAssignTask(unassign).subscribe((res:any)=>{
             this.assignTaskapi(item,i,'reassign',result);
+            this._logger.info("UI","task-management unAssignTask API Res",res);
           })
           
         }else if(result?.type == 'unassign'){
@@ -1435,14 +1449,14 @@ triggerDropdown(): void {
             "taskId": item?.taskId,
             "reason": result?.data?.reason
         }
-        
+        this._logger.info("UI","task-management unAssignTask API Req Input",unassign);
           this._api.unAssignTask(unassign).subscribe((res:any)=>{
+            this._logger.info("UI","task-management unAssignTask API Res",res);
             for(let i = 0;this.acceptedData?.length;i++){
               if(this.acceptedData[i]?.taskId == item?.taskId){
                 this.acceptedData[i]['taskStatus'] = '-1';
                 this.acceptedData[i]['reason'] = result?.data?.reason;
                delete this.acceptedData[i]['taskerId'];
-
                this.rejectedData?.push(this.acceptedData[i]);
                 this.acceptedData.splice(i,1);
                 
@@ -1467,7 +1481,9 @@ if(result?.data?.tasktype == 'manual'){
  assignTask['taskerId'] = userUUID;
 }
 console.log(assignTask,"assignTask")
+this._logger.info("UI","task-management assignTask API Req Input",assignTask);
 this._api?.assignTask(assignTask).subscribe((res:any)=>{
+  this._logger.info("UI","task-management assignTask API Res",res);
   this.toastr.info(res?.message);
   if(type == 'reassign'){
     item['taskerId'] = res?.data?.taskerId;
@@ -1496,6 +1512,7 @@ this._api?.assignTask(assignTask).subscribe((res:any)=>{
   
 },err=>{
   this.toastr.error(err?.error?.message);
+  this._logger.error("UI","task-management assignTask API error",err?.error);
 })
 }
   //closing task
@@ -1506,12 +1523,15 @@ this._api?.assignTask(assignTask).subscribe((res:any)=>{
     "reason": res?.data,
     "type": type
   }
+  this._logger.info("UI","task-management closeTaskFromAdmin Req Input",obj);
   this._api.closeTaskFromAdmin(obj).subscribe((res:any)=>{
+    this._logger.info("UI","task-management closeTaskFromAdmin Res",res);
   console.log(res,"res");
   // this.userListData[ind]?.taskAssignList.splice(tin,1);
   this.toastr.info(res?.message);
   },err=>{
     this.toastr.error(err?.error?.message);
+    this._logger.info("UI","task-management closeTaskFromAdmin API erroe",err?.error);
   })
   }
 
