@@ -12,6 +12,7 @@ import { ContactComponent } from './contact/contact.component';
 import { TermsAndconditionsComponent } from './terms-andconditions/terms-andconditions.component';
 import { PrivacyComponent } from './privacy/privacy.component';
 import { FaqComponent } from './faq/faq.component';
+import { SubscriptionComponent } from './subscription/subscription.component';
 
 
 const routes: Routes = [
@@ -27,6 +28,7 @@ const routes: Routes = [
   {path:'task',component:DeliveryCustomerViewComponent},
   {path: 'taskManagement', component:TaskManagementComponent},
   {path: 'reports', component:ReportsComponent},
+  {path: 'subscription', component:SubscriptionComponent},
   {path: 'contact', component:ContactComponent},
   {path: 'terms', component:TermsAndconditionsComponent},
   {path: 'privacy', component:PrivacyComponent},

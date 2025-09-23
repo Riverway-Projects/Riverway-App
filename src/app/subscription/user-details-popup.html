@@ -1,0 +1,62 @@
+<div class="row">
+  <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+    <p class="popup-heading mb-0">Complete Your Details to Proceed 
+      <span class="float-end">
+        <mat-icon class="close-btn" matDialogClose>close </mat-icon>
+      </span>
+    </p>
+  </div>       
+  <div class="hr mt-2 mb-2"></div>
+</div>
+<form [formGroup]="userForm" class="row p-3">
+    <!-- Name -->
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-3">
+      <mat-form-field class="w-100">
+        <mat-label>Name</mat-label>
+        <input matInput placeholder="Enter Name" formControlName="name" autocomplete="off" />
+        <mat-icon matSuffix>person</mat-icon>
+        <mat-error *ngIf="userForm.get('name').invalid && userForm.get('name').touched">
+          Name is required
+        </mat-error>
+      </mat-form-field>
+    </div>
+  
+    <!-- Email -->
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-3">
+      <mat-form-field class="w-100">
+        <mat-label>Email</mat-label>
+        <input matInput placeholder="Enter Email" formControlName="email" autocomplete="off" />
+        <mat-icon matSuffix>email</mat-icon>
+        <mat-error *ngIf="userForm.get('email').invalid && userForm.get('email').touched">
+          {{ getErrorEmail() }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  
+    <!-- Mobile -->
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-3">
+      <mat-form-field class="w-100">
+        <mat-label>Mobile</mat-label>
+        <input matInput placeholder="Enter Mobile" formControlName="mobile" autocomplete="off" />
+        <mat-icon matSuffix>phone</mat-icon>
+        <mat-error *ngIf="userForm.get('mobile').invalid && userForm.get('mobile').touched">
+          {{ getErrorMobile() }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  
+    <!-- Buttons -->
+    <div class="col-12 text-end">
+      <div class="row">
+        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+          <button class="w-100 mb-1 text-white bg-danger" color="primary" mat-raised-button  (click)="cancelUserForm()">Cancel</button>
+        </div>
+        <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+          <button class="w-100 mb-1 text-white fw-bold" mat-raised-button color="primary" [disabled]="!userForm.valid" (click)="submitUserForm()">
+            Proceed to Pay
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+  
