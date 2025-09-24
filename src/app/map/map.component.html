@@ -61,7 +61,7 @@
   </div>
 
   <!-- Geofence Notification HTML Start-->
-  <div class="socket-notification-div">
+  <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
     <div *ngIf="parameterDashboard">
       <button class="notification-btn text-white" mat-fab matTooltip="Geofence Notification"
         [@popAnimation]="notificationCount" (click)="toggleSidebar()">
@@ -82,11 +82,11 @@
         <div class="notification-legend px-3 pb-2">
           <div class="legend-row">
             <span><span class="legend-color enter"></span> Fence Enter</span>
-            <span><span class="legend-color exit"></span> Fence Exit</span>
+            <span>Fence Exit<span class="legend-color exit"></span></span>
           </div>
             <div class="legend-row">
             <span><span class="legend-color thres-enter"></span> Threshold Enter</span>
-            <span><span class="legend-color thres-exit"></span> Threshold Exit</span>
+            <span>Threshold Exit<span class="legend-color thres-exit"></span></span>
             </div>
         </div>
 
@@ -1175,13 +1175,13 @@
   (radiusChange)="onCircleRadiusChange($event,cirin)">
 </agm-circle>
 </ng-container> -->
-
+<!-- (dragEnd)="onCircleDragEnd($event, cirin)" -->
     <ng-container *ngIf="gfListData?.length > 0">
       <ng-container *ngFor="let cir of gfListData; let cirin = index">
         <agm-circle *ngIf="cir?.visible == true" [latitude]="cir?.centre?.lat" [longitude]="cir?.centre?.lon"
           [radius]="cir?.radius" [editable]="true" [draggable]="true" [fillColor]="'rgba(255, 0, 0, 0.3)'"
           [strokeColor]="'#FF0000'" [circleDraggable]="true" [editable]="true"
-          (centerChange)="onCircleCenterChange($event,cirin)" (radiusChange)="onCircleRadiusChange($event,cirin)"
+          (centerChange)="onCircleCenterChange($event,cirin)"   (radiusChange)="onCircleRadiusChange($event,cirin)"
           (circleClick)="onCircleClick(cir, cirin)">
         </agm-circle>
       </ng-container>

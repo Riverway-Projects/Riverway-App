@@ -6377,7 +6377,8 @@ p{
 #NotificationBtn {
   position: fixed;
   right: 0;
-  top: 95px;
+  // top: 95px;
+  top: 120px;
   width: 300px;
   height: 90vh;
   background: #ffffff;
@@ -6472,7 +6473,7 @@ p{
   overflow: hidden;
   margin: 0 auto;
   border-left: 10px solid transparent; /* placeholder */
-  border-radius: 8px; /* optional: rounded look */
+  border-radius: 10px; /* optional: rounded look */
   display: flex;
   justify-content: center;
   .text-icon {

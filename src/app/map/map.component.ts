@@ -26,7 +26,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, Subscription, interval } from 'rxjs';
+import { Observable, Subject, Subscription, catchError, debounceTime, interval, of, switchMap } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
@@ -325,7 +325,8 @@ circleListenersInitialized = false;
   isSidebarOpen = false;
   parameterDashboard = true; // 👈 if you want to show notification button
   private subs: Subscription[] = [];
-
+  /** Per-geofence timers to avoid multiple API calls */
+  private gfTimers: { [index: number]: any } = {};
 
 
 
@@ -336,6 +337,8 @@ circleListenersInitialized = false;
   // clearNotifications() {
   //   this.notificationCount = 0;
   // }
+  // private centerChange$ = new Subject<{ event: google.maps.LatLngLiteral, index: number }>();
+  // private updating = new Set<number>(); // track which index is being updated
   constructor(private mapService: MapService, public _api: TrackerApiService, public sanitizer: Sanitizer,
     private apiService:ApiService,private geoFenceService: EventService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
@@ -373,6 +376,38 @@ circleListenersInitialized = false;
     // this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
       // this.trackerEventService.publishGF(data);
     // });
+ // Debounce events: only trigger after 1s of no drag
+//  this.centerChange$
+//       .pipe(
+//         debounceTime(1000),
+//         switchMap(({ event, index }) => {
+//           const gf = this.gfListData[index];
+
+//           // update lat/lng
+//           gf.centre.lat = event.lat;
+//           gf.centre.lon = event.lng;
+
+//           // set updating flag
+//           this.updating.add(index);
+
+//           // return observable of geolocation (fallback to '')
+//           return this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng })
+//             .pipe(
+//               catchError(() => of('')), // fallback to empty string
+//               switchMap((address) => {
+//                 gf.centre.addr = address;
+//                 return of(index); // pass index to next subscribe
+//               })
+//             );
+//         })
+//       )
+//       .subscribe((index) => {
+//         // only call API if not already completed for this drag
+//         if (this.updating.has(index)) {
+//           this.saveGeofenceUpdate(index);
+//           this.updating.delete(index);
+//         }
+//       });
   }
  
   ngAfterViewInit() {
@@ -428,6 +463,7 @@ circleListenersInitialized = false;
         this.notificationCount = this.events.length;
       })
     );
+    
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
@@ -1817,21 +1853,52 @@ attachAgmCircleEvents(retries = 10) {
     waitForNative();
   });
 }
- onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
-  // alert("center")
-  console.log('Center Changed:', event);
-  // this.gfListData[index].centre.lat = event.lat;
-  // this.gfListData[index].centre.lon = event.lng;
-  //   this.saveGeofenceUpdate(index);
-    this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng }).subscribe({
-    next: (address) => {
-      this.gfListData[index].centre.addr = address;
-      this.saveGeofenceUpdate(index);
-    },
-    error: () => this.saveGeofenceUpdate(index)
-  });
-}
+//latest function start
+  /** Triggered directly by map circle drag/change */
+  // onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+  //   console.log("Raw center change event fired", event);
+  //   this.centerChange$.next({ event, index });
+  // }
+    // This is the Google Maps circle event
+  // onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+  //   this.centerChange$.next({ event, index });
+  // }
+   onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+    const gf = this.gfListData[index];
+    gf.centre.lat = event.lat;
+    gf.centre.lon = event.lng;
 
+    // Clear previous timer if exists
+    if (this.gfTimers[index]) clearTimeout(this.gfTimers[index]);
+
+    // Start new timer (1 second)
+    this.gfTimers[index] = setTimeout(() => {
+      this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng })
+        .pipe(catchError(() => of('')))
+        .subscribe(address => {
+          gf.centre.addr = address;
+          this.saveGeofenceUpdate(index); // ✅ single API call
+        });
+
+      this.gfTimers[index] = null; // clear timer
+    }, 1000);
+  }
+
+  /** Called on radiusChange */
+  onCircleRadiusChange(newRadius: number, index: number) {
+    const gf = this.gfListData[index];
+    gf.radius = newRadius;
+
+    // Clear previous timer if exists (optional: if user changes radius and center at same time)
+    if (this.gfTimers[index]) clearTimeout(this.gfTimers[index]);
+
+    // Delay radius API call 500ms to group rapid changes
+    this.gfTimers[index] = setTimeout(() => {
+      this.saveGeofenceUpdate(index); // ✅ single API call
+      this.gfTimers[index] = null;
+    }, 500);
+  }
+//latest function end
 
 // onCircleRadiusChange(newRadius: number, index: number) {
 //   alert("radius")
@@ -1845,11 +1912,12 @@ attachAgmCircleEvents(retries = 10) {
 //   this.saveGeofenceUpdate(index);
 // }
 
-onCircleRadiusChange(newRadius: number, index: number) {
-  this.gfListData[index].radius = newRadius;
+// onCircleRadiusChange(newRadius: number, index: number) {
+//   this.gfListData[index].radius = newRadius;
 
-  this.saveGeofenceUpdate(index);
-}
+//   this.saveGeofenceUpdate(index);
+// }
+  /** Triggered by Google Maps circle event */
 
 // saveGeofenceUpdate(index: number) {
 //   const updatedGF = this.gfListData[index];
