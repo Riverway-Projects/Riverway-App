@@ -6340,3 +6340,232 @@ p{
 ::ng-deep .cdk-overlay-dark-backdrop {
   background-color: rgba(0, 0, 0, 0.6);
 }
+// ==========================
+// Sidebar & Notification Styles
+// ==========================
+.socket-notification-div {
+  position: absolute;
+  right: 0;
+  top: 150px;
+  z-index: 2;
+
+  .notification-btn {
+    position: relative;
+    background-color: #0077b6;
+    .badge {
+      position: absolute;
+      top: 0px;
+      left: 2px;
+      background-color: #f44336;
+      color: #ffffff;
+      font-size: 10px;
+      padding: 5px;
+      border-radius: 50%;
+      animation: pulse 0.5s ease;
+    }
+  }
+
+  // Pulse animation when count changes
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+}
+
+#NotificationBtn {
+  position: fixed;
+  right: 0;
+  top: 95px;
+  width: 300px;
+  height: 90vh;
+  background: #ffffff;
+  transform: translateX(350px);
+  transition: transform 200ms ease-in-out;
+  z-index: 99;
+  box-shadow: -5px 0px 8px rgba(0, 0, 0, 0.35);
+
+  &.open {
+    transform: translateX(0);
+  }
+
+  .select-grid-heading-div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px 0px 15px;
+
+    .select-grid-heading {
+      font-size: 20px;
+      font-weight: bold;
+      color: #3B86FF;
+      margin-bottom: 0px;
+    }
+
+    .close-icon {
+      font-size: 24px;
+      color: #43425D;
+      margin-top: 10px;
+    }
+  }
+
+  .sidebarMenuInner {
+    height: 80vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    padding-bottom:50px;
+    .notification-item {
+      list-style: none; // remove default bullet
+    }
+  }
+.notification-legend {
+  font-size: 10px;
+  font-weight: 500;
+  color: #555;
+    border-bottom: 2px solid #cbcbcb;
+    margin-bottom: 10px;
+  .legend-row {
+    display: flex;
+    // justify-content: space-around;
+    justify-content: space-between;
+    gap: 1rem;
+
+    span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-block;
+
+    &.enter {
+      background: green; // green
+    }
+    &.exit {
+      background: red; // red
+    }
+    &.thres-enter {
+      background: orange; // orange
+    }
+    &.thres-exit {
+      background: #2d98da; // yellow
+    }
+  }
+}
+
+}
+
+.notification-card {
+  position: relative;
+  width: 96%;
+  min-height: 52px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+  overflow: hidden;
+  margin: 0 auto;
+  border-left: 10px solid transparent; /* placeholder */
+  border-radius: 8px; /* optional: rounded look */
+  display: flex;
+  justify-content: center;
+  .text-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-wrapper {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+  }
+
+  .card-body {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-text {
+      font-size: 12px;
+      color: #555;
+      margin: 0;
+      line-height: 16px;
+      width: 92%;
+    }
+    .padding-right-0{
+      padding-right: 0px !important;
+    }
+  }
+
+  .btn-close {
+    opacity: 0.7;
+  }
+  .delete-btn-div{
+    width: 65px;
+    height: 65%;
+    background: red;
+    position: absolute;
+    top: 15%;
+    border-radius: 20px;
+    right: -32px;
+    display: inline;
+    .delete-icon{
+    position: relative;
+    top: 4px;
+    color: white;
+    right: 14px;
+    }
+  }
+}
+
+// ==========================
+// Status-based Styles
+// ==========================
+.success {
+  .icon-wrapper {
+    background-color: rgba(4, 228, 0, 0.3);
+  }
+
+  .text-icon,
+  .card-title {
+    color: #269b24;
+  }
+}
+
+.warning {
+  .icon-wrapper {
+    background-color: rgba(255, 193, 7, 0.3);
+  }
+
+  .text-icon,
+  .card-title {
+    color: #ff9800;
+  }
+}
+
+.error {
+  .icon-wrapper {
+    background-color: rgba(244, 67, 54, 0.3);
+  }
+
+  .text-icon,
+  .card-title {
+    color: #f44336;
+  }
+}
+
+
