@@ -46,6 +46,7 @@ console.log(order,"all orders")
     const payload = {
       ...item,
       plan: type,
+      project:"Tracker",
       amount: price // convert to paise
     };
     console.log(payload,"paylod req")
@@ -56,9 +57,15 @@ console.log(order,"all orders")
         key: order.key,
         amount: price,
         currency: "INR",
-        name: "Riverway",
+        name: "Tracker",
+        project:"Tracker",
         description: type + " Subscription",
         order_id: order.orderId,
+        notes: {                          // ✅ Add here
+          project: "Tracker",
+          plan: type,
+          customer_email: item.email
+        },
         prefill: {
           name: item.name,
           email: item.email,
