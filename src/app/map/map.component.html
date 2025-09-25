@@ -61,7 +61,7 @@
   </div>
 
   <!-- Geofence Notification HTML Start-->
-  <div class="socket-notification-div">
+  <div class="socket-notification-div" *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
     <div *ngIf="parameterDashboard">
       <button class="notification-btn text-white" mat-fab matTooltip="Geofence Notification"
         [@popAnimation]="notificationCount" (click)="toggleSidebar()">
@@ -82,11 +82,11 @@
         <div class="notification-legend px-3 pb-2">
           <div class="legend-row">
             <span><span class="legend-color enter"></span> Fence Enter</span>
-            <span><span class="legend-color exit"></span> Fence Exit</span>
+            <span>Fence Exit<span class="legend-color exit"></span></span>
           </div>
             <div class="legend-row">
             <span><span class="legend-color thres-enter"></span> Threshold Enter</span>
-            <span><span class="legend-color thres-exit"></span> Threshold Exit</span>
+            <span>Threshold Exit<span class="legend-color thres-exit"></span></span>
             </div>
         </div>
 
@@ -94,24 +94,32 @@
           <perfect-scrollbar>
             <!-- 🔹 Loop through geofence events -->
             <li *ngFor="let event of events" [ngClass]="event.eventType" class="notification-item mb-2">
-
-              <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
+              <div class="card mb-0 shadow-sm notification-card"
+                  [style.border-left]="'7px solid ' + getEventColor(event.eventType)">
+                      <div class="row g-0 align-items-center">
+                          <div class="col">
+                            <div class="card-body py-2">
+                              <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
+                              <!-- <p class="card-text mb-0">
+                                {{ getEventMessage(event) }}
+                              </p> -->
+                              <p class="card-text mb-0" [innerHTML]="getEventMessage(event)"></p>
+                              <button class="delete-btn-div" (click)="removeNotification(event)">
+                                    <mat-icon class="delete-icon">delete</mat-icon>
+                              </button>
+                              <!-- <small class="text-muted">{{ event.receivedAt | date:'short' }}</small> -->
+                            </div>
+                          </div>
+                  <!-- <div class="col-auto pe-3">
+                    <button type="button" class="btn-close" aria-label="Close" (click)="removeNotification(event)"></button>
+                  </div> -->
+                  </div>
+              </div>
+              <!-- <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
                 class="card mb-0  shadow-sm notification-card">
                 <div class="row g-0 align-items-center">
-
-                  <!-- Icon color based on eventType -->
-                  <!-- <div class="col-auto ps-3">
-                    <div class="icon-wrapper">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="text-icon"
-                        [ngStyle]="{'color': getEventColor(event.eventType)}">
-                        <circle cx="256" cy="256" r="200" fill="currentColor"></circle>
-                      </svg>
-                    </div>
-                  </div> -->
-
                   <div class="col">
                     <div class="card-body py-2 padding-right-0">
-                      <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
                       <p class="card-text mb-0">
                         Rider <strong>{{ event.userName }}</strong>
                         <ng-container [ngSwitch]="event.eventType">
@@ -128,20 +136,8 @@
                     </button>
                     </div>
                   </div>
-
-                  <!-- <div class="col-auto pe-3"> -->
-                    <!-- <button type="button" class="btn-close" aria-label="Close"
-                      (click)="removeNotification(event)"></button> -->
-                    <!-- <button class="text-white" (click)="removeNotification(event)" mat-mini-fab color="warn" aria-label="Remove Rider Notification">
-                      <mat-icon>delete</mat-icon>
-                    </button> -->
-                    <!-- <button class="delete-btn-div">
-                       <mat-icon class="delete-icon">delete</mat-icon>
-                    </button>
-                  </div> -->
-
                 </div>
-              </div>
+              </div> -->
             </li>
           </perfect-scrollbar>
         </ul>
@@ -1187,13 +1183,13 @@
   (radiusChange)="onCircleRadiusChange($event,cirin)">
 </agm-circle>
 </ng-container> -->
-
+<!-- (dragEnd)="onCircleDragEnd($event, cirin)" -->
     <ng-container *ngIf="gfListData?.length > 0">
       <ng-container *ngFor="let cir of gfListData; let cirin = index">
         <agm-circle *ngIf="cir?.visible == true" [latitude]="cir?.centre?.lat" [longitude]="cir?.centre?.lon"
           [radius]="cir?.radius" [editable]="true" [draggable]="true" [fillColor]="'rgba(255, 0, 0, 0.3)'"
           [strokeColor]="'#FF0000'" [circleDraggable]="true" [editable]="true"
-          (centerChange)="onCircleCenterChange($event,cirin)" (radiusChange)="onCircleRadiusChange($event,cirin)"
+          (centerChange)="onCircleCenterChange($event,cirin)"   (radiusChange)="onCircleRadiusChange($event,cirin)"
           (circleClick)="onCircleClick(cir, cirin)">
         </agm-circle>
       </ng-container>
