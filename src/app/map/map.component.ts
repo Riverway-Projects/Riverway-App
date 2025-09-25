@@ -76,7 +76,20 @@ export class createGroupService {
   }
 }
  
- 
+@Injectable({ providedIn: 'root' })
+export class UserPreferenceService {
+  // default; persist/load from API/localStorage as needed
+  private distanceUnit: 'M' | 'KM' = (localStorage.getItem('distanceUnit') as 'M'|'KM') || 'M';
+
+  setPreferredUnit(unit: 'M' | 'KM') {
+    this.distanceUnit = unit;
+    localStorage.setItem('distanceUnit', unit);
+  }
+
+  getPreferredUnit(): 'M' | 'KM' {
+    return this.distanceUnit;
+  }
+} 
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
@@ -340,7 +353,7 @@ circleListenersInitialized = false;
   // private centerChange$ = new Subject<{ event: google.maps.LatLngLiteral, index: number }>();
   // private updating = new Set<number>(); // track which index is being updated
   constructor(private mapService: MapService, public _api: TrackerApiService, public sanitizer: Sanitizer,
-    private apiService:ApiService,private geoFenceService: EventService,
+    private apiService:ApiService,private geoFenceService: EventService, private userPref: UserPreferenceService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
@@ -1202,6 +1215,94 @@ for(let i = 0;i < this.userListData?.length;i++){
 
     })
   }
+    // convert meters to user's preferred unit (M or KM)
+  formatDistance(meters?: number): string {
+    if (meters == null) return '';
+    const unit = this.userPref.getPreferredUnit();
+    if (unit === 'KM') {
+      const km = meters / 1000;
+      // show 0.1 precision if < 10 km else 1 dp or integer
+      return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+    } else {
+      // M unit — just show integer meters
+      return `${Math.round(meters)} m`;
+    }
+  }
+
+  // Friendly contextual textual message
+
+//   getEventMessage(event: any): string {
+//   let distanceText = '';
+
+//   // 1. Find matching geofence from gfListData
+//   const gf = this.gfListData.find(g => g.gfUUID === event.gfUUID);
+
+//   if (gf) {
+//     // 2. Match user preferences
+//     const userPref = gf.gfUsers.find((u: any) => u.userUUID === event.gfUserUUID);
+
+//     if (userPref) {
+//       const unit = userPref.distanceUnit || 'm';
+
+//       if (unit === 'km') {
+//         distanceText = `${(event.distanceInMeters / 1000).toFixed(1)} km`;
+//       } else {
+//         distanceText = `${event.distanceInMeters} meters`;
+//       }
+//     } else {
+//       // fallback if no pref
+//       distanceText = `${event.distanceInMeters} meters`;
+//     }
+//   }
+
+//   // 3. Build readable message
+//   switch (event.eventType) {
+//     case 'thresEnter':
+//       return `${event.userName} is nearing ${event.fenceName} (is within ${distanceText}). Threshold Enter`;
+//     case 'thresExit':
+//       return `${event.userName} moved away from ${event.fenceName} (over ${distanceText}). Threshold Exit`;
+//     case 'fenceEnter':
+//       return `${event.userName} has entered ${event.fenceName}. Fence Enter`;
+//     case 'fenceExit':
+//       return `${event.userName} moved out of ${event.fenceName}. Fence Exit`;
+//     default:
+//       return `${event.userName} had an event at ${event.fenceName}`;
+//   }
+// }
+getEventMessage(event: any): string {
+  let distanceText = '';
+
+  // 1. Find matching geofence from gfListData
+  const gf = this.gfListData.find(g => g.gfUUID === event.gfUUID);
+
+  if (gf) {
+    // 2. Match user preferences
+    const userPref = gf.gfUsers.find((u: any) => u.userUUID === event.gfUserUUID);
+    const unit = userPref?.distanceUnit || 'm';
+
+    if (unit === 'km') {
+      distanceText = `<strong>${(event.distanceInMeters / 1000).toFixed(1)} km</strong>`;
+    } else {
+      distanceText = `<strong>${event.distanceInMeters} meters</strong>`;
+    }
+  } else {
+    distanceText = `<strong>${event.distanceInMeters} meters</strong>`; // fallback
+  }
+
+  // 3. Build readable message with bold parts
+  switch (event.eventType) {
+    case 'thresEnter':
+      return `<strong>${event.userName}</strong> is nearing <strong>${event.fenceName}</strong> within ${distanceText}.`;
+    case 'thresExit':
+      return `<strong>${event.userName}</strong> moved away from <strong>${event.fenceName}</strong> over ${distanceText}.`;
+    case 'fenceEnter':
+      return `<strong>${event.userName}</strong> has entered <strong>${event.fenceName}</strong>.`;
+    case 'fenceExit':
+      return `<strong>${event.userName}</strong> moved out of <strong>${event.fenceName}</strong>.`;
+    default:
+      return `<strong>${event.userName}</strong> had an event at <strong>${event.fenceName}</strong>`;
+  }
+}
 //get config addresses data
 getaddressdetails(){
   this._api.getaddressDetails().subscribe((res:any)=>{

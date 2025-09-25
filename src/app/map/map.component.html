@@ -94,24 +94,32 @@
           <perfect-scrollbar>
             <!-- 🔹 Loop through geofence events -->
             <li *ngFor="let event of events" [ngClass]="event.eventType" class="notification-item mb-2">
-
-              <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
+              <div class="card mb-0 shadow-sm notification-card"
+                  [style.border-left]="'7px solid ' + getEventColor(event.eventType)">
+                      <div class="row g-0 align-items-center">
+                          <div class="col">
+                            <div class="card-body py-2">
+                              <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
+                              <!-- <p class="card-text mb-0">
+                                {{ getEventMessage(event) }}
+                              </p> -->
+                              <p class="card-text mb-0" [innerHTML]="getEventMessage(event)"></p>
+                              <button class="delete-btn-div" (click)="removeNotification(event)">
+                                    <mat-icon class="delete-icon">delete</mat-icon>
+                              </button>
+                              <!-- <small class="text-muted">{{ event.receivedAt | date:'short' }}</small> -->
+                            </div>
+                          </div>
+                  <!-- <div class="col-auto pe-3">
+                    <button type="button" class="btn-close" aria-label="Close" (click)="removeNotification(event)"></button>
+                  </div> -->
+                  </div>
+              </div>
+              <!-- <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
                 class="card mb-0  shadow-sm notification-card">
                 <div class="row g-0 align-items-center">
-
-                  <!-- Icon color based on eventType -->
-                  <!-- <div class="col-auto ps-3">
-                    <div class="icon-wrapper">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="text-icon"
-                        [ngStyle]="{'color': getEventColor(event.eventType)}">
-                        <circle cx="256" cy="256" r="200" fill="currentColor"></circle>
-                      </svg>
-                    </div>
-                  </div> -->
-
                   <div class="col">
                     <div class="card-body py-2 padding-right-0">
-                      <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
                       <p class="card-text mb-0">
                         Rider <strong>{{ event.userName }}</strong>
                         <ng-container [ngSwitch]="event.eventType">
@@ -128,20 +136,8 @@
                     </button>
                     </div>
                   </div>
-
-                  <!-- <div class="col-auto pe-3"> -->
-                    <!-- <button type="button" class="btn-close" aria-label="Close"
-                      (click)="removeNotification(event)"></button> -->
-                    <!-- <button class="text-white" (click)="removeNotification(event)" mat-mini-fab color="warn" aria-label="Remove Rider Notification">
-                      <mat-icon>delete</mat-icon>
-                    </button> -->
-                    <!-- <button class="delete-btn-div">
-                       <mat-icon class="delete-icon">delete</mat-icon>
-                    </button>
-                  </div> -->
-
                 </div>
-              </div>
+              </div> -->
             </li>
           </perfect-scrollbar>
         </ul>

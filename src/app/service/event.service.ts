@@ -14,7 +14,8 @@ import { HttpClient } from "@angular/common/http";
   gfUserUUID: string;   // 👈 from socket
   userName?: string;    // 👈 we will map in component
   eventType: 'fenceEnter' | 'fenceExit' | 'thresEnter' | 'thresExit';
-  receivedAt: number;      
+  receivedAt: number;  
+  distanceInMeters?: number;    
   }
 @Injectable({
   providedIn: "root"
@@ -611,7 +612,8 @@ private mapEvent(eventType: GeoFenceEvent['eventType'], raw: any): GeoFenceEvent
     fenceName: raw.fenceName,
     gfUserUUID: raw.gfUserUUID,   // only UUID here
     eventType,
-    receivedAt: raw._receivedAt || Date.now()
+    receivedAt: raw._receivedAt || Date.now(),
+    distanceInMeters: raw.distanceInMeters 
   };
 }
   geoFenceEnter(): Observable<GeoFenceEvent> {
