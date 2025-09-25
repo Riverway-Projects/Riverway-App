@@ -1045,11 +1045,11 @@
                               <button (click)="EndPopup()" class="btn btn-primary">End</button>
                             </div>
                             <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
-                              <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator"
+                              <!-- <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator"
                                 class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete
                                 Task</button>
                               <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary"
-                                (click)="closingTask(i,task,ind,in,'closed')">Cancel</button>
+                                (click)="closingTask(i,task,ind,in,'closed')">Cancel</button> -->
                               <button *ngIf="task?.closedBy == task?.taskCreator"
                                 class="btn btn-primary">Closed</button>
                             </div>
@@ -1061,18 +1061,18 @@
 
 
                     </div>
-                    <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                    <!-- <div *ngIf="task?.taskStatus == 1 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                       <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn" 
                       [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'" (click)="inProgressTask(i,task,ind,in)">Start</button>
-                  </div>
-                  <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                  </div> -->
+                  <!-- <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                     <button (click)="EndPopup()" class="btn btn-primary">End</button>
-                </div>
-                <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
-                  <!-- <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete Task</button>
-                  <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'closed')">Cancel</button> -->
+                </div> -->
+                <!-- <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
+                  !-- <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete Task</button>
+                  <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'closed')">Cancel</button> --
                   <button *ngIf="task?.closedBy == task?.taskCreator" class="btn btn-primary" >Closed</button>
-                </div>
+                </div> -->
                   </div>
 
 
