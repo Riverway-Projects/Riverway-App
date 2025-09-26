@@ -16,7 +16,9 @@ import { HttpClient } from "@angular/common/http";
   eventType: 'fenceEnter' | 'fenceExit' | 'thresEnter' | 'thresExit';
   receivedAt: number;  
   distanceInMeters?: number;    
+  unit?: 'M' | 'KM';
   }
+
 @Injectable({
   providedIn: "root"
 })
@@ -39,6 +41,7 @@ export class EventService {
   panToUserSubject = new Subject<object>();
   lastSeenSubject = new Subject<string>();
 private riderList: any[] = []; // load riders from API or local data
+  gfListData: any[] = [];
   constructor(protected appContext: ContextService, protected logger: LoggerService,public http:HttpClient) { }
 
   init(token) {
@@ -607,13 +610,22 @@ private riderList: any[] = []; // load riders from API or local data
   // }
   
 private mapEvent(eventType: GeoFenceEvent['eventType'], raw: any): GeoFenceEvent {
+  // Try to get rider’s preference (if gfListData injected/available here)
+  let unit: 'M' | 'KM' | undefined;
+  const gf = this.gfListData?.find(g => g.gfUUID === raw.gfUUID);
+  if (gf) {
+    const userPref = gf.gfUsers.find((u: any) => u.userUUID === raw.gfUserUUID);
+    unit = userPref?.distanceUnit || 'M';
+  }
+
   return {
     gfUUID: raw.gfUUID,
     fenceName: raw.fenceName,
-    gfUserUUID: raw.gfUserUUID,   // only UUID here
+    gfUserUUID: raw.gfUserUUID,
     eventType,
     receivedAt: raw._receivedAt || Date.now(),
-    distanceInMeters: raw.distanceInMeters 
+    distanceInMeters: raw.distanceInMeters,
+    unit
   };
 }
   geoFenceEnter(): Observable<GeoFenceEvent> {
