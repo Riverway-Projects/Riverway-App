@@ -26,7 +26,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { ApiService } from '../service/api.service';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Observable, Subscription, interval } from 'rxjs';
+import { Observable, Subject, Subscription, catchError, debounceTime, interval, of, switchMap } from 'rxjs';
 import { TrackerEventService } from '../service/tracker-event.service';
 import { TrackerApiSocketService } from '../service/tracker-api-socket-service';
 // LatLngBounds, LatLngBoundsLiteral
@@ -76,7 +76,20 @@ export class createGroupService {
   }
 }
  
- 
+@Injectable({ providedIn: 'root' })
+export class UserPreferenceService {
+  // default; persist/load from API/localStorage as needed
+  private distanceUnit: 'M' | 'KM' = (localStorage.getItem('distanceUnit') as 'M'|'KM') || 'M';
+
+  setPreferredUnit(unit: 'M' | 'KM') {
+    this.distanceUnit = unit;
+    localStorage.setItem('distanceUnit', unit);
+  }
+
+  getPreferredUnit(): 'M' | 'KM' {
+    return this.distanceUnit;
+  }
+} 
 @Component({
   selector: 'app-google-map',
   templateUrl: './map.component.html',
@@ -325,7 +338,8 @@ circleListenersInitialized = false;
   isSidebarOpen = false;
   parameterDashboard = true; // 👈 if you want to show notification button
   private subs: Subscription[] = [];
-
+  /** Per-geofence timers to avoid multiple API calls */
+  private gfTimers: { [index: number]: any } = {};
 
 
 
@@ -336,8 +350,10 @@ circleListenersInitialized = false;
   // clearNotifications() {
   //   this.notificationCount = 0;
   // }
+  // private centerChange$ = new Subject<{ event: google.maps.LatLngLiteral, index: number }>();
+  // private updating = new Set<number>(); // track which index is being updated
   constructor(private mapService: MapService, public _api: TrackerApiService, public sanitizer: Sanitizer,
-    private apiService:ApiService,private geoFenceService: EventService,
+    private apiService:ApiService,private geoFenceService: EventService, private userPref: UserPreferenceService,
     public _appContext: ContextService, private formBuilder: FormBuilder,
     private _logger: LoggerService, private _sanitizer: DomSanitizer,
     private resolver: ComponentFactoryResolver, private injector: Injector,
@@ -373,6 +389,38 @@ circleListenersInitialized = false;
     // this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
       // this.trackerEventService.publishGF(data);
     // });
+ // Debounce events: only trigger after 1s of no drag
+//  this.centerChange$
+//       .pipe(
+//         debounceTime(1000),
+//         switchMap(({ event, index }) => {
+//           const gf = this.gfListData[index];
+
+//           // update lat/lng
+//           gf.centre.lat = event.lat;
+//           gf.centre.lon = event.lng;
+
+//           // set updating flag
+//           this.updating.add(index);
+
+//           // return observable of geolocation (fallback to '')
+//           return this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng })
+//             .pipe(
+//               catchError(() => of('')), // fallback to empty string
+//               switchMap((address) => {
+//                 gf.centre.addr = address;
+//                 return of(index); // pass index to next subscribe
+//               })
+//             );
+//         })
+//       )
+//       .subscribe((index) => {
+//         // only call API if not already completed for this drag
+//         if (this.updating.has(index)) {
+//           this.saveGeofenceUpdate(index);
+//           this.updating.delete(index);
+//         }
+//       });
   }
  
   ngAfterViewInit() {
@@ -428,6 +476,7 @@ circleListenersInitialized = false;
         this.notificationCount = this.events.length;
       })
     );
+    
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
@@ -1166,6 +1215,74 @@ for(let i = 0;i < this.userListData?.length;i++){
 
     })
   }
+    // convert meters to user's preferred unit (M or KM)
+formatDistance(meters?: number, unit: 'KM' | 'M' = 'M'): string {
+  if (meters == null) return '';
+  if (unit === 'KM') {
+    const km = meters / 1000;
+    return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+  } else {
+    return `${Math.round(meters)} meters`;
+  }
+}
+
+  // Friendly contextual textual message
+
+// getEventMessage(event: any): string {
+//   const gf = this.gfListData?.find(g => g.gfUUID === event.gfUUID);
+//   const rider = gf?.gfUsers?.find((u: any) => u.userUUID === event.gfUserUUID);
+
+//   // 👇 Use distanceUnit from API per rider
+//   const unit: 'M' | 'KM' = (rider?.distanceUnit?.toUpperCase() === 'KM') ? 'KM' : 'M';
+//   const distanceText = this.formatDistance(event.distanceInMeters, unit);
+
+//   console.log('Building message for:', event.userName, 'unit:', unit, 'meters:', event.distanceInMeters);
+
+//   switch (event.eventType) {
+//     case 'thresEnter':
+//       return `${event.userName} is nearing ${event.fenceName} within ${distanceText}.`;
+//     case 'thresExit':
+//       return `${event.userName} moved away from ${event.fenceName} over ${distanceText}.`;
+//     case 'fenceEnter':
+//       return `${event.userName} has entered ${event.fenceName}.`;
+//     case 'fenceExit':
+//       return `${event.userName} moved out of ${event.fenceName}.`;
+//     default:
+//       return `${event.userName} had an event at ${event.fenceName}`;
+//   }
+// }
+
+getEventMessage(event: any): string {
+  const gf = this.gfListData?.find(g => g.gfUUID === event.gfUUID);
+  const rider = gf?.gfUsers?.find((u: any) => u.userUUID === event.gfUserUUID);
+
+  // 👇 Use distanceUnit from API per rider
+  const unit: 'M' | 'KM' = (rider?.distanceUnit?.toUpperCase() === 'KM') ? 'KM' : 'M';
+  const distanceText = `<strong>${this.formatDistance(event.distanceInMeters, unit)}</strong>`;
+
+  console.log(
+    'Building message for:',
+    event.userName,
+    'unit:',
+    unit,
+    'meters:',
+    event.distanceInMeters
+  );
+
+  switch (event.eventType) {
+    case 'thresEnter':
+      return `<strong>${event.userName}</strong> is nearing <strong>${event.fenceName}</strong> within ${distanceText}.`;
+    case 'thresExit':
+      return `<strong>${event.userName}</strong> moved away from <strong>${event.fenceName}</strong> over ${distanceText}.`;
+    case 'fenceEnter':
+      return `<strong>${event.userName}</strong> has entered <strong>${event.fenceName}</strong>.`;
+    case 'fenceExit':
+      return `<strong>${event.userName}</strong> moved out of <strong>${event.fenceName}</strong>.`;
+    default:
+      return `<strong>${event.userName}</strong> had an event at <strong>${event.fenceName}</strong>`;
+  }
+}
+
 //get config addresses data
 getaddressdetails(){
   this._api.getaddressDetails().subscribe((res:any)=>{
@@ -1817,21 +1934,52 @@ attachAgmCircleEvents(retries = 10) {
     waitForNative();
   });
 }
- onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
-  // alert("center")
-  console.log('Center Changed:', event);
-  // this.gfListData[index].centre.lat = event.lat;
-  // this.gfListData[index].centre.lon = event.lng;
-  //   this.saveGeofenceUpdate(index);
-    this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng }).subscribe({
-    next: (address) => {
-      this.gfListData[index].centre.addr = address;
-      this.saveGeofenceUpdate(index);
-    },
-    error: () => this.saveGeofenceUpdate(index)
-  });
-}
+//latest function start
+  /** Triggered directly by map circle drag/change */
+  // onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+  //   console.log("Raw center change event fired", event);
+  //   this.centerChange$.next({ event, index });
+  // }
+    // This is the Google Maps circle event
+  // onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+  //   this.centerChange$.next({ event, index });
+  // }
+   onCircleCenterChange(event: google.maps.LatLngLiteral, index: number) {
+    const gf = this.gfListData[index];
+    gf.centre.lat = event.lat;
+    gf.centre.lon = event.lng;
 
+    // Clear previous timer if exists
+    if (this.gfTimers[index]) clearTimeout(this.gfTimers[index]);
+
+    // Start new timer (1 second)
+    this.gfTimers[index] = setTimeout(() => {
+      this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng })
+        .pipe(catchError(() => of('')))
+        .subscribe(address => {
+          gf.centre.addr = address;
+          this.saveGeofenceUpdate(index); // ✅ single API call
+        });
+
+      this.gfTimers[index] = null; // clear timer
+    }, 1000);
+  }
+
+  /** Called on radiusChange */
+  onCircleRadiusChange(newRadius: number, index: number) {
+    const gf = this.gfListData[index];
+    gf.radius = newRadius;
+
+    // Clear previous timer if exists (optional: if user changes radius and center at same time)
+    if (this.gfTimers[index]) clearTimeout(this.gfTimers[index]);
+
+    // Delay radius API call 500ms to group rapid changes
+    this.gfTimers[index] = setTimeout(() => {
+      this.saveGeofenceUpdate(index); // ✅ single API call
+      this.gfTimers[index] = null;
+    }, 500);
+  }
+//latest function end
 
 // onCircleRadiusChange(newRadius: number, index: number) {
 //   alert("radius")
@@ -1845,11 +1993,12 @@ attachAgmCircleEvents(retries = 10) {
 //   this.saveGeofenceUpdate(index);
 // }
 
-onCircleRadiusChange(newRadius: number, index: number) {
-  this.gfListData[index].radius = newRadius;
+// onCircleRadiusChange(newRadius: number, index: number) {
+//   this.gfListData[index].radius = newRadius;
 
-  this.saveGeofenceUpdate(index);
-}
+//   this.saveGeofenceUpdate(index);
+// }
+  /** Triggered by Google Maps circle event */
 
 // saveGeofenceUpdate(index: number) {
 //   const updatedGF = this.gfListData[index];
