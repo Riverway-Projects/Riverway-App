@@ -32,30 +32,29 @@
         </div>
         <div class="row justify-content-center">
           <!-- Single Price Plan Area-->
-          <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+          <div class="col-12 col-sm-8 col-md-6 col-lg-4" *ngFor="let item of planData">
             <div class="single_price_plan wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
               <div class="title">
-                <h3>Start Up</h3>
-                <p>Start a trial</p>
-                <div class="line"></div>
+                <h3>{{item.name}}</h3>
+                <!-- <p>Start a trial</p>
+                <div class="line"></div> -->
               </div>
               <div class="price">
-                <h4>$0</h4>
+                <h4><span>{{item.currency}}</span> {{item.price}}</h4>
               </div>
               <div class="description">
-                <p><i class="lni lni-checkmark-circle"></i>Duration: 7days</p>
-                <p><i class="lni lni-checkmark-circle"></i>10 Features</p>
-                <p><i class="lni lni-close"></i>No Hidden Fees</p>
-                <p><i class="lni lni-close"></i>100+ Video Tuts</p>
-                <p><i class="lni lni-close"></i>No Tools</p>
+                <p><i class="lni lni-checkmark-circle"></i>Duration: {{item.durationDays}}</p>
+                <p><i class="lni lni-checkmark-circle"></i>Max-Riders: {{item.maxRiders}}</p>
+                <p><i class="lni lni-checkmark-circle"></i>Description: {{item.description}}</p>
+                <!-- <p><i class="lni lni-close"></i>100+ Video Tuts</p>
+                <p><i class="lni lni-close"></i>No Tools</p> -->
               </div>
-              <div class="button"><a class="btn btn-success btn-2" (click)="userPopup(500,'standard')">Get Started</a></div>
+              <div class="button"><a class="btn btn-success btn-2" (click)=" paynow(item)">Get Started</a></div>
             </div>
           </div>
           <!-- Single Price Plan Area-->
-          <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+          <!-- <div class="col-12 col-sm-8 col-md-6 col-lg-4">
             <div class="single_price_plan active wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
-              <!-- Side Shape-->
               <div class="side-shape"><img src="https://bootdey.com/img/popular-pricing.png" alt=""></div>
               <div class="title"><span>Popular</span>
                 <h3>Small Business</h3>
@@ -72,11 +71,11 @@
                 <p><i class="lni lni-checkmark-circle"></i>150+ Video Tuts</p>
                 <p><i class="lni lni-close"></i>5 Tools</p>
               </div>
-              <div class="button"><a class="btn btn-warning" href="#">Get Started</a></div>
+              <div class="button"><a class="btn btn-warning" (click)="userPopup(99,'tier_1','plan_RQ8SHptTiQty2D')">Get Started</a></div>
             </div>
-          </div>
+          </div> -->
           <!-- Single Price Plan Area-->
-          <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+          <!-- <div class="col-12 col-sm-8 col-md-6 col-lg-4">
             <div class="single_price_plan wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
               <div class="title">
                 <h3>Enterprise</h3>
@@ -95,7 +94,7 @@
               </div>
               <div class="button"><a class="btn btn-info" href="#">Get Started</a></div>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
     </section>

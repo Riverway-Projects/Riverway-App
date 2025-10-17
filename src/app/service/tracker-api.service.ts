@@ -1459,4 +1459,17 @@ exitGroup(data){
       error => this.error('rider info added unsucessfully!', error)
     ))
   }
+
+  //get the plans list
+  getSubscriptionlist() {
+    let url = this.util.getTrackerApiSocketUrl(`payment/plans`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('get task assign data', data),
+        error => this.error('get task assign data', error)
+      )
+    );
+  }
 }
