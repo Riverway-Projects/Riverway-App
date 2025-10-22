@@ -48,10 +48,16 @@
                 <p><i class="lni lni-checkmark-circle"></i>Max-Riders: {{item.maxRiders}}</p>
                 <p><i class="lni lni-checkmark-circle"></i>Description: {{item.description}}</p>
                 <p *ngIf="item?.razorpayPlanId"><i class="lni lni-checkmark-circle"></i>ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month. showing like this only will need add this one You can cancel your subscription anytime.</p>
+
                 <!-- <p><i class="lni lni-close"></i>100+ Video Tuts</p>
                 <p><i class="lni lni-close"></i>No Tools</p> -->
               </div>
-              <div class="button"><a class="btn btn-success btn-2" (click)=" paynow(item)">Get Started</a></div>
+              <div class="row">
+                <div class="button col-7 col-sm-7 col-md-7 col-lg-7 col-xl-7"><button [disabled]="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active'" class="btn btn-success btn-2" (click)=" paynow(item)">Get Started</button></div>
+                <div class="button col-5 col-sm-5 col-md-5 col-lg-5 col-xl-5" *ngIf="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active'" ><button class="btn btn-success btn-2">Cancel</button></div>
+               
+              </div>
+             
             </div>
           </div>
           <!-- Single Price Plan Area-->
