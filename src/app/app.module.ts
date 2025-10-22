@@ -167,6 +167,7 @@ import {
   GoogleLoginProvider,
   FacebookLoginProvider
 } from '@abacritt/angularx-social-login';
+import { SubscriptionComponent, UserDetailsPopup } from './subscription/subscription.component';
 @Injectable()
 class MyErrorHandler implements ErrorHandler {
   constructor(public logger: LoggerService) { }
@@ -246,11 +247,13 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
     PrivacyComponent,
     FaqComponent,
     CompanyAddressPopup,
-    EditGeofencePopup
+    EditGeofencePopup,
+    SubscriptionComponent,
+    UserDetailsPopup
   ],
   entryComponents: [GeofenceinfowindowComponent,CameraImagePopup,MapUnmapDevicePopup,
   UnmapDevicePopup,FeatureComingSoonComponent,CustomerReviewPopup,CustomerSettingsPopup,
-  CompanySettingsPopup,OtpPopup,CompanyAddressPopup, EditGeofencePopup],
+  CompanySettingsPopup,OtpPopup,CompanyAddressPopup, EditGeofencePopup,UserDetailsPopup],
   imports: [
     MatDividerModule,
     FormsModule,
