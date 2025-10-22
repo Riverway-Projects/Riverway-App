@@ -1216,80 +1216,59 @@ for(let i = 0;i < this.userListData?.length;i++){
     })
   }
     // convert meters to user's preferred unit (M or KM)
-  formatDistance(meters?: number): string {
-    if (meters == null) return '';
-    const unit = this.userPref.getPreferredUnit();
-    if (unit === 'KM') {
-      const km = meters / 1000;
-      // show 0.1 precision if < 10 km else 1 dp or integer
-      return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
-    } else {
-      // M unit — just show integer meters
-      return `${Math.round(meters)} m`;
-    }
+formatDistance(meters?: number, unit: 'KM' | 'M' = 'M'): string {
+  if (meters == null) return '';
+  if (unit === 'KM') {
+    const km = meters / 1000;
+    return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+  } else {
+    return `${Math.round(meters)} meters`;
   }
+}
 
   // Friendly contextual textual message
 
-//   getEventMessage(event: any): string {
-//   let distanceText = '';
+// getEventMessage(event: any): string {
+//   const gf = this.gfListData?.find(g => g.gfUUID === event.gfUUID);
+//   const rider = gf?.gfUsers?.find((u: any) => u.userUUID === event.gfUserUUID);
 
-//   // 1. Find matching geofence from gfListData
-//   const gf = this.gfListData.find(g => g.gfUUID === event.gfUUID);
+//   // 👇 Use distanceUnit from API per rider
+//   const unit: 'M' | 'KM' = (rider?.distanceUnit?.toUpperCase() === 'KM') ? 'KM' : 'M';
+//   const distanceText = this.formatDistance(event.distanceInMeters, unit);
 
-//   if (gf) {
-//     // 2. Match user preferences
-//     const userPref = gf.gfUsers.find((u: any) => u.userUUID === event.gfUserUUID);
+//   console.log('Building message for:', event.userName, 'unit:', unit, 'meters:', event.distanceInMeters);
 
-//     if (userPref) {
-//       const unit = userPref.distanceUnit || 'm';
-
-//       if (unit === 'km') {
-//         distanceText = `${(event.distanceInMeters / 1000).toFixed(1)} km`;
-//       } else {
-//         distanceText = `${event.distanceInMeters} meters`;
-//       }
-//     } else {
-//       // fallback if no pref
-//       distanceText = `${event.distanceInMeters} meters`;
-//     }
-//   }
-
-//   // 3. Build readable message
 //   switch (event.eventType) {
 //     case 'thresEnter':
-//       return `${event.userName} is nearing ${event.fenceName} (is within ${distanceText}). Threshold Enter`;
+//       return `${event.userName} is nearing ${event.fenceName} within ${distanceText}.`;
 //     case 'thresExit':
-//       return `${event.userName} moved away from ${event.fenceName} (over ${distanceText}). Threshold Exit`;
+//       return `${event.userName} moved away from ${event.fenceName} over ${distanceText}.`;
 //     case 'fenceEnter':
-//       return `${event.userName} has entered ${event.fenceName}. Fence Enter`;
+//       return `${event.userName} has entered ${event.fenceName}.`;
 //     case 'fenceExit':
-//       return `${event.userName} moved out of ${event.fenceName}. Fence Exit`;
+//       return `${event.userName} moved out of ${event.fenceName}.`;
 //     default:
 //       return `${event.userName} had an event at ${event.fenceName}`;
 //   }
 // }
+
 getEventMessage(event: any): string {
-  let distanceText = '';
+  const gf = this.gfListData?.find(g => g.gfUUID === event.gfUUID);
+  const rider = gf?.gfUsers?.find((u: any) => u.userUUID === event.gfUserUUID);
 
-  // 1. Find matching geofence from gfListData
-  const gf = this.gfListData.find(g => g.gfUUID === event.gfUUID);
+  // 👇 Use distanceUnit from API per rider
+  const unit: 'M' | 'KM' = (rider?.distanceUnit?.toUpperCase() === 'KM') ? 'KM' : 'M';
+  const distanceText = `<strong>${this.formatDistance(event.distanceInMeters, unit)}</strong>`;
 
-  if (gf) {
-    // 2. Match user preferences
-    const userPref = gf.gfUsers.find((u: any) => u.userUUID === event.gfUserUUID);
-    const unit = userPref?.distanceUnit || 'm';
+  console.log(
+    'Building message for:',
+    event.userName,
+    'unit:',
+    unit,
+    'meters:',
+    event.distanceInMeters
+  );
 
-    if (unit === 'km') {
-      distanceText = `<strong>${(event.distanceInMeters / 1000).toFixed(1)} km</strong>`;
-    } else {
-      distanceText = `<strong>${event.distanceInMeters} meters</strong>`;
-    }
-  } else {
-    distanceText = `<strong>${event.distanceInMeters} meters</strong>`; // fallback
-  }
-
-  // 3. Build readable message with bold parts
   switch (event.eventType) {
     case 'thresEnter':
       return `<strong>${event.userName}</strong> is nearing <strong>${event.fenceName}</strong> within ${distanceText}.`;
@@ -1303,6 +1282,7 @@ getEventMessage(event: any): string {
       return `<strong>${event.userName}</strong> had an event at <strong>${event.fenceName}</strong>`;
   }
 }
+
 //get config addresses data
 getaddressdetails(){
   this._api.getaddressDetails().subscribe((res:any)=>{
