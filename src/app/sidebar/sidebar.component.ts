@@ -100,6 +100,10 @@ export class SidebarComponent implements OnInit {
     this.router.navigate(['/tracker'])
     this.appContext.sidebarActive = false;
   }
+  subscriptionRoute(){
+    this.router.navigate(['/subscription'])
+    this.appContext.sidebarActive = false;
+  }
 
 
 
