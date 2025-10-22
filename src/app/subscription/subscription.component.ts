@@ -4,6 +4,7 @@ import { TrackerApiService } from '../service/tracker-api.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 declare var Razorpay: any;
 @Component({
@@ -15,7 +16,7 @@ export class SubscriptionComponent implements OnInit {
   userForm: FormGroup;
   planData;
   constructor(public dialog: MatDialog, public _appContext?: ContextService,
-    private _api?: TrackerApiService,private http?: HttpClient) { }
+    private _api?: TrackerApiService,private http?: HttpClient,private router?: Router,) { }
 
   ngOnInit() {
         console.log(this._appContext?.currentUser,"this.appContext?.currentUser")
@@ -118,14 +119,14 @@ export class SubscriptionComponent implements OnInit {
     console.log(payload, "payload checking");
   
     // Call backend Lambda to create subscription
-    this.http.post<any>('http://localhost:3000/dev/order', payload)
+    this.http.post<any>('https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
       .subscribe((response) => {
   
         // Free or trial plan — no payment required
         if (response?.data?.data?.paymentId == null &&  response?.data?.data?.status == "active") {
           alert("✅ Free or trial plan activated successfully!");
           console.log("Free plan activation:", response);
-          // location.reload();
+         this.router.navigate([""]);
           return;
         }
   
@@ -162,7 +163,7 @@ export class SubscriptionComponent implements OnInit {
           subscription_id: response.subscriptionId, // important for subscription auto-debit
           name: "Tracker",
           description: 
-          "…Tracker will then charge ₹99 every month. You can cancel your subscription anytime.",
+          "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
           notes: {
             project: "Tracker",
             plan: plan.name,
@@ -176,10 +177,12 @@ export class SubscriptionComponent implements OnInit {
           theme: {
             color: "#3399cc",
           },
-          handler: function (paymentResponse: any) {
+          handler: (paymentResponse: any) => {
             console.log("Payment Success:", paymentResponse);
-            alert("✅ Subscription authorization successful!");
-            // location.reload();
+            setTimeout(() => {
+              this.router.navigate([""]);
+              // location.reload();
+            }, 10000);
           }
         };
         

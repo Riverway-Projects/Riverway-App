@@ -36,6 +36,7 @@
             <div class="single_price_plan wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
               <div class="title">
                 <h3>{{item.name}}</h3>
+                <h4 *ngIf="item?.name == _appContext?.currentUser?.subscription?.planName">{{_appContext?.currentUser?.subscription?.subscriptionStatus}}</h4>
                 <!-- <p>Start a trial</p>
                 <div class="line"></div> -->
               </div>
@@ -46,6 +47,7 @@
                 <p><i class="lni lni-checkmark-circle"></i>Duration: {{item.durationDays}}</p>
                 <p><i class="lni lni-checkmark-circle"></i>Max-Riders: {{item.maxRiders}}</p>
                 <p><i class="lni lni-checkmark-circle"></i>Description: {{item.description}}</p>
+                <p *ngIf="item?.razorpayPlanId"><i class="lni lni-checkmark-circle"></i>ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month. showing like this only will need add this one You can cancel your subscription anytime.</p>
                 <!-- <p><i class="lni lni-close"></i>100+ Video Tuts</p>
                 <p><i class="lni lni-close"></i>No Tools</p> -->
               </div>

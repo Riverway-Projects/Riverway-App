@@ -216,7 +216,7 @@
       </div>
     </div>
 
-    <div class="tracker">
+    <div class="tracker" *ngIf="appContext.currentUser?.email">
       <div class="tracker-button"  (click)="subscriptionRoute()">
         subscription
         <!-- <span *ngIf="appContext.individualChats">
