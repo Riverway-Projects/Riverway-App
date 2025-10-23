@@ -197,6 +197,17 @@ export class SubscriptionComponent implements OnInit {
         // alert("Something went wrong. Please try again later.");
       });
   }
+
+  cancelSubscription(){
+    // const cancel = {
+    //   subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
+    // }
+    // this.http.post<any>('https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order',cancel )
+    // .subscribe((response) => {
+    //     console.log(response,"cancel response")
+
+    // })
+  }
   
   
   
