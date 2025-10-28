@@ -16,25 +16,25 @@ export class SubscriptionComponent implements OnInit {
   userForm: FormGroup;
   planData;
   constructor(public dialog: MatDialog, public _appContext?: ContextService,
-    private _api?: TrackerApiService,private http?: HttpClient,private router?: Router,) { }
+    private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,) { }
 
   ngOnInit() {
-        console.log(this._appContext?.currentUser,"this.appContext?.currentUser")
-      this._api.getSubscriptionlist().subscribe((res:any)=>{
-        console.log(res,"res checking")
-        this.planData = res.data;
-        console.log("planData")
-      })
+    console.log(this._appContext?.currentUser, "this.appContext?.currentUser")
+    this._api.getSubscriptionlist().subscribe((res: any) => {
+      console.log(res, "res checking")
+      this.planData = res.data;
+      console.log("planData")
+    })
 
 
   }
-  userPopup(item){
+  userPopup(item) {
     const dialogRef = this.dialog.open(UserDetailsPopup, {
       width: '400px !important',
       height: '400px',
       panelClass: 'user-details-popup'
     });
-  
+
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         console.log('User Form Data:', item);
@@ -42,8 +42,9 @@ export class SubscriptionComponent implements OnInit {
         // this.paynow(result,item);
       }
     });
-  
+
   }
+
   // paynow(item,price,type, planId?){
 
   //   const payload = {
@@ -110,26 +111,26 @@ export class SubscriptionComponent implements OnInit {
   // }
   paynow(plan: any) {
     console.log(plan, this._appContext?.currentUser, "→ Selected item and plan");
-  
+
     const payload = {
       ...this._appContext?.currentUser,
       project: "Tracker",
       plan: plan // send full plan object
     };
     console.log(payload, "payload checking");
-  
+
     // Call backend Lambda to create subscription
     this.http.post<any>('https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
       .subscribe((response) => {
-  
+
         // Free or trial plan — no payment required
-        if (response?.data?.data?.paymentId == null &&  response?.data?.data?.status == "active") {
+        if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
           alert("✅ Free or trial plan activated successfully!");
           console.log("Free plan activation:", response);
-         this.router.navigate([""]);
+          this.router.navigate([""]);
           return;
         }
-  
+
         // Paid subscription — open Razorpay Checkout
         const amount = Number(plan?.price) || 0;
         // const options = {
@@ -143,13 +144,13 @@ export class SubscriptionComponent implements OnInit {
         //     planId: plan.razorpayPlanId,
         //     customer_email: this._appContext?.currentUser.email,
         //     description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
-            
+
         //   },
         //   prefill: {
         //     name: this._appContext?.currentUser.userName,
         //     email: this._appContext?.currentUser.email,
-           
-           
+
+
         //   },
         //   handler: function (paymentResponse: any) {
         //     console.log("Payment Success:", paymentResponse);
@@ -162,8 +163,8 @@ export class SubscriptionComponent implements OnInit {
           key: response.key,
           subscription_id: response.subscriptionId, // important for subscription auto-debit
           name: "Tracker",
-          description: 
-          "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
+          description:
+            "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
           notes: {
             project: "Tracker",
             plan: plan.name,
@@ -185,34 +186,48 @@ export class SubscriptionComponent implements OnInit {
             }, 10000);
           }
         };
-        
-      
-        
-  
+
+
+
+
         const rzp = new Razorpay(options);
         rzp.open();
-  
+
       }, error => {
         console.error("Payment Error:", error);
         // alert("Something went wrong. Please try again later.");
       });
   }
 
-  cancelSubscription(){
-    // const cancel = {
-    //   subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
-    // }
-    // this.http.post<any>('https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order',cancel )
-    // .subscribe((response) => {
-    //     console.log(response,"cancel response")
+  cancelSubscription(item) {
 
-    // })
+    const dialogRef = this.dialog.open(CancelSubscriptionPopup, {
+      width: '600px !important',
+      height: '500px',
+      panelClass: 'cancelSubscription-popup'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.type === "submit") {
+        console.log('User Form Data:', item);
+
+
+        const cancel = {
+          subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
+        }
+        this.http.post<any>('http://localhost:3000/dev/cancel-subscription', cancel)
+          .subscribe((response) => {
+            console.log(response, "cancel response")
+
+          })
+      }
+    });
   }
-  
-  
-  
-  
-  
+
+
+
+
+
 }
 //User Details Popup Start
 
@@ -229,7 +244,7 @@ export class UserDetailsPopup implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialogRef: MatDialogRef<UserDetailsPopup>,
     private formBuilder: FormBuilder
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.createUserForm();
@@ -252,8 +267,8 @@ export class UserDetailsPopup implements OnInit {
     return emailControl.hasError('required')
       ? 'Email is required'
       : emailControl.hasError('pattern')
-      ? 'Not a valid email address'
-      : '';
+        ? 'Not a valid email address'
+        : '';
   }
 
   getErrorMobile() {
@@ -261,8 +276,8 @@ export class UserDetailsPopup implements OnInit {
     return mobileControl.hasError('required')
       ? 'Mobile is required'
       : mobileControl.hasError('pattern')
-      ? 'Not a valid mobile number'
-      : '';
+        ? 'Not a valid mobile number'
+        : '';
   }
 
   cancelUserForm() {
@@ -278,3 +293,25 @@ export class UserDetailsPopup implements OnInit {
   }
 }
 //User Details Popup End
+
+//Cancel Subscription Popup Start
+
+@Component({
+  selector: 'cancelSubscription-popup',
+  templateUrl: './cancelSubscription-popup.html',
+  styleUrls: ['./subscription.component.scss', '../map/style-iw.css']
+})
+
+export class CancelSubscriptionPopup implements OnInit {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialogRef: MatDialogRef<CancelSubscriptionPopup>
+  ) { }
+
+  ngOnInit() {
+
+  }
+  cancelSubscription() {
+    this.dialogRef.close({ type: "submit", data: this.data })
+  }
+}

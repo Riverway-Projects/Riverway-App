@@ -26,6 +26,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
+import { Router } from '@angular/router';
 
 
 export interface JavaScriptInterface {
@@ -79,6 +80,7 @@ export class MapNavbarComponent implements OnInit {
   newMeeting: Boolean;
   userAddedToGroupShow:boolean = false;
   useraddedfitboundshow: boolean = false;
+  showCopyConfirm = false;
   constructor(private _event: EventService, private _location: LocationEventService, public appContext: ContextService,
     private _logger: LoggerService, private _sanitizer: DomSanitizer, public platform: Platform, private _api: ApiService,
     // private createGroupService: createGroupService, 
@@ -620,6 +622,30 @@ companyaddressPopupFun(){
     //   window['urlstring'] = this.SHARE_URL;
     // });
   }
+  //after copy link free trial popup start
+onCopyLinkClick() {
+  this.copyURL(1);
+  this.showTipScreen();
+  this.showCopyConfirm = true;
+}
+/** Handles modal close/back logic */
+onModalCloseOrBack() {
+  if (this.showCopyConfirm) {
+    // If user is on the secondary view, just go back
+    this.showCopyConfirm = false;
+  } else {
+    // If user is already on the main view, close the modal
+    this.closeModalWithComponent('isCloseSocialShare');
+  }
+}
+submitShare() {
+  // Your final action on submit
+  this.closeModalWithComponent('isCloseSocialShare');
+}
+cancelCopyConfirm() {
+  this.showCopyConfirm = false; // back to normal view
+}
+  // after copy link free trial popup end
   updateUserLocation(location:any){
     this.usersList[location.userUUID].lastLoc = location?.lastLoc;
     this.usersList[location.userUUID].currentTS = location?.currentTS;
@@ -877,17 +903,17 @@ companyaddressPopupFun(){
   copyURL(source?) {
     
     let isActive = $('#share_modal_id').hasClass('active');
-    if (source) {
-      $('#share_media_modal').css('display', 'none');
-      $('.alert').css('display', 'block');
+    // if (source) {
+    //   $('#share_media_modal').css('display', 'none');
+    //   $('.alert').css('display', 'block');
 
-      setTimeout(() => {
-        $('.alert').css('display', 'none');
-      }, 2000)
-      if (isActive) {
-        $("#share_modal_id").toggleClass('active');
-      }
-    }
+    //   setTimeout(() => {
+    //     $('.alert').css('display', 'none');
+    //   }, 2000)
+    //   if (isActive) {
+    //     $("#share_modal_id").toggleClass('active');
+    //   }
+    // }
 
     let dummy = document.createElement('input')
     document.body.appendChild(dummy);
@@ -1821,7 +1847,8 @@ export class CompanySettingsPopup implements OnInit {
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
     public dialogRef: MatDialogRef<CompanySettingsPopup>,
-    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader) { }
+    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader, 
+    private router?: Router) { }
   ngOnInit() {
     this.mapsAPILoader.load().then(() => {
       if ('geolocation' in navigator) {
@@ -2099,7 +2126,9 @@ closepopup(){
     this.dialogRef.close();
   }
 }
-
+redirectHome(){
+  location.reload();
+}
 }
 
 

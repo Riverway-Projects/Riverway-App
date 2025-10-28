@@ -1,0 +1,32 @@
+<div class="row custom-padding">
+    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <p class="popup-heading mb-0">Are you sure you want to cancel your subscription?
+            <span class="float-end">
+                <mat-icon class="close-btn" matDialogClose>close </mat-icon>
+            </span>
+        </p>
+    </div>
+    <div class="hr mt-2 mb-2"></div>
+</div>
+<div class="row">
+    <!--Content-->
+    <div class="col-12">
+        <p class="mb-0 px-3 pb-3">If you choose to proceed, the subscription will be cancellation the end of the current term. You are free to
+            use this service until such time. Of course, you can renew at any time. Please note that all your settings
+            will be lost 30 days after the termination of subscription.</p>
+    </div>
+
+    <!-- Buttons -->
+    <div class="col-12 text-end">
+        <div class="row">
+            <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 p-0">
+                <button class="w-100 mb-0 text-white bg-danger" color="primary" matDialogClose mat-raised-button>Cancel</button>
+            </div>
+            <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 p-0">
+                <button class="w-100 mb-0 text-white fw-bold" (click)="cancelSubscription()" mat-raised-button  color="primary">
+                    Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
