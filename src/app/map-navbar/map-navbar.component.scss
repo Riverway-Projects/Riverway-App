@@ -1789,6 +1789,19 @@ ul#get_direction_content.newdid {
     padding-left: 10px;
     font-size: 18px;
 }
+.back-link {
+  position: relative;
+  top: 5px;
+  color: #535353;
+  .backIcon{
+    font-weight: bold;
+  }
+  // display: flex;
+  // align-items: center;
+  // gap: 6px;
+  // text-decoration: none;
+  // color: inherit;
+}
 .close-icon{
   float: right;
   position: relative;
@@ -2177,3 +2190,26 @@ box-shadow: 0px 0px 4px 0px rgba(0,0,0,0.55);
   bottom: 18px;
   font-size: 10px;
  }
+ //link copy popup css start
+.copy-confirm {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.header-padding .close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #333;
+  cursor: pointer;
+}
+//link copy popup css end 

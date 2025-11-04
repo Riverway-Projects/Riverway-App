@@ -2,7 +2,15 @@
 <div class="basic-container">
 <!--Company Settings Popup Header HTML start-->     
   <div class="close-icon-div row position-relative">
-    <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">Company Settings</div>       
+    <div class="popup-heading col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12"> 
+     <!-- <button >
+      <mat-icon class="float-start">home</mat-icon>
+     </button> -->
+     <a (click)="redirectHome()" class="back-link" matTooltip="Home">
+      <mat-icon class="backIcon">arrow_back</mat-icon>
+      <!-- <span>Back</span> -->
+    </a> 
+       Company Settings</div>       
     <div class="hr"></div>
     <mat-icon class="close-btn"  (click)="closepopup()" >close </mat-icon>  
   </div>
@@ -18,7 +26,7 @@
   <div class="row">
      <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                   <div class="privew-img1">
-                    <p class="choose-img" *ngIf="croppedImage == ''">Choose an image privew will load</p>
+                    <p class="choose-img" *ngIf="croppedImage == ''">Choose an image preview will load</p>
                     <ng-container *ngIf="croppedImage != ''">
                     <img  class="profile_picture2" [src]="croppedImage" />
                   </ng-container>
