@@ -813,8 +813,12 @@
                 <div class="main-div sub_bottom_bx user_profile_bot overflow-auto content-height">
                   <!-- *ngIf="i.userUUID == eventObj?.eventCreator" 
     && _appContext.configAddress?.length > 0-->
-                  <form
+
+    <!-- <form
                     *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0"
+                    [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div"> -->
+                  <form
+                    *ngIf="_appContext?.currentUser?.userUUID == eventObj?.eventCreator"
                     [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
                     <div class="row">
                       <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
@@ -857,7 +861,8 @@
               handleInputChange($event.target.value,placesRef);
                (focus)="triggerDropdown()"
               -->
-                              <input *ngIf="autocompleteOptions != undefined" placeholder="Address"
+              <!-- *ngIf="autocompleteOptions != undefined" -->
+                              <input  placeholder="Address"
                                 ngx-google-places-autocomplete #placesRef="ngx-places" [options]="autocompleteOptions"
                                 (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
                                 (onAddressChange)="handleAddressChange($event)"
@@ -886,7 +891,8 @@
                                 <!-- <mat-label></mat-label> -->
                                 <mat-select [(value)]="_appContext.selectedpickupaddressValue"
                                   placeholder="pickup location" name="pickAddr">
-
+                                  <mat-option value="Current Location" (click)="pickupCurrentLoc()">Current location</mat-option>
+                                  <mat-option *ngIf="taskAssignupdateShow && selectedfinalpickupaddressValue?.length == 0" [value]="pickupCurrentLocation" >{{pickupCurrentLocation?.address}}</mat-option>
                                   <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
                                   <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
                                     <div class="option-wrapper">

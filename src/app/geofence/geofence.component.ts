@@ -192,7 +192,7 @@ editPopupFun(item: any, index: number): void {
     });
 
     this.gfListData = this._appContext.geoFenceList;
-    this.getAllUsers();
+    // this.getAllUsers();
   this.subs.push(
     this.geoFenceService.geoFenceEnter().subscribe(event => this.handleEvent(event))
   );

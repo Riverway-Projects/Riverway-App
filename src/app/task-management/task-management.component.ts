@@ -7,17 +7,18 @@ import { ContextService } from '../service/context.service';
 import {MatButtonModule} from '@angular/material/button';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, of } from 'rxjs';
 // import { Observable, interval } from 'rxjs';
-import {map, startWith} from 'rxjs/operators';
+import {catchError, map, startWith} from 'rxjs/operators';
 import { EventService } from '../service/event.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocationEventService } from '../service/tracker-location.service';
 import { MapsAPILoader } from '@agm/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-navbar.component';
-import { OtpPopup } from '../map/map.component';
+import { MapService, OtpPopup } from '../map/map.component';
 import { LoggerService } from '../service/logger/logger.service';
+import { HttpClient } from '@angular/common/http';
  
 @Component({
   selector: 'app-task-management',
@@ -84,11 +85,13 @@ export class TaskManagementComponent implements OnInit {
   canceledData:any = [];
   currentTabIndex:number = 0;
   auditCountData:any =[];
+  pickupCurrentLocation;
   @ViewChildren('tabLabel') tabLabels!: QueryList<ElementRef>;
   constructor(private toastr: ToastrService,public _appContext?: ContextService,private apiService?:ApiService,
     private _api?: TrackerApiService, private formBuilder?: FormBuilder, private _event?: EventService,
     private activatedRoute? : ActivatedRoute,private trackerEventLocation?: LocationEventService,
-    private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog,private _logger?: LoggerService) { }
+    private mapsAPILoader?: MapsAPILoader, public dialog?: MatDialog,private _logger?: LoggerService,
+    private mapService?: MapService,private http?:HttpClient) { }
 
   ngOnInit() {
     
@@ -230,6 +233,94 @@ export class TaskManagementComponent implements OnInit {
   ngAfterViewInit() {
     this.onTabChange(0);
   }
+
+  pickupCurrentLoc(){
+    console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
+    //get nearest places with user allowed or denied location
+this.mapsAPILoader.load().then(() => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // ✅ User allowed location
+       // this.initializeLocation(position.coords.latitude, position.coords.longitude);
+        console.log(position,"position checking")
+        this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
+        .pipe(catchError(() => of('')))
+        .subscribe(address => {
+         console.log(address,"address checking")
+         this.pickupCurrentLocation = {
+          lat:position.coords.latitude,
+          lon:position.coords.longitude,
+          address:address
+        }
+        console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+        });
+        
+      
+      },
+      (error) => {
+        console.warn("User denied location — getting IP-based location...");
+        this.getLocationFromIP('pickup'); // 🧠 Dynamic fallback
+      },
+      { timeout: 7000 }
+    );
+  } else {
+    this.getLocationFromIP('pickup');
+  }
+});
+  }
+ //near by locations
+ initializeLocation(lat: number, lng: number) {
+  const OFFSET = 0.1;
+  const bounds = new google.maps.LatLngBounds(
+    new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+    new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+  );
+
+  this.autocompleteOptions = {
+    location: new google.maps.LatLng(lat, lng),
+    radius: 60000, // 60km bias
+    bounds: bounds,
+    strictBounds: false,
+  };
+
+  console.log("✅ Using location:", lat, lng);
+  
+}
+  getLocationFromIP(type) {
+    // 🌐 Use a free IP geolocation API (dynamic)
+    this.http.get("https://ipapi.co/json/").subscribe({
+      next: (res: any) => {
+        console.log(res,"res location")
+        if (res && res.latitude && res.longitude) {
+          if(type === 'pickup'){
+            this.mapService.getGeoLocation({ lat: res.latitude, lng: res.longitude })
+            .pipe(catchError(() => of('')))
+            .subscribe(address => {
+             console.log(address,"address checking")
+             this.pickupCurrentLocation = {
+              lat:res.latitude,
+              lon:res.longitude,
+              address:address
+            }
+            console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+            });
+          
+          }else{
+
+         
+          
+          this.initializeLocation(res.latitude, res.longitude);
+        }
+        } else {
+          console.warn("IP location not available");
+        }
+      },
+      error: (err) => {
+        console.error("Failed to get IP location:", err);
+      }
+    });
+  }
   
 //company config address start
 companyaddressPopupFun(){
@@ -300,31 +391,51 @@ companyaddressPopupFun(){
            this._event.userEventsSubscribe(udata);
           // this.trackerEventLocation.userEventsSubscribe(udata);
             if(this._appContext?.eventData?.eventCreator == users?.data[i]?.userUUID){
-              this.mapsAPILoader.load().then(() => {
-                if ('geolocation' in navigator) {
-                  navigator.geolocation.getCurrentPosition((position) => {
-                  this._logger.info("UI","task-management getCurrentPosition",position);
+              // this.mapsAPILoader.load().then(() => {
+              //   if ('geolocation' in navigator) {
+              //     navigator.geolocation.getCurrentPosition((position) => {
+              //     this._logger.info("UI","task-management getCurrentPosition",position);
                   
-                    const OFFSET = 0.1;
-                    const bounds = new google.maps.LatLngBounds(
-                      new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
-                      new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
-                    );
-                    this.autocompleteOptions = {
-                      location: new google.maps.LatLng(
-                          position?.coords?.latitude,
-                          position?.coords?.longitude
-                      ),
-                      radius: 60000, // 60 km bias toward user's location
-                      bounds: bounds,
-                      strictBounds: false, // Bias results without strict restrictions
-                      // types: ["geocode"], // Prioritize addresses and places
-                    // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-                    }
-                  })
-                  };
+              //       const OFFSET = 0.1;
+              //       const bounds = new google.maps.LatLngBounds(
+              //         new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+              //         new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+              //       );
+              //       this.autocompleteOptions = {
+              //         location: new google.maps.LatLng(
+              //             position?.coords?.latitude,
+              //             position?.coords?.longitude
+              //         ),
+              //         radius: 60000, // 60 km bias toward user's location
+              //         bounds: bounds,
+              //         strictBounds: false, // Bias results without strict restrictions
+              //         // types: ["geocode"], // Prioritize addresses and places
+              //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+              //       }
+              //     })
+              //     };
           
-                  })
+              //     })
+              //get nearest places with user allowed or denied location
+this.mapsAPILoader.load().then(() => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // ✅ User allowed location
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+        
+       
+      },
+      (error) => {
+        console.warn("User denied location — getting IP-based location...");
+        this.getLocationFromIP(''); // 🧠 Dynamic fallback
+      },
+      { timeout: 7000 }
+    );
+  } else {
+    this.getLocationFromIP('');
+  }
+});
             }else{
               let taskri = users?.data[i];
               taskri['selected'] = false;
@@ -822,9 +933,30 @@ getaddressdetails(){
     this.assignTaskForm.get('assignToRider')?.disable();
     this.currentIndex = index;
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
-    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    // this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
     
-    console.log(this._appContext.selectedpickupaddressValue,"this.selectedpickupaddressValue")
+    console.log(this._appContext.selectedpickupaddressValue, this.selectedfinalpickupaddressValue,"this.selectedpickupaddressValue");
+    if(this.selectedfinalpickupaddressValue?.length == 0){
+     let addr = {
+            "addressId": "",
+            "userUUID": "",
+            "lon": task?.pickAddrLon,
+            
+           
+            "address": task?.pickAddr,
+            "eventUUID": "",
+            "lat": task?.pickAddrLat
+        }
+        this.pickupCurrentLocation = {
+          address:task?.pickAddr,
+          lat:task?.pickAddrLat,
+          lon:task?.pickAddrLon
+        }
+        this._appContext.selectedpickupaddressValue = this.pickupCurrentLocation;
+       
+    }else{
+      this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    }
   }
   updateTaskAssign(){
     console.log(this.updatetaskdata,this.currentAddres,"this.currentAddres");
@@ -907,9 +1039,9 @@ getaddressdetails(){
 if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata?.pickAddr){
   let updatepickaddreqr = {
     "pickAddr": {
-        "addr": this._appContext.selectedpickupaddressValue["address"],
-        "lat": this._appContext.selectedpickupaddressValue["lat"],
-        "lon": this._appContext.selectedpickupaddressValue["lon"]
+      "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
+      "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
+      "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
     },
     "taskId": this.updatetaskdata?.taskId
   }
@@ -934,6 +1066,9 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
           this._logger.info("UI","task-management updateTaskPickupAddrDetailsFromAdmin error",err?.error)
   })
 
+}else{
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 
 

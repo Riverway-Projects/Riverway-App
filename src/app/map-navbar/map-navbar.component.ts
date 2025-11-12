@@ -1,6 +1,6 @@
 import { FormArray, FormBuilder, FormControl, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Platform } from '@angular/cdk/platform';
-import { Component, ComponentFactoryResolver, EventEmitter, Inject, Injector, Input, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, EventEmitter, Inject, Injector, Input, NgZone, OnInit, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RtcService } from '../service/rtc.service';
@@ -27,6 +27,7 @@ import { Observable } from 'rxjs';
 import { GoogleMapsAPIWrapper, MapsAPILoader } from '@agm/core';
 import { GooglePlaceDirective } from 'ngx-google-places-autocomplete';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 
 export interface JavaScriptInterface {
@@ -331,6 +332,8 @@ companyaddressPopupFun(){
         this.usersList = {};
       for (let user in userList) {
         this.usersList[userList[user]['userUUID']] = userList[user];
+        this.usersList[userList[user]['userUUID']]['lastLoc'] = JSON.stringify(userList[user]?.lastLocation);
+  
         this.usersList[userList[user]['userUUID']].uniqName = userList[user].userUUID.split('User:')[1];
         this._location.userRoomSubscribe(userList[user].userUUID).subscribe(this.updateUserLocation.bind(this));
       }
@@ -1253,11 +1256,11 @@ cancelCopyConfirm() {
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isFeedbackModal") {
-      // $('#isFeedbackModal').toggleClass('show in');
-      // alert("feedback")
+      $('#isFeedbackModal').toggleClass('show in');
+      alert("feedback")
       //venu commented below line
-      // this._appContext.feedbackModal = true;
-      this.comingSoonPopup();
+      this._appContext.feedbackModal = true;
+      // this.comingSoonPopup();
     }
 
     // Manage Direction Modal Call
@@ -1843,45 +1846,103 @@ export class CompanySettingsPopup implements OnInit {
 //   allEventsData = [];
 //   ridersList = [];
 // eventData;
+nearbyPlaces: any[] = [];
   constructor(private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
     public dialogRef: MatDialogRef<CompanySettingsPopup>,
     private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader, 
-    private router?: Router) { }
+    private router?: Router,private http?:HttpClient, private ngZone?: NgZone) { }
   ngOnInit() {
+    // this.mapsAPILoader.load().then(() => {
+    //   if ('geolocation' in navigator) {
+    //     navigator.geolocation.getCurrentPosition((position) => {
+        
+    //       this.currentPosition = position;
+        
+    //       const OFFSET = 0.1;
+    //       const bounds = new google.maps.LatLngBounds(
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+    //       );
+    //       this.autocompleteOptions = {
+    //         location: new google.maps.LatLng(
+    //             this.currentPosition?.coords?.latitude,
+    //             this.currentPosition?.coords?.longitude
+    //         ),
+    //         radius: 60000, // 60 km bias toward user's location
+    //         bounds: bounds,
+    //         strictBounds: false, // Bias results without strict restrictions
+    //         // types: ["geocode"], // Prioritize addresses and places
+    //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+    //       };
+        
+
+    //     })
+    //   }
+
+    //   });
+   
     this.mapsAPILoader.load().then(() => {
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
-        
-          this.currentPosition = position;
-        
-          const OFFSET = 0.1;
-          const bounds = new google.maps.LatLngBounds(
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
-          );
-          this.autocompleteOptions = {
-            location: new google.maps.LatLng(
-                this.currentPosition?.coords?.latitude,
-                this.currentPosition?.coords?.longitude
-            ),
-            radius: 60000, // 60 km bias toward user's location
-            bounds: bounds,
-            strictBounds: false, // Bias results without strict restrictions
-            // types: ["geocode"], // Prioritize addresses and places
-          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-          };
-        
-
-        })
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            // ✅ User allowed location
+            this.initializeLocation(position.coords.latitude, position.coords.longitude);
+          },
+          (error) => {
+            console.warn("User denied location — getting IP-based location...");
+            this.getLocationFromIP(); // 🧠 Dynamic fallback
+          },
+          { timeout: 7000 }
+        );
+      } else {
+        this.getLocationFromIP();
       }
-
-      });
+    });
+   
     this.companySettingsFormVal();
     this.getcompanyDetails();
 
   }
+
+  initializeLocation(lat: number, lng: number) {
+    const OFFSET = 0.1;
+    const bounds = new google.maps.LatLngBounds(
+      new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+      new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+    );
+
+    this.autocompleteOptions = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 60000, // 60km bias
+      bounds: bounds,
+      strictBounds: false,
+    };
+
+    console.log("✅ Using location:", lat, lng);
+    
+  }
+
+  getLocationFromIP() {
+    // 🌐 Use a free IP geolocation API (dynamic)
+    this.http.get("https://ipapi.co/json/").subscribe({
+      next: (res: any) => {
+        console.log(res,"res location")
+        if (res && res.latitude && res.longitude) {
+          this.initializeLocation(res.latitude, res.longitude);
+        } else {
+          console.warn("IP location not available");
+        }
+      },
+      error: (err) => {
+        console.error("Failed to get IP location:", err);
+      }
+    });
+  }
+
+ 
+
   getcompanyDetails(){
     this._api.getCompanyDetails().subscribe((res:any)=>{
       console.log(res,"company res");
@@ -1989,12 +2050,14 @@ imageChangedEvent: any = '';
       console.log("not match")
         if (input.isTrusted) {
         this.triggerDropdown();
+       
         }
       
     }
     
   }
-  
+
+
   // Trigger the dropdown manually after paste
   onPaste(event: ClipboardEvent,placesRef): void {
     console.log("paste")
@@ -2113,18 +2176,18 @@ imageChangedEvent: any = '';
 cancelUpload(){
   this.croppedImage = '';
   this.cropImage = false;
-  if(this.companyDetailsData?.address == undefined){
+  // if(this.companyDetailsData?.address == undefined){
     this.toastr.info("please register company details")
-  }else{
+  // }else{
     this.dialogRef.close();
-  }
+  // }
 }
 closepopup(){
-  if(this.companyDetailsData?.address == undefined){
+  // if(this.companyDetailsData?.address == undefined){
     this.toastr.info("please register company details")
-  }else{
+  // }else{
     this.dialogRef.close();
-  }
+  // }
 }
 redirectHome(){
   location.reload();
@@ -2154,41 +2217,96 @@ export class CompanyAddressPopup implements OnInit {
   constructor(public dialogRef: MatDialogRef<CompanyAddressPopup>,private _api: TrackerApiService,public _appContext: ContextService,
     private formBuilder: FormBuilder,private toastr: ToastrService,
     private logger: LoggerService, @Inject(MAT_DIALOG_DATA) public data: any, 
-    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader,) { }
+    private gmapsApi?: GoogleMapsAPIWrapper,private mapsAPILoader?: MapsAPILoader,
+    private http?:HttpClient) { }
   ngOnInit() {
 
     this.companySettingsFormVal();
     this.getaddressdetails();
+    // this.mapsAPILoader.load().then(() => {
+    //   if ('geolocation' in navigator) {
+    //     navigator.geolocation.getCurrentPosition((position) => {
+        
+    //       this.currentPosition = position;
+        
+    //       const OFFSET = 0.1;
+    //       const bounds = new google.maps.LatLngBounds(
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+    //       );
+    //       this.autocompleteOptions = {
+    //         location: new google.maps.LatLng(
+    //             this.currentPosition?.coords?.latitude,
+    //             this.currentPosition?.coords?.longitude
+    //         ),
+    //         radius: 60000, // 60 km bias toward user's location
+    //         bounds: bounds,
+    //         strictBounds: false, // Bias results without strict restrictions
+    //         // types: ["geocode"], // Prioritize addresses and places
+    //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+    //       };
+        
+
+    //     })
+    //   }
+
+    //   });
     this.mapsAPILoader.load().then(() => {
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
-        
-          this.currentPosition = position;
-        
-          const OFFSET = 0.1;
-          const bounds = new google.maps.LatLngBounds(
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
-          );
-          this.autocompleteOptions = {
-            location: new google.maps.LatLng(
-                this.currentPosition?.coords?.latitude,
-                this.currentPosition?.coords?.longitude
-            ),
-            radius: 60000, // 60 km bias toward user's location
-            bounds: bounds,
-            strictBounds: false, // Bias results without strict restrictions
-            // types: ["geocode"], // Prioritize addresses and places
-          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-          };
-        
-
-        })
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            // ✅ User allowed location
+            this.initializeLocation(position.coords.latitude, position.coords.longitude);
+          },
+          (error) => {
+            console.warn("User denied location — getting IP-based location...");
+            this.getLocationFromIP(); // 🧠 Dynamic fallback
+          },
+          { timeout: 7000 }
+        );
+      } else {
+        this.getLocationFromIP();
       }
-
-      });
+    });
       
   }
+
+//near by locations
+initializeLocation(lat: number, lng: number) {
+  const OFFSET = 0.1;
+  const bounds = new google.maps.LatLngBounds(
+    new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+    new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+  );
+
+  this.autocompleteOptions = {
+    location: new google.maps.LatLng(lat, lng),
+    radius: 60000, // 60km bias
+    bounds: bounds,
+    strictBounds: false,
+  };
+
+  console.log("✅ Using location:", lat, lng);
+  
+}
+
+getLocationFromIP() {
+  // 🌐 Use a free IP geolocation API (dynamic)
+  this.http.get("https://ipapi.co/json/").subscribe({
+    next: (res: any) => {
+      console.log(res,"res location")
+      if (res && res.latitude && res.longitude) {
+        this.initializeLocation(res.latitude, res.longitude);
+      } else {
+        console.warn("IP location not available");
+      }
+    },
+    error: (err) => {
+      console.error("Failed to get IP location:", err);
+    }
+  });
+}
+
  getaddressdetails(){
   this._api.getaddressDetails().subscribe((res:any)=>{
     console.log(res,"get address");
