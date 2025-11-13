@@ -1844,6 +1844,7 @@ onCircleClick(circleData: any, index: number): void {
   data: {
     geofence: circleData,
     index: index,
+    userListData: this.riderList
   }
 }).afterClosed().subscribe((updatedFence) => {
   if (updatedFence) {

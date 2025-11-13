@@ -1,4 +1,4 @@
-import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ComponentFactoryResolver, Injector, Output, EventEmitter, ViewChild, Inject, Injectable, ElementRef, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { TrackerApiService } from '../service/tracker-api.service';
 // import { TrackerEventService } from '../service/tracker-event.service';
 import { EventService, GeoFenceEvent } from '../service/event.service';
@@ -56,7 +56,8 @@ interface DeleteGeofenceResponse {
 })
 export class GeofenceComponent implements OnInit {
   @Output() geofenceContinue = new EventEmitter<any>();
-
+@Input() userListData: any[] = [];
+  userList: any[] = []; 
   // maxGeofence = 5;
   isShowGeoFenceModalShow: boolean = false;
   searchText = "";
@@ -125,6 +126,7 @@ editPopupFun(item: any, index: number): void {
   data: {
     geofence: item,
     index: index,
+    userListData: this.riderList
   }
 }).afterClosed().subscribe((updatedFence) => {
   if (updatedFence) {
@@ -153,6 +155,7 @@ editPopupFun(item: any, index: number): void {
 });
 }
   ngOnInit() {
+    // console.log(this.userListData, "userListData Data")
     this.listenForSocketUserUpdates();
      // Watch the whole body for changes in class attributes
     this.observer = new MutationObserver((mutations) => {
@@ -192,7 +195,7 @@ editPopupFun(item: any, index: number): void {
     });
 
     this.gfListData = this._appContext.geoFenceList;
-    this.getAllUsers();
+    // this.getAllUsers();
   this.subs.push(
     this.geoFenceService.geoFenceEnter().subscribe(event => this.handleEvent(event))
   );
@@ -570,6 +573,13 @@ editPopupFun(item: any, index: number): void {
     var icon = new MapLocationIcon('id', -34.123, 78.999, 'Mala', 'gold');
     icon.setMap(this._appContext.map);
   }
+  ngOnChanges(changes: SimpleChanges){
+   if (changes['userListData'] && this.userListData) {
+    this.getAllUsers(); // ✅ use input data to trigger same flow
+  }
+
+        console.log(this.userListData, "userListData Data")
+  }
   /** 🔹 Take socket event → map gfUserUUID to userName */
 private handleEvent(event: GeoFenceEvent): void {
   const rider = this.riderList.find(r => r.userUUID === event.gfUserUUID);
@@ -684,39 +694,78 @@ listenForSocketUserUpdates() {
 
 
   getAllUsers() {
-  this.loading = true; // Start loader
+  if (!this.userListData || !Array.isArray(this.userListData) || this.userListData.length === 0) {
+    console.warn("No valid userListData found");
+    return;
+  }
 
-  this._api.getAllUsers().subscribe({
-    next: (users) => {
-      this.loading = false; // Stop loader on success
+  this.loading = true;
 
-      let userList = users['data'];
-      this.riderList = userList;
+  const userList = this.userListData;
+  this.riderList = userList; // ✅ keep old flow variable name for compatibility
+  this.userList = userList;  // ✅ new property for easy access/logging
 
-      console.log(users, "user for geofence");
-      this._logger.info("UI", "getAllusers api response", { 
-        component: "map", 
-        userUUID: this._appContext.currentUser['userUUID'], 
-        data: users 
-      });
+  console.log(this.userList, "userListData received for geofence");
 
-      this.usersList = {};
-      for (let user of userList) {
-        this.usersList[user.userUUID] = user;
-        this.usersList[user.userUUID].uniqName = user.userUUID.split('User:')[1];
-        this._location.userRoomSubscribe(user.userUUID)
-          .subscribe(this.updateUserLocation.bind(this));
-      }
-
-      this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
-      console.log(this.riderList, "riderList data");
-    },
-    error: (err) => {
-      this.loading = false; // Stop loader on error
-      console.error("Error fetching users", err);
-      // You could also show a toast/snackbar here for better UX
-    }
+  this._logger.info("UI", "userListData input received", { 
+    component: "map", 
+    userUUID: this._appContext.currentUser['userUUID'], 
+    data: userList 
   });
+
+  // ✅ rebuild usersList and set uniqName
+  this.usersList = {};
+  for (const user of userList) {
+    this.usersList[user.userUUID] = {
+      ...user,
+      uniqName: user.userUUID.split('User:')[1]
+    };
+
+    // ✅ socket subscribe (same as before)
+    this._location.userRoomSubscribe(user.userUUID)
+      .subscribe(this.updateUserLocation.bind(this));
+  }
+
+  // ✅ member count same as old logic
+  this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  this.loading = false;
+
+  console.log(this.riderList, "riderList processed from userListData");
+
+
+  // this.loading = true; // Start loader
+
+  // this._api.getAllUsers().subscribe({
+  //   next: (users) => {
+  //     this.loading = false; // Stop loader on success
+
+  //     let userList = users['data'];
+  //     this.riderList = userList;
+
+  //     console.log(users, "user for geofence");
+  //     this._logger.info("UI", "getAllusers api response", { 
+  //       component: "map", 
+  //       userUUID: this._appContext.currentUser['userUUID'], 
+  //       data: users 
+  //     });
+
+  //     this.usersList = {};
+  //     for (let user of userList) {
+  //       this.usersList[user.userUUID] = user;
+  //       this.usersList[user.userUUID].uniqName = user.userUUID.split('User:')[1];
+  //       this._location.userRoomSubscribe(user.userUUID)
+  //         .subscribe(this.updateUserLocation.bind(this));
+  //     }
+
+  //     this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  //     console.log(this.riderList, "riderList data");
+  //   },
+  //   error: (err) => {
+  //     this.loading = false; // Stop loader on error
+  //     console.error("Error fetching users", err);
+  //     // You could also show a toast/snackbar here for better UX
+  //   }
+  // });
 }
 
     // Trigger the dropdown manually after paste
@@ -1325,11 +1374,14 @@ export class EditGeofencePopup implements OnInit {
   finaladdrshow:boolean = false;
   noAddressFound: boolean = false;
   loading:boolean = false;
+  locationSubs: any[] = [];
+  userListData: any[] = [];
   constructor(public dialogRef: MatDialogRef<EditGeofencePopup>, dialog: MatDialog, @Inject(MAT_DIALOG_DATA) public data: any,
   private userUpdateService: UserUpdateService, private toaster: ToastrService,
     private _logger: LoggerService, private formBuilder: FormBuilder, private fb: FormBuilder,
   public _appContext: ContextService,private _api: TrackerApiService,
   private _location: LocationEventService, private mapsAPILoader?: MapsAPILoader) {
+     this.userListData = data?.userListData || []; 
       this.editGeofenceForm = this.fb.group({
       name: ['', Validators.required],
       address: ['', Validators.required],
@@ -1344,6 +1396,7 @@ export class EditGeofencePopup implements OnInit {
       active: [''],
       gfUsers: this.fb.array([]),
     });
+    
      }
 
 
@@ -1482,22 +1535,59 @@ export class EditGeofencePopup implements OnInit {
   }
   //get all user api function start
   getRidersFun(){
-  this.loading = true;
-  // alert("Get all Users")
-  this._api.getAllUsers().subscribe((users) => {
-    const userList = users['data'];
-    this.riderList = userList;
-      this.loading = false;
-    userList.forEach(user => {
-      this.usersList[user.userUUID] = {
-        ...user,
-        uniqName: user.userUUID.split('User:')[1]
-      };
-      this._location.userRoomSubscribe(user.userUUID).subscribe(this.updateUserLocation.bind(this));
-    });
+  if (!this.userListData || !Array.isArray(this.userListData) || this.userListData.length === 0) {
+    console.warn("⚠️ No valid userListData available");
+    return;
+  }
 
-    this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  this.loading = true;
+
+  // 🧹 Clear old socket subscriptions if they exist
+  if (this.locationSubs && this.locationSubs.length) {
+    this.locationSubs.forEach(sub => sub.unsubscribe());
+    this.locationSubs = [];
+  }
+
+  const userList = this.userListData;
+
+  // ✅ Maintain same variable names for compatibility
+  this.riderList = userList;
+  this.usersList = {};
+
+  userList.forEach(user => {
+    this.usersList[user.userUUID] = {
+      ...user,
+      uniqName: user.userUUID.split('User:')[1]
+    };
+
+    // ✅ Subscribe to user socket only once
+    const sub = this._location.userRoomSubscribe(user.userUUID)
+      .subscribe(this.updateUserLocation.bind(this));
+    this.locationSubs.push(sub);
   });
+
+  this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  this.loading = false;
+
+  console.log(this.riderList, "✅ riderList processed from userListData");
+
+
+  // this.loading = true;
+  // // alert("Get all Users")
+  // this._api.getAllUsers().subscribe((users) => {
+  //   const userList = users['data'];
+  //   this.riderList = userList;
+  //     this.loading = false;
+  //   userList.forEach(user => {
+  //     this.usersList[user.userUUID] = {
+  //       ...user,
+  //       uniqName: user.userUUID.split('User:')[1]
+  //     };
+  //     this._location.userRoomSubscribe(user.userUUID).subscribe(this.updateUserLocation.bind(this));
+  //   });
+
+  //   this.MEMBERSCOUNT = String(Object.keys(this.usersList).length);
+  // });
   }
   //get all user api function end
       // Trigger the dropdown manually after paste
