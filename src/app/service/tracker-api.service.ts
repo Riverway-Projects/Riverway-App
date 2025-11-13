@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Utility } from 'src/assets/util';
 import { tap } from 'rxjs/operators';
 import { LoggerService } from './logger/logger.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -64,7 +64,8 @@ export class TrackerApiService {
   useraddedfitboundshow:boolean = false;
   userControlObs = new BehaviorSubject(false);
   headerDialogMin = new BehaviorSubject(false);
-
+  private verifyEmailTrigger = new Subject<void>();
+  verifyEmail$ = this.verifyEmailTrigger.asObservable();
   constructor(private _http: HttpClient, private _logger: LoggerService) {
     this.util = new Utility();
     var utility = this.util;
@@ -104,6 +105,9 @@ export class TrackerApiService {
     this.createTaskEndpoint = utility.getTaskUrl('createTask');
   }
 
+  triggerVerifyEmail() {
+    this.verifyEmailTrigger.next();
+  }
   log(dataname, data) {
     console.log('Api Events:' + dataname, data);
   }
@@ -1462,6 +1466,17 @@ exitGroup(data){
    //get the plans list
    getSubscriptionlist() {
     let url = this.util.getTrackerApiSocketUrl(`payment/plans`);
+    return this._http.get(url, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => this.log('get task assign data', data),
+        error => this.error('get task assign data', error)
+      )
+    );
+  }
+  getSubscriptionByEmail(email){
+    let url = this.util.getTrackerApiSocketUrl(`payment/subscription?email=${email}`);
     return this._http.get(url, {
       withCredentials: true
     }).pipe(

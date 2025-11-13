@@ -20,6 +20,7 @@ import {
   SocialUser,
   GoogleLoginProvider
 } from '@abacritt/angularx-social-login';
+import { Subscription } from "rxjs";
 declare global {
   interface Window { google: any; }
 }
@@ -66,6 +67,7 @@ export class HeaderComponent implements OnInit {
   registerErrorMessage = '';
   registerError = false;
   @Output() customerUpdateAddress = new EventEmitter<any>();
+  private verifyEmailSub?: Subscription;
   constructor(
     public appContext: ContextService,
     // private dialog: MatDialog,
@@ -174,18 +176,18 @@ export class HeaderComponent implements OnInit {
       this.promptEvent = event;
     });
 
-    this.appContext.verifyEmailTrigger.subscribe((data) => {
-      if (data == "") return;
+    // this.appContext.verifyEmailTrigger.subscribe((data) => {
+    //   if (data == "") return;
 
-      if (data == "close") {
-        this.showRegister = false;
-        return;
-      }
+    //   if (data == "close") {
+    //     this.showRegister = false;
+    //     return;
+    //   }
 
-      if (data !== "") {
-        this.showRegister = true;
-      }
-    });
+    //   if (data !== "") {
+    //     this.showRegister = true;
+    //   }
+    // });
 
     if (window.innerWidth < 992) {
       this.isMobileDevice = true;
@@ -222,6 +224,13 @@ export class HeaderComponent implements OnInit {
       })
 
      
+    });
+
+    this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe(() => {
+      if(this.appContext?.currentUser?.email == undefined){
+        this.verifyEmail();
+      }
+      
     });
 
   }
@@ -547,6 +556,9 @@ logout(){
 
   updateAddress(){
     this.customerUpdateAddress.emit();
+  }
+  ngOnDestroy() {
+    this.verifyEmailSub?.unsubscribe(); // clean up
   }
 }
 
