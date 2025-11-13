@@ -506,8 +506,9 @@ circleListenersInitialized = false;
          
         }
         users['data'][i]['taskAssignList'] = [];
-        users['data'][i]['utcTS'] = new Date(Number(users['data'][i]['lastLocation']['timestamp'])).toISOString();
-        users['data'][i]['lastLoc'] = JSON.stringify(users['data'][i]['lastLocation'])
+        users['data'][i]['utcTS'] = users['data'][i]?.lastLocation?.timestamp ? new Date(Number(users['data'][i].lastLocation.timestamp)).toISOString(): null;
+        users['data'][i]['lastLoc'] = users['data'][i]?.lastLocation ? JSON.stringify(users['data'][i].lastLocation) : null;
+
         users['data'][i]['isStatus'] = false;
         users['data'][i]['isGreyOut'] = false;
         users['data'][i]['infoSelected'] = false;
