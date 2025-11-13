@@ -1257,19 +1257,18 @@ cancelCopyConfirm() {
     // Manage Direction Modal Call
     if (ModalStatusCall === "isFeedbackModal") {
       $('#isFeedbackModal').toggleClass('show in');
-      alert("feedback")
-      //venu commented below line
+      
       this._appContext.feedbackModal = true;
       // this.comingSoonPopup();
     }
 
     // Manage Direction Modal Call
     if (ModalStatusCall === "isReportIssueModal") {
-      // $('#isReportIssueModal').toggleClass('show in');
+      $('#isReportIssueModal').toggleClass('show in');
       // alert("issue report")
-      //venu commented below line
+    
       //this._appContext.reportIssueModal = true;
-      this.comingSoonPopup();
+      // this.comingSoonPopup();
     }
 
   }

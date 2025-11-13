@@ -1245,11 +1245,10 @@ if(this._appContext.selectedpickupaddressValue["address"] != this.updatetaskdata
         // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
         "description" : this.assignTaskForm.value.description,
         "pickAddr": {
-          "addr": this._appContext.selectedpickupaddressValue?.address,
-          "lat": this._appContext.selectedpickupaddressValue?.lat,
-          "lon": this._appContext.selectedpickupaddressValue?.lon
+          "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address :this._appContext.selectedpickupaddressValue?.address,
+          "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
+          "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
       }
-        // "assignToRider": this.assignTaskForm.value.assignToRider,
     },
     "rrAssign": this.assignTaskForm?.value?.taskType == 'auto' ? true:false,
     }
