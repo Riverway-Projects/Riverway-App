@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test404 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test409 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -293,7 +293,7 @@
       [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn">Register</button>
     <button nz-button *ngIf="registerFlow == 1" nzType="primary" (click)="registerOTPVerify()"
       [nzLoading]="isConfirmLoading" class="w-50 float-start custom-btn" [disabled]="otpRegisterControl?.invalid || emailControl?.invalid">Verify</button>
-    <div *ngIf="registerFlow == 1" class="reSend-Otp">
+    <div *ngIf="registerFlow == 1" class="reSend-Otp-div">
       <button 
       (click)="registerResendotp()" 
       [disabled]="emailControl?.invalid" 
@@ -451,7 +451,7 @@
     <button nz-button nzType="default" (click)="closeLogin()" class="w-50 float-start custom-btn">Cancel</button>
     <button *ngIf="loginFlow == 1"nz-button nzType="primary" [nzLoading]="isLoginLoading" (click)="verifyOTP()" class="w-50 float-start custom-btn" [disabled]="loginotpControl?.invalid">Verify</button>
    <button *ngIf="loginFlow != 1" nz-button [nzLoading]="isLoginLoading" nzType="primary" (click)="login()" class="w-50 float-start custom-btn" [disabled]="loginEmailControl?.invalid">Login</button>
-   <div *ngIf="loginFlow == 1" class="reSend-Otp">
+   <div *ngIf="loginFlow == 1" class="reSend-Otp-div">
     <button 
     (click)="loginResendotp()" 
     [disabled]="loginEmailControl?.invalid" 

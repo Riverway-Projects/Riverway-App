@@ -62,9 +62,11 @@
 /* media query start*/
 @media only screen and (max-width: 767px){
 #isFeedbackModal .modal-content {
-    overflow: scroll;
-    height: calc(88vh - 70px) !important;
-    margin-top: 8% !important;
+    overflow: auto !important;
+    // height: calc(88vh - 70px) !important;
+    height: calc(71vh - 100px) !important;
+    // margin-top: 8% !important;
+    overflow-x: hidden !important;
 }
 .modal1{
     z-index: 0 !important;

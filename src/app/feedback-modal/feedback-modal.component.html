@@ -7,36 +7,14 @@
       <div class="modal-header clearfix">
         <h4 class="modal-title pull-left">Feedback</h4>
         <!-- (click)="closeModalWithComponent('isFeedbackModal')" -->
-        <button type="button" class="close pull-right" aria-label="Close"
+        <button (click)="closeModalWithComponent('isFeedbackModal')" type="button" class="close pull-right" aria-label="Close"
            matDialogClose>
           <i class="fa fa-close"></i>
         </button>
       </div>
-      <form  class="row popup-body-scroll" [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
+      <form  class="row popup-body-scroll px-3" [formGroup]="feedbackForm" (ngSubmit)="FormFeedBackData()">
         <div class="modal-body body-content">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
-            <div class="form-group">
-              <label>Comment</label>
-              <textarea id="feedbackComment" class="form-control text-area" rows="4" cols="50" placeholder="Please enter your comments here"
-                formControlName="feedbackComment"
-                [ngClass]="{ 'is-invalid': submitted && f.feedbackComment.errors }"></textarea>
-              <div *ngIf="submitted && f.feedbackComment.errors" class="invalid-feedback">
-                <div *ngIf="f.feedbackComment.errors.required">Enter your Comment.</div>
-              </div>
-            </div>
-            <div class="form-group">
-              <div>
-                <label>Rate us</label>
-              </div>
-              <div class="rating-container">
-                <i id="feedbackRating1" (click)="getRating('1')" class="fa fa-star"></i>
-                <i id="feedbackRating2" (click)="getRating('2')" class="fa fa-star"></i>
-                <i id="feedbackRating3" (click)="getRating('3')" class="fa fa-star"></i>
-                <i id="feedbackRating4" (click)="getRating('4')" class="fa fa-star"></i>
-                <i id="feedbackRating5" (click)="getRating('5')" class="fa fa-star"></i>
-                <span id="FeedbackRatingValue" class="rating-val">nothing</span>
-              </div>
-            </div>
             <div class="form-group">
               <label>Name</label>
               <input id="feedbackFullName" type="text" class="form-control" formControlName="feedbackFullName"
@@ -63,6 +41,28 @@
                 <div *ngIf="f.feedbackEmailId.errors.pattern">Please enter valid email</div>
               </div>
             </div>
+            <div class="form-group">
+              <div>
+                <label>Rate us</label>
+              </div>
+              <div class="rating-container">
+                <i id="feedbackRating1" (click)="getRating('1')" class="fa fa-star"></i>
+                <i id="feedbackRating2" (click)="getRating('2')" class="fa fa-star"></i>
+                <i id="feedbackRating3" (click)="getRating('3')" class="fa fa-star"></i>
+                <i id="feedbackRating4" (click)="getRating('4')" class="fa fa-star"></i>
+                <i id="feedbackRating5" (click)="getRating('5')" class="fa fa-star"></i>
+                <span id="FeedbackRatingValue" class="rating-val">nothing</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Comment</label>
+              <textarea id="feedbackComment" class="form-control text-area" rows="4" cols="50" placeholder="Please enter your comments here"
+                formControlName="feedbackComment"
+                [ngClass]="{ 'is-invalid': submitted && f.feedbackComment.errors }"></textarea>
+              <div *ngIf="submitted && f.feedbackComment.errors" class="invalid-feedback">
+                <div *ngIf="f.feedbackComment.errors.required">Enter your Comment.</div>
+              </div>
+            </div>
           </div>
         </div>
       </form>
@@ -78,9 +78,9 @@
             <button class="btn btn-primary">Register</button>
         </div>
       </form> -->
-      <div class="modal-footer row">
+      <div class="modal-footer p-0 m-0">
         <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isFeedbackModal')" >Submit</button> -->
-        <button id="feedbackSubmitBtn" class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
+        <button id="feedbackSubmitBtn" class="btn btn-primary  float-right mbl-btn m-0">Submit</button>
       </div>
     </div>
   </div>

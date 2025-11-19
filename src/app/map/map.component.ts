@@ -38,6 +38,7 @@ import { CompanyAddressPopup, CompanySettingsPopup } from '../map-navbar/map-nav
 import { GeofenceinfowindowComponent } from '../geofence/geofenceinfowindow/geofenceinfowindow.component';
 import { EditGeofencePopup, GeofenceService } from '../geofence/geofence.component';
 import { animate, style, transition, trigger } from '@angular/animations';
+import { HttpClient } from '@angular/common/http';
  
 // declare var openLinkChrome: any;
 // declare var openLinkFirefox: any;
@@ -214,6 +215,7 @@ mobileEditField:boolean = false;
   taskAssignShow:boolean = false;
   userInfoShow:boolean = true;
   riderListForm: FormGroup;
+  pickupCurrentLocation;
   TaskAssignData = [
     {id:1,email:"venu1@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
     {id:2,email:"venu2@elpis.com",mobile:"9945451998",address:"3rd Floor, No. 102, 1, Mahadevapura, Bengaluru-560016"},
@@ -363,7 +365,8 @@ circleListenersInitialized = false;
      private mapsAPILoader: MapsAPILoader,
     private toastr: ToastrService,private cdref: ChangeDetectorRef,public dialog: MatDialog,
     private trackerApiSocketService: TrackerApiSocketService,private _geofenceService?: GeofenceService,
-    private domsanitizer?: DomSanitizer, private dialogRef?: MatDialogRef<EditGeofencePopup>
+    private domsanitizer?: DomSanitizer, private dialogRef?: MatDialogRef<EditGeofencePopup>,
+    private http?:HttpClient
   ) {
  
     this._appContext['lastandroidUpdatedTime'] = 0;
@@ -386,41 +389,7 @@ circleListenersInitialized = false;
     });
     this.lobservable = this._locationservice.getObservable();
  
-    // this.trackerEventService.publishGfAg(this._appContext.currentUser['userUUID']).subscribe((data) => {
-      // this.trackerEventService.publishGF(data);
-    // });
- // Debounce events: only trigger after 1s of no drag
-//  this.centerChange$
-//       .pipe(
-//         debounceTime(1000),
-//         switchMap(({ event, index }) => {
-//           const gf = this.gfListData[index];
-
-//           // update lat/lng
-//           gf.centre.lat = event.lat;
-//           gf.centre.lon = event.lng;
-
-//           // set updating flag
-//           this.updating.add(index);
-
-//           // return observable of geolocation (fallback to '')
-//           return this.mapService.getGeoLocation({ lat: event.lat, lng: event.lng })
-//             .pipe(
-//               catchError(() => of('')), // fallback to empty string
-//               switchMap((address) => {
-//                 gf.centre.addr = address;
-//                 return of(index); // pass index to next subscribe
-//               })
-//             );
-//         })
-//       )
-//       .subscribe((index) => {
-//         // only call API if not already completed for this drag
-//         if (this.updating.has(index)) {
-//           this.saveGeofenceUpdate(index);
-//           this.updating.delete(index);
-//         }
-//       });
+  
   }
  
   ngAfterViewInit() {
@@ -428,40 +397,6 @@ circleListenersInitialized = false;
   
   }
 
-
-//    setupCircleEvents() {
-//     this.mapsAPILoader.load().then(() => {
-//       const circles = this.circleDirectives.toArray();
-// console.log(circles,"circles")
-//       if (!circles.length) {
-//         console.warn('No circles found yet');
-//         return;
-//       }
-
-//       circles.forEach((circleDirective, index) => {
-//         const nativeCircle = circleDirective['_circle'];
-//         const item = this.gfListData[index];
-//         console.log(nativeCircle,circleDirective['_circle'],"circleDirective['_circle']")
-// console.log(item,"item")
-//         if (nativeCircle && item) {
-//           alert("if")
-//           nativeCircle.addListener('center_changed', () => {
-//             alert("center")
-//             const center = nativeCircle.getCenter();
-//             this.onCenterChanged(item, {
-//               lat: center.lat(),
-//               lng: center.lng()
-//             });
-//           });
-
-//           nativeCircle.addListener('radius_changed', () => {
-//             const radius = nativeCircle.getRadius();
-//             this.onRadiusChanged(item, radius);
-//           });
-//         }
-//       });
-//     });
-//   }
 
   ngOnInit() {
       this._geofenceService.refreshGeofences$.subscribe((refresh) => {
@@ -480,7 +415,7 @@ circleListenersInitialized = false;
     setTimeout(() => {
       this.moreRiderInfo = true;
     }, 2000);
-let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
+      let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._appContext.currentUser.userUUID, userId: this._appContext.currentUser.userUUID, eventName:this._appContext.eventData['eventName'], userName: this._appContext.currentUser['userName'], source: "web" }
            this._event.groupEventsSubscribe(edata);
            this.locservice.groupEventsSubscribe(edata);
            
@@ -493,258 +428,273 @@ let edata  = { eventId: this._appContext.eventData['eventUUID'], userUUID:this._
     this.riderMoreInfoFormVal();
     this.riderListFormVal();
     this.taskAssignForm();
-    this.mapsAPILoader.load().then(() => {
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
-         let latLng2 = {
-          lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
-          accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
-          heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
-          userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
-          currentTS: new Date().getTime()
-        };
-          this.currentPosition = position;
+    // this.mapsAPILoader.load().then(() => {
+    //   if ('geolocation' in navigator) {
+    //     navigator.geolocation.getCurrentPosition((position) => {
+    //      let latLng2 = {
+    //       lastLoc: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude }),
+    //       accuracy: position.coords.accuracy, altitude: position.coords.altitude, altitudeAccuracy: position.coords.altitudeAccuracy,
+    //       heading: position.coords.heading, speed: position.coords.speed, loctimestamp: position.timestamp,
+    //       userName: this.userObj['userName'], userUUID: this.userObj['userUUID'], eventId: this.eventObj['eventUUID'],
+    //       currentTS: new Date().getTime()
+    //     };
+    //       this.currentPosition = position;
         
-          const OFFSET = 0.1;
-          const bounds = new google.maps.LatLngBounds(
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
-            new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
-          );
-          this.autocompleteOptions = {
-            location: new google.maps.LatLng(
-                this.currentPosition?.coords?.latitude,
-                this.currentPosition?.coords?.longitude
-            ),
-            radius: 60000, // 60 km bias toward user's location
-            bounds: bounds,
-            strictBounds: false, // Bias results without strict restrictions
-            // types: ["geocode"], // Prioritize addresses and places
-          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-          };
+    //       const OFFSET = 0.1;
+    //       const bounds = new google.maps.LatLngBounds(
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude - OFFSET, this.currentPosition?.coords?.longitude - OFFSET), // Southwest
+    //         new google.maps.LatLng(this.currentPosition?.coords?.latitude + OFFSET, this.currentPosition?.coords?.longitude + OFFSET)  // Northeast
+    //       );
+    //       this.autocompleteOptions = {
+    //         location: new google.maps.LatLng(
+    //             this.currentPosition?.coords?.latitude,
+    //             this.currentPosition?.coords?.longitude
+    //         ),
+    //         radius: 60000, // 60 km bias toward user's location
+    //         bounds: bounds,
+    //         strictBounds: false, // Bias results without strict restrictions
+    //         // types: ["geocode"], // Prioritize addresses and places
+    //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+    //       };
 
-          console.log(this.currentPosition,"this.currentPosition")
-          this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
-          if(this.currentPosition){
-          this._api.getAllUsersForEvent().subscribe((users) => {
-            let userList = users['data'];
-            this.riderList = users['data'];
-            this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
-            // for (let user in userList) {
-            //   if (userList[user]['userUUID'] != this.userObj['userUUID']) {
-            //     localStorage.setItem(userList[user]['userUUID'],"");
-            //     // var sdata = { eventId: this._appContext.eventData['eventUUID'],userId:userList[user]['userUUID'], userUUID: userList[user]['userUUID'], eventName: this._appContext.eventData['eventName'], userName: userList[user]['userName'], source: "web" }
-            //     // if (this._appContext.iotadmin == true) {
-            //       // this.locservice.userEventsSubscribe(sdata);
-            //     //  this._event.userEventsSubscribe(sdata);
-            //     // }
-           
-            //   }
-            //   this._appContext.userDict[userList[user]['userUUID']] = userList[user];
-            // }
-            let lati:any = this.currentPosition?.coords?.latitude
-            let long:any = this.currentPosition?.coords?.longitude
-          let lastLoc = {lat:lati,lng:long};
-         
-          for(let i = 0;i< users['data']?.length;i++){
-              if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
-                this.lat = lati;
-                this.lng = long;
-                // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
-                this.currentUserDataMap = users['data'][i];
-                if(this.currentUserDataMap?.trackFrom == undefined){
-                  this.currentUserDataMap["trackFrom"] = "web";
-                  users['data'][i]["trackFrom"] = "web";
-                }
-                this._logger.info("mapcomponent-currentuserdetails","current user details",{userUUID:users['data'][i].userUUID,trackfrom:this.currentUserDataMap["trackFrom"]})
-                this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
-                this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
-                let obj = {
-                  "lastLoc": JSON.stringify({ lat: position.coords.latitude, lng:position.coords.longitude }),
-                  "accuracy": position.coords.accuracy,
-                  "altitude": position.coords.altitude,
-                  "altitudeAccuracy": position.coords.altitudeAccuracy,
-                  "heading": position.coords.heading,
-                  "speed": position.coords.speed,
-                  "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
-                  "locTS": position.timestamp,
-                  "utcTS" : new Date().toISOString()
-                }
-                if(this.currentUserDataMap["trackFrom"] == "web"){
-                this.locservice.updateSocketLocation(obj);
-                }
-              }else{
-               
-              }
-              users['data'][i]['taskAssignList'] = [];
-              users['data'][i]['utcTS'] = new Date().toDateString();
-              users['data'][i]['isStatus'] = false;
-              users['data'][i]['isGreyOut'] = false;
-              users['data'][i]['infoSelected'] = false;
-              users['data'][i]['errorSelected'] = false;
-              users['data'][i]['locationDelaySelected'] = false;
-              users['data'][i]['taskApprovalShow'] = false;
-              users['data'][i]['taskApprovalData'] = null;
-              users['data'][i]['taskAssignShow'] = false;
-              users['data'][i]['userInfoShow'] = true;
-              users['data'][i]['markerShow'] = false;
-              users['data'][i]['visible'] = true;
-              users['data'][i]['selectedTask'] = 0;
-           
-              let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
-               eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
-              this._event.userEventsSubscribe(udata);
-              this.locservice.userEventsSubscribe(udata);
-               this.locservice.userRoomSubscribe(users['data'][i].userUUID).
-               subscribe(this.updateUserLocation.bind(this))
-            }
-            this.userListData = users['data'];
-            this.trackFromBrowser();
-             let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
-      if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-        this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
-      this._logger.info("mapcomponent-getTaskAssignData initial status 0","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
-    for(let i = 0; i < this.userListData?.length;i++){
-      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-      this.userListData[i]['taskAssignList'] = res?.taskList;
-      this.userListData[i]['taskAssignPopup'] = res?.taskList;
-        for(let j = 0;j < this.userListData[i]['taskAssignPopup']?.length;j++){
-          if(this.userListData[i]['taskAssignPopup'][j]['taskStatus'] == 0){
-            this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
-            this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
-            this.audio?.nativeElement?.play();
-           
+    //       console.log(this.currentPosition,"this.currentPosition")
+    //       this._logger.info("mapcomponent-getting location from browser","getting location from browser initial",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']})
+    //       // if(this.currentPosition){
+        
+    //     // }
+    //     });
+    //   }
+     
+    // });
+
+    this._api.getAllUsersForEvent().subscribe((users) => {
+      let userList = users['data'];
+      this.riderList = users['data'];
+      this._logger.info("UI", "getAllusers api response", { component: "map", userUUID: this._appContext.currentUser['userUUID'],userscount:userList.length});
+      let lati:any = this.currentPosition?.coords?.latitude ? this.currentPosition?.coords?.latitude: null;
+      let long:any = this.currentPosition?.coords?.longitude ? this.currentPosition?.coords?.longitude: null;
+    let lastLoc = {lat:lati,lng:long};
+   console.log(lastLoc,"lastLoc checking")
+    for(let i = 0;i< users['data']?.length;i++){
+        if(users['data'][i].userUUID == this._appContext.currentUser.userUUID){
+          this.lat = lati;
+          this.lng = long;
+          // users['usersData'][i]['lastLoc'] = JSON.stringify(lastLoc);
+          this.currentUserDataMap = users['data'][i];
+          if(this.currentUserDataMap?.trackFrom == undefined){
+            this.currentUserDataMap["trackFrom"] = "web";
+            users['data'][i]["trackFrom"] = "web";
           }
+          this._logger.info("mapcomponent-currentuserdetails","current user details",{userUUID:users['data'][i].userUUID,trackfrom:this.currentUserDataMap["trackFrom"]})
+          this.emailForm.controls['email']?.setValue(this.currentUserDataMap?.useremail ? this.currentUserDataMap?.useremail : null);
+          this.mobileForm.controls['mobile']?.setValue(this.currentUserDataMap?.usermobile ? this.currentUserDataMap?.usermobile : null);
+          // let obj = {
+          //   "lastLoc": null,
+          //   "accuracy":null,
+          //   "altitude": null,
+          //   "altitudeAccuracy":null,
+          //   "heading":null,
+          //   "speed":null,
+          //   "locTZ":Intl.DateTimeFormat().resolvedOptions().timeZone,
+          //   "locTS": null,
+          //   "utcTS" : new Date().toISOString()
+          // }
+          // if(this.currentUserDataMap["trackFrom"] == "web"){
+          // // this.locservice.updateSocketLocation(obj);
+          // }
+        }else{
+         
         }
+        users['data'][i]['taskAssignList'] = [];
+        users['data'][i]['utcTS'] = users['data'][i]?.lastLocation?.timestamp ? new Date(Number(users['data'][i].lastLocation.timestamp)).toISOString(): null;
+        users['data'][i]['lastLoc'] = users['data'][i]?.lastLocation ? JSON.stringify(users['data'][i].lastLocation) : null;
+
+        users['data'][i]['isStatus'] = false;
+        users['data'][i]['isGreyOut'] = false;
+        users['data'][i]['infoSelected'] = false;
+        users['data'][i]['errorSelected'] = false;
+        users['data'][i]['locationDelaySelected'] = false;
+        users['data'][i]['taskApprovalShow'] = false;
+        users['data'][i]['taskApprovalData'] = null;
+        users['data'][i]['taskAssignShow'] = false;
+        users['data'][i]['userInfoShow'] = true;
+        users['data'][i]['markerShow'] = false;
+        users['data'][i]['visible'] = true;
+        users['data'][i]['selectedTask'] = 0;
+     
+        let udata = { eventId: this._appContext.eventData['eventUUID'],userId:users['data'][i]['userUUID'], userUUID: users['data'][i]['userUUID'],
+         eventName: this._appContext.eventData['eventName'], userName: users['data'][i]['userName'], source: "web" };
+       console.log(udata,"udata")
+         this._event.userEventsSubscribe(udata);
+        this.locservice.userEventsSubscribe(udata);
+         this.locservice.userRoomSubscribe(users['data'][i].userUUID).
+         subscribe(this.updateUserLocation.bind(this))
       }
+      this.userListData = users['data'];
+      this.trackFromBrowser();
+       let currentuserUUID = this._appContext.currentUser.userUUID.split(':')[1];
+if(this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+  this._api.getTaskAssignData(currentuserUUID,0).subscribe((res:any)=>{
+this._logger.info("mapcomponent-getTaskAssignData initial status 0","getTaskAssignData API response", { component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
+for(let i = 0; i < this.userListData?.length;i++){
+if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+this.userListData[i]['taskAssignList'] = res?.taskList;
+this.userListData[i]['taskAssignPopup'] = res?.taskList;
+  for(let j = 0;j < this.userListData[i]['taskAssignPopup']?.length;j++){
+    if(this.userListData[i]['taskAssignPopup'][j]['taskStatus'] == 0){
+      this.userListData[i]['taskAssignPopup'][j]['taskApprovalData'] = true;
+      this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
+      this.audio?.nativeElement?.play();
      
     }
-   
-  },err=>{
-    this._logger.error("mapcomponent-getTaskAssignData error initial status 0","getTaskAssignData API error",{ error:err?.error});
-        })
+  }
+}
+
+}
+
+},err=>{
+this._logger.error("mapcomponent-getTaskAssignData error initial status 0","getTaskAssignData API error",{ error:err?.error});
+  })
 //its related to task accepted data
-        this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
-    this._logger.info("mapcomponent-getTaskAssignData initial status 1","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
-    for(let i = 0; i < this.userListData?.length;i++){
-      this.userListData['selectedTask'] = 1;
-      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-      // this.userListData[i]['taskAssignList'] = res?.taskList;
-      this.userListData[i]['taskInprogressPopup'] = res?.taskList;
-        for(let j = 0;j < this.userListData[i]['taskInprogressPopup']?.length;j++){
-          if(this.userListData[i]['taskInprogressPopup'][j]['taskStatus'] == 1){
-            this.userListData[i]['taskInprogressPopup'][j]['taskInprogressData'] = true;
-            console.log( this.userListData[i]['taskInprogressPopup']," this.userListData[i]['taskInprogressPopup']")
-            // this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
-            // this.audio?.nativeElement?.play();
+  this._api.getTaskAssignData(currentuserUUID,1).subscribe((res:any)=>{
+this._logger.info("mapcomponent-getTaskAssignData initial status 1","getTaskAssignData api response",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],data:res});
+for(let i = 0; i < this.userListData?.length;i++){
+this.userListData['selectedTask'] = 1;
+if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+// this.userListData[i]['taskAssignList'] = res?.taskList;
+this.userListData[i]['taskInprogressPopup'] = res?.taskList;
+  for(let j = 0;j < this.userListData[i]['taskInprogressPopup']?.length;j++){
+    if(this.userListData[i]['taskInprogressPopup'][j]['taskStatus'] == 1){
+      this.userListData[i]['taskInprogressPopup'][j]['taskInprogressData'] = true;
+      console.log( this.userListData[i]['taskInprogressPopup']," this.userListData[i]['taskInprogressPopup']")
+      // this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
+      // this.audio?.nativeElement?.play();
+     
+    }
+  }
+}
+
+}
+
+console.log("zooming")
+this.zoom =14;
+this._api.userControl = false;
+// this._api.userControlObs.next(false);
+
+
+},err=>{
+this._logger.error("mapcomponent-getTaskAssignData API error","getTaskAssignData API error",{error:err?.error});
+  })
+
+//its related to task inprogress data
+  this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
+this._logger.info("mapcomponent-getTaskAssignData initial status 3","getTaskAssignData API response",{data:res});
+// for(let i = 0; i < this.userListData?.length;i++){
+// if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+// this.userListData[i]['taskAssignList'] = res?.taskList;
+// this.userListData[i]['taskInprogressPopup'] = res?.taskList;
+  // for(let j = 0;j < this.userListData[i]['taskInprogressPopup']?.length;j++){
+  //   if(this.userListData[i]['taskInprogressPopup'][j]['taskStatus'] == 1){
+  //     this.userListData[i]['taskInprogressPopup'][j]['taskInprogressData'] = true;
+  //     this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
+  //     this.audio?.nativeElement?.play();
+     
+  //   }
+  // }
+// }
+
+// }
+
+// let userData = this.userListData;
+for(let i = 0; i < this.userListData?.length;i++){
+if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
+  this.userListData[i]['selectedTask'] = 3;
+this.userListData[i]['taskAssignList'] = res?.taskList;
+this.currentTaskData = res?.taskList[0];
+  for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
+    this.customerDetails.push(this.userListData[i]['taskAssignList'][j]);
+    let evTaskId = {
+      taskId:this.userListData[i]['taskAssignList'][j].taskId
+    }
+    this._event.taskSubscribe(evTaskId);
+    this.locservice.taskSubscribe(evTaskId);
+    let comp = JSON.parse(this.userListData[i].lastLoc);
+    this.origin = comp;
+    this.deliveryloc = comp;
+    this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
+    lng:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLon'])};
+      let service:any = new google.maps.DistanceMatrixService();
+      let req =  {
+        origins: [this.deliveryloc],
+        destinations: [this.destination],
+        travelMode: google.maps.TravelMode.DRIVING,
+        unitSystem: google.maps.UnitSystem.METRIC,
+        avoidHighways: false,
+        avoidTolls: false,
+      }
+      service.getDistanceMatrix(req).then((response) => {
+        this.distanceData = response?.rows[0]?.elements[0];
+        let taskId = this.userListData[i]['taskAssignList'][j].taskId;
+        let dir = {taskId :taskId, distance: this.distanceData,utcTS : new Date().toISOString()}
+        this.locservice.directionsUpdatedEmit(dir);
+        if(this.distanceData?.distance?.value < 100){
+          let data = 'User:'+this.currentTaskData?.taskerId;
+          if(this._appContext.currentUser.userUUID == data){
+              this.endShow = true;
+          }else{
            
           }
         }
-      }
-     
-    }
-   
-    console.log("zooming")
-    this.zoom =14;
-    this._api.userControl = false;
-    // this._api.userControlObs.next(false);
-   
-   
-  },err=>{
-    this._logger.error("mapcomponent-getTaskAssignData API error","getTaskAssignData API error",{error:err?.error});
-        })
- 
-  //its related to task inprogress data
-        this._api.getTaskAssignData(currentuserUUID,3).subscribe((res:any)=>{
-    this._logger.info("mapcomponent-getTaskAssignData initial status 3","getTaskAssignData API response",{data:res});
-    // for(let i = 0; i < this.userListData?.length;i++){
-      // if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-      // this.userListData[i]['taskAssignList'] = res?.taskList;
-      // this.userListData[i]['taskInprogressPopup'] = res?.taskList;
-        // for(let j = 0;j < this.userListData[i]['taskInprogressPopup']?.length;j++){
-        //   if(this.userListData[i]['taskInprogressPopup'][j]['taskStatus'] == 1){
-        //     this.userListData[i]['taskInprogressPopup'][j]['taskInprogressData'] = true;
-        //     this.audioPath ="https://notificationsounds.com/storage/sounds/file-sounds-881-look-this-is-what-i-was-talking-about.mp3";
-        //     this.audio?.nativeElement?.play();
-           
-        //   }
-        // }
-      // }
-     
-    // }
-   
-    // let userData = this.userListData;
-    for(let i = 0; i < this.userListData?.length;i++){
-      if(this.userListData[i].userUUID == this._appContext.currentUser.userUUID && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator){
-        this.userListData[i]['selectedTask'] = 3;
-      this.userListData[i]['taskAssignList'] = res?.taskList;
-      this.currentTaskData = res?.taskList[0];
-        for(let j = 0;j < this.userListData[i]['taskAssignList']?.length;j++){
-          this.customerDetails.push(this.userListData[i]['taskAssignList'][j]);
-          let evTaskId = {
-            taskId:this.userListData[i]['taskAssignList'][j].taskId
-          }
-          this._event.taskSubscribe(evTaskId);
-          this.locservice.taskSubscribe(evTaskId);
-          let comp = JSON.parse(this.userListData[i].lastLoc);
-          this.origin = comp;
-          this.deliveryloc = comp;
-          this.destination = {lat:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLat']),
-          lng:parseFloat(this.userListData[i]['taskAssignList'][j]['custAddrLon'])};
-            let service:any = new google.maps.DistanceMatrixService();
-            let req =  {
-              origins: [this.deliveryloc],
-              destinations: [this.destination],
-              travelMode: google.maps.TravelMode.DRIVING,
-              unitSystem: google.maps.UnitSystem.METRIC,
-              avoidHighways: false,
-              avoidTolls: false,
-            }
-            service.getDistanceMatrix(req).then((response) => {
-              this.distanceData = response?.rows[0]?.elements[0];
-              let taskId = this.userListData[i]['taskAssignList'][j].taskId;
-              let dir = {taskId :taskId, distance: this.distanceData,utcTS : new Date().toISOString()}
-              this.locservice.directionsUpdatedEmit(dir);
-              if(this.distanceData?.distance?.value < 100){
-                let data = 'User:'+this.currentTaskData?.taskerId;
-                if(this._appContext.currentUser.userUUID == data){
-                    this.endShow = true;
-                }else{
-                 
-                }
-              }
-            })
-         
-          
-        }
-        let sta = {title:"assigned",id:0}
-        this.selectedTaskForm = this.formBuilder.group({
-          'selectedStatus': [null,[Validators.required]],
-        });
-        this.selectedTaskForm.get('selectedStatus').setValue(sta)
-      }
-     
-    }
-    console.log("zooming")
-    this.zoom =14;
-    this._api.userControl = false;
-    this.distanceIntervalFun();
-    // this._api.userControlObs.next(false);
-   
-
-  },err=>{
-    this._logger.error("mapcomponent-getTaskAssignData initial status 3 api error","getTaskAssignData API error",{error:err?.error});
-        })
-
-      }
-  },
-  err=>{
-          this._logger.error("mapcomponent-getallusers api error","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
       })
-        }
-        });
-      }
-     
-    });
+   
+    
+  }
+  let sta = {title:"assigned",id:0}
+  this.selectedTaskForm = this.formBuilder.group({
+    'selectedStatus': [null,[Validators.required]],
+  });
+  this.selectedTaskForm.get('selectedStatus').setValue(sta)
+}
+
+}
+console.log("zooming")
+this.zoom =14;
+this._api.userControl = false;
+this.distanceIntervalFun();
+// this._api.userControlObs.next(false);
+
+
+},err=>{
+this._logger.error("mapcomponent-getTaskAssignData initial status 3 api error","getTaskAssignData API error",{error:err?.error});
+  })
+
+}
+},
+err=>{
+    this._logger.error("mapcomponent-getallusers api error","get all users for event",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error});
+})
+
+//get nearest places with user allowed or denied location
+this.mapsAPILoader.load().then(() => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // ✅ User allowed location
+        this.initializeLocation(position.coords.latitude, position.coords.longitude);
+        this.lat = position.coords.latitude;
+        this.lng = position.coords.longitude;
+       
+      },
+      (error) => {
+        console.warn("User denied location — getting IP-based location...");
+        this.getLocationFromIP(''); // 🧠 Dynamic fallback
+      },
+      { timeout: 7000 }
+    );
+  } else {
+    this.getLocationFromIP('');
+  }
+});
   
    this.getAllGFlist();
     this._event.userAddedtoGroupFromSocket().subscribe((res:any)=>{
@@ -1164,7 +1114,7 @@ for(let i = 0;i < this.userListData?.length;i++){
   if(this.userListData[i]?.utcTS != undefined){
     let d =  new Date().toISOString();
     let t1 = new Date(d);
-    let t2 = new Date(this.userListData[i].utcTS);
+    let t2 = new Date(this.userListData[i]?.utcTS);
     let dif = Math.abs(t1.getTime() - t2.getTime()) / 1000;
     if(dif > 15){
       this.userListData[i]['isStatus'] = true;
@@ -1180,6 +1130,98 @@ for(let i = 0;i < this.userListData?.length;i++){
 }
 },6000)
  
+  }
+
+  //near by locations
+  initializeLocation(lat: number, lng: number) {
+    const OFFSET = 0.1;
+    const bounds = new google.maps.LatLngBounds(
+      new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+      new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+    );
+
+    this.autocompleteOptions = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 60000, // 60km bias
+      bounds: bounds,
+      strictBounds: false,
+    };
+
+    console.log("✅ Using location:", lat, lng);
+    
+  }
+
+  getLocationFromIP(type) {
+    // 🌐 Use a free IP geolocation API (dynamic)
+    this.http.get("https://ipapi.co/json/").subscribe({
+      next: (res: any) => {
+        console.log(res,"res location")
+        if (res && res.latitude && res.longitude) {
+          if(type === 'pickup'){
+            this.mapService.getGeoLocation({ lat: res.latitude, lng: res.longitude })
+            .pipe(catchError(() => of('')))
+            .subscribe(address => {
+             console.log(address,"address checking")
+             this.pickupCurrentLocation = {
+              lat:res.latitude,
+              lon:res.longitude,
+              address:address
+            }
+            console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+            });
+          
+          }else{
+
+         
+          this.lat = res.latitude;
+          this.lng = res.longitude;
+          this.zoom =10;
+          this.initializeLocation(res.latitude, res.longitude);
+        }
+        } else {
+          console.warn("IP location not available");
+        }
+      },
+      error: (err) => {
+        console.error("Failed to get IP location:", err);
+      }
+    });
+  }
+
+  pickupCurrentLoc(){
+    console.log(this._appContext.selectedpickupaddressValue,"_appContext.selectedpickupaddressValue")
+    //get nearest places with user allowed or denied location
+this.mapsAPILoader.load().then(() => {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // ✅ User allowed location
+       // this.initializeLocation(position.coords.latitude, position.coords.longitude);
+        console.log(position,"position checking")
+        this.mapService.getGeoLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
+        .pipe(catchError(() => of('')))
+        .subscribe(address => {
+         console.log(address,"address checking")
+         this.pickupCurrentLocation = {
+          lat:position.coords.latitude,
+          lon:position.coords.longitude,
+          address:address
+        }
+        console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
+        });
+        
+      
+      },
+      (error) => {
+        console.warn("User denied location — getting IP-based location...");
+        this.getLocationFromIP('pickup'); // 🧠 Dynamic fallback
+      },
+      { timeout: 7000 }
+    );
+  } else {
+    this.getLocationFromIP('pickup');
+  }
+});
   }
   /** Map eventType → color */
   toggleSidebar() {
@@ -1290,6 +1332,7 @@ getaddressdetails(){
     this._appContext.configAddress = res?.data;
     this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.primary == "true");
     this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+    console.log(this._appContext.selectedpickupaddressValue,"this._appContext.selectedpickupaddressValue")
     console.log(this.selectedpickupaddressValue,"selectedValue")
     // this.assignTaskForm.get('pickAddr.addr')?.setValue(selectedValue);
     // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
@@ -1486,7 +1529,9 @@ companyaddressPopupFun(){
  
                 }
               },
-              (error) => console.log(error)
+              (error) => {
+                // console.log(error)
+              }
             );
           } else {
             this._logger.error("mapcomponent-trackFromBrowser not supported by this browser","Geolocation is not supported by this browser",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID']});
@@ -1785,11 +1830,12 @@ onFocusOutEventForUsername(ev,i){
       // //  let final = users;
       //  this.userListData = [];
        setTimeout(()=>{
-       
+       console.log(this.userListData[i],"this.userListData[i]")
       //  this.userListData = users;
        let last = JSON.parse(this.userListData[i]?.lastLoc);
-       this.lat = last?.lat;
-       this.lng = last?.lng;
+       console.log(last,"last")
+       this.lat = parseFloat(last?.lat);
+       this.lng = parseFloat(last?.lng);
        this.zoom = 15;
      
       },0);
@@ -1844,6 +1890,7 @@ onCircleClick(circleData: any, index: number): void {
   data: {
     geofence: circleData,
     index: index,
+    userListData: this.riderList
   }
 }).afterClosed().subscribe((updatedFence) => {
   if (updatedFence) {
@@ -2416,9 +2463,32 @@ this.adminupdatetaskData ={
   }]
   //this.selectedpickupaddressValue = pickaddr;
   this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => option.address == task?.pickAddr); 
-  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
   
-  console.log(this._appContext.selectedpickupaddressValue,"this.selectedpickupaddressValue")
+  
+  console.log(this._appContext.selectedpickupaddressValue, this.selectedfinalpickupaddressValue,"this.selectedpickupaddressValue");
+  if(this.selectedfinalpickupaddressValue?.length == 0){
+   let addr = {
+          "addressId": "",
+          "userUUID": "",
+          "lon": task?.pickAddrLon,
+          
+         
+          "address": task?.pickAddr,
+          "eventUUID": "",
+          "lat": task?.pickAddrLat
+      }
+      this.pickupCurrentLocation = {
+        address:task?.pickAddr,
+        lat:task?.pickAddrLat,
+        lon:task?.pickAddrLon
+      }
+      this._appContext.selectedpickupaddressValue = this.pickupCurrentLocation;
+     
+  }else{
+    this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
+  }
+
+   
 }
 updateTaskAssign(i,ind){
 
@@ -2481,14 +2551,14 @@ this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
   this.taskAssignupdateShow = false;
   this.toastr.info("No changes detected. Task details remain the same.");
 }
-
+console.log(this._appContext.selectedpickupaddressValue,"selected this._appContext.selectedpickupaddressValue")
 if(this._appContext.selectedpickupaddressValue["address"] != this.adminupdatetaskData?.taskData?.pickAddr){
 let updatepickaddreqr = {
   "pickAddr": {
-      "addr": this._appContext.selectedpickupaddressValue["address"],
-      "lat": this._appContext.selectedpickupaddressValue["lat"],
-      "lon": this._appContext.selectedpickupaddressValue["lon"]
-  },
+    "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
+    "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
+    "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
+},
   "taskId": this.adminupdatetaskData?.taskData?.taskId
 }
 this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res:any)=>{
@@ -2509,6 +2579,9 @@ this._api.updateTaskPickupAddrDetailsFromAdmin(updatepickaddreqr).subscribe((res
         this._logger.error("UI","update task details faied",{ component: "map",eventUUID: this._appContext.eventData['eventUUID'],userUUID: this._appContext.currentUser['userUUID'],error:err?.error})
 })
 
+}else{
+  this.selectedfinalpickupaddressValue = this._appContext.configAddress.filter(option => String(option.primary) == "true"); 
+  this._appContext.selectedpickupaddressValue = this.selectedfinalpickupaddressValue[0];
 }
 //new single endpoint imp stop here
 //   let desc = {
@@ -3008,10 +3081,11 @@ addTaskAssign(item,ind){
       // { "addr":this.assignTaskForm.value.address, "lat": res.lat(), "lon":res.lng()},
       "description" : this.assignTaskForm.value.description,
       "pickAddr": {
-        "addr": this._appContext.selectedpickupaddressValue?.address,
-        "lat": this._appContext.selectedpickupaddressValue?.lat,
-        "lon": this._appContext.selectedpickupaddressValue?.lon
+        "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address :this._appContext.selectedpickupaddressValue?.address,
+        "lat": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lat :this._appContext.selectedpickupaddressValue?.lat,
+        "lon": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.lon : this._appContext.selectedpickupaddressValue?.lon
     }
+   
 
   }
   }

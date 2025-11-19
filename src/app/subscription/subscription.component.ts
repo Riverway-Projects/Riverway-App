@@ -15,6 +15,7 @@ declare var Razorpay: any;
 export class SubscriptionComponent implements OnInit {
   userForm: FormGroup;
   planData;
+  loading:boolean= false;
   constructor(public dialog: MatDialog, public _appContext?: ContextService,
     private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,) { }
 
@@ -111,93 +112,142 @@ export class SubscriptionComponent implements OnInit {
   // }
   paynow(plan: any) {
     console.log(plan, this._appContext?.currentUser, "→ Selected item and plan");
-
-    const payload = {
-      ...this._appContext?.currentUser,
-      project: "Tracker",
-      plan: plan // send full plan object
-    };
-    console.log(payload, "payload checking");
-
-    // Call backend Lambda to create subscription
-    this.http.post<any>('https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
-      .subscribe((response) => {
-
-        // Free or trial plan — no payment required
-        if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
-          alert("✅ Free or trial plan activated successfully!");
-          console.log("Free plan activation:", response);
-          this.router.navigate([""]);
-          return;
-        }
-
-        // Paid subscription — open Razorpay Checkout
-        const amount = Number(plan?.price) || 0;
-        // const options = {
-        //   key: response.key,
-        //   subscription_id: response.subscriptionId, // 🔹 important for auto-debit
-        //   name: "Tracker",
-        //   description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
-        //   notes: {
-        //     project: "Tracker",
-        //     plan: plan.name,
-        //     planId: plan.razorpayPlanId,
-        //     customer_email: this._appContext?.currentUser.email,
-        //     description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
-
-        //   },
-        //   prefill: {
-        //     name: this._appContext?.currentUser.userName,
-        //     email: this._appContext?.currentUser.email,
-
-
-        //   },
-        //   handler: function (paymentResponse: any) {
-        //     console.log("Payment Success:", paymentResponse);
-        //     alert("✅ Subscription authorization successful!");
-        //     // location.reload();
-        //   }
-        // };
-
-        const options = {
-          key: response.key,
-          subscription_id: response.subscriptionId, // important for subscription auto-debit
-          name: "Tracker",
-          description:
-            "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
-          notes: {
-            project: "Tracker",
-            plan: plan.name,
-            planId: plan.razorpayPlanId,
-            customer_email: this._appContext?.currentUser.email,
-          },
-          prefill: {
-            name: this._appContext?.currentUser.userName,
-            email: this._appContext?.currentUser.email,
-          },
-          theme: {
-            color: "#3399cc",
-          },
-          handler: (paymentResponse: any) => {
-            console.log("Payment Success:", paymentResponse);
-            setTimeout(() => {
-              this.router.navigate([""]);
-              // location.reload();
-            }, 10000);
+    if(this._appContext.currentUser?.email == undefined){
+      this._api.triggerVerifyEmail();
+    }else{
+      const payload = {
+        ...this._appContext?.currentUser,
+        project: "Tracker",
+        plan: plan // send full plan object
+      };
+      console.log(payload, "payload checking");
+  
+      // Call backend Lambda to create subscription
+      // http://localhost:3000
+      // https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order
+      this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
+        .subscribe((response) => {
+  
+          // Free or trial plan — no payment required
+          if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
+            alert("✅ Free or trial plan activated successfully!");
+            console.log("Free plan activation:", response);
+            this.router.navigate([""]);
+            return;
           }
-        };
-
-
-
-
-        const rzp = new Razorpay(options);
-        rzp.open();
-
-      }, error => {
-        console.error("Payment Error:", error);
-        // alert("Something went wrong. Please try again later.");
-      });
+  
+          // Paid subscription — open Razorpay Checkout
+          const amount = Number(plan?.price) || 0;
+          // const options = {
+          //   key: response.key,
+          //   subscription_id: response.subscriptionId, // 🔹 important for auto-debit
+          //   name: "Tracker",
+          //   description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
+          //   notes: {
+          //     project: "Tracker",
+          //     plan: plan.name,
+          //     planId: plan.razorpayPlanId,
+          //     customer_email: this._appContext?.currentUser.email,
+          //     description: `Tracker will then charge 99 every month. You can cancel your subscription anytime.`,
+  
+          //   },
+          //   prefill: {
+          //     name: this._appContext?.currentUser.userName,
+          //     email: this._appContext?.currentUser.email,
+  
+  
+          //   },
+          //   handler: function (paymentResponse: any) {
+          //     console.log("Payment Success:", paymentResponse);
+          //     alert("✅ Subscription authorization successful!");
+          //     // location.reload();
+          //   }
+          // };
+  
+          const options = {
+            key: response.key,
+            subscription_id: response.subscriptionId, // important for subscription auto-debit
+            name: "Tracker",
+            description:
+              "ℹ To begin your subscription, a payment of ₹ 99 will be charged now. Tracker, will then charge ₹ 99 every month until 24 Sep 2125. showing like this only will need add this one You can cancel your subscription anytime.",
+            notes: {
+              project: "Tracker",
+              plan: plan.name,
+              planId: plan.razorpayPlanId,
+              customer_email: this._appContext?.currentUser.email,
+            },
+            prefill: {
+              name: this._appContext?.currentUser.userName,
+              email: this._appContext?.currentUser.email,
+            },
+            theme: {
+              color: "#3399cc",
+            },
+            handler: (paymentResponse: any) => {
+              console.log("Payment Success:", paymentResponse);
+              // setTimeout(() => {
+              //   this.router.navigate([""]);
+              //   // location.reload();
+              // }, 10000);
+              console.log(paymentResponse?.razorpay_subscription_id,"paymentResponse?.razorpay_subscription_id")
+              this.pollSubscriptionStatus(paymentResponse?.razorpay_subscription_id);
+            }
+          };
+  
+  
+  
+  
+          const rzp = new Razorpay(options);
+          rzp.open();
+  
+        }, error => {
+          console.error("Payment Error:", error);
+          // alert("Something went wrong. Please try again later.");
+        });
+    }
+    
+  
   }
+
+  pollSubscriptionStatus(subscriptionId: string, maxAttempts = 15, delayMs = 10000) {
+    let attempt = 0;
+  this.loading = true;
+    const checkStatus = () => {
+      attempt++;
+      console.log(`🔁 Checking subscription status (attempt ${attempt})...`);
+  //need to add tracker endpoint here
+      this._api.getSubscriptionByEmail(this._appContext.currentUser?.email).subscribe({
+        next: (res: any) => {
+          console.log(res,subscriptionId,"subscription res checking")
+          if (res?.data?.subscriptionId == subscriptionId) {
+            this.loading = false;
+            console.log("✅ Subscription activated via webhook:", res);
+            alert("Subscription activated successfully!");
+            this.router.navigate([""]);
+          } else if (attempt < maxAttempts) {
+            console.log("⏳ Still processing, retrying...");
+            setTimeout(checkStatus, delayMs);
+          } else {
+            this.loading = false;
+            console.warn("⚠️ Subscription still not active after waiting. Please refresh later.");
+            alert("Payment received, but processing might take a few more seconds. Please refresh later.");
+          }
+        },
+        error: (err) => {
+          console.error("❌ Error fetching subscription:", err);
+          if (attempt < maxAttempts) {
+            setTimeout(checkStatus, delayMs);
+          } else {
+            alert("Something went wrong while verifying subscription.");
+            this.loading = false;
+          }
+        }
+      });
+    };
+  
+    checkStatus();
+  }
+  
 
   cancelSubscription(item) {
 
@@ -215,10 +265,10 @@ export class SubscriptionComponent implements OnInit {
         const cancel = {
           subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
         }
-        this.http.post<any>('http://localhost:3000/dev/cancel-subscription', cancel)
+        this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/cancel-subscription', cancel)
           .subscribe((response) => {
-            console.log(response, "cancel response")
-
+            // console.log(response, "cancel response")
+            this.router.navigate([""]);
           })
       }
     });
