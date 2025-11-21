@@ -1,0 +1,19 @@
+::ng-deep .mat-dialog-container{
+    resize: none !important;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 500px;
+    min-width: 0px !important;
+}
+// .session-expired-modal .mat-dialog-container {
+//     border-radius: 10px;
+//     padding: 0 !important;
+//   }
+.divider{
+    width: 95%;
+    margin: 0px;
+    margin: 0 auto;
+    padding: 0px;
+    height: 2px;
+    background-color: #70707033;
+}

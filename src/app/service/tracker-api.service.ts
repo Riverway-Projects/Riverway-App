@@ -105,8 +105,8 @@ export class TrackerApiService {
     this.createTaskEndpoint = utility.getTaskUrl('createTask');
   }
 
-  triggerVerifyEmail() {
-    this.verifyEmailTrigger.next();
+  triggerVerifyEmail(data) {
+    this.verifyEmailTrigger.next(data);
   }
   log(dataname, data) {
     console.log('Api Events:' + dataname, data);

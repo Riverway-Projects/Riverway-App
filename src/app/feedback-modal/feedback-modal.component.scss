@@ -57,6 +57,9 @@
 
 #isFeedbackModal .modal-content {
     margin-bottom: 60px;
+    textarea{
+        resize: none !important;
+    }
 }
 
 /* media query start*/
@@ -67,6 +70,7 @@
     height: calc(71vh - 100px) !important;
     // margin-top: 8% !important;
     overflow-x: hidden !important;
+    margin-top: 70px !important;
 }
 .modal1{
     z-index: 0 !important;

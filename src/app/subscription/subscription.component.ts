@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Platform } from '@angular/cdk/platform';
 
 declare var Razorpay: any;
 @Component({
@@ -17,7 +18,8 @@ export class SubscriptionComponent implements OnInit {
   planData;
   loading:boolean= false;
   constructor(public dialog: MatDialog, public _appContext?: ContextService,
-    private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,) { }
+    private _api?: TrackerApiService, private http?: HttpClient, private router?: Router,
+    public platform?: Platform) { }
 
   ngOnInit() {
     console.log(this._appContext?.currentUser, "this.appContext?.currentUser")
@@ -113,7 +115,7 @@ export class SubscriptionComponent implements OnInit {
   paynow(plan: any) {
     console.log(plan, this._appContext?.currentUser, "→ Selected item and plan");
     if(this._appContext.currentUser?.email == undefined){
-      this._api.triggerVerifyEmail();
+      this._api.triggerVerifyEmail('show');
     }else{
       const payload = {
         ...this._appContext?.currentUser,
@@ -274,7 +276,29 @@ export class SubscriptionComponent implements OnInit {
     });
   }
 
-
+  shareMail(){
+    // const subject = `${this.EVENTNAME} - Join the Tracker`;
+    // const body = `Hi,\n\nPlease join ${this.EVENTNAME} using the link below:\n\n${this.SHARE_URL}\n\nThanks,\nTracker Team`;
+    const to = 'abc@gmail.com'
+    if (!this.platform.ANDROID && !this.platform.IOS) {
+            // window.open(`https://mail.google.com/mail/u/0/?fs=1
+            // &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+            window.open(
+              `https://mail.google.com/mail/u/0/?fs=1&tf=cm` +
+              `&to=${encodeURIComponent(to)}` +
+              `&subject=${encodeURIComponent('')}` +
+              `&body=${encodeURIComponent('')}`
+            );
+            // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
+          } else if (this.platform.ANDROID || this.platform.IOS) {
+            // const subject = `${this.EVENTNAME} - Join the Tracker`;
+            // const body = `You are invited to join ${this.EVENTNAME}.\n\nClick the link below to join:\n${this.SHARE_URL}\n\nThanks.`;
+            
+            window.open(
+              `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('')}&body=${encodeURIComponent('')}`
+            );
+          }
+  }
 
 
 

@@ -819,7 +819,9 @@
                     [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div"> -->
                   <form
                     *ngIf="_appContext?.currentUser?.userUUID == eventObj?.eventCreator"
-                    [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div">
+                    [formGroup]="assignTaskForm"
+                    [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'"
+                     class="assign-task-form-div pos-main-div">
                     <div class="row">
                       <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
                         <div class="row">
@@ -884,16 +886,16 @@
                             </div>
                           </div>
 
-                          <div
+                          <div #predefinedDropdown
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
                             <div class="example-form autocomplete-wrapper">
-                              <mat-form-field>
-                                <!-- <mat-label></mat-label> -->
+                              <!-- <mat-form-field>
+                              
                                 <mat-select [(value)]="_appContext.selectedpickupaddressValue"
                                   placeholder="pickup location" name="pickAddr">
                                   <mat-option value="Current Location" (click)="pickupCurrentLoc()">Current location</mat-option>
                                   <mat-option *ngIf="taskAssignupdateShow && selectedfinalpickupaddressValue?.length == 0" [value]="pickupCurrentLocation" >{{pickupCurrentLocation?.address}}</mat-option>
-                                  <!-- <mat-option *ngFor="let item of foods" [value]="item.value">{{item.viewValue}}</mat-option> -->
+                                 
                                   <mat-option *ngFor="let item of _appContext?.configAddress" [value]="item">
                                     <div class="option-wrapper">
                                       <span>
@@ -903,14 +905,63 @@
                                     </div>
                                   </mat-option>
                                 </mat-select>
-                              </mat-form-field>
+                              </mat-form-field> -->
+
+                              <input placeholder="Address"
+                              
+  ngx-google-places-autocomplete
+  #placesRef1="ngx-places"
+  [options]="autocompleteOptions"
+  (focus)="clickpickup()"
+  (paste)="onPastepickup($event,placesRef1)"
+  (input)="handleInputChangepickup($event, placesRef1)"
+  (onAddressChange)="handleAddressChangepickup($event)"
+  
+  (click)="clickpickup()"
+  formControlName="pickupaddress"
+  class="assign-task-input-fields">
+
+<!-- Predefined Address List (only on click) -->
+<div *ngIf="showPredefined"   #predefinedDropdown class="google-dropdown">
+  <div class="google-item">
+  <span class="google-text" (click)="pickupCurrentLoc()">Current location</span>
+  </div>
+  <div class="google-item"
+       *ngFor="let item of _appContext?.configAddress"
+       (click)="selectPredefined(item)">
+    <span class="google-icon"></span>
+    
+    <span class="google-text">{{ item.address }}</span>
+ 
+  </div>
+  <div class="google-footer">
+    
+  </div>
+</div>
+
+<div
+*ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
+class="email_error_message" style="color: red">
+<p class="validation-text">Please Enter pickup Address</p>
+</div>
+<!-- Google validation as before -->
+<div *ngIf="noAddressFoundpickup" class="no-address">No matching address found.</div>
+
+<div *ngIf="
+  assignTaskForm.controls['pickupaddress'].valid &&
+  finaladdrshowpickup &&
+  !noAddressFoundpickup &&
+  !selectedFromList"
+  class="no-address">
+  Please select from list pickup
+</div>
 
                             </div>
                           </div>
-
+                         
 
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
                               <input placeholder="Order ID" formControlName="orderId" class="assign-task-input-fields"
                                 autocomplete="off" />
@@ -922,7 +973,7 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
                               <input placeholder="Customer Name" formControlName="custName"
                                 class="assign-task-input-fields" autocomplete="off" />
@@ -934,7 +985,7 @@
                             </div>
                           </div>
                           <div
-                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields">
+                            class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
                             <div class="example-form">
 
                               <input placeholder="Description" formControlName="description"
@@ -1081,13 +1132,13 @@
                 </div>
               </div>
 
-              <div class="companySetting-content p-3"
+              <!-- <div class="companySetting-content p-3"
                 *ngIf="_appContext.configAddress?.length == 0 && currentUserDataMap?.userUUID == eventObj?.eventCreator">
                 <p class="companySetting-heading">
                   Please complete the company registration settings to enable task assignment.
                 </p>
                 <button mat-flat-button class="register" (click)="companyaddressPopupFun()">Register</button>
-              </div>
+              </div> -->
 
             </div>
             <!-- task assign info end -->
