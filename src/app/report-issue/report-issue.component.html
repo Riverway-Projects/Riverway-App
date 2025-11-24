@@ -11,27 +11,8 @@ aria-labelledby="isReportIssueModal" aria-hidden="true">
         </button>
       </div>
       <form [formGroup]="ReportIssueForm" (ngSubmit)="FormreportIssueData()">
-        <div class="modal-body body-content ">
+        <div class="modal-body body-content mb-2">
           <div class="feedback-report-modal-wrapper feedback-modal-wrapper">
-            <div class="form-group">
-              <label>Comment</label>
-              <textarea class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
-                formControlName="ReportIssueComment"
-                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssueComment.errors }"></textarea>
-              <div *ngIf="reportSubmitted && f1.ReportIssueComment.errors" class="invalid-feedback">
-                <div *ngIf="f1.ReportIssueComment.errors.required">Enter your Comment.</div>
-              </div>
-            </div>
-
-
-            <div class="form-group mr_t_b">
-              <label>Upload a file</label>
-              <input type="file" id="file">
-              <small>
-                <i>(maximum file size is 5MBs)</i>
-              </small>
-            </div>
-
             <div class="form-group">
               <label>Name</label>
               <input type="text" class="form-control" formControlName="ReportIssueFullName"
@@ -61,11 +42,29 @@ aria-labelledby="isReportIssueModal" aria-hidden="true">
                 <div *ngIf="f1.ReportIssueEmailId.errors.pattern">Please enter valid email</div>
               </div>
             </div>
+            <div class="form-group">
+              <label>Comment</label>
+              <textarea class="form-control" rows="4" cols="50" placeholder="Please enter your comments here"
+                formControlName="ReportIssueComment"
+                [ngClass]="{ 'is-invalid': reportSubmitted && f1.ReportIssueComment.errors }"></textarea>
+              <div *ngIf="reportSubmitted && f1.ReportIssueComment.errors" class="invalid-feedback">
+                <div *ngIf="f1.ReportIssueComment.errors.required">Enter your Comment.</div>
+              </div>
+            </div>
+
+
+            <div class="form-group mr_t_b">
+              <label>Upload a file</label>
+              <input type="file" id="file">
+              <small>
+                <i>(maximum file size is 5MBs)</i>
+              </small>
+            </div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer p-0">
           <!-- <button type="submit" class="btn btn-primary" (click)="closeModalWithComponent('isReportIssueModal')">Save changes</button> -->
-          <button class="btn btn-primary mr_b_10 float-right mbl-btn">Submit</button>
+          <button class="btn btn-primary mr_b_10 w-100 mbl-btn m-0">Submit</button>
         </div>
       </form>
     </div>

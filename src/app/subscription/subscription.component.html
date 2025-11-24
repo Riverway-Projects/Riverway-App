@@ -57,7 +57,7 @@
                   <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2" (click)=" paynow(item)">Get Started</button>
                 </div>
                 <div *ngIf="item?.name == 'Enterprise'"  class="button col-7 col-sm-7 col-md-7 col-lg-7 col-xl-7">
-                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2" >Contact US</button>
+                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2" (click)="shareMail()">Contact US</button>
                 </div>
                 <div class="button col-5 col-sm-5 col-md-5 col-lg-5 col-xl-5" *ngIf="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active'" >
                   <button class="btn btn-success btn-2" (click)="cancelSubscription(item)">Cancel</button>

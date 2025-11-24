@@ -140,6 +140,7 @@ export class HeaderComponent implements OnInit {
     }
     this.userNameControl.updateValueAndValidity();
     this.emailControl.updateValueAndValidity();
+    this.trackerApi.triggerVerifyEmail('');
   }
   registerCancel() {
     this.emailAddress = '';
@@ -226,8 +227,8 @@ export class HeaderComponent implements OnInit {
      
     });
 
-    this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe(() => {
-      if(this.appContext?.currentUser?.email == undefined){
+    this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe((data:any) => {
+      if(this.appContext?.currentUser?.email == undefined && data == 'show'){
         this.verifyEmail();
       }
       

@@ -22,6 +22,9 @@ import { LocationEventService } from './service/tracker-location.service';
 import { CommonService } from './service/common.service';
 import { environment } from 'src/environments/environment';
 import { ToastrService } from 'ngx-toastr';
+import { TrackerApiService } from './service/tracker-api.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ContentPopupComponent } from './content-popup/content-popup.component';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -53,6 +56,8 @@ export class AppComponent implements OnInit {
     private rtc: RtcService,
     private common: CommonService,
     private router: Router,
+    private trackerApi?: TrackerApiService,
+    public dialog?: MatDialog
   ) {
     this.appContext.sidebarActive = false;
   }
@@ -116,6 +121,8 @@ export class AppComponent implements OnInit {
               //   // this.router.navigate([""]);
               // });
               this.initializeData(response['data']['userData']);
+              
+             
             } else {
               // setTimeout(() => {
               //   $("#track-btn").click();
@@ -164,6 +171,25 @@ export class AppComponent implements OnInit {
                 //   this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
   
                 this.initializeData(data?.data['userData']);
+                setTimeout(()=>{
+                  if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.email == undefined){
+                    
+                    // this.trackerApi.triggerVerifyEmail('show');
+                    let dialogRef = this.dialog.open(ContentPopupComponent,
+                      {
+                        data: this.appContext?.currentUser,
+                        disableClose: true,
+                        backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
+                        panelClass: 'customer-settings-popup', 
+                        //  panelClass: 'mapUnmapPopup'
+                      });
+                      dialogRef.afterClosed().subscribe((result:any) => {
+                      
+                      })
+                  }
+                },1000)
+               
               } else {
                 this.checkDataAvailable = true;
               }

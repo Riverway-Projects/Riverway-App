@@ -1,6 +1,9 @@
 #isReportIssueModal .modal-content {
     margin-bottom: 60px;
 }
+#isReportIssueModal textarea{
+    resize: none !important;
+}
 .modal1{
     position: fixed;
     top: 15%;
@@ -29,10 +32,13 @@
 /* media query start*/
 @media only screen and (max-width: 767px){
     #isReportIssueModal .modal-content {
-        overflow-y: scroll;
-        height: calc(88vh - 70px) !important;
-        margin-top: 8% !important;
-        overflow-x: clip;
+        /* overflow-y: scroll; */
+        overflow: auto !important;
+        /* height: calc(88vh - 100px) !important; */
+        height: calc(75vh - 100px) !important;
+        margin-top: 70px !important;
+        /* overflow-x: clip; */
+        overflow-x: hidden !important;
     }
     .modal1{
         z-index: 0 !important;

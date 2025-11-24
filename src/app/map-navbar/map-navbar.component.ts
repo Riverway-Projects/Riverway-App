@@ -629,7 +629,8 @@ companyaddressPopupFun(){
 onCopyLinkClick() {
   this.copyURL(1);
   this.showTipScreen();
-  this.showCopyConfirm = true;
+  this.closeModalWithComponent('isCloseSocialShare')
+  // this.showCopyConfirm = true;
 }
 /** Handles modal close/back logic */
 onModalCloseOrBack() {
@@ -790,7 +791,12 @@ cancelCopyConfirm() {
         $("#share_modal_id").toggleClass('active');
       }
       this._logger.info("UI", 'Sharing Link Through Whatsapp', { eventObj: this.eventObj, userObj: this.userObj, shareMedium: "whatsapp", component: "Navbar" });
-      window.location.href = "whatsapp://send?text=" + encodeURIComponent(this.EVENTNAME + " - " + "let's stay in sync: " + this.SHARE_URL);
+      const message = 
+  `You are invited to join *${this.EVENTNAME}* 🎉\n\n`
+  + `Tap the link below to join the group:\n`
+  + `${this.SHARE_URL}`;
+      window.location.href = "whatsapp://send?text=" + encodeURIComponent(message);
+     
     }
     else if (media == 'sms') {
       if (isActive) {
@@ -806,15 +812,20 @@ cancelCopyConfirm() {
       // $("#share_modal_id").toggleClass('active');
       window.location.href = url;
     }else if(media == 'mail'){
-      if (!this.platform.ANDROID && !this.platform.IOS) {
-        window.open(`https://mail.google.com/mail/u/0/?fs=1
-        &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
-        // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
-      } else if (this.platform.ANDROID || this.platform.IOS) {
-        window.open(`mailto:?subject=&body=${encodeURIComponent(
-          this.SHARE_URL
-        )}`);
-      }
+      const subject = `${this.EVENTNAME} - Join the Tracker`;
+  const body = `Hi,\n\nPlease join ${this.EVENTNAME} using the link below:\n\n${this.SHARE_URL}\n\nThanks,\nTeam`;
+
+  if (!this.platform.ANDROID && !this.platform.IOS) {
+    // Desktop (Gmail web)
+    window.open(
+      `https://mail.google.com/mail/u/0/?fs=1&tf=cm&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    );
+  } else {
+    // Mobile (default mail apps)
+    window.open(
+      `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    );
+  }
     }
     $('#share_media_modal').css('display', 'none');
   }
@@ -836,7 +847,11 @@ cancelCopyConfirm() {
         // this.appContext.showSnackBar('success', `Link Copied To Clipboard`, 2000);
       }
       else if (kind == "whatsapp") {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(this.SHARE_URL)}`);
+        const message = 
+        `You are invited to join *${this.EVENTNAME}* 🎉\n\n`
+        + `Tap the link below to join the group:\n`
+        + `${this.SHARE_URL}`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`);
       }
       else if (kind == "twitter") {
         window.open(
@@ -845,14 +860,24 @@ cancelCopyConfirm() {
           )}`
         );
       } else if (kind == "gmail") {
+        const subject = `${this.EVENTNAME} - Join the Tracker`;
+  const body = `Hi,\n\nPlease join ${this.EVENTNAME} using the link below:\n\n${this.SHARE_URL}\n\nThanks,\nTracker Team`;
         if (!this.platform.ANDROID && !this.platform.IOS) {
-          window.open(`https://mail.google.com/mail/u/0/?fs=1
-          &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+          // window.open(`https://mail.google.com/mail/u/0/?fs=1
+          // &body=${encodeURIComponent( this.SHARE_URL)}&tf=cm`);
+          window.open(
+            `https://mail.google.com/mail/u/0/?fs=1&tf=cm` +
+            `&subject=${encodeURIComponent(subject)}` +
+            `&body=${encodeURIComponent(body)}`
+          );
           // &su=*${this.appContext.currentUser.userName}* is inviting you to join *${conferenceTopic}*
         } else if (this.platform.ANDROID || this.platform.IOS) {
-          window.open(`mailto:?subject=&body=${encodeURIComponent(
-            this.SHARE_URL
-          )}`);
+          // const subject = `${this.EVENTNAME} - Join the Tracker`;
+          // const body = `You are invited to join ${this.EVENTNAME}.\n\nClick the link below to join:\n${this.SHARE_URL}\n\nThanks.`;
+          
+          window.open(
+            `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+          );
         }
       }
       else if (kind == "sms") {
@@ -1265,9 +1290,7 @@ cancelCopyConfirm() {
     // Manage Direction Modal Call
     if (ModalStatusCall === "isReportIssueModal") {
       $('#isReportIssueModal').toggleClass('show in');
-      // alert("issue report")
-    
-      //this._appContext.reportIssueModal = true;
+      this._appContext.reportIssueModal = true;
       // this.comingSoonPopup();
     }
 
