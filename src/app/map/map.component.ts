@@ -1137,7 +1137,7 @@ for(let i = 0;i < this.userListData?.length;i++){
 },6000)
 
 //for checking expiring related   
-    if(this._appContext?.currentUser?.entitlements?.accessState == "expired" && this._appContext?.currentUser?.email == undefined){
+    if(this._appContext?.currentUser?.entitlements?.accessState == "expired" && this._appContext?.currentUser?.entitlements?.planName == 'explore' && this._appContext?.currentUser?.email == undefined){
      
                     // this.trackerApi.triggerVerifyEmail('show');
                     let dialogRef = this.dialog.open(ContentPopupComponent,
@@ -1155,6 +1155,40 @@ for(let i = 0;i < this.userListData?.length;i++){
                         // },5000)
                        
                       })
+    }
+    if(this._appContext?.currentUser?.entitlements?.isGracePeriod == true && this._appContext?.currentUser?.entitlements?.planName == 'explore' && this._appContext?.currentUser?.email == undefined){
+      let dialogRef = this.dialog.open(ContentPopupComponent,
+        {
+          data: this._appContext?.currentUser,
+          disableClose: true,
+          backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+
+          panelClass: 'customer-settings-popup', 
+          //  panelClass: 'mapUnmapPopup'
+        });
+        dialogRef.afterClosed().subscribe((result:any) => {
+          // setTimeout(()=>{
+          //   this.assignTaskForm.disable();
+          // },5000)
+         
+        })
+    }
+    if(this._appContext?.currentUser?.entitlements?.accessState == "expired" && this._appContext?.currentUser?.entitlements?.planName == 'explore' && this._appContext?.currentUser?.email != ""){
+            let dialogRef = this.dialog.open(ContentPopupComponent,
+              {
+                data: this._appContext?.currentUser,
+                disableClose: true,
+                backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+
+                panelClass: 'customer-settings-popup', 
+                //  panelClass: 'mapUnmapPopup'
+              });
+              dialogRef.afterClosed().subscribe((result:any) => {
+                // setTimeout(()=>{
+                //   this.assignTaskForm.disable();
+                // },5000)
+              
+              })
     }
 
 

@@ -907,7 +907,7 @@
                                 </mat-select>
                               </mat-form-field> -->
 
-                              <input placeholder="Address"
+                              <input placeholder="Pickup Address"
                               
   ngx-google-places-autocomplete
   #placesRef1="ngx-places"
@@ -942,7 +942,7 @@
 <div
 *ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
 class="email_error_message" style="color: red">
-<p class="validation-text">Please Enter pickup Address</p>
+<p class="validation-text">Please Enter Pickup Address</p>
 </div>
 <!-- Google validation as before -->
 <div *ngIf="noAddressFoundpickup" class="no-address">No matching address found.</div>

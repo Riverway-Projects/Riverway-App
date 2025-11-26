@@ -23,20 +23,23 @@
           <div class="col-12 col-sm-8 col-lg-6">
             <!-- Section Heading-->
             <div class="section-heading text-center wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
-              <h6>Pricing Plans</h6>
-              <h3>Let's find a way together</h3>
-              <p>Appland is completely creative, lightweight, clean &amp; super responsive app landing page.</p>
-              <div class="line"></div>
+              <h4>Subscription Plans</h4>
+              <!-- <h3>Let's find a way together</h3> -->
+              <!-- <p>Appland is completely creative, lightweight, clean &amp; super responsive app landing page.</p> -->
+              <!-- <div class="line"></div> -->
             </div>
           </div>
         </div>
         <div class="row justify-content-center">
           <!-- Single Price Plan Area-->
-          <div class="col-12 col-sm-8 col-md-6 col-lg-4" *ngFor="let item of planData">
-            <div class="single_price_plan wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
+          <div class="col-12 col-sm-8 col-md-6 col-lg-4 mt-2" *ngFor="let item of planData">
+            <div class="single_price_plan  wow fadeInUp" data-wow-delay="0.2s" style="visibility: visible; animation-delay: 0.2s; animation-name: fadeInUp;">
+              <div class="custom-design" *ngIf="item?.name == _appContext?.currentUser?.subscription?.planName">
+                <!-- <h4 *ngIf="item?.name == _appContext?.currentUser?.subscription?.planName">{{_appContext?.currentUser?.subscription?.subscriptionStatus}}</h4> -->
+              </div>
               <div class="title">
                 <h3>{{item.name}}</h3>
-                <h4 *ngIf="item?.name == _appContext?.currentUser?.subscription?.planName">{{_appContext?.currentUser?.subscription?.subscriptionStatus}}</h4>
+                <span class="text-blink" *ngIf="item?.name == _appContext?.currentUser?.subscription?.planName">{{_appContext?.currentUser?.subscription?.subscriptionStatus}}</span>
                
               </div>
               <div *ngIf="item?.name != 'Enterprise'" class="price">
@@ -53,14 +56,17 @@
               <div class="row">
                 
                 <!-- [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName" -->
-                <div *ngIf="item?.name != 'Enterprise'"  class="button col-7 col-sm-7 col-md-7 col-lg-7 col-xl-7">
-                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2" (click)=" paynow(item)">Get Started</button>
+                <div *ngIf="item?.name != 'Enterprise'"  class="button" 
+                [ngClass]="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active' ? 'col-7' : 'col-12'">
+                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName" 
+                  class="btn btn-success btn-2 sucscrib-btn" (click)=" paynow(item)">Get Started</button>
                 </div>
-                <div *ngIf="item?.name == 'Enterprise'"  class="button col-7 col-sm-7 col-md-7 col-lg-7 col-xl-7">
-                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2" (click)="shareMail()">Contact US</button>
+                <div *ngIf="item?.name == 'Enterprise'"  class="button"
+                [ngClass]="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active' ? 'col-7' : 'col-12'">
+                  <button [disabled]="item?.name == _appContext?.currentUser?.subscription?.planName"  class="btn btn-success btn-2 sucscrib-btn" (click)="shareMail()">Contact US</button>
                 </div>
                 <div class="button col-5 col-sm-5 col-md-5 col-lg-5 col-xl-5" *ngIf="item?.razorpayPlanId && _appContext?.currentUser?.subscription?.subscriptionId && _appContext?.currentUser?.subscription?.subscriptionStatus == 'active'" >
-                  <button class="btn btn-success btn-2" (click)="cancelSubscription(item)">Cancel</button>
+                  <button class="btn btn-success btn-2 sucscrib-btn" (click)="cancelSubscription(item)">Cancel</button>
                 </div>
                
               </div>

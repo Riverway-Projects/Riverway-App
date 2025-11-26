@@ -231,6 +231,9 @@ export class HeaderComponent implements OnInit {
       if(this.appContext?.currentUser?.email == undefined && data == 'show'){
         this.verifyEmail();
       }
+      if(data == 'login'){
+        this.registerpopuplogin();
+      }
       
     });
 
@@ -384,6 +387,7 @@ export class HeaderComponent implements OnInit {
     this.loginEmailControl.setValidators([Validators.required,Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]);
     this.loginEmailControl.updateValueAndValidity();
     this.registerCancel();
+    this.trackerApi.triggerVerifyEmail('');
   }
   registerResendotp(){
     this.trackerApi.registerMailForOtp(this.emailControl.value).subscribe((e: any) => {
@@ -430,6 +434,7 @@ export class HeaderComponent implements OnInit {
             this.otp = null;
             this.emailAddress = '';
             this.showRegister = false;
+            location.reload();
           // })
       } else {
         this.isConfirmLoading = false;

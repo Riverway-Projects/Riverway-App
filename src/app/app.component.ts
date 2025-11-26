@@ -172,13 +172,37 @@ export class AppComponent implements OnInit {
   
                 this.initializeData(data?.data['userData']);
                 setTimeout(()=>{
-                  if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.email == undefined){
+                  const currentRoute = this.router.url;   // "/subscription"
+                  const lastPart = currentRoute.split('/').pop();  
+                  console.log(lastPart,"currentUrl")
+                if(lastPart === 'tracker'){
+
+                  if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email == undefined){
                     
                     // this.trackerApi.triggerVerifyEmail('show');
                     let dialogRef = this.dialog.open(ContentPopupComponent,
                       {
                         data: this.appContext?.currentUser,
-                        disableClose: true,
+                        backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
+                        panelClass: 'customer-settings-popup', 
+                        //  panelClass: 'mapUnmapPopup'
+                      });
+                      dialogRef.afterClosed().subscribe((result:any) => {
+                        if(result == 'login'){
+                          this.trackerApi.triggerVerifyEmail('login');
+                        }
+                        if(result == 'register'){
+                          this.trackerApi.triggerVerifyEmail('show');
+                        }
+
+                      
+                      })
+                  }
+                  if(this.appContext?.currentUser?.entitlements?.isGracePeriod == true && this.appContext?.currentUser?.entitlements?.planName == 'explore' &&  this.appContext?.currentUser?.email == undefined){
+                    let dialogRef = this.dialog.open(ContentPopupComponent,
+                      {
+                        data: this.appContext?.currentUser,
                         backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
        
                         panelClass: 'customer-settings-popup', 
@@ -188,6 +212,22 @@ export class AppComponent implements OnInit {
                       
                       })
                   }
+                  if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email != ""){
+                    let dialogRef = this.dialog.open(ContentPopupComponent,
+                      {
+                        data: this.appContext?.currentUser,
+                        backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
+                        panelClass: 'customer-settings-popup', 
+                        //  panelClass: 'mapUnmapPopup'
+                      });
+                      dialogRef.afterClosed().subscribe((result:any) => {
+                      
+                      })
+                  }
+
+                }
+
                 },1000)
                
               } else {
