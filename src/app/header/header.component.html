@@ -162,7 +162,7 @@
 
   <!-- (click)="verifyEmail()" 
   *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
-  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail()" mat-menu-item >
+  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail('')" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
