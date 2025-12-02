@@ -120,7 +120,10 @@ export class HeaderComponent implements OnInit {
     }
   }
 
-  verifyEmail() {
+  verifyEmail(type) {
+    if(type === 'donthaveaccount'){
+      this.closeLogin();
+    }
     // alert('Verify')
     // if (this.appContext.meetingCheckData['user']['userUUID'] || this.appContext.currentUser) {
     //   this.showRegister = true
@@ -229,9 +232,9 @@ export class HeaderComponent implements OnInit {
 
     this.verifyEmailSub = this.trackerApi.verifyEmail$.subscribe((data:any) => {
       if(this.appContext?.currentUser?.email == undefined && data == 'show'){
-        this.verifyEmail();
+        this.verifyEmail('');
       }
-      if(data == 'login'){
+      if(data == 'register'){
         this.registerpopuplogin();
       }
       

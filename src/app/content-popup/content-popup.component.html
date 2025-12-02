@@ -3,14 +3,15 @@
   <!-- Header Row -->
   <div class="row align-items-start mb-2">
     <div class="col-10">
+
       <h5 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && !data?.email"
-          class="fw-bold mb-0">Explore Session Expired</h5>
+          class="fw-bold mb-0">Explorer Trial Expired {{data[1]}}</h5>
 
       <h5 *ngIf="data?.entitlements?.accessState == 'grace' && data?.entitlements?.planName == 'explore' && !data?.email"
-          class="fw-bold mb-0">Explore Session Ending Soon</h5>
+          class="fw-bold mb-0">Explorer Trial Ending Soon</h5>
 
       <h5 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && data?.email"
-          class="fw-bold mb-0">Subscription Required to Continue</h5>
+          class="fw-bold mb-0">Activate Your Free Plan to Continue</h5>
     </div>
 
     <div class="col-2 text-end">
@@ -29,22 +30,27 @@
       <!-- Expired + not registered -->
       <h6 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && !data?.email"
           class="text-secondary mb-3 px-2 pt-3 fw-bold">
-        Your Explore session has expired. Please register to continue.
+          Please register to continue Free Trial
       </h6>
 
       <!-- Grace + not registered -->
       <h6 *ngIf="data?.entitlements?.accessState == 'grace' && data?.entitlements?.planName == 'explore' && !data?.email"
           class="text-secondary mb-3 px-2 pt-3 fw-bold">
-        You are in a limited grace period. Complete your registration to avoid interruptions.
+
+        Explorer Trial will end in {{statusShowFun(data?.entitlements?.graceExpiry)}}. Please register to continue Free Trial to avoid interruptions.
       </h6>
 
       <!-- Expired + registered -->
       <h6 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && data?.email"
           class="text-secondary mb-3 px-2 pt-3 fw-bold">
-        Your Explore session has expired. Since you are registered, you need an active subscription to continue.
+          Your Explorer Trial has expired. You can continue using the app by selecting a Free trial plan — it's completely free and no amount will be deducted.
       </h6>
 
     </div>
+    <p *ngIf="(data?.entitlements?.accessState == 'expired' || data?.entitlements?.accessState == 'grace')
+    && data?.entitlements?.planName == 'explore' && !data?.email" class="highlight-text">
+    <span class="text-secondary">Note:</span> No charges still, just need to create an account with a valid email.</p>
+
   </div>
 
   <!-- Action Buttons -->
@@ -75,10 +81,11 @@
 
     <div class="col-12 col-md-6">
       <button class="btn btn-outline-primary w-100" (click)="navigateRoute('subscription')">
-        Subscribe Now
+        Continue to Plans
       </button>
     </div>
 
   </div>
 
 </div>
+ 

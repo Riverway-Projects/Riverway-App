@@ -14,7 +14,14 @@ if (environment.production) {
 // document.body.append(script);
 
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
+window.addEventListener("unhandledrejection", (event) => {
+  const msg = event.reason?.toString() || "";
 
+  if (msg.includes("FedCM") || msg.includes("Error retrieving a token")) {
+    console.warn("FedCM error suppressed:", msg);
+    event.preventDefault();
+  }
+});
 // Call the element loader after the platform has been bootstrapped
 defineCustomElements(window);
 

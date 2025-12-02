@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test413 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test414 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -354,7 +354,7 @@
             <div class="row">
               <div class="col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 mb-sm-3">
                 <!-- (click)="verifyEmail()" -->
-                <a (click)="verifyEmail()" class="link-button pt-4">Don't have an account? Create</a>
+                <a (click)="verifyEmail('donthaveaccount')" class="link-button pt-4">Don't have an account? Create</a>
               </div>
               <div class="col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5">
                 <asl-google-signin-button type="standard" size="normal"  text="continue_with" width="180"></asl-google-signin-button>
