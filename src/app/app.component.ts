@@ -171,24 +171,87 @@ export class AppComponent implements OnInit {
                 //   this.appContext.userToken = data['meetingToken']; // temporary.. should be fixed.
   
                 this.initializeData(data?.data['userData']);
-                setTimeout(()=>{
-                  if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.email == undefined){
-                    
-                    // this.trackerApi.triggerVerifyEmail('show');
-                    let dialogRef = this.dialog.open(ContentPopupComponent,
-                      {
-                        data: this.appContext?.currentUser,
-                        disableClose: true,
-                        backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
-       
-                        panelClass: 'customer-settings-popup', 
-                        //  panelClass: 'mapUnmapPopup'
-                      });
-                      dialogRef.afterClosed().subscribe((result:any) => {
-                      
-                      })
+                // setTimeout(()=>{
+                  const currentRoute = this.router.url;   // "/subscription"
+                  const lastPart = currentRoute.split('/').pop();  
+                  console.log(lastPart,"currentUrl")
+                if(lastPart === 'tracker'){
+                  const ent = this.appContext?.currentUser?.entitlements;
+                  const email = this.appContext?.currentUser?.email;
+                  
+                  if (
+                    ent?.planName === 'explore' &&
+                    (
+                      ent?.accessState === 'expired' || ent?.accessState === 'grace' ||
+                      ent?.isGracePeriod === true
+                    )
+                  ) {
+                  
+                    let dialogRef = this.dialog.open(ContentPopupComponent, {
+                      data: this.appContext?.currentUser,
+                      disableClose: true,
+                      backdropClass: 'custom-dialog-backdrop',
+                      panelClass: 'customer-settings-popup'
+                    });
+                  
+                    dialogRef.afterClosed().subscribe((result: any) => {
+                      // your logic here
+                    });
                   }
-                },1000)
+                  // if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email == undefined){
+                  //   // setTimeout(()=>{
+                   
+                  //   // this.trackerApi.triggerVerifyEmail('show');
+                  //   let dialogRef = this.dialog.open(ContentPopupComponent,
+                  //     {
+                  //       data: this.appContext?.currentUser,
+                       
+                  //       //  panelClass: 'mapUnmapPopup'
+                  //     });
+                  //     dialogRef.afterClosed().subscribe((result:any) => {
+                  //     //   if(result == 'login'){
+                  //     //     this.trackerApi.triggerVerifyEmail('');
+                  //     //   }
+                  //     //   if(result == 'register'){
+                  //     //     this.trackerApi.triggerVerifyEmail('show');
+                  //     //   }
+
+                      
+                  //     })
+                  //   // },10000)
+                  // }
+                  // if(this.appContext?.currentUser?.entitlements?.isGracePeriod == true && this.appContext?.currentUser?.entitlements?.planName == 'explore' &&  this.appContext?.currentUser?.email == undefined){
+                   
+                  //   let dialogRef = this.dialog.open(ContentPopupComponent,
+                  //     {
+                  //       data: this.appContext?.currentUser,
+                  //       backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
+                  //       panelClass: 'customer-settings-popup', 
+                  //       //  panelClass: 'mapUnmapPopup'
+                  //     });
+                  //     dialogRef.afterClosed().subscribe((result:any) => {
+                      
+                  //     })
+                  // }
+                  // if(this.appContext?.currentUser?.entitlements?.accessState == "expired" && this.appContext?.currentUser?.entitlements?.planName == 'explore' && this.appContext?.currentUser?.email){
+                  
+                  //   let dialogRef = this.dialog.open(ContentPopupComponent,
+                  //     {
+                  //       data: this.appContext?.currentUser,
+                  //       backdropClass: 'custom-dialog-backdrop', // Optional: style backdrop
+       
+                  //       panelClass: 'customer-settings-popup', 
+                  //       //  panelClass: 'mapUnmapPopup'
+                  //     });
+                  //     dialogRef.afterClosed().subscribe((result:any) => {
+                      
+                  //     })
+                  // }
+
+                }
+
+                // },1000)
                
               } else {
                 this.checkDataAvailable = true;

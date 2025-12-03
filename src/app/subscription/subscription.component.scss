@@ -494,8 +494,46 @@
     transition-duration: 500ms;
     margin-bottom: 50px;
     background-color: #ffffff;
-    padding: 3rem 4rem;
+    // padding: 3rem 4rem;
+    padding: 16px;
+    overflow: hidden;
+    height: 90%;
+
 }
+.custom-design{
+  content: "";
+  height: 200px;
+  width: 200px;
+  position: absolute;
+  border-radius: 50%;
+  transition: all .8s ease;
+  top: -100px;
+  right: -100px;
+  background-color: transparent;
+  background-image: linear-gradient(90deg, #e24997, #2d2ed4);
+}
+.sucscrib-btn{
+  position: absolute;
+  right: 2%;
+  margin: 0 auto;
+  width: 96%;
+  bottom: 0px;
+
+}
+.text-blink{
+    display: inline;
+    position: absolute;
+    right: 12px;
+    top: 18px;
+    font-weight: bold;
+    color: white;
+    animation: blink-animation 1s infinite step-start;
+}
+// @keyframes blink-animation {
+//   50% {
+//     opacity: 0;
+//   }
+// }
 @media only screen and (min-width: 992px) and (max-width: 1199px) {
     .single_price_plan {
         padding: 3rem;
@@ -524,14 +562,23 @@
     margin-bottom: 2rem;
 }
 .single_price_plan .title span {
-    color: #ffffff;
+    // color: #ffffff;
+    // padding: 0.2rem 0.6rem;
+    // font-size: 12px;
+    // text-transform: uppercase;
+    // background-color: #2ecc71;
+    // display: inline-block;
+    // margin-bottom: 0.5rem;
+    // border-radius: 0.25rem;
+    color: #198754;
     padding: 0.2rem 0.6rem;
     font-size: 12px;
     text-transform: uppercase;
-    background-color: #2ecc71;
+    background-color: #f5f5ff;
     display: inline-block;
     margin-bottom: 0.5rem;
     border-radius: 0.25rem;
+    font-weight: bold;
 }
 .single_price_plan .title h3 {
     font-size: 1.25rem;

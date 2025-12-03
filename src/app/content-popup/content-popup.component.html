@@ -3,7 +3,15 @@
   <!-- Header Row -->
   <div class="row align-items-start mb-2">
     <div class="col-10">
-      <h5 class="fw-bold mb-0">Session Expired</h5>
+
+      <h5 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && !data?.email"
+          class="fw-bold mb-0">Explorer Trial Expired {{data[1]}}</h5>
+
+      <h5 *ngIf="data?.entitlements?.accessState == 'grace' && data?.entitlements?.planName == 'explore' && !data?.email"
+          class="fw-bold mb-0">Explorer Trial Ending Soon</h5>
+
+      <h5 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && data?.email"
+          class="fw-bold mb-0">Activate Your Free Plan to Continue</h5>
     </div>
 
     <div class="col-2 text-end">
@@ -18,35 +26,66 @@
   <!-- Message -->
   <div class="row">
     <div class="col-12">
-      <h6 class="text-secondary mb-3 px-2 pt-3 fw-bold">
-        We’ve noticed that your Normal session has expired. To continue where you left off,
-        please log in to your account, or create a new one.
+
+      <!-- Expired + not registered -->
+      <h6 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && !data?.email"
+          class="text-secondary mb-3 px-2 pt-3 fw-bold">
+          Please register to continue Free Trial
       </h6>
+
+      <!-- Grace + not registered -->
+      <h6 *ngIf="data?.entitlements?.accessState == 'grace' && data?.entitlements?.planName == 'explore' && !data?.email"
+          class="text-secondary mb-3 px-2 pt-3 fw-bold">
+
+        Explorer Trial will end in {{statusShowFun(data?.entitlements?.graceExpiry)}}. Please register to continue Free Trial to avoid interruptions.
+      </h6>
+
+      <!-- Expired + registered -->
+      <h6 *ngIf="data?.entitlements?.accessState == 'expired' && data?.entitlements?.planName == 'explore' && data?.email"
+          class="text-secondary mb-3 px-2 pt-3 fw-bold">
+          Your Explorer Trial has expired. You can continue using the app by selecting a Free trial plan — it's completely free and no amount will be deducted.
+      </h6>
+
     </div>
+    <p *ngIf="(data?.entitlements?.accessState == 'expired' || data?.entitlements?.accessState == 'grace')
+    && data?.entitlements?.planName == 'explore' && !data?.email" class="highlight-text">
+    <span class="text-secondary">Note:</span> No charges still, just need to create an account with a valid email.</p>
+
   </div>
-  <!-- Additional Info -->
-  <!-- <div class="row mt-3 small">
-    <div class="col-12">
-      <p>Note:</p>
-      <p class="mb-1"><strong>Log In:</strong> Already have an account? Click here to sign in.</p>
-      <p class="mb-0"><strong>Register:</strong> New to our platform? Sign up for a new account.</p>
-    </div>
-  </div> -->
+
   <!-- Action Buttons -->
-  <div class="row g-2 mt-3">
+
+  <!-- Not registered (expired or grace) -->
+  <div *ngIf="(data?.entitlements?.accessState == 'expired' || data?.entitlements?.accessState == 'grace')
+              && data?.entitlements?.planName == 'explore' && !data?.email"
+       class="row g-2 mt-3">
+
     <div class="col-12 col-md-6">
-      <button class="btn btn-primary w-100" (click)="onLoginClick()">
-        Log In
-      </button>
+      <button class="btn btn-primary w-100" mat-dialog-close>Cancel</button>
     </div>
 
     <div class="col-12 col-md-6">
-      <button class="btn btn-outline-primary w-100" (click)="onRegisterClick()">
-        Register
-      </button>
+      <button class="btn btn-primary w-100" (click)="onRegisterClick()">Register</button>
     </div>
+
   </div>
 
+  <!-- Registered but expired → show subscribe -->
+  <div *ngIf="(data?.entitlements?.accessState == 'expired' || data?.entitlements?.accessState == 'grace')
+              && data?.entitlements?.planName == 'explore' && data?.email"
+       class="row g-2 mt-3">
 
+    <div class="col-12 col-md-6">
+      <button (click)="closemodal()" class="btn btn-primary w-100">Cancel</button>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <button class="btn btn-outline-primary w-100" (click)="navigateRoute('subscription')">
+        Continue to Plans
+      </button>
+    </div>
+
+  </div>
 
 </div>
+ 

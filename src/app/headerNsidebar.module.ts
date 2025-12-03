@@ -74,9 +74,11 @@ import { environment } from 'src/environments/environment';
         autoLogin: false,
         providers: [
           {
-            id: GoogleLoginProvider.PROVIDER_ID,
+          id: GoogleLoginProvider.PROVIDER_ID,
             provider: new GoogleLoginProvider(
-              environment.googleClientId
+              environment.googleClientId, {
+                use_fedcm_for_prompt: true   // 👈 enable FedCM here
+              } as any
             )
           }
         ]

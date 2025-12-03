@@ -151,7 +151,7 @@
   </button>
   <button mat-menu-item>
     <i class="fa fa-code-fork"></i>
-    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test410 </span></span>  
+    <span>Version - {{appContext['version']}}<span *ngIf="showVersion">test414 </span></span>  
   </button>
   
   <!-- (click)="openDebug()" -->
@@ -162,7 +162,7 @@
 
   <!-- (click)="verifyEmail()" 
   *ngIf="!appContext.currentUser?.verifiedemail" *ngIf="getvalue"-->
-  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail()" mat-menu-item >
+  <button *ngIf="appContext.currentUser?.email == undefined" (click)="verifyEmail('')" mat-menu-item >
     <div class="verify-email-button" >
       <i class="fa fa-envelope-o"></i>
       Register
@@ -269,12 +269,12 @@
   <ng-template #modalRegister>
     <div *ngIf="registerFlow == 0" class="reSend-Otp">
       <div class="row mb-4">
-       <div class="col-7">
+       <div class="col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7">
          <a (click)="registerpopuplogin()" class="link-button">
             Already have an account? Try logging in.
          </a>
        </div>
-       <div class="col-5">
+       <div class="col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5">
          <asl-google-signin-button  
         type="standard"
          size="normal"
@@ -352,11 +352,11 @@
               </mat-error>
             </mat-form-field>
             <div class="row">
-              <div class="col-7">
+              <div class="col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 mb-sm-3">
                 <!-- (click)="verifyEmail()" -->
-                <a (click)="verifyEmail()" class="link-button pt-4">Don't have an account? Create</a>
+                <a (click)="verifyEmail('donthaveaccount')" class="link-button pt-4">Don't have an account? Create</a>
               </div>
-              <div class="col-5">
+              <div class="col-12 col-sm-12 col-md-12 col-lg-5 col-xl-5">
                 <asl-google-signin-button type="standard" size="normal"  text="continue_with" width="180"></asl-google-signin-button>
               </div>
             </div> 

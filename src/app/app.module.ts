@@ -390,12 +390,13 @@ FullCalendarModule.registerPlugins([dayGridPlugin, interactionPlugin]);
         providers: [
           {
             id: GoogleLoginProvider.PROVIDER_ID,
-            provider: new GoogleLoginProvider(
-              environment.googleClientId
+            provider: new GoogleLoginProvider(environment.googleClientId, {
+              use_fedcm_for_prompt: true   // 👈 enable FedCM here
+            } as any
             )
           }
         ]
-      } as SocialAuthServiceConfig,
+      } as SocialAuthServiceConfig
     }
   ],
   bootstrap: [AppComponent],
