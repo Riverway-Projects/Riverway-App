@@ -1475,6 +1475,24 @@ exitGroup(data){
       )
     );
   }
+  createOrderByLambda(data){
+    let url = this.util.getLambdaUrl('order');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('rider info added sucessfully!', data),
+      error => this.error('rider info added unsucessfully!', error)
+    ))
+  }
+  cancelSubscriptionByLambda(data){
+    let url = this.util.getLambdaUrl('cancel-subscription');
+    return this._http.post(url, data, {
+      withCredentials: true
+    }).pipe(tap( // Log the result or error
+      data => this.log('rider info added sucessfully!', data),
+      error => this.error('rider info added unsucessfully!', error)
+    ))
+  }
   getSubscriptionByEmail(email){
     let url = this.util.getTrackerApiSocketUrl(`payment/subscription?email=${email}`);
     return this._http.get(url, {

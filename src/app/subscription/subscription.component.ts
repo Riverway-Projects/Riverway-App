@@ -127,8 +127,9 @@ export class SubscriptionComponent implements OnInit {
       // Call backend Lambda to create subscription
       // http://localhost:3000
       // https://tl7ubcjzyf.execute-api.ap-south-1.amazonaws.com/dev/order
-      this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
-        .subscribe((response) => {
+      // this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/order', payload)
+       this._api.createOrderByLambda(payload) 
+      .subscribe((response:any) => {
   
           // Free or trial plan — no payment required
           if (response?.data?.data?.paymentId == null && response?.data?.data?.status == "active") {
@@ -267,7 +268,8 @@ export class SubscriptionComponent implements OnInit {
         const cancel = {
           subscription_id: this._appContext?.currentUser?.subscription?.subscriptionId
         }
-        this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/cancel-subscription', cancel)
+        // this.http.post<any>('https://qyhgvxwnu1.execute-api.ap-south-1.amazonaws.com/dev/cancel-subscription', cancel)
+        this._api.cancelSubscriptionByLambda(cancel)
           .subscribe((response) => {
             // console.log(response, "cancel response")
             this.router.navigate([""]);

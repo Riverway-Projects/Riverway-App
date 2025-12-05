@@ -18,7 +18,8 @@ export const environment = {
   // locationSocketURL:  'http://localhost:11000',//  '//localhost:11000',
   locationSocketURL:  'https://tracker-dev-loc.riverway.in',
   trackerEventSocketURL: 'https://tracker-dev-event.riverway.in',
-
+  lambdaURL:"https://ef6fu2fq5m.execute-api.ap-south-1.amazonaws.com",
+  
 
   translatorCharLimit: 5000,  // ==>  chars/user/session
   translatorKey: 'NGMyMGJjYmQ1YzVjNGE5NWIxMWRmOTI0Y2QzZWJiMjU=', //Encoded key
