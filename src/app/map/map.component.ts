@@ -2666,8 +2666,8 @@ this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
   this.taskAssignupdateShow = false;
   this.toastr.info("No changes detected. Task details remain the same.");
 }
-console.log(this._appContext.selectedpickupaddressValue,"selected this._appContext.selectedpickupaddressValue")
-if(this.assignTaskForm.value.pickupaddress != this.adminupdatetaskData?.taskData?.addr){
+console.log(this.assignTaskForm.value.pickupaddress,this.adminupdatetaskData?.taskData?.pickAddr,"selected this._appContext.selectedpickupaddressValue")
+if(this.assignTaskForm.value.pickupaddress != this.adminupdatetaskData?.taskData?.pickAddr){
 let updatepickaddreqr = {
 //   "pickAddr": {
 //     "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
