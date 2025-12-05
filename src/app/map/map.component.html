@@ -865,6 +865,7 @@
               -->
               <!-- *ngIf="autocompleteOptions != undefined" -->
                               <input  placeholder="Address"
+                              #addressInput
                                 ngx-google-places-autocomplete #placesRef="ngx-places" [options]="autocompleteOptions"
                                 (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
                                 (onAddressChange)="handleAddressChange($event)"
@@ -910,9 +911,10 @@
                               <input placeholder="Pickup Address"
                               
   ngx-google-places-autocomplete
+  #pickupInput
   #placesRef1="ngx-places"
   [options]="autocompleteOptions"
-  (focus)="clickpickup()"
+  (focus)="triggerDropdownpickup()"
   (paste)="onPastepickup($event,placesRef1)"
   (input)="handleInputChangepickup($event, placesRef1)"
   (onAddressChange)="handleAddressChangepickup($event)"
@@ -923,8 +925,8 @@
 
 <!-- Predefined Address List (only on click) -->
 <div *ngIf="showPredefined"   #predefinedDropdown class="google-dropdown">
-  <div class="google-item">
-  <span class="google-text" (click)="pickupCurrentLoc()">Current location</span>
+  <div class="google-item" (click)="pickupCurrentLoc()">
+  <span class="google-text" >Current location</span>
   </div>
   <div class="google-item"
        *ngFor="let item of _appContext?.configAddress"
@@ -1002,10 +1004,10 @@ class="email_error_message" style="color: red">
                         <div class="assign-task-btn float-start">
 
                           <button *ngIf="!taskAssignupdateShow" class="submit-task-btn"
-                            [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow"
+                            [disabled]="!assignTaskForm.valid || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup"
                             (click)="addTaskAssign(i,ind)">Submit</button>
                           <button *ngIf="taskAssignupdateShow" class="submit-task-btn"
-                            [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow"
+                            [disabled]="!assignTaskForm.valid  || noAddressFound || finaladdrshow || noAddressFoundpickup || finaladdrshowpickup"
                             (click)="updateTaskAssign(i,ind)">Update</button>
                           <button class="submit-task-btn mt-3" (click)="cancelTaskAssign(i,ind)">Reset</button>
                         </div>
