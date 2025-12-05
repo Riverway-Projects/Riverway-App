@@ -349,8 +349,10 @@ circleListenersInitialized = false;
   noAddressFoundpickup: boolean;
   autocompleteDisabled: boolean;
   assignTaskFormDisabled:boolean;
-
-
+  @ViewChild('placesRef') placesRef!: any;
+  @ViewChild('placesRef1') placesRef1!: any;
+  @ViewChild('addressInput') addressInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('pickupInput') pickupInput!: ElementRef<HTMLInputElement>;
 
   // ngOnDestroy() {
   //   this.subs.forEach(s => s.unsubscribe());
@@ -1260,6 +1262,8 @@ for(let i = 0;i < this.userListData?.length;i++){
             console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
             this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
             this.showPredefined = false;
+            this.noAddressFoundpickup = false;
+            this.finaladdrshowpickup = false;
 
             });
           
@@ -1304,6 +1308,8 @@ this.mapsAPILoader.load().then(() => {
         console.log(this.pickupCurrentLocation,"pickupCurrentLocation")
         this.assignTaskForm.get('pickupaddress')?.setValue( this.pickupCurrentLocation?.address);
         this.showPredefined = false;
+        this.noAddressFoundpickup = false;
+        this.finaladdrshowpickup = false;
     // this.assignTaskForm.get('pickAddr.lat')?.setValue(selectedValue?.lat);
     // this.assignTaskForm.get('pickAddr.lon')?.setValue(selectedValue?.lon);
         });
@@ -2660,8 +2666,8 @@ this._api.updateTaskDetailsFromAdmin(updatetaskReq).subscribe((res:any)=>{
   this.taskAssignupdateShow = false;
   this.toastr.info("No changes detected. Task details remain the same.");
 }
-console.log(this._appContext.selectedpickupaddressValue,"selected this._appContext.selectedpickupaddressValue")
-if(this.assignTaskForm.value.pickupaddress != this.adminupdatetaskData?.taskData?.addr){
+console.log(this.assignTaskForm.value.pickupaddress,this.adminupdatetaskData?.taskData?.pickAddr,"selected this._appContext.selectedpickupaddressValue")
+if(this.assignTaskForm.value.pickupaddress != this.adminupdatetaskData?.taskData?.pickAddr){
 let updatepickaddreqr = {
 //   "pickAddr": {
 //     "addr": this._appContext.selectedpickupaddressValue == 'Current Location' ? this.pickupCurrentLocation?.address  :this._appContext.selectedpickupaddressValue?.address,
@@ -3123,6 +3129,9 @@ handleInputChange(input: any,placesRef: any): void {
 }
 querypickup: string = '';
 clickpickup(){
+  if (this.placesRef) {
+    this.placesRef.reset(); 
+  }
   this.showPredefined = true;
   console.log(this.currentAddrespickup?.addr?.length,"this.currentAddrespickup?.addr?.length")
   if(this.assignTaskForm.value.pickupaddress.length > 0){
@@ -3191,17 +3200,21 @@ onPastepickup(event: ClipboardEvent,placesRef): void {
  
 // Manually trigger dropdown display
 triggerDropdown(): void {
+  if (this.placesRef1) {
+    this.placesRef1.reset();
+  }
   if(this.currentAddres?.addr == null || this.currentAddres?.addr == undefined || this.currentAddres?.addr == ""){
     this.finaladdrshow = true;
     
   }
  
-  const inputElement = document.querySelector(
-    'input[ngx-google-places-autocomplete]'
-  ) as HTMLInputElement;
-  if (inputElement) {
+  // const inputElement = document.querySelector(
+  //   'input[ngx-google-places-autocomplete]'
+  // ) as HTMLInputElement;
+  const el = this.addressInput.nativeElement;
+  if (el) {
     const event = new Event('input', { bubbles: true });
-    inputElement.dispatchEvent(event);
+    el.dispatchEvent(event);
   }
 }
  
@@ -3223,12 +3236,13 @@ triggerDropdownpickup(): void {
     this.finaladdrshowpickup = true;
   }
  
-  const inputElement = document.querySelector(
-    'input[ngx-google-places-autocomplete]'
-  ) as HTMLInputElement;
-  if (inputElement) {
+  // const inputElement = document.querySelector(
+  //   'input[ngx-google-places-autocomplete]'
+  // ) as HTMLInputElement;
+  const el = this.pickupInput.nativeElement;
+  if (el) {
     const event = new Event('input', { bubbles: true });
-    inputElement.dispatchEvent(event);
+    el.dispatchEvent(event);
   }
 }
 selectPredefined(item: any) {
