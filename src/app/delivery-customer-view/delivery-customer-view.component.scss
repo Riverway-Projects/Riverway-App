@@ -437,7 +437,15 @@ agm-map {
           background-color: rebeccapurple;
         }
       }
-    
+    .custom-handles{
+          display: flex;
+          justify-content: center;
+          height: 100vh;
+          align-items: center;
+          font-size: 22px;
+          font-weight: 600;
+          margin-top: 0px !important;
+    }
       .track-btn {
         width: 30%;
         background-color: turquoise;
@@ -6221,6 +6229,40 @@ agm-map {
   display: block;
   // left: 50%;
   // transform: translate(-50%, -50%);
+}
+.update-location-btn-disable{
+  // background-color: #ff7500;
+  // width: 80%;
+  // border-radius: 5px;
+  // color: #ffffff;
+  // cursor: pointer;
+  // padding: 0px;
+  // position: relative;
+  // // top: 40px;
+  // top: 15px;
+  // margin: 0 auto;
+
+  background-color: #ff7500;
+  width: 105px;
+  height: 30px;
+  border-radius: 5px;
+  color: #ffffff;
+  cursor: not-allowed;
+  // position: absolute;
+  // bottom: -20px;
+  bottom: 0px;
+  margin: 0 auto;
+  font-weight: bold;
+  font-size: 12px;
+  display: block;
+  // left: 50%;
+  // transform: translate(-50%, -50%);
+}
+.note-text{
+    font-size: 10px;
+    padding: 5px 3px 3px 3px;
+    font-weight: 600;
+    opacity: 0.7;
 }
 .address-input{
   width: 90%;

@@ -73,7 +73,7 @@
 
       <div id="NotificationBtn" [ngClass]="{'open': isSidebarOpen}">
         <div class="select-grid-heading-div">
-          <p class="select-grid-heading">Notifications</p>
+          <p class="select-grid-heading">Geofence Notifications</p>
           <button mat-icon-button (click)="toggleSidebar()" matTooltip="Close">
             <mat-icon class="close-icon">close</mat-icon>
           </button>
@@ -817,7 +817,8 @@
     <!-- <form
                     *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0"
                     [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div"> -->
-                  <form
+                    <!-- [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'" -->
+                    <form
                     *ngIf="_appContext?.currentUser?.userUUID == eventObj?.eventCreator"
                     [formGroup]="assignTaskForm"
                     [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'"
@@ -873,15 +874,15 @@
                                 class="assign-task-input-fields">
                               <div
                                 *ngIf="!assignTaskForm.controls['address'].valid && assignTaskForm.controls['address'].touched"
-                                class="email_error_message" style="color: red">
+                                class="email_error_message">
                                 <p class="validation-text">Please Enter Address</p>
                               </div>
                               <div *ngIf="noAddressFound" class="no-address">
-                                No matching address found.
+                                <p class="validation-text">No matching address found.</p> 
                               </div>
                               <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow"
                                 class="no-address">
-                                please select from list
+                                <p class="validation-text">Please choose a address from the suggestions.</p> 
                               </div>
 
                             </div>
@@ -943,18 +944,20 @@
 
 <div
 *ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
-class="email_error_message" style="color: red">
-<p class="validation-text">Please Enter Pickup Address</p>
+class="email_error_message">
+<p class="validation-text">Please enter a pickup address.</p>
 </div>
 <!-- Google validation as before -->
-<div *ngIf="noAddressFoundpickup" class="no-address">No matching address found.</div>
+<div *ngIf="noAddressFoundpickup" class="no-address">
+  <p class="validation-text">No matching address found.</p>
+</div>
 
 <div *ngIf="
   assignTaskForm.controls['pickupaddress'].valid &&
   finaladdrshowpickup &&
   !noAddressFoundpickup"
   class="no-address">
-  Please select from list pickup
+  <p class="validation-text">Please choose a pickup address from the suggestions.</p>
 </div>
 
                             </div>

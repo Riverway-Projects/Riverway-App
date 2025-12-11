@@ -731,20 +731,26 @@ cancelCopyConfirm() {
   }
 
   exitEvent() {
-    // $(".screen_loder_wrapper").css('display', 'block');
-    // this._logger.info("UI", 'exitEvent called', { eventObj: this.eventObj, userObj: this.userObj, component: "Navbar" });
-
-    // let userObj = this._appContext.currentUser;
-    // let data = { "eventId": this._appContext.eventObj['eventUUID'] };
-    // this._location.groupEventsUnsubscribe(data);
-    // this._api.removeUser().subscribe((data) => {
-    //   this._logger.info("UI", 'Remove User Response Received', { data });
-    //   if (data['status'] == 200) {
-    //     this.EVENTNAME = "";
-    //     this.appContext.exitevent.next("exit");
-    //   }
-    // });
-    this.comingSoonPopup();
+    if(this.appContext?.eventData?.eventUUID){
+      let ed = {
+        eventUUID:this.appContext?.eventData?.eventUUID
+      }
+      console.log(ed,"ed checking")
+      this._TrackerService.exitGroup(ed).subscribe((res:any)=>{
+        this._logger.info("UI","exitGroup API response",{ component: "header logout",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser?.userUUID,data:res});
+        console.log(res,"exit group response")
+        this._event.disconnectSocketfromclient();
+        this._location.disconnectSocketfromclient();
+        localStorage.clear();
+        location.reload();
+        
+      },err=>{
+        this._logger.error("UI","exitGroup API error",{ component: "header",eventUUID: this.appContext.eventData['eventUUID'],userUUID: this.appContext.currentUser['userUUID'],error:err?.error});
+      })
+    }else{
+      localStorage.clear();
+      location.reload();
+    }
   }
 
   geofenceModal() {

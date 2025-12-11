@@ -12,7 +12,7 @@
    (customerUpdateAddress)="customerUpdateAddress()"></app-header>
    <div class="root-page align-items-center">
      <!-- [zoom]="zoom" [fitBounds]="true"    -->
-     <div  *ngIf="showContent">
+     <div  *ngIf="showContent && customerDetails.taskStatus != 4">
       <div *ngIf="eventstatus === 'disconnected'" class="connection-lost-div">
         <p class="connection-lost">Connection lost. Trying to reconnect...</p>
       </div>
@@ -61,7 +61,7 @@
      <div class="divider-line"></div>
     </div> -->
 
-     <div class="tracker-handles full-width">
+     <div class="tracker-handles full-width" *ngIf="customerDetails.taskStatus != 4">
        <ng-container *ngIf="data?.length > 0">
        <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
        (centerChange)="centerChanged($event)" [zoom]="zoom"
@@ -435,9 +435,12 @@
 <!--editable address and move marker html end-->
              <div class="icon-content-div mt-3">
                <div class="content-div custom-content-div">
-                 <button (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" class="update-location-btn">
+                 <button [ngClass]="newmarker != null ? 'update-location-btn-disable':'update-location-btn'" [disabled]="newmarker != null" (click)="showLocation()" *ngIf="!showUpdateLocation && !addressShow" class="update-location-btn">
                   Update Address
                 </button>
+                <div *ngIf="newmarker != null" class="note-text">
+                  NOTE: Address already pending for approval by rider
+                </div>
                </div>
              </div>
                <div class="icon-content-div mt-3"  *ngIf="addressShow">
@@ -573,6 +576,9 @@
       </agm-polyline>
        </agm-map>
      </ng-container>
+     </div>
+     <div class="tracker-handles full-width custom-handles" *ngIf="customerDetails.taskStatus == 4">
+        <p> your order is cancelled due to reason {{showData}}</p>
      </div>
    </div>
 

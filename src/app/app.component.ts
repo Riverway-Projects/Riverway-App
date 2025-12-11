@@ -191,7 +191,7 @@ export class AppComponent implements OnInit {
                       data: this.appContext?.currentUser,
                       disableClose: true,
                       backdropClass: 'custom-dialog-backdrop',
-                      panelClass: 'customer-settings-popup'
+                      panelClass: 'content-popup'
                     });
                   
                     dialogRef.afterClosed().subscribe((result: any) => {

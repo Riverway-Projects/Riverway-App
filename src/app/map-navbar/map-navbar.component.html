@@ -89,8 +89,8 @@
                           src="assets/img/helpicon.png" alt=""> Help
                       </a>
                     </li>
-                    <li>
-                      <a href="javascript:void(0)" (click)="exitEvent()" title="Setting"><img style="width: 30px;"
+                    <li *ngIf="appContext.currentUser?.email">
+                      <a href="javascript:void(0)" (click)="exitEvent()" title="Logout"><img style="width: 30px;"
                           src="assets/img/leave_event.png" alt="user-icon" /> Logout
                       </a>
                     </li>

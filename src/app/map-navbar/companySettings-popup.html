@@ -26,12 +26,12 @@
   <div class="row">
      <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                   <div class="privew-img1">
-                    <p class="choose-img" *ngIf="croppedImage == ''">Choose an image preview will load</p>
+                    <p class="choose-img" *ngIf="croppedImage == ''">Choose an image, and the preview will load.</p>
                     <ng-container *ngIf="croppedImage != ''">
                     <img  class="profile_picture2" [src]="croppedImage" />
                   </ng-container>
                   </div>
-                  <h3 class="prvw">Logo Preview</h3>
+                  <h3 class="prvw">Preview</h3>
       </div>
       <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
                   <div *ngIf="!cropImage" class="my-container1" appDnd (fileDropped)="onFileDropped($event)" >

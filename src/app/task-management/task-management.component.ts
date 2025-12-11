@@ -563,6 +563,8 @@ getaddressdetails(){
         //   this.allTaskData[i]['taskStatus'] = res?.taskStatus;
         //   this.assignedData.push(this.allTaskData[i])
         // }
+
+      if(res?.room == "event"){
         if(res?.taskStatus == 1){
           for(let i = 0;this.assignedData?.length;i++){
             if(this.assignedData[i]['taskId'] == res?.taskId){
@@ -683,6 +685,7 @@ getaddressdetails(){
         this.allTaskData = this.rejectedData;
       }
     },1000)
+  }
     })
 
           this._event.taskEta().subscribe((res:any)=>{
@@ -789,7 +792,7 @@ getaddressdetails(){
                 if(this.currentTabIndex == 4){
                   this.allTaskData = this.rejectedData;
                 }
-              }else{
+              }else if (res?.taskStatus == 0){
                 this.assignedData.push(res);
                 if(this.currentTabIndex == 0){
                   this.allTaskData = this.assignedData;
@@ -1622,7 +1625,7 @@ this._api?.assignTask(assignTask).subscribe((res:any)=>{
   if(type == 'reassign'){
     item['taskerId'] = res?.data?.taskerId;
     item['taskStatus'] = "0";
-    this.assignedData.push(item);
+    // this.assignedData.push(item);
     
       for(let ip =0; ip < this.inProgressData?.length;ip++){
         if(this.inProgressData[ip]?.taskId == item?.taskId){
@@ -1636,7 +1639,7 @@ this._api?.assignTask(assignTask).subscribe((res:any)=>{
   }else if(type == 'assign'){
     item['taskerId'] = res?.data?.taskerId;
     item['taskStatus'] = "0";
-    this.assignedData.push(item);
+    // this.assignedData.push(item);
     for(let i =0;i < this.rejectedData?.length;i++){
       if(this.rejectedData[i]?.taskId == item?.taskId){
         this.rejectedData.splice(i,1);
