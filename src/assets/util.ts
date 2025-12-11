@@ -8,6 +8,7 @@ export class Utility {
   rtcSocketURL: string;
   eventSocketURL: string;
   trackerEventSocketUrl: string;
+  lambdaUrl:string;
 
   constructor() {
     this.apiURL = environment.apiURL;
@@ -15,6 +16,7 @@ export class Utility {
     this.eventSocketURL = environment.eventSocketURL;
     this.locationUrl = environment.locationSocketURL;
     this.trackerEventSocketUrl = environment.trackerEventSocketURL;
+    this.lambdaUrl = environment.lambdaURL;
   }
 
   getSocketUrl(socketNameSpace) {
@@ -74,4 +76,8 @@ getApiUrlOnly(apiName){
   getOauthGoogle(apiName) {
     return this.apiURL + '/api/oauth/' + apiName;
   }
+  getLambdaUrl(apiName) {
+    return this.lambdaUrl + '/' + apiName;
+  }
+  
 }
