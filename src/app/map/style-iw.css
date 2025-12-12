@@ -2413,8 +2413,9 @@ label {
 }
 .share_invite .list-inline > li {
   display: inline-block;
-  padding-right: 10px;
-  padding-left: 10px;
+  padding-right: 7px;
+  padding-left: 7px;
+  margin-right:0px;
 }
 
 .alert-secondary {

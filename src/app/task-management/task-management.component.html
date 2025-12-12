@@ -23,7 +23,9 @@
         <!-- <p class="task-create-title">Create Task </p> -->
         <!-- *ngIf="_appContext.configAddress?.length > 0" -->
         <div class="row" >
-          <form [formGroup]="assignTaskForm" class="assignTaskForm col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 assign-task-form-div pos-main-div">
+          <form [formGroup]="assignTaskForm" 
+          [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'"
+          class="assignTaskForm col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 assign-task-form-div pos-main-div">
             <div class="row">
               <div class="col-12 ccol-sm-12 col-md-12 col-lg-12 col-xl-12">
                 <div class="row">
@@ -225,7 +227,7 @@
         <div class="row mb-3">
           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
             <p class="task-create-title task-list-title">Task List </p>
-          <button (click)="showCreatetask()" class="create-task-btn" *ngIf="!createTaskShow">Create Task</button>
+          <button (click)="showCreatetask()" class="" [ngClass]="_appContext?.currentUser?.entitlements?.accessState == 'expired' ? 'create-task-btn-disable':'create-task-btn'" *ngIf="!createTaskShow" [disabled]="_appContext?.currentUser?.entitlements?.accessState == 'expired'">Create Task</button>
         </div>
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                <!--Tab HTML Start-->
@@ -294,12 +296,13 @@
           </mat-form-field>
             <div class="mbl-fillter">
             <button (click)="moreOptionsMobile()" class="edit-btn float-end filter-btn"><mat-icon class="edit-icon more-icon">more_horiz</mat-icon></button>
-            <button (click)="filterByStatusMobile()" class="edit-btn float-end  filter-btn"><mat-icon class="edit-icon">filter_list</mat-icon></button>
+            <button (click)="filterByStatusMobile()" class="edit-btn float-end  filter-btn d-none"><mat-icon class="edit-icon">filter_list</mat-icon></button>
             <button (click)="selectRiderMobile()"class="edit-btn float-end filter-btn"><mat-icon class="edit-icon ">people</mat-icon></button>
             <!--Select Rider Mobile dropdown htmls start-->
             <span class="arrow-riders"  *ngIf="selectRiderInMobileShow"></span>
             <div *ngIf="selectRiderInMobileShow" class="filter-dropdown-div">
-            <button (click)="selectRiderMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button>
+            <!-- <button (click)="selectRiderMobileClose()" class="float-end">	<mat-icon>close</mat-icon></button> -->
+            <mat-icon (click)="selectRiderMobileClose()" class="float-end custom-close-icon">close</mat-icon>
             <mat-form-field class="example-form">
               <mat-label>Select Riders</mat-label>
               <mat-select  #select multiple>
@@ -336,8 +339,9 @@
            <!--More options Example: Autocomplete html start-->
            <span class="arrow-more-options"  *ngIf="moreOptionsInMobileShow"></span>
            <div *ngIf="moreOptionsInMobileShow" class="filter-dropdown-div">
-           <button (click)="moreOptionsClose()" class="float-end">	<mat-icon>close</mat-icon></button>
-           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
+           <!-- <button (click)="moreOptionsClose()" class="float-end">	<mat-icon>close</mat-icon></button> -->
+           <mat-icon (click)="moreOptionsClose()" class="float-end custom-close-icon">close</mat-icon>
+           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields p-0">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Order ID</mat-label>
               <input type="text"
@@ -353,7 +357,7 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
+           <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields p-0">
             <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
               <mat-label>Search By Email</mat-label>
               <input type="text"
@@ -369,7 +373,7 @@
               </mat-autocomplete>
             </mat-form-field>
           </div>
-             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields">
+             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 mb-2 more-options-fields p-0">
               <mat-form-field class="example-full-width autocomplete-custom" appearance="fill">
                 <mat-label>Search By Mobile</mat-label>
                 <input type="text"
@@ -478,11 +482,11 @@
                 <label>Assigned To</label>
                 <p class="label-data">{{getUsername(item)}}</p>
               </div>
-              <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
+              <div class="col-xs-4 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Status</label>
                 <p class="label-data">{{getTaskStatus(item?.taskStatus)}}</p>
               </div>
-              <div *ngIf="item?.taskStatus == 1 && item?.etal" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
+              <div *ngIf="item?.taskStatus == 1 && item?.etal" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <div *ngIf="item?.isEta">
                 <label>{{item?.isEta ? 'Task ETA' : 'Task ETL'}}</label>
                 <p class="label-data">{{formatTime(item?.etal)}}</p>
@@ -492,7 +496,7 @@
                   <p class="label-data">{{item?.etal}}--{{item?.etal ? formatTime(item?.etal) : "NA"}}</p>
                   </div> -->
               </div>
-              <div *ngIf="item?.taskStatus == 2" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-1 task-details-mbl-col">
+              <div *ngIf="item?.taskStatus == 2" class="col-xs-3 col-sm-4 col-md-4 col-lg-3 col-xl-2 task-details-mbl-col">
                 <label>Task Duration</label>
                 <p class="label-data">{{calculateDurationStrict(item?.createdAt, item?.taskCompletedTime ?? item?.taskClosedTime) }}</p>
               </div>

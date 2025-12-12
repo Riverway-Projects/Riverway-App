@@ -557,6 +557,21 @@
     float: left;
     font-size: 12px;
 }
+.create-task-btn-disable{
+  // width: 100px;
+  width: 80px;
+  padding: 5px;
+  border-radius: 5px;
+  background: #f68619;
+  color: #ffffff;
+  font-weight: 600;
+  // margin: 5px 15px;
+  margin: 5px 3px;
+  cursor: not-allowed;
+  transition: height 2s;
+  float: left;
+  font-size: 12px;
+}
 .example-full-width {
     width: 100%;
 }
@@ -605,8 +620,14 @@
     box-shadow: 0px 0px 5px 0px rgb(0 0 0 / 38%);
     // height:300px;
     transition:height 0.5s linear 0s;
+    padding: 0px 10px;
 }
-
+.custom-close-icon{
+  position: relative;
+    left: 3px;
+    top: 5px;
+    cursor: pointer;
+}
 .arrow-riders:before {
     content: "";
     border-top: 10px solid #5f5f5f80;
@@ -614,7 +635,7 @@
     border-right: 10px solid transparent;
     position: absolute;
     top: 35px;
-    right: 103px;
+    right: 60px;
     rotate: 180deg; 
   }
 .arrow-filter:before {
@@ -710,16 +731,24 @@
   line-height: 22px !important;
 }
 
-
-
 }
 .taskDetails-btn{
   background: #0277b6;
   color: white;
   font-weight: bold;
-  margin: 5px 6px;
+  margin: 5px 2px;
+  width: 100px;
 }
-//tabs css end 
+
+//tabs css end
+.disabled-form {
+  opacity: 0.6;
+  pointer-events: none;
+} 
+.disabled-form .cancel {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
 @media screen and (max-width: 576px) {
     .mbl-edit{
         display: block;
@@ -748,6 +777,9 @@
     .task-details-destination-mbl{
         width: 100% ;
     }
+    .taskDetails-btn{
+      width: 100%;
+    }
  }
  @media screen and (min-width: 577px) {
     .desktop-edit{
@@ -763,3 +795,11 @@
  ::ng-deep .closing-popup{
   position: relative !important;
  }
+
+ @media screen and (max-width: 600px) {
+  ::ng-deep .tabs-parentDiv{
+    .mat-tab-label{
+      width: auto !important;
+    }
+  }
+}

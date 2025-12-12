@@ -31,33 +31,35 @@ export class ContentPopupComponent implements OnInit {
   closemodal(){
     this.dialogRef.close('');
   }
-  statusShowFun(data:any){
-    
-    let utcTS =  new Date().toISOString();
-     let t1 = new Date(utcTS);
-     let t2 = new Date(data);
-    let gap =  Math.abs(t1.getTime() - t2.getTime()) / 1000;
-    let res;
-    if(gap < 60){
-     res = Math.floor(gap) + 'secs';
-     
+  statusShowFun(expiry: any) {
+    const now = new Date().getTime();
+    const expiryTS = new Date(expiry).getTime();
+  
+    const gap = expiryTS - now;
+  
+    // If expired
+    if (gap <= 0) {
+      return "Explorer Trial has expired. Please register to continue using the Free Trial without interruptions.";
     }
-    if(gap >= 60 && gap < 3600){
-      let hour = Math.floor(gap / 60);
-     
-      res = hour + 'mins'
+  
+    const seconds = Math.floor(gap / 1000);
+  
+    let remaining = "";
+  
+    if (seconds < 60) {
+      remaining = seconds + " secs";
+    } else if (seconds < 3600) {
+      remaining = Math.floor(seconds / 60) + " mins";
+    } else if (seconds < 86400) {
+      remaining = Math.floor(seconds / 3600) + " hours";
+    } else {
+      remaining = Math.floor(seconds / 86400) + " days";
     }
-    if(gap >= 3600 && gap < 86400){
-     let day = Math.floor(gap / 3600);
-     res = day + 'hours'
-   }
-   if(gap >= 86400){
-     let day = Math.floor(gap / 86400);
-     res = day + 'days'
-   }
-     // this.timeGap
-     return res;
-   }
+  
+    return `Explorer Trial will end in ${remaining}. Please register to continue Free Trial to avoid interruptions.`;
+  }
+  
+  
   navigateRoute(data){
     this.router.navigate([data]);
     this.dialogRef.close('');

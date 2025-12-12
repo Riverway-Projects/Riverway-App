@@ -1207,7 +1207,7 @@ for(let i = 0;i < this.userListData?.length;i++){
         data: this._appContext?.currentUser,
         disableClose: true,
         backdropClass: 'custom-dialog-backdrop',
-        panelClass: 'customer-settings-popup'
+        panelClass: 'content-popup'
       });
     
       dialogRef.afterClosed().subscribe((result: any) => {
