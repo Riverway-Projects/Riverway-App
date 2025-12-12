@@ -654,9 +654,9 @@ getaddressdetails(){
                 this.inProgressData[i]['taskStatus'] = "4";
                 // const isoString = new Date().toISOString();
                 // const utcTimestamp = new Date(isoString).getTime();
-                this.assignedData[i]['taskClosedTime'] = res?.taskClosedTime;
-                this.assignedData[i]['updatedAt'] = res?.updatedAt;
-                this.canceledData.push(this.assignedData[i]);
+                this.inProgressData[i]['taskClosedTime'] = res?.taskClosedTime;
+                this.inProgressData[i]['updatedAt'] = res?.updatedAt;
+                this.canceledData.push(this.inProgressData[i]);
                 this.inProgressData.splice(i,1);
               }
             }
