@@ -526,7 +526,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         if(res?.status === "pending"){
                           this.showcontentfornewaddress = "Awaiting approval for new address change"
                           this.newmarker ={
-                          lat:res?.lat,lng:res?.lon,addr:res?.addr,
+                          lat:parseFloat(res?.lat),lng:parseFloat(res?.lon),addr:res?.addr,
                           url:'../../assets/img/AddressUpdatedMulti.gif'
                         }
                         // for (let i = 0; i < this.data?.length;i++) {
@@ -539,22 +539,40 @@ export class DeliveryCustomerViewComponent implements OnInit {
                           
                         //      } 
                         //    }
-                        for (let i = 0; i < this.data?.length;i++) {
-                              // console.log(res,this.data[i],"loop")
-                            // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-                            // console.log(this.data[i],"this.data[i]")
-                            
-                             if(this.data[i]?.userName == 'target destination'){
-                               console.log(this.customerDetails,"this.changeAddress")
-                               this.destination = {lat:parseFloat(this.customerDetails?.custAddrLat),lng:parseFloat(this.customerDetails?.custAddrLon)}
-                              this.data[i]['lat'] = parseFloat(this.customerDetails?.custAddrLat);
-                              this.data[i]['lng'] = parseFloat(this.customerDetails?.custAddrLon);
-                              this.data[i].markermove = false;
-                             }
-                            }
-                           console.log(this.data,"data checking")
+                      
+                         
                         setTimeout(()=>{
-                          this.showAllMarkers();
+                          for (let i = 0; i < this.data?.length;i++) {
+                            // console.log(res,this.data[i],"loop")
+                          // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+                          // console.log(this.data[i],"this.data[i]")
+                          
+                           if(this.data[i]?.userName == 'target destination'){
+                            //  console.log(this.customerDetails,"this.changeAddress")
+                            //  this.destination = {lat:Number(this.customerDetails?.custAddrLat),lng:Number(this.customerDetails?.custAddrLon)}
+                            // this.data[i]['lat'] = Number(this.customerDetails?.custAddrLat);
+                            // this.data[i]['lng'] = Number(this.customerDetails?.custAddrLon);
+                            // this.data[i].markermove = false;
+                            const lat = Number(this.customerDetails?.custAddrLat);
+                            const lng = Number(this.customerDetails?.custAddrLon);
+                          
+                            if (isNaN(lat) || isNaN(lng)) return;
+                          
+                            this.destination = { lat, lng };
+                          
+                            this.data[i] = {
+                              ...this.data[i],   // 🔥 new reference
+                              lat,
+                              lng,
+                              markermove: false
+                            };
+                            console.log(this.data,"data checking")
+                           }
+                          }
+                          setTimeout(()=>{
+                            this.showAllMarkers();
+                          },100)
+                          
                         },100)
                         // setTimeout(()=>{
                         //   this.showAllMarkers();
