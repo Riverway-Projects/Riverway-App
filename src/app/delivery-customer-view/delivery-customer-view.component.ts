@@ -22,6 +22,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { environment } from 'src/environments/environment';
 import { FeatureComingSoonComponent } from '../feature-coming-soon/feature-coming-soon.component'
 import { LatLngBounds } from 'ngx-google-places-autocomplete/objects/latLngBounds';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
  selector: 'app-delivery-customer-view',
@@ -86,7 +87,8 @@ export class DeliveryCustomerViewComponent implements OnInit {
    private _event?: EventService, private mapsAPILoader?: MapsAPILoader,
    private toastr?: ToastrService,private cdref?: ChangeDetectorRef,public dialog?: MatDialog,
    private trackerApiSocketService?: TrackerApiSocketService,private gmapsApi?: GoogleMapsAPIWrapper,
-   private router?: Router,private route?: ActivatedRoute,   private domsanitizer?: DomSanitizer,private zone?: NgZone) {
+   private router?: Router,private route?: ActivatedRoute,   private domsanitizer?: DomSanitizer,private zone?: NgZone,
+   private http?:HttpClient) {
      
     }
  data = [
@@ -150,31 +152,51 @@ export class DeliveryCustomerViewComponent implements OnInit {
    let ots = url.split('=')[1]
    // console.log(url,ots,"url")
    this._api.getTaskOtsDetailsForCustomer(ots).subscribe((res:any)=>{
-    this.mapsAPILoader.load().then(() => {
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition((position) => {
+    // this.mapsAPILoader.load().then(() => {
+    //   if ('geolocation' in navigator) {
+    //     navigator.geolocation.getCurrentPosition((position) => {
         
         
-          const OFFSET = 0.1;
-          const bounds = new google.maps.LatLngBounds(
-            new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
-            new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
-          );
-          this.autocompleteOptions = {
-            location: new google.maps.LatLng(
-                position?.coords?.latitude,
-                position?.coords?.longitude
-            ),
-            radius: 50000, // 60 km bias toward user's location
-            bounds: bounds,
-            strictBounds: false, // Bias results without strict restrictions
-            // types: ["geocode"], // Prioritize addresses and places
-          // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
-          }
-        })
-        };
+    //       const OFFSET = 0.1;
+    //       const bounds = new google.maps.LatLngBounds(
+    //         new google.maps.LatLng(position?.coords?.latitude - OFFSET, position?.coords?.longitude - OFFSET), // Southwest
+    //         new google.maps.LatLng(position?.coords?.latitude + OFFSET, position?.coords?.longitude + OFFSET)  // Northeast
+    //       );
+    //       this.autocompleteOptions = {
+    //         location: new google.maps.LatLng(
+    //             position?.coords?.latitude,
+    //             position?.coords?.longitude
+    //         ),
+    //         radius: 50000, // 60 km bias toward user's location
+    //         bounds: bounds,
+    //         strictBounds: false, // Bias results without strict restrictions
+    //         // types: ["geocode"], // Prioritize addresses and places
+    //       // componentRestrictions: { country: "IN" }, // Restrict results to a specific country (optional)
+    //       }
+    //     })
+    //     };
 
-        })
+    //     })
+    this.mapsAPILoader.load().then(() => {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            // ✅ User allowed location
+            this.initializeLocation(position.coords.latitude, position.coords.longitude);
+           
+           
+          },
+          (error) => {
+            console.warn("User denied location — getting IP-based location...");
+            this.getLocationFromIP(''); // 🧠 Dynamic fallback
+          },
+          { timeout: 7000 }
+        );
+      } else {
+        this.getLocationFromIP('');
+      }
+    });
+        
      console.log(res,"res ots")
     this.headerCompanyData = res;
      this.customerRoomid = res;
@@ -504,7 +526,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                         if(res?.status === "pending"){
                           this.showcontentfornewaddress = "Awaiting approval for new address change"
                           this.newmarker ={
-                          lat:res?.lat,lng:res?.lon,addr:res?.addr,
+                          lat:parseFloat(res?.lat),lng:parseFloat(res?.lon),addr:res?.addr,
                           url:'../../assets/img/AddressUpdatedMulti.gif'
                         }
                         // for (let i = 0; i < this.data?.length;i++) {
@@ -517,22 +539,40 @@ export class DeliveryCustomerViewComponent implements OnInit {
                           
                         //      } 
                         //    }
-                        for (let i = 0; i < this.data?.length;i++) {
-                              // console.log(res,this.data[i],"loop")
-                            // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
-                            // console.log(this.data[i],"this.data[i]")
-                            
-                             if(this.data[i]?.userName == 'target destination'){
-                               console.log(this.customerDetails,"this.changeAddress")
-                               this.destination = {lat:parseFloat(this.customerDetails?.custAddrLat),lng:parseFloat(this.customerDetails?.custAddrLon)}
-                              this.data[i]['lat'] = parseFloat(this.customerDetails?.custAddrLat);
-                              this.data[i]['lng'] = parseFloat(this.customerDetails?.custAddrLon);
-                              this.data[i].markermove = false;
-                             }
-                            }
-                           console.log(this.data,"data checking")
+                      
+                         
                         setTimeout(()=>{
-                          this.showAllMarkers();
+                          for (let i = 0; i < this.data?.length;i++) {
+                            // console.log(res,this.data[i],"loop")
+                          // console.log(userUUID == this.data[i]?.userUUID,"userUUID == this.data[i]?.userUUID")
+                          // console.log(this.data[i],"this.data[i]")
+                          
+                           if(this.data[i]?.userName == 'target destination'){
+                            //  console.log(this.customerDetails,"this.changeAddress")
+                            //  this.destination = {lat:Number(this.customerDetails?.custAddrLat),lng:Number(this.customerDetails?.custAddrLon)}
+                            // this.data[i]['lat'] = Number(this.customerDetails?.custAddrLat);
+                            // this.data[i]['lng'] = Number(this.customerDetails?.custAddrLon);
+                            // this.data[i].markermove = false;
+                            const lat = Number(this.customerDetails?.custAddrLat);
+                            const lng = Number(this.customerDetails?.custAddrLon);
+                          
+                            if (isNaN(lat) || isNaN(lng)) return;
+                          
+                            this.destination = { lat, lng };
+                          
+                            this.data[i] = {
+                              ...this.data[i],   // 🔥 new reference
+                              lat,
+                              lng,
+                              markermove: false
+                            };
+                            console.log(this.data,"data checking")
+                           }
+                          }
+                          setTimeout(()=>{
+                            this.showAllMarkers();
+                          },100)
+                          
                         },100)
                         // setTimeout(()=>{
                         //   this.showAllMarkers();
@@ -668,7 +708,7 @@ export class DeliveryCustomerViewComponent implements OnInit {
                if(res?.addrApprPending){
                 this.showcontentfornewaddress = "Awaiting approval for new address change"
                 this.newmarker ={
-                  lat:res?.addrApprPending?.lat,lng:res?.addrApprPending?.lon,addr:res?.addrApprPending?.addr,
+                  lat:parseFloat(res?.addrApprPending?.lat),lng:parseFloat(res?.addrApprPending?.lon),addr:res?.addrApprPending?.addr,
                   url:'../../assets/img/AddressUpdatedMulti.gif'
                 }
                 setTimeout(()=>{
@@ -778,6 +818,47 @@ export class DeliveryCustomerViewComponent implements OnInit {
 // },30000)
    
  }
+
+   //near by locations
+   initializeLocation(lat: number, lng: number) {
+    const OFFSET = 0.1;
+    const bounds = new google.maps.LatLngBounds(
+      new google.maps.LatLng(lat - OFFSET, lng - OFFSET),
+      new google.maps.LatLng(lat + OFFSET, lng + OFFSET)
+    );
+
+    this.autocompleteOptions = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 60000, // 60km bias
+      bounds: bounds,
+      strictBounds: false,
+    };
+
+    console.log("✅ Using location:", lat, lng);
+    
+  }
+  getLocationFromIP(type) {
+    // 🌐 Use a free IP geolocation API (dynamic)
+    this.http.get("https://ipapi.co/json/").subscribe({
+      next: (res: any) => {
+        console.log(res,"res location")
+        if (res && res.latitude && res.longitude) {
+         
+         
+          // this.lat = res.latitude;
+          // this.lng = res.longitude;
+          // this.zoom =10;
+          this.initializeLocation(res.latitude, res.longitude);
+     
+        } else {
+          console.warn("IP location not available");
+        }
+      },
+      error: (err) => {
+        console.error("Failed to get IP location:", err);
+      }
+    });
+  }
 
  showAllMarkers() {
   const bounds: LatLngBounds = new google.maps.LatLngBounds();
@@ -1071,7 +1152,7 @@ comingSoonPopup(){
    this.infoShow = data;
  }
  centerChanged(ev){
- console.log(ev,"ev checking");
+//  console.log(ev,"ev checking");
  this.mapmove = true;
 
  }

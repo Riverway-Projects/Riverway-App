@@ -12,7 +12,7 @@
    (customerUpdateAddress)="customerUpdateAddress()"></app-header>
    <div class="root-page align-items-center">
      <!-- [zoom]="zoom" [fitBounds]="true"    -->
-     <div  *ngIf="showContent && customerDetails.taskStatus != 4">
+     <div  *ngIf="showContent && customerDetails?.taskStatus != 4">
       <div *ngIf="eventstatus === 'disconnected'" class="connection-lost-div">
         <p class="connection-lost">Connection lost. Trying to reconnect...</p>
       </div>
@@ -61,7 +61,7 @@
      <div class="divider-line"></div>
     </div> -->
 
-     <div class="tracker-handles full-width" *ngIf="customerDetails.taskStatus != 4">
+     <div class="tracker-handles full-width" *ngIf="customerDetails?.taskStatus != 4">
        <ng-container *ngIf="data?.length > 0">
        <agm-map #agmMap [latitude]="lat" [longitude]="lng" 
        (centerChange)="centerChanged($event)" [zoom]="zoom"
@@ -572,12 +572,12 @@
        [strokeOpacity]="0.9"
        [strokeWeight]="5"
         >
-        <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point.lat" [longitude]="point.lng"></agm-polyline-point>
+        <agm-polyline-point *ngFor="let point of polylinePath" [latitude]="point?.lat" [longitude]="point?.lng"></agm-polyline-point>
       </agm-polyline>
        </agm-map>
      </ng-container>
      </div>
-     <div class="tracker-handles full-width custom-handles" *ngIf="customerDetails.taskStatus == 4">
+     <div class="tracker-handles full-width custom-handles" *ngIf="customerDetails?.taskStatus == 4">
         <p> your order is cancelled due to reason {{showData}}</p>
      </div>
    </div>
