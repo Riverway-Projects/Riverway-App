@@ -87,8 +87,6 @@ import { HeaderComponent,CompanyDetailsPopup, DeliveryNotificationModal } from '
     }
   ],
   exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
-  declarations: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
-  exports: [HeaderComponent, SidebarComponent,CompanyDetailsPopup],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class HeaderNsidebarModule {

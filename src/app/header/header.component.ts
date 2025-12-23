@@ -1036,18 +1036,18 @@ logout(){
     }
 
     // Check if eventService is available
-    if (!this.eventService) {
+    if (!this._event) {
       return;
     }
 
     try {
       // Subscribe to distance threshold notifications
-      this.distanceThresholdSubscription = this.eventService.custPrefDistanceThreshold().subscribe((data: any) => {
+      this.distanceThresholdSubscription = this._event.custPrefDistanceThreshold().subscribe((data: any) => {
         this.showDeliveryNotification('distance', data);
       });
 
       // Subscribe to time threshold notifications
-      this.timeThresholdSubscription = this.eventService.custPrefTimeThreshold().subscribe((data: any) => {
+      this.timeThresholdSubscription = this._event.custPrefTimeThreshold().subscribe((data: any) => {
         this.showDeliveryNotification('time', data);
       });
     } catch (error) {
