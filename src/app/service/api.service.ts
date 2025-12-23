@@ -850,4 +850,59 @@ export class ApiService {
       )
     );
   }
+
+  // Customer Notification Preferences Endpoints
+  setNotificationPreferences(notificationData) {
+    return this._http.post(`${this.util.getApiUrl('customer/setPreferences')}`, {
+      distance: notificationData.distanceMeters, // in meters
+      time: notificationData.timeSeconds // in seconds
+    }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log('Set notification preferences:', data)
+        },
+        error => {
+          this.error("setNotificationPreferences", error)
+          console.error(error)
+        }
+      )
+    );
+  }
+
+  updateNotificationPreferences(notificationData) {
+    return this._http.put(`${this.util.getApiUrl('customer/updatePreferences')}`, {
+      distance: notificationData.distanceMeters, // in meters
+      time: notificationData.timeSeconds // in seconds
+    }, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log('Update notification preferences:', data)
+        },
+        error => {
+          this.error("updateNotificationPreferences", error)
+          console.error(error)
+        }
+      )
+    );
+  }
+
+  getNotificationPreferences() {
+    return this._http.get(`${this.util.getApiUrl('customer/getPreferences')}`, {
+      withCredentials: true
+    }).pipe(
+      tap( // Log the result or error
+        data => {
+          console.log('Get notification preferences:', data)
+        },
+        error => {
+          this.error("getNotificationPreferences", error)
+          console.error(error)
+        }
+      )
+    );
+  }
 }

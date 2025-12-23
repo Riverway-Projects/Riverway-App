@@ -811,6 +811,25 @@ private mapEvent(eventType: GeoFenceEvent['eventType'], raw: any): GeoFenceEvent
       })
     });
   }
+
+  // Customer notification preference threshold events
+  custPrefDistanceThreshold(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('custPrefDistanceThreshold',(data:any)=>{
+        Subscriber.next(data)
+        this.logger.info("UI","custPrefDistanceThreshold received customer side",data)
+      })
+    });
+  }
+
+  custPrefTimeThreshold(){
+    return new Observable((Subscriber)=>{
+      this.socket.on('custPrefTimeThreshold',(data:any)=>{
+        Subscriber.next(data)
+        this.logger.info("UI","custPrefTimeThreshold received customer side",data)
+      })
+    });
+  }
   eventDetailsUpdateFromSocket(){
     return new Observable((Subscriber)=>{
       this.socket.on('EventDetailsUpdated',(data:any)=>{

@@ -33,6 +33,21 @@
             <!-- <span (click)="updateAddress()" class="click-here">Click here</span> -->
           </div> 
           </span>
+          <!-- Notification Bell Button -->
+          <div class="notification-bell-container" *ngIf="type === 'deliverycomp'">
+            <button (click)="openNotificationDialog()" class="notification-bell-btn" 
+                    [class.notifications-active]="hasActiveNotifications"
+                    [attr.data-bs-toggle]="'tooltip'" 
+                    [attr.title]="hasActiveNotifications ? 'Manage delivery notifications' : 'Let me know when it\'s near'">
+              <i class="fa fa-bell" [class.fa-bell-slash]="!hasActiveNotifications"></i>
+              <span class="bell-text">
+                {{ hasActiveNotifications ? 'Notifications Active' : 'Let me know when it\'s near' }}
+              </span>
+              <span class="notification-indicator" *ngIf="hasActiveNotifications">
+                <i class="fa fa-check-circle"></i>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     <div class="col-5 col-sm-5 col-md-4 col-lg-4 col-xl-4 custom-pad-riderName">
@@ -460,5 +475,96 @@
   </button>
 
   </div>
+  </ng-template>
+</nz-modal>
+
+<!-- Notification Settings Modal -->
+<nz-modal [(nzVisible)]="showNotificationDialog" 
+          nzTitle="Notification Settings" 
+          [nzFooter]="notificationFooter" 
+          (nzOnCancel)="closeNotificationDialog()"
+          nzWidth="500px">
+  <ng-container *nzModalContent>
+    <div class="notification-settings-simple">
+      <div class="row">
+        <!-- Left Side - Contact Information -->
+        <div class="col-6">
+          <h5>Contact</h5>
+          <mat-form-field class="w-100 mb-3">
+            <mat-label>Email</mat-label>
+            <input matInput 
+                   type="email" 
+                   [formControl]="notificationEmailControl">
+            <mat-icon matSuffix>email</mat-icon>
+          </mat-form-field>
+          
+          <mat-form-field class="w-100">
+            <mat-label>Phone</mat-label>
+            <input matInput 
+                   type="tel" 
+                   [formControl]="notificationPhoneControl"
+                   disabled>
+            <mat-icon matSuffix>phone</mat-icon>
+          </mat-form-field>
+        </div>
+        
+        <!-- Right Side - Notification Options -->
+        <div class="col-6">
+          <h5>Notify When</h5>
+          
+          <!-- Distance Option -->
+          <div class="simple-option mb-3">
+            <mat-checkbox [(ngModel)]="notificationSettings.distanceEnabled" 
+                         (change)="onDistanceCheckboxChange()">
+              Distance
+            </mat-checkbox>
+            <mat-form-field class="small-input mt-2" *ngIf="notificationSettings.distanceEnabled">
+              <input matInput 
+                     type="number" 
+                     [formControl]="distanceControl"
+                     placeholder="1.0">
+              <span matSuffix>km</span>
+            </mat-form-field>
+          </div>
+          
+          <!-- Time Option -->
+          <div class="simple-option">
+            <mat-checkbox [(ngModel)]="notificationSettings.timeEnabled" 
+                         (change)="onTimeCheckboxChange()">
+              Time
+            </mat-checkbox>
+            <div class="time-inputs mt-2" *ngIf="notificationSettings.timeEnabled">
+              <mat-form-field class="small-input">
+                <input matInput 
+                       type="number" 
+                       [formControl]="timeControl"
+                       placeholder="10">
+              </mat-form-field>
+              <mat-form-field class="unit-select">
+                <mat-select [formControl]="timeUnitControl">
+                  <mat-option value="minutes">min</mat-option>
+                  <mat-option value="hours">hrs</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #notificationFooter>
+    <div class="notification-footer-buttons">
+      <button nz-button nzType="default" (click)="closeNotificationDialog()" class="footer-btn cancel-btn">
+        Cancel
+      </button>
+      <button nz-button 
+              nzType="primary" 
+              (click)="saveNotificationSettings()" 
+              [disabled]="!isNotificationFormValid()"
+              class="footer-btn save-btn">
+        Save
+      </button>
+    </div>
   </ng-template>
 </nz-modal>
