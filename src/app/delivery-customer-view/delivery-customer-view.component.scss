@@ -6728,3 +6728,176 @@ p{
    } 
   }
  //feedback popup css end
+
+// Delivery Progress Bar Styles
+.delivery-progress-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.50);
+  backdrop-filter: blur(8px);
+  border-radius: 25px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  padding: 20px 25px;
+  z-index: 1000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  @media (max-width: 768px) {
+    width: 95%;
+    padding: 15px 20px;
+    border-radius: 20px;
+    bottom: 15px;
+  }
+}
+
+.progress-section {
+  width: 100%;
+}
+
+.progress-header {
+  text-align: center;
+  margin-bottom: 20px;
+
+  .progress-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .delivery-time {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #ff6b35, #f7931e);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .delivery-time::before {
+      content: "⏱";
+      font-size: 14px;
+    }
+  }
+}
+
+.progress-track {
+  position: relative;
+  height: 40px;
+  margin: 0 15px;
+
+  @media (max-width: 768px) {
+    margin: 0 10px;
+  }
+}
+
+.progress-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: #cccccc;
+  border-radius: 3px;
+  overflow: hidden;
+  transform: translateY(-50%);
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b35, #f7931e);
+    border-radius: 3px;
+    transition: width 0.8s ease-in-out;
+    box-shadow: 0 0 10px rgba(255, 107, 53, 0.4);
+  }
+}
+
+.progress-point {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  &.start-point {
+    left: 0;
+  }
+
+  &.end-point {
+    left: 100%;
+  }
+
+  .point-circle {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid #ff6b35;
+    box-shadow: 0 2px 6px rgba(255, 107, 53, 0.2);
+    transition: all 0.3s ease;
+  }
+}
+
+.delivery-icon {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 0.8s ease-in-out;
+  z-index: 10;
+
+  i {
+    font-size: 28px;
+    color: white;
+    background: linear-gradient(135deg, #ff6b35, #f7931e);
+    padding: 12px;
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    animation: deliveryPulse 2s infinite;
+    
+    &.flipped {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+@keyframes deliveryPulse {
+  0% {
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    transform: scale(1) scaleX(-1);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
+    transform: scale(1.05) scaleX(-1);
+  }
+  100% {
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    transform: scale(1) scaleX(-1);
+  }
+}
+
+// Enhanced glass effect for mobile
+@media (max-width: 768px) {
+  .delivery-progress-container {
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+  }
+}
+
+// Dark theme support
+@media (prefers-color-scheme: dark) {
+  .delivery-progress-container {
+    background: rgba(40, 40, 40, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    .progress-line {
+      background: #555;
+    }
+
+    .point-circle {
+      background: #333;
+      border-color: #ff6b35;
+    }
+  }
+}

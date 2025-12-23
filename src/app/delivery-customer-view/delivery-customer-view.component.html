@@ -576,6 +576,38 @@
      </div>
    </div>
 
+   <!-- Delivery Progress Bar -->
+   <div class="delivery-progress-container">
+     <div class="progress-section">
+       <div class="progress-header">
+         <div class="progress-info">
+           <span class="delivery-time">{{distanceData?.Duration || '1h 4m'}}</span>
+         </div>
+       </div>
+       
+       <div class="progress-track">
+         <div class="progress-line">
+           <div class="progress-fill" [style.width.%]="deliveryProgress"></div>
+         </div>
+         
+         <!-- Start Point -->
+         <div class="progress-point start-point">
+           <div class="point-circle"></div>
+         </div>
+         
+         <!-- Delivery Icon (Moving) -->
+         <div class="delivery-icon" [style.left.%]="deliveryProgress">
+           <i class="fa fa-truck flipped"></i>
+         </div>
+         
+         <!-- End Point -->
+         <div class="progress-point end-point">
+           <div class="point-circle"></div>
+         </div>
+       </div>
+     </div>
+   </div>
+
   
 
  </div>
