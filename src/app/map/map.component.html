@@ -84,10 +84,10 @@
             <span><span class="legend-color enter"></span> Fence Enter</span>
             <span>Fence Exit<span class="legend-color exit"></span></span>
           </div>
-            <div class="legend-row">
+          <div class="legend-row">
             <span><span class="legend-color thres-enter"></span> Threshold Enter</span>
             <span>Threshold Exit<span class="legend-color thres-exit"></span></span>
-            </div>
+          </div>
         </div>
 
         <ul class="sidebarMenuInner list-unstyled">
@@ -95,25 +95,25 @@
             <!-- 🔹 Loop through geofence events -->
             <li *ngFor="let event of events" [ngClass]="event.eventType" class="notification-item mb-2">
               <div class="card mb-0 shadow-sm notification-card"
-                  [style.border-left]="'7px solid ' + getEventColor(event.eventType)">
-                      <div class="row g-0 align-items-center">
-                          <div class="col">
-                            <div class="card-body py-2">
-                              <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
-                              <!-- <p class="card-text mb-0">
+                [style.border-left]="'7px solid ' + getEventColor(event.eventType)">
+                <div class="row g-0 align-items-center">
+                  <div class="col">
+                    <div class="card-body py-2">
+                      <!-- <h6 class="card-title mb-1">{{ event.userName }}</h6> -->
+                      <!-- <p class="card-text mb-0">
                                 {{ getEventMessage(event) }}
                               </p> -->
-                              <p class="card-text mb-0" [innerHTML]="getEventMessage(event)"></p>
-                              <button class="delete-btn-div" (click)="removeNotification(event)">
-                                    <mat-icon class="delete-icon">delete</mat-icon>
-                              </button>
-                              <!-- <small class="text-muted">{{ event.receivedAt | date:'short' }}</small> -->
-                            </div>
-                          </div>
+                      <p class="card-text mb-0" [innerHTML]="getEventMessage(event)"></p>
+                      <button class="delete-btn-div" (click)="removeNotification(event)">
+                        <mat-icon class="delete-icon">delete</mat-icon>
+                      </button>
+                      <!-- <small class="text-muted">{{ event.receivedAt | date:'short' }}</small> -->
+                    </div>
+                  </div>
                   <!-- <div class="col-auto pe-3">
                     <button type="button" class="btn-close" aria-label="Close" (click)="removeNotification(event)"></button>
                   </div> -->
-                  </div>
+                </div>
               </div>
               <!-- <div [ngStyle]="{'border-left': '7px solid ' + getEventColor(event.eventType)}"
                 class="card mb-0  shadow-sm notification-card">
@@ -814,15 +814,14 @@
                   <!-- *ngIf="i.userUUID == eventObj?.eventCreator" 
     && _appContext.configAddress?.length > 0-->
 
-    <!-- <form
+                  <!-- <form
                     *ngIf="currentUserDataMap?.userUUID == eventObj?.eventCreator && _appContext.configAddress?.length > 0"
                     [formGroup]="assignTaskForm" class="assign-task-form-div pos-main-div"> -->
-                    <!-- [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'" -->
-                    <form
-                    *ngIf="_appContext?.currentUser?.userUUID == eventObj?.eventCreator"
+                  <!-- [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'" -->
+                  <form *ngIf="_appContext?.currentUser?.userUUID == eventObj?.eventCreator"
                     [formGroup]="assignTaskForm"
                     [class.disabled-form]="_appContext?.currentUser?.entitlements?.accessState == 'expired'"
-                     class="assign-task-form-div pos-main-div">
+                    class="assign-task-form-div pos-main-div">
                     <div class="row">
                       <div class="col-12 ccol-sm-12 col-md-12 col-lg-10 col-xl-10">
                         <div class="row">
@@ -864,10 +863,9 @@
               handleInputChange($event.target.value,placesRef);
                (focus)="triggerDropdown()"
               -->
-              <!-- *ngIf="autocompleteOptions != undefined" -->
-                              <input  placeholder="Address"
-                              #addressInput
-                                ngx-google-places-autocomplete #placesRef="ngx-places" [options]="autocompleteOptions"
+                              <!-- *ngIf="autocompleteOptions != undefined" -->
+                              <input placeholder="Address" #addressInput ngx-google-places-autocomplete
+                                #placesRef="ngx-places" [options]="autocompleteOptions"
                                 (paste)="onPaste($event,placesRef)" (focus)="triggerDropdown()"
                                 (onAddressChange)="handleAddressChange($event)"
                                 (input)="handleInputChange($event,placesRef);" formControlName="address"
@@ -878,11 +876,11 @@
                                 <p class="validation-text">Please Enter Address</p>
                               </div>
                               <div *ngIf="noAddressFound" class="no-address">
-                                <p class="validation-text">No matching address found.</p> 
+                                <p class="validation-text">No matching address found.</p>
                               </div>
                               <div *ngIf="assignTaskForm.controls['address'].valid && !noAddressFound && finaladdrshow"
                                 class="no-address">
-                                <p class="validation-text">Please choose a address from the suggestions.</p> 
+                                <p class="validation-text">Please choose a address from the suggestions.</p>
                               </div>
 
                             </div>
@@ -909,60 +907,50 @@
                                 </mat-select>
                               </mat-form-field> -->
 
-                              <input placeholder="Pickup Address"
-                              
-  ngx-google-places-autocomplete
-  #pickupInput
-  #placesRef1="ngx-places"
-  [options]="autocompleteOptions"
-  (focus)="triggerDropdownpickup()"
-  (paste)="onPastepickup($event,placesRef1)"
-  (input)="handleInputChangepickup($event, placesRef1)"
-  (onAddressChange)="handleAddressChangepickup($event)"
-  
-  (click)="clickpickup()"
-  formControlName="pickupaddress"
-  class="assign-task-input-fields">
+                              <input placeholder="Pickup Address" ngx-google-places-autocomplete #pickupInput
+                                #placesRef1="ngx-places" [options]="autocompleteOptions"
+                                (focus)="triggerDropdownpickup()" (paste)="onPastepickup($event,placesRef1)"
+                                (input)="handleInputChangepickup($event, placesRef1)"
+                                (onAddressChange)="handleAddressChangepickup($event)" (click)="clickpickup()"
+                                formControlName="pickupaddress" class="assign-task-input-fields">
 
-<!-- Predefined Address List (only on click) -->
-<div *ngIf="showPredefined"   #predefinedDropdown class="google-dropdown">
-  <div class="google-item" (click)="pickupCurrentLoc()">
-  <span class="google-text" >Current location</span>
-  </div>
-  <div class="google-item"
-       *ngFor="let item of _appContext?.configAddress"
-       (click)="selectPredefined(item)">
-    <span class="google-icon"></span>
-    
-    <span class="google-text">{{ item.address }}</span>
- 
-  </div>
-  <div class="google-footer">
-    
-  </div>
-</div>
+                              <!-- Predefined Address List (only on click) -->
+                              <div *ngIf="showPredefined" #predefinedDropdown class="google-dropdown">
+                                <div class="google-item" (click)="pickupCurrentLoc()">
+                                  <span class="google-text">Current location</span>
+                                </div>
+                                <div class="google-item" *ngFor="let item of _appContext?.configAddress"
+                                  (click)="selectPredefined(item)">
+                                  <span class="google-icon"></span>
 
-<div
-*ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
-class="email_error_message">
-<p class="validation-text">Please enter a pickup address.</p>
-</div>
-<!-- Google validation as before -->
-<div *ngIf="noAddressFoundpickup" class="no-address">
-  <p class="validation-text">No matching address found.</p>
-</div>
+                                  <span class="google-text">{{ item.address }}</span>
 
-<div *ngIf="
-  assignTaskForm.controls['pickupaddress'].valid &&
-  finaladdrshowpickup &&
-  !noAddressFoundpickup"
-  class="no-address">
-  <p class="validation-text">Please choose a pickup address from the suggestions.</p>
-</div>
+                                </div>
+                                <div class="google-footer">
+
+                                </div>
+                              </div>
+
+                              <div
+                                *ngIf="!assignTaskForm.controls['pickupaddress'].valid && assignTaskForm.controls['pickupaddress'].touched"
+                                class="email_error_message">
+                                <p class="validation-text">Please enter a pickup address.</p>
+                              </div>
+                              <!-- Google validation as before -->
+                              <div *ngIf="noAddressFoundpickup" class="no-address">
+                                <p class="validation-text">No matching address found.</p>
+                              </div>
+
+                              <div *ngIf="
+                                assignTaskForm.controls['pickupaddress'].valid &&
+                                finaladdrshowpickup &&
+                                !noAddressFoundpickup" class="no-address">
+                                <p class="validation-text">Please choose a pickup address from the suggestions.</p>
+                              </div>
 
                             </div>
                           </div>
-                         
+
 
                           <div
                             class="col-12 col-sm-12 col-md-12 col-lg-4 col-xl-4 float-start padding-l-r  assign-task-fields ">
@@ -1122,10 +1110,10 @@ class="email_error_message">
                       <button [matTooltip]="currentTaskData?.taskStatus == 3 ? 'please exits inporgress task':''" [disabled]="currentTaskData?.taskStatus == 3" class="start-inprogress-btn" 
                       [ngClass]="currentTaskData?.taskStatus == 3 ? 'start-inprogress-btn-disabled':'start-inprogress-btn-enabled'" (click)="inProgressTask(i,task,ind,in)">Start</button>
                   </div> -->
-                  <!-- <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
+                    <!-- <div *ngIf="task?.taskStatus == 3 && this._appContext.currentUser.userUUID != this.eventObj?.eventCreator">
                     <button (click)="EndPopup()" class="btn btn-primary">End</button>
                 </div> -->
-                <!-- <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
+                    <!-- <div *ngIf="_appContext.currentUser.userUUID == this.eventObj?.eventCreator">
                   !-- <button *ngIf="task?.taskStatus == '3' && task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'complete')">Complete Task</button>
                   <button *ngIf="task?.closedBy != task?.taskCreator" class="btn btn-primary" (click)="closingTask(i,task,ind,in,'closed')">Cancel</button> --
                   <button *ngIf="task?.closedBy == task?.taskCreator" class="btn btn-primary" >Closed</button>
@@ -1244,13 +1232,13 @@ class="email_error_message">
   (radiusChange)="onCircleRadiusChange($event,cirin)">
 </agm-circle>
 </ng-container> -->
-<!-- (dragEnd)="onCircleDragEnd($event, cirin)" -->
+    <!-- (dragEnd)="onCircleDragEnd($event, cirin)" -->
     <ng-container *ngIf="gfListData?.length > 0">
       <ng-container *ngFor="let cir of gfListData; let cirin = index">
         <agm-circle *ngIf="cir?.visible == true" [latitude]="cir?.centre?.lat" [longitude]="cir?.centre?.lon"
           [radius]="cir?.radius" [editable]="true" [draggable]="true" [fillColor]="'rgba(255, 0, 0, 0.3)'"
           [strokeColor]="'#FF0000'" [circleDraggable]="true" [editable]="true"
-          (centerChange)="onCircleCenterChange($event,cirin)"   (radiusChange)="onCircleRadiusChange($event,cirin)"
+          (centerChange)="onCircleCenterChange($event,cirin)" (radiusChange)="onCircleRadiusChange($event,cirin)"
           (circleClick)="onCircleClick(cir, cirin)">
         </agm-circle>
       </ng-container>
@@ -1391,7 +1379,8 @@ class="email_error_message">
   <!-- <ng-template #markerContainer></ng-template> -->
   <!-- <app-chat *ngIf="_appContext?.chatboxModal"></app-chat> -->
 
-  <app-geofence class="full-width geo-fence" (geofenceContinue)="geofenceContinue($event)" [userListData]="userListData"></app-geofence>
+  <app-geofence class="full-width geo-fence" (geofenceContinue)="geofenceContinue($event)"
+    [userListData]="userListData"></app-geofence>
   <!-- *ngIf="_appContext?.geofenceinfowindowShow" -->
   <app-feedback-modal *ngIf="_appContext?.feedbackModal"></app-feedback-modal>
   <app-report-issue *ngIf="_appContext?.reportIssueModal"></app-report-issue>
